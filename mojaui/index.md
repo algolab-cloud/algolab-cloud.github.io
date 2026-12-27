@@ -4,40 +4,17 @@
 
 Pre-alpha. Names may still change.
 
-## Getting started
+## Sections
 
 - [Introduction](/mojaui/docs/introduction.md): MojaUI is a set of components for Phoenix LiveView, in the look of shadcn/ui. You copy the components you want into your own app, and from then on they are your code. A small package stays behind them for the parts that must be easy to upgrade.
+- [Components](/mojaui/components.md)
+- [AI chat](/mojaui/docs/ai-chat.md)
 - [Installation](/mojaui/docs/installation.md): From an empty folder to a first screen, and the same for an app you already have.
+- [Theming](/mojaui/docs/theming.md): Colours, corners, space, shadows and fonts are CSS variables in one file, `assets/css/moja_ui.css`. Change a value there and every component follows. The names are those of shadcn/ui, so a palette made for it fits here.
 - [Commands](/mojaui/docs/cli.md): MojaUI has seven Mix tasks. Run them from the root of your app, or from the web app of an umbrella. `mix help moja_ui.add` prints the full text of one.
 - [Blocks](/mojaui/docs/blocks.md): A block is a finished section of a screen, built from components: a sign-in form, a sidebar with its page, a dashboard. You add it like a component, and it is just as much your code.
-
-## Look and language
-
-- [Theming](/mojaui/docs/theming.md): Colours, corners, space, shadows and fonts are CSS variables in one file, `assets/css/moja_ui.css`. Change a value there and every component follows. The names are those of shadcn/ui, so a palette made for it fits here.
-- [Dark mode](/mojaui/docs/dark-mode.md): Every component has a dark look. You decide when it applies.
-- [Right to left](/mojaui/docs/rtl.md): Arabic, Hebrew, Persian and Urdu are read from right to left, and the page is laid out that way too. The components follow the `dir` attribute. You set it once.
-- [Languages](/mojaui/docs/languages.md): Every word a component says by itself goes through Gettext: "Close", "Loading", "Page 2 of 5", and what only a screen reader hears. MojaUI ships them in English and Kiswahili. Other languages are yours to add.
-
-## Building screens
-
-- [Forms](/mojaui/docs/forms.md): A form in MojaUI is a Phoenix form. Phoenix has `<.form>`, `to_form/2`, the params and the validation. MojaUI has the controls, and ties each one to its label, its help text and its error.
-- [Data table](/mojaui/docs/data-table.md): This guide builds one screen in steps: a plain list of orders, then sorting, pages, filters, a selection with an action, and an address that can be shared. Stop at the step that is enough for you.
-- [Charts](/mojaui/docs/charts.md): There are two ways. Small charts are drawn by the server in plain HTML. Larger ones, with a tooltip that follows the pointer, are drawn in the browser by Apache ECharts.
-- [AI chat](/mojaui/docs/ai-chat.md)
-- [JavaScript and hooks](/mojaui/docs/javascript.md): Most components send no JavaScript at all. This page is about the rest: where the scripts come from, how the server and the browser speak, and how to join in with your own hook.
-
-## Quality and upkeep
-
-- [Testing](/mojaui/docs/testing.md): Test screens with MojaUI as any LiveView. Two things are different: `form/3` does not see the widgets, and what happens only in the browser needs a browser. The package has helpers for the first.
-- [Accessibility](/mojaui/docs/accessibility.md): The components follow the patterns of the W3C's ARIA Authoring Practices, and their page says which one and lists the keys. That is half of an accessible screen. The other half is yours, and this page says what it is.
-- [Browser support](/mojaui/docs/browser-support.md)
-- [Updating](/mojaui/docs/updating.md): There are two things to update: the package, and your copies. They move apart on purpose. The package can be new while a component stays as you like it.
 - [The registry](/mojaui/docs/registry.md): The registry is the list that `mix moja_ui.add` reads: a folder with the components, their texts, and one `registry.json` that describes them. You can make one of your own, to share components between the apps of your company.
 - [AI tools](/mojaui/docs/ai.md): Coding assistants do well with MojaUI for a simple reason: the components are in your repository, where the tool can read them. A few lines make it better still.
-
-## More
-
-- [Questions and answers](/mojaui/docs/faq.md)
 - [Changelog](/mojaui/docs/changelog.md): What has changed, in short. Nothing is released yet, so all of this is work towards the first version.
 
 ## Components
@@ -192,6 +169,21 @@ Pre-alpha. Names may still change.
 - [Sign Up Muted](/mojaui/components/sign_up_muted.md): A form that makes an account, in a card on a quiet page.
 - [Sign Up Simple](/mojaui/components/sign_up_simple.md): A form that makes an account: name, email, password and terms, with errors and other ways in.
 - [Sign Up Split](/mojaui/components/sign_up_split.md): A form that makes an account beside a picture or a message.
+
+## Guides
+
+- [Dark mode](/mojaui/docs/dark-mode.md): Every component has a dark look. You decide when it applies.
+- [Right to left](/mojaui/docs/rtl.md): Arabic, Hebrew, Persian and Urdu are read from right to left, and the page is laid out that way too. The components follow the `dir` attribute. You set it once.
+- [Languages](/mojaui/docs/languages.md): Every word a component says by itself goes through Gettext: "Close", "Loading", "Page 2 of 5", and what only a screen reader hears. MojaUI ships them in English and Kiswahili. Other languages are yours to add.
+- [Forms](/mojaui/docs/forms.md): A form in MojaUI is a Phoenix form. Phoenix has `<.form>`, `to_form/2`, the params and the validation. MojaUI has the controls, and ties each one to its label, its help text and its error.
+- [Data table](/mojaui/docs/data-table.md): This guide builds one screen in steps: a plain list of orders, then sorting, pages, filters, a selection with an action, and an address that can be shared. Stop at the step that is enough for you.
+- [Charts](/mojaui/docs/charts.md): There are two ways. Small charts are drawn by the server in plain HTML. Larger ones, with a tooltip that follows the pointer, are drawn in the browser by Apache ECharts.
+- [JavaScript and hooks](/mojaui/docs/javascript.md): Most components send no JavaScript at all. This page is about the rest: where the scripts come from, how the server and the browser speak, and how to join in with your own hook.
+- [Testing](/mojaui/docs/testing.md): Test screens with MojaUI as any LiveView. Two things are different: `form/3` does not see the widgets, and what happens only in the browser needs a browser. The package has helpers for the first.
+- [Accessibility](/mojaui/docs/accessibility.md): The components follow the patterns of the W3C's ARIA Authoring Practices, and their page says which one and lists the keys. That is half of an accessible screen. The other half is yours, and this page says what it is.
+- [Browser support](/mojaui/docs/browser-support.md)
+- [Updating](/mojaui/docs/updating.md): There are two things to update: the package, and your copies. They move apart on purpose. The package can be new while a component stays as you like it.
+- [Questions and answers](/mojaui/docs/faq.md)
 
 ## Charts
 

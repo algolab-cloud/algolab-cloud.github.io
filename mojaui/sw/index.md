@@ -4,40 +4,17 @@
 
 Toleo la awali kabisa. Majina bado yanaweza kubadilika.
 
-## Kuanza
+## Sehemu
 
 - [Utangulizi](/mojaui/sw/docs/introduction.md): MojaUI ni seti ya vijenzi vya Phoenix LiveView, vyenye mwonekano wa shadcn/ui. Unanakili vijenzi unavyotaka kwenye programu yako, na kuanzia hapo ni msimbo wako. Kifurushi kidogo kinabaki nyuma yao kwa sehemu ambazo lazima ziwe rahisi kusasisha.
+- [Vijenzi](/mojaui/sw/components.md)
+- [Mazungumzo ya AI](/mojaui/sw/docs/ai-chat.md)
 - [Usakinishaji](/mojaui/sw/docs/installation.md): Kutoka folda tupu hadi skrini ya kwanza, na vivyo hivyo kwa programu uliyonayo tayari.
+- [Mandhari](/mojaui/sw/docs/theming.md): Rangi, pembe, nafasi, vivuli na fonti ni vigeu vya CSS katika faili moja, `assets/css/moja_ui.css`. Badilisha thamani hapo na kila kijenzi kinafuata. Majina ni yale ya shadcn/ui, kwa hiyo seti ya rangi iliyotengenezwa kwa ajili yake inafaa hapa.
 - [Amri](/mojaui/sw/docs/cli.md): MojaUI ina kazi saba za Mix. Ziendeshe kutoka mzizi wa programu yako, au kutoka programu ya web ya umbrella. `mix help moja_ui.add` inachapisha maelezo kamili ya moja.
 - [Sehemu tayari](/mojaui/sw/docs/blocks.md): Sehemu tayari ni kipande cha skrini kilichokamilika, kilichojengwa kwa vijenzi: fomu ya kuingia, upau wa pembeni na ukurasa wake, dashibodi. Unaiongeza kama kijenzi, na ni msimbo wako vilevile.
-
-## Mwonekano na lugha
-
-- [Mandhari](/mojaui/sw/docs/theming.md): Rangi, pembe, nafasi, vivuli na fonti ni vigeu vya CSS katika faili moja, `assets/css/moja_ui.css`. Badilisha thamani hapo na kila kijenzi kinafuata. Majina ni yale ya shadcn/ui, kwa hiyo seti ya rangi iliyotengenezwa kwa ajili yake inafaa hapa.
-- [Hali ya giza](/mojaui/sw/docs/dark-mode.md): Kila kijenzi kina mwonekano wa giza. Wewe unaamua utumike lini.
-- [Kulia kwenda kushoto](/mojaui/sw/docs/rtl.md): Kiarabu, Kiebrania, Kiajemi na Kiurdu husomwa kutoka kulia kwenda kushoto, na ukurasa hupangwa hivyo pia. Vijenzi vinafuata sifa ya `dir`. Unaiweka mara moja.
-- [Lugha](/mojaui/sw/docs/languages.md): Kila neno ambalo kijenzi kinasema chenyewe linapitia Gettext: "Close", "Loading", "Page 2 of 5", na linalosikika kwa msomaji wa skrini tu. MojaUI inakuja na Kiingereza na Kiswahili. Lugha nyingine ni zako kuongeza.
-
-## Kujenga skrini
-
-- [Fomu](/mojaui/sw/docs/forms.md): Fomu ndani ya MojaUI ni fomu ya Phoenix. Phoenix ina `<.form>`, `to_form/2`, params na ukaguzi. MojaUI ina vidhibiti, na inaunganisha kila kimoja na lebo yake, maelezo yake na kosa lake.
-- [Jedwali la data](/mojaui/sw/docs/data-table.md): Mwongozo huu unajenga skrini moja kwa hatua: orodha ya kawaida ya oda, kisha kupanga, kurasa, vichujio, uchaguzi wenye kitendo, na anwani inayoweza kushirikiwa. Simama kwenye hatua inayokutosha.
-- [Chati](/mojaui/sw/docs/charts.md): Kuna njia mbili. Chati ndogo zinachorwa na seva kwa HTML ya kawaida. Kubwa zaidi, zenye maelezo yanayofuata kipanya, zinachorwa ndani ya kivinjari na Apache ECharts.
-- [Mazungumzo ya AI](/mojaui/sw/docs/ai-chat.md)
-- [JavaScript na hooks](/mojaui/sw/docs/javascript.md): Vijenzi vingi havitumi JavaScript kabisa. Ukurasa huu unahusu vilivyobaki: script zinatoka wapi, seva na kivinjari vinazungumzaje, na jinsi ya kujiunga kwa hook yako.
-
-## Ubora na utunzaji
-
-- [Majaribio](/mojaui/sw/docs/testing.md): Pima skrini zenye MojaUI kama LiveView yoyote. Mambo mawili ni tofauti: `form/3` haizioni wijeti, na kinachotokea ndani ya kivinjari tu kinahitaji kivinjari. Kifurushi kina visaidizi kwa la kwanza.
-- [Ufikivu](/mojaui/sw/docs/accessibility.md): Vijenzi vinafuata mitindo ya ARIA Authoring Practices ya W3C, na ukurasa wa kila kimoja unataja upi na kuorodhesha vitufe. Hiyo ni nusu ya skrini inayofikika. Nusu nyingine ni yako, na ukurasa huu unasema ni ipi.
-- [Vivinjari vinavyotumika](/mojaui/sw/docs/browser-support.md)
-- [Kusasisha](/mojaui/sw/docs/updating.md): Kuna vitu viwili vya kusasisha: kifurushi, na nakala zako. Vinakwenda kila kimoja peke yake kwa makusudi. Kifurushi kinaweza kuwa kipya huku kijenzi kikibaki unavyokipenda.
 - [Rejista](/mojaui/sw/docs/registry.md): Rejista ni orodha inayosomwa na `mix moja_ui.add`: folda yenye vijenzi, maandishi yake, na `registry.json` moja inayovieleza. Unaweza kutengeneza yako, ili kushiriki vijenzi kati ya programu za kampuni yako.
 - [Zana za AI](/mojaui/sw/docs/ai.md): Wasaidizi wa kuandika msimbo wanafanya vizuri na MojaUI kwa sababu rahisi: vijenzi viko kwenye repo yako, ambako zana inaweza kuvisoma. Mistari michache inaboresha zaidi.
-
-## Zaidi
-
-- [Maswali na majibu](/mojaui/sw/docs/faq.md)
 - [Mabadiliko](/mojaui/sw/docs/changelog.md): Kilichobadilika, kwa ufupi. Hakuna kilichotolewa bado, kwa hiyo haya yote ni kazi ya kuelekea toleo la kwanza.
 
 ## Vijenzi
@@ -192,6 +169,21 @@ Toleo la awali kabisa. Majina bado yanaweza kubadilika.
 - [Sign Up Muted](/mojaui/sw/components/sign_up_muted.md): Fomu ya kufungua akaunti, katika kadi kwenye ukurasa mtulivu.
 - [Sign Up Simple](/mojaui/sw/components/sign_up_simple.md): Fomu ya kufungua akaunti: jina, barua pepe, nenosiri na masharti, yenye makosa na njia nyingine.
 - [Sign Up Split](/mojaui/sw/components/sign_up_split.md): Fomu ya kufungua akaunti kando ya picha au ujumbe.
+
+## Miongozo
+
+- [Hali ya giza](/mojaui/sw/docs/dark-mode.md): Kila kijenzi kina mwonekano wa giza. Wewe unaamua utumike lini.
+- [Kulia kwenda kushoto](/mojaui/sw/docs/rtl.md): Kiarabu, Kiebrania, Kiajemi na Kiurdu husomwa kutoka kulia kwenda kushoto, na ukurasa hupangwa hivyo pia. Vijenzi vinafuata sifa ya `dir`. Unaiweka mara moja.
+- [Lugha](/mojaui/sw/docs/languages.md): Kila neno ambalo kijenzi kinasema chenyewe linapitia Gettext: "Close", "Loading", "Page 2 of 5", na linalosikika kwa msomaji wa skrini tu. MojaUI inakuja na Kiingereza na Kiswahili. Lugha nyingine ni zako kuongeza.
+- [Fomu](/mojaui/sw/docs/forms.md): Fomu ndani ya MojaUI ni fomu ya Phoenix. Phoenix ina `<.form>`, `to_form/2`, params na ukaguzi. MojaUI ina vidhibiti, na inaunganisha kila kimoja na lebo yake, maelezo yake na kosa lake.
+- [Jedwali la data](/mojaui/sw/docs/data-table.md): Mwongozo huu unajenga skrini moja kwa hatua: orodha ya kawaida ya oda, kisha kupanga, kurasa, vichujio, uchaguzi wenye kitendo, na anwani inayoweza kushirikiwa. Simama kwenye hatua inayokutosha.
+- [Chati](/mojaui/sw/docs/charts.md): Kuna njia mbili. Chati ndogo zinachorwa na seva kwa HTML ya kawaida. Kubwa zaidi, zenye maelezo yanayofuata kipanya, zinachorwa ndani ya kivinjari na Apache ECharts.
+- [JavaScript na hooks](/mojaui/sw/docs/javascript.md): Vijenzi vingi havitumi JavaScript kabisa. Ukurasa huu unahusu vilivyobaki: script zinatoka wapi, seva na kivinjari vinazungumzaje, na jinsi ya kujiunga kwa hook yako.
+- [Majaribio](/mojaui/sw/docs/testing.md): Pima skrini zenye MojaUI kama LiveView yoyote. Mambo mawili ni tofauti: `form/3` haizioni wijeti, na kinachotokea ndani ya kivinjari tu kinahitaji kivinjari. Kifurushi kina visaidizi kwa la kwanza.
+- [Ufikivu](/mojaui/sw/docs/accessibility.md): Vijenzi vinafuata mitindo ya ARIA Authoring Practices ya W3C, na ukurasa wa kila kimoja unataja upi na kuorodhesha vitufe. Hiyo ni nusu ya skrini inayofikika. Nusu nyingine ni yako, na ukurasa huu unasema ni ipi.
+- [Vivinjari vinavyotumika](/mojaui/sw/docs/browser-support.md)
+- [Kusasisha](/mojaui/sw/docs/updating.md): Kuna vitu viwili vya kusasisha: kifurushi, na nakala zako. Vinakwenda kila kimoja peke yake kwa makusudi. Kifurushi kinaweza kuwa kipya huku kijenzi kikibaki unavyokipenda.
+- [Maswali na majibu](/mojaui/sw/docs/faq.md)
 
 ## Chati
 
