@@ -58,7 +58,7 @@
   })();
 </script>
     <link rel="preload" as="font" type="font/woff2" href="/mojaui/fonts/inter-latin.woff2" crossorigin>
-    <link phx-track-static rel="stylesheet" href="/mojaui/assets/css/app-ca138fc5f9.css">
+    <link phx-track-static rel="stylesheet" href="/mojaui/assets/css/app-8de63ba8d0.css">
     
     <script defer src="/mojaui/assets/js/static-ba62dbf39f.js" data-echarts="/mojaui/assets/js/echarts-da44d01710.js"></script><script defer src="/mojaui/assets/js/site-efaeda9e3b.js"></script><script defer src="/mojaui/assets/js/page-417-6d082a9200.js"></script>
   <script>
@@ -74,7 +74,7 @@
 </script>
 </head>
   <body class="bg-background text-foreground antialiased">
-    <div id="phx-page-0" data-phx-main data-phx-session="page" data-phx-static=""><div phx-r class="min-h-svh bg-background text-foreground">
+    <div id="phx-page-0" data-phx-main data-phx-session="page" data-phx-static=""><div phx-r class="flex min-h-svh flex-col bg-background text-foreground">
   <a href="#content" class="fixed start-4 -top-20 z-50 inline-flex h-9 items-center rounded-md border bg-background px-3 text-sm font-medium focus:top-4">
     Skip to content
   </a>
@@ -555,7 +555,7 @@
         <span phx-r class="inline-flex size-6 items-center justify-center rounded-sm bg-primary text-xs text-primary-foreground">
           M
         </span>
-        <span phx-r>MojaUI</span>
+        <span phx-r class="tracking-tight">moja<span class="text-muted-foreground">ui</span></span>
       </a>
       <nav aria-label="Main" class="hidden items-center text-sm lg:flex">
         <a phx-r href="/mojaui/docs/installation/" data-phx-link-state="push" class="inline-flex h-8 items-center rounded-md px-2.5 font-medium text-muted-foreground transition-colors hover:text-foreground aria-[current]:text-foreground">
@@ -573,7 +573,7 @@
         </a>
       </nav>
       <div class="ms-auto flex items-center gap-1">
-        <button type="button" id="search-button" phx-click="[[&quot;dispatch&quot;,{&quot;to&quot;:&quot;#docs-search&quot;,&quot;event&quot;:&quot;moja:open&quot;}]]" aria-haspopup="dialog" class="inline-flex size-9 items-center justify-center gap-2 rounded-md text-sm text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground sm:me-2 sm:h-8 sm:w-56 sm:justify-start sm:bg-muted sm:ps-3 sm:pe-1.5 xl:w-64">
+        <button type="button" id="search-button" phx-click="[[&quot;dispatch&quot;,{&quot;to&quot;:&quot;#docs-search&quot;,&quot;event&quot;:&quot;moja:open&quot;}]]" aria-haspopup="dialog" class="inline-flex size-9 items-center justify-center gap-2 rounded-md text-sm text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground sm:me-1 sm:h-8 sm:w-44 sm:justify-start sm:bg-muted sm:ps-3 sm:pe-1.5 md:w-52 xl:w-64">
           <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 sm:hidden" aria-hidden="true">
   
   <path phx-r d="m21 21-4.34-4.34"></path>
@@ -590,15 +590,12 @@
           
 </kbd>
         </button>
-        <a phx-r href="https://github.com/algolab-cloud/mojaui" class="shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 hidden sm:inline-flex" data-slot="button" data-size="sm" data-variant="ghost">
+        <span aria-hidden="true" class="mx-1 hidden h-4 w-px bg-border sm:block"></span>
+        <a phx-r href="https://github.com/algolab-cloud/mojaui" title="Source code" class="shrink-0 items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-8 hidden sm:inline-flex" aria-label="Source code" data-slot="button" data-size="icon-sm" data-variant="ghost">
   
-          Source code <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0" aria-hidden="true">
-  
-  <path phx-r d="M15 3h6v6"></path>
-  <path phx-r d="M10 14 21 3"></path>
-  <path phx-r d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
-
-</svg>
+          <svg phx-r viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" class="size-4">
+            <path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"></path>
+          </svg>
         
 </a>
         <div class="hidden sm:block">
@@ -670,12 +667,24 @@
 </svg>
   <span class="sr-only">Toggle theme</span>
 </button>
+        <span aria-hidden="true" class="mx-1 hidden h-4 w-px bg-border sm:block"></span>
+        <a phx-r href="/mojaui/themes/" data-phx-link-state="push" title="Theme builder" class="shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 bg-primary text-primary-foreground hover:bg-primary/90 rounded-md has-[&gt;svg]:px-2.5 hidden h-8 gap-1 px-2.5 sm:inline-flex" data-slot="button" data-size="sm" data-variant="default">
+  
+          <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 size-3.5" aria-hidden="true">
+  
+  <path phx-r d="M5 12h14"></path>
+  <path phx-r d="M12 5v14"></path>
+
+</svg>
+          <span phx-r>New</span>
+        
+</a>
       </div>
     </div>
   </header>
 
   
-  <div class="mx-auto flex max-w-[90rem] gap-6 px-4 lg:px-6">
+  <div class="mx-auto flex w-full max-w-[90rem] flex-1 gap-6 px-4 lg:px-6">
     <div class="sticky top-14 hidden h-[calc(100svh-3.5rem)] w-60 shrink-0 lg:block">
       <nav id="docs-nav" phx-hook="MojaUIDocsWeb.Layouts.NavScroll" aria-label="Documentation" class="docs-fade-y h-full overflow-y-auto overscroll-contain py-10 text-sm">
         <div phx-r class="space-y-8 [&amp;_a]:flex [&amp;_a]:w-fit [&amp;_a]:items-center [&amp;_a]:rounded-md [&amp;_a]:px-2 [&amp;_a]:font-medium [&amp;_a]:transition-colors [&amp;_a:hover]:bg-accent [&amp;_a[aria-current]]:bg-accent [&amp;_a]:h-7.5 [&amp;_a]:text-[0.8125rem] [&amp;_a]:text-foreground">
@@ -1172,379 +1181,489 @@
 
     <div class="mt-8">
     <div phx-r class="space-y-12">
-      <section id="all-components" class="scroll-m-20">
+      <section id="new-components" class="scroll-m-20">
+        <h2 class="scroll-m-20 font-semibold tracking-tight text-xl">
+  <a phx-r href="#new-components" class="underline-offset-4 hover:underline">New components</a>
+</h2>
+        
+        <ul class="mt-6 grid grid-cols-2 gap-x-6 gap-y-5 sm:grid-cols-3">
+          <li>
+            <a phx-r href="/mojaui/components/code_block/" data-phx-link-state="push" class="inline-flex items-center gap-2 font-medium underline-offset-4 hover:underline">
+              <span phx-r>Code Block</span>
+              
+            </a>
+          </li><li>
+            <a phx-r href="/mojaui/components/trace/" data-phx-link-state="push" class="inline-flex items-center gap-2 font-medium underline-offset-4 hover:underline">
+              <span phx-r>Trace</span>
+              
+            </a>
+          </li>
+        </ul>
+      </section><section id="all-components" class="scroll-m-20">
         <h2 class="scroll-m-20 font-semibold tracking-tight text-xl">
   <a phx-r href="#all-components" class="underline-offset-4 hover:underline">All components</a>
 </h2>
         
         <ul class="mt-6 grid grid-cols-2 gap-x-6 gap-y-5 sm:grid-cols-3">
           <li>
-            <a phx-r href="/mojaui/components/accordion/" data-phx-link-state="push" class="font-medium underline-offset-4 hover:underline">
-              Accordion
+            <a phx-r href="/mojaui/components/accordion/" data-phx-link-state="push" class="inline-flex items-center gap-2 font-medium underline-offset-4 hover:underline">
+              <span phx-r>Accordion</span>
+              
             </a>
           </li><li>
-            <a phx-r href="/mojaui/components/alert/" data-phx-link-state="push" class="font-medium underline-offset-4 hover:underline">
-              Alert
+            <a phx-r href="/mojaui/components/alert/" data-phx-link-state="push" class="inline-flex items-center gap-2 font-medium underline-offset-4 hover:underline">
+              <span phx-r>Alert</span>
+              
             </a>
           </li><li>
-            <a phx-r href="/mojaui/components/alert_dialog/" data-phx-link-state="push" class="font-medium underline-offset-4 hover:underline">
-              Alert Dialog
+            <a phx-r href="/mojaui/components/alert_dialog/" data-phx-link-state="push" class="inline-flex items-center gap-2 font-medium underline-offset-4 hover:underline">
+              <span phx-r>Alert Dialog</span>
+              
             </a>
           </li><li>
-            <a phx-r href="/mojaui/components/aspect_ratio/" data-phx-link-state="push" class="font-medium underline-offset-4 hover:underline">
-              Aspect Ratio
+            <a phx-r href="/mojaui/components/aspect_ratio/" data-phx-link-state="push" class="inline-flex items-center gap-2 font-medium underline-offset-4 hover:underline">
+              <span phx-r>Aspect Ratio</span>
+              
             </a>
           </li><li>
-            <a phx-r href="/mojaui/components/attachment/" data-phx-link-state="push" class="font-medium underline-offset-4 hover:underline">
-              Attachment
+            <a phx-r href="/mojaui/components/attachment/" data-phx-link-state="push" class="inline-flex items-center gap-2 font-medium underline-offset-4 hover:underline">
+              <span phx-r>Attachment</span>
+              
             </a>
           </li><li>
-            <a phx-r href="/mojaui/components/audio_player/" data-phx-link-state="push" class="font-medium underline-offset-4 hover:underline">
-              Audio Player
+            <a phx-r href="/mojaui/components/audio_player/" data-phx-link-state="push" class="inline-flex items-center gap-2 font-medium underline-offset-4 hover:underline">
+              <span phx-r>Audio Player</span>
+              
             </a>
           </li><li>
-            <a phx-r href="/mojaui/components/avatar/" data-phx-link-state="push" class="font-medium underline-offset-4 hover:underline">
-              Avatar
+            <a phx-r href="/mojaui/components/avatar/" data-phx-link-state="push" class="inline-flex items-center gap-2 font-medium underline-offset-4 hover:underline">
+              <span phx-r>Avatar</span>
+              
             </a>
           </li><li>
-            <a phx-r href="/mojaui/components/badge/" data-phx-link-state="push" class="font-medium underline-offset-4 hover:underline">
-              Badge
+            <a phx-r href="/mojaui/components/badge/" data-phx-link-state="push" class="inline-flex items-center gap-2 font-medium underline-offset-4 hover:underline">
+              <span phx-r>Badge</span>
+              
             </a>
           </li><li>
-            <a phx-r href="/mojaui/components/bar_list/" data-phx-link-state="push" class="font-medium underline-offset-4 hover:underline">
-              Bar List
+            <a phx-r href="/mojaui/components/bar_list/" data-phx-link-state="push" class="inline-flex items-center gap-2 font-medium underline-offset-4 hover:underline">
+              <span phx-r>Bar List</span>
+              
             </a>
           </li><li>
-            <a phx-r href="/mojaui/components/breadcrumb/" data-phx-link-state="push" class="font-medium underline-offset-4 hover:underline">
-              Breadcrumb
+            <a phx-r href="/mojaui/components/breadcrumb/" data-phx-link-state="push" class="inline-flex items-center gap-2 font-medium underline-offset-4 hover:underline">
+              <span phx-r>Breadcrumb</span>
+              
             </a>
           </li><li>
-            <a phx-r href="/mojaui/components/bubble/" data-phx-link-state="push" class="font-medium underline-offset-4 hover:underline">
-              Bubble
+            <a phx-r href="/mojaui/components/bubble/" data-phx-link-state="push" class="inline-flex items-center gap-2 font-medium underline-offset-4 hover:underline">
+              <span phx-r>Bubble</span>
+              
             </a>
           </li><li>
-            <a phx-r href="/mojaui/components/button/" data-phx-link-state="push" class="font-medium underline-offset-4 hover:underline">
-              Button
+            <a phx-r href="/mojaui/components/button/" data-phx-link-state="push" class="inline-flex items-center gap-2 font-medium underline-offset-4 hover:underline">
+              <span phx-r>Button</span>
+              
             </a>
           </li><li>
-            <a phx-r href="/mojaui/components/button_group/" data-phx-link-state="push" class="font-medium underline-offset-4 hover:underline">
-              Button Group
+            <a phx-r href="/mojaui/components/button_group/" data-phx-link-state="push" class="inline-flex items-center gap-2 font-medium underline-offset-4 hover:underline">
+              <span phx-r>Button Group</span>
+              
             </a>
           </li><li>
-            <a phx-r href="/mojaui/components/calendar/" data-phx-link-state="push" class="font-medium underline-offset-4 hover:underline">
-              Calendar
+            <a phx-r href="/mojaui/components/calendar/" data-phx-link-state="push" class="inline-flex items-center gap-2 font-medium underline-offset-4 hover:underline">
+              <span phx-r>Calendar</span>
+              
             </a>
           </li><li>
-            <a phx-r href="/mojaui/components/card/" data-phx-link-state="push" class="font-medium underline-offset-4 hover:underline">
-              Card
+            <a phx-r href="/mojaui/components/card/" data-phx-link-state="push" class="inline-flex items-center gap-2 font-medium underline-offset-4 hover:underline">
+              <span phx-r>Card</span>
+              
             </a>
           </li><li>
-            <a phx-r href="/mojaui/components/carousel/" data-phx-link-state="push" class="font-medium underline-offset-4 hover:underline">
-              Carousel
+            <a phx-r href="/mojaui/components/carousel/" data-phx-link-state="push" class="inline-flex items-center gap-2 font-medium underline-offset-4 hover:underline">
+              <span phx-r>Carousel</span>
+              
             </a>
           </li><li>
-            <a phx-r href="/mojaui/components/chart/" data-phx-link-state="push" class="font-medium underline-offset-4 hover:underline">
-              Chart
+            <a phx-r href="/mojaui/components/chart/" data-phx-link-state="push" class="inline-flex items-center gap-2 font-medium underline-offset-4 hover:underline">
+              <span phx-r>Chart</span>
+              
             </a>
           </li><li>
-            <a phx-r href="/mojaui/components/checkbox/" data-phx-link-state="push" class="font-medium underline-offset-4 hover:underline">
-              Checkbox
+            <a phx-r href="/mojaui/components/checkbox/" data-phx-link-state="push" class="inline-flex items-center gap-2 font-medium underline-offset-4 hover:underline">
+              <span phx-r>Checkbox</span>
+              
             </a>
           </li><li>
-            <a phx-r href="/mojaui/components/code_block/" data-phx-link-state="push" class="font-medium underline-offset-4 hover:underline">
-              Code Block
+            <a phx-r href="/mojaui/components/code_block/" data-phx-link-state="push" class="inline-flex items-center gap-2 font-medium underline-offset-4 hover:underline">
+              <span phx-r>Code Block</span>
+              <span phx-r aria-hidden="true" class="size-1.5 rounded-full bg-primary"></span>
             </a>
           </li><li>
-            <a phx-r href="/mojaui/components/collapsible/" data-phx-link-state="push" class="font-medium underline-offset-4 hover:underline">
-              Collapsible
+            <a phx-r href="/mojaui/components/collapsible/" data-phx-link-state="push" class="inline-flex items-center gap-2 font-medium underline-offset-4 hover:underline">
+              <span phx-r>Collapsible</span>
+              
             </a>
           </li><li>
-            <a phx-r href="/mojaui/components/combobox/" data-phx-link-state="push" class="font-medium underline-offset-4 hover:underline">
-              Combobox
+            <a phx-r href="/mojaui/components/combobox/" data-phx-link-state="push" class="inline-flex items-center gap-2 font-medium underline-offset-4 hover:underline">
+              <span phx-r>Combobox</span>
+              
             </a>
           </li><li>
-            <a phx-r href="/mojaui/components/command/" data-phx-link-state="push" class="font-medium underline-offset-4 hover:underline">
-              Command
+            <a phx-r href="/mojaui/components/command/" data-phx-link-state="push" class="inline-flex items-center gap-2 font-medium underline-offset-4 hover:underline">
+              <span phx-r>Command</span>
+              
             </a>
           </li><li>
-            <a phx-r href="/mojaui/components/context_menu/" data-phx-link-state="push" class="font-medium underline-offset-4 hover:underline">
-              Context Menu
+            <a phx-r href="/mojaui/components/context_menu/" data-phx-link-state="push" class="inline-flex items-center gap-2 font-medium underline-offset-4 hover:underline">
+              <span phx-r>Context Menu</span>
+              
             </a>
           </li><li>
-            <a phx-r href="/mojaui/components/data_list/" data-phx-link-state="push" class="font-medium underline-offset-4 hover:underline">
-              Data List
+            <a phx-r href="/mojaui/components/data_list/" data-phx-link-state="push" class="inline-flex items-center gap-2 font-medium underline-offset-4 hover:underline">
+              <span phx-r>Data List</span>
+              
             </a>
           </li><li>
-            <a phx-r href="/mojaui/components/data_table/" data-phx-link-state="push" class="font-medium underline-offset-4 hover:underline">
-              Data Table
+            <a phx-r href="/mojaui/components/data_table/" data-phx-link-state="push" class="inline-flex items-center gap-2 font-medium underline-offset-4 hover:underline">
+              <span phx-r>Data Table</span>
+              
             </a>
           </li><li>
-            <a phx-r href="/mojaui/components/date_input/" data-phx-link-state="push" class="font-medium underline-offset-4 hover:underline">
-              Date Input
+            <a phx-r href="/mojaui/components/date_input/" data-phx-link-state="push" class="inline-flex items-center gap-2 font-medium underline-offset-4 hover:underline">
+              <span phx-r>Date Input</span>
+              
             </a>
           </li><li>
-            <a phx-r href="/mojaui/components/date_picker/" data-phx-link-state="push" class="font-medium underline-offset-4 hover:underline">
-              Date Picker
+            <a phx-r href="/mojaui/components/date_picker/" data-phx-link-state="push" class="inline-flex items-center gap-2 font-medium underline-offset-4 hover:underline">
+              <span phx-r>Date Picker</span>
+              
             </a>
           </li><li>
-            <a phx-r href="/mojaui/components/date_range_filter/" data-phx-link-state="push" class="font-medium underline-offset-4 hover:underline">
-              Date Range Filter
+            <a phx-r href="/mojaui/components/date_range_filter/" data-phx-link-state="push" class="inline-flex items-center gap-2 font-medium underline-offset-4 hover:underline">
+              <span phx-r>Date Range Filter</span>
+              
             </a>
           </li><li>
-            <a phx-r href="/mojaui/components/dialog/" data-phx-link-state="push" class="font-medium underline-offset-4 hover:underline">
-              Dialog
+            <a phx-r href="/mojaui/components/dialog/" data-phx-link-state="push" class="inline-flex items-center gap-2 font-medium underline-offset-4 hover:underline">
+              <span phx-r>Dialog</span>
+              
             </a>
           </li><li>
-            <a phx-r href="/mojaui/components/drawer/" data-phx-link-state="push" class="font-medium underline-offset-4 hover:underline">
-              Drawer
+            <a phx-r href="/mojaui/components/drawer/" data-phx-link-state="push" class="inline-flex items-center gap-2 font-medium underline-offset-4 hover:underline">
+              <span phx-r>Drawer</span>
+              
             </a>
           </li><li>
-            <a phx-r href="/mojaui/components/dropdown_menu/" data-phx-link-state="push" class="font-medium underline-offset-4 hover:underline">
-              Dropdown Menu
+            <a phx-r href="/mojaui/components/dropdown_menu/" data-phx-link-state="push" class="inline-flex items-center gap-2 font-medium underline-offset-4 hover:underline">
+              <span phx-r>Dropdown Menu</span>
+              
             </a>
           </li><li>
-            <a phx-r href="/mojaui/components/dropdown_menu_extras/" data-phx-link-state="push" class="font-medium underline-offset-4 hover:underline">
-              Dropdown Menu Extras
+            <a phx-r href="/mojaui/components/dropdown_menu_extras/" data-phx-link-state="push" class="inline-flex items-center gap-2 font-medium underline-offset-4 hover:underline">
+              <span phx-r>Dropdown Menu Extras</span>
+              
             </a>
           </li><li>
-            <a phx-r href="/mojaui/components/empty/" data-phx-link-state="push" class="font-medium underline-offset-4 hover:underline">
-              Empty
+            <a phx-r href="/mojaui/components/empty/" data-phx-link-state="push" class="inline-flex items-center gap-2 font-medium underline-offset-4 hover:underline">
+              <span phx-r>Empty</span>
+              
             </a>
           </li><li>
-            <a phx-r href="/mojaui/components/field/" data-phx-link-state="push" class="font-medium underline-offset-4 hover:underline">
-              Field
+            <a phx-r href="/mojaui/components/field/" data-phx-link-state="push" class="inline-flex items-center gap-2 font-medium underline-offset-4 hover:underline">
+              <span phx-r>Field</span>
+              
             </a>
           </li><li>
-            <a phx-r href="/mojaui/components/file_upload/" data-phx-link-state="push" class="font-medium underline-offset-4 hover:underline">
-              File Upload
+            <a phx-r href="/mojaui/components/file_upload/" data-phx-link-state="push" class="inline-flex items-center gap-2 font-medium underline-offset-4 hover:underline">
+              <span phx-r>File Upload</span>
+              
             </a>
           </li><li>
-            <a phx-r href="/mojaui/components/filter_chip/" data-phx-link-state="push" class="font-medium underline-offset-4 hover:underline">
-              Filter Chip
+            <a phx-r href="/mojaui/components/filter_chip/" data-phx-link-state="push" class="inline-flex items-center gap-2 font-medium underline-offset-4 hover:underline">
+              <span phx-r>Filter Chip</span>
+              
             </a>
           </li><li>
-            <a phx-r href="/mojaui/components/form/" data-phx-link-state="push" class="font-medium underline-offset-4 hover:underline">
-              Form
+            <a phx-r href="/mojaui/components/form/" data-phx-link-state="push" class="inline-flex items-center gap-2 font-medium underline-offset-4 hover:underline">
+              <span phx-r>Form</span>
+              
             </a>
           </li><li>
-            <a phx-r href="/mojaui/components/funnel_chart/" data-phx-link-state="push" class="font-medium underline-offset-4 hover:underline">
-              Funnel Chart
+            <a phx-r href="/mojaui/components/funnel_chart/" data-phx-link-state="push" class="inline-flex items-center gap-2 font-medium underline-offset-4 hover:underline">
+              <span phx-r>Funnel Chart</span>
+              
             </a>
           </li><li>
-            <a phx-r href="/mojaui/components/hover_card/" data-phx-link-state="push" class="font-medium underline-offset-4 hover:underline">
-              Hover Card
+            <a phx-r href="/mojaui/components/hover_card/" data-phx-link-state="push" class="inline-flex items-center gap-2 font-medium underline-offset-4 hover:underline">
+              <span phx-r>Hover Card</span>
+              
             </a>
           </li><li>
-            <a phx-r href="/mojaui/components/icon/" data-phx-link-state="push" class="font-medium underline-offset-4 hover:underline">
-              Icon
+            <a phx-r href="/mojaui/components/icon/" data-phx-link-state="push" class="inline-flex items-center gap-2 font-medium underline-offset-4 hover:underline">
+              <span phx-r>Icon</span>
+              
             </a>
           </li><li>
-            <a phx-r href="/mojaui/components/input/" data-phx-link-state="push" class="font-medium underline-offset-4 hover:underline">
-              Input
+            <a phx-r href="/mojaui/components/input/" data-phx-link-state="push" class="inline-flex items-center gap-2 font-medium underline-offset-4 hover:underline">
+              <span phx-r>Input</span>
+              
             </a>
           </li><li>
-            <a phx-r href="/mojaui/components/input_group/" data-phx-link-state="push" class="font-medium underline-offset-4 hover:underline">
-              Input Group
+            <a phx-r href="/mojaui/components/input_group/" data-phx-link-state="push" class="inline-flex items-center gap-2 font-medium underline-offset-4 hover:underline">
+              <span phx-r>Input Group</span>
+              
             </a>
           </li><li>
-            <a phx-r href="/mojaui/components/input_otp/" data-phx-link-state="push" class="font-medium underline-offset-4 hover:underline">
-              Input OTP
+            <a phx-r href="/mojaui/components/input_otp/" data-phx-link-state="push" class="inline-flex items-center gap-2 font-medium underline-offset-4 hover:underline">
+              <span phx-r>Input OTP</span>
+              
             </a>
           </li><li>
-            <a phx-r href="/mojaui/components/item/" data-phx-link-state="push" class="font-medium underline-offset-4 hover:underline">
-              Item
+            <a phx-r href="/mojaui/components/item/" data-phx-link-state="push" class="inline-flex items-center gap-2 font-medium underline-offset-4 hover:underline">
+              <span phx-r>Item</span>
+              
             </a>
           </li><li>
-            <a phx-r href="/mojaui/components/kbd/" data-phx-link-state="push" class="font-medium underline-offset-4 hover:underline">
-              Kbd
+            <a phx-r href="/mojaui/components/kbd/" data-phx-link-state="push" class="inline-flex items-center gap-2 font-medium underline-offset-4 hover:underline">
+              <span phx-r>Kbd</span>
+              
             </a>
           </li><li>
-            <a phx-r href="/mojaui/components/label/" data-phx-link-state="push" class="font-medium underline-offset-4 hover:underline">
-              Label
+            <a phx-r href="/mojaui/components/label/" data-phx-link-state="push" class="inline-flex items-center gap-2 font-medium underline-offset-4 hover:underline">
+              <span phx-r>Label</span>
+              
             </a>
           </li><li>
-            <a phx-r href="/mojaui/components/list_state/" data-phx-link-state="push" class="font-medium underline-offset-4 hover:underline">
-              List State
+            <a phx-r href="/mojaui/components/list_state/" data-phx-link-state="push" class="inline-flex items-center gap-2 font-medium underline-offset-4 hover:underline">
+              <span phx-r>List State</span>
+              
             </a>
           </li><li>
-            <a phx-r href="/mojaui/components/marker/" data-phx-link-state="push" class="font-medium underline-offset-4 hover:underline">
-              Marker
+            <a phx-r href="/mojaui/components/marker/" data-phx-link-state="push" class="inline-flex items-center gap-2 font-medium underline-offset-4 hover:underline">
+              <span phx-r>Marker</span>
+              
             </a>
           </li><li>
-            <a phx-r href="/mojaui/components/menubar/" data-phx-link-state="push" class="font-medium underline-offset-4 hover:underline">
-              Menubar
+            <a phx-r href="/mojaui/components/menubar/" data-phx-link-state="push" class="inline-flex items-center gap-2 font-medium underline-offset-4 hover:underline">
+              <span phx-r>Menubar</span>
+              
             </a>
           </li><li>
-            <a phx-r href="/mojaui/components/message/" data-phx-link-state="push" class="font-medium underline-offset-4 hover:underline">
-              Message
+            <a phx-r href="/mojaui/components/message/" data-phx-link-state="push" class="inline-flex items-center gap-2 font-medium underline-offset-4 hover:underline">
+              <span phx-r>Message</span>
+              
             </a>
           </li><li>
-            <a phx-r href="/mojaui/components/message_scroller/" data-phx-link-state="push" class="font-medium underline-offset-4 hover:underline">
-              Message Scroller
+            <a phx-r href="/mojaui/components/message_scroller/" data-phx-link-state="push" class="inline-flex items-center gap-2 font-medium underline-offset-4 hover:underline">
+              <span phx-r>Message Scroller</span>
+              
             </a>
           </li><li>
-            <a phx-r href="/mojaui/components/meter/" data-phx-link-state="push" class="font-medium underline-offset-4 hover:underline">
-              Meter
+            <a phx-r href="/mojaui/components/meter/" data-phx-link-state="push" class="inline-flex items-center gap-2 font-medium underline-offset-4 hover:underline">
+              <span phx-r>Meter</span>
+              
             </a>
           </li><li>
-            <a phx-r href="/mojaui/components/native_select/" data-phx-link-state="push" class="font-medium underline-offset-4 hover:underline">
-              Native Select
+            <a phx-r href="/mojaui/components/native_select/" data-phx-link-state="push" class="inline-flex items-center gap-2 font-medium underline-offset-4 hover:underline">
+              <span phx-r>Native Select</span>
+              
             </a>
           </li><li>
-            <a phx-r href="/mojaui/components/navigation_menu/" data-phx-link-state="push" class="font-medium underline-offset-4 hover:underline">
-              Navigation Menu
+            <a phx-r href="/mojaui/components/navigation_menu/" data-phx-link-state="push" class="inline-flex items-center gap-2 font-medium underline-offset-4 hover:underline">
+              <span phx-r>Navigation Menu</span>
+              
             </a>
           </li><li>
-            <a phx-r href="/mojaui/components/number_input/" data-phx-link-state="push" class="font-medium underline-offset-4 hover:underline">
-              Number Input
+            <a phx-r href="/mojaui/components/number_input/" data-phx-link-state="push" class="inline-flex items-center gap-2 font-medium underline-offset-4 hover:underline">
+              <span phx-r>Number Input</span>
+              
             </a>
           </li><li>
-            <a phx-r href="/mojaui/components/pagination/" data-phx-link-state="push" class="font-medium underline-offset-4 hover:underline">
-              Pagination
+            <a phx-r href="/mojaui/components/pagination/" data-phx-link-state="push" class="inline-flex items-center gap-2 font-medium underline-offset-4 hover:underline">
+              <span phx-r>Pagination</span>
+              
             </a>
           </li><li>
-            <a phx-r href="/mojaui/components/panel/" data-phx-link-state="push" class="font-medium underline-offset-4 hover:underline">
-              Panel
+            <a phx-r href="/mojaui/components/panel/" data-phx-link-state="push" class="inline-flex items-center gap-2 font-medium underline-offset-4 hover:underline">
+              <span phx-r>Panel</span>
+              
             </a>
           </li><li>
-            <a phx-r href="/mojaui/components/password_input/" data-phx-link-state="push" class="font-medium underline-offset-4 hover:underline">
-              Password Input
+            <a phx-r href="/mojaui/components/password_input/" data-phx-link-state="push" class="inline-flex items-center gap-2 font-medium underline-offset-4 hover:underline">
+              <span phx-r>Password Input</span>
+              
             </a>
           </li><li>
-            <a phx-r href="/mojaui/components/phone_input/" data-phx-link-state="push" class="font-medium underline-offset-4 hover:underline">
-              Phone Input
+            <a phx-r href="/mojaui/components/phone_input/" data-phx-link-state="push" class="inline-flex items-center gap-2 font-medium underline-offset-4 hover:underline">
+              <span phx-r>Phone Input</span>
+              
             </a>
           </li><li>
-            <a phx-r href="/mojaui/components/popover/" data-phx-link-state="push" class="font-medium underline-offset-4 hover:underline">
-              Popover
+            <a phx-r href="/mojaui/components/popover/" data-phx-link-state="push" class="inline-flex items-center gap-2 font-medium underline-offset-4 hover:underline">
+              <span phx-r>Popover</span>
+              
             </a>
           </li><li>
-            <a phx-r href="/mojaui/components/progress/" data-phx-link-state="push" class="font-medium underline-offset-4 hover:underline">
-              Progress
+            <a phx-r href="/mojaui/components/progress/" data-phx-link-state="push" class="inline-flex items-center gap-2 font-medium underline-offset-4 hover:underline">
+              <span phx-r>Progress</span>
+              
             </a>
           </li><li>
-            <a phx-r href="/mojaui/components/questionnaire/" data-phx-link-state="push" class="font-medium underline-offset-4 hover:underline">
-              Questionnaire
+            <a phx-r href="/mojaui/components/questionnaire/" data-phx-link-state="push" class="inline-flex items-center gap-2 font-medium underline-offset-4 hover:underline">
+              <span phx-r>Questionnaire</span>
+              
             </a>
           </li><li>
-            <a phx-r href="/mojaui/components/radio_group/" data-phx-link-state="push" class="font-medium underline-offset-4 hover:underline">
-              Radio Group
+            <a phx-r href="/mojaui/components/radio_group/" data-phx-link-state="push" class="inline-flex items-center gap-2 font-medium underline-offset-4 hover:underline">
+              <span phx-r>Radio Group</span>
+              
             </a>
           </li><li>
-            <a phx-r href="/mojaui/components/rating/" data-phx-link-state="push" class="font-medium underline-offset-4 hover:underline">
-              Rating
+            <a phx-r href="/mojaui/components/rating/" data-phx-link-state="push" class="inline-flex items-center gap-2 font-medium underline-offset-4 hover:underline">
+              <span phx-r>Rating</span>
+              
             </a>
           </li><li>
-            <a phx-r href="/mojaui/components/resizable/" data-phx-link-state="push" class="font-medium underline-offset-4 hover:underline">
-              Resizable
+            <a phx-r href="/mojaui/components/resizable/" data-phx-link-state="push" class="inline-flex items-center gap-2 font-medium underline-offset-4 hover:underline">
+              <span phx-r>Resizable</span>
+              
             </a>
           </li><li>
-            <a phx-r href="/mojaui/components/scroll_area/" data-phx-link-state="push" class="font-medium underline-offset-4 hover:underline">
-              Scroll Area
+            <a phx-r href="/mojaui/components/scroll_area/" data-phx-link-state="push" class="inline-flex items-center gap-2 font-medium underline-offset-4 hover:underline">
+              <span phx-r>Scroll Area</span>
+              
             </a>
           </li><li>
-            <a phx-r href="/mojaui/components/segmented/" data-phx-link-state="push" class="font-medium underline-offset-4 hover:underline">
-              Segmented
+            <a phx-r href="/mojaui/components/segmented/" data-phx-link-state="push" class="inline-flex items-center gap-2 font-medium underline-offset-4 hover:underline">
+              <span phx-r>Segmented</span>
+              
             </a>
           </li><li>
-            <a phx-r href="/mojaui/components/select/" data-phx-link-state="push" class="font-medium underline-offset-4 hover:underline">
-              Select
+            <a phx-r href="/mojaui/components/select/" data-phx-link-state="push" class="inline-flex items-center gap-2 font-medium underline-offset-4 hover:underline">
+              <span phx-r>Select</span>
+              
             </a>
           </li><li>
-            <a phx-r href="/mojaui/components/separator/" data-phx-link-state="push" class="font-medium underline-offset-4 hover:underline">
-              Separator
+            <a phx-r href="/mojaui/components/separator/" data-phx-link-state="push" class="inline-flex items-center gap-2 font-medium underline-offset-4 hover:underline">
+              <span phx-r>Separator</span>
+              
             </a>
           </li><li>
-            <a phx-r href="/mojaui/components/sheet/" data-phx-link-state="push" class="font-medium underline-offset-4 hover:underline">
-              Sheet
+            <a phx-r href="/mojaui/components/sheet/" data-phx-link-state="push" class="inline-flex items-center gap-2 font-medium underline-offset-4 hover:underline">
+              <span phx-r>Sheet</span>
+              
             </a>
           </li><li>
-            <a phx-r href="/mojaui/components/sidebar/" data-phx-link-state="push" class="font-medium underline-offset-4 hover:underline">
-              Sidebar
+            <a phx-r href="/mojaui/components/sidebar/" data-phx-link-state="push" class="inline-flex items-center gap-2 font-medium underline-offset-4 hover:underline">
+              <span phx-r>Sidebar</span>
+              
             </a>
           </li><li>
-            <a phx-r href="/mojaui/components/skeleton/" data-phx-link-state="push" class="font-medium underline-offset-4 hover:underline">
-              Skeleton
+            <a phx-r href="/mojaui/components/skeleton/" data-phx-link-state="push" class="inline-flex items-center gap-2 font-medium underline-offset-4 hover:underline">
+              <span phx-r>Skeleton</span>
+              
             </a>
           </li><li>
-            <a phx-r href="/mojaui/components/slider/" data-phx-link-state="push" class="font-medium underline-offset-4 hover:underline">
-              Slider
+            <a phx-r href="/mojaui/components/slider/" data-phx-link-state="push" class="inline-flex items-center gap-2 font-medium underline-offset-4 hover:underline">
+              <span phx-r>Slider</span>
+              
             </a>
           </li><li>
-            <a phx-r href="/mojaui/components/sonner/" data-phx-link-state="push" class="font-medium underline-offset-4 hover:underline">
-              Sonner
+            <a phx-r href="/mojaui/components/sonner/" data-phx-link-state="push" class="inline-flex items-center gap-2 font-medium underline-offset-4 hover:underline">
+              <span phx-r>Sonner</span>
+              
             </a>
           </li><li>
-            <a phx-r href="/mojaui/components/spinner/" data-phx-link-state="push" class="font-medium underline-offset-4 hover:underline">
-              Spinner
+            <a phx-r href="/mojaui/components/spinner/" data-phx-link-state="push" class="inline-flex items-center gap-2 font-medium underline-offset-4 hover:underline">
+              <span phx-r>Spinner</span>
+              
             </a>
           </li><li>
-            <a phx-r href="/mojaui/components/stat/" data-phx-link-state="push" class="font-medium underline-offset-4 hover:underline">
-              Stat
+            <a phx-r href="/mojaui/components/stat/" data-phx-link-state="push" class="inline-flex items-center gap-2 font-medium underline-offset-4 hover:underline">
+              <span phx-r>Stat</span>
+              
             </a>
           </li><li>
-            <a phx-r href="/mojaui/components/stepper/" data-phx-link-state="push" class="font-medium underline-offset-4 hover:underline">
-              Stepper
+            <a phx-r href="/mojaui/components/stepper/" data-phx-link-state="push" class="inline-flex items-center gap-2 font-medium underline-offset-4 hover:underline">
+              <span phx-r>Stepper</span>
+              
             </a>
           </li><li>
-            <a phx-r href="/mojaui/components/switch/" data-phx-link-state="push" class="font-medium underline-offset-4 hover:underline">
-              Switch
+            <a phx-r href="/mojaui/components/switch/" data-phx-link-state="push" class="inline-flex items-center gap-2 font-medium underline-offset-4 hover:underline">
+              <span phx-r>Switch</span>
+              
             </a>
           </li><li>
-            <a phx-r href="/mojaui/components/table/" data-phx-link-state="push" class="font-medium underline-offset-4 hover:underline">
-              Table
+            <a phx-r href="/mojaui/components/table/" data-phx-link-state="push" class="inline-flex items-center gap-2 font-medium underline-offset-4 hover:underline">
+              <span phx-r>Table</span>
+              
             </a>
           </li><li>
-            <a phx-r href="/mojaui/components/tabs/" data-phx-link-state="push" class="font-medium underline-offset-4 hover:underline">
-              Tabs
+            <a phx-r href="/mojaui/components/tabs/" data-phx-link-state="push" class="inline-flex items-center gap-2 font-medium underline-offset-4 hover:underline">
+              <span phx-r>Tabs</span>
+              
             </a>
           </li><li>
-            <a phx-r href="/mojaui/components/tags_input/" data-phx-link-state="push" class="font-medium underline-offset-4 hover:underline">
-              Tags Input
+            <a phx-r href="/mojaui/components/tags_input/" data-phx-link-state="push" class="inline-flex items-center gap-2 font-medium underline-offset-4 hover:underline">
+              <span phx-r>Tags Input</span>
+              
             </a>
           </li><li>
-            <a phx-r href="/mojaui/components/textarea/" data-phx-link-state="push" class="font-medium underline-offset-4 hover:underline">
-              Textarea
+            <a phx-r href="/mojaui/components/textarea/" data-phx-link-state="push" class="inline-flex items-center gap-2 font-medium underline-offset-4 hover:underline">
+              <span phx-r>Textarea</span>
+              
             </a>
           </li><li>
-            <a phx-r href="/mojaui/components/time_chart/" data-phx-link-state="push" class="font-medium underline-offset-4 hover:underline">
-              Time Chart
+            <a phx-r href="/mojaui/components/time_chart/" data-phx-link-state="push" class="inline-flex items-center gap-2 font-medium underline-offset-4 hover:underline">
+              <span phx-r>Time Chart</span>
+              
             </a>
           </li><li>
-            <a phx-r href="/mojaui/components/time_input/" data-phx-link-state="push" class="font-medium underline-offset-4 hover:underline">
-              Time Input
+            <a phx-r href="/mojaui/components/time_input/" data-phx-link-state="push" class="inline-flex items-center gap-2 font-medium underline-offset-4 hover:underline">
+              <span phx-r>Time Input</span>
+              
             </a>
           </li><li>
-            <a phx-r href="/mojaui/components/timeline/" data-phx-link-state="push" class="font-medium underline-offset-4 hover:underline">
-              Timeline
+            <a phx-r href="/mojaui/components/timeline/" data-phx-link-state="push" class="inline-flex items-center gap-2 font-medium underline-offset-4 hover:underline">
+              <span phx-r>Timeline</span>
+              
             </a>
           </li><li>
-            <a phx-r href="/mojaui/components/toggle/" data-phx-link-state="push" class="font-medium underline-offset-4 hover:underline">
-              Toggle
+            <a phx-r href="/mojaui/components/toggle/" data-phx-link-state="push" class="inline-flex items-center gap-2 font-medium underline-offset-4 hover:underline">
+              <span phx-r>Toggle</span>
+              
             </a>
           </li><li>
-            <a phx-r href="/mojaui/components/toggle_group/" data-phx-link-state="push" class="font-medium underline-offset-4 hover:underline">
-              Toggle Group
+            <a phx-r href="/mojaui/components/toggle_group/" data-phx-link-state="push" class="inline-flex items-center gap-2 font-medium underline-offset-4 hover:underline">
+              <span phx-r>Toggle Group</span>
+              
             </a>
           </li><li>
-            <a phx-r href="/mojaui/components/toolbar/" data-phx-link-state="push" class="font-medium underline-offset-4 hover:underline">
-              Toolbar
+            <a phx-r href="/mojaui/components/toolbar/" data-phx-link-state="push" class="inline-flex items-center gap-2 font-medium underline-offset-4 hover:underline">
+              <span phx-r>Toolbar</span>
+              
             </a>
           </li><li>
-            <a phx-r href="/mojaui/components/tooltip/" data-phx-link-state="push" class="font-medium underline-offset-4 hover:underline">
-              Tooltip
+            <a phx-r href="/mojaui/components/tooltip/" data-phx-link-state="push" class="inline-flex items-center gap-2 font-medium underline-offset-4 hover:underline">
+              <span phx-r>Tooltip</span>
+              
             </a>
           </li><li>
-            <a phx-r href="/mojaui/components/trace/" data-phx-link-state="push" class="font-medium underline-offset-4 hover:underline">
-              Trace
+            <a phx-r href="/mojaui/components/trace/" data-phx-link-state="push" class="inline-flex items-center gap-2 font-medium underline-offset-4 hover:underline">
+              <span phx-r>Trace</span>
+              <span phx-r aria-hidden="true" class="size-1.5 rounded-full bg-primary"></span>
             </a>
           </li><li>
-            <a phx-r href="/mojaui/components/tree/" data-phx-link-state="push" class="font-medium underline-offset-4 hover:underline">
-              Tree
+            <a phx-r href="/mojaui/components/tree/" data-phx-link-state="push" class="inline-flex items-center gap-2 font-medium underline-offset-4 hover:underline">
+              <span phx-r>Tree</span>
+              
             </a>
           </li><li>
-            <a phx-r href="/mojaui/components/typography/" data-phx-link-state="push" class="font-medium underline-offset-4 hover:underline">
-              Typography
+            <a phx-r href="/mojaui/components/typography/" data-phx-link-state="push" class="inline-flex items-center gap-2 font-medium underline-offset-4 hover:underline">
+              <span phx-r>Typography</span>
+              
             </a>
           </li>
         </ul>
@@ -1560,84 +1679,104 @@
         </p>
         <ul class="mt-6 grid grid-cols-2 gap-x-6 gap-y-5 sm:grid-cols-3">
           <li>
-            <a phx-r href="/mojaui/components/chain_of_thought/" data-phx-link-state="push" class="font-medium underline-offset-4 hover:underline">
-              Chain of Thought
+            <a phx-r href="/mojaui/components/chain_of_thought/" data-phx-link-state="push" class="inline-flex items-center gap-2 font-medium underline-offset-4 hover:underline">
+              <span phx-r>Chain of Thought</span>
+              
             </a>
           </li><li>
-            <a phx-r href="/mojaui/components/chat/" data-phx-link-state="push" class="font-medium underline-offset-4 hover:underline">
-              Chat
+            <a phx-r href="/mojaui/components/chat/" data-phx-link-state="push" class="inline-flex items-center gap-2 font-medium underline-offset-4 hover:underline">
+              <span phx-r>Chat</span>
+              
             </a>
           </li><li>
-            <a phx-r href="/mojaui/components/checkpoint/" data-phx-link-state="push" class="font-medium underline-offset-4 hover:underline">
-              Checkpoint
+            <a phx-r href="/mojaui/components/checkpoint/" data-phx-link-state="push" class="inline-flex items-center gap-2 font-medium underline-offset-4 hover:underline">
+              <span phx-r>Checkpoint</span>
+              
             </a>
           </li><li>
-            <a phx-r href="/mojaui/components/confirmation/" data-phx-link-state="push" class="font-medium underline-offset-4 hover:underline">
-              Confirmation
+            <a phx-r href="/mojaui/components/confirmation/" data-phx-link-state="push" class="inline-flex items-center gap-2 font-medium underline-offset-4 hover:underline">
+              <span phx-r>Confirmation</span>
+              
             </a>
           </li><li>
-            <a phx-r href="/mojaui/components/context/" data-phx-link-state="push" class="font-medium underline-offset-4 hover:underline">
-              Context
+            <a phx-r href="/mojaui/components/context/" data-phx-link-state="push" class="inline-flex items-center gap-2 font-medium underline-offset-4 hover:underline">
+              <span phx-r>Context</span>
+              
             </a>
           </li><li>
-            <a phx-r href="/mojaui/components/file_tree/" data-phx-link-state="push" class="font-medium underline-offset-4 hover:underline">
-              File Tree
+            <a phx-r href="/mojaui/components/file_tree/" data-phx-link-state="push" class="inline-flex items-center gap-2 font-medium underline-offset-4 hover:underline">
+              <span phx-r>File Tree</span>
+              
             </a>
           </li><li>
-            <a phx-r href="/mojaui/components/inline_citation/" data-phx-link-state="push" class="font-medium underline-offset-4 hover:underline">
-              Inline Citation
+            <a phx-r href="/mojaui/components/inline_citation/" data-phx-link-state="push" class="inline-flex items-center gap-2 font-medium underline-offset-4 hover:underline">
+              <span phx-r>Inline Citation</span>
+              
             </a>
           </li><li>
-            <a phx-r href="/mojaui/components/model_selector/" data-phx-link-state="push" class="font-medium underline-offset-4 hover:underline">
-              Model Selector
+            <a phx-r href="/mojaui/components/model_selector/" data-phx-link-state="push" class="inline-flex items-center gap-2 font-medium underline-offset-4 hover:underline">
+              <span phx-r>Model Selector</span>
+              
             </a>
           </li><li>
-            <a phx-r href="/mojaui/components/plan/" data-phx-link-state="push" class="font-medium underline-offset-4 hover:underline">
-              Plan
+            <a phx-r href="/mojaui/components/plan/" data-phx-link-state="push" class="inline-flex items-center gap-2 font-medium underline-offset-4 hover:underline">
+              <span phx-r>Plan</span>
+              
             </a>
           </li><li>
-            <a phx-r href="/mojaui/components/prompt_input/" data-phx-link-state="push" class="font-medium underline-offset-4 hover:underline">
-              Prompt Input
+            <a phx-r href="/mojaui/components/prompt_input/" data-phx-link-state="push" class="inline-flex items-center gap-2 font-medium underline-offset-4 hover:underline">
+              <span phx-r>Prompt Input</span>
+              
             </a>
           </li><li>
-            <a phx-r href="/mojaui/components/queue/" data-phx-link-state="push" class="font-medium underline-offset-4 hover:underline">
-              Queue
+            <a phx-r href="/mojaui/components/queue/" data-phx-link-state="push" class="inline-flex items-center gap-2 font-medium underline-offset-4 hover:underline">
+              <span phx-r>Queue</span>
+              
             </a>
           </li><li>
-            <a phx-r href="/mojaui/components/reasoning/" data-phx-link-state="push" class="font-medium underline-offset-4 hover:underline">
-              Reasoning
+            <a phx-r href="/mojaui/components/reasoning/" data-phx-link-state="push" class="inline-flex items-center gap-2 font-medium underline-offset-4 hover:underline">
+              <span phx-r>Reasoning</span>
+              
             </a>
           </li><li>
-            <a phx-r href="/mojaui/components/sources/" data-phx-link-state="push" class="font-medium underline-offset-4 hover:underline">
-              Sources
+            <a phx-r href="/mojaui/components/sources/" data-phx-link-state="push" class="inline-flex items-center gap-2 font-medium underline-offset-4 hover:underline">
+              <span phx-r>Sources</span>
+              
             </a>
           </li><li>
-            <a phx-r href="/mojaui/components/stack_trace/" data-phx-link-state="push" class="font-medium underline-offset-4 hover:underline">
-              Stack Trace
+            <a phx-r href="/mojaui/components/stack_trace/" data-phx-link-state="push" class="inline-flex items-center gap-2 font-medium underline-offset-4 hover:underline">
+              <span phx-r>Stack Trace</span>
+              
             </a>
           </li><li>
-            <a phx-r href="/mojaui/components/subagent/" data-phx-link-state="push" class="font-medium underline-offset-4 hover:underline">
-              Subagent
+            <a phx-r href="/mojaui/components/subagent/" data-phx-link-state="push" class="inline-flex items-center gap-2 font-medium underline-offset-4 hover:underline">
+              <span phx-r>Subagent</span>
+              
             </a>
           </li><li>
-            <a phx-r href="/mojaui/components/suggestion/" data-phx-link-state="push" class="font-medium underline-offset-4 hover:underline">
-              Suggestion
+            <a phx-r href="/mojaui/components/suggestion/" data-phx-link-state="push" class="inline-flex items-center gap-2 font-medium underline-offset-4 hover:underline">
+              <span phx-r>Suggestion</span>
+              
             </a>
           </li><li>
-            <a phx-r href="/mojaui/components/task/" data-phx-link-state="push" class="font-medium underline-offset-4 hover:underline">
-              Task
+            <a phx-r href="/mojaui/components/task/" data-phx-link-state="push" class="inline-flex items-center gap-2 font-medium underline-offset-4 hover:underline">
+              <span phx-r>Task</span>
+              
             </a>
           </li><li>
-            <a phx-r href="/mojaui/components/terminal/" data-phx-link-state="push" class="font-medium underline-offset-4 hover:underline">
-              Terminal
+            <a phx-r href="/mojaui/components/terminal/" data-phx-link-state="push" class="inline-flex items-center gap-2 font-medium underline-offset-4 hover:underline">
+              <span phx-r>Terminal</span>
+              
             </a>
           </li><li>
-            <a phx-r href="/mojaui/components/test_results/" data-phx-link-state="push" class="font-medium underline-offset-4 hover:underline">
-              Test Results
+            <a phx-r href="/mojaui/components/test_results/" data-phx-link-state="push" class="inline-flex items-center gap-2 font-medium underline-offset-4 hover:underline">
+              <span phx-r>Test Results</span>
+              
             </a>
           </li><li>
-            <a phx-r href="/mojaui/components/tool/" data-phx-link-state="push" class="font-medium underline-offset-4 hover:underline">
-              Tool
+            <a phx-r href="/mojaui/components/tool/" data-phx-link-state="push" class="inline-flex items-center gap-2 font-medium underline-offset-4 hover:underline">
+              <span phx-r>Tool</span>
+              
             </a>
           </li>
         </ul>
@@ -1648,132 +1787,164 @@
         
         <ul class="mt-6 grid grid-cols-2 gap-x-6 gap-y-5 sm:grid-cols-3">
           <li>
-            <a phx-r href="/mojaui/components/app_inbox/" data-phx-link-state="push" class="font-medium underline-offset-4 hover:underline">
-              App Inbox
+            <a phx-r href="/mojaui/components/app_inbox/" data-phx-link-state="push" class="inline-flex items-center gap-2 font-medium underline-offset-4 hover:underline">
+              <span phx-r>App Inbox</span>
+              
             </a>
           </li><li>
-            <a phx-r href="/mojaui/components/app_settings/" data-phx-link-state="push" class="font-medium underline-offset-4 hover:underline">
-              App Settings
+            <a phx-r href="/mojaui/components/app_settings/" data-phx-link-state="push" class="inline-flex items-center gap-2 font-medium underline-offset-4 hover:underline">
+              <span phx-r>App Settings</span>
+              
             </a>
           </li><li>
-            <a phx-r href="/mojaui/components/app_welcome/" data-phx-link-state="push" class="font-medium underline-offset-4 hover:underline">
-              App Welcome
+            <a phx-r href="/mojaui/components/app_welcome/" data-phx-link-state="push" class="inline-flex items-center gap-2 font-medium underline-offset-4 hover:underline">
+              <span phx-r>App Welcome</span>
+              
             </a>
           </li><li>
-            <a phx-r href="/mojaui/components/dashboard_full/" data-phx-link-state="push" class="font-medium underline-offset-4 hover:underline">
-              Dashboard Full
+            <a phx-r href="/mojaui/components/dashboard_full/" data-phx-link-state="push" class="inline-flex items-center gap-2 font-medium underline-offset-4 hover:underline">
+              <span phx-r>Dashboard Full</span>
+              
             </a>
           </li><li>
-            <a phx-r href="/mojaui/components/dashboard_simple/" data-phx-link-state="push" class="font-medium underline-offset-4 hover:underline">
-              Dashboard Simple
+            <a phx-r href="/mojaui/components/dashboard_simple/" data-phx-link-state="push" class="inline-flex items-center gap-2 font-medium underline-offset-4 hover:underline">
+              <span phx-r>Dashboard Simple</span>
+              
             </a>
           </li><li>
-            <a phx-r href="/mojaui/components/sidebar_both/" data-phx-link-state="push" class="font-medium underline-offset-4 hover:underline">
-              Sidebar Both
+            <a phx-r href="/mojaui/components/sidebar_both/" data-phx-link-state="push" class="inline-flex items-center gap-2 font-medium underline-offset-4 hover:underline">
+              <span phx-r>Sidebar Both</span>
+              
             </a>
           </li><li>
-            <a phx-r href="/mojaui/components/sidebar_calendar/" data-phx-link-state="push" class="font-medium underline-offset-4 hover:underline">
-              Sidebar Calendar
+            <a phx-r href="/mojaui/components/sidebar_calendar/" data-phx-link-state="push" class="inline-flex items-center gap-2 font-medium underline-offset-4 hover:underline">
+              <span phx-r>Sidebar Calendar</span>
+              
             </a>
           </li><li>
-            <a phx-r href="/mojaui/components/sidebar_columns/" data-phx-link-state="push" class="font-medium underline-offset-4 hover:underline">
-              Sidebar Columns
+            <a phx-r href="/mojaui/components/sidebar_columns/" data-phx-link-state="push" class="inline-flex items-center gap-2 font-medium underline-offset-4 hover:underline">
+              <span phx-r>Sidebar Columns</span>
+              
             </a>
           </li><li>
-            <a phx-r href="/mojaui/components/sidebar_dialog/" data-phx-link-state="push" class="font-medium underline-offset-4 hover:underline">
-              Sidebar Dialog
+            <a phx-r href="/mojaui/components/sidebar_dialog/" data-phx-link-state="push" class="inline-flex items-center gap-2 font-medium underline-offset-4 hover:underline">
+              <span phx-r>Sidebar Dialog</span>
+              
             </a>
           </li><li>
-            <a phx-r href="/mojaui/components/sidebar_dropdown/" data-phx-link-state="push" class="font-medium underline-offset-4 hover:underline">
-              Sidebar Dropdown
+            <a phx-r href="/mojaui/components/sidebar_dropdown/" data-phx-link-state="push" class="inline-flex items-center gap-2 font-medium underline-offset-4 hover:underline">
+              <span phx-r>Sidebar Dropdown</span>
+              
             </a>
           </li><li>
-            <a phx-r href="/mojaui/components/sidebar_end/" data-phx-link-state="push" class="font-medium underline-offset-4 hover:underline">
-              Sidebar End
+            <a phx-r href="/mojaui/components/sidebar_end/" data-phx-link-state="push" class="inline-flex items-center gap-2 font-medium underline-offset-4 hover:underline">
+              <span phx-r>Sidebar End</span>
+              
             </a>
           </li><li>
-            <a phx-r href="/mojaui/components/sidebar_files/" data-phx-link-state="push" class="font-medium underline-offset-4 hover:underline">
-              Sidebar Files
+            <a phx-r href="/mojaui/components/sidebar_files/" data-phx-link-state="push" class="inline-flex items-center gap-2 font-medium underline-offset-4 hover:underline">
+              <span phx-r>Sidebar Files</span>
+              
             </a>
           </li><li>
-            <a phx-r href="/mojaui/components/sidebar_floating/" data-phx-link-state="push" class="font-medium underline-offset-4 hover:underline">
-              Sidebar Floating
+            <a phx-r href="/mojaui/components/sidebar_floating/" data-phx-link-state="push" class="inline-flex items-center gap-2 font-medium underline-offset-4 hover:underline">
+              <span phx-r>Sidebar Floating</span>
+              
             </a>
           </li><li>
-            <a phx-r href="/mojaui/components/sidebar_grouped/" data-phx-link-state="push" class="font-medium underline-offset-4 hover:underline">
-              Sidebar Grouped
+            <a phx-r href="/mojaui/components/sidebar_grouped/" data-phx-link-state="push" class="inline-flex items-center gap-2 font-medium underline-offset-4 hover:underline">
+              <span phx-r>Sidebar Grouped</span>
+              
             </a>
           </li><li>
-            <a phx-r href="/mojaui/components/sidebar_icons/" data-phx-link-state="push" class="font-medium underline-offset-4 hover:underline">
-              Sidebar Icons
+            <a phx-r href="/mojaui/components/sidebar_icons/" data-phx-link-state="push" class="inline-flex items-center gap-2 font-medium underline-offset-4 hover:underline">
+              <span phx-r>Sidebar Icons</span>
+              
             </a>
           </li><li>
-            <a phx-r href="/mojaui/components/sidebar_raised/" data-phx-link-state="push" class="font-medium underline-offset-4 hover:underline">
-              Sidebar Raised
+            <a phx-r href="/mojaui/components/sidebar_raised/" data-phx-link-state="push" class="inline-flex items-center gap-2 font-medium underline-offset-4 hover:underline">
+              <span phx-r>Sidebar Raised</span>
+              
             </a>
           </li><li>
-            <a phx-r href="/mojaui/components/sidebar_simple/" data-phx-link-state="push" class="font-medium underline-offset-4 hover:underline">
-              Sidebar Simple
+            <a phx-r href="/mojaui/components/sidebar_simple/" data-phx-link-state="push" class="inline-flex items-center gap-2 font-medium underline-offset-4 hover:underline">
+              <span phx-r>Sidebar Simple</span>
+              
             </a>
           </li><li>
-            <a phx-r href="/mojaui/components/sidebar_submenus/" data-phx-link-state="push" class="font-medium underline-offset-4 hover:underline">
-              Sidebar Submenus
+            <a phx-r href="/mojaui/components/sidebar_submenus/" data-phx-link-state="push" class="inline-flex items-center gap-2 font-medium underline-offset-4 hover:underline">
+              <span phx-r>Sidebar Submenus</span>
+              
             </a>
           </li><li>
-            <a phx-r href="/mojaui/components/sidebar_teams/" data-phx-link-state="push" class="font-medium underline-offset-4 hover:underline">
-              Sidebar Teams
+            <a phx-r href="/mojaui/components/sidebar_teams/" data-phx-link-state="push" class="inline-flex items-center gap-2 font-medium underline-offset-4 hover:underline">
+              <span phx-r>Sidebar Teams</span>
+              
             </a>
           </li><li>
-            <a phx-r href="/mojaui/components/sidebar_topbar/" data-phx-link-state="push" class="font-medium underline-offset-4 hover:underline">
-              Sidebar Topbar
+            <a phx-r href="/mojaui/components/sidebar_topbar/" data-phx-link-state="push" class="inline-flex items-center gap-2 font-medium underline-offset-4 hover:underline">
+              <span phx-r>Sidebar Topbar</span>
+              
             </a>
           </li><li>
-            <a phx-r href="/mojaui/components/sign_in_card/" data-phx-link-state="push" class="font-medium underline-offset-4 hover:underline">
-              Sign In Card
+            <a phx-r href="/mojaui/components/sign_in_card/" data-phx-link-state="push" class="inline-flex items-center gap-2 font-medium underline-offset-4 hover:underline">
+              <span phx-r>Sign In Card</span>
+              
             </a>
           </li><li>
-            <a phx-r href="/mojaui/components/sign_in_code/" data-phx-link-state="push" class="font-medium underline-offset-4 hover:underline">
-              Sign In Code
+            <a phx-r href="/mojaui/components/sign_in_code/" data-phx-link-state="push" class="inline-flex items-center gap-2 font-medium underline-offset-4 hover:underline">
+              <span phx-r>Sign In Code</span>
+              
             </a>
           </li><li>
-            <a phx-r href="/mojaui/components/sign_in_email/" data-phx-link-state="push" class="font-medium underline-offset-4 hover:underline">
-              Sign In Email
+            <a phx-r href="/mojaui/components/sign_in_email/" data-phx-link-state="push" class="inline-flex items-center gap-2 font-medium underline-offset-4 hover:underline">
+              <span phx-r>Sign In Email</span>
+              
             </a>
           </li><li>
-            <a phx-r href="/mojaui/components/sign_in_muted/" data-phx-link-state="push" class="font-medium underline-offset-4 hover:underline">
-              Sign In Muted
+            <a phx-r href="/mojaui/components/sign_in_muted/" data-phx-link-state="push" class="inline-flex items-center gap-2 font-medium underline-offset-4 hover:underline">
+              <span phx-r>Sign In Muted</span>
+              
             </a>
           </li><li>
-            <a phx-r href="/mojaui/components/sign_in_reset/" data-phx-link-state="push" class="font-medium underline-offset-4 hover:underline">
-              Sign In Reset
+            <a phx-r href="/mojaui/components/sign_in_reset/" data-phx-link-state="push" class="inline-flex items-center gap-2 font-medium underline-offset-4 hover:underline">
+              <span phx-r>Sign In Reset</span>
+              
             </a>
           </li><li>
-            <a phx-r href="/mojaui/components/sign_in_simple/" data-phx-link-state="push" class="font-medium underline-offset-4 hover:underline">
-              Sign In Simple
+            <a phx-r href="/mojaui/components/sign_in_simple/" data-phx-link-state="push" class="inline-flex items-center gap-2 font-medium underline-offset-4 hover:underline">
+              <span phx-r>Sign In Simple</span>
+              
             </a>
           </li><li>
-            <a phx-r href="/mojaui/components/sign_in_split/" data-phx-link-state="push" class="font-medium underline-offset-4 hover:underline">
-              Sign In Split
+            <a phx-r href="/mojaui/components/sign_in_split/" data-phx-link-state="push" class="inline-flex items-center gap-2 font-medium underline-offset-4 hover:underline">
+              <span phx-r>Sign In Split</span>
+              
             </a>
           </li><li>
-            <a phx-r href="/mojaui/components/sign_up_card/" data-phx-link-state="push" class="font-medium underline-offset-4 hover:underline">
-              Sign Up Card
+            <a phx-r href="/mojaui/components/sign_up_card/" data-phx-link-state="push" class="inline-flex items-center gap-2 font-medium underline-offset-4 hover:underline">
+              <span phx-r>Sign Up Card</span>
+              
             </a>
           </li><li>
-            <a phx-r href="/mojaui/components/sign_up_email/" data-phx-link-state="push" class="font-medium underline-offset-4 hover:underline">
-              Sign Up Email
+            <a phx-r href="/mojaui/components/sign_up_email/" data-phx-link-state="push" class="inline-flex items-center gap-2 font-medium underline-offset-4 hover:underline">
+              <span phx-r>Sign Up Email</span>
+              
             </a>
           </li><li>
-            <a phx-r href="/mojaui/components/sign_up_muted/" data-phx-link-state="push" class="font-medium underline-offset-4 hover:underline">
-              Sign Up Muted
+            <a phx-r href="/mojaui/components/sign_up_muted/" data-phx-link-state="push" class="inline-flex items-center gap-2 font-medium underline-offset-4 hover:underline">
+              <span phx-r>Sign Up Muted</span>
+              
             </a>
           </li><li>
-            <a phx-r href="/mojaui/components/sign_up_simple/" data-phx-link-state="push" class="font-medium underline-offset-4 hover:underline">
-              Sign Up Simple
+            <a phx-r href="/mojaui/components/sign_up_simple/" data-phx-link-state="push" class="inline-flex items-center gap-2 font-medium underline-offset-4 hover:underline">
+              <span phx-r>Sign Up Simple</span>
+              
             </a>
           </li><li>
-            <a phx-r href="/mojaui/components/sign_up_split/" data-phx-link-state="push" class="font-medium underline-offset-4 hover:underline">
-              Sign Up Split
+            <a phx-r href="/mojaui/components/sign_up_split/" data-phx-link-state="push" class="inline-flex items-center gap-2 font-medium underline-offset-4 hover:underline">
+              <span phx-r>Sign Up Split</span>
+              
             </a>
           </li>
         </ul>
@@ -1815,6 +1986,8 @@
   </h2>
   <ul id="toc-list" phx-update="ignore" class="[&amp;_a]:block [&amp;_a]:py-1 [&amp;_a]:text-[0.8125rem] [&amp;_a]:leading-5 [&amp;_a]:text-muted-foreground [&amp;_a]:transition-colors [&amp;_a:hover]:text-foreground [&amp;_a[aria-current]]:font-medium [&amp;_a[aria-current]]:text-foreground [&amp;_a[data-level=&#39;3&#39;]]:ps-4">
     <li>
+      <a href="#new-components" data-level="2">New components</a>
+    </li><li>
       <a href="#all-components" data-level="2">All components</a>
     </li><li>
       <a href="#all-ai" data-level="2">AI</a>
@@ -1829,6 +2002,16 @@
 
     </main>
   </div>
+
+  <footer class="border-t py-6">
+    <div class="mx-auto flex max-w-[90rem] flex-wrap items-center justify-center gap-x-1.5 gap-y-1 px-4 text-center text-sm text-muted-foreground lg:px-6">
+      <span>Built for Phoenix LiveView.</span>
+      <span>
+        The source code is available on
+        <a href="https://github.com/algolab-cloud/mojaui" class="font-medium text-foreground underline underline-offset-4">GitHub</a>.
+      </span>
+    </div>
+  </footer>
 
   <div id="connection-lost" role="status" hidden phx-disconnected="[[&quot;remove_attr&quot;,{&quot;to&quot;:&quot;#connection-lost&quot;,&quot;attr&quot;:&quot;hidden&quot;}]]" phx-connected="[[&quot;set_attr&quot;,{&quot;to&quot;:&quot;#connection-lost&quot;,&quot;attr&quot;:[&quot;hidden&quot;,&quot;&quot;]}]]" class="fixed end-4 bottom-4 z-50 rounded-lg border bg-popover px-4 py-3 text-sm text-popover-foreground shadow-md">
     Connection lost. Reconnecting…
@@ -1981,5 +2164,5 @@
 </div>
 </div>
     
-  <script type="application/json" id="moja-static">{"code":true,"vsn":"1.2.18","search":["phx-page-1",["a","Elixir.MojaUIDocsWeb.SearchLive"]],"base":"/mojaui","backends":["Elixir.MojaUIDocs.Gettext","Elixir.MojaUI.Host.Gettext"],"files":{"search-en.json":"assets/search-en-2c5267afae.json","search-sw.json":"assets/search-sw-196a16af7e.json"},"page":{"id":"phx-page-0","session":["m","locale","en"],"title":"Components","parts":[],"paths":[["/components",["m"]]],"own":false,"view":["a","Elixir.MojaUIDocs.Static.Page"]},"locale":"en","bar":"<aside phx-r id=\"site-theme-bar\" aria-label=\"Theme on trial\" class=\"fixed inset-x-0 bottom-4 z-50 mx-auto flex w-fit max-w-[calc(100vw-2rem)] items-center gap-2 rounded-lg border bg-popover py-1.5 ps-4 pe-1.5 text-sm text-popover-foreground shadow-lg [body:has(#theme-builder)_&]:hidden\">\n  <span class=\"truncate\">You are trying a theme on this site.<\/span>\n  <a phx-r href=\"/mojaui/themes/?preset=\u0001\" class=\"inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5\" data-slot=\"button\" data-size=\"sm\" data-variant=\"ghost\">\n  \n    Change it\n  \n<\/a>\n  <form phx-r action=\"/mojaui/theme/stop\" method=\"post\" onsubmit=\"this.elements.to.value = location.pathname\">\n  \n  <input name=\"_csrf_token\" type=\"hidden\" hidden value=\"MnkGOVxkJXgAODZUPB0MZDgbAEQcfhtlt5rT41mIT_Rlxwh7ZMN0uMP1\">\n  \n  <input phx-r type=\"hidden\" name=\"to\" value=\"/\">\n  <button phx-r type=\"submit\" class=\"inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 bg-primary text-primary-foreground hover:bg-primary/90 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5\" data-slot=\"button\" data-variant=\"default\" data-size=\"sm\">\n  Back to normal\n<\/button>\n\n<\/form>\n<\/aside>","recorded":[],"shared":[]}</script></body>
+  <script type="application/json" id="moja-static">{"code":true,"vsn":"1.2.18","search":["phx-page-1",["a","Elixir.MojaUIDocsWeb.SearchLive"]],"base":"/mojaui","backends":["Elixir.MojaUIDocs.Gettext","Elixir.MojaUI.Host.Gettext"],"files":{"search-en.json":"assets/search-en-2c5267afae.json","search-sw.json":"assets/search-sw-196a16af7e.json"},"page":{"id":"phx-page-0","session":["m","locale","en"],"title":"Components","parts":[],"paths":[["/components",["m"]]],"own":false,"view":["a","Elixir.MojaUIDocs.Static.Page"]},"locale":"en","bar":"<aside phx-r id=\"site-theme-bar\" aria-label=\"Theme on trial\" class=\"fixed inset-x-0 bottom-4 z-50 mx-auto flex w-fit max-w-[calc(100vw-2rem)] items-center gap-2 rounded-lg border bg-popover py-1.5 ps-4 pe-1.5 text-sm text-popover-foreground shadow-lg [body:has(#theme-builder)_&]:hidden\">\n  <span class=\"truncate\">You are trying a theme on this site.<\/span>\n  <a phx-r href=\"/mojaui/themes/?preset=\u0001\" class=\"inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5\" data-slot=\"button\" data-size=\"sm\" data-variant=\"ghost\">\n  \n    Change it\n  \n<\/a>\n  <form phx-r action=\"/mojaui/theme/stop\" method=\"post\" onsubmit=\"this.elements.to.value = location.pathname\">\n  \n  <input name=\"_csrf_token\" type=\"hidden\" hidden value=\"Fjs5DGIwaiEeKRsRLEYpCAMjKWciAC0MIBok8b-D__JTz1Jd1AnQIBUi\">\n  \n  <input phx-r type=\"hidden\" name=\"to\" value=\"/\">\n  <button phx-r type=\"submit\" class=\"inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 bg-primary text-primary-foreground hover:bg-primary/90 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5\" data-slot=\"button\" data-variant=\"default\" data-size=\"sm\">\n  Back to normal\n<\/button>\n\n<\/form>\n<\/aside>","recorded":[],"shared":[]}</script></body>
 </html>
