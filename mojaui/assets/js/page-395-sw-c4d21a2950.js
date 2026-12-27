@@ -1,0 +1,1 @@
+MojaRT.texts("sw","examples",[["","Bold","Nzito"],["","Italic","Mlazo"],["","Text formatting","Muundo wa maandishi"],["","Underline","Mstari chini"],["","Value on the server:","Thamani kwenye seva:"]]);

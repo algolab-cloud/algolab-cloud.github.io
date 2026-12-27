@@ -1,0 +1,184 @@
+# Time Chart
+
+Chati ya safu zilizopangwa juu ya nyingine kwa wakati, inayochorwa kwenye seva, yenye mstari wa kikomo na jedwali lililofichwa kwa visoma-skrini.
+
+```elixir
+defmodule MyAppWeb.TimeChartCallsByHour do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.TimeChart
+
+  @impl true
+  def render(assigns) do
+    ~H"""
+    <div id={@id} class="w-full max-w-3xl p-6">
+      <.time_chart
+        id={"#{@id}-chart"}
+        title="Today's calls by hour"
+        x_label="Hour"
+        every={2}
+        note="Calls"
+        series={[
+          %{name: "Staff", color: "chart-1"},
+          %{name: "AI", color: "chart-3"},
+          %{name: "Missed", color: "destructive", hatch: true}
+        ]}
+        data={[
+          %{label: "08", values: [2, 1, 0]},
+          %{label: "09", values: [5, 3, 1]},
+          %{label: "10", values: [7, 5, 2]},
+          %{label: "11", values: [6, 6, 1]},
+          %{label: "12", values: [4, 4, 3]},
+          %{label: "13", values: [3, 5, 2]},
+          %{label: "14", values: [6, 7, 1]},
+          %{label: "15", values: [8, 6, 0]},
+          %{label: "16", values: [5, 4, 1]},
+          %{label: "17", values: [2, 3, 0]}
+        ]}
+        cap={%{value: 16, label: "16 channels"}}
+      />
+    </div>
+    """
+  end
+end
+```
+
+## Usakinishaji
+
+```bash
+mix moja_ui.add time_chart
+```
+
+## Matumizi
+
+```heex
+<.time_chart
+  id="orders"
+  title="Oda za wiki hii"
+  series={[%{name: "Oda", color: "chart-1"}]}
+  data={[%{label: "Jtt", values: [4]}, %{label: "Jnn", values: [7]}]}
+/>
+```
+
+Kila safu ya `data` ina thamani moja kwa kila mfululizo, kwa mpangilio.
+
+## Chati ipi
+
+`time_chart/1` ni kwa hesabu kulingana na wakati bila maktaba ya chati. Kwa mistari, maeneo na duara angalia `chart/1`.
+
+## Mifano
+
+### Mfululizo mmoja, wenye fremu
+
+Mfululizo mmoja ndani ya fremu.
+
+```elixir
+defmodule MyAppWeb.TimeChartSingleSeries do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.TimeChart
+
+  @impl true
+  def render(assigns) do
+    ~H"""
+    <div id={@id} class="w-full max-w-xl p-6">
+      <.time_chart
+        id={"#{@id}-chart"}
+        framed
+        height={140}
+        title="New customers this week"
+        x_label="Day"
+        series={[%{name: "Customers", color: "chart-1"}]}
+        data={[
+          %{label: "Mon", values: [12]},
+          %{label: "Tue", values: [18]},
+          %{label: "Wed", values: [9]},
+          %{label: "Thu", values: [22]},
+          %{label: "Fri", values: [27]},
+          %{label: "Sat", values: [14]},
+          %{label: "Sun", values: [6]}
+        ]}
+      />
+    </div>
+    """
+  end
+end
+```
+
+### Siku tulivu
+
+Siku zisizo na kitu zinabaki mahali pake, ili mhimili uwe wa kweli.
+
+```elixir
+defmodule MyAppWeb.TimeChartEmptyDays do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.TimeChart
+
+  @impl true
+  def render(assigns) do
+    ~H"""
+    <div id={@id} class="w-full max-w-xl">
+      <.time_chart
+        id={"#{@id}-chart"}
+        title="Orders in two weeks"
+        x_label="Day"
+        every={2}
+        series={[%{name: "Orders", color: "chart-2"}]}
+        data={
+          for {n, day} <- Enum.with_index([4, 7, 3, 0, 0, 9, 6, 8, 5, 0, 0, 11, 7, 4], 1),
+              do: %{label: to_string(day), values: [n]}
+        }
+      />
+    </div>
+    """
+  end
+end
+```
+
+## Kuhusu
+
+HTML tu, hakuna JavaScript. Kila kipengele cha `data` ni `%{label: "09", values: [3, 2, 1]}`, thamani moja kwa kila mfululizo wa `series`. Mfululizo ni `%{name: "Wafanyakazi", color: "chart-1"}`; `color` ni `"chart-1"` hadi `"chart-5"`, `"primary"`, `"success"` au `"destructive"`, na `hatch: true` huuchora kwa mistari ya mshazari ili utofautiane bila rangi.
+
+```heex
+<.time_chart
+  id="calls-by-hour"
+  title="Simu za leo kwa saa"
+  x_label="Saa"
+  every={2}
+  series={[%{name: "Wafanyakazi", color: "chart-1"}, %{name: "AI", color: "chart-3"}]}
+  data={[%{label: "08", values: [2, 1]}, %{label: "09", values: [3, 2]}]}
+  cap={%{value: 16, label: "njia 16"}}
+/>
+```
+
+Wazi kwa kawaida; `framed` huchora mpaka. Safu ni nyembamba, kipande cha juu tu ndicho chenye pembe za mviringo (4 px), na vipande hutenganishwa kwa pengo la 2 px. Mhimili wa y huzungusha safu kubwa zaidi juu hadi hatua nne sawa. `cap` huchora mstari wa kikomo wenye vitone. Safu inaonyesha nambari zake kwa kidokezo cha kivinjari ikielekezewa kielekezi.
+
+`x_label` inahitajika (ni jina la safu wima ya kwanza ya jedwali) na kuchora bila hiyo kunatoa `ArgumentError`. Mchoro ni `aria-hidden`: jedwali lililofichwa lina nambari zile zile kwa visoma-skrini, na `title` kama kichwa chake. Maandishi yanayoonekana yanatoka kwa mtumiaji wa kijenzi, kwa hiyo yeye ndiye anayetafsiri.
+
+## Marejeo ya API
+
+### `<.time_chart>`
+
+| Sifa | Aina | Chaguo-msingi | Maelezo |
+| --- | --- | --- | --- |
+| `id` | `string` | `nil` |  |
+| `title` (Inahitajika) | `string` | `—` | The heading, also the caption of the hidden table. |
+| `title_tag` | `"h2" \| "h3" \| "h4"` | `"h3"` | The heading's level: one below the heading the chart stands under. |
+| `series` (Inahitajika) | `list` | `—` | `%{name, color, hatch?}` for each stacked series. |
+| `data` (Inahitajika) | `list` | `—` | `%{label, values}` for each column. |
+| `x_label` | `string` | `nil` | The first column heading of the hidden table. Required. |
+| `max` | `any` | `nil` | Raises the y axis to at least this value. |
+| `cap` | `map` | `nil` | `%{value, label}` for the dashed limit line. |
+| `every` | `integer` | `1` | Show every n-th x label. |
+| `height` | `integer` | `170` | The plot height in pixels. |
+| `note` | `string` | `nil` | Text beside the heading, such as the unit. |
+| `framed` | `boolean` | `false` | Draw a border around the chart. |
+| `class` | `any` | `nil` |  |
+| `rest` | `global` | `—` |  |
+
+## Kibodi
+
+Mtindo: hakuna
+
+Haina vitufe vyake yenyewe. Hakuna chochote hapa kinachopata kitovu.

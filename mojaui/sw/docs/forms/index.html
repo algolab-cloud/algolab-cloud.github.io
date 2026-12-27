@@ -1,0 +1,1847 @@
+<!DOCTYPE html>
+<html phx-r lang="sw">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="csrf-token" content="page">
+    <title phx-r data-default="MojaUI" data-suffix=" · MojaUI">Fomu · MojaUI</title>
+    <meta phx-r name="description" content="Fomu ndani ya MojaUI ni fomu ya Phoenix. Phoenix ina `&lt;.form&gt;`, `to_form/2`, params na ukaguzi. MojaUI ina vidhibiti, na inaunganisha kila kimoja na lebo yake, maelezo yake na kosa lake.">
+<link phx-r rel="canonical" href="https://algolab-cloud.github.io/mojaui/sw/docs/forms/">
+<link phx-r rel="alternate" hreflang="en" href="https://algolab-cloud.github.io/mojaui/docs/forms/"><link phx-r rel="alternate" hreflang="sw" href="https://algolab-cloud.github.io/mojaui/sw/docs/forms/">
+<link phx-r rel="alternate" type="text/markdown" href="/mojaui/sw/docs/forms.md">
+<meta phx-r property="og:type" content="website">
+<meta phx-r property="og:site_name" content="MojaUI">
+<meta phx-r property="og:title" content="Fomu · MojaUI">
+<meta phx-r property="og:description" content="Fomu ndani ya MojaUI ni fomu ya Phoenix. Phoenix ina `&lt;.form&gt;`, `to_form/2`, params na ukaguzi. MojaUI ina vidhibiti, na inaunganisha kila kimoja na lebo yake, maelezo yake na kosa lake.">
+<meta phx-r property="og:url" content="https://algolab-cloud.github.io/mojaui/sw/docs/forms/">
+<meta phx-r property="og:image" content="https://algolab-cloud.github.io/mojaui/images/social.png">
+<meta phx-r property="og:image:width" content="1200">
+<meta phx-r property="og:image:height" content="630">
+<meta phx-r name="twitter:card" content="summary_large_image">
+    <script phx-r>
+  (() => {
+    const KEY = "moja-docs:theme";
+    const root = document.documentElement;
+    const read = () => { try { return localStorage.getItem(KEY); } catch (_) { return null; } };
+    const write = (t) => { try { localStorage.setItem(KEY, t); } catch (_) {} };
+    const apply = (t) => {
+      root.classList.toggle("dark", t === "dark");
+      root.setAttribute("data-theme", t);
+      root.style.colorScheme = t;
+    };
+    const system = () => matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    const stored = read();
+    apply(stored === "dark" || stored === "light" ? stored : system());
+    window.addEventListener("moja-docs:toggle-theme", () => {
+      const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      write(next);
+      apply(next);
+    });
+    window.addEventListener("storage", (e) => {
+      if (e.key === KEY && (e.newValue === "dark" || e.newValue === "light")) apply(e.newValue);
+    });
+    // The key of a shortcut is named as the machine names it.
+    if (/Mac|iPhone|iPad/.test(navigator.platform)) root.setAttribute("data-mac", "");
+    // The left navigation: back to where the reader left it, with the
+    // current page in view.
+    window.mojaDocsNav = () => {
+      const nav = document.getElementById("docs-nav");
+      if (!nav || !nav.clientHeight) return;
+      try { nav.scrollTop = Number(sessionStorage.getItem("moja-docs:nav")) || 0; } catch (_) {}
+      const link = nav.querySelector("[aria-current]");
+      if (!link) return;
+      const box = nav.getBoundingClientRect();
+      const at = link.getBoundingClientRect();
+      if (at.top < box.top + 40 || at.bottom > box.bottom - 40)
+        nav.scrollTop += at.top - box.top - nav.clientHeight / 2;
+    };
+  })();
+</script>
+    <link rel="preload" as="font" type="font/woff2" href="/mojaui/fonts/inter-latin.woff2" crossorigin>
+    <link phx-track-static rel="stylesheet" href="/mojaui/assets/css/app-ca138fc5f9.css">
+    
+    <script defer src="/mojaui/assets/js/static-ba62dbf39f.js" data-echarts="/mojaui/assets/js/echarts-da44d01710.js"></script><script defer src="/mojaui/assets/js/site-efaeda9e3b.js"></script><script defer src="/mojaui/assets/js/site-sw-b988bf2c1b.js"></script><script defer src="/mojaui/assets/js/page-417-6d082a9200.js"></script><script defer src="/mojaui/assets/js/page-417-sw-b7747c2153.js"></script><script defer src="/mojaui/assets/js/page-167-4865239711.js"></script><script defer src="/mojaui/assets/js/page-167-sw-cacc3832a8.js"></script>
+  <script>
+  try {
+    const theme = JSON.parse(localStorage.getItem("moja-docs:site-theme"));
+    if (theme) {
+      const style = document.createElement("style");
+      style.id = "site-theme";
+      style.textContent = theme.css;
+      document.head.append(style);
+    }
+  } catch (_) {}
+</script>
+</head>
+  <body class="bg-background text-foreground antialiased">
+    <div id="phx-page-0" data-phx-main data-phx-session="page" data-phx-static=""><div phx-r class="min-h-svh bg-background text-foreground">
+  <a href="#content" class="fixed start-4 -top-20 z-50 inline-flex h-9 items-center rounded-md border bg-background px-3 text-sm font-medium focus:top-4">
+    Ruka hadi maudhui
+  </a>
+  <header class="sticky top-0 z-40 bg-background">
+    <div class="mx-auto flex h-14 max-w-[90rem] items-center gap-2 px-4 lg:px-6">
+      <div phx-r class="lg:hidden">
+  <div phx-r id="site-menu" data-moja-id="site-menu" class="contents" data-moja-root="attrs" data-moja-value="" data-moja-open="false" data-moja-items="">
+  
+  <ui-drawer phx-r data-moja-el id="site-menu-sheet" side="start" pending-announcement="Inapakia" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;role&quot;,&quot;aria-*&quot;,&quot;data-*&quot;,&quot;tabindex&quot;,&quot;popover&quot;,&quot;open&quot;,&quot;inert&quot;,&quot;hidden&quot;,&quot;style&quot;]}]]">
+    
+    <ui-drawer-trigger phx-r id="site-menu-trigger" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;role&quot;,&quot;aria-*&quot;,&quot;data-*&quot;,&quot;tabindex&quot;,&quot;popover&quot;,&quot;open&quot;,&quot;inert&quot;,&quot;hidden&quot;,&quot;style&quot;]}]]">
+  <button type="button" id="site-menu-trigger-button" class="inline-flex shrink-0 items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-9 -ms-2" aria-label="Menyu" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;role&quot;,&quot;aria-*&quot;,&quot;data-*&quot;,&quot;tabindex&quot;,&quot;popover&quot;,&quot;open&quot;,&quot;inert&quot;,&quot;hidden&quot;,&quot;style&quot;]}]]">
+    
+      <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="shrink-0 size-5">
+  
+      <path d="M4 12h16"></path><path d="M4 18h16"></path><path d="M4 6h16"></path>
+  
+</svg>
+    
+  </button>
+</ui-drawer-trigger>
+    <ui-drawer-backdrop phx-r hidden id="site-menu-backdrop" class="fixed inset-0 z-50 bg-black/50" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;role&quot;,&quot;aria-*&quot;,&quot;data-*&quot;,&quot;tabindex&quot;,&quot;popover&quot;,&quot;open&quot;,&quot;inert&quot;,&quot;hidden&quot;,&quot;style&quot;]}]]">
+</ui-drawer-backdrop>
+<ui-drawer-viewport phx-r id="site-menu-viewport" class="fixed inset-0 z-50 flex flex-col justify-end pointer-events-none data-[side=top]:justify-start data-[side=left]:flex-row data-[side=right]:flex-row data-[side=right]:justify-end *:pointer-events-auto" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;role&quot;,&quot;aria-*&quot;,&quot;data-*&quot;,&quot;tabindex&quot;,&quot;popover&quot;,&quot;open&quot;,&quot;inert&quot;,&quot;hidden&quot;,&quot;style&quot;]}]]">
+  <ui-drawer-content hidden id="site-menu-content" class="relative flex flex-col bg-background shadow-lg data-[side=right]:h-full data-[side=right]:w-3/4 data-[side=right]:border-l data-[side=right]:sm:max-w-sm data-[side=left]:h-full data-[side=left]:w-3/4 data-[side=left]:border-r data-[side=left]:sm:max-w-sm data-[side=top]:h-auto data-[side=top]:w-full data-[side=top]:border-b data-[side=bottom]:h-auto data-[side=bottom]:w-full data-[side=bottom]:border-t gap-0 data-[side=left]:w-80 data-[side=right]:w-80 max-w-[85vw]" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;role&quot;,&quot;aria-*&quot;,&quot;data-*&quot;,&quot;tabindex&quot;,&quot;popover&quot;,&quot;open&quot;,&quot;inert&quot;,&quot;hidden&quot;,&quot;style&quot;]}]]">
+    
+      <div phx-r class="flex flex-col gap-1.5 p-4 border-b px-5">
+  
+        <ui-drawer-title phx-r id="site-menu-title" class="font-semibold text-foreground" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;role&quot;,&quot;aria-*&quot;,&quot;data-*&quot;,&quot;tabindex&quot;,&quot;popover&quot;,&quot;open&quot;,&quot;inert&quot;,&quot;hidden&quot;,&quot;style&quot;]}]]">
+  Menyu
+</ui-drawer-title>
+        <ui-drawer-description phx-r id="site-menu-description" class="text-sm text-muted-foreground sr-only" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;role&quot;,&quot;aria-*&quot;,&quot;data-*&quot;,&quot;tabindex&quot;,&quot;popover&quot;,&quot;open&quot;,&quot;inert&quot;,&quot;hidden&quot;,&quot;style&quot;]}]]">
+  
+          Kurasa za tovuti, na lugha yake.
+        
+</ui-drawer-description>
+      
+</div>
+      <div phx-r class="min-h-0 flex-1 space-y-8 overflow-y-auto overscroll-contain px-3 py-5 [&_a]:h-9! [&_a]:w-full! [&_a]:text-base!">
+        <nav aria-label="Kuu">
+          <div phx-r class="space-y-8 [&amp;_a]:flex [&amp;_a]:w-fit [&amp;_a]:items-center [&amp;_a]:rounded-md [&amp;_a]:px-2 [&amp;_a]:font-medium [&amp;_a]:transition-colors [&amp;_a:hover]:bg-accent [&amp;_a[aria-current]]:bg-accent [&amp;_a]:h-7.5 [&amp;_a]:text-[0.8125rem] [&amp;_a]:text-foreground">
+  <section data-section="main">
+    <h2 class="mb-1.5 px-2 text-xs font-medium text-muted-foreground">Menyu</h2>
+    <ul class="space-y-0.5">
+      <li>
+        <a phx-r href="/mojaui/sw/" data-phx-link-state="push">Mwanzo</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/docs/installation/" data-phx-link-state="push">Nyaraka</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/" data-phx-link-state="push">Vijenzi</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/blocks/" data-phx-link-state="push">Sehemu tayari</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/charts/area/" data-phx-link-state="push">Chati</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/themes/" data-phx-link-state="push">Mandhari</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/colors/" data-phx-link-state="push">Rangi</a>
+      </li>
+    </ul>
+  </section>
+</div>
+        </nav>
+        <nav aria-label="Nyaraka">
+          <div phx-r class="space-y-8 [&amp;_a]:flex [&amp;_a]:w-fit [&amp;_a]:items-center [&amp;_a]:rounded-md [&amp;_a]:px-2 [&amp;_a]:font-medium [&amp;_a]:transition-colors [&amp;_a:hover]:bg-accent [&amp;_a[aria-current]]:bg-accent [&amp;_a]:h-7.5 [&amp;_a]:text-[0.8125rem] [&amp;_a]:text-foreground">
+  <section data-section="guides-start">
+    <h2 class="mb-1.5 px-2 text-xs font-medium text-muted-foreground">Kuanza</h2>
+    <ul class="space-y-0.5">
+      <li>
+        <a phx-r href="/mojaui/sw/docs/introduction/" data-phx-link-state="push">Utangulizi</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/docs/installation/" data-phx-link-state="push">Usakinishaji</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/docs/cli/" data-phx-link-state="push">Amri</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/docs/blocks/" data-phx-link-state="push">Sehemu tayari</a>
+      </li>
+    </ul>
+  </section><section data-section="guides-look">
+    <h2 class="mb-1.5 px-2 text-xs font-medium text-muted-foreground">Mwonekano na lugha</h2>
+    <ul class="space-y-0.5">
+      <li>
+        <a phx-r href="/mojaui/sw/docs/theming/" data-phx-link-state="push">Mandhari</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/docs/dark-mode/" data-phx-link-state="push">Hali ya giza</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/docs/rtl/" data-phx-link-state="push">Kulia kwenda kushoto</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/docs/languages/" data-phx-link-state="push">Lugha</a>
+      </li>
+    </ul>
+  </section><section data-section="guides-build">
+    <h2 class="mb-1.5 px-2 text-xs font-medium text-muted-foreground">Kujenga skrini</h2>
+    <ul class="space-y-0.5">
+      <li>
+        <a phx-r href="/mojaui/sw/docs/forms/" data-phx-link-state="push" aria-current="page">Fomu</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/docs/data-table/" data-phx-link-state="push">Jedwali la data</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/docs/charts/" data-phx-link-state="push">Chati</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/docs/ai-chat/" data-phx-link-state="push">Mazungumzo ya AI</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/docs/javascript/" data-phx-link-state="push">JavaScript na hooks</a>
+      </li>
+    </ul>
+  </section><section data-section="guides-keep">
+    <h2 class="mb-1.5 px-2 text-xs font-medium text-muted-foreground">Ubora na utunzaji</h2>
+    <ul class="space-y-0.5">
+      <li>
+        <a phx-r href="/mojaui/sw/docs/testing/" data-phx-link-state="push">Majaribio</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/docs/accessibility/" data-phx-link-state="push">Ufikivu</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/docs/browser-support/" data-phx-link-state="push">Vivinjari vinavyotumika</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/docs/updating/" data-phx-link-state="push">Kusasisha</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/docs/registry/" data-phx-link-state="push">Rejista</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/docs/ai/" data-phx-link-state="push">Zana za AI</a>
+      </li>
+    </ul>
+  </section><section data-section="guides-more">
+    <h2 class="mb-1.5 px-2 text-xs font-medium text-muted-foreground">Zaidi</h2>
+    <ul class="space-y-0.5">
+      <li>
+        <a phx-r href="/mojaui/sw/docs/faq/" data-phx-link-state="push">Maswali na majibu</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/docs/changelog/" data-phx-link-state="push">Mabadiliko</a>
+      </li>
+    </ul>
+  </section><section data-section="components">
+    <h2 class="mb-1.5 px-2 text-xs font-medium text-muted-foreground">Vijenzi</h2>
+    <ul class="space-y-0.5">
+      <li>
+        <a phx-r href="/mojaui/sw/components/accordion/" data-phx-link-state="push">Accordion</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/alert/" data-phx-link-state="push">Alert</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/alert_dialog/" data-phx-link-state="push">Alert Dialog</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/aspect_ratio/" data-phx-link-state="push">Aspect Ratio</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/attachment/" data-phx-link-state="push">Attachment</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/audio_player/" data-phx-link-state="push">Audio Player</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/avatar/" data-phx-link-state="push">Avatar</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/badge/" data-phx-link-state="push">Badge</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/bar_list/" data-phx-link-state="push">Bar List</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/breadcrumb/" data-phx-link-state="push">Breadcrumb</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/bubble/" data-phx-link-state="push">Bubble</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/button/" data-phx-link-state="push">Button</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/button_group/" data-phx-link-state="push">Button Group</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/calendar/" data-phx-link-state="push">Calendar</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/card/" data-phx-link-state="push">Card</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/carousel/" data-phx-link-state="push">Carousel</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/chart/" data-phx-link-state="push">Chart</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/checkbox/" data-phx-link-state="push">Checkbox</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/code_block/" data-phx-link-state="push">Code Block</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/collapsible/" data-phx-link-state="push">Collapsible</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/combobox/" data-phx-link-state="push">Combobox</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/command/" data-phx-link-state="push">Command</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/context_menu/" data-phx-link-state="push">Context Menu</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/data_list/" data-phx-link-state="push">Data List</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/data_table/" data-phx-link-state="push">Data Table</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/date_input/" data-phx-link-state="push">Date Input</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/date_picker/" data-phx-link-state="push">Date Picker</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/date_range_filter/" data-phx-link-state="push">Date Range Filter</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/dialog/" data-phx-link-state="push">Dialog</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/drawer/" data-phx-link-state="push">Drawer</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/dropdown_menu/" data-phx-link-state="push">Dropdown Menu</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/dropdown_menu_extras/" data-phx-link-state="push">Dropdown Menu Extras</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/empty/" data-phx-link-state="push">Empty</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/field/" data-phx-link-state="push">Field</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/file_upload/" data-phx-link-state="push">File Upload</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/filter_chip/" data-phx-link-state="push">Filter Chip</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/form/" data-phx-link-state="push">Form</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/funnel_chart/" data-phx-link-state="push">Funnel Chart</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/hover_card/" data-phx-link-state="push">Hover Card</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/icon/" data-phx-link-state="push">Icon</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/input/" data-phx-link-state="push">Input</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/input_group/" data-phx-link-state="push">Input Group</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/input_otp/" data-phx-link-state="push">Input OTP</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/item/" data-phx-link-state="push">Item</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/kbd/" data-phx-link-state="push">Kbd</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/label/" data-phx-link-state="push">Label</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/list_state/" data-phx-link-state="push">List State</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/marker/" data-phx-link-state="push">Marker</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/menubar/" data-phx-link-state="push">Menubar</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/message/" data-phx-link-state="push">Message</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/message_scroller/" data-phx-link-state="push">Message Scroller</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/meter/" data-phx-link-state="push">Meter</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/native_select/" data-phx-link-state="push">Native Select</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/navigation_menu/" data-phx-link-state="push">Navigation Menu</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/number_input/" data-phx-link-state="push">Number Input</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/pagination/" data-phx-link-state="push">Pagination</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/panel/" data-phx-link-state="push">Panel</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/password_input/" data-phx-link-state="push">Password Input</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/phone_input/" data-phx-link-state="push">Phone Input</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/popover/" data-phx-link-state="push">Popover</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/progress/" data-phx-link-state="push">Progress</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/questionnaire/" data-phx-link-state="push">Questionnaire</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/radio_group/" data-phx-link-state="push">Radio Group</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/rating/" data-phx-link-state="push">Rating</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/resizable/" data-phx-link-state="push">Resizable</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/scroll_area/" data-phx-link-state="push">Scroll Area</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/segmented/" data-phx-link-state="push">Segmented</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/select/" data-phx-link-state="push">Select</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/separator/" data-phx-link-state="push">Separator</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/sheet/" data-phx-link-state="push">Sheet</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/sidebar/" data-phx-link-state="push">Sidebar</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/skeleton/" data-phx-link-state="push">Skeleton</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/slider/" data-phx-link-state="push">Slider</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/sonner/" data-phx-link-state="push">Sonner</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/spinner/" data-phx-link-state="push">Spinner</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/stat/" data-phx-link-state="push">Stat</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/stepper/" data-phx-link-state="push">Stepper</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/switch/" data-phx-link-state="push">Switch</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/table/" data-phx-link-state="push">Table</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/tabs/" data-phx-link-state="push">Tabs</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/tags_input/" data-phx-link-state="push">Tags Input</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/textarea/" data-phx-link-state="push">Textarea</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/time_chart/" data-phx-link-state="push">Time Chart</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/time_input/" data-phx-link-state="push">Time Input</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/timeline/" data-phx-link-state="push">Timeline</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/toggle/" data-phx-link-state="push">Toggle</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/toggle_group/" data-phx-link-state="push">Toggle Group</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/toolbar/" data-phx-link-state="push">Toolbar</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/tooltip/" data-phx-link-state="push">Tooltip</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/trace/" data-phx-link-state="push">Trace</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/tree/" data-phx-link-state="push">Tree</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/typography/" data-phx-link-state="push">Typography</a>
+      </li>
+    </ul>
+  </section><section data-section="ai">
+    <h2 class="mb-1.5 px-2 text-xs font-medium text-muted-foreground">AI</h2>
+    <ul class="space-y-0.5">
+      <li>
+        <a phx-r href="/mojaui/sw/components/chain_of_thought/" data-phx-link-state="push">Chain of Thought</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/chat/" data-phx-link-state="push">Chat</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/checkpoint/" data-phx-link-state="push">Checkpoint</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/confirmation/" data-phx-link-state="push">Confirmation</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/context/" data-phx-link-state="push">Context</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/file_tree/" data-phx-link-state="push">File Tree</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/inline_citation/" data-phx-link-state="push">Inline Citation</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/model_selector/" data-phx-link-state="push">Model Selector</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/plan/" data-phx-link-state="push">Plan</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/prompt_input/" data-phx-link-state="push">Prompt Input</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/queue/" data-phx-link-state="push">Queue</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/reasoning/" data-phx-link-state="push">Reasoning</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/sources/" data-phx-link-state="push">Sources</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/stack_trace/" data-phx-link-state="push">Stack Trace</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/subagent/" data-phx-link-state="push">Subagent</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/suggestion/" data-phx-link-state="push">Suggestion</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/task/" data-phx-link-state="push">Task</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/terminal/" data-phx-link-state="push">Terminal</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/test_results/" data-phx-link-state="push">Test Results</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/tool/" data-phx-link-state="push">Tool</a>
+      </li>
+    </ul>
+  </section><section data-section="blocks">
+    <h2 class="mb-1.5 px-2 text-xs font-medium text-muted-foreground">Sehemu tayari</h2>
+    <ul class="space-y-0.5">
+      <li>
+        <a phx-r href="/mojaui/sw/components/app_inbox/" data-phx-link-state="push">App Inbox</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/app_settings/" data-phx-link-state="push">App Settings</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/app_welcome/" data-phx-link-state="push">App Welcome</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/dashboard_full/" data-phx-link-state="push">Dashboard Full</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/dashboard_simple/" data-phx-link-state="push">Dashboard Simple</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/sidebar_both/" data-phx-link-state="push">Sidebar Both</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/sidebar_calendar/" data-phx-link-state="push">Sidebar Calendar</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/sidebar_columns/" data-phx-link-state="push">Sidebar Columns</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/sidebar_dialog/" data-phx-link-state="push">Sidebar Dialog</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/sidebar_dropdown/" data-phx-link-state="push">Sidebar Dropdown</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/sidebar_end/" data-phx-link-state="push">Sidebar End</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/sidebar_files/" data-phx-link-state="push">Sidebar Files</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/sidebar_floating/" data-phx-link-state="push">Sidebar Floating</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/sidebar_grouped/" data-phx-link-state="push">Sidebar Grouped</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/sidebar_icons/" data-phx-link-state="push">Sidebar Icons</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/sidebar_raised/" data-phx-link-state="push">Sidebar Raised</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/sidebar_simple/" data-phx-link-state="push">Sidebar Simple</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/sidebar_submenus/" data-phx-link-state="push">Sidebar Submenus</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/sidebar_teams/" data-phx-link-state="push">Sidebar Teams</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/sidebar_topbar/" data-phx-link-state="push">Sidebar Topbar</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/sign_in_card/" data-phx-link-state="push">Sign In Card</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/sign_in_code/" data-phx-link-state="push">Sign In Code</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/sign_in_email/" data-phx-link-state="push">Sign In Email</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/sign_in_muted/" data-phx-link-state="push">Sign In Muted</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/sign_in_reset/" data-phx-link-state="push">Sign In Reset</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/sign_in_simple/" data-phx-link-state="push">Sign In Simple</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/sign_in_split/" data-phx-link-state="push">Sign In Split</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/sign_up_card/" data-phx-link-state="push">Sign Up Card</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/sign_up_email/" data-phx-link-state="push">Sign Up Email</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/sign_up_muted/" data-phx-link-state="push">Sign Up Muted</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/sign_up_simple/" data-phx-link-state="push">Sign Up Simple</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/sign_up_split/" data-phx-link-state="push">Sign Up Split</a>
+      </li>
+    </ul>
+  </section>
+</div>
+        </nav>
+      </div>
+      <div phx-r class="mt-auto flex gap-2 p-4 flex-row items-center border-t px-5">
+  
+        <span phx-r id="menu-language" class="text-sm text-muted-foreground">
+          Lugha
+        </span>
+        <nav phx-r aria-labelledby="menu-language" class="ms-auto flex gap-1">
+          <a phx-r href="/mojaui/docs/forms/" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5" hreflang="en" lang="en" data-slot="button" data-size="sm" data-variant="ghost">
+  
+            English
+          
+</a><a phx-r href="/mojaui/sw/docs/forms/" aria-current="true" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 bg-secondary text-secondary-foreground hover:bg-secondary/80 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5" hreflang="sw" lang="sw" data-slot="button" data-size="sm" data-variant="secondary">
+  
+            Kiswahili
+          
+</a>
+        </nav>
+      
+</div>
+    
+    <ui-drawer-close id="site-menu-close-x" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;role&quot;,&quot;aria-*&quot;,&quot;data-*&quot;,&quot;tabindex&quot;,&quot;popover&quot;,&quot;open&quot;,&quot;inert&quot;,&quot;hidden&quot;,&quot;style&quot;]}]]">
+      <button type="button" id="site-menu-close-x-button" class="absolute top-4 end-4 rounded-xs opacity-70 transition-opacity hover:opacity-100 disabled:pointer-events-none [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;role&quot;,&quot;aria-*&quot;,&quot;data-*&quot;,&quot;tabindex&quot;,&quot;popover&quot;,&quot;open&quot;,&quot;inert&quot;,&quot;hidden&quot;,&quot;style&quot;]}]]">
+        <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0" aria-hidden="true">
+  
+  <path phx-r d="M18 6 6 18"></path>
+  <path phx-r d="m6 6 12 12"></path>
+
+</svg>
+        <span class="sr-only">Funga</span>
+      </button>
+    </ui-drawer-close>
+  </ui-drawer-content>
+</ui-drawer-viewport>
+  
+  </ui-drawer>
+
+</div>
+</div>
+      <a phx-r href="/mojaui/sw/" data-phx-link-state="push" id="brand" class="inline-flex h-9 items-center gap-2 rounded-md px-1 font-semibold lg:px-2">
+        <span phx-r class="inline-flex size-6 items-center justify-center rounded-sm bg-primary text-xs text-primary-foreground">
+          M
+        </span>
+        <span phx-r>MojaUI</span>
+      </a>
+      <nav aria-label="Kuu" class="hidden items-center text-sm lg:flex">
+        <a phx-r href="/mojaui/sw/docs/installation/" data-phx-link-state="push" aria-current="true" class="inline-flex h-8 items-center rounded-md px-2.5 font-medium text-muted-foreground transition-colors hover:text-foreground aria-[current]:text-foreground">
+          Nyaraka
+        </a><a phx-r href="/mojaui/sw/components/" data-phx-link-state="push" class="inline-flex h-8 items-center rounded-md px-2.5 font-medium text-muted-foreground transition-colors hover:text-foreground aria-[current]:text-foreground">
+          Vijenzi
+        </a><a phx-r href="/mojaui/sw/blocks/" data-phx-link-state="push" class="inline-flex h-8 items-center rounded-md px-2.5 font-medium text-muted-foreground transition-colors hover:text-foreground aria-[current]:text-foreground">
+          Sehemu tayari
+        </a><a phx-r href="/mojaui/sw/charts/area/" data-phx-link-state="push" class="inline-flex h-8 items-center rounded-md px-2.5 font-medium text-muted-foreground transition-colors hover:text-foreground aria-[current]:text-foreground">
+          Chati
+        </a><a phx-r href="/mojaui/sw/themes/" data-phx-link-state="push" class="inline-flex h-8 items-center rounded-md px-2.5 font-medium text-muted-foreground transition-colors hover:text-foreground aria-[current]:text-foreground">
+          Mandhari
+        </a><a phx-r href="/mojaui/sw/colors/" data-phx-link-state="push" class="inline-flex h-8 items-center rounded-md px-2.5 font-medium text-muted-foreground transition-colors hover:text-foreground aria-[current]:text-foreground">
+          Rangi
+        </a>
+      </nav>
+      <div class="ms-auto flex items-center gap-1">
+        <button type="button" id="search-button" phx-click="[[&quot;dispatch&quot;,{&quot;to&quot;:&quot;#docs-search&quot;,&quot;event&quot;:&quot;moja:open&quot;}]]" aria-haspopup="dialog" class="inline-flex size-9 items-center justify-center gap-2 rounded-md text-sm text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground sm:me-2 sm:h-8 sm:w-56 sm:justify-start sm:bg-muted sm:ps-3 sm:pe-1.5 xl:w-64">
+          <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 sm:hidden" aria-hidden="true">
+  
+  <path phx-r d="m21 21-4.34-4.34"></path>
+  <circle phx-r cx="11" cy="11" r="8"></circle>
+
+</svg>
+          <span class="sr-only min-w-0 flex-1 truncate text-start sm:not-sr-only">
+            Tafuta kwenye nyaraka…
+          </span>
+          <kbd phx-r data-slot="kbd" class="pointer-events-none h-5 w-fit min-w-5 items-center justify-center gap-1 rounded-sm px-1 font-sans text-xs font-medium text-muted-foreground select-none [&amp;_svg:not([class*=&#39;size-&#39;])]:size-3 [[data-slot=tooltip-content]_&amp;]:bg-background/20 [[data-slot=tooltip-content]_&amp;]:text-background dark:[[data-slot=tooltip-content]_&amp;]:bg-background/10 hidden bg-background sm:inline-flex" aria-hidden="true">
+  
+            <span phx-r class="hidden [[data-mac]_&]:inline">⌘K</span>
+            <span phx-r class="[[data-mac]_&]:hidden">Ctrl K</span>
+          
+</kbd>
+        </button>
+        <a phx-r href="https://github.com/algolab-cloud/mojaui" class="shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 hidden sm:inline-flex" data-slot="button" data-size="sm" data-variant="ghost">
+  
+          Msimbo <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0" aria-hidden="true">
+  
+  <path phx-r d="M15 3h6v6"></path>
+  <path phx-r d="M10 14 21 3"></path>
+  <path phx-r d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+
+</svg>
+        
+</a>
+        <div class="hidden sm:block">
+          <nav phx-r id="language-switch" aria-label="Lugha" class="flex">
+  <div phx-r id="language-menu" data-moja-id="language-menu" class="inline-block" data-moja-root="ignore" phx-update="ignore" data-moja-value="" data-moja-open="false" data-moja-items="" data-slot="dropdown-menu">
+  
+  <ui-menu phx-r data-moja-el id="language-menu-menu" class="contents" presentation="auto" pending-announcement="Inapakia">
+    
+    <ui-menu-trigger phx-r data-slot="dropdown-menu-trigger" class="inline-flex">
+  
+      <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 h-8 rounded-md has-[&gt;svg]:px-2.5 gap-1.5 px-2 uppercase" data-slot="button" data-variant="ghost" data-size="sm">
+  
+        <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="shrink-0 size-4">
+  
+      <path d="m5 8 6 6"></path><path d="m4 14 6-6 2-3"></path><path d="M2 5h12"></path><path d="M7 2h1"></path><path d="m22 22-5-10-5 10"></path><path d="M14 18h6"></path>
+    
+</svg>
+        <span phx-r class="sr-only">Lugha: Kiswahili</span>
+        <span phx-r class="text-xs">sw</span>
+      
+</button>
+    
+</ui-menu-trigger>
+    <ui-menu-content phx-r hidden data-slot="dropdown-menu-content" side="bottom" align="end" align-offset="0" side-offset="4" class="z-50 m-0 max-h-(--available-height) min-w-[8rem] origin-(--transform-origin) overflow-x-hidden overflow-y-auto rounded-md border bg-popover p-1 text-popover-foreground shadow-md transition-[opacity,scale] duration-100 data-starting-style:scale-95 data-starting-style:opacity-0 data-ending-style:scale-95 data-ending-style:opacity-0 motion-reduce:transition-none">
+  
+      <ui-menu-item phx-r as-child class="contents">
+  <a phx-r href="/mojaui/docs/forms/" class="relative flex cursor-default items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-hidden select-none data-highlighted:bg-accent data-highlighted:text-accent-foreground data-disabled:pointer-events-none data-disabled:opacity-50 data-inset:ps-8 data-[variant=destructive]:text-destructive data-[variant=destructive]:data-highlighted:bg-destructive/10 data-[variant=destructive]:data-highlighted:text-destructive dark:data-[variant=destructive]:data-highlighted:bg-destructive/20 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 [&amp;_svg:not([class*=&#39;text-&#39;])]:text-muted-foreground data-[variant=destructive]:*:[svg]:text-destructive!" lang="en" data-slot="dropdown-menu-item" data-variant="default">
+    
+        English
+        <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 ms-auto invisible" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+      
+  </a>
+</ui-menu-item>
+<ui-menu-item phx-r as-child class="contents">
+  <a phx-r href="/mojaui/sw/docs/forms/" aria-current="true" class="relative flex cursor-default items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-hidden select-none data-highlighted:bg-accent data-highlighted:text-accent-foreground data-disabled:pointer-events-none data-disabled:opacity-50 data-inset:ps-8 data-[variant=destructive]:text-destructive data-[variant=destructive]:data-highlighted:bg-destructive/10 data-[variant=destructive]:data-highlighted:text-destructive dark:data-[variant=destructive]:data-highlighted:bg-destructive/20 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 [&amp;_svg:not([class*=&#39;text-&#39;])]:text-muted-foreground data-[variant=destructive]:*:[svg]:text-destructive!" lang="sw" data-slot="dropdown-menu-item" data-variant="default">
+    
+        Kiswahili
+        <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 ms-auto" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+      
+  </a>
+</ui-menu-item>
+
+    
+</ui-menu-content>
+  
+  </ui-menu>
+
+</div>
+</nav>
+        </div>
+        <button phx-r type="button" id="theme-toggle" class="inline-flex size-9 items-center justify-center rounded-md text-foreground hover:bg-accent hover:text-accent-foreground" phx-click="[[&quot;dispatch&quot;,{&quot;event&quot;:&quot;moja-docs:toggle-theme&quot;}]]" data-theme-toggle>
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="shrink-0 hidden size-4 dark:block">
+  
+      <circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path>
+    
+</svg>
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="shrink-0 size-4 dark:hidden">
+  
+      <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+    
+</svg>
+  <span class="sr-only">Badilisha mandhari</span>
+</button>
+      </div>
+    </div>
+  </header>
+
+  
+  <div class="mx-auto flex max-w-[90rem] gap-6 px-4 lg:px-6">
+    <div class="sticky top-14 hidden h-[calc(100svh-3.5rem)] w-60 shrink-0 lg:block">
+      <nav id="docs-nav" phx-hook="MojaUIDocsWeb.Layouts.NavScroll" aria-label="Nyaraka" class="docs-fade-y h-full overflow-y-auto overscroll-contain py-10 text-sm">
+        <div phx-r class="space-y-8 [&amp;_a]:flex [&amp;_a]:w-fit [&amp;_a]:items-center [&amp;_a]:rounded-md [&amp;_a]:px-2 [&amp;_a]:font-medium [&amp;_a]:transition-colors [&amp;_a:hover]:bg-accent [&amp;_a[aria-current]]:bg-accent [&amp;_a]:h-7.5 [&amp;_a]:text-[0.8125rem] [&amp;_a]:text-foreground">
+  <section data-section="guides-start">
+    <h2 class="mb-1.5 px-2 text-xs font-medium text-muted-foreground">Kuanza</h2>
+    <ul class="space-y-0.5">
+      <li>
+        <a phx-r href="/mojaui/sw/docs/introduction/" data-phx-link-state="push">Utangulizi</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/docs/installation/" data-phx-link-state="push">Usakinishaji</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/docs/cli/" data-phx-link-state="push">Amri</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/docs/blocks/" data-phx-link-state="push">Sehemu tayari</a>
+      </li>
+    </ul>
+  </section><section data-section="guides-look">
+    <h2 class="mb-1.5 px-2 text-xs font-medium text-muted-foreground">Mwonekano na lugha</h2>
+    <ul class="space-y-0.5">
+      <li>
+        <a phx-r href="/mojaui/sw/docs/theming/" data-phx-link-state="push">Mandhari</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/docs/dark-mode/" data-phx-link-state="push">Hali ya giza</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/docs/rtl/" data-phx-link-state="push">Kulia kwenda kushoto</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/docs/languages/" data-phx-link-state="push">Lugha</a>
+      </li>
+    </ul>
+  </section><section data-section="guides-build">
+    <h2 class="mb-1.5 px-2 text-xs font-medium text-muted-foreground">Kujenga skrini</h2>
+    <ul class="space-y-0.5">
+      <li>
+        <a phx-r href="/mojaui/sw/docs/forms/" data-phx-link-state="push" aria-current="page">Fomu</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/docs/data-table/" data-phx-link-state="push">Jedwali la data</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/docs/charts/" data-phx-link-state="push">Chati</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/docs/ai-chat/" data-phx-link-state="push">Mazungumzo ya AI</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/docs/javascript/" data-phx-link-state="push">JavaScript na hooks</a>
+      </li>
+    </ul>
+  </section><section data-section="guides-keep">
+    <h2 class="mb-1.5 px-2 text-xs font-medium text-muted-foreground">Ubora na utunzaji</h2>
+    <ul class="space-y-0.5">
+      <li>
+        <a phx-r href="/mojaui/sw/docs/testing/" data-phx-link-state="push">Majaribio</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/docs/accessibility/" data-phx-link-state="push">Ufikivu</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/docs/browser-support/" data-phx-link-state="push">Vivinjari vinavyotumika</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/docs/updating/" data-phx-link-state="push">Kusasisha</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/docs/registry/" data-phx-link-state="push">Rejista</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/docs/ai/" data-phx-link-state="push">Zana za AI</a>
+      </li>
+    </ul>
+  </section><section data-section="guides-more">
+    <h2 class="mb-1.5 px-2 text-xs font-medium text-muted-foreground">Zaidi</h2>
+    <ul class="space-y-0.5">
+      <li>
+        <a phx-r href="/mojaui/sw/docs/faq/" data-phx-link-state="push">Maswali na majibu</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/docs/changelog/" data-phx-link-state="push">Mabadiliko</a>
+      </li>
+    </ul>
+  </section><section data-section="components">
+    <h2 class="mb-1.5 px-2 text-xs font-medium text-muted-foreground">Vijenzi</h2>
+    <ul class="space-y-0.5">
+      <li>
+        <a phx-r href="/mojaui/sw/components/accordion/" data-phx-link-state="push">Accordion</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/alert/" data-phx-link-state="push">Alert</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/alert_dialog/" data-phx-link-state="push">Alert Dialog</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/aspect_ratio/" data-phx-link-state="push">Aspect Ratio</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/attachment/" data-phx-link-state="push">Attachment</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/audio_player/" data-phx-link-state="push">Audio Player</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/avatar/" data-phx-link-state="push">Avatar</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/badge/" data-phx-link-state="push">Badge</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/bar_list/" data-phx-link-state="push">Bar List</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/breadcrumb/" data-phx-link-state="push">Breadcrumb</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/bubble/" data-phx-link-state="push">Bubble</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/button/" data-phx-link-state="push">Button</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/button_group/" data-phx-link-state="push">Button Group</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/calendar/" data-phx-link-state="push">Calendar</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/card/" data-phx-link-state="push">Card</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/carousel/" data-phx-link-state="push">Carousel</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/chart/" data-phx-link-state="push">Chart</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/checkbox/" data-phx-link-state="push">Checkbox</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/code_block/" data-phx-link-state="push">Code Block</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/collapsible/" data-phx-link-state="push">Collapsible</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/combobox/" data-phx-link-state="push">Combobox</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/command/" data-phx-link-state="push">Command</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/context_menu/" data-phx-link-state="push">Context Menu</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/data_list/" data-phx-link-state="push">Data List</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/data_table/" data-phx-link-state="push">Data Table</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/date_input/" data-phx-link-state="push">Date Input</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/date_picker/" data-phx-link-state="push">Date Picker</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/date_range_filter/" data-phx-link-state="push">Date Range Filter</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/dialog/" data-phx-link-state="push">Dialog</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/drawer/" data-phx-link-state="push">Drawer</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/dropdown_menu/" data-phx-link-state="push">Dropdown Menu</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/dropdown_menu_extras/" data-phx-link-state="push">Dropdown Menu Extras</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/empty/" data-phx-link-state="push">Empty</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/field/" data-phx-link-state="push">Field</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/file_upload/" data-phx-link-state="push">File Upload</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/filter_chip/" data-phx-link-state="push">Filter Chip</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/form/" data-phx-link-state="push">Form</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/funnel_chart/" data-phx-link-state="push">Funnel Chart</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/hover_card/" data-phx-link-state="push">Hover Card</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/icon/" data-phx-link-state="push">Icon</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/input/" data-phx-link-state="push">Input</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/input_group/" data-phx-link-state="push">Input Group</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/input_otp/" data-phx-link-state="push">Input OTP</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/item/" data-phx-link-state="push">Item</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/kbd/" data-phx-link-state="push">Kbd</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/label/" data-phx-link-state="push">Label</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/list_state/" data-phx-link-state="push">List State</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/marker/" data-phx-link-state="push">Marker</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/menubar/" data-phx-link-state="push">Menubar</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/message/" data-phx-link-state="push">Message</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/message_scroller/" data-phx-link-state="push">Message Scroller</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/meter/" data-phx-link-state="push">Meter</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/native_select/" data-phx-link-state="push">Native Select</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/navigation_menu/" data-phx-link-state="push">Navigation Menu</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/number_input/" data-phx-link-state="push">Number Input</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/pagination/" data-phx-link-state="push">Pagination</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/panel/" data-phx-link-state="push">Panel</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/password_input/" data-phx-link-state="push">Password Input</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/phone_input/" data-phx-link-state="push">Phone Input</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/popover/" data-phx-link-state="push">Popover</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/progress/" data-phx-link-state="push">Progress</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/questionnaire/" data-phx-link-state="push">Questionnaire</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/radio_group/" data-phx-link-state="push">Radio Group</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/rating/" data-phx-link-state="push">Rating</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/resizable/" data-phx-link-state="push">Resizable</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/scroll_area/" data-phx-link-state="push">Scroll Area</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/segmented/" data-phx-link-state="push">Segmented</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/select/" data-phx-link-state="push">Select</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/separator/" data-phx-link-state="push">Separator</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/sheet/" data-phx-link-state="push">Sheet</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/sidebar/" data-phx-link-state="push">Sidebar</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/skeleton/" data-phx-link-state="push">Skeleton</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/slider/" data-phx-link-state="push">Slider</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/sonner/" data-phx-link-state="push">Sonner</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/spinner/" data-phx-link-state="push">Spinner</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/stat/" data-phx-link-state="push">Stat</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/stepper/" data-phx-link-state="push">Stepper</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/switch/" data-phx-link-state="push">Switch</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/table/" data-phx-link-state="push">Table</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/tabs/" data-phx-link-state="push">Tabs</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/tags_input/" data-phx-link-state="push">Tags Input</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/textarea/" data-phx-link-state="push">Textarea</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/time_chart/" data-phx-link-state="push">Time Chart</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/time_input/" data-phx-link-state="push">Time Input</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/timeline/" data-phx-link-state="push">Timeline</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/toggle/" data-phx-link-state="push">Toggle</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/toggle_group/" data-phx-link-state="push">Toggle Group</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/toolbar/" data-phx-link-state="push">Toolbar</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/tooltip/" data-phx-link-state="push">Tooltip</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/trace/" data-phx-link-state="push">Trace</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/tree/" data-phx-link-state="push">Tree</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/typography/" data-phx-link-state="push">Typography</a>
+      </li>
+    </ul>
+  </section><section data-section="ai">
+    <h2 class="mb-1.5 px-2 text-xs font-medium text-muted-foreground">AI</h2>
+    <ul class="space-y-0.5">
+      <li>
+        <a phx-r href="/mojaui/sw/components/chain_of_thought/" data-phx-link-state="push">Chain of Thought</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/chat/" data-phx-link-state="push">Chat</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/checkpoint/" data-phx-link-state="push">Checkpoint</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/confirmation/" data-phx-link-state="push">Confirmation</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/context/" data-phx-link-state="push">Context</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/file_tree/" data-phx-link-state="push">File Tree</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/inline_citation/" data-phx-link-state="push">Inline Citation</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/model_selector/" data-phx-link-state="push">Model Selector</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/plan/" data-phx-link-state="push">Plan</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/prompt_input/" data-phx-link-state="push">Prompt Input</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/queue/" data-phx-link-state="push">Queue</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/reasoning/" data-phx-link-state="push">Reasoning</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/sources/" data-phx-link-state="push">Sources</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/stack_trace/" data-phx-link-state="push">Stack Trace</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/subagent/" data-phx-link-state="push">Subagent</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/suggestion/" data-phx-link-state="push">Suggestion</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/task/" data-phx-link-state="push">Task</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/terminal/" data-phx-link-state="push">Terminal</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/test_results/" data-phx-link-state="push">Test Results</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/tool/" data-phx-link-state="push">Tool</a>
+      </li>
+    </ul>
+  </section><section data-section="blocks">
+    <h2 class="mb-1.5 px-2 text-xs font-medium text-muted-foreground">Sehemu tayari</h2>
+    <ul class="space-y-0.5">
+      <li>
+        <a phx-r href="/mojaui/sw/components/app_inbox/" data-phx-link-state="push">App Inbox</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/app_settings/" data-phx-link-state="push">App Settings</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/app_welcome/" data-phx-link-state="push">App Welcome</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/dashboard_full/" data-phx-link-state="push">Dashboard Full</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/dashboard_simple/" data-phx-link-state="push">Dashboard Simple</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/sidebar_both/" data-phx-link-state="push">Sidebar Both</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/sidebar_calendar/" data-phx-link-state="push">Sidebar Calendar</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/sidebar_columns/" data-phx-link-state="push">Sidebar Columns</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/sidebar_dialog/" data-phx-link-state="push">Sidebar Dialog</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/sidebar_dropdown/" data-phx-link-state="push">Sidebar Dropdown</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/sidebar_end/" data-phx-link-state="push">Sidebar End</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/sidebar_files/" data-phx-link-state="push">Sidebar Files</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/sidebar_floating/" data-phx-link-state="push">Sidebar Floating</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/sidebar_grouped/" data-phx-link-state="push">Sidebar Grouped</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/sidebar_icons/" data-phx-link-state="push">Sidebar Icons</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/sidebar_raised/" data-phx-link-state="push">Sidebar Raised</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/sidebar_simple/" data-phx-link-state="push">Sidebar Simple</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/sidebar_submenus/" data-phx-link-state="push">Sidebar Submenus</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/sidebar_teams/" data-phx-link-state="push">Sidebar Teams</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/sidebar_topbar/" data-phx-link-state="push">Sidebar Topbar</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/sign_in_card/" data-phx-link-state="push">Sign In Card</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/sign_in_code/" data-phx-link-state="push">Sign In Code</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/sign_in_email/" data-phx-link-state="push">Sign In Email</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/sign_in_muted/" data-phx-link-state="push">Sign In Muted</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/sign_in_reset/" data-phx-link-state="push">Sign In Reset</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/sign_in_simple/" data-phx-link-state="push">Sign In Simple</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/sign_in_split/" data-phx-link-state="push">Sign In Split</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/sign_up_card/" data-phx-link-state="push">Sign Up Card</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/sign_up_email/" data-phx-link-state="push">Sign Up Email</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/sign_up_muted/" data-phx-link-state="push">Sign Up Muted</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/sign_up_simple/" data-phx-link-state="push">Sign Up Simple</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/sign_up_split/" data-phx-link-state="push">Sign Up Split</a>
+      </li>
+    </ul>
+  </section>
+</div>
+      </nav>
+      
+      <script>
+        window.mojaDocsNav && window.mojaDocsNav()
+      </script>
+      </div>
+
+    <main id="content" class="min-w-0 flex-1">
+      
+  <div phx-r class="min-w-0 xl:grid xl:grid-cols-[minmax(0,1fr)_14rem] xl:gap-10">
+  <article id="guide" class="mx-auto w-full min-w-0 pt-8 pb-16 lg:pt-10 max-w-160" data-page="forms">
+    <header>
+      <div class="flex items-start justify-between gap-4">
+        <h1 class="min-w-0 scroll-m-20 text-3xl font-semibold tracking-tight wrap-break-word">
+          Fomu
+        </h1>
+        <div class="flex shrink-0 items-center gap-2 pt-0.5">
+          <div phx-r id="copy-page" phx-hook="MojaUIDocsWeb.DocComponents.CopyPage" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;data-copied&quot;]}]]" data-markdown="/mojaui/sw/docs/forms.md" data-copied-text="Ukurasa umenakiliwa" data-failed-text="Imeshindwa kunakili ukurasa" class="group/copy hidden items-center rounded-md bg-secondary text-secondary-foreground sm:flex">
+  <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 h-8 gap-1.5 rounded-md has-[&gt;svg]:px-2.5 rounded-e-none px-2.5" data-slot="button" data-variant="ghost" data-size="sm" data-copy-page>
+  
+    <span phx-r class="inline-flex">
+      <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 group-data-[copied=true]/copy:hidden" aria-hidden="true">
+  
+  <rect phx-r width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
+  <path phx-r d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
+
+</svg>
+      <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 hidden group-data-[copied=true]/copy:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+    </span>
+    Nakili ukurasa
+  
+</button>
+  <span class="h-4 w-px bg-border" aria-hidden="true"></span>
+  <div phx-r id="docs-page-menu" data-moja-id="docs-page-menu" class="inline-block" data-moja-root="ignore" phx-update="ignore" data-moja-value="" data-moja-open="false" data-moja-items="" data-slot="dropdown-menu">
+  
+  <ui-menu phx-r data-moja-el id="docs-page-menu-menu" class="contents" presentation="auto" pending-announcement="Inapakia">
+    
+    <ui-menu-trigger phx-r data-slot="dropdown-menu-trigger" class="inline-flex">
+  
+      <button phx-r type="button" aria-label="Njia nyingine za kusoma ukurasa huu" class="inline-flex shrink-0 items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-8 w-7 rounded-s-none" data-slot="button" data-variant="ghost" data-size="icon-sm">
+  
+        <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0" aria-hidden="true">
+  
+  <path phx-r d="m6 9 6 6 6-6"></path>
+
+</svg>
+      
+</button>
+    
+</ui-menu-trigger>
+    <ui-menu-content phx-r hidden data-slot="dropdown-menu-content" side="bottom" align="end" align-offset="0" side-offset="4" class="z-50 m-0 max-h-(--available-height) min-w-[8rem] origin-(--transform-origin) overflow-x-hidden overflow-y-auto rounded-md border bg-popover p-1 text-popover-foreground shadow-md transition-[opacity,scale] duration-100 data-starting-style:scale-95 data-starting-style:opacity-0 data-ending-style:scale-95 data-ending-style:opacity-0 motion-reduce:transition-none">
+  
+      
+<ui-menu-item phx-r data-slot="dropdown-menu-item" data-variant="default" class="relative flex cursor-default items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-hidden select-none data-highlighted:bg-accent data-highlighted:text-accent-foreground data-disabled:pointer-events-none data-disabled:opacity-50 data-inset:ps-8 data-[variant=destructive]:text-destructive data-[variant=destructive]:data-highlighted:bg-destructive/10 data-[variant=destructive]:data-highlighted:text-destructive dark:data-[variant=destructive]:data-highlighted:bg-destructive/20 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 [&amp;_svg:not([class*=&#39;text-&#39;])]:text-muted-foreground data-[variant=destructive]:*:[svg]:text-destructive!" phx-click="[[&quot;dispatch&quot;,{&quot;to&quot;:&quot;#copy-page&quot;,&quot;event&quot;:&quot;moja-docs:copy-page&quot;}]]">
+  
+        <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0" aria-hidden="true">
+  
+  <rect phx-r width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
+  <path phx-r d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
+
+</svg> Nakili kama Markdown
+      
+</ui-menu-item>
+      <ui-menu-item phx-r as-child class="contents">
+  <a phx-r href="/mojaui/sw/docs/forms.md" class="relative flex cursor-default items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-hidden select-none data-highlighted:bg-accent data-highlighted:text-accent-foreground data-disabled:pointer-events-none data-disabled:opacity-50 data-inset:ps-8 data-[variant=destructive]:text-destructive data-[variant=destructive]:data-highlighted:bg-destructive/10 data-[variant=destructive]:data-highlighted:text-destructive dark:data-[variant=destructive]:data-highlighted:bg-destructive/20 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 [&amp;_svg:not([class*=&#39;text-&#39;])]:text-muted-foreground data-[variant=destructive]:*:[svg]:text-destructive!" data-slot="dropdown-menu-item" data-variant="default">
+    
+        <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0" aria-hidden="true">
+  
+  <path phx-r d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"></path>
+  <path phx-r d="M14 2v5a1 1 0 0 0 1 1h5"></path>
+  <path phx-r d="M10 9H8"></path>
+  <path phx-r d="M16 13H8"></path>
+  <path phx-r d="M16 17H8"></path>
+
+</svg> Tazama kama Markdown
+      
+  </a>
+</ui-menu-item>
+
+    
+</ui-menu-content>
+  
+  </ui-menu>
+
+</div>
+  <span id="copy-page-status" role="status" class="sr-only" phx-update="ignore"></span>
+</div>
+
+          <a phx-r href="/mojaui/sw/docs/languages/" data-phx-link-state="push" title="Lugha" class="inline-flex shrink-0 items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 bg-secondary text-secondary-foreground hover:bg-secondary/80 size-8" aria-label="Ukurasa uliotangulia: Lugha" data-slot="button" data-size="icon-sm" data-variant="secondary">
+  
+            <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 rtl:-scale-x-100" aria-hidden="true">
+  
+  <path phx-r d="m12 19-7-7 7-7"></path>
+  <path phx-r d="M19 12H5"></path>
+
+</svg>
+          
+</a>
+          <a phx-r href="/mojaui/sw/docs/data-table/" data-phx-link-state="push" title="Jedwali la data" class="inline-flex shrink-0 items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 bg-secondary text-secondary-foreground hover:bg-secondary/80 size-8" aria-label="Ukurasa unaofuata: Jedwali la data" data-slot="button" data-size="icon-sm" data-variant="secondary">
+  
+            <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 rtl:-scale-x-100" aria-hidden="true">
+  
+  <path phx-r d="M5 12h14"></path>
+  <path phx-r d="m12 5 7 7-7 7"></path>
+
+</svg>
+          
+</a>
+        </div>
+      </div>
+      <p id="guide-description" class="mt-2 text-base text-balance text-muted-foreground">
+        Fomu ndani ya MojaUI ni fomu ya Phoenix. Phoenix ina <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">&lt;.form&gt;</code>, <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">to_form/2</code>, params na ukaguzi. MojaUI ina vidhibiti, na inaunganisha kila kimoja na lebo yake, maelezo yake na kosa lake.
+      </p>
+    </header>
+
+    <div class="mt-8">
+    
+      
+          <div phx-r class="wrap-break-word ">
+  
+    
+        <p class="mt-5 leading-7 first:mt-0">Jaribu hii: acha uga mmoja tupu, au itume kama ilivyo.</p>
+    
+  
+</div>
+        
+    
+      
+          <figure phx-r id="guide-example-form-signup" data-example="form/signup" class="mt-8">
+  <div phx-r class="rounded-xl border " data-example-frame>
+  
+  <div id="guide-form-preview-signup" phx-hook="MojaUIDocsWeb.ExampleFrame.Reach" class="flex min-h-72 items-center justify-center-safe max-sm:overflow-x-auto p-4 sm:p-10">
+    <div data-moja-part="1" phx-r id="guide-form-example-live-signup" class="w-full max-w-xl">
+  <form phx-r phx-submit="save" phx-change="validate" phx-target="1" class="grid gap-6" id="guide-form-example-live-signup-form">
+  
+  
+  
+    <div phx-r role="group" data-slot="field" data-orientation="vertical" class="group/field flex w-full data-[invalid=true]:text-destructive flex-col gap-2 [&amp;&gt;*]:w-full [&amp;&gt;.sr-only]:w-auto">
+  
+    <label phx-r for="signup_name" class="items-center text-sm font-medium select-none group-data-[disabled=true]:pointer-events-none group-data-[disabled=true]:opacity-50 peer-disabled:cursor-not-allowed peer-disabled:opacity-50 group/field-label peer/field-label flex w-fit gap-2 leading-none group-data-[disabled=true]/field:opacity-50 has-[&gt;[data-slot=field]]:w-full has-[&gt;[data-slot=field]]:flex-col has-[&gt;[data-slot=field]]:rounded-md has-[&gt;[data-slot=field]]:border [&amp;&gt;*]:data-[slot=field]:p-4 has-data-[state=checked]:border-primary has-data-[state=checked]:bg-primary/5 dark:has-data-[state=checked]:bg-primary/10" id="signup_name-label" data-slot="field-label">
+  
+      Jina
+    
+</label>
+    
+      <input phx-r type="text" id="signup_name" name="signup[name]" data-slot="input" class="w-full min-w-0 rounded-md border border-input bg-transparent px-3 py-1 text-base shadow-xs transition-[color,box-shadow] outline-none selection:bg-primary selection:text-primary-foreground file:inline-flex file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 md:text-sm dark:bg-input/30 focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring aria-invalid:border-destructive aria-invalid:ring-destructive/20 aria-invalid:focus-visible:ring-destructive dark:aria-invalid:ring-destructive/40 h-9 file:h-7" autocomplete="name">
+    
+    
+    
+  
+</div>
+    <div phx-r role="group" data-slot="field" data-orientation="vertical" class="group/field flex w-full data-[invalid=true]:text-destructive flex-col gap-2 [&amp;&gt;*]:w-full [&amp;&gt;.sr-only]:w-auto">
+  
+    <label phx-r for="signup_email" class="items-center text-sm font-medium select-none group-data-[disabled=true]:pointer-events-none group-data-[disabled=true]:opacity-50 peer-disabled:cursor-not-allowed peer-disabled:opacity-50 group/field-label peer/field-label flex w-fit gap-2 leading-none group-data-[disabled=true]/field:opacity-50 has-[&gt;[data-slot=field]]:w-full has-[&gt;[data-slot=field]]:flex-col has-[&gt;[data-slot=field]]:rounded-md has-[&gt;[data-slot=field]]:border [&amp;&gt;*]:data-[slot=field]:p-4 has-data-[state=checked]:border-primary has-data-[state=checked]:bg-primary/5 dark:has-data-[state=checked]:bg-primary/10" id="signup_email-label" data-slot="field-label">
+  
+      Barua pepe
+    
+</label>
+    
+      <input phx-r type="email" id="signup_email" name="signup[email]" data-slot="input" class="w-full min-w-0 rounded-md border border-input bg-transparent px-3 py-1 text-base shadow-xs transition-[color,box-shadow] outline-none selection:bg-primary selection:text-primary-foreground file:inline-flex file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 md:text-sm dark:bg-input/30 focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring aria-invalid:border-destructive aria-invalid:ring-destructive/20 aria-invalid:focus-visible:ring-destructive dark:aria-invalid:ring-destructive/40 h-9 file:h-7" aria-describedby="signup_email-description" autocomplete="email">
+    
+    <p phx-r id="signup_email-description" data-slot="field-description" class="text-sm leading-normal font-normal text-muted-foreground group-has-[[data-orientation=horizontal]]/field:text-balance last:mt-0 nth-last-2:-mt-1 [[data-variant=legend]+&amp;]:-mt-1.5 [&amp;&gt;a]:underline [&amp;&gt;a]:underline-offset-4 [&amp;&gt;a:hover]:text-primary">
+  
+      Tunaitumia kukutumia risiti yako.
+    
+</p>
+    
+  
+</div>
+    <div phx-r role="group" data-slot="field" data-orientation="vertical" class="group/field flex w-full data-[invalid=true]:text-destructive flex-col gap-2 [&amp;&gt;*]:w-full [&amp;&gt;.sr-only]:w-auto">
+  
+    <label phx-r for="signup_password" class="items-center text-sm font-medium select-none group-data-[disabled=true]:pointer-events-none group-data-[disabled=true]:opacity-50 peer-disabled:cursor-not-allowed peer-disabled:opacity-50 group/field-label peer/field-label flex w-fit gap-2 leading-none group-data-[disabled=true]/field:opacity-50 has-[&gt;[data-slot=field]]:w-full has-[&gt;[data-slot=field]]:flex-col has-[&gt;[data-slot=field]]:rounded-md has-[&gt;[data-slot=field]]:border [&amp;&gt;*]:data-[slot=field]:p-4 has-data-[state=checked]:border-primary has-data-[state=checked]:bg-primary/5 dark:has-data-[state=checked]:bg-primary/10" id="signup_password-label" data-slot="field-label">
+  
+      Nenosiri
+    
+</label>
+    
+      <input phx-r type="password" id="signup_password" name="signup[password]" data-slot="input" class="w-full min-w-0 rounded-md border border-input bg-transparent px-3 py-1 text-base shadow-xs transition-[color,box-shadow] outline-none selection:bg-primary selection:text-primary-foreground file:inline-flex file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 md:text-sm dark:bg-input/30 focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring aria-invalid:border-destructive aria-invalid:ring-destructive/20 aria-invalid:focus-visible:ring-destructive dark:aria-invalid:ring-destructive/40 h-9 file:h-7" autocomplete="new-password">
+    
+    
+    
+  
+</div>
+    <div phx-r role="group" data-slot="field" data-orientation="vertical" class="group/field flex w-full data-[invalid=true]:text-destructive flex-col gap-2 [&amp;&gt;*]:w-full [&amp;&gt;.sr-only]:w-auto">
+  
+    <label phx-r for="signup_country" class="items-center text-sm font-medium select-none group-data-[disabled=true]:pointer-events-none group-data-[disabled=true]:opacity-50 peer-disabled:cursor-not-allowed peer-disabled:opacity-50 group/field-label peer/field-label flex w-fit gap-2 leading-none group-data-[disabled=true]/field:opacity-50 has-[&gt;[data-slot=field]]:w-full has-[&gt;[data-slot=field]]:flex-col has-[&gt;[data-slot=field]]:rounded-md has-[&gt;[data-slot=field]]:border [&amp;&gt;*]:data-[slot=field]:p-4 has-data-[state=checked]:border-primary has-data-[state=checked]:bg-primary/5 dark:has-data-[state=checked]:bg-primary/10" id="signup_country-label" data-slot="field-label">
+  
+      Nchi
+    
+</label>
+    
+      <div phx-r data-slot="native-select-wrapper" class="group/native-select relative w-full has-[select:disabled]:opacity-50">
+  <select id="signup_country" name="signup[country]" data-slot="native-select" data-size="default" class="h-9 w-full min-w-0 appearance-none rounded-md border border-input bg-transparent px-3 py-2 pe-9 text-sm shadow-xs transition-[color,box-shadow] selection:bg-primary selection:text-primary-foreground placeholder:text-muted-foreground disabled:pointer-events-none disabled:cursor-not-allowed data-[size=sm]:h-8 data-[size=sm]:py-1 dark:bg-input/30 dark:hover:bg-input/50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40">
+    <option value="">Chagua nchi</option>
+    <option value="ke">Kenya</option><option value="tz">Tanzania</option><option value="ug">Uganda</option>
+    
+  </select>
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 pointer-events-none absolute end-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground opacity-50 select-none" aria-hidden="true" data-slot="native-select-icon">
+  
+  <path phx-r d="m6 9 6 6 6-6"></path>
+
+</svg>
+</div>
+    
+    
+    
+  
+</div>
+    <div phx-r role="group" data-slot="field" data-orientation="vertical" class="group/field flex w-full data-[invalid=true]:text-destructive flex-col gap-2 [&amp;&gt;*]:w-full [&amp;&gt;.sr-only]:w-auto">
+  
+    <label phx-r for="signup_plan" class="items-center text-sm font-medium select-none group-data-[disabled=true]:pointer-events-none group-data-[disabled=true]:opacity-50 peer-disabled:cursor-not-allowed peer-disabled:opacity-50 group/field-label peer/field-label flex w-fit gap-2 leading-none group-data-[disabled=true]/field:opacity-50 has-[&gt;[data-slot=field]]:w-full has-[&gt;[data-slot=field]]:flex-col has-[&gt;[data-slot=field]]:rounded-md has-[&gt;[data-slot=field]]:border [&amp;&gt;*]:data-[slot=field]:p-4 has-data-[state=checked]:border-primary has-data-[state=checked]:bg-primary/5 dark:has-data-[state=checked]:bg-primary/10" id="signup_plan-label" data-slot="field-label">
+  
+      Mpango
+    
+</label>
+    
+      <div phx-r role="radiogroup" id="signup_plan" data-slot="radio-group" data-orientation="vertical" class="grid gap-3" aria-describedby="signup_plan-description" aria-labelledby="signup_plan-label">
+  <div data-slot="radio-group-row" class="flex items-start gap-3">
+    <span phx-r data-slot="radio-group-item-wrapper" class="relative inline-flex size-4 shrink-0 mt-px">
+  <input type="radio" id="signup_plan-free" name="signup[plan]" value="free" checked data-slot="radio-group-item" class="peer aspect-square size-4 shrink-0 appearance-none rounded-full border border-muted-foreground text-primary shadow-xs transition-[color,box-shadow] disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:bg-input/30 dark:aria-invalid:ring-destructive/40">
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 pointer-events-none absolute inset-0 m-auto hidden size-2 fill-primary peer-checked:block" aria-hidden="true">
+  
+  <circle phx-r cx="12" cy="12" r="10"></circle>
+
+</svg>
+</span>
+    <div class="grid gap-1.5">
+      <label phx-r for="signup_plan-free" class="flex items-center gap-2 text-sm leading-none font-medium select-none group-data-[disabled=true]:pointer-events-none group-data-[disabled=true]:opacity-50 peer-disabled:cursor-not-allowed peer-disabled:opacity-50" data-slot="label">
+  Bure
+</label>
+      
+    </div>
+  </div><div data-slot="radio-group-row" class="flex items-start gap-3">
+    <span phx-r data-slot="radio-group-item-wrapper" class="relative inline-flex size-4 shrink-0 mt-px">
+  <input type="radio" id="signup_plan-pro" name="signup[plan]" value="pro" data-slot="radio-group-item" class="peer aspect-square size-4 shrink-0 appearance-none rounded-full border border-muted-foreground text-primary shadow-xs transition-[color,box-shadow] disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:bg-input/30 dark:aria-invalid:ring-destructive/40">
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 pointer-events-none absolute inset-0 m-auto hidden size-2 fill-primary peer-checked:block" aria-hidden="true">
+  
+  <circle phx-r cx="12" cy="12" r="10"></circle>
+
+</svg>
+</span>
+    <div class="grid gap-1.5">
+      <label phx-r for="signup_plan-pro" class="flex items-center gap-2 text-sm leading-none font-medium select-none group-data-[disabled=true]:pointer-events-none group-data-[disabled=true]:opacity-50 peer-disabled:cursor-not-allowed peer-disabled:opacity-50" data-slot="label">
+  Kitaalamu
+</label>
+      
+    </div>
+  </div>
+  
+        
+</div>
+    
+    <p phx-r id="signup_plan-description" data-slot="field-description" class="text-sm leading-normal font-normal text-muted-foreground group-has-[[data-orientation=horizontal]]/field:text-balance last:mt-0 nth-last-2:-mt-1 [[data-variant=legend]+&amp;]:-mt-1.5 [&amp;&gt;a]:underline [&amp;&gt;a]:underline-offset-4 [&amp;&gt;a:hover]:text-primary">
+  
+      Unaweza kubadilisha baadaye.
+    
+</p>
+    
+  
+</div>
+    <div phx-r role="group" data-slot="field" data-orientation="horizontal" class="group/field flex w-full data-[invalid=true]:text-destructive flex-row items-center gap-3 [&amp;&gt;[data-slot=field-label]]:flex-auto has-[&gt;[data-slot=field-content]]:items-start has-[&gt;[data-slot=field-content]]:[&amp;&gt;[role=checkbox],[role=radio]]:mt-px">
+  
+    <div data-slot="field-content" class="group/field-content flex flex-1 flex-col gap-1.5 leading-snug">
+      <label phx-r for="signup_terms" class="items-center text-sm font-medium select-none group-data-[disabled=true]:pointer-events-none group-data-[disabled=true]:opacity-50 peer-disabled:cursor-not-allowed peer-disabled:opacity-50 group/field-label peer/field-label flex w-fit gap-2 leading-none group-data-[disabled=true]/field:opacity-50 has-[&gt;[data-slot=field]]:w-full has-[&gt;[data-slot=field]]:flex-col has-[&gt;[data-slot=field]]:rounded-md has-[&gt;[data-slot=field]]:border [&amp;&gt;*]:data-[slot=field]:p-4 has-data-[state=checked]:border-primary has-data-[state=checked]:bg-primary/5 dark:has-data-[state=checked]:bg-primary/10" id="signup_terms-label" data-slot="field-label">
+  
+        Kubali masharti na vigezo
+      
+</label>
+      <p phx-r id="signup_terms-description" data-slot="field-description" class="text-sm leading-normal font-normal text-muted-foreground group-has-[[data-orientation=horizontal]]/field:text-balance last:mt-0 nth-last-2:-mt-1 [[data-variant=legend]+&amp;]:-mt-1.5 [&amp;&gt;a]:underline [&amp;&gt;a]:underline-offset-4 [&amp;&gt;a:hover]:text-primary">
+  
+        Unaweza kuyasoma wakati wowote.
+      
+</p>
+      
+    </div>
+    
+      <span phx-r data-slot="checkbox-wrapper" class="relative inline-flex size-4 shrink-0 group-data-[orientation=horizontal]/field:order-first">
+  <input type="hidden" name="signup[terms]" value="false">
+  <input type="checkbox" id="signup_terms" name="signup[terms]" value="true" data-slot="checkbox" class="peer size-4 shrink-0 appearance-none rounded-xs border border-muted-foreground shadow-xs transition-shadow disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 checked:border-primary checked:bg-primary data-[indeterminate=true]:border-primary data-[indeterminate=true]:bg-primary dark:bg-input/30 dark:aria-invalid:ring-destructive/40 dark:checked:bg-primary dark:data-[indeterminate=true]:bg-primary" aria-describedby="signup_terms-description">
+  
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 pointer-events-none absolute inset-0 m-auto hidden size-3.5 text-primary-foreground peer-checked:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+  
+</span>
+    
+  
+</div>
+    <button phx-r type="submit" class="inline-flex shrink-0 items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 bg-primary text-primary-foreground hover:bg-primary/90 h-9 px-4 py-2 has-[&gt;svg]:px-3" data-slot="button" data-variant="default" data-size="default">
+  
+      Fungua akaunti
+    
+</button>
+    
+  
+</form>
+</div>
+  </div>
+  <div class="border-t">
+    <div data-moja-part="0" phx-r id="guide-form-code-signup" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
+  
+  <div id="guide-form-code-signup-body" aria-hidden="true" inert class="h-28 overflow-hidden">
+    
+    <figure phx-r id="guide-form-code-signup-start" phx-hook="MojaUI.Components.CodeBlock.CodeBlock" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;data-copied&quot;,&quot;data-expanded&quot;,&quot;data-more-end&quot;]}]]" data-slot="code-block" data-copied-text="Msimbo umenakiliwa" data-failed-text="Haikuweza kunakili" class="group/code-block relative m-0 min-w-0 overflow-hidden text-foreground max-sm:[&amp;&gt;[data-slot=code-block-pre]]:me-12 max-sm:[&amp;&gt;[data-slot=code-block-pre]]:pe-2 rounded-none bg-transparent [&amp;_[data-code-block-copy]]:hidden [&amp;_pre]:overflow-hidden">
+  
+  <button phx-r type="button" aria-label="Nakili msimbo" class="inline-flex shrink-0 items-center justify-center gap-2 text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-6 rounded-md [&amp;_svg:not([class*=&#39;size-&#39;])]:size-3 absolute end-2 z-10 bg-muted top-3" data-slot="button" data-variant="ghost" data-size="icon-xs" data-code="defmodule MyAppWeb.FormSignup do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Button" data-code-block-copy>
+  
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 group-data-[copied=true]/code-block:hidden" aria-hidden="true">
+  
+  <rect phx-r width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
+  <path phx-r d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
+
+</svg>
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 hidden group-data-[copied=true]/code-block:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+
+</button>
+  <pre id="guide-form-code-signup-start-code" dir="ltr" data-slot="code-block-pre" tabindex="0" style="" class="m-0 overflow-x-auto bg-transparent font-mono outline-none focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring py-4 text-sm leading-6 group-data-more-end/code-block:mask-r-from-[calc(100%-2.5rem)]"><code data-slot="code-block-code" data-line-numbers="true" data-language="elixir" style="--gutter: 2ch; counter-reset: line 0" class="block min-w-full w-max"><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]"><span class="hl-k">defmodule</span><span class=""> </span><span class="hl-n">MyAppWeb.FormSignup</span><span class=""> </span><span class="hl-k">do</span>
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]"><span class="">  </span><span class="hl-k">use</span><span class=""> </span><span class="hl-n">MyAppWeb</span><span class="">, </span><span class="hl-n">:live_component</span>
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]">
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]"><span class="">  </span><span class="hl-k">import</span><span class=""> </span><span class="hl-n">MyAppWeb.Components.UI.Button</span>
+</span></code></pre>
+  
+  <span data-slot="code-block-status" role="status" aria-live="polite" class="sr-only" phx-update="ignore" id="guide-form-code-signup-start-status"></span>
+</figure>
+
+  </div>
+  <div id="guide-form-code-signup-foot" class="flex justify-center absolute inset-0 items-center bg-linear-to-t from-background/90 to-transparent">
+    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="guide-form-code-signup-toggle" aria-label="Tazama msimbo: Jisajili" phx-click="toggle" phx-target="2" aria-expanded="false">
+  
+      Tazama msimbo
+    
+</button>
+  </div>
+</div>
+  </div>
+</div>
+
+  <figcaption class="mt-2 flex flex-wrap items-center justify-between gap-2 text-sm text-muted-foreground">
+    <span>Jisajili</span>
+    <a phx-r href="/mojaui/sw/components/form/" data-phx-link-state="push" class="font-medium text-link underline underline-offset-4">
+      Mifano zaidi
+    </a>
+  </figcaption>
+</figure>
+      
+    
+      
+          <div phx-r class="wrap-break-word mt-8">
+  
+    
+        <p class="mt-5 leading-7 first:mt-0">Msimbo wake ndio faili inayoendeshwa na ukurasa huu. Ya pili, yenye mipangilio, iko kwenye <a class="font-medium text-link underline underline-offset-4" href="/mojaui/sw/components/form/">ukurasa wa form</a>.</p>
+    
+  
+    
+        <h2 id="kwa-changeset" class="scroll-m-20 text-xl font-semibold tracking-tight mt-10 first:mt-0"><a href="#kwa-changeset" class="underline-offset-4 hover:underline">Kwa changeset</a></h2>
+    
+  
+    
+        <p class="mt-5 leading-7 first:mt-0">Fomu nyingi katika programu ya Phoenix zinasimama juu ya changeset ya Ecto. Hii ni moja nzima:</p>
+    
+  
+    
+        <figure phx-r id="guide-2-code-3" phx-hook="MojaUI.Components.CodeBlock.CodeBlock" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;data-copied&quot;,&quot;data-expanded&quot;,&quot;data-more-end&quot;]}]]" data-slot="code-block" data-copied-text="Msimbo umenakiliwa" data-failed-text="Haikuweza kunakili" class="group/code-block relative m-0 min-w-0 overflow-hidden rounded-lg bg-muted/60 text-foreground max-sm:[&amp;&gt;[data-slot=code-block-pre]]:me-12 max-sm:[&amp;&gt;[data-slot=code-block-pre]]:pe-2 mt-5">
+  
+  <button phx-r type="button" aria-label="Nakili msimbo" class="inline-flex shrink-0 items-center justify-center gap-2 text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-6 rounded-md [&amp;_svg:not([class*=&#39;size-&#39;])]:size-3 absolute end-2 z-10 bg-muted top-3" data-slot="button" data-variant="ghost" data-size="icon-xs" data-code="defmodule MyAppWeb.OrderLive.New do
+  use MyAppWeb, :live_view
+
+  alias MyApp.Repo
+  alias MyApp.Sales.Order
+
+  @new %Order{status: &quot;pending&quot;}
+
+  def mount(_params, _session, socket),
+    do: {:ok, assign(socket, form: to_form(Order.changeset(@new, %{})))}
+
+  def handle_event(&quot;validate&quot;, %{&quot;order&quot; =&gt; params}, socket) do
+    changeset = Order.changeset(@new, params)
+    {:noreply, assign(socket, form: to_form(changeset, action: :validate))}
+  end
+
+  def handle_event(&quot;save&quot;, %{&quot;order&quot; =&gt; params}, socket) do
+    case Repo.insert(Order.changeset(@new, params)) do
+      {:ok, order} -&gt;
+        {:noreply,
+         socket
+         |&gt; put_flash(:info, &quot;Saved #{order.number}&quot;)
+         |&gt; push_navigate(to: ~p&quot;/orders&quot;)}
+
+      {:error, changeset} -&gt;
+        {:noreply, assign(socket, form: to_form(changeset))}
+    end
+  end
+
+  def render(assigns) do
+    ~H&quot;&quot;&quot;
+    &lt;Layouts.app flash={@flash}&gt;
+      &lt;.form for={@form} id=&quot;order-form&quot; phx-change=&quot;validate&quot; phx-submit=&quot;save&quot; class=&quot;grid gap-6&quot;&gt;
+        &lt;.field :let={c} field={@form[:number]} label=&quot;Order number&quot;&gt;
+          &lt;.input {c} /&gt;
+        &lt;/.field&gt;
+        &lt;.field :let={c} field={@form[:customer]} label=&quot;Customer&quot;&gt;
+          &lt;.input {c} autocomplete=&quot;name&quot; /&gt;
+        &lt;/.field&gt;
+        &lt;.field :let={c} field={@form[:amount]} label=&quot;Amount&quot; description=&quot;Whole shillings.&quot;&gt;
+          &lt;.input {c} type=&quot;number&quot; min=&quot;0&quot; /&gt;
+        &lt;/.field&gt;
+        &lt;.field :let={c} field={@form[:placed_on]} label=&quot;Date&quot;&gt;
+          &lt;.input {c} type=&quot;date&quot; /&gt;
+        &lt;/.field&gt;
+        &lt;.field :let={c} field={@form[:status]} label=&quot;Status&quot;&gt;
+          &lt;.select {c} label=&quot;Status&quot; options={[{&quot;Pending&quot;, &quot;pending&quot;}, {&quot;Paid&quot;, &quot;paid&quot;}]} /&gt;
+        &lt;/.field&gt;
+        &lt;.button type=&quot;submit&quot; phx-disable-with=&quot;Saving&quot;&gt;Save&lt;/.button&gt;
+      &lt;/.form&gt;
+    &lt;/Layouts.app&gt;
+    &quot;&quot;&quot;
+  end
+end" data-code-block-copy>
+  
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 group-data-[copied=true]/code-block:hidden" aria-hidden="true">
+  
+  <rect phx-r width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
+  <path phx-r d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
+
+</svg>
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 hidden group-data-[copied=true]/code-block:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+
+</button>
+  <pre id="guide-2-code-3-code" dir="ltr" data-slot="code-block-pre" tabindex="0" style="" class="m-0 overflow-x-auto bg-transparent font-mono outline-none focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring py-4 text-sm leading-6 group-data-more-end/code-block:mask-r-from-[calc(100%-2.5rem)]"><code data-slot="code-block-code" data-language="elixir" style="--gutter: 2ch; counter-reset: line 0" class="block min-w-full w-max"><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-4 pe-12"><span class="hl-k">defmodule</span><span class=""> </span><span class="hl-n">MyAppWeb.OrderLive.New</span><span class=""> </span><span class="hl-k">do</span>
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-4 pe-12"><span class="">  </span><span class="hl-k">use</span><span class=""> </span><span class="hl-n">MyAppWeb</span><span class="">, </span><span class="hl-n">:live_view</span>
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-4 pe-12">
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-4 pe-12"><span class="">  </span><span class="hl-k">alias</span><span class=""> </span><span class="hl-n">MyApp.Repo</span>
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-4 pe-12"><span class="">  </span><span class="hl-k">alias</span><span class=""> </span><span class="hl-n">MyApp.Sales.Order</span>
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-4 pe-12">
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-4 pe-12"><span class="">  </span><span class="hl-n">@new</span><span class=""> %</span><span class="hl-n">Order</span><span class="">{</span><span class="hl-n">status:</span><span class=""> </span><span class="hl-s">&quot;pending&quot;</span><span class="">}</span>
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-4 pe-12">
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-4 pe-12"><span class="">  </span><span class="hl-k">def</span><span class=""> </span><span class="hl-f">mount</span><span class="">(_params, _session, socket),</span>
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-4 pe-12"><span class="">    </span><span class="hl-n">do:</span><span class=""> {</span><span class="hl-n">:ok</span><span class="">, </span><span class="hl-f">assign</span><span class="">(socket, </span><span class="hl-n">form:</span><span class=""> </span><span class="hl-f">to_form</span><span class="">(</span><span class="hl-n">Order</span><span class="">.</span><span class="hl-f">changeset</span><span class="">(</span><span class="hl-n">@new</span><span class="">, %{})))}</span>
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-4 pe-12">
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-4 pe-12"><span class="">  </span><span class="hl-k">def</span><span class=""> </span><span class="hl-f">handle_event</span><span class="">(</span><span class="hl-s">&quot;validate&quot;</span><span class="">, %{</span><span class="hl-s">&quot;order&quot;</span><span class=""> =&gt; params}, socket) </span><span class="hl-k">do</span>
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-4 pe-12"><span class="">    changeset = </span><span class="hl-n">Order</span><span class="">.</span><span class="hl-f">changeset</span><span class="">(</span><span class="hl-n">@new</span><span class="">, params)</span>
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-4 pe-12"><span class="">    {</span><span class="hl-n">:noreply</span><span class="">, </span><span class="hl-f">assign</span><span class="">(socket, </span><span class="hl-n">form:</span><span class=""> </span><span class="hl-f">to_form</span><span class="">(changeset, </span><span class="hl-n">action:</span><span class=""> </span><span class="hl-n">:validate</span><span class="">))}</span>
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-4 pe-12"><span class="">  </span><span class="hl-k">end</span>
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-4 pe-12">
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-4 pe-12"><span class="">  </span><span class="hl-k">def</span><span class=""> </span><span class="hl-f">handle_event</span><span class="">(</span><span class="hl-s">&quot;save&quot;</span><span class="">, %{</span><span class="hl-s">&quot;order&quot;</span><span class=""> =&gt; params}, socket) </span><span class="hl-k">do</span>
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-4 pe-12"><span class="">    </span><span class="hl-k">case</span><span class=""> </span><span class="hl-n">Repo</span><span class="">.</span><span class="hl-f">insert</span><span class="">(</span><span class="hl-n">Order</span><span class="">.</span><span class="hl-f">changeset</span><span class="">(</span><span class="hl-n">@new</span><span class="">, params)) </span><span class="hl-k">do</span>
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-4 pe-12"><span class="">      {</span><span class="hl-n">:ok</span><span class="">, order} -&gt;</span>
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-4 pe-12"><span class="">        {</span><span class="hl-n">:noreply</span><span class="">,</span>
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-4 pe-12"><span class="">         socket</span>
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-4 pe-12"><span class="">         |&gt; </span><span class="hl-f">put_flash</span><span class="">(</span><span class="hl-n">:info</span><span class="">, </span><span class="hl-s">&quot;Saved #{order.number}&quot;</span><span class="">)</span>
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-4 pe-12"><span class="">         |&gt; </span><span class="hl-f">push_navigate</span><span class="">(</span><span class="hl-n">to:</span><span class=""> </span><span class="hl-s">~p&quot;/orders&quot;</span><span class="">)}</span>
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-4 pe-12">
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-4 pe-12"><span class="">      {</span><span class="hl-n">:error</span><span class="">, changeset} -&gt;</span>
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-4 pe-12"><span class="">        {</span><span class="hl-n">:noreply</span><span class="">, </span><span class="hl-f">assign</span><span class="">(socket, </span><span class="hl-n">form:</span><span class=""> </span><span class="hl-f">to_form</span><span class="">(changeset))}</span>
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-4 pe-12"><span class="">    </span><span class="hl-k">end</span>
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-4 pe-12"><span class="">  </span><span class="hl-k">end</span>
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-4 pe-12">
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-4 pe-12"><span class="">  </span><span class="hl-k">def</span><span class=""> </span><span class="hl-f">render</span><span class="">(assigns) </span><span class="hl-k">do</span>
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-4 pe-12"><span class="">    </span><span class="hl-s">~H&quot;&quot;&quot;</span>
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-4 pe-12"><span class="">    </span><span class="hl-t">&lt;Layouts.app</span><span class=""> </span><span class="hl-f">flash</span><span class="">={</span><span class="hl-n">@flash</span><span class="">}</span><span class="hl-t">&gt;</span>
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-4 pe-12"><span class="">      </span><span class="hl-t">&lt;.form</span><span class=""> </span><span class="hl-f">for</span><span class="">={</span><span class="hl-n">@form</span><span class="">} </span><span class="hl-f">id</span><span class="">=</span><span class="hl-s">&quot;order-form&quot;</span><span class=""> </span><span class="hl-f">phx-change</span><span class="">=</span><span class="hl-s">&quot;validate&quot;</span><span class=""> </span><span class="hl-f">phx-submit</span><span class="">=</span><span class="hl-s">&quot;save&quot;</span><span class=""> </span><span class="hl-f">class</span><span class="">=</span><span class="hl-s">&quot;grid gap-6&quot;</span><span class="hl-t">&gt;</span>
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-4 pe-12"><span class="">        </span><span class="hl-t">&lt;.field</span><span class=""> </span><span class="hl-f">:let</span><span class="">={c} </span><span class="hl-f">field</span><span class="">={</span><span class="hl-n">@form</span><span class="">[</span><span class="hl-n">:number</span><span class="">]} </span><span class="hl-f">label</span><span class="">=</span><span class="hl-s">&quot;Order number&quot;</span><span class="hl-t">&gt;</span>
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-4 pe-12"><span class="">          </span><span class="hl-t">&lt;.input</span><span class=""> {c} </span><span class="hl-t">/&gt;</span>
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-4 pe-12"><span class="">        </span><span class="hl-t">&lt;/.field&gt;</span>
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-4 pe-12"><span class="">        </span><span class="hl-t">&lt;.field</span><span class=""> </span><span class="hl-f">:let</span><span class="">={c} </span><span class="hl-f">field</span><span class="">={</span><span class="hl-n">@form</span><span class="">[</span><span class="hl-n">:customer</span><span class="">]} </span><span class="hl-f">label</span><span class="">=</span><span class="hl-s">&quot;Customer&quot;</span><span class="hl-t">&gt;</span>
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-4 pe-12"><span class="">          </span><span class="hl-t">&lt;.input</span><span class=""> {c} </span><span class="hl-f">autocomplete</span><span class="">=</span><span class="hl-s">&quot;name&quot;</span><span class=""> </span><span class="hl-t">/&gt;</span>
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-4 pe-12"><span class="">        </span><span class="hl-t">&lt;/.field&gt;</span>
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-4 pe-12"><span class="">        </span><span class="hl-t">&lt;.field</span><span class=""> </span><span class="hl-f">:let</span><span class="">={c} </span><span class="hl-f">field</span><span class="">={</span><span class="hl-n">@form</span><span class="">[</span><span class="hl-n">:amount</span><span class="">]} </span><span class="hl-f">label</span><span class="">=</span><span class="hl-s">&quot;Amount&quot;</span><span class=""> </span><span class="hl-f">description</span><span class="">=</span><span class="hl-s">&quot;Whole shillings.&quot;</span><span class="hl-t">&gt;</span>
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-4 pe-12"><span class="">          </span><span class="hl-t">&lt;.input</span><span class=""> {c} </span><span class="hl-f">type</span><span class="">=</span><span class="hl-s">&quot;number&quot;</span><span class=""> </span><span class="hl-f">min</span><span class="">=</span><span class="hl-s">&quot;0&quot;</span><span class=""> </span><span class="hl-t">/&gt;</span>
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-4 pe-12"><span class="">        </span><span class="hl-t">&lt;/.field&gt;</span>
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-4 pe-12"><span class="">        </span><span class="hl-t">&lt;.field</span><span class=""> </span><span class="hl-f">:let</span><span class="">={c} </span><span class="hl-f">field</span><span class="">={</span><span class="hl-n">@form</span><span class="">[</span><span class="hl-n">:placed_on</span><span class="">]} </span><span class="hl-f">label</span><span class="">=</span><span class="hl-s">&quot;Date&quot;</span><span class="hl-t">&gt;</span>
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-4 pe-12"><span class="">          </span><span class="hl-t">&lt;.input</span><span class=""> {c} </span><span class="hl-f">type</span><span class="">=</span><span class="hl-s">&quot;date&quot;</span><span class=""> </span><span class="hl-t">/&gt;</span>
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-4 pe-12"><span class="">        </span><span class="hl-t">&lt;/.field&gt;</span>
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-4 pe-12"><span class="">        </span><span class="hl-t">&lt;.field</span><span class=""> </span><span class="hl-f">:let</span><span class="">={c} </span><span class="hl-f">field</span><span class="">={</span><span class="hl-n">@form</span><span class="">[</span><span class="hl-n">:status</span><span class="">]} </span><span class="hl-f">label</span><span class="">=</span><span class="hl-s">&quot;Status&quot;</span><span class="hl-t">&gt;</span>
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-4 pe-12"><span class="">          </span><span class="hl-t">&lt;.select</span><span class=""> {c} </span><span class="hl-f">label</span><span class="">=</span><span class="hl-s">&quot;Status&quot;</span><span class=""> </span><span class="hl-f">options</span><span class="">={[{</span><span class="hl-s">&quot;Pending&quot;</span><span class="">, </span><span class="hl-s">&quot;pending&quot;</span><span class="">}, {</span><span class="hl-s">&quot;Paid&quot;</span><span class="">, </span><span class="hl-s">&quot;paid&quot;</span><span class="">}]} </span><span class="hl-t">/&gt;</span>
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-4 pe-12"><span class="">        </span><span class="hl-t">&lt;/.field&gt;</span>
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-4 pe-12"><span class="">        </span><span class="hl-t">&lt;.button</span><span class=""> </span><span class="hl-f">type</span><span class="">=</span><span class="hl-s">&quot;submit&quot;</span><span class=""> </span><span class="hl-f">phx-disable-with</span><span class="">=</span><span class="hl-s">&quot;Saving&quot;</span><span class="hl-t">&gt;</span><span class="">Save</span><span class="hl-t">&lt;/.button&gt;</span>
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-4 pe-12"><span class="">      </span><span class="hl-t">&lt;/.form&gt;</span>
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-4 pe-12"><span class="">    </span><span class="hl-t">&lt;/Layouts.app&gt;</span>
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-4 pe-12"><span class="">    </span><span class="hl-s">&quot;&quot;&quot;</span>
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-4 pe-12"><span class="">  </span><span class="hl-k">end</span>
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-4 pe-12"><span class="hl-k">end</span>
+</span></code></pre>
+  
+  <span data-slot="code-block-status" role="status" aria-live="polite" class="sr-only" phx-update="ignore" id="guide-2-code-3-status"></span>
+</figure>
+
+      
+  
+    
+        <h2 id="umbo" class="scroll-m-20 text-xl font-semibold tracking-tight mt-10 first:mt-0"><a href="#umbo" class="underline-offset-4 hover:underline">Umbo</a></h2>
+    
+  
+    
+        <p class="mt-5 leading-7 first:mt-0">Tumia fomu moja ya Phoenix na uweke kila kidhibiti ndani ya <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">&lt;.field&gt;</code>:</p>
+    
+  
+    
+        <ul class="mt-5 ms-6 list-disc space-y-2 leading-7 first:mt-0"><li><code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">&lt;.form for={@form}&gt;</code> inabeba <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">phx-change</code> kwa ukaguzi na <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">phx-submit</code> kwa tukio la kuhifadhi.</li><li><code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">&lt;.field :let={c} field={@form[:email]} label=&quot;Barua pepe&quot;&gt;</code> inachora lebo, maelezo na kosa, kisha inatoa <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">c</code>.</li><li>Sambaza <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">c</code> kwenye kidhibiti (<code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">&lt;.input {c} type=&quot;email&quot; /&gt;</code>). Inabeba <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">id</code>, <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">name</code>, <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">value</code>, <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">aria-describedby</code> na <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">aria-invalid</code>.</li><li>Vidhibiti ambavyo si input ya kawaida vinapokea map hiyohiyo: textarea, checkbox, radio group, switch, slider, native select na input iliyo ndani ya input group.</li><li>Ndani ya LiveComponent, ongeza <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">phx-target={@myself}</code> kwenye fomu.</li></ul>
+    
+  
+    
+        <p class="mt-5 leading-7 first:mt-0">Radio group inahitaji pia lebo ya kundi lake. <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">&lt;.field&gt;</code> inachora lebo hiyo kwa id inayotokana na id ya kidhibiti, kwa hiyo mfano unapitisha <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">aria-labelledby={&quot;#{c.id}-label&quot;}</code>.</p>
+    
+  
+    
+        <h2 id="ukaguzi-mtumiaji-anapoandika" class="scroll-m-20 text-xl font-semibold tracking-tight mt-10 first:mt-0"><a href="#ukaguzi-mtumiaji-anapoandika" class="underline-offset-4 hover:underline">Ukaguzi mtumiaji anapoandika</a></h2>
+    
+  
+    
+        <p class="mt-5 leading-7 first:mt-0">Bila Ecto, weka ukaguzi katika function moja. Katika <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">phx-change</code>, jenga fomu upya kwa <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">to_form(params, as: &quot;signup&quot;, errors: errors(params))</code>; fomu ikitumwa, endesha ukaguzi uleule tena. Seva inabaki kuwa chanzo cha kweli: thamani ndani ya kidhibiti inatoka kila mara kwenye assign ya fomu.</p>
+    
+  
+    
+        <p class="mt-5 leading-7 first:mt-0">Jozi za makosa kama <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">{&quot;can&#39;t be blank&quot;, []}</code> na <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">{&quot;should be at least %{count} character(s)&quot;, [count: 8]}</code> zinatafsiriwa wakati wa kuchora kutoka kwenye domeni ya <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">errors</code> ya Gettext ya programu yako. Maandishi ya kawaida yamekwisha kutafsiriwa na yanaonyeshwa kama yalivyo, kwa hiyo ujumbe wa programu yako utengenezwe kwa <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">dgettext</code> yako kabla ya kufika kwenye <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">&lt;.field&gt;</code>.</p>
+    
+  
+    
+        <p class="mt-5 leading-7 first:mt-0">Ujumbe wa Ecto wenye namba unasema &quot;character(s)&quot;. Ili usome &quot;1 character&quot; na &quot;8 characters&quot;, jaza <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">msgstr[0]</code> na <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">msgstr[1]</code> za ujumbe huo ndani ya <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">priv/gettext/en/LC_MESSAGES/errors.po</code>; Phoenix inaziacha tupu.</p>
+    
+  
+    
+        <h2 id="used-input-na-unused" class="scroll-m-20 text-xl font-semibold tracking-tight mt-10 first:mt-0"><a href="#used-input-na-unused" class="underline-offset-4 hover:underline"><code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">used_input?</code> na <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">_unused_*</code></a></h2>
+    
+  
+    
+        <p class="mt-5 leading-7 first:mt-0">Fomu isianze ikiwa nyekundu kabla mtu hajaigusa. Vidhibiti vya MojaUI na <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">&lt;.field&gt;</code> vinatumia <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">Phoenix.Component.used_input?/1</code>: kosa la uga linaonyeshwa baada tu ya params kusema kuwa uga huo umetumika. LiveView inatuma alama za <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">_unused_&lt;name&gt;</code> kwa input ambazo badiliko la sasa halikuzigusa.</p>
+    
+  
+    
+        <p class="mt-5 leading-7 first:mt-0">Fomu inapotumwa, kivinjari kinaziacha alama hizo. Kutuma ni kitendo juu ya fomu nzima, kwa hiyo kila kosa linalobaki linaonyeshwa. Mfano wa juu unaziondoa alama hata hivyo, kwa sababu test inaweza kuzituma.</p>
+    
+  
+    
+        <p class="mt-5 leading-7 first:mt-0">Hakikisha kila kidhibiti kinaweza kutuma thamani. Checkbox na switch za ndiyo au hapana zinachora input iliyofichwa ya <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">&quot;false&quot;</code>. Ipe radio group chaguo sahihi la mwanzo au thamani nyingine ya makusudi; kivinjari hakitumi radio group isiyo na chaguo. Vivyo hivyo kwa select isiyochaguliwa kitu: jina lake halimo kwenye params, kwa hiyo kosa lake linabaki limefichwa. Fomu ya changeset ya juu inaanza na <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">status: &quot;pending&quot;</code> kwa sababu hii. Chaguo tupu, <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">{&quot;Choose one&quot;, &quot;&quot;}</code>, linafaa pia, kwa sababu linatuma <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">&quot;&quot;</code>.</p>
+    
+  
+    
+        <h2 id="baada-ya-muunganisho-kukatika" class="scroll-m-20 text-xl font-semibold tracking-tight mt-10 first:mt-0"><a href="#baada-ya-muunganisho-kukatika" class="underline-offset-4 hover:underline">Baada ya muunganisho kukatika</a></h2>
+    
+  
+    
+        <p class="mt-5 leading-7 first:mt-0">Muunganisho ukirudi, LiveView inatuma fomu kwa process mpya kupitia <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">phx-change</code>, kwa hiyo hakuna kilichoandikwa kinachopotea. Haiwezi kusoma wijeti, ambazo zinatuma thamani zao tena zenyewe muda mfupi baadaye. Mambo mawili yanafuata:</p>
+    
+  
+    
+        <ul class="mt-5 ms-6 list-disc space-y-2 leading-7 first:mt-0"><li>Fomu yenye wijeti pekee ingetuma tukio lake la kwanza bila jina la fomu ndani ya params. Weka <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">phx-auto-recover=&quot;ignore&quot;</code> juu yake, kama <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">date_range_filter</code> inavyofanya.</li><li>Fomu ambayo haijaguswa inatumwa pia. Onyesha kosa kwa uga uliotumika tu, la sivyo fomu ya dialog iliyofungwa inageuka nyekundu yenyewe.</li></ul>
+    
+  
+    
+        <h2 id="kupima" class="scroll-m-20 text-xl font-semibold tracking-tight mt-10 first:mt-0"><a href="#kupima" class="underline-offset-4 hover:underline">Kupima</a></h2>
+    
+  
+    
+        <p class="mt-5 leading-7 first:mt-0">Vidhibiti asilia vinaonekana kwa <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">Phoenix.LiveViewTest.form/3</code>, kwa hiyo test ya kijenzi inaweza kubadilisha na kutuma fomu halisi. Weka funguo za <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">_unused_*</code> ndani ya <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">render_change</code> pale test inapohusu hasa uga ambao haujaguswa.</p>
+    
+  
+    
+        <p class="mt-5 leading-7 first:mt-0">Wijeti kama select, combobox na date picker ni custom elements zilizounganishwa na fomu: ndani ya kivinjari zinajiunga na <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">phx-change</code> na kutuma bila hook. **<code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">form/3</code> ya LiveViewTest haizioni.** Tuma params zake kwa <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">render_change/2</code>, au tumia <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">MojaUI.Test.change_value/4</code> pale inapofaa kwa kidhibiti. Test ya kivinjari bado inahitajika kwa kipengee halisi, kibodi yake na input yake iliyofichwa.</p>
+    
+  
+    
+        <p class="mt-5 leading-7 first:mt-0">Endesha test za fomu katika lugha zote mbili. Lebo na maelezo yako yanatoka kwenye domeni yako ya Gettext, na makosa ya kawaida kwenye domeni ya <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">errors</code>, kwa hiyo moja inaweza kutafsiriwa huku nyingine haijatafsiriwa.</p>
+    
+  
+</div>
+        
+    
+  </div>
+
+    <nav aria-label="Ukurasa uliotangulia na unaofuata" class="mt-16 flex items-center justify-between gap-4">
+      <a phx-r href="/mojaui/sw/docs/languages/" data-phx-link-state="push" class="inline-flex items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 bg-secondary text-secondary-foreground hover:bg-secondary/80 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 min-w-0 shrink" data-slot="button" data-size="sm" data-variant="secondary">
+  
+        <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 rtl:-scale-x-100" aria-hidden="true">
+  
+  <path phx-r d="m12 19-7-7 7-7"></path>
+  <path phx-r d="M19 12H5"></path>
+
+</svg>
+        <span phx-r class="truncate">Lugha</span>
+      
+</a>
+      <a phx-r href="/mojaui/sw/docs/data-table/" data-phx-link-state="push" class="inline-flex items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 bg-secondary text-secondary-foreground hover:bg-secondary/80 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 ms-auto min-w-0 shrink" data-slot="button" data-size="sm" data-variant="secondary">
+  
+        <span phx-r class="truncate">Jedwali la data</span>
+        <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 rtl:-scale-x-100" aria-hidden="true">
+  
+  <path phx-r d="M5 12h14"></path>
+  <path phx-r d="m12 5 7 7-7 7"></path>
+
+</svg>
+      
+</a>
+    </nav>
+  </article>
+
+  <aside class="hidden xl:block">
+    <nav phx-r id="toc" phx-hook="MojaUIDocsWeb.DocComponents.Toc" aria-labelledby="toc-title" class="docs-fade-y sticky top-14 max-h-[calc(100svh-3.5rem)] overflow-y-auto overscroll-contain py-10 text-sm">
+  <h2 id="toc-title" class="mb-2 text-xs font-medium text-muted-foreground">
+    Kwenye ukurasa huu
+  </h2>
+  <ul id="toc-list" phx-update="ignore" class="[&amp;_a]:block [&amp;_a]:py-1 [&amp;_a]:text-[0.8125rem] [&amp;_a]:leading-5 [&amp;_a]:text-muted-foreground [&amp;_a]:transition-colors [&amp;_a:hover]:text-foreground [&amp;_a[aria-current]]:font-medium [&amp;_a[aria-current]]:text-foreground [&amp;_a[data-level=&#39;3&#39;]]:ps-4">
+    <li>
+      <a href="#kwa-changeset" data-level="2">Kwa changeset</a>
+    </li><li>
+      <a href="#umbo" data-level="2">Umbo</a>
+    </li><li>
+      <a href="#ukaguzi-mtumiaji-anapoandika" data-level="2">Ukaguzi mtumiaji anapoandika</a>
+    </li><li>
+      <a href="#used-input-na-unused" data-level="2">used_input? na _unused_*</a>
+    </li><li>
+      <a href="#baada-ya-muunganisho-kukatika" data-level="2">Baada ya muunganisho kukatika</a>
+    </li><li>
+      <a href="#kupima" data-level="2">Kupima</a>
+    </li>
+  </ul>
+</nav>
+
+  </aside>
+</div>
+
+    </main>
+  </div>
+
+  <div id="connection-lost" role="status" hidden phx-disconnected="[[&quot;remove_attr&quot;,{&quot;to&quot;:&quot;#connection-lost&quot;,&quot;attr&quot;:&quot;hidden&quot;}]]" phx-connected="[[&quot;set_attr&quot;,{&quot;to&quot;:&quot;#connection-lost&quot;,&quot;attr&quot;:[&quot;hidden&quot;,&quot;&quot;]}]]" class="fixed end-4 bottom-4 z-50 rounded-lg border bg-popover px-4 py-3 text-sm text-popover-foreground shadow-md">
+    Muunganisho umekatika. Inaunganisha tena…
+  </div>
+  <section phx-r id="toaster" role="region" aria-label="Arifa" aria-live="polite" aria-relevant="additions text" aria-atomic="false" phx-hook="MojaUI.Components.Sonner.Sonner" data-slot="toaster" data-position="bottom-end" data-y="bottom" data-duration="4000" data-visible="3" class="pointer-events-none fixed z-50 w-[356px] max-w-[calc(100vw-2rem)] bottom-4 end-4 sm:bottom-6 sm:end-6">
+  <ol id="toaster-list" phx-update="ignore" data-slot="toaster-list" class="flex flex-col gap-[14px] ">
+  </ol>
+  <div id="toaster-flash" hidden>
+    
+  </div>
+  <template data-part="toast">
+    <li data-slot="toast" data-state="opening" tabindex="0" class="pointer-events-auto relative flex w-full items-center gap-1.5 rounded-lg border bg-popover p-4 text-[13px] text-popover-foreground shadow-lg transition-[opacity,transform] duration-200 ease-out motion-reduce:transition-none data-[state=opening]:scale-95 data-[state=opening]:opacity-0 data-[state=closed]:scale-95 data-[state=closed]:opacity-0">
+      <span data-part="icon" class="flex shrink-0 items-center" hidden></span>
+      <div class="flex min-w-0 flex-1 flex-col gap-0.5">
+        <div data-slot="toast-title" class="font-medium leading-normal"></div>
+        <div data-slot="toast-description" class="leading-snug text-muted-foreground" hidden>
+        </div>
+      </div>
+      <button type="button" data-slot="toast-action" class="inline-flex items-center justify-center font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 bg-primary text-primary-foreground hover:bg-primary/90 h-6 gap-1 rounded-md px-2 text-xs has-[&gt;svg]:px-1.5 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-3 ms-auto shrink-0" hidden></button>
+      <button type="button" data-slot="toast-close" aria-label="Funga" class="inline-flex size-6 shrink-0 items-center justify-center rounded-md text-muted-foreground opacity-70 transition-opacity hover:bg-accent hover:text-accent-foreground hover:opacity-100 motion-reduce:transition-none">
+        <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0" aria-hidden="true">
+  
+  <path phx-r d="M18 6 6 18"></path>
+  <path phx-r d="m6 6 12 12"></path>
+
+</svg>
+      </button>
+    </li>
+  </template>
+  <template data-icon="success"><svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 text-success" aria-hidden="true">
+  
+  <circle phx-r cx="12" cy="12" r="10"></circle>
+  <path phx-r d="m16 9-5.5 5.5L8 12"></path>
+
+</svg></template>
+  <template data-icon="info"><svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 text-info" aria-hidden="true">
+  
+  <circle phx-r cx="12" cy="12" r="10"></circle>
+  <path phx-r d="M12 16v-4"></path>
+  <path phx-r d="M12 8h.01"></path>
+
+</svg></template>
+  <template data-icon="warning"><svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 text-warning" aria-hidden="true">
+  
+  <path phx-r d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"></path>
+  <path phx-r d="M12 9v4"></path>
+  <path phx-r d="M12 17h.01"></path>
+
+</svg></template>
+  <template data-icon="error"><svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 text-destructive" aria-hidden="true">
+  
+  <circle phx-r cx="12" cy="12" r="10"></circle>
+  <path phx-r d="m15 9-6 6"></path>
+  <path phx-r d="m9 9 6 6"></path>
+
+</svg></template>
+  <template data-icon="loading">
+    <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 animate-spin motion-reduce:animate-none" aria-hidden="true">
+  
+  <path phx-r d="M21 12a9 9 0 1 1-6.219-8.56"></path>
+
+</svg>
+  </template>
+</section>
+
+</div></div>
+    <div id="phx-page-1" data-phx-session="page" data-phx-static=""><div phx-r id="docs-search-root" phx-hook="MojaUIDocsWeb.SearchLive.Search">
+  <div phx-r id="docs-search" data-moja-id="docs-search" class="contents" data-moja-root="attrs" data-moja-value="" data-moja-open="false" data-moja-items="">
+  
+  <ui-dialog phx-r class="contents" data-moja-el id="docs-search-dialog" pending-announcement="Inapakia" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;role&quot;,&quot;aria-*&quot;,&quot;data-*&quot;,&quot;tabindex&quot;,&quot;popover&quot;,&quot;open&quot;,&quot;inert&quot;,&quot;hidden&quot;,&quot;style&quot;]}]]">
+    <ui-dialog-trigger class="contents" id="docs-search-trigger" shortcut="mod+k" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;role&quot;,&quot;aria-*&quot;,&quot;data-*&quot;,&quot;tabindex&quot;,&quot;popover&quot;,&quot;open&quot;,&quot;inert&quot;,&quot;hidden&quot;,&quot;style&quot;]}]]">
+      <button type="button" id="docs-search-trigger-button" class="shrink-0 items-center gap-2 rounded-md text-sm whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50 h-9 px-4 py-2 has-[&gt;svg]:px-3 w-full justify-between font-normal text-muted-foreground hidden" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;role&quot;,&quot;aria-*&quot;,&quot;data-*&quot;,&quot;tabindex&quot;,&quot;popover&quot;,&quot;open&quot;,&quot;inert&quot;,&quot;hidden&quot;,&quot;style&quot;]}]]">
+        <span class="inline-flex min-w-0 items-center gap-2">
+          <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 opacity-50" aria-hidden="true">
+  
+  <path phx-r d="m21 21-4.34-4.34"></path>
+  <circle phx-r cx="11" cy="11" r="8"></circle>
+
+</svg>
+          <span class="truncate">
+            Tafuta…
+          </span>
+        </span>
+        <ui-dialog-shortcut id="docs-search-trigger-shortcut" class="ms-auto shrink-0 text-xs text-muted-foreground" phx-update="ignore" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;role&quot;,&quot;aria-*&quot;,&quot;data-*&quot;,&quot;tabindex&quot;,&quot;popover&quot;,&quot;open&quot;,&quot;inert&quot;,&quot;hidden&quot;,&quot;style&quot;]}]]"></ui-dialog-shortcut>
+      </button>
+    </ui-dialog-trigger>
+    <ui-dialog-backdrop phx-r hidden id="docs-search-backdrop" class="fixed inset-0 z-50 bg-black/50 transition-opacity duration-200 data-starting-style:opacity-0 data-ending-style:opacity-0 motion-reduce:transition-none" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;role&quot;,&quot;aria-*&quot;,&quot;data-*&quot;,&quot;tabindex&quot;,&quot;popover&quot;,&quot;open&quot;,&quot;inert&quot;,&quot;hidden&quot;,&quot;style&quot;]}]]">
+</ui-dialog-backdrop>
+<ui-dialog-content phx-r hidden id="docs-search-content" class="fixed start-1/2 z-50 grid w-full max-w-[calc(100%-2rem)] -translate-x-1/2 rtl:translate-x-1/2 gap-4 rounded-lg border bg-background shadow-lg duration-200 transition-[opacity,scale] data-starting-style:scale-95 data-starting-style:opacity-0 data-ending-style:scale-95 data-ending-style:opacity-0 motion-reduce:transition-none overflow-hidden p-0 top-[12svh] translate-y-0 sm:max-w-xl" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;role&quot;,&quot;aria-*&quot;,&quot;data-*&quot;,&quot;tabindex&quot;,&quot;popover&quot;,&quot;open&quot;,&quot;inert&quot;,&quot;hidden&quot;,&quot;style&quot;]}]]">
+  
+      <ui-dialog-title phx-r id="docs-search-title" class="text-lg leading-none font-semibold sr-only" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;role&quot;,&quot;aria-*&quot;,&quot;data-*&quot;,&quot;tabindex&quot;,&quot;popover&quot;,&quot;open&quot;,&quot;inert&quot;,&quot;hidden&quot;,&quot;style&quot;]}]]">
+  Tafuta kwenye nyaraka
+</ui-dialog-title>
+      <ui-dialog-description phx-r id="docs-search-description" class="text-sm text-muted-foreground sr-only" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;role&quot;,&quot;aria-*&quot;,&quot;data-*&quot;,&quot;tabindex&quot;,&quot;popover&quot;,&quot;open&quot;,&quot;inert&quot;,&quot;hidden&quot;,&quot;style&quot;]}]]">
+  Andika ili kupata ukurasa, kisha bonyeza Enter kuufungua.
+</ui-dialog-description>
+      <ui-command phx-r data-slot="command" id="docs-search-command" class="flex h-full w-full flex-col overflow-hidden rounded-md bg-popover text-popover-foreground **:data-[slot=command-input-wrapper]:h-12 [&amp;_[data-slot=command-input]]:h-12 [&amp;_[data-slot=command-input-wrapper]_svg]:size-5 [&amp;_[data-slot=command-item]]:px-2 [&amp;_[data-slot=command-item]]:py-3 [&amp;_[data-slot=command-item]_svg]:size-5 [&amp;_[data-slot=command-group]]:px-2 [&amp;_[data-slot=command-group-heading]]:px-2 [&amp;_[data-slot=command-group-heading]]:font-medium [&amp;_[data-slot=command-group-heading]]:text-muted-foreground [&amp;_[data-slot=&#39;command-group&#39;]:not([hidden])_~_[data-slot=&#39;command-group&#39;]]:pt-0" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;role&quot;,&quot;aria-*&quot;,&quot;data-*&quot;,&quot;tabindex&quot;,&quot;popover&quot;,&quot;open&quot;,&quot;inert&quot;,&quot;hidden&quot;,&quot;style&quot;]}]]">
+        
+    <div phx-r data-slot="command-input-wrapper" class="flex h-9 shrink-0 items-center gap-2 border-b px-3 has-[input:focus-visible]:border-ring">
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 opacity-50" aria-hidden="true">
+  
+  <path phx-r d="m21 21-4.34-4.34"></path>
+  <circle phx-r cx="11" cy="11" r="8"></circle>
+
+</svg>
+  <ui-command-input id="docs-search-command-input-wrap" class="contents" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;role&quot;,&quot;aria-*&quot;,&quot;data-*&quot;,&quot;tabindex&quot;,&quot;popover&quot;,&quot;open&quot;,&quot;inert&quot;,&quot;hidden&quot;,&quot;style&quot;]}]]">
+    <input id="docs-search-command-input" data-slot="command-input" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="Tafuta kwenye nyaraka…" placeholder="Tafuta kwenye nyaraka…" autofocus class="flex h-10 w-full min-w-0 rounded-md bg-transparent py-3 text-sm outline-hidden placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;role&quot;,&quot;aria-*&quot;,&quot;data-*&quot;,&quot;tabindex&quot;,&quot;popover&quot;,&quot;open&quot;,&quot;inert&quot;,&quot;hidden&quot;,&quot;style&quot;]}]]">
+  </ui-command-input>
+</div>
+    <ui-command-empty phx-r id="docs-search-command-empty" data-slot="command-empty" class="hidden text-center text-sm data-empty:block px-6 py-12" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;role&quot;,&quot;aria-*&quot;,&quot;data-*&quot;,&quot;tabindex&quot;,&quot;popover&quot;,&quot;open&quot;,&quot;inert&quot;,&quot;hidden&quot;,&quot;style&quot;]}]]">
+  
+      <span phx-r class="block font-medium">Hakuna ukurasa uliopatikana.</span>
+      <span phx-r class="mt-1 block text-muted-foreground">
+        Jaribu neno lingine, kama jina la kijenzi.
+      </span>
+    
+</ui-command-empty>
+    <ui-command-list phx-r id="docs-search-command-list" data-slot="command-list" class="block max-h-[300px] scroll-py-1 overflow-x-hidden overflow-y-auto h-[min(24rem,60svh)] max-h-none" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;role&quot;,&quot;aria-*&quot;,&quot;data-*&quot;,&quot;tabindex&quot;,&quot;popover&quot;,&quot;open&quot;,&quot;inert&quot;,&quot;hidden&quot;,&quot;style&quot;]}]]">
+  
+      
+      
+      
+    
+</ui-command-list>
+    <div phx-r class="flex items-center gap-4 border-t bg-muted/50 px-4 py-2.5 text-xs text-muted-foreground max-sm:hidden">
+      <span class="inline-flex items-center gap-1.5">
+        <kbd phx-r data-slot="kbd" class="pointer-events-none inline-flex h-5 w-fit min-w-5 items-center justify-center gap-1 rounded-sm px-1 font-sans text-xs font-medium text-muted-foreground select-none [&amp;_svg:not([class*=&#39;size-&#39;])]:size-3 [[data-slot=tooltip-content]_&amp;]:bg-background/20 [[data-slot=tooltip-content]_&amp;]:text-background dark:[[data-slot=tooltip-content]_&amp;]:bg-background/10 border bg-background">
+  ↵
+</kbd>
+        Fungua ukurasa
+      </span>
+      <span class="inline-flex items-center gap-1.5">
+        <kbd phx-r data-slot="kbd" class="pointer-events-none inline-flex h-5 w-fit min-w-5 items-center justify-center gap-1 rounded-sm px-1 font-sans text-xs font-medium text-muted-foreground select-none [&amp;_svg:not([class*=&#39;size-&#39;])]:size-3 [[data-slot=tooltip-content]_&amp;]:bg-background/20 [[data-slot=tooltip-content]_&amp;]:text-background dark:[[data-slot=tooltip-content]_&amp;]:bg-background/10 border bg-background">
+  ↑
+</kbd>
+        <kbd phx-r data-slot="kbd" class="pointer-events-none inline-flex h-5 w-fit min-w-5 items-center justify-center gap-1 rounded-sm px-1 font-sans text-xs font-medium text-muted-foreground select-none [&amp;_svg:not([class*=&#39;size-&#39;])]:size-3 [[data-slot=tooltip-content]_&amp;]:bg-background/20 [[data-slot=tooltip-content]_&amp;]:text-background dark:[[data-slot=tooltip-content]_&amp;]:bg-background/10 border bg-background">
+  ↓
+</kbd>
+        Sogea
+      </span>
+    </div>
+  
+      </ui-command>
+    
+  
+</ui-dialog-content>
+  </ui-dialog>
+
+</div>
+</div>
+</div>
+    
+  <script type="application/json" id="moja-static">{"code":true,"vsn":"1.2.18","search":["phx-page-1",["a","Elixir.MojaUIDocsWeb.SearchLive"]],"base":"/mojaui","backends":["Elixir.MojaUIDocs.Gettext","Elixir.MojaUI.Host.Gettext"],"files":{"search-en.json":"assets/search-en-2c5267afae.json","search-sw.json":"assets/search-sw-196a16af7e.json"},"page":{"id":"phx-page-0","session":["m","locale","sw"],"title":"Fomu","parts":[["m",["a","assigns"],["m",["a","code"],"defmodule MyAppWeb.FormSignup do\n  use MyAppWeb, :live_component\n\n  import MyAppWeb.Components.UI.Button\n  import MyAppWeb.Components.UI.Checkbox\n  import MyAppWeb.Components.UI.Field\n  import MyAppWeb.Components.UI.Input\n  import MyAppWeb.Components.UI.NativeSelect\n  import MyAppWeb.Components.UI.RadioGroup\n\n  def update(assigns, socket) do\n    {:ok,\n     socket\n     |> assign(assigns)\n     |> assign_new(:form, fn -> initial_form() end)\n     |> assign_new(:saved, fn -> nil end)}\n  end\n\n  def handle_event(\"validate\", %{\"signup\" => params}, socket) do\n    {:noreply,\n     assign(socket,\n       form: to_form(params, as: \"signup\", errors: errors(params)),\n       saved: nil\n     )}\n  end\n\n  def handle_event(\"save\", %{\"signup\" => params}, socket) do\n    params = Map.reject(params, fn {key, _} -> String.starts_with?(key, \"_unused_\") end)\n\n    case errors(params) do\n      [] ->\n        {:noreply, assign(socket, form: initial_form(), saved: params[\"name\"])}\n\n      errors ->\n        {:noreply,\n         assign(socket, form: to_form(params, as: \"signup\", errors: errors), saved: nil)}\n    end\n  end\n\n  defp initial_form, do: to_form(%{\"plan\" => \"free\"}, as: \"signup\")\n\n  defp errors(params) do\n    [\n      name: blank(params[\"name\"]),\n      email: blank(params[\"email\"]) || format(params[\"email\"]),\n      password: blank(params[\"password\"]) || short(params[\"password\"]),\n      country: blank(params[\"country\"]),\n      terms: accepted(params[\"terms\"])\n    ]\n    |> Enum.flat_map(fn\n      {_field, nil} -> []\n      {field, error} -> [{field, error}]\n    end)\n  end\n\n  defp blank(value) when value in [nil, \"\"], do: {\"can't be blank\", []}\n  defp blank(_value), do: nil\n\n  defp format(value), do: if(value =~ \"@\", do: nil, else: {\"has invalid format\", []})\n\n  defp short(value) do\n    if String.length(value) >= 8,\n      do: nil,\n      else:\n        {\"should be at least %{count} character(s)\", [count: 8, validation: :length, kind: :min]}\n  end\n\n  defp accepted(\"true\"), do: nil\n  defp accepted(_value), do: \"You must accept the terms.\"\n\n  def render(assigns) do\n    assigns =\n      assign(assigns, :countries, [\n        {\"Kenya\", \"ke\"},\n        {\"Tanzania\", \"tz\"},\n        {\"Uganda\", \"ug\"}\n      ])\n\n    ~H\"\"\"\n    <div id={@id} class=\"w-full max-w-xl\">\n      <.form\n        for={@form}\n        id={\"#{@id}-form\"}\n        phx-change=\"validate\"\n        phx-submit=\"save\"\n        phx-target={@myself}\n        class=\"grid gap-6\"\n      >\n        <.field :let={c} field={@form[:name]} label=\"Name\">\n          <.input {c} autocomplete=\"name\" />\n        <\/.field>\n        <.field\n          :let={c}\n          field={@form[:email]}\n          label=\"Email\"\n          description=\"We use it to send your receipt.\"\n        >\n          <.input {c} type=\"email\" autocomplete=\"email\" />\n        <\/.field>\n        <.field :let={c} field={@form[:password]} label=\"Password\">\n          <.input {c} type=\"password\" autocomplete=\"new-password\" />\n        <\/.field>\n        <.field :let={c} field={@form[:country]} label=\"Country\">\n          <.native_select\n            {c}\n            options={@countries}\n            prompt=\"Choose a country\"\n          />\n        <\/.field>\n        <.field\n          :let={c}\n          field={@form[:plan]}\n          label=\"Plan\"\n          description=\"You can change it later.\"\n        >\n          <.radio_group {c} aria-labelledby={\"#{c.id}-label\"}>\n            <:item value=\"free\" label=\"Free\" />\n            <:item value=\"pro\" label=\"Pro\" />\n          <\/.radio_group>\n        <\/.field>\n        <.field\n          :let={c}\n          field={@form[:terms]}\n          orientation=\"horizontal\"\n          label=\"Accept terms and conditions\"\n          description=\"You can read them at any time.\"\n        >\n          <.checkbox {c} />\n        <\/.field>\n        <.button type=\"submit\">\n          Create account\n        <\/.button>\n        <p :if={@saved} id=\"signup-saved\" role=\"status\" class=\"text-sm text-muted-foreground\">\n          {gettext(\"Account created for %{name}.\", name: @saved)}\n        <\/p>\n      <\/.form>\n    <\/div>\n    \"\"\"\n  end\nend\n",["a","file"],"signup.ex",["a","name"],"Jisajili"],["a","id"],"guide-form-code-signup",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","next_page"],"/docs/forms",["a","query"],["m","locale","sw"],["a","this_page"],"/docs/forms"],["a","id"],"guide-form-example-live-signup",["a","module"],["a","Elixir.MojaUI.Examples.Form.Signup"]]],"paths":[["/docs/forms",["m","page","forms"]]],"own":false,"view":["a","Elixir.MojaUIDocs.Static.Page"]},"locale":"sw","bar":"<aside phx-r id=\"site-theme-bar\" aria-label=\"Mandhari inayojaribiwa\" class=\"fixed inset-x-0 bottom-4 z-50 mx-auto flex w-fit max-w-[calc(100vw-2rem)] items-center gap-2 rounded-lg border bg-popover py-1.5 ps-4 pe-1.5 text-sm text-popover-foreground shadow-lg [body:has(#theme-builder)_&]:hidden\">\n  <span class=\"truncate\">Unajaribu mandhari kwenye tovuti hii.<\/span>\n  <a phx-r href=\"/mojaui/sw/themes/?preset=\u0001\" class=\"inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5\" data-slot=\"button\" data-size=\"sm\" data-variant=\"ghost\">\n  \n    Ibadilishe\n  \n<\/a>\n  <form phx-r action=\"/mojaui/theme/stop\" method=\"post\" onsubmit=\"this.elements.to.value = location.pathname\">\n  \n  <input name=\"_csrf_token\" type=\"hidden\" hidden value=\"DioEJjchLj8SHDkeHRZ7MAcJBjAnJHFxOKLMMgXwJzIAiNKfdJcSaT67\">\n  \n  <input phx-r type=\"hidden\" name=\"to\" value=\"/\">\n  <button phx-r type=\"submit\" class=\"inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 bg-primary text-primary-foreground hover:bg-primary/90 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5\" data-slot=\"button\" data-variant=\"default\" data-size=\"sm\">\n  Rudi kwenye kawaida\n<\/button>\n\n<\/form>\n<\/aside>","recorded":[["Elixir.MojaUIDocs.Examples","for_component/1",["form"],["l",["m",["a","module"],["a","Elixir.MojaUI.Examples.Form.Contact"],["a","name"],"contact",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Form.Settings"],["a","name"],"settings",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Form.Signup"],["a","name"],"signup",["a","source"],""]]]],"shared":[]}</script></body>
+</html>

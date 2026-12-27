@@ -1,0 +1,1 @@
+MojaRT.texts("sw","examples",[["","Back to the first","Rudi ya kwanza"],["","Slide %{number} of 5","Slaidi %{number} kati ya 5"],["","Strip of photos","Mstari wa picha"]]),MojaRT.texts("sw","moja_ui",[["","%{index} of %{total}","%{index} kati ya %{total}"],["","Next slide","Slaidi inayofuata"],["","Previous slide","Slaidi iliyotangulia"]]);

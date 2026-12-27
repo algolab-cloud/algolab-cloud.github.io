@@ -1,0 +1,428 @@
+# Empty
+
+What to show when a list or a page has nothing in it yet: an icon, a title, a line of text and an action.
+
+```elixir
+defmodule MyAppWeb.EmptyInbox do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Empty
+  import MyAppWeb.Components.UI.Button
+  import MyAppWeb.Components.UI.Icon
+
+  def render(assigns) do
+    ~H"""
+    <div id={@id} class="flex w-full p-6">
+      <.empty class="border">
+        <.empty_header>
+          <.empty_media variant="icon"><.icon name="inbox" class="size-6" /></.empty_media>
+          <.empty_title>Your inbox is empty</.empty_title>
+          <.empty_description>
+            New messages will show up here. You can also
+            <a href="#compose">write the first one</a>.
+          </.empty_description>
+        </.empty_header>
+        <.empty_content>
+          <div class="flex flex-wrap justify-center gap-2">
+            <.button>Write a message</.button>
+            <.button variant="outline">Import messages</.button>
+          </div>
+        </.empty_content>
+      </.empty>
+    </div>
+    """
+  end
+end
+```
+
+## Installation
+
+```bash
+mix moja_ui.add empty
+```
+
+## Usage
+
+```heex
+<.empty>
+  <.empty_header>
+    <.empty_title>No messages</.empty_title>
+    <.empty_description>New messages show here.</.empty_description>
+  </.empty_header>
+</.empty>
+```
+
+## Composition
+
+```text
+empty
+├─ empty_header
+│  ├─ empty_media
+│  ├─ empty_title
+│  └─ empty_description
+└─ empty_content
+```
+
+## Accessibility
+
+Say what is missing and what to do next.
+
+## Examples
+
+### Outline
+
+A dashed border marks a place to drop or add something.
+
+```elixir
+defmodule MyAppWeb.EmptyOutline do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Empty
+  import MyAppWeb.Components.UI.Button
+  import MyAppWeb.Components.UI.Icon
+
+  def render(assigns) do
+    ~H"""
+    <div id={@id} class="w-full max-w-xl p-6">
+      <.empty class="border border-dashed">
+        <.empty_header>
+          <.empty_media variant="icon"><.icon name="upload" class="size-6" /></.empty_media>
+          <.empty_title>No files yet</.empty_title>
+          <.empty_description>
+            Upload a file to share it with the team.
+          </.empty_description>
+        </.empty_header>
+        <.empty_content>
+          <.button variant="outline" size="sm">Upload a file</.button>
+        </.empty_content>
+      </.empty>
+    </div>
+    """
+  end
+end
+```
+
+### With a background
+
+A soft surface in place of a border.
+
+```elixir
+defmodule MyAppWeb.EmptyBackground do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Empty
+  import MyAppWeb.Components.UI.Button
+  import MyAppWeb.Components.UI.Icon
+
+  def render(assigns) do
+    ~H"""
+    <div id={@id} class="w-full max-w-xl p-6">
+      <.empty class="bg-muted/50">
+        <.empty_header>
+          <.empty_media variant="icon"><.icon name="bell" class="size-6" /></.empty_media>
+          <.empty_title>No notifications</.empty_title>
+          <.empty_description>You are up to date.</.empty_description>
+        </.empty_header>
+        <.empty_content>
+          <.button variant="outline" size="sm">Refresh</.button>
+        </.empty_content>
+      </.empty>
+    </div>
+    """
+  end
+end
+```
+
+### With an avatar
+
+The person the screen is about.
+
+```elixir
+defmodule MyAppWeb.EmptyAvatar do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Empty
+  import MyAppWeb.Components.UI.Avatar
+  import MyAppWeb.Components.UI.Button
+
+  def render(assigns) do
+    ~H"""
+    <div id={@id} class="w-full max-w-xl p-6">
+      <.empty>
+        <.empty_header>
+          <.empty_media>
+            <.avatar size="lg">
+              <.avatar_fallback>{"NK"}</.avatar_fallback>
+            </.avatar>
+          </.empty_media>
+          <.empty_title>Neema is offline</.empty_title>
+          <.empty_description>
+            Leave a message and they will see it later.
+          </.empty_description>
+        </.empty_header>
+        <.empty_content>
+          <.button size="sm">Leave a message</.button>
+        </.empty_content>
+      </.empty>
+    </div>
+    """
+  end
+end
+```
+
+### With an avatar group
+
+An invitation to fill an empty team.
+
+```elixir
+defmodule MyAppWeb.EmptyAvatarGroup do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Empty
+  import MyAppWeb.Components.UI.Avatar
+  import MyAppWeb.Components.UI.Button
+  import MyAppWeb.Components.UI.Icon
+
+  def render(assigns) do
+    ~H"""
+    <div id={@id} class="w-full max-w-xl p-6">
+      <.empty>
+        <.empty_header>
+          <.empty_media>
+            <.avatar_group>
+              <.avatar>
+                <.avatar_fallback>{"AJ"}</.avatar_fallback>
+              </.avatar>
+              <.avatar>
+                <.avatar_fallback>{"BM"}</.avatar_fallback>
+              </.avatar>
+              <.avatar>
+                <.avatar_fallback>{"NK"}</.avatar_fallback>
+              </.avatar>
+            </.avatar_group>
+          </.empty_media>
+          <.empty_title>No one in this team</.empty_title>
+          <.empty_description>
+            Invite your colleagues to answer calls with you.
+          </.empty_description>
+        </.empty_header>
+        <.empty_content>
+          <.button size="sm"><.icon name="plus" />Invite</.button>
+        </.empty_content>
+      </.empty>
+    </div>
+    """
+  end
+end
+```
+
+### With a search field
+
+Search again without leaving the empty screen.
+
+```elixir
+defmodule MyAppWeb.EmptyInputGroup do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Empty
+  import MyAppWeb.Components.UI.Icon
+  import MyAppWeb.Components.UI.InputGroup
+
+  def render(assigns) do
+    ~H"""
+    <div id={@id} class="w-full max-w-xl p-6">
+      <.empty>
+        <.empty_header>
+          <.empty_media variant="icon"><.icon name="search" class="size-6" /></.empty_media>
+          <.empty_title>Page not found</.empty_title>
+          <.empty_description>
+            Search for what you need instead.
+          </.empty_description>
+        </.empty_header>
+        <.empty_content>
+          <.input_group class="sm:w-3/4">
+            <.input_group_addon><.icon name="search" /></.input_group_addon>
+            <.input_group_input
+              aria-label="Search"
+              placeholder="Search pages…"
+            />
+          </.input_group>
+        </.empty_content>
+      </.empty>
+    </div>
+    """
+  end
+end
+```
+
+### No results
+
+After a search that found nothing, with a way back.
+
+```elixir
+defmodule MyAppWeb.EmptyNoResults do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Empty
+  import MyAppWeb.Components.UI.Button
+  import MyAppWeb.Components.UI.Icon
+
+  def render(assigns) do
+    ~H"""
+    <div id={@id} class="flex w-full p-6">
+      <.empty class="border">
+        <.empty_header>
+          <.empty_media variant="icon"><.icon name="search" class="size-6" /></.empty_media>
+          <.empty_title>No results found</.empty_title>
+          <.empty_description>
+            Nothing matches your filters. Try fewer words, or clear them.
+          </.empty_description>
+        </.empty_header>
+        <.empty_content>
+          <.button variant="outline">Clear filters</.button>
+        </.empty_content>
+      </.empty>
+    </div>
+    """
+  end
+end
+```
+
+### Right to left
+
+Centred content reads from the right.
+
+```elixir
+defmodule MyAppWeb.EmptyRtl do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Empty
+  import MyAppWeb.Components.UI.Button
+  import MyAppWeb.Components.UI.Icon
+
+  def render(assigns) do
+    ~H"""
+    <div id={@id} dir="rtl" class="w-full max-w-xl p-6">
+      <.empty>
+        <.empty_header>
+          <.empty_media variant="icon"><.icon name="inbox" class="size-6" /></.empty_media>
+          <.empty_title>No messages</.empty_title>
+          <.empty_description>New messages show here.</.empty_description>
+        </.empty_header>
+        <.empty_content>
+          <.button size="sm">Write a message</.button>
+        </.empty_content>
+      </.empty>
+    </div>
+    """
+  end
+end
+```
+
+## About
+
+Markup only, no JavaScript. shadcn/ui new-york v4's `empty` parts: a dashed
+frame with an optional media tile, a title, a line of text and the actions
+that get the person out of the empty state.
+
+    <.empty>
+      <.empty_header>
+        <.empty_media variant="icon"><.icon name="inbox" class="size-6" /></.empty_media>
+        <.empty_title>No messages yet</.empty_title>
+        <.empty_description>New messages will show up here.</.empty_description>
+      </.empty_header>
+      <.empty_content>
+        <.button>Write a message</.button>
+      </.empty_content>
+    </.empty>
+
+`empty_description` is the line under the title, written as
+the part's content as in `card_description`
+and `dialog_description`. Pass the text through `dgettext`. Links in it are
+underlined.
+
+`empty_media` has two variants: `default` (no background, for an illustration
+or an avatar group) and `icon`, a `size-10` tile with `rounded-lg bg-muted`
+that sizes an icon inside it to `size-6`. `icon/1` draws `size-4` unless told
+otherwise, which that rule leaves alone, so pass `class="size-6"` to the icon.
+An icon on its own is decorative (`aria-hidden`), so the title carries the
+meaning.
+
+`empty_title` is a `div`, as in shadcn, not a heading: the page decides the
+heading level. Wrap it or pass `role="heading" aria-level="2"` where a heading
+is wanted.
+
+## API Reference
+
+### `<.empty>`
+
+| Attribute | Type | Default | Description |
+| --- | --- | --- | --- |
+| `class` | `any` | `nil` |  |
+| `rest` | `global` | `—` |  |
+
+| Slot | Attributes | Description |
+| --- | --- | --- |
+| `inner_block` (Required) |  |  |
+
+### `<.empty_header>`
+
+| Attribute | Type | Default | Description |
+| --- | --- | --- | --- |
+| `class` | `any` | `nil` |  |
+| `rest` | `global` | `—` |  |
+
+| Slot | Attributes | Description |
+| --- | --- | --- |
+| `inner_block` (Required) |  | The media, the title and the description. |
+
+### `<.empty_media>`
+
+| Attribute | Type | Default | Description |
+| --- | --- | --- | --- |
+| `variant` | `"default" \| "icon"` | `"default"` |  |
+| `class` | `any` | `nil` |  |
+| `rest` | `global` | `—` |  |
+
+| Slot | Attributes | Description |
+| --- | --- | --- |
+| `inner_block` (Required) |  | An icon, an image or an avatar group. |
+
+### `<.empty_title>`
+
+| Attribute | Type | Default | Description |
+| --- | --- | --- | --- |
+| `class` | `any` | `nil` |  |
+| `rest` | `global` | `—` |  |
+
+| Slot | Attributes | Description |
+| --- | --- | --- |
+| `inner_block` (Required) |  |  |
+
+### `<.empty_description>`
+
+| Attribute | Type | Default | Description |
+| --- | --- | --- | --- |
+| `class` | `any` | `nil` |  |
+| `rest` | `global` | `—` |  |
+
+| Slot | Attributes | Description |
+| --- | --- | --- |
+| `inner_block` (Required) |  | The line under the title. Links in it are underlined. |
+
+### `<.empty_content>`
+
+| Attribute | Type | Default | Description |
+| --- | --- | --- | --- |
+| `class` | `any` | `nil` |  |
+| `rest` | `global` | `—` |  |
+
+| Slot | Attributes | Description |
+| --- | --- | --- |
+| `inner_block` (Required) |  | The actions, such as a button or a link. |
+
+## Keyboard
+
+Pattern: none
+
+No keys of its own. It is not focusable; the actions inside it are.

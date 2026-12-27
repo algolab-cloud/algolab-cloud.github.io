@@ -1,0 +1,1 @@
+MojaRT.texts("sw","examples",[["","Can we move the call to Thursday?","Je, tunaweza kuhamisha simu hadi Alhamisi?"],["","Either day works for me.","Siku yoyote inanifaa."],["","The draft is ready for review.","Rasimu iko tayari kwa mapitio."],["","Thumbs down","Kataa"],["","Thumbs up","Kubali"]]);

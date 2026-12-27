@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html phx-r lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="csrf-token" content="page">
+    <title phx-r data-default="MojaUI" data-suffix=" · MojaUI">Message and form · MojaUI</title>
+
+    <script>
+      (() => {
+        const root = document.documentElement;
+        const apply = (theme) => {
+          root.classList.toggle("dark", theme === "dark");
+          root.setAttribute("data-theme", theme);
+          root.style.colorScheme = theme;
+        };
+        let theme =
+          root.getAttribute("data-theme-forced") || new URLSearchParams(location.search).get("theme");
+        // Inside a page of the site (a frame), the site's switch is followed.
+        if (!theme) {
+          window.addEventListener("storage", (e) => {
+            if (e.key === "moja-docs:theme" && (e.newValue === "dark" || e.newValue === "light")) apply(e.newValue);
+          });
+        }
+        if (theme !== "dark" && theme !== "light") {
+          try { theme = localStorage.getItem("moja-docs:theme"); } catch (_) { theme = null; }
+        }
+        if (theme !== "dark" && theme !== "light") {
+          theme = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        }
+        apply(theme);
+      })();
+      // window.__mojaPushes counts the LiveView events this page pushes to the
+      // server (the "event" messages on the socket), for no-echo checks. A slow
+      // WebSocket makes Phoenix go on over long polling, which posts one message
+      // a line.
+      (() => {
+        window.__mojaPushes = 0;
+        const count = (raw) => {
+          try {
+            const msg = JSON.parse(raw);
+            if (Array.isArray(msg) && msg[3] === "event") window.__mojaPushes += 1;
+          } catch (_) {}
+        };
+        const send = WebSocket.prototype.send;
+        WebSocket.prototype.send = function (data) {
+          if (typeof data === "string") count(data);
+          return send.call(this, data);
+        };
+        const post = XMLHttpRequest.prototype.send;
+        XMLHttpRequest.prototype.send = function (body) {
+          if (typeof body === "string") body.split("\n").forEach(count);
+          return post.call(this, body);
+        };
+      })();
+    </script>
+    <link phx-track-static rel="stylesheet" href="/mojaui/assets/css/app-ca138fc5f9.css">
+
+    
+    <script defer src="/mojaui/assets/js/static-ba62dbf39f.js" data-echarts="/mojaui/assets/js/echarts-da44d01710.js"></script><script defer src="/mojaui/assets/js/site-efaeda9e3b.js"></script><script defer src="/mojaui/assets/js/page-351-c06a0dd5bf.js"></script><script defer src="/mojaui/assets/js/page-351-en-be465a954e.js"></script>
+  <script>
+  try {
+    const theme = JSON.parse(localStorage.getItem("moja-docs:site-theme"));
+    if (theme) {
+      const style = document.createElement("style");
+      style.id = "site-theme";
+      style.textContent = theme.css;
+      document.head.append(style);
+    }
+  } catch (_) {}
+</script>
+</head>
+  <body class="min-h-svh bg-background text-foreground antialiased">
+    <div id="phx-page-0" data-phx-main data-phx-session="page" data-phx-static=""><main id="example-root" class="p-6">
+  <div data-moja-part="0" phx-r id="example" class="w-full">
+  <div phx-r id="example-block-split" data-slot="auth-split" class="@container grid w-full min-h-144">
+  <div class="grid @3xl:grid-cols-2">
+    <div class="flex items-center justify-center p-6 @3xl:p-10">
+      
+  <div phx-r id="example-block" data-slot="sign-up" class="mx-auto flex w-full max-w-sm flex-col gap-6">
+  <div phx-r class="flex flex-col items-center gap-2 text-center">
+  
+  <h1 class="text-xl font-semibold tracking-tight">Create an account</h1>
+  
+</div>
+
+  
+
+  
+
+  <form phx-r phx-submit="create" phx-change="check" phx-target="1" method="post" id="example-block-form">
+  
+  
+  
+    <fieldset phx-r class="grid min-w-0 gap-4">
+      <div phx-r role="group" data-slot="field" data-orientation="vertical" class="group/field flex w-full data-[invalid=true]:text-destructive flex-col gap-2 [&amp;&gt;*]:w-full [&amp;&gt;.sr-only]:w-auto">
+  
+    <label phx-r for="joined_name" class="items-center text-sm font-medium select-none group-data-[disabled=true]:pointer-events-none group-data-[disabled=true]:opacity-50 peer-disabled:cursor-not-allowed peer-disabled:opacity-50 group/field-label peer/field-label flex w-fit gap-2 leading-none group-data-[disabled=true]/field:opacity-50 has-[&gt;[data-slot=field]]:w-full has-[&gt;[data-slot=field]]:flex-col has-[&gt;[data-slot=field]]:rounded-md has-[&gt;[data-slot=field]]:border [&amp;&gt;*]:data-[slot=field]:p-4 has-data-[state=checked]:border-primary has-data-[state=checked]:bg-primary/5 dark:has-data-[state=checked]:bg-primary/10" id="joined_name-label" data-slot="field-label">
+  
+      Name
+    
+</label>
+    
+        <input phx-r type="text" id="joined_name" name="joined[name]" data-slot="input" class="w-full min-w-0 rounded-md border border-input bg-transparent px-3 py-1 text-base shadow-xs transition-[color,box-shadow] outline-none selection:bg-primary selection:text-primary-foreground file:inline-flex file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 md:text-sm dark:bg-input/30 focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring aria-invalid:border-destructive aria-invalid:ring-destructive/20 aria-invalid:focus-visible:ring-destructive dark:aria-invalid:ring-destructive/40 h-9 file:h-7 max-sm:h-10" required autocomplete="name">
+      
+    
+    
+  
+</div>
+      <div phx-r role="group" data-slot="field" data-orientation="vertical" class="group/field flex w-full data-[invalid=true]:text-destructive flex-col gap-2 [&amp;&gt;*]:w-full [&amp;&gt;.sr-only]:w-auto">
+  
+    <label phx-r for="joined_email" class="items-center text-sm font-medium select-none group-data-[disabled=true]:pointer-events-none group-data-[disabled=true]:opacity-50 peer-disabled:cursor-not-allowed peer-disabled:opacity-50 group/field-label peer/field-label flex w-fit gap-2 leading-none group-data-[disabled=true]/field:opacity-50 has-[&gt;[data-slot=field]]:w-full has-[&gt;[data-slot=field]]:flex-col has-[&gt;[data-slot=field]]:rounded-md has-[&gt;[data-slot=field]]:border [&amp;&gt;*]:data-[slot=field]:p-4 has-data-[state=checked]:border-primary has-data-[state=checked]:bg-primary/5 dark:has-data-[state=checked]:bg-primary/10" id="joined_email-label" data-slot="field-label">
+  
+      Email
+    
+</label>
+    
+        <input phx-r type="email" id="joined_email" name="joined[email]" data-slot="input" class="w-full min-w-0 rounded-md border border-input bg-transparent px-3 py-1 text-base shadow-xs transition-[color,box-shadow] outline-none selection:bg-primary selection:text-primary-foreground file:inline-flex file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 md:text-sm dark:bg-input/30 focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring aria-invalid:border-destructive aria-invalid:ring-destructive/20 aria-invalid:focus-visible:ring-destructive dark:aria-invalid:ring-destructive/40 h-9 file:h-7 max-sm:h-10" required autocomplete="email">
+      
+    
+    
+  
+</div>
+      <div phx-r role="group" data-slot="field" data-orientation="vertical" class="group/field flex w-full data-[invalid=true]:text-destructive flex-col gap-2 [&amp;&gt;*]:w-full [&amp;&gt;.sr-only]:w-auto">
+  
+    <label phx-r for="joined_password" class="items-center text-sm font-medium select-none group-data-[disabled=true]:pointer-events-none group-data-[disabled=true]:opacity-50 peer-disabled:cursor-not-allowed peer-disabled:opacity-50 group/field-label peer/field-label flex w-fit gap-2 leading-none group-data-[disabled=true]/field:opacity-50 has-[&gt;[data-slot=field]]:w-full has-[&gt;[data-slot=field]]:flex-col has-[&gt;[data-slot=field]]:rounded-md has-[&gt;[data-slot=field]]:border [&amp;&gt;*]:data-[slot=field]:p-4 has-data-[state=checked]:border-primary has-data-[state=checked]:bg-primary/5 dark:has-data-[state=checked]:bg-primary/10" id="joined_password-label" data-slot="field-label">
+  
+      Password
+    
+</label>
+    
+        <input phx-r type="password" id="joined_password" name="joined[password]" data-slot="input" class="w-full min-w-0 rounded-md border border-input bg-transparent px-3 py-1 text-base shadow-xs transition-[color,box-shadow] outline-none selection:bg-primary selection:text-primary-foreground file:inline-flex file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 md:text-sm dark:bg-input/30 focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring aria-invalid:border-destructive aria-invalid:ring-destructive/20 aria-invalid:focus-visible:ring-destructive dark:aria-invalid:ring-destructive/40 h-9 file:h-7 max-sm:h-10" required aria-describedby="joined_password-description" autocomplete="new-password">
+      
+    <p phx-r id="joined_password-description" data-slot="field-description" class="text-sm leading-normal font-normal text-muted-foreground group-has-[[data-orientation=horizontal]]/field:text-balance last:mt-0 nth-last-2:-mt-1 [[data-variant=legend]+&amp;]:-mt-1.5 [&amp;&gt;a]:underline [&amp;&gt;a]:underline-offset-4 [&amp;&gt;a:hover]:text-primary">
+  
+      At least 8 characters.
+    
+</p>
+    
+  
+</div>
+      
+      
+      <button phx-r type="submit" class="inline-flex shrink-0 items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 bg-primary text-primary-foreground hover:bg-primary/90 h-9 px-4 py-2 has-[&gt;svg]:px-3 w-full max-sm:h-10" data-slot="button" data-variant="default" data-size="default">
+  
+        Create account
+      
+</button>
+    </fieldset>
+  
+</form>
+
+  
+
+  
+</div>
+  
+    </div>
+    <div data-slot="auth-aside" class="relative hidden flex-col justify-end gap-4 overflow-hidden bg-muted p-10 @3xl:flex @3xl:order-first">
+      
+      <p phx-r class="text-2xl font-semibold tracking-tight">
+        Invoices, quotes and receipts in one place.
+      </p>
+      <p phx-r class="text-sm text-muted-foreground">
+        See what is paid and what is still owed.
+      </p>
+    
+    </div>
+  </div>
+</div>
+  
+</div>
+</main>
+<section phx-r id="toaster" role="region" aria-label="Notifications" aria-live="polite" aria-relevant="additions text" aria-atomic="false" phx-hook="MojaUI.Components.Sonner.Sonner" data-slot="toaster" data-position="bottom-end" data-y="bottom" data-duration="4000" data-visible="3" class="pointer-events-none fixed z-50 w-[356px] max-w-[calc(100vw-2rem)] bottom-4 end-4 sm:bottom-6 sm:end-6">
+  <ol id="toaster-list" phx-update="ignore" data-slot="toaster-list" class="flex flex-col gap-[14px] ">
+  </ol>
+  <div id="toaster-flash" hidden>
+    
+  </div>
+  <template data-part="toast">
+    <li data-slot="toast" data-state="opening" tabindex="0" class="pointer-events-auto relative flex w-full items-center gap-1.5 rounded-lg border bg-popover p-4 text-[13px] text-popover-foreground shadow-lg transition-[opacity,transform] duration-200 ease-out motion-reduce:transition-none data-[state=opening]:scale-95 data-[state=opening]:opacity-0 data-[state=closed]:scale-95 data-[state=closed]:opacity-0">
+      <span data-part="icon" class="flex shrink-0 items-center" hidden></span>
+      <div class="flex min-w-0 flex-1 flex-col gap-0.5">
+        <div data-slot="toast-title" class="font-medium leading-normal"></div>
+        <div data-slot="toast-description" class="leading-snug text-muted-foreground" hidden>
+        </div>
+      </div>
+      <button type="button" data-slot="toast-action" class="inline-flex items-center justify-center font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 bg-primary text-primary-foreground hover:bg-primary/90 h-6 gap-1 rounded-md px-2 text-xs has-[&gt;svg]:px-1.5 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-3 ms-auto shrink-0" hidden></button>
+      <button type="button" data-slot="toast-close" aria-label="Close" class="inline-flex size-6 shrink-0 items-center justify-center rounded-md text-muted-foreground opacity-70 transition-opacity hover:bg-accent hover:text-accent-foreground hover:opacity-100 motion-reduce:transition-none">
+        <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0" aria-hidden="true">
+  
+  <path phx-r d="M18 6 6 18"></path>
+  <path phx-r d="m6 6 12 12"></path>
+
+</svg>
+      </button>
+    </li>
+  </template>
+  <template data-icon="success"><svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 text-success" aria-hidden="true">
+  
+  <circle phx-r cx="12" cy="12" r="10"></circle>
+  <path phx-r d="m16 9-5.5 5.5L8 12"></path>
+
+</svg></template>
+  <template data-icon="info"><svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 text-info" aria-hidden="true">
+  
+  <circle phx-r cx="12" cy="12" r="10"></circle>
+  <path phx-r d="M12 16v-4"></path>
+  <path phx-r d="M12 8h.01"></path>
+
+</svg></template>
+  <template data-icon="warning"><svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 text-warning" aria-hidden="true">
+  
+  <path phx-r d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"></path>
+  <path phx-r d="M12 9v4"></path>
+  <path phx-r d="M12 17h.01"></path>
+
+</svg></template>
+  <template data-icon="error"><svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 text-destructive" aria-hidden="true">
+  
+  <circle phx-r cx="12" cy="12" r="10"></circle>
+  <path phx-r d="m15 9-6 6"></path>
+  <path phx-r d="m9 9 6 6"></path>
+
+</svg></template>
+  <template data-icon="loading">
+    <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 animate-spin motion-reduce:animate-none" aria-hidden="true">
+  
+  <path phx-r d="M21 12a9 9 0 1 1-6.219-8.56"></path>
+
+</svg>
+  </template>
+</section>
+
+
+</div>
+  <script type="application/json" id="moja-static">{"code":true,"vsn":"1.2.18","search":false,"base":"/mojaui","backends":["Elixir.MojaUIDocs.Gettext","Elixir.MojaUI.Host.Gettext"],"files":{"search-en.json":"assets/search-en-2c5267afae.json","search-sw.json":"assets/search-sw-196a16af7e.json"},"page":{"id":"phx-page-0","session":["m","locale","en"],"title":"Message and form","parts":[["m",["a","assigns"],["m",["a","next_page"],"/examples/sign_up_split/points",["a","query"],["m","locale","en"],["a","this_page"],"/examples/sign_up_split/basic"],["a","id"],"example",["a","module"],["a","Elixir.MojaUI.Examples.SignUpSplit.Basic"]]],"paths":[["/examples/sign_up_split/basic",["m","component","sign_up_split","example","basic"]]],"own":false,"view":["a","Elixir.MojaUIDocs.Static.Page"]},"locale":"en","bar":false,"recorded":[["Elixir.MojaUIDocs.Examples","for_component/1",["sign_up_split"],["l",["m",["a","module"],["a","Elixir.MojaUI.Examples.SignUpSplit.Basic"],["a","name"],"basic",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.SignUpSplit.Picture"],["a","name"],"picture",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.SignUpSplit.Points"],["a","name"],"points",["a","source"],""]]]],"shared":[]}</script></body>
+</html>

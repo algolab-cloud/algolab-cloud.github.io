@@ -1,0 +1,152 @@
+# Label
+
+Maandishi yanayotaja kidhibiti cha fomu, yanafifia kando ya kilichozimwa.
+
+```elixir
+defmodule MyAppWeb.LabelInField do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Field
+  import MyAppWeb.Components.UI.Input
+
+  @impl true
+  def render(assigns) do
+    ~H"""
+    <div id={@id} class="w-full max-w-sm">
+      <.field
+        :let={c}
+        id={"#{@id}-ref"}
+        label="Order reference"
+        description="Printed at the top of your receipt."
+      >
+        <.input {c} name="reference" />
+      </.field>
+    </div>
+    """
+  end
+end
+```
+
+## Usakinishaji
+
+```bash
+mix moja_ui.add label
+```
+
+## Matumizi
+
+```heex
+<.label for="name">Jina</.label>
+<.input id="name" name="name" />
+```
+
+## Label au field
+
+Tumia `label/1` unapopanga kidhibiti mwenyewe. `field/1` inakuandikia lebo, maelezo na kosa.
+
+## Mifano
+
+### Lebo
+
+Lebo iliyounganishwa na kidhibiti chake kwa for.
+
+```elixir
+defmodule MyAppWeb.LabelBasic do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Input
+  import MyAppWeb.Components.UI.Label
+
+  @impl true
+  def render(assigns) do
+    ~H"""
+    <div id={@id} class="grid w-full max-w-sm gap-6">
+      <div class="grid gap-2">
+        <.label for={"#{@id}-name"}>Full name</.label>
+        <.input id={"#{@id}-name"} placeholder="Amina Juma" />
+      </div>
+      <div class="group grid gap-2" data-disabled="true">
+        <.label for={"#{@id}-phone"}>
+          Phone, dimmed in a disabled group
+        </.label>
+        <.input id={"#{@id}-phone"} type="tel" disabled />
+      </div>
+    </div>
+    """
+  end
+end
+```
+
+### Pamoja na kisanduku cha kuteua
+
+Kubonyeza lebo kunateua kisanduku.
+
+```elixir
+defmodule MyAppWeb.LabelCheckbox do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Checkbox
+  import MyAppWeb.Components.UI.Label
+
+  @impl true
+  def render(assigns) do
+    ~H"""
+    <div id={@id} class="flex items-center gap-2">
+      <.checkbox id={"#{@id}-news"} name="news" />
+      <.label for={"#{@id}-news"}>Send me price changes</.label>
+    </div>
+    """
+  end
+end
+```
+
+### Kulia kwenda kushoto
+
+Lebo inajipanga na mwanzo wa kidhibiti chake.
+
+```elixir
+defmodule MyAppWeb.LabelRtl do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Input
+  import MyAppWeb.Components.UI.Label
+
+  @impl true
+  def render(assigns) do
+    ~H"""
+    <div id={@id} dir="rtl" lang="ar" class="grid w-full max-w-sm gap-2">
+      <.label for={"#{@id}-name"}>{"الاسم الكامل"}</.label>
+      <.input id={"#{@id}-name"} name="name_ar" />
+    </div>
+    """
+  end
+end
+```
+
+## Kuhusu
+
+HTML tu, hakuna JavaScript. Inatoa `<label>` asilia, kwa hiyo kuibofya kunahamishia kitovu kwenye kidhibiti chake, na kisoma-skrini kinaitamka pamoja na kidhibiti. Haitaji mtindo wa APG.
+
+Weka `id` ya kidhibiti kwenye `for`. Kidhibiti kilicho ndani ya lebo hakihitaji `for`. Ndani ya `<.field>` lebo inachorwa kwa ajili yako.
+
+Lebo inafifia kando ya kidhibiti kilichozimwa: mpe kidhibiti darasa la `peer` na uweke lebo baada yake, au funika vyote kwa kipengele chenye darasa la `group` na `data-disabled="true"`.
+
+## Marejeo ya API
+
+### `<.label>`
+
+| Sifa | Aina | Chaguo-msingi | Maelezo |
+| --- | --- | --- | --- |
+| `for` | `string` | `nil` | `id` ya kidhibiti ambacho lebo hii inakitaja. |
+| `class` | `any` | `nil` | madarasa ya ziada. Yanaunganishwa baada ya madarasa ya msingi, kwa hiyo yako yanashinda. |
+| `rest` | `global` | `—` | sifa nyingine zinazopelekwa kwenye `label`. `data-slot` ni `"label"` kwa chaguo-msingi. |
+
+| Nafasi | Sifa | Maelezo |
+| --- | --- | --- |
+| `inner_block` (Inahitajika) |  | maandishi ya lebo. |
+
+## Kibodi
+
+Mtindo: hakuna
+
+Haina vitufe vyake yenyewe. Haipati kitovu cha kibodi; kuiwasha kunahamishia kitovu kwenye kidhibiti chake.

@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html phx-r lang="sw">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="csrf-token" content="page">
+    <title phx-r data-default="MojaUI" data-suffix=" · MojaUI">Thamani iliyowekwa na seva · MojaUI</title>
+
+    <script>
+      (() => {
+        const root = document.documentElement;
+        const apply = (theme) => {
+          root.classList.toggle("dark", theme === "dark");
+          root.setAttribute("data-theme", theme);
+          root.style.colorScheme = theme;
+        };
+        let theme =
+          root.getAttribute("data-theme-forced") || new URLSearchParams(location.search).get("theme");
+        // Inside a page of the site (a frame), the site's switch is followed.
+        if (!theme) {
+          window.addEventListener("storage", (e) => {
+            if (e.key === "moja-docs:theme" && (e.newValue === "dark" || e.newValue === "light")) apply(e.newValue);
+          });
+        }
+        if (theme !== "dark" && theme !== "light") {
+          try { theme = localStorage.getItem("moja-docs:theme"); } catch (_) { theme = null; }
+        }
+        if (theme !== "dark" && theme !== "light") {
+          theme = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        }
+        apply(theme);
+      })();
+      // window.__mojaPushes counts the LiveView events this page pushes to the
+      // server (the "event" messages on the socket), for no-echo checks. A slow
+      // WebSocket makes Phoenix go on over long polling, which posts one message
+      // a line.
+      (() => {
+        window.__mojaPushes = 0;
+        const count = (raw) => {
+          try {
+            const msg = JSON.parse(raw);
+            if (Array.isArray(msg) && msg[3] === "event") window.__mojaPushes += 1;
+          } catch (_) {}
+        };
+        const send = WebSocket.prototype.send;
+        WebSocket.prototype.send = function (data) {
+          if (typeof data === "string") count(data);
+          return send.call(this, data);
+        };
+        const post = XMLHttpRequest.prototype.send;
+        XMLHttpRequest.prototype.send = function (body) {
+          if (typeof body === "string") body.split("\n").forEach(count);
+          return post.call(this, body);
+        };
+      })();
+    </script>
+    <link phx-track-static rel="stylesheet" href="/mojaui/assets/css/app-ca138fc5f9.css">
+
+    
+    <script defer src="/mojaui/assets/js/static-ba62dbf39f.js" data-echarts="/mojaui/assets/js/echarts-da44d01710.js"></script><script defer src="/mojaui/assets/js/site-efaeda9e3b.js"></script><script defer src="/mojaui/assets/js/site-sw-b988bf2c1b.js"></script><script defer src="/mojaui/assets/js/page-107-1d5b70ec9a.js"></script><script defer src="/mojaui/assets/js/page-107-sw-e21ec3f21c.js"></script>
+  <script>
+  try {
+    const theme = JSON.parse(localStorage.getItem("moja-docs:site-theme"));
+    if (theme) {
+      const style = document.createElement("style");
+      style.id = "site-theme";
+      style.textContent = theme.css;
+      document.head.append(style);
+    }
+  } catch (_) {}
+</script>
+</head>
+  <body class="min-h-svh bg-background text-foreground antialiased">
+    <div id="phx-page-0" data-phx-main data-phx-session="page" data-phx-static=""><main id="example-root" class="p-6">
+  <div data-moja-part="0" phx-r id="example" class="flex w-full max-w-xs flex-col gap-4">
+  <form id="example-form" phx-change="changed" phx-target="1" class="grid gap-2">
+    <label phx-r for="example-date" class="flex items-center gap-2 text-sm leading-none font-medium select-none group-data-[disabled=true]:pointer-events-none group-data-[disabled=true]:opacity-50 peer-disabled:cursor-not-allowed peer-disabled:opacity-50" id="example-date-label" data-slot="label">
+  
+      Tarehe ya mwisho
+    
+</label>
+    <div phx-r id="example-date-root" phx-hook="MojaUI.Components.TimeInput.Segments" data-slot="date-input" data-kind="date" data-step="1" data-periods="[]" data-messages="{&quot;high&quot;:null,&quot;incomplete&quot;:&quot;Kamilisha tarehe.&quot;,&quot;low&quot;:null,&quot;impossible&quot;:&quot;Tarehe hiyo haipo.&quot;}" class="grid w-full gap-1.5">
+  
+  <div role="group" aria-labelledby="example-date-label" data-segments-box class="flex w-full min-w-0 items-center justify-between gap-1 rounded-md border border-input bg-transparent ps-2 pe-1 text-base shadow-xs transition-[color,box-shadow] md:text-sm motion-reduce:transition-none dark:bg-input/30 has-[input:focus-visible]:ring-[1.5px] has-[input:focus-visible]:ring-inset has-[input:focus-visible]:ring-ring has-[input[aria-invalid=true]]:border-destructive has-[input[aria-invalid=true]]:ring-destructive/20 has-[input[aria-invalid=true]:focus-visible]:ring-destructive dark:has-[input[aria-invalid=true]]:ring-destructive/40 data-[disabled=true]:cursor-not-allowed data-[disabled=true]:opacity-50 h-9">
+    <div id="example-date-parts-62805533" phx-update="ignore" dir="ltr" class="flex min-w-0 items-center">
+      
+        
+        <span class="inline-grid tabular-nums ">
+          
+          <span aria-hidden="true" class="invisible col-start-1 row-start-1 h-0 px-0.5 whitespace-pre">sk</span>
+          <input type="text" id="example-date" role="spinbutton" inputmode="numeric" autocomplete="off" spellcheck="false" size="1" placeholder="sk" aria-label="Siku" aria-valuemin="1" aria-valuemax="31" aria-valuetext="sk" data-part="day" class="col-start-1 row-start-1 h-6 w-0 min-w-full rounded-sm bg-transparent px-0.5 py-0 text-center tabular-nums caret-transparent outline-none selection:bg-transparent placeholder:text-muted-foreground focus:bg-accent focus:text-accent-foreground focus:placeholder:text-accent-foreground disabled:cursor-not-allowed">
+        </span>
+      
+        <span data-separator aria-hidden="true" class="px-1 text-muted-foreground">
+          /
+        </span>
+        <span class="inline-grid tabular-nums ">
+          
+          <span aria-hidden="true" class="invisible col-start-1 row-start-1 h-0 px-0.5 whitespace-pre">mw</span>
+          <input type="text" id="example-date-month" role="spinbutton" inputmode="numeric" autocomplete="off" spellcheck="false" size="1" placeholder="mw" aria-label="Mwezi" aria-valuemin="1" aria-valuemax="12" aria-valuetext="mw" data-part="month" class="col-start-1 row-start-1 h-6 w-0 min-w-full rounded-sm bg-transparent px-0.5 py-0 text-center tabular-nums caret-transparent outline-none selection:bg-transparent placeholder:text-muted-foreground focus:bg-accent focus:text-accent-foreground focus:placeholder:text-accent-foreground disabled:cursor-not-allowed">
+        </span>
+      
+        <span data-separator aria-hidden="true" class="px-1 text-muted-foreground">
+          /
+        </span>
+        <span class="inline-grid tabular-nums ">
+          
+          <span aria-hidden="true" class="invisible col-start-1 row-start-1 h-0 px-0.5 whitespace-pre">mwaka</span>
+          <input type="text" id="example-date-year" role="spinbutton" inputmode="numeric" autocomplete="off" spellcheck="false" size="1" placeholder="mwaka" aria-label="Mwaka" aria-valuemin="1" aria-valuemax="9999" aria-valuetext="mwaka" data-part="year" class="col-start-1 row-start-1 h-6 w-0 min-w-full rounded-sm bg-transparent px-0.5 py-0 text-center tabular-nums caret-transparent outline-none selection:bg-transparent placeholder:text-muted-foreground focus:bg-accent focus:text-accent-foreground focus:placeholder:text-accent-foreground disabled:cursor-not-allowed">
+        </span>
+      
+      <input type="text" hidden id="example-date-value" name="date" data-segments-value>
+    </div>
+    
+    <div phx-r id="example-date-picker" data-moja-id="example-date-picker" class="contents" data-moja-root="attrs" data-moja-value="" data-moja-open="false" data-moja-items="" data-segments-picker>
+  
+  <ui-popover phx-r data-moja-el id="example-date-picker-popover" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;role&quot;,&quot;aria-*&quot;,&quot;data-*&quot;,&quot;tabindex&quot;,&quot;popover&quot;,&quot;open&quot;,&quot;inert&quot;,&quot;hidden&quot;,&quot;style&quot;]}]]">
+    
+      <ui-popover-trigger phx-r id="example-date-picker-trigger" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;role&quot;,&quot;aria-*&quot;,&quot;data-*&quot;,&quot;tabindex&quot;,&quot;popover&quot;,&quot;open&quot;,&quot;inert&quot;,&quot;hidden&quot;,&quot;style&quot;]}]]">
+  <button type="button" id="example-date-picker-trigger-button" class="inline-flex items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-8 shrink-0 text-muted-foreground" aria-label="Chagua tarehe" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;role&quot;,&quot;aria-*&quot;,&quot;data-*&quot;,&quot;tabindex&quot;,&quot;popover&quot;,&quot;open&quot;,&quot;inert&quot;,&quot;hidden&quot;,&quot;style&quot;]}]]">
+    
+        <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0" aria-hidden="true">
+  
+  <path phx-r d="M8 2v3"></path>
+  <path phx-r d="M16 2v3"></path>
+  <rect phx-r x="3" y="3" width="18" height="18" rx="2"></rect>
+  <path phx-r d="M3 9h18"></path>
+
+</svg>
+      
+  </button>
+</ui-popover-trigger>
+      <ui-popover-content phx-r hidden id="example-date-picker-content" side="bottom" align="end" side-offset="4" align-offset="0" class="z-50 m-0 origin-(--transform-origin) rounded-md border bg-popover text-popover-foreground shadow-md transition-[opacity,scale] duration-150 ease-out data-starting-style:scale-95 data-starting-style:opacity-0 data-ending-style:scale-95 data-ending-style:opacity-0 motion-reduce:transition-none w-auto p-0" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;role&quot;,&quot;aria-*&quot;,&quot;data-*&quot;,&quot;tabindex&quot;,&quot;popover&quot;,&quot;open&quot;,&quot;inert&quot;,&quot;hidden&quot;,&quot;style&quot;]}]]" aria-label="Chagua tarehe" initial-focus="ui-calendar-day[tabindex=&#39;0&#39;]">
+  
+        <div phx-r id="example-date-calendar-1q2exl" data-moja-id="example-date-calendar" class="" data-moja-root="ignore" phx-update="ignore" data-moja-value="" data-moja-open="false" data-moja-items="">
+  
+  <ui-calendar phx-r id="example-date-calendar-calendar" data-slot="calendar" show-outside-days="true" week-starts-on="1" locale="sw" data-moja-names="{&quot;short&quot;:[&quot;Jan&quot;,&quot;Feb&quot;,&quot;Mac&quot;,&quot;Apr&quot;,&quot;Mei&quot;,&quot;Jun&quot;,&quot;Jul&quot;,&quot;Ago&quot;,&quot;Sep&quot;,&quot;Okt&quot;,&quot;Nov&quot;,&quot;Des&quot;],&quot;week&quot;:&quot;Wiki ya {number}&quot;,&quot;months&quot;:[&quot;Januari&quot;,&quot;Februari&quot;,&quot;Machi&quot;,&quot;Aprili&quot;,&quot;Mei&quot;,&quot;Juni&quot;,&quot;Julai&quot;,&quot;Agosti&quot;,&quot;Septemba&quot;,&quot;Oktoba&quot;,&quot;Novemba&quot;,&quot;Desemba&quot;],&quot;weekdays&quot;:[&quot;Jpi&quot;,&quot;Jtt&quot;,&quot;Jnn&quot;,&quot;Jtn&quot;,&quot;Alh&quot;,&quot;Iju&quot;,&quot;Jmo&quot;]}" class="group/calendar block w-fit bg-background p-3 [--cell-size:--spacing(8)] [[data-slot=card-content]_&amp;]:bg-transparent [[data-slot=popover-content]_&amp;]:bg-transparent" data-moja-el>
+  <div class="relative" style="--weeks:5">
+    <div class="absolute inset-x-0 top-0 flex w-full items-center justify-between gap-1 pointer-events-none *:pointer-events-auto">
+      <ui-calendar-previous>
+        <button type="button" id="example-date-calendar-previous" aria-label="Mwezi uliopita" class="inline-flex shrink-0 items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-(--cell-size) p-0 select-none aria-disabled:opacity-50">
+          <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 size-4 rtl:rotate-180" aria-hidden="true">
+  
+  <path phx-r d="m15 18-6-6 6-6"></path>
+
+</svg>
+        </button>
+      </ui-calendar-previous>
+      <ui-calendar-next>
+        <button type="button" id="example-date-calendar-next" aria-label="Mwezi ujao" class="inline-flex shrink-0 items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-(--cell-size) p-0 select-none aria-disabled:opacity-50">
+          <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 size-4 rtl:rotate-180" aria-hidden="true">
+  
+  <path phx-r d="m9 18 6-6-6-6"></path>
+
+</svg>
+        </button>
+      </ui-calendar-next>
+    </div>
+    <div class="flex flex-col gap-4 sm:flex-row">
+      <div class="flex w-full flex-col gap-4 " style="">
+        <div class="flex h-(--cell-size) w-full items-center justify-center px-(--cell-size)">
+          <ui-calendar-heading id="example-date-calendar-heading" class="sr-only">
+            <span data-moja-heading></span>
+          </ui-calendar-heading>
+          
+          
+          <div class="flex items-center justify-center gap-1.5 text-sm font-medium">
+            <div class="relative rounded-md border border-input shadow-xs has-focus-visible:ring-2 has-focus-visible:ring-ring">
+              <select id="example-date-calendar-month" aria-label="Mwezi" data-moja-caption="month" data-moja-offset="0" class="absolute inset-0 size-full cursor-pointer appearance-none bg-popover text-popover-foreground opacity-0">
+                <option value="1">Januari</option><option value="2">Februari</option><option value="3">Machi</option><option value="4">Aprili</option><option value="5">Mei</option><option value="6">Juni</option><option value="7">Julai</option><option value="8">Agosti</option><option value="9">Septemba</option><option value="10">Oktoba</option><option value="11">Novemba</option><option value="12">Desemba</option>
+              </select>
+              <span aria-hidden="true" class="flex h-8 items-center gap-1 rounded-md ps-2 pe-1 text-sm select-none [&amp;&gt;svg]:size-3.5 [&amp;&gt;svg]:text-muted-foreground">
+                <span data-moja-caption-text="month" data-moja-offset="0"></span>
+                <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0" aria-hidden="true">
+  
+  <path phx-r d="m6 9 6 6 6-6"></path>
+
+</svg>
+              </span>
+            </div>
+            <div class="relative rounded-md border border-input shadow-xs has-focus-visible:ring-2 has-focus-visible:ring-ring">
+              <select id="example-date-calendar-year" aria-label="Mwaka" data-moja-caption="year" data-moja-offset="0" class="absolute inset-0 size-full cursor-pointer appearance-none bg-popover text-popover-foreground opacity-0"></select>
+              <span aria-hidden="true" class="flex h-8 items-center gap-1 rounded-md ps-2 pe-1 text-sm select-none [&amp;&gt;svg]:size-3.5 [&amp;&gt;svg]:text-muted-foreground">
+                <span data-moja-caption-text="year" data-moja-offset="0"></span>
+                <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0" aria-hidden="true">
+  
+  <path phx-r d="m6 9 6 6 6-6"></path>
+
+</svg>
+              </span>
+            </div>
+          </div>
+        </div>
+        <ui-calendar-grid id="example-date-calendar-grid" class="flex w-full flex-col in-[ui-calendar:not(:defined)]:w-[calc(var(--cell-size)*7)] in-[ui-calendar:not(:defined)]:h-[calc(1.2rem+(var(--cell-size)+--spacing(2))*var(--weeks))]">
+          <ui-calendar-weekdays>
+            <template>
+              <ui-calendar-weekday class="flex flex-1 items-center justify-center rounded-md text-[0.8rem] font-normal text-muted-foreground select-none">
+                <span data-moja-weekday></span>
+              </ui-calendar-weekday>
+            </template>
+            <div class="flex"></div>
+          </ui-calendar-weekdays>
+          <ui-calendar-weeks class="flex flex-col [&amp;&gt;ui-calendar-week]:mt-2 [&amp;&gt;ui-calendar-week]:flex [&amp;&gt;ui-calendar-week]:w-full [&amp;_[role=gridcell]:not(ui-calendar-day)]:flex-1">
+            <template>
+              <ui-calendar-day class="relative flex aspect-square w-full min-w-(--cell-size) flex-1 cursor-default items-center justify-center rounded-md p-0 text-center text-sm leading-none font-normal select-none transition-colors hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 data-today:not-data-selected:bg-accent data-today:not-data-selected:text-accent-foreground data-outside:not-data-selected:text-muted-foreground data-unavailable:text-muted-foreground data-unavailable:line-through data-unavailable:opacity-50 data-disabled:pointer-events-none data-disabled:text-muted-foreground data-disabled:opacity-50 data-selected:bg-primary data-selected:text-primary-foreground data-selected:hover:bg-primary data-selected:hover:text-primary-foreground"></ui-calendar-day>
+            </template>
+          </ui-calendar-weeks>
+        </ui-calendar-grid>
+      </div>
+    </div>
+  </div>
+</ui-calendar>
+
+</div>
+      
+</ui-popover-content>
+    
+  </ui-popover>
+
+</div>
+  
+  </div>
+  <p id="example-date-problem" phx-update="ignore" hidden class="text-sm text-destructive" aria-live="polite">
+  </p>
+</div>
+
+  </form>
+  <div class="flex flex-wrap gap-2">
+    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5" data-slot="button" data-variant="outline" data-size="sm" id="example-set" phx-click="set" phx-target="1" phx-value-to="2027-02-15">
+  
+      Weka tarehe
+    
+</button>
+    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5" data-slot="button" data-variant="outline" data-size="sm" id="example-clear" phx-click="set" phx-target="1" phx-value-to="">
+  
+      Futa
+    
+</button>
+  </div>
+  <p class="text-sm text-muted-foreground">
+    Thamani kwenye seva:
+    <span id="example-value" dir="ltr" class="font-medium text-foreground"></span>
+    <span id="example-changes" class="sr-only">0</span>
+    <span id="example-tick" class="sr-only">0</span>
+  </p>
+</div>
+</main>
+<section phx-r id="toaster" role="region" aria-label="Arifa" aria-live="polite" aria-relevant="additions text" aria-atomic="false" phx-hook="MojaUI.Components.Sonner.Sonner" data-slot="toaster" data-position="bottom-end" data-y="bottom" data-duration="4000" data-visible="3" class="pointer-events-none fixed z-50 w-[356px] max-w-[calc(100vw-2rem)] bottom-4 end-4 sm:bottom-6 sm:end-6">
+  <ol id="toaster-list" phx-update="ignore" data-slot="toaster-list" class="flex flex-col gap-[14px] ">
+  </ol>
+  <div id="toaster-flash" hidden>
+    
+  </div>
+  <template data-part="toast">
+    <li data-slot="toast" data-state="opening" tabindex="0" class="pointer-events-auto relative flex w-full items-center gap-1.5 rounded-lg border bg-popover p-4 text-[13px] text-popover-foreground shadow-lg transition-[opacity,transform] duration-200 ease-out motion-reduce:transition-none data-[state=opening]:scale-95 data-[state=opening]:opacity-0 data-[state=closed]:scale-95 data-[state=closed]:opacity-0">
+      <span data-part="icon" class="flex shrink-0 items-center" hidden></span>
+      <div class="flex min-w-0 flex-1 flex-col gap-0.5">
+        <div data-slot="toast-title" class="font-medium leading-normal"></div>
+        <div data-slot="toast-description" class="leading-snug text-muted-foreground" hidden>
+        </div>
+      </div>
+      <button type="button" data-slot="toast-action" class="inline-flex items-center justify-center font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 bg-primary text-primary-foreground hover:bg-primary/90 h-6 gap-1 rounded-md px-2 text-xs has-[&gt;svg]:px-1.5 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-3 ms-auto shrink-0" hidden></button>
+      <button type="button" data-slot="toast-close" aria-label="Funga" class="inline-flex size-6 shrink-0 items-center justify-center rounded-md text-muted-foreground opacity-70 transition-opacity hover:bg-accent hover:text-accent-foreground hover:opacity-100 motion-reduce:transition-none">
+        <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0" aria-hidden="true">
+  
+  <path phx-r d="M18 6 6 18"></path>
+  <path phx-r d="m6 6 12 12"></path>
+
+</svg>
+      </button>
+    </li>
+  </template>
+  <template data-icon="success"><svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 text-success" aria-hidden="true">
+  
+  <circle phx-r cx="12" cy="12" r="10"></circle>
+  <path phx-r d="m16 9-5.5 5.5L8 12"></path>
+
+</svg></template>
+  <template data-icon="info"><svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 text-info" aria-hidden="true">
+  
+  <circle phx-r cx="12" cy="12" r="10"></circle>
+  <path phx-r d="M12 16v-4"></path>
+  <path phx-r d="M12 8h.01"></path>
+
+</svg></template>
+  <template data-icon="warning"><svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 text-warning" aria-hidden="true">
+  
+  <path phx-r d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"></path>
+  <path phx-r d="M12 9v4"></path>
+  <path phx-r d="M12 17h.01"></path>
+
+</svg></template>
+  <template data-icon="error"><svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 text-destructive" aria-hidden="true">
+  
+  <circle phx-r cx="12" cy="12" r="10"></circle>
+  <path phx-r d="m15 9-6 6"></path>
+  <path phx-r d="m9 9 6 6"></path>
+
+</svg></template>
+  <template data-icon="loading">
+    <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 animate-spin motion-reduce:animate-none" aria-hidden="true">
+  
+  <path phx-r d="M21 12a9 9 0 1 1-6.219-8.56"></path>
+
+</svg>
+  </template>
+</section>
+
+
+</div>
+  <script type="application/json" id="moja-static">{"code":true,"vsn":"1.2.18","search":false,"base":"/mojaui","backends":["Elixir.MojaUIDocs.Gettext","Elixir.MojaUI.Host.Gettext"],"files":{"search-en.json":"assets/search-en-2c5267afae.json","search-sw.json":"assets/search-sw-196a16af7e.json"},"page":{"id":"phx-page-0","session":["m","locale","sw"],"title":"Thamani iliyowekwa na seva","parts":[["m",["a","assigns"],["m",["a","next_page"],"/examples/date_input/server_value",["a","query"],["m","locale","sw"],["a","this_page"],"/examples/date_input/server_value"],["a","id"],"example",["a","module"],["a","Elixir.MojaUI.Examples.DateInput.ServerValue"]]],"paths":[["/examples/date_input/server_value",["m","component","date_input","example","server_value"]]],"own":false,"view":["a","Elixir.MojaUIDocs.Static.Page"]},"locale":"sw","bar":false,"recorded":[["Elixir.MojaUIDocs.Examples","for_component/1",["date_input"],["l",["m",["a","module"],["a","Elixir.MojaUI.Examples.DateInput.Basic"],["a","name"],"basic",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.DateInput.Bounds"],["a","name"],"bounds",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.DateInput.Calendar"],["a","name"],"calendar",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.DateInput.Form"],["a","name"],"form",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.DateInput.Rtl"],["a","name"],"rtl",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.DateInput.ServerValue"],["a","name"],"server_value",["a","source"],""]]]],"shared":[]}</script></body>
+</html>

@@ -1,0 +1,1 @@
+MojaRT.texts("sw","docs",[["","Paid","Imelipwa"],["","Status","Hali"]]),MojaRT.texts("sw","examples",[["","Date range","Kipindi cha tarehe"],["","Disabled","Imezimwa"],["","Paid","Imelipwa"],["","Status","Hali"]]),MojaRT.texts("sw","moja_ui",[["","Date range","Kipindi cha tarehe"]]),MojaRT.texts("sw","pages",[["","Paid","Imelipwa"],["","Status","Hali"]]);

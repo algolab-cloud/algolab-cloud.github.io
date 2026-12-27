@@ -1,0 +1,453 @@
+# Slider
+
+A slider for one number, or two or more, flat or upright, on native range inputs that a form reads.
+
+```elixir
+defmodule MyAppWeb.SliderWithField do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Field
+  import MyAppWeb.Components.UI.Slider
+
+  @impl true
+  def render(assigns) do
+    assigns = assign(assigns, :errors, ["Pick at least 20."])
+
+    ~H"""
+    <div id={@id} class="grid w-full max-w-sm gap-8">
+      <.field
+        :let={c}
+        id={"#{@id}-volume"}
+        label="Volume"
+        description="How loud the alarm rings."
+      >
+        <.slider {c} name="volume" value={60} />
+      </.field>
+
+      <.field
+        :let={c}
+        id={"#{@id}-radius"}
+        label="Search radius"
+        errors={@errors}
+      >
+        <.slider {c} name="radius" value={10} />
+      </.field>
+    </div>
+    """
+  end
+end
+```
+
+## Installation
+
+```bash
+mix moja_ui.add slider
+```
+
+## Usage
+
+```heex
+<.slider id="volume" name="volume" value={40} aria-label="Volume" />
+```
+
+A list of numbers gives a handle for each. In a form the field holds the list, and the server gets it back lowest first:
+
+```heex
+<.field :let={c} field={@form[:price]} label="Price">
+  <.slider {c} min={0} max={500} step={10} min_distance={50} />
+</.field>
+```
+
+```elixir
+def handle_event("filter", %{"filter" => %{"price" => [low, high]}}, socket) do
+```
+
+`phx-change` on the form runs while a handle moves. Add `phx-debounce` to the slider when each change costs a query.
+
+## Vertical
+
+```heex
+<.slider id="low" name="low" value={60} orientation="vertical" aria-label="Low tones" />
+```
+
+## Accessibility
+
+Every handle is a native range input: it is reached with `Tab`, moved with the arrow keys and named on its own. Give a slider a label, a field or an `aria-label`; with several handles that names the group. Show the number as text near the slider when it matters.
+
+## Examples
+
+### Slider
+
+Pick a value by dragging, with or without steps.
+
+```elixir
+defmodule MyAppWeb.SliderBasic do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Slider
+
+  @impl true
+  def render(assigns) do
+    ~H"""
+    <div id={@id} class="grid w-full max-w-sm gap-8">
+      <.slider
+        id={"#{@id}-volume"}
+        name="volume"
+        value={50}
+        min={0}
+        max={100}
+        step={1}
+        aria-label="Volume"
+      />
+      <.slider
+        id={"#{@id}-steps"}
+        name="steps"
+        value={25}
+        min={0}
+        max={100}
+        step={25}
+        aria-label="Brightness, in steps of 25"
+      />
+    </div>
+    """
+  end
+end
+```
+
+### Two handles
+
+A list of two numbers gives a range. The form sends both, lowest first.
+
+```elixir
+defmodule MyAppWeb.SliderTwoHandles do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Field
+  import MyAppWeb.Components.UI.Slider
+
+  @impl true
+  def update(assigns, socket) do
+    {:ok,
+     socket
+     |> assign(assigns)
+     |> assign_new(:form, fn -> to_form(%{"price" => ["20", "65"]}, as: "filter") end)}
+  end
+
+  @impl true
+  def handle_event("change", %{"filter" => params}, socket) do
+    {:noreply, assign(socket, :form, to_form(params, as: "filter"))}
+  end
+
+  @impl true
+  def render(assigns) do
+    ~H"""
+    <div id={@id} class="w-full max-w-sm">
+      <.form for={@form} id={"#{@id}-form"} phx-change="change" phx-target={@myself}>
+        <.field
+          :let={c}
+          field={@form[:price]}
+          id={"#{@id}-price"}
+          label="Price"
+          description={
+            gettext("From %{low} to %{high} thousand shillings.",
+              low: Enum.at(@form[:price].value, 0),
+              high: Enum.at(@form[:price].value, 1)
+            )
+          }
+        >
+          <.slider {c} step={5} min_distance={10} />
+        </.field>
+      </.form>
+    </div>
+    """
+  end
+end
+```
+
+### Several handles
+
+One handle for each number in the list, each with a name of its own.
+
+```elixir
+defmodule MyAppWeb.SliderSeveral do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Slider
+
+  @impl true
+  def render(assigns) do
+    ~H"""
+    <div id={@id} class="w-full max-w-sm">
+      <.slider
+        id={"#{@id}-levels"}
+        name="levels"
+        value={[15, 40, 80]}
+        aria-label="Stock levels"
+        labels={[
+          "Order again",
+          "Enough",
+          "Too much"
+        ]}
+      />
+    </div>
+    """
+  end
+end
+```
+
+### Vertical
+
+The lowest value is at the bottom. One handle or several.
+
+```elixir
+defmodule MyAppWeb.SliderVertical do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Slider
+
+  @impl true
+  def render(assigns) do
+    ~H"""
+    <div id={@id} class="flex w-full justify-center gap-10">
+      <.slider
+        id={"#{@id}-low"}
+        name="low"
+        value={60}
+        orientation="vertical"
+        aria-label="Low tones"
+      />
+      <.slider
+        id={"#{@id}-high"}
+        name="high"
+        value={30}
+        orientation="vertical"
+        aria-label="High tones"
+      />
+      <.slider
+        id={"#{@id}-heat"}
+        name="heat"
+        value={[25, 75]}
+        orientation="vertical"
+        aria-label="Temperature"
+      />
+    </div>
+    """
+  end
+end
+```
+
+### With its value
+
+The number above the slider comes from the server with every move.
+
+```elixir
+defmodule MyAppWeb.SliderRange do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Label
+  import MyAppWeb.Components.UI.Slider
+
+  @impl true
+  def update(assigns, socket) do
+    {:ok,
+     socket
+     |> assign(assigns)
+     |> assign_new(:form, fn -> to_form(%{"budget" => "250"}, as: "plan") end)}
+  end
+
+  # The browser has nothing to show the number with, so the server does: every
+  # move of the thumb is a `phx-change`, and the page renders the value it sent.
+  @impl true
+  def handle_event("change", %{"plan" => params}, socket) do
+    {:noreply, assign(socket, :form, to_form(params, as: "plan"))}
+  end
+
+  @impl true
+  def render(assigns) do
+    ~H"""
+    <div id={@id} class="w-full max-w-sm">
+      <.form
+        for={@form}
+        id={"#{@id}-form"}
+        phx-change="change"
+        phx-target={@myself}
+        class="grid gap-4"
+      >
+        <div class="flex items-center justify-between gap-4">
+          <.label for={"#{@id}-budget"}>Budget</.label>
+          <output
+            id={"#{@id}-output"}
+            for={"#{@id}-budget"}
+            class="text-sm text-muted-foreground tabular-nums"
+          >
+            {@form[:budget].value}
+          </output>
+        </div>
+        <.slider
+          field={@form[:budget]}
+          id={"#{@id}-budget"}
+          min={0}
+          max={500}
+          step={10}
+        />
+      </.form>
+    </div>
+    """
+  end
+end
+```
+
+### Disabled
+
+A slider that cannot be moved.
+
+```elixir
+defmodule MyAppWeb.SliderDisabled do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Slider
+
+  @impl true
+  def render(assigns) do
+    ~H"""
+    <div id={@id} class="w-full max-w-sm">
+      <.slider
+        id={"#{@id}-volume"}
+        name="volume"
+        value={40}
+        disabled
+        aria-label="Volume, locked"
+      />
+    </div>
+    """
+  end
+end
+```
+
+### Right to left
+
+The lowest value is on the right, and a drag follows the pointer.
+
+```elixir
+defmodule MyAppWeb.SliderRtl do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Slider
+
+  @impl true
+  def render(assigns) do
+    ~H"""
+    <div id={@id} dir="rtl" lang="ar" class="grid w-full max-w-sm gap-8">
+      <.slider
+        id={"#{@id}-volume"}
+        name="volume"
+        value={30}
+        aria-label="مستوى الصوت"
+      />
+      <.slider
+        id={"#{@id}-price"}
+        name="price"
+        value={[10, 40]}
+        aria-label="السعر"
+        labels={["أدنى سعر", "أعلى سعر"]}
+      />
+    </div>
+    """
+  end
+end
+```
+
+## About
+
+With one number it is markup only, no JavaScript: a native `<input type="range">`, so the
+arrow keys, `Home`, `End` and `PageUp`/`PageDown` move it, a touch drags it, a
+form submits it, and a screen reader announces its value with no help. The
+track and the thumb are drawn with the browser's slider pseudo-elements.
+
+The shape is shadcn's: a `h-1.5` rounded track in `bg-muted`, a `bg-primary`
+range up to the thumb, and a `size-4` round thumb with a `border-primary` ring.
+
+    <.slider id="volume" name="volume" value={40} min={0} max={100} step={5} aria-label="Volume" />
+
+Pass `field={@form[:volume]}` and the id, name and value come from the form
+field. Inside `<.field>` the label, the description and the error text are wired
+for you:
+
+    <.field :let={c} field={@form[:volume]} label="Volume">
+      <.slider {c} min={0} max={100} />
+    </.field>
+
+### Two or more handles
+
+Give a list and every number in it gets a handle of its own:
+
+    <.slider id="price" name="price" value={[20, 80]} min_distance={5} aria-label="Price" />
+
+Each handle is a native range input too, laid over the thumb, so the keys, a
+form and a screen reader work the same way. The form gets a list: the name is
+sent as `price[]`, one value for each handle, lowest first. With `field`, give
+the form field a list. A handle stops at its neighbour, or `min_distance`
+before it.
+
+A small colocated hook (`phx-hook=".Slider"`) moves the thumbs and the filled
+part in the browser, and lets a press on the track take the nearest handle, so
+these sliders need an `id`. The `id` is that of the first input, for a label;
+the next ones are `<id>-2`, `<id>-3`, and the box round them is `<id>-slider`.
+
+`aria-label` names the group, and each handle has a name in it: "Lowest value"
+and "Highest value" when there are two. `labels` gives names of your own.
+
+### Upright
+
+`orientation="vertical"` stands the slider up, with the lowest value at the
+bottom. It fills the height of its box and is at least 11rem tall; `class` sets
+another height (`h-60 min-h-0`).
+
+### The filled part
+
+This is about the slider with one handle that lies flat; the others keep their
+filled part right by themselves.
+
+Firefox draws the filled part of the track itself, and keeps it under the thumb
+as it moves. Chrome and Safari have no such pseudo-element, so the filled part
+follows the value the server last rendered. In a LiveView form with `phx-change`
+that is every move of the thumb, so the two always agree; in a plain form with
+no `phx-change`, the filled part stays where the value started until the page is
+rendered again. To show the number beside the slider, render it from the same
+`phx-change` event: the browser has nothing to show the number with.
+
+A slider needs a name: a `<.label for={id}>`, `<.field>`, or `aria-label` in the
+attributes.
+
+## API Reference
+
+### `<.slider>`
+
+| Attribute | Type | Default | Description |
+| --- | --- | --- | --- |
+| `id` | `string` | `nil` | Needed with several handles and with `orientation="vertical"`. |
+| `name` | `string` | `—` | The name the browser sends. With `field`, it comes from the field. |
+| `value` | `any` | `—` | The current number, or a list of numbers for a handle each. Without it the thumb starts in the middle, as the browser's does. With `field`, it comes from the field. |
+| `field` | `Phoenix.HTML.FormField` | `—` | A form field, such as `@form[:volume]`. Gives id, name, value and `aria-invalid`. |
+| `min` | `any` | `0` |  |
+| `max` | `any` | `100` |  |
+| `step` | `any` | `1` |  |
+| `orientation` | `"horizontal" \| "vertical"` | `"horizontal"` |  |
+| `min_distance` | `any` | `0` | The least that two neighbouring handles stay apart. Use a multiple of `step`. |
+| `labels` | `list` | `nil` | Names of the handles, lowest first, instead of "Lowest value" and "Highest value". |
+| `disabled` | `boolean` | `false` |  |
+| `class` | `any` | `nil` | Merged after the base classes, so the caller wins. |
+| `rest` | `global` | `—` | Spread on the `input`: `aria-label`, `aria-valuetext`, other `aria-*`, `phx-*`. With several handles the `aria-*` go to the group. |
+
+## Keyboard
+
+Pattern: Slider
+
+| Key | Action |
+| --- | --- |
+| `ArrowRight`, `ArrowUp` | Raises the value by one `step` |
+| `ArrowLeft`, `ArrowDown` | Lowers the value by one `step` |
+| `Home` | Sets the minimum |
+| `End` | Sets the maximum |
+| `PageUp`, `PageDown` | Raises or lowers the value by a larger step |
+| `Tab` | Moves to the next handle, when there are several |

@@ -1,0 +1,1 @@
+MojaRT.texts("sw","examples",[["","%{pushes} updates from the browser","Masasisho %{pushes} kutoka kivinjari"],["","One","Moja"],["","Three","Tatu"],["","Two","Mbili"]]),MojaRT.texts("sw","moja_ui",[["","Resize","Badilisha ukubwa"]]);

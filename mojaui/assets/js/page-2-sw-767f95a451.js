@@ -1,0 +1,1 @@
+MojaRT.texts("sw","examples",[["","A counter the server updates","Kihesabu ambacho seva inasasisha"],["","A section that never changes","Sehemu isiyobadilika kamwe"],["","Open this one: the first closes by itself.","Fungua hii: ya kwanza inajifunga yenyewe."],["","Server updates: %{count}","Masasisho ya seva: %{count}"]]);

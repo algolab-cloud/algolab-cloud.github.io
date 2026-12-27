@@ -1,0 +1,1 @@
+MojaRT.texts("sw","examples",[["","Server updates: %{count}","Masasisho ya seva: %{count}"],["","Toggle details","Onyesha au ficha maelezo"]]),MojaRT.texts("sw","moja_ui",[["","Toggle details","Fungua au funga maelezo"]]);

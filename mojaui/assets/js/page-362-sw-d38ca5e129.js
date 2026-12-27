@@ -1,0 +1,1 @@
+MojaRT.texts("sw","examples",[["","Event has been created","Tukio limeundwa"],["","Show toast","Onyesha arifa"],["","Sunday, December 03, 2023 at 9:00 AM","Jumapili, 3 Desemba 2023 saa 3:00 asubuhi"]]);

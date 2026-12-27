@@ -1,0 +1,289 @@
+# Phone Input
+
+A phone number with a searchable country list, shown in groups and sent in the international E.164 form.
+
+```elixir
+defmodule MyAppWeb.PhoneInputBasic do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Label
+  import MyAppWeb.Components.UI.PhoneInput
+
+  @impl true
+  def render(assigns) do
+    ~H"""
+    <div id={@id} class="grid w-full max-w-xs gap-6">
+      <div class="grid gap-2">
+        <.label for={"#{@id}-phone"}>Phone number</.label>
+        <.phone_input id={"#{@id}-phone"} name="phone" value="+255712345678" />
+      </div>
+      <div class="grid gap-2">
+        <.label for={"#{@id}-other"}>Another number</.label>
+        <.phone_input id={"#{@id}-other"} name="other" placeholder="712 345 678" />
+      </div>
+    </div>
+    """
+  end
+end
+```
+
+## Installation
+
+```bash
+mix moja_ui.add phone_input
+```
+
+## Usage
+
+```heex
+<.label for="phone">Phone number</.label>
+<.phone_input id="phone" name="phone" default_country="TZ" />
+```
+
+## The value
+
+The form receives the number with its country code, such as `+255700000000`. Validate it on the server; the input does not promise the number exists.
+
+## Examples
+
+### A short list, another first
+
+Offer only the countries you serve.
+
+```elixir
+defmodule MyAppWeb.PhoneInputCountries do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Label
+  import MyAppWeb.Components.UI.PhoneInput
+
+  @impl true
+  def render(assigns) do
+    ~H"""
+    <div id={@id} class="grid w-full max-w-xs gap-2">
+      <.label for={"#{@id}-mobile"}>Mobile money number</.label>
+      <.phone_input
+        id={"#{@id}-mobile"}
+        name="mobile"
+        default_country="KE"
+        countries={~w(KE TZ UG RW)}
+      />
+    </div>
+    """
+  end
+end
+```
+
+### In a form
+
+The server validates the number in a form.
+
+```elixir
+defmodule MyAppWeb.PhoneInputForm do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Button
+  import MyAppWeb.Components.UI.Field
+  import MyAppWeb.Components.UI.PhoneInput
+
+  @impl true
+  def update(assigns, socket) do
+    {:ok,
+     socket
+     |> assign(assigns)
+     |> assign_new(:form, fn -> to_form(%{"phone" => ""}, as: "booking") end)
+     |> assign_new(:saved, fn -> nil end)}
+  end
+
+  @impl true
+  def handle_event("validate", %{"booking" => params}, socket) do
+    {:noreply, assign(socket, form: to_form(params, as: "booking", errors: errors(params)))}
+  end
+
+  def handle_event("save", %{"booking" => params}, socket) do
+    # A submit counts the field as used, so its error shows.
+    params = Map.reject(params, fn {key, _} -> String.starts_with?(key, "_unused_") end)
+
+    case errors(params) do
+      [] ->
+        {:noreply, assign(socket, saved: params["phone"], form: to_form(params, as: "booking"))}
+
+      errors ->
+        {:noreply,
+         assign(socket, saved: nil, form: to_form(params, as: "booking", errors: errors))}
+    end
+  end
+
+  defp errors(%{"phone" => ""}), do: [phone: {"can't be blank", []}]
+  defp errors(_params), do: []
+
+  @impl true
+  def render(assigns) do
+    ~H"""
+    <div id={@id} class="w-full max-w-xs">
+      <.form
+        for={@form}
+        id={"#{@id}-form"}
+        phx-change="validate"
+        phx-submit="save"
+        phx-target={@myself}
+        class="grid gap-6"
+      >
+        <.field
+          :let={c}
+          field={@form[:phone]}
+          label="Phone number"
+          description="We send the receipt to it."
+        >
+          <.phone_input {c} />
+        </.field>
+        <.button type="submit" class="w-fit">Save</.button>
+        <p :if={@saved} id={"#{@id}-saved"} role="status" class="text-sm font-medium">
+          Saved: <span dir="ltr">{@saved}</span>
+        </p>
+      </.form>
+    </div>
+    """
+  end
+end
+```
+
+### Value set by the server
+
+A number set by the server picks its country.
+
+```elixir
+defmodule MyAppWeb.PhoneInputServerValue do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Button
+  import MyAppWeb.Components.UI.Label
+  import MyAppWeb.Components.UI.PhoneInput
+
+  @impl true
+  def mount(socket), do: {:ok, assign(socket, tick: 0, value: nil, changes: 0)}
+
+  @impl true
+  def handle_event("set", %{"to" => value}, socket) do
+    {:noreply, assign(socket, :value, if(value == "", do: nil, else: value))}
+  end
+
+  # phx-change on the form: the person's typing.
+  def handle_event("changed", %{"number" => value}, socket) do
+    {:noreply, assign(socket, value: value, changes: socket.assigns.changes + 1)}
+  end
+
+  @impl true
+  def render(assigns) do
+    ~H"""
+    <div id={@id} class="flex w-full max-w-xs flex-col gap-4">
+      <form id={"#{@id}-form"} phx-change="changed" phx-target={@myself} class="grid gap-2">
+        <.label id={"#{@id}-number-label"} for={"#{@id}-number"}>
+          Contact number
+        </.label>
+        <.phone_input id={"#{@id}-number"} name="number" value={@value} />
+      </form>
+      <div class="flex flex-wrap gap-2">
+        <.button
+          variant="outline"
+          size="sm"
+          id={"#{@id}-set"}
+          phx-click="set"
+          phx-value-to="+254712000111"
+          phx-target={@myself}
+        >
+          Set a Kenyan number
+        </.button>
+        <.button
+          variant="outline"
+          size="sm"
+          id={"#{@id}-clear"}
+          phx-click="set"
+          phx-value-to=""
+          phx-target={@myself}
+        >
+          Clear
+        </.button>
+      </div>
+      <p class="text-sm text-muted-foreground">
+        Value on the server:
+        <span id={"#{@id}-value"} dir="ltr" class="font-medium text-foreground">{@value}</span>
+        <span id={"#{@id}-changes"} class="sr-only">{@changes}</span>
+        <span id={"#{@id}-tick"} class="sr-only">{@tick}</span>
+      </p>
+    </div>
+    """
+  end
+end
+```
+
+## About
+
+It is made of a `popover` with a `command` for the country, and a colocated
+hook (`.PhoneInput`) for the number. The box is `input`'s: `h-9`,
+`rounded-md`, a 1 px border.
+
+    <.field :let={c} field={@form[:phone]} label="Phone number">
+      <.phone_input {c} />
+    </.field>
+
+### The country
+
+`default_country` (a two letter code, `"TZ"`, so `+255`) is chosen while the
+field is empty and listed first. A host changes it once with
+`config :moja_ui, defaults: [country: "KE"]`, or per field. `countries` limits
+the list, in your order. The list holds the countries of East Africa and the
+ones people there call most; it is a small table in this component, so add to
+it in your copy. It has no flags.
+
+### What the server receives
+
+The value is E.164 (`"+255712345678"`), carried by an `<input hidden>` with
+the field's name, so `phx-change` and submit receive it, and
+`Phoenix.LiveViewTest`'s `form/3` can set it. The number a person types may
+start with the local `0`, or with `+` and the country code, which picks the
+country. A number of an impossible length for its country is sent as `""`;
+the control says what is wrong under the box and marks itself invalid for
+the browser, so the form is not submitted with it. The length is checked, not
+whether the number exists.
+
+### Names
+
+The number field has the `id` you give, so a `<label for>` names it. The
+country button is named "Country code" and then the code and the country.
+
+### The server owns the value
+
+`value` reaches the page through `data-moja-value` and is written into the
+field without an event, so there is no echo. The field is otherwise left alone
+by patches, so what a person typed stays.
+
+## API Reference
+
+### `<.phone_input>`
+
+| Attribute | Type | Default | Description |
+| --- | --- | --- | --- |
+| `id` | `string` | `nil` | The number field's id, so a `<label for>` names it. Required unless `field` is given. |
+| `field` | `Phoenix.HTML.FormField` | `nil` | A form field (`@form[:phone]`): gives the id, name, value and errors. |
+| `name` | `string` | `nil` | The name the number is sent under. |
+| `value` | `any` | `nil` | The number in E.164 (`"+255712345678"`), or `nil`. |
+| `default_country` | `string` | `"TZ"` | The two letter code chosen while the field is empty, and listed first. |
+| `countries` | `list` | `nil` | The two letter codes to list, in order. All of the component's when left out. |
+| `size` | `"default" \| "sm"` | `"default"` |  |
+| `disabled` | `boolean` | `false` |  |
+| `required` | `boolean` | `false` |  |
+| `class` | `any` | `nil` | Merged into the classes of the box. |
+| `rest` | `global` | `—` | Spread on the number field: `placeholder`, `aria-*`, `phx-*`. |
+
+## Keyboard
+
+Pattern: Combobox
+
+| Key | Action |
+| --- | --- |
+| `Enter`, `Space` | On the country button: opens the list, with the search field focused |
+| Printable characters | In the search field: filters the countries by name or code |
+| `ArrowDown`, `ArrowUp` | Moves the highlight to the next or the previous country |
+| `Enter` | Chooses the highlighted country and moves to the number |
+| `Escape` | Closes the list and returns focus to the button |

@@ -1,0 +1,1 @@
+MojaRT.texts("sw","examples",[["","Save settings","Hifadhi mipangilio"],["","Saving settings\xE2\x80\xA6","Inahifadhi mipangilio\xE2\x80\xA6"],["","Settings saved","Mipangilio imehifadhiwa"],["","Your changes are live.","Mabadiliko yako yanatumika sasa."]]);

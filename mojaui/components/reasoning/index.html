@@ -1,0 +1,1728 @@
+<!DOCTYPE html>
+<html phx-r lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="csrf-token" content="page">
+    <title phx-r data-default="MojaUI" data-suffix=" · MojaUI">Reasoning · MojaUI</title>
+    <meta phx-r name="description" content="What an assistant thinks before it answers: open while it comes, folded after.">
+<link phx-r rel="canonical" href="https://algolab-cloud.github.io/mojaui/components/reasoning/">
+<link phx-r rel="alternate" hreflang="en" href="https://algolab-cloud.github.io/mojaui/components/reasoning/"><link phx-r rel="alternate" hreflang="sw" href="https://algolab-cloud.github.io/mojaui/sw/components/reasoning/">
+<link phx-r rel="alternate" type="text/markdown" href="/mojaui/components/reasoning.md">
+<meta phx-r property="og:type" content="website">
+<meta phx-r property="og:site_name" content="MojaUI">
+<meta phx-r property="og:title" content="Reasoning · MojaUI">
+<meta phx-r property="og:description" content="What an assistant thinks before it answers: open while it comes, folded after.">
+<meta phx-r property="og:url" content="https://algolab-cloud.github.io/mojaui/components/reasoning/">
+<meta phx-r property="og:image" content="https://algolab-cloud.github.io/mojaui/images/social.png">
+<meta phx-r property="og:image:width" content="1200">
+<meta phx-r property="og:image:height" content="630">
+<meta phx-r name="twitter:card" content="summary_large_image">
+    <script phx-r>
+  (() => {
+    const KEY = "moja-docs:theme";
+    const root = document.documentElement;
+    const read = () => { try { return localStorage.getItem(KEY); } catch (_) { return null; } };
+    const write = (t) => { try { localStorage.setItem(KEY, t); } catch (_) {} };
+    const apply = (t) => {
+      root.classList.toggle("dark", t === "dark");
+      root.setAttribute("data-theme", t);
+      root.style.colorScheme = t;
+    };
+    const system = () => matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    const stored = read();
+    apply(stored === "dark" || stored === "light" ? stored : system());
+    window.addEventListener("moja-docs:toggle-theme", () => {
+      const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      write(next);
+      apply(next);
+    });
+    window.addEventListener("storage", (e) => {
+      if (e.key === KEY && (e.newValue === "dark" || e.newValue === "light")) apply(e.newValue);
+    });
+    // The key of a shortcut is named as the machine names it.
+    if (/Mac|iPhone|iPad/.test(navigator.platform)) root.setAttribute("data-mac", "");
+    // The left navigation: back to where the reader left it, with the
+    // current page in view.
+    window.mojaDocsNav = () => {
+      const nav = document.getElementById("docs-nav");
+      if (!nav || !nav.clientHeight) return;
+      try { nav.scrollTop = Number(sessionStorage.getItem("moja-docs:nav")) || 0; } catch (_) {}
+      const link = nav.querySelector("[aria-current]");
+      if (!link) return;
+      const box = nav.getBoundingClientRect();
+      const at = link.getBoundingClientRect();
+      if (at.top < box.top + 40 || at.bottom > box.bottom - 40)
+        nav.scrollTop += at.top - box.top - nav.clientHeight / 2;
+    };
+  })();
+</script>
+    <link rel="preload" as="font" type="font/woff2" href="/mojaui/fonts/inter-latin.woff2" crossorigin>
+    <link phx-track-static rel="stylesheet" href="/mojaui/assets/css/app-ca138fc5f9.css">
+    
+    <script defer src="/mojaui/assets/js/static-ba62dbf39f.js" data-echarts="/mojaui/assets/js/echarts-da44d01710.js"></script><script defer src="/mojaui/assets/js/site-efaeda9e3b.js"></script><script defer src="/mojaui/assets/js/page-417-6d082a9200.js"></script><script defer src="/mojaui/assets/js/page-240-e7262267e0.js"></script>
+  <script>
+  try {
+    const theme = JSON.parse(localStorage.getItem("moja-docs:site-theme"));
+    if (theme) {
+      const style = document.createElement("style");
+      style.id = "site-theme";
+      style.textContent = theme.css;
+      document.head.append(style);
+    }
+  } catch (_) {}
+</script>
+</head>
+  <body class="bg-background text-foreground antialiased">
+    <div id="phx-page-0" data-phx-main data-phx-session="page" data-phx-static=""><div phx-r class="min-h-svh bg-background text-foreground">
+  <a href="#content" class="fixed start-4 -top-20 z-50 inline-flex h-9 items-center rounded-md border bg-background px-3 text-sm font-medium focus:top-4">
+    Skip to content
+  </a>
+  <header class="sticky top-0 z-40 bg-background">
+    <div class="mx-auto flex h-14 max-w-[90rem] items-center gap-2 px-4 lg:px-6">
+      <div phx-r class="lg:hidden">
+  <div phx-r id="site-menu" data-moja-id="site-menu" class="contents" data-moja-root="attrs" data-moja-value="" data-moja-open="false" data-moja-items="">
+  
+  <ui-drawer phx-r data-moja-el id="site-menu-sheet" side="start" pending-announcement="Loading" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;role&quot;,&quot;aria-*&quot;,&quot;data-*&quot;,&quot;tabindex&quot;,&quot;popover&quot;,&quot;open&quot;,&quot;inert&quot;,&quot;hidden&quot;,&quot;style&quot;]}]]">
+    
+    <ui-drawer-trigger phx-r id="site-menu-trigger" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;role&quot;,&quot;aria-*&quot;,&quot;data-*&quot;,&quot;tabindex&quot;,&quot;popover&quot;,&quot;open&quot;,&quot;inert&quot;,&quot;hidden&quot;,&quot;style&quot;]}]]">
+  <button type="button" id="site-menu-trigger-button" class="inline-flex shrink-0 items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-9 -ms-2" aria-label="Menu" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;role&quot;,&quot;aria-*&quot;,&quot;data-*&quot;,&quot;tabindex&quot;,&quot;popover&quot;,&quot;open&quot;,&quot;inert&quot;,&quot;hidden&quot;,&quot;style&quot;]}]]">
+    
+      <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="shrink-0 size-5">
+  
+      <path d="M4 12h16"></path><path d="M4 18h16"></path><path d="M4 6h16"></path>
+  
+</svg>
+    
+  </button>
+</ui-drawer-trigger>
+    <ui-drawer-backdrop phx-r hidden id="site-menu-backdrop" class="fixed inset-0 z-50 bg-black/50" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;role&quot;,&quot;aria-*&quot;,&quot;data-*&quot;,&quot;tabindex&quot;,&quot;popover&quot;,&quot;open&quot;,&quot;inert&quot;,&quot;hidden&quot;,&quot;style&quot;]}]]">
+</ui-drawer-backdrop>
+<ui-drawer-viewport phx-r id="site-menu-viewport" class="fixed inset-0 z-50 flex flex-col justify-end pointer-events-none data-[side=top]:justify-start data-[side=left]:flex-row data-[side=right]:flex-row data-[side=right]:justify-end *:pointer-events-auto" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;role&quot;,&quot;aria-*&quot;,&quot;data-*&quot;,&quot;tabindex&quot;,&quot;popover&quot;,&quot;open&quot;,&quot;inert&quot;,&quot;hidden&quot;,&quot;style&quot;]}]]">
+  <ui-drawer-content hidden id="site-menu-content" class="relative flex flex-col bg-background shadow-lg data-[side=right]:h-full data-[side=right]:w-3/4 data-[side=right]:border-l data-[side=right]:sm:max-w-sm data-[side=left]:h-full data-[side=left]:w-3/4 data-[side=left]:border-r data-[side=left]:sm:max-w-sm data-[side=top]:h-auto data-[side=top]:w-full data-[side=top]:border-b data-[side=bottom]:h-auto data-[side=bottom]:w-full data-[side=bottom]:border-t gap-0 data-[side=left]:w-80 data-[side=right]:w-80 max-w-[85vw]" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;role&quot;,&quot;aria-*&quot;,&quot;data-*&quot;,&quot;tabindex&quot;,&quot;popover&quot;,&quot;open&quot;,&quot;inert&quot;,&quot;hidden&quot;,&quot;style&quot;]}]]">
+    
+      <div phx-r class="flex flex-col gap-1.5 p-4 border-b px-5">
+  
+        <ui-drawer-title phx-r id="site-menu-title" class="font-semibold text-foreground" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;role&quot;,&quot;aria-*&quot;,&quot;data-*&quot;,&quot;tabindex&quot;,&quot;popover&quot;,&quot;open&quot;,&quot;inert&quot;,&quot;hidden&quot;,&quot;style&quot;]}]]">
+  Menu
+</ui-drawer-title>
+        <ui-drawer-description phx-r id="site-menu-description" class="text-sm text-muted-foreground sr-only" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;role&quot;,&quot;aria-*&quot;,&quot;data-*&quot;,&quot;tabindex&quot;,&quot;popover&quot;,&quot;open&quot;,&quot;inert&quot;,&quot;hidden&quot;,&quot;style&quot;]}]]">
+  
+          The pages of the site, and its language.
+        
+</ui-drawer-description>
+      
+</div>
+      <div phx-r class="min-h-0 flex-1 space-y-8 overflow-y-auto overscroll-contain px-3 py-5 [&_a]:h-9! [&_a]:w-full! [&_a]:text-base!">
+        <nav aria-label="Main">
+          <div phx-r class="space-y-8 [&amp;_a]:flex [&amp;_a]:w-fit [&amp;_a]:items-center [&amp;_a]:rounded-md [&amp;_a]:px-2 [&amp;_a]:font-medium [&amp;_a]:transition-colors [&amp;_a:hover]:bg-accent [&amp;_a[aria-current]]:bg-accent [&amp;_a]:h-7.5 [&amp;_a]:text-[0.8125rem] [&amp;_a]:text-foreground">
+  <section data-section="main">
+    <h2 class="mb-1.5 px-2 text-xs font-medium text-muted-foreground">Menu</h2>
+    <ul class="space-y-0.5">
+      <li>
+        <a phx-r href="/mojaui/" data-phx-link-state="push">Home</a>
+      </li><li>
+        <a phx-r href="/mojaui/docs/installation/" data-phx-link-state="push">Docs</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/" data-phx-link-state="push">Components</a>
+      </li><li>
+        <a phx-r href="/mojaui/blocks/" data-phx-link-state="push">Blocks</a>
+      </li><li>
+        <a phx-r href="/mojaui/charts/area/" data-phx-link-state="push">Charts</a>
+      </li><li>
+        <a phx-r href="/mojaui/themes/" data-phx-link-state="push">Themes</a>
+      </li><li>
+        <a phx-r href="/mojaui/colors/" data-phx-link-state="push">Colours</a>
+      </li>
+    </ul>
+  </section>
+</div>
+        </nav>
+        <nav aria-label="Documentation">
+          <div phx-r class="space-y-8 [&amp;_a]:flex [&amp;_a]:w-fit [&amp;_a]:items-center [&amp;_a]:rounded-md [&amp;_a]:px-2 [&amp;_a]:font-medium [&amp;_a]:transition-colors [&amp;_a:hover]:bg-accent [&amp;_a[aria-current]]:bg-accent [&amp;_a]:h-7.5 [&amp;_a]:text-[0.8125rem] [&amp;_a]:text-foreground">
+  <section data-section="guides-start">
+    <h2 class="mb-1.5 px-2 text-xs font-medium text-muted-foreground">Getting started</h2>
+    <ul class="space-y-0.5">
+      <li>
+        <a phx-r href="/mojaui/docs/introduction/" data-phx-link-state="push">Introduction</a>
+      </li><li>
+        <a phx-r href="/mojaui/docs/installation/" data-phx-link-state="push">Installation</a>
+      </li><li>
+        <a phx-r href="/mojaui/docs/cli/" data-phx-link-state="push">Commands</a>
+      </li><li>
+        <a phx-r href="/mojaui/docs/blocks/" data-phx-link-state="push">Blocks</a>
+      </li>
+    </ul>
+  </section><section data-section="guides-look">
+    <h2 class="mb-1.5 px-2 text-xs font-medium text-muted-foreground">Look and language</h2>
+    <ul class="space-y-0.5">
+      <li>
+        <a phx-r href="/mojaui/docs/theming/" data-phx-link-state="push">Theming</a>
+      </li><li>
+        <a phx-r href="/mojaui/docs/dark-mode/" data-phx-link-state="push">Dark mode</a>
+      </li><li>
+        <a phx-r href="/mojaui/docs/rtl/" data-phx-link-state="push">Right to left</a>
+      </li><li>
+        <a phx-r href="/mojaui/docs/languages/" data-phx-link-state="push">Languages</a>
+      </li>
+    </ul>
+  </section><section data-section="guides-build">
+    <h2 class="mb-1.5 px-2 text-xs font-medium text-muted-foreground">Building screens</h2>
+    <ul class="space-y-0.5">
+      <li>
+        <a phx-r href="/mojaui/docs/forms/" data-phx-link-state="push">Forms</a>
+      </li><li>
+        <a phx-r href="/mojaui/docs/data-table/" data-phx-link-state="push">Data table</a>
+      </li><li>
+        <a phx-r href="/mojaui/docs/charts/" data-phx-link-state="push">Charts</a>
+      </li><li>
+        <a phx-r href="/mojaui/docs/ai-chat/" data-phx-link-state="push">AI chat</a>
+      </li><li>
+        <a phx-r href="/mojaui/docs/javascript/" data-phx-link-state="push">JavaScript and hooks</a>
+      </li>
+    </ul>
+  </section><section data-section="guides-keep">
+    <h2 class="mb-1.5 px-2 text-xs font-medium text-muted-foreground">Quality and upkeep</h2>
+    <ul class="space-y-0.5">
+      <li>
+        <a phx-r href="/mojaui/docs/testing/" data-phx-link-state="push">Testing</a>
+      </li><li>
+        <a phx-r href="/mojaui/docs/accessibility/" data-phx-link-state="push">Accessibility</a>
+      </li><li>
+        <a phx-r href="/mojaui/docs/browser-support/" data-phx-link-state="push">Browser support</a>
+      </li><li>
+        <a phx-r href="/mojaui/docs/updating/" data-phx-link-state="push">Updating</a>
+      </li><li>
+        <a phx-r href="/mojaui/docs/registry/" data-phx-link-state="push">The registry</a>
+      </li><li>
+        <a phx-r href="/mojaui/docs/ai/" data-phx-link-state="push">AI tools</a>
+      </li>
+    </ul>
+  </section><section data-section="guides-more">
+    <h2 class="mb-1.5 px-2 text-xs font-medium text-muted-foreground">More</h2>
+    <ul class="space-y-0.5">
+      <li>
+        <a phx-r href="/mojaui/docs/faq/" data-phx-link-state="push">Questions and answers</a>
+      </li><li>
+        <a phx-r href="/mojaui/docs/changelog/" data-phx-link-state="push">Changelog</a>
+      </li>
+    </ul>
+  </section><section data-section="components">
+    <h2 class="mb-1.5 px-2 text-xs font-medium text-muted-foreground">Components</h2>
+    <ul class="space-y-0.5">
+      <li>
+        <a phx-r href="/mojaui/components/accordion/" data-phx-link-state="push">Accordion</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/alert/" data-phx-link-state="push">Alert</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/alert_dialog/" data-phx-link-state="push">Alert Dialog</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/aspect_ratio/" data-phx-link-state="push">Aspect Ratio</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/attachment/" data-phx-link-state="push">Attachment</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/audio_player/" data-phx-link-state="push">Audio Player</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/avatar/" data-phx-link-state="push">Avatar</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/badge/" data-phx-link-state="push">Badge</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/bar_list/" data-phx-link-state="push">Bar List</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/breadcrumb/" data-phx-link-state="push">Breadcrumb</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/bubble/" data-phx-link-state="push">Bubble</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/button/" data-phx-link-state="push">Button</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/button_group/" data-phx-link-state="push">Button Group</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/calendar/" data-phx-link-state="push">Calendar</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/card/" data-phx-link-state="push">Card</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/carousel/" data-phx-link-state="push">Carousel</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/chart/" data-phx-link-state="push">Chart</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/checkbox/" data-phx-link-state="push">Checkbox</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/code_block/" data-phx-link-state="push">Code Block</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/collapsible/" data-phx-link-state="push">Collapsible</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/combobox/" data-phx-link-state="push">Combobox</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/command/" data-phx-link-state="push">Command</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/context_menu/" data-phx-link-state="push">Context Menu</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/data_list/" data-phx-link-state="push">Data List</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/data_table/" data-phx-link-state="push">Data Table</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/date_input/" data-phx-link-state="push">Date Input</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/date_picker/" data-phx-link-state="push">Date Picker</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/date_range_filter/" data-phx-link-state="push">Date Range Filter</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/dialog/" data-phx-link-state="push">Dialog</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/drawer/" data-phx-link-state="push">Drawer</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/dropdown_menu/" data-phx-link-state="push">Dropdown Menu</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/dropdown_menu_extras/" data-phx-link-state="push">Dropdown Menu Extras</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/empty/" data-phx-link-state="push">Empty</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/field/" data-phx-link-state="push">Field</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/file_upload/" data-phx-link-state="push">File Upload</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/filter_chip/" data-phx-link-state="push">Filter Chip</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/form/" data-phx-link-state="push">Form</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/funnel_chart/" data-phx-link-state="push">Funnel Chart</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/hover_card/" data-phx-link-state="push">Hover Card</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/icon/" data-phx-link-state="push">Icon</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/input/" data-phx-link-state="push">Input</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/input_group/" data-phx-link-state="push">Input Group</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/input_otp/" data-phx-link-state="push">Input OTP</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/item/" data-phx-link-state="push">Item</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/kbd/" data-phx-link-state="push">Kbd</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/label/" data-phx-link-state="push">Label</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/list_state/" data-phx-link-state="push">List State</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/marker/" data-phx-link-state="push">Marker</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/menubar/" data-phx-link-state="push">Menubar</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/message/" data-phx-link-state="push">Message</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/message_scroller/" data-phx-link-state="push">Message Scroller</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/meter/" data-phx-link-state="push">Meter</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/native_select/" data-phx-link-state="push">Native Select</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/navigation_menu/" data-phx-link-state="push">Navigation Menu</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/number_input/" data-phx-link-state="push">Number Input</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/pagination/" data-phx-link-state="push">Pagination</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/panel/" data-phx-link-state="push">Panel</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/password_input/" data-phx-link-state="push">Password Input</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/phone_input/" data-phx-link-state="push">Phone Input</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/popover/" data-phx-link-state="push">Popover</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/progress/" data-phx-link-state="push">Progress</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/questionnaire/" data-phx-link-state="push">Questionnaire</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/radio_group/" data-phx-link-state="push">Radio Group</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/rating/" data-phx-link-state="push">Rating</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/resizable/" data-phx-link-state="push">Resizable</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/scroll_area/" data-phx-link-state="push">Scroll Area</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/segmented/" data-phx-link-state="push">Segmented</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/select/" data-phx-link-state="push">Select</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/separator/" data-phx-link-state="push">Separator</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/sheet/" data-phx-link-state="push">Sheet</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/sidebar/" data-phx-link-state="push">Sidebar</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/skeleton/" data-phx-link-state="push">Skeleton</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/slider/" data-phx-link-state="push">Slider</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/sonner/" data-phx-link-state="push">Sonner</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/spinner/" data-phx-link-state="push">Spinner</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/stat/" data-phx-link-state="push">Stat</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/stepper/" data-phx-link-state="push">Stepper</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/switch/" data-phx-link-state="push">Switch</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/table/" data-phx-link-state="push">Table</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/tabs/" data-phx-link-state="push">Tabs</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/tags_input/" data-phx-link-state="push">Tags Input</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/textarea/" data-phx-link-state="push">Textarea</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/time_chart/" data-phx-link-state="push">Time Chart</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/time_input/" data-phx-link-state="push">Time Input</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/timeline/" data-phx-link-state="push">Timeline</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/toggle/" data-phx-link-state="push">Toggle</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/toggle_group/" data-phx-link-state="push">Toggle Group</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/toolbar/" data-phx-link-state="push">Toolbar</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/tooltip/" data-phx-link-state="push">Tooltip</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/trace/" data-phx-link-state="push">Trace</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/tree/" data-phx-link-state="push">Tree</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/typography/" data-phx-link-state="push">Typography</a>
+      </li>
+    </ul>
+  </section><section data-section="ai">
+    <h2 class="mb-1.5 px-2 text-xs font-medium text-muted-foreground">AI</h2>
+    <ul class="space-y-0.5">
+      <li>
+        <a phx-r href="/mojaui/components/chain_of_thought/" data-phx-link-state="push">Chain of Thought</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/chat/" data-phx-link-state="push">Chat</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/checkpoint/" data-phx-link-state="push">Checkpoint</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/confirmation/" data-phx-link-state="push">Confirmation</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/context/" data-phx-link-state="push">Context</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/file_tree/" data-phx-link-state="push">File Tree</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/inline_citation/" data-phx-link-state="push">Inline Citation</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/model_selector/" data-phx-link-state="push">Model Selector</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/plan/" data-phx-link-state="push">Plan</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/prompt_input/" data-phx-link-state="push">Prompt Input</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/queue/" data-phx-link-state="push">Queue</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/reasoning/" data-phx-link-state="push" aria-current="page">Reasoning</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/sources/" data-phx-link-state="push">Sources</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/stack_trace/" data-phx-link-state="push">Stack Trace</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/subagent/" data-phx-link-state="push">Subagent</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/suggestion/" data-phx-link-state="push">Suggestion</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/task/" data-phx-link-state="push">Task</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/terminal/" data-phx-link-state="push">Terminal</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/test_results/" data-phx-link-state="push">Test Results</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/tool/" data-phx-link-state="push">Tool</a>
+      </li>
+    </ul>
+  </section><section data-section="blocks">
+    <h2 class="mb-1.5 px-2 text-xs font-medium text-muted-foreground">Blocks</h2>
+    <ul class="space-y-0.5">
+      <li>
+        <a phx-r href="/mojaui/components/app_inbox/" data-phx-link-state="push">App Inbox</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/app_settings/" data-phx-link-state="push">App Settings</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/app_welcome/" data-phx-link-state="push">App Welcome</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/dashboard_full/" data-phx-link-state="push">Dashboard Full</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/dashboard_simple/" data-phx-link-state="push">Dashboard Simple</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/sidebar_both/" data-phx-link-state="push">Sidebar Both</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/sidebar_calendar/" data-phx-link-state="push">Sidebar Calendar</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/sidebar_columns/" data-phx-link-state="push">Sidebar Columns</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/sidebar_dialog/" data-phx-link-state="push">Sidebar Dialog</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/sidebar_dropdown/" data-phx-link-state="push">Sidebar Dropdown</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/sidebar_end/" data-phx-link-state="push">Sidebar End</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/sidebar_files/" data-phx-link-state="push">Sidebar Files</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/sidebar_floating/" data-phx-link-state="push">Sidebar Floating</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/sidebar_grouped/" data-phx-link-state="push">Sidebar Grouped</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/sidebar_icons/" data-phx-link-state="push">Sidebar Icons</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/sidebar_raised/" data-phx-link-state="push">Sidebar Raised</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/sidebar_simple/" data-phx-link-state="push">Sidebar Simple</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/sidebar_submenus/" data-phx-link-state="push">Sidebar Submenus</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/sidebar_teams/" data-phx-link-state="push">Sidebar Teams</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/sidebar_topbar/" data-phx-link-state="push">Sidebar Topbar</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/sign_in_card/" data-phx-link-state="push">Sign In Card</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/sign_in_code/" data-phx-link-state="push">Sign In Code</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/sign_in_email/" data-phx-link-state="push">Sign In Email</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/sign_in_muted/" data-phx-link-state="push">Sign In Muted</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/sign_in_reset/" data-phx-link-state="push">Sign In Reset</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/sign_in_simple/" data-phx-link-state="push">Sign In Simple</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/sign_in_split/" data-phx-link-state="push">Sign In Split</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/sign_up_card/" data-phx-link-state="push">Sign Up Card</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/sign_up_email/" data-phx-link-state="push">Sign Up Email</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/sign_up_muted/" data-phx-link-state="push">Sign Up Muted</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/sign_up_simple/" data-phx-link-state="push">Sign Up Simple</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/sign_up_split/" data-phx-link-state="push">Sign Up Split</a>
+      </li>
+    </ul>
+  </section>
+</div>
+        </nav>
+      </div>
+      <div phx-r class="mt-auto flex gap-2 p-4 flex-row items-center border-t px-5">
+  
+        <span phx-r id="menu-language" class="text-sm text-muted-foreground">
+          Language
+        </span>
+        <nav phx-r aria-labelledby="menu-language" class="ms-auto flex gap-1">
+          <a phx-r href="/mojaui/components/reasoning/" aria-current="true" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 bg-secondary text-secondary-foreground hover:bg-secondary/80 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5" hreflang="en" lang="en" data-slot="button" data-size="sm" data-variant="secondary">
+  
+            English
+          
+</a><a phx-r href="/mojaui/sw/components/reasoning/" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5" hreflang="sw" lang="sw" data-slot="button" data-size="sm" data-variant="ghost">
+  
+            Kiswahili
+          
+</a>
+        </nav>
+      
+</div>
+    
+    <ui-drawer-close id="site-menu-close-x" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;role&quot;,&quot;aria-*&quot;,&quot;data-*&quot;,&quot;tabindex&quot;,&quot;popover&quot;,&quot;open&quot;,&quot;inert&quot;,&quot;hidden&quot;,&quot;style&quot;]}]]">
+      <button type="button" id="site-menu-close-x-button" class="absolute top-4 end-4 rounded-xs opacity-70 transition-opacity hover:opacity-100 disabled:pointer-events-none [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;role&quot;,&quot;aria-*&quot;,&quot;data-*&quot;,&quot;tabindex&quot;,&quot;popover&quot;,&quot;open&quot;,&quot;inert&quot;,&quot;hidden&quot;,&quot;style&quot;]}]]">
+        <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0" aria-hidden="true">
+  
+  <path phx-r d="M18 6 6 18"></path>
+  <path phx-r d="m6 6 12 12"></path>
+
+</svg>
+        <span class="sr-only">Close</span>
+      </button>
+    </ui-drawer-close>
+  </ui-drawer-content>
+</ui-drawer-viewport>
+  
+  </ui-drawer>
+
+</div>
+</div>
+      <a phx-r href="/mojaui/" data-phx-link-state="push" id="brand" class="inline-flex h-9 items-center gap-2 rounded-md px-1 font-semibold lg:px-2">
+        <span phx-r class="inline-flex size-6 items-center justify-center rounded-sm bg-primary text-xs text-primary-foreground">
+          M
+        </span>
+        <span phx-r>MojaUI</span>
+      </a>
+      <nav aria-label="Main" class="hidden items-center text-sm lg:flex">
+        <a phx-r href="/mojaui/docs/installation/" data-phx-link-state="push" class="inline-flex h-8 items-center rounded-md px-2.5 font-medium text-muted-foreground transition-colors hover:text-foreground aria-[current]:text-foreground">
+          Docs
+        </a><a phx-r href="/mojaui/components/" data-phx-link-state="push" aria-current="true" class="inline-flex h-8 items-center rounded-md px-2.5 font-medium text-muted-foreground transition-colors hover:text-foreground aria-[current]:text-foreground">
+          Components
+        </a><a phx-r href="/mojaui/blocks/" data-phx-link-state="push" class="inline-flex h-8 items-center rounded-md px-2.5 font-medium text-muted-foreground transition-colors hover:text-foreground aria-[current]:text-foreground">
+          Blocks
+        </a><a phx-r href="/mojaui/charts/area/" data-phx-link-state="push" class="inline-flex h-8 items-center rounded-md px-2.5 font-medium text-muted-foreground transition-colors hover:text-foreground aria-[current]:text-foreground">
+          Charts
+        </a><a phx-r href="/mojaui/themes/" data-phx-link-state="push" class="inline-flex h-8 items-center rounded-md px-2.5 font-medium text-muted-foreground transition-colors hover:text-foreground aria-[current]:text-foreground">
+          Themes
+        </a><a phx-r href="/mojaui/colors/" data-phx-link-state="push" class="inline-flex h-8 items-center rounded-md px-2.5 font-medium text-muted-foreground transition-colors hover:text-foreground aria-[current]:text-foreground">
+          Colours
+        </a>
+      </nav>
+      <div class="ms-auto flex items-center gap-1">
+        <button type="button" id="search-button" phx-click="[[&quot;dispatch&quot;,{&quot;to&quot;:&quot;#docs-search&quot;,&quot;event&quot;:&quot;moja:open&quot;}]]" aria-haspopup="dialog" class="inline-flex size-9 items-center justify-center gap-2 rounded-md text-sm text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground sm:me-2 sm:h-8 sm:w-56 sm:justify-start sm:bg-muted sm:ps-3 sm:pe-1.5 xl:w-64">
+          <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 sm:hidden" aria-hidden="true">
+  
+  <path phx-r d="m21 21-4.34-4.34"></path>
+  <circle phx-r cx="11" cy="11" r="8"></circle>
+
+</svg>
+          <span class="sr-only min-w-0 flex-1 truncate text-start sm:not-sr-only">
+            Search documentation…
+          </span>
+          <kbd phx-r data-slot="kbd" class="pointer-events-none h-5 w-fit min-w-5 items-center justify-center gap-1 rounded-sm px-1 font-sans text-xs font-medium text-muted-foreground select-none [&amp;_svg:not([class*=&#39;size-&#39;])]:size-3 [[data-slot=tooltip-content]_&amp;]:bg-background/20 [[data-slot=tooltip-content]_&amp;]:text-background dark:[[data-slot=tooltip-content]_&amp;]:bg-background/10 hidden bg-background sm:inline-flex" aria-hidden="true">
+  
+            <span phx-r class="hidden [[data-mac]_&]:inline">⌘K</span>
+            <span phx-r class="[[data-mac]_&]:hidden">Ctrl K</span>
+          
+</kbd>
+        </button>
+        <a phx-r href="https://github.com/algolab-cloud/mojaui" class="shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 hidden sm:inline-flex" data-slot="button" data-size="sm" data-variant="ghost">
+  
+          Source code <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0" aria-hidden="true">
+  
+  <path phx-r d="M15 3h6v6"></path>
+  <path phx-r d="M10 14 21 3"></path>
+  <path phx-r d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+
+</svg>
+        
+</a>
+        <div class="hidden sm:block">
+          <nav phx-r id="language-switch" aria-label="Language" class="flex">
+  <div phx-r id="language-menu" data-moja-id="language-menu" class="inline-block" data-moja-root="ignore" phx-update="ignore" data-moja-value="" data-moja-open="false" data-moja-items="" data-slot="dropdown-menu">
+  
+  <ui-menu phx-r data-moja-el id="language-menu-menu" class="contents" presentation="auto" pending-announcement="Loading">
+    
+    <ui-menu-trigger phx-r data-slot="dropdown-menu-trigger" class="inline-flex">
+  
+      <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 h-8 rounded-md has-[&gt;svg]:px-2.5 gap-1.5 px-2 uppercase" data-slot="button" data-variant="ghost" data-size="sm">
+  
+        <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="shrink-0 size-4">
+  
+      <path d="m5 8 6 6"></path><path d="m4 14 6-6 2-3"></path><path d="M2 5h12"></path><path d="M7 2h1"></path><path d="m22 22-5-10-5 10"></path><path d="M14 18h6"></path>
+    
+</svg>
+        <span phx-r class="sr-only">Language: English</span>
+        <span phx-r class="text-xs">en</span>
+      
+</button>
+    
+</ui-menu-trigger>
+    <ui-menu-content phx-r hidden data-slot="dropdown-menu-content" side="bottom" align="end" align-offset="0" side-offset="4" class="z-50 m-0 max-h-(--available-height) min-w-[8rem] origin-(--transform-origin) overflow-x-hidden overflow-y-auto rounded-md border bg-popover p-1 text-popover-foreground shadow-md transition-[opacity,scale] duration-100 data-starting-style:scale-95 data-starting-style:opacity-0 data-ending-style:scale-95 data-ending-style:opacity-0 motion-reduce:transition-none">
+  
+      <ui-menu-item phx-r as-child class="contents">
+  <a phx-r href="/mojaui/components/reasoning/" aria-current="true" class="relative flex cursor-default items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-hidden select-none data-highlighted:bg-accent data-highlighted:text-accent-foreground data-disabled:pointer-events-none data-disabled:opacity-50 data-inset:ps-8 data-[variant=destructive]:text-destructive data-[variant=destructive]:data-highlighted:bg-destructive/10 data-[variant=destructive]:data-highlighted:text-destructive dark:data-[variant=destructive]:data-highlighted:bg-destructive/20 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 [&amp;_svg:not([class*=&#39;text-&#39;])]:text-muted-foreground data-[variant=destructive]:*:[svg]:text-destructive!" lang="en" data-slot="dropdown-menu-item" data-variant="default">
+    
+        English
+        <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 ms-auto" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+      
+  </a>
+</ui-menu-item>
+<ui-menu-item phx-r as-child class="contents">
+  <a phx-r href="/mojaui/sw/components/reasoning/" class="relative flex cursor-default items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-hidden select-none data-highlighted:bg-accent data-highlighted:text-accent-foreground data-disabled:pointer-events-none data-disabled:opacity-50 data-inset:ps-8 data-[variant=destructive]:text-destructive data-[variant=destructive]:data-highlighted:bg-destructive/10 data-[variant=destructive]:data-highlighted:text-destructive dark:data-[variant=destructive]:data-highlighted:bg-destructive/20 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 [&amp;_svg:not([class*=&#39;text-&#39;])]:text-muted-foreground data-[variant=destructive]:*:[svg]:text-destructive!" lang="sw" data-slot="dropdown-menu-item" data-variant="default">
+    
+        Kiswahili
+        <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 ms-auto invisible" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+      
+  </a>
+</ui-menu-item>
+
+    
+</ui-menu-content>
+  
+  </ui-menu>
+
+</div>
+</nav>
+        </div>
+        <button phx-r type="button" id="theme-toggle" class="inline-flex size-9 items-center justify-center rounded-md text-foreground hover:bg-accent hover:text-accent-foreground" phx-click="[[&quot;dispatch&quot;,{&quot;event&quot;:&quot;moja-docs:toggle-theme&quot;}]]" data-theme-toggle>
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="shrink-0 hidden size-4 dark:block">
+  
+      <circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path>
+    
+</svg>
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="shrink-0 size-4 dark:hidden">
+  
+      <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+    
+</svg>
+  <span class="sr-only">Toggle theme</span>
+</button>
+      </div>
+    </div>
+  </header>
+
+  
+  <div class="mx-auto flex max-w-[90rem] gap-6 px-4 lg:px-6">
+    <div class="sticky top-14 hidden h-[calc(100svh-3.5rem)] w-60 shrink-0 lg:block">
+      <nav id="docs-nav" phx-hook="MojaUIDocsWeb.Layouts.NavScroll" aria-label="Documentation" class="docs-fade-y h-full overflow-y-auto overscroll-contain py-10 text-sm">
+        <div phx-r class="space-y-8 [&amp;_a]:flex [&amp;_a]:w-fit [&amp;_a]:items-center [&amp;_a]:rounded-md [&amp;_a]:px-2 [&amp;_a]:font-medium [&amp;_a]:transition-colors [&amp;_a:hover]:bg-accent [&amp;_a[aria-current]]:bg-accent [&amp;_a]:h-7.5 [&amp;_a]:text-[0.8125rem] [&amp;_a]:text-foreground">
+  <section data-section="guides-start">
+    <h2 class="mb-1.5 px-2 text-xs font-medium text-muted-foreground">Getting started</h2>
+    <ul class="space-y-0.5">
+      <li>
+        <a phx-r href="/mojaui/docs/introduction/" data-phx-link-state="push">Introduction</a>
+      </li><li>
+        <a phx-r href="/mojaui/docs/installation/" data-phx-link-state="push">Installation</a>
+      </li><li>
+        <a phx-r href="/mojaui/docs/cli/" data-phx-link-state="push">Commands</a>
+      </li><li>
+        <a phx-r href="/mojaui/docs/blocks/" data-phx-link-state="push">Blocks</a>
+      </li>
+    </ul>
+  </section><section data-section="guides-look">
+    <h2 class="mb-1.5 px-2 text-xs font-medium text-muted-foreground">Look and language</h2>
+    <ul class="space-y-0.5">
+      <li>
+        <a phx-r href="/mojaui/docs/theming/" data-phx-link-state="push">Theming</a>
+      </li><li>
+        <a phx-r href="/mojaui/docs/dark-mode/" data-phx-link-state="push">Dark mode</a>
+      </li><li>
+        <a phx-r href="/mojaui/docs/rtl/" data-phx-link-state="push">Right to left</a>
+      </li><li>
+        <a phx-r href="/mojaui/docs/languages/" data-phx-link-state="push">Languages</a>
+      </li>
+    </ul>
+  </section><section data-section="guides-build">
+    <h2 class="mb-1.5 px-2 text-xs font-medium text-muted-foreground">Building screens</h2>
+    <ul class="space-y-0.5">
+      <li>
+        <a phx-r href="/mojaui/docs/forms/" data-phx-link-state="push">Forms</a>
+      </li><li>
+        <a phx-r href="/mojaui/docs/data-table/" data-phx-link-state="push">Data table</a>
+      </li><li>
+        <a phx-r href="/mojaui/docs/charts/" data-phx-link-state="push">Charts</a>
+      </li><li>
+        <a phx-r href="/mojaui/docs/ai-chat/" data-phx-link-state="push">AI chat</a>
+      </li><li>
+        <a phx-r href="/mojaui/docs/javascript/" data-phx-link-state="push">JavaScript and hooks</a>
+      </li>
+    </ul>
+  </section><section data-section="guides-keep">
+    <h2 class="mb-1.5 px-2 text-xs font-medium text-muted-foreground">Quality and upkeep</h2>
+    <ul class="space-y-0.5">
+      <li>
+        <a phx-r href="/mojaui/docs/testing/" data-phx-link-state="push">Testing</a>
+      </li><li>
+        <a phx-r href="/mojaui/docs/accessibility/" data-phx-link-state="push">Accessibility</a>
+      </li><li>
+        <a phx-r href="/mojaui/docs/browser-support/" data-phx-link-state="push">Browser support</a>
+      </li><li>
+        <a phx-r href="/mojaui/docs/updating/" data-phx-link-state="push">Updating</a>
+      </li><li>
+        <a phx-r href="/mojaui/docs/registry/" data-phx-link-state="push">The registry</a>
+      </li><li>
+        <a phx-r href="/mojaui/docs/ai/" data-phx-link-state="push">AI tools</a>
+      </li>
+    </ul>
+  </section><section data-section="guides-more">
+    <h2 class="mb-1.5 px-2 text-xs font-medium text-muted-foreground">More</h2>
+    <ul class="space-y-0.5">
+      <li>
+        <a phx-r href="/mojaui/docs/faq/" data-phx-link-state="push">Questions and answers</a>
+      </li><li>
+        <a phx-r href="/mojaui/docs/changelog/" data-phx-link-state="push">Changelog</a>
+      </li>
+    </ul>
+  </section><section data-section="components">
+    <h2 class="mb-1.5 px-2 text-xs font-medium text-muted-foreground">Components</h2>
+    <ul class="space-y-0.5">
+      <li>
+        <a phx-r href="/mojaui/components/accordion/" data-phx-link-state="push">Accordion</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/alert/" data-phx-link-state="push">Alert</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/alert_dialog/" data-phx-link-state="push">Alert Dialog</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/aspect_ratio/" data-phx-link-state="push">Aspect Ratio</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/attachment/" data-phx-link-state="push">Attachment</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/audio_player/" data-phx-link-state="push">Audio Player</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/avatar/" data-phx-link-state="push">Avatar</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/badge/" data-phx-link-state="push">Badge</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/bar_list/" data-phx-link-state="push">Bar List</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/breadcrumb/" data-phx-link-state="push">Breadcrumb</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/bubble/" data-phx-link-state="push">Bubble</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/button/" data-phx-link-state="push">Button</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/button_group/" data-phx-link-state="push">Button Group</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/calendar/" data-phx-link-state="push">Calendar</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/card/" data-phx-link-state="push">Card</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/carousel/" data-phx-link-state="push">Carousel</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/chart/" data-phx-link-state="push">Chart</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/checkbox/" data-phx-link-state="push">Checkbox</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/code_block/" data-phx-link-state="push">Code Block</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/collapsible/" data-phx-link-state="push">Collapsible</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/combobox/" data-phx-link-state="push">Combobox</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/command/" data-phx-link-state="push">Command</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/context_menu/" data-phx-link-state="push">Context Menu</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/data_list/" data-phx-link-state="push">Data List</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/data_table/" data-phx-link-state="push">Data Table</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/date_input/" data-phx-link-state="push">Date Input</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/date_picker/" data-phx-link-state="push">Date Picker</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/date_range_filter/" data-phx-link-state="push">Date Range Filter</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/dialog/" data-phx-link-state="push">Dialog</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/drawer/" data-phx-link-state="push">Drawer</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/dropdown_menu/" data-phx-link-state="push">Dropdown Menu</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/dropdown_menu_extras/" data-phx-link-state="push">Dropdown Menu Extras</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/empty/" data-phx-link-state="push">Empty</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/field/" data-phx-link-state="push">Field</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/file_upload/" data-phx-link-state="push">File Upload</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/filter_chip/" data-phx-link-state="push">Filter Chip</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/form/" data-phx-link-state="push">Form</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/funnel_chart/" data-phx-link-state="push">Funnel Chart</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/hover_card/" data-phx-link-state="push">Hover Card</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/icon/" data-phx-link-state="push">Icon</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/input/" data-phx-link-state="push">Input</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/input_group/" data-phx-link-state="push">Input Group</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/input_otp/" data-phx-link-state="push">Input OTP</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/item/" data-phx-link-state="push">Item</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/kbd/" data-phx-link-state="push">Kbd</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/label/" data-phx-link-state="push">Label</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/list_state/" data-phx-link-state="push">List State</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/marker/" data-phx-link-state="push">Marker</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/menubar/" data-phx-link-state="push">Menubar</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/message/" data-phx-link-state="push">Message</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/message_scroller/" data-phx-link-state="push">Message Scroller</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/meter/" data-phx-link-state="push">Meter</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/native_select/" data-phx-link-state="push">Native Select</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/navigation_menu/" data-phx-link-state="push">Navigation Menu</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/number_input/" data-phx-link-state="push">Number Input</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/pagination/" data-phx-link-state="push">Pagination</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/panel/" data-phx-link-state="push">Panel</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/password_input/" data-phx-link-state="push">Password Input</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/phone_input/" data-phx-link-state="push">Phone Input</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/popover/" data-phx-link-state="push">Popover</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/progress/" data-phx-link-state="push">Progress</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/questionnaire/" data-phx-link-state="push">Questionnaire</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/radio_group/" data-phx-link-state="push">Radio Group</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/rating/" data-phx-link-state="push">Rating</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/resizable/" data-phx-link-state="push">Resizable</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/scroll_area/" data-phx-link-state="push">Scroll Area</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/segmented/" data-phx-link-state="push">Segmented</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/select/" data-phx-link-state="push">Select</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/separator/" data-phx-link-state="push">Separator</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/sheet/" data-phx-link-state="push">Sheet</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/sidebar/" data-phx-link-state="push">Sidebar</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/skeleton/" data-phx-link-state="push">Skeleton</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/slider/" data-phx-link-state="push">Slider</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/sonner/" data-phx-link-state="push">Sonner</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/spinner/" data-phx-link-state="push">Spinner</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/stat/" data-phx-link-state="push">Stat</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/stepper/" data-phx-link-state="push">Stepper</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/switch/" data-phx-link-state="push">Switch</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/table/" data-phx-link-state="push">Table</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/tabs/" data-phx-link-state="push">Tabs</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/tags_input/" data-phx-link-state="push">Tags Input</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/textarea/" data-phx-link-state="push">Textarea</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/time_chart/" data-phx-link-state="push">Time Chart</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/time_input/" data-phx-link-state="push">Time Input</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/timeline/" data-phx-link-state="push">Timeline</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/toggle/" data-phx-link-state="push">Toggle</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/toggle_group/" data-phx-link-state="push">Toggle Group</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/toolbar/" data-phx-link-state="push">Toolbar</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/tooltip/" data-phx-link-state="push">Tooltip</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/trace/" data-phx-link-state="push">Trace</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/tree/" data-phx-link-state="push">Tree</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/typography/" data-phx-link-state="push">Typography</a>
+      </li>
+    </ul>
+  </section><section data-section="ai">
+    <h2 class="mb-1.5 px-2 text-xs font-medium text-muted-foreground">AI</h2>
+    <ul class="space-y-0.5">
+      <li>
+        <a phx-r href="/mojaui/components/chain_of_thought/" data-phx-link-state="push">Chain of Thought</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/chat/" data-phx-link-state="push">Chat</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/checkpoint/" data-phx-link-state="push">Checkpoint</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/confirmation/" data-phx-link-state="push">Confirmation</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/context/" data-phx-link-state="push">Context</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/file_tree/" data-phx-link-state="push">File Tree</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/inline_citation/" data-phx-link-state="push">Inline Citation</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/model_selector/" data-phx-link-state="push">Model Selector</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/plan/" data-phx-link-state="push">Plan</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/prompt_input/" data-phx-link-state="push">Prompt Input</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/queue/" data-phx-link-state="push">Queue</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/reasoning/" data-phx-link-state="push" aria-current="page">Reasoning</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/sources/" data-phx-link-state="push">Sources</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/stack_trace/" data-phx-link-state="push">Stack Trace</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/subagent/" data-phx-link-state="push">Subagent</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/suggestion/" data-phx-link-state="push">Suggestion</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/task/" data-phx-link-state="push">Task</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/terminal/" data-phx-link-state="push">Terminal</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/test_results/" data-phx-link-state="push">Test Results</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/tool/" data-phx-link-state="push">Tool</a>
+      </li>
+    </ul>
+  </section><section data-section="blocks">
+    <h2 class="mb-1.5 px-2 text-xs font-medium text-muted-foreground">Blocks</h2>
+    <ul class="space-y-0.5">
+      <li>
+        <a phx-r href="/mojaui/components/app_inbox/" data-phx-link-state="push">App Inbox</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/app_settings/" data-phx-link-state="push">App Settings</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/app_welcome/" data-phx-link-state="push">App Welcome</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/dashboard_full/" data-phx-link-state="push">Dashboard Full</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/dashboard_simple/" data-phx-link-state="push">Dashboard Simple</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/sidebar_both/" data-phx-link-state="push">Sidebar Both</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/sidebar_calendar/" data-phx-link-state="push">Sidebar Calendar</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/sidebar_columns/" data-phx-link-state="push">Sidebar Columns</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/sidebar_dialog/" data-phx-link-state="push">Sidebar Dialog</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/sidebar_dropdown/" data-phx-link-state="push">Sidebar Dropdown</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/sidebar_end/" data-phx-link-state="push">Sidebar End</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/sidebar_files/" data-phx-link-state="push">Sidebar Files</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/sidebar_floating/" data-phx-link-state="push">Sidebar Floating</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/sidebar_grouped/" data-phx-link-state="push">Sidebar Grouped</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/sidebar_icons/" data-phx-link-state="push">Sidebar Icons</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/sidebar_raised/" data-phx-link-state="push">Sidebar Raised</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/sidebar_simple/" data-phx-link-state="push">Sidebar Simple</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/sidebar_submenus/" data-phx-link-state="push">Sidebar Submenus</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/sidebar_teams/" data-phx-link-state="push">Sidebar Teams</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/sidebar_topbar/" data-phx-link-state="push">Sidebar Topbar</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/sign_in_card/" data-phx-link-state="push">Sign In Card</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/sign_in_code/" data-phx-link-state="push">Sign In Code</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/sign_in_email/" data-phx-link-state="push">Sign In Email</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/sign_in_muted/" data-phx-link-state="push">Sign In Muted</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/sign_in_reset/" data-phx-link-state="push">Sign In Reset</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/sign_in_simple/" data-phx-link-state="push">Sign In Simple</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/sign_in_split/" data-phx-link-state="push">Sign In Split</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/sign_up_card/" data-phx-link-state="push">Sign Up Card</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/sign_up_email/" data-phx-link-state="push">Sign Up Email</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/sign_up_muted/" data-phx-link-state="push">Sign Up Muted</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/sign_up_simple/" data-phx-link-state="push">Sign Up Simple</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/sign_up_split/" data-phx-link-state="push">Sign Up Split</a>
+      </li>
+    </ul>
+  </section>
+</div>
+      </nav>
+      
+      <script>
+        window.mojaDocsNav && window.mojaDocsNav()
+      </script>
+      </div>
+
+    <main id="content" class="min-w-0 flex-1">
+      
+  <div phx-r class="min-w-0 xl:grid xl:grid-cols-[minmax(0,1fr)_14rem] xl:gap-10">
+  <article id="component" class="mx-auto w-full min-w-0 pt-8 pb-16 lg:pt-10 max-w-160" data-component="reasoning">
+    <header>
+      <div class="flex items-start justify-between gap-4">
+        <h1 class="min-w-0 scroll-m-20 text-3xl font-semibold tracking-tight wrap-break-word">
+          Reasoning
+        </h1>
+        <div class="flex shrink-0 items-center gap-2 pt-0.5">
+          <div phx-r id="copy-page" phx-hook="MojaUIDocsWeb.DocComponents.CopyPage" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;data-copied&quot;]}]]" data-markdown="/mojaui/components/reasoning.md" data-copied-text="Page copied" data-failed-text="Could not copy the page" class="group/copy hidden items-center rounded-md bg-secondary text-secondary-foreground sm:flex">
+  <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 h-8 gap-1.5 rounded-md has-[&gt;svg]:px-2.5 rounded-e-none px-2.5" data-slot="button" data-variant="ghost" data-size="sm" data-copy-page>
+  
+    <span phx-r class="inline-flex">
+      <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 group-data-[copied=true]/copy:hidden" aria-hidden="true">
+  
+  <rect phx-r width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
+  <path phx-r d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
+
+</svg>
+      <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 hidden group-data-[copied=true]/copy:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+    </span>
+    Copy page
+  
+</button>
+  <span class="h-4 w-px bg-border" aria-hidden="true"></span>
+  <div phx-r id="docs-page-menu" data-moja-id="docs-page-menu" class="inline-block" data-moja-root="ignore" phx-update="ignore" data-moja-value="" data-moja-open="false" data-moja-items="" data-slot="dropdown-menu">
+  
+  <ui-menu phx-r data-moja-el id="docs-page-menu-menu" class="contents" presentation="auto" pending-announcement="Loading">
+    
+    <ui-menu-trigger phx-r data-slot="dropdown-menu-trigger" class="inline-flex">
+  
+      <button phx-r type="button" aria-label="More ways to read this page" class="inline-flex shrink-0 items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-8 w-7 rounded-s-none" data-slot="button" data-variant="ghost" data-size="icon-sm">
+  
+        <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0" aria-hidden="true">
+  
+  <path phx-r d="m6 9 6 6 6-6"></path>
+
+</svg>
+      
+</button>
+    
+</ui-menu-trigger>
+    <ui-menu-content phx-r hidden data-slot="dropdown-menu-content" side="bottom" align="end" align-offset="0" side-offset="4" class="z-50 m-0 max-h-(--available-height) min-w-[8rem] origin-(--transform-origin) overflow-x-hidden overflow-y-auto rounded-md border bg-popover p-1 text-popover-foreground shadow-md transition-[opacity,scale] duration-100 data-starting-style:scale-95 data-starting-style:opacity-0 data-ending-style:scale-95 data-ending-style:opacity-0 motion-reduce:transition-none">
+  
+      
+<ui-menu-item phx-r data-slot="dropdown-menu-item" data-variant="default" class="relative flex cursor-default items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-hidden select-none data-highlighted:bg-accent data-highlighted:text-accent-foreground data-disabled:pointer-events-none data-disabled:opacity-50 data-inset:ps-8 data-[variant=destructive]:text-destructive data-[variant=destructive]:data-highlighted:bg-destructive/10 data-[variant=destructive]:data-highlighted:text-destructive dark:data-[variant=destructive]:data-highlighted:bg-destructive/20 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 [&amp;_svg:not([class*=&#39;text-&#39;])]:text-muted-foreground data-[variant=destructive]:*:[svg]:text-destructive!" phx-click="[[&quot;dispatch&quot;,{&quot;to&quot;:&quot;#copy-page&quot;,&quot;event&quot;:&quot;moja-docs:copy-page&quot;}]]">
+  
+        <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0" aria-hidden="true">
+  
+  <rect phx-r width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
+  <path phx-r d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
+
+</svg> Copy as Markdown
+      
+</ui-menu-item>
+      <ui-menu-item phx-r as-child class="contents">
+  <a phx-r href="/mojaui/components/reasoning.md" class="relative flex cursor-default items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-hidden select-none data-highlighted:bg-accent data-highlighted:text-accent-foreground data-disabled:pointer-events-none data-disabled:opacity-50 data-inset:ps-8 data-[variant=destructive]:text-destructive data-[variant=destructive]:data-highlighted:bg-destructive/10 data-[variant=destructive]:data-highlighted:text-destructive dark:data-[variant=destructive]:data-highlighted:bg-destructive/20 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 [&amp;_svg:not([class*=&#39;text-&#39;])]:text-muted-foreground data-[variant=destructive]:*:[svg]:text-destructive!" data-slot="dropdown-menu-item" data-variant="default">
+    
+        <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0" aria-hidden="true">
+  
+  <path phx-r d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"></path>
+  <path phx-r d="M14 2v5a1 1 0 0 0 1 1h5"></path>
+  <path phx-r d="M10 9H8"></path>
+  <path phx-r d="M16 13H8"></path>
+  <path phx-r d="M16 17H8"></path>
+
+</svg> View as Markdown
+      
+  </a>
+</ui-menu-item>
+
+    
+</ui-menu-content>
+  
+  </ui-menu>
+
+</div>
+  <span id="copy-page-status" role="status" class="sr-only" phx-update="ignore"></span>
+</div>
+
+          <a phx-r href="/mojaui/components/queue/" data-phx-link-state="push" title="Queue" class="inline-flex shrink-0 items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 bg-secondary text-secondary-foreground hover:bg-secondary/80 size-8" aria-label="Previous page: Queue" data-slot="button" data-size="icon-sm" data-variant="secondary">
+  
+            <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 rtl:-scale-x-100" aria-hidden="true">
+  
+  <path phx-r d="m12 19-7-7 7-7"></path>
+  <path phx-r d="M19 12H5"></path>
+
+</svg>
+          
+</a>
+          <a phx-r href="/mojaui/components/sources/" data-phx-link-state="push" title="Sources" class="inline-flex shrink-0 items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 bg-secondary text-secondary-foreground hover:bg-secondary/80 size-8" aria-label="Next page: Sources" data-slot="button" data-size="icon-sm" data-variant="secondary">
+  
+            <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 rtl:-scale-x-100" aria-hidden="true">
+  
+  <path phx-r d="M5 12h14"></path>
+  <path phx-r d="m12 5 7 7-7 7"></path>
+
+</svg>
+          
+</a>
+        </div>
+      </div>
+      <p id="component-description" class="mt-2 text-base text-balance text-muted-foreground">
+        What an assistant thinks before it answers: open while it comes, folded after.
+      </p>
+    </header>
+
+    <div class="mt-8">
+    <div phx-r class="space-y-12">
+      <section id="preview" aria-label="Preview">
+        <div id="example-demo">
+          <div phx-r class="rounded-xl border " data-example-frame>
+  
+  <div id="preview-demo" phx-hook="MojaUIDocsWeb.ExampleFrame.Reach" class="flex min-h-72 items-center justify-center-safe max-sm:overflow-x-auto p-4 sm:p-10">
+    <div data-moja-part="2" phx-r id="example-live-demo" class="flex min-h-80 w-full max-w-md flex-col gap-4 text-sm leading-relaxed">
+  <details phx-r id="example-live-demo-thought" open data-slot="collapsible" class="">
+  
+    <summary phx-r phx-click="open" phx-target="1" phx-value-id="example-live-demo-thought" phx-value-open="false" data-slot="collapsible-trigger" class="cursor-pointer list-none [&amp;::-webkit-details-marker]:hidden flex w-fit items-center gap-2 rounded-md text-muted-foreground transition-colors hover:text-foreground">
+  
+      <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0" aria-hidden="true">
+  
+  <circle phx-r cx="12" cy="12" r="10"></circle>
+  <path phx-r d="m16 9-5.5 5.5L8 12"></path>
+
+</svg>
+      <span phx-r data-slot="marker-content" class="min-w-0 wrap-break-word group-data-[variant=separator]/marker:flex-none group-data-[variant=separator]/marker:text-center *:[a]:underline *:[a]:underline-offset-3 *:[a]:hover:text-foreground">
+  
+        Thought for 4 seconds
+      
+</span>
+      <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 -ms-1 transition-transform in-[[open]&gt;summary]:rotate-90 motion-reduce:transition-none rtl:-scale-x-100" aria-hidden="true">
+  
+  <path phx-r d="m9 18 6-6-6-6"></path>
+
+</svg>
+    
+</summary>
+    <div phx-r data-slot="collapsible-content" class="ms-2 mt-2 space-y-3 border-s ps-4 text-muted-foreground">
+  
+      <p phx-r>The bus leaves at 06:30 and needs four hours. The meeting starts at 11:00, so there is half an hour to spare.</p><p phx-r>The road floods in April. Then the ride took six hours last year, which is too late. The bus of the evening before is safer.</p>
+    
+</div>
+  
+</details>
+  <p>
+    Take the evening bus on the 13th. In April the morning one may come too late.
+  </p>
+  <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 mt-auto self-start" data-slot="button" data-variant="outline" data-size="sm" phx-click="think" phx-target="1">
+  
+    Play again
+  
+</button>
+</div>
+  </div>
+  <div class="border-t">
+    <div data-moja-part="0" phx-r id="code-demo" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
+  
+  <div id="code-demo-body" aria-hidden="true" inert class="h-28 overflow-hidden">
+    
+    <figure phx-r id="code-demo-start" phx-hook="MojaUI.Components.CodeBlock.CodeBlock" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;data-copied&quot;,&quot;data-expanded&quot;,&quot;data-more-end&quot;]}]]" data-slot="code-block" data-copied-text="Code copied" data-failed-text="Could not copy" class="group/code-block relative m-0 min-w-0 overflow-hidden text-foreground max-sm:[&amp;&gt;[data-slot=code-block-pre]]:me-12 max-sm:[&amp;&gt;[data-slot=code-block-pre]]:pe-2 rounded-none bg-transparent [&amp;_[data-code-block-copy]]:hidden [&amp;_pre]:overflow-hidden">
+  
+  <button phx-r type="button" aria-label="Copy code" class="inline-flex shrink-0 items-center justify-center gap-2 text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-6 rounded-md [&amp;_svg:not([class*=&#39;size-&#39;])]:size-3 absolute end-2 z-10 bg-muted top-3" data-slot="button" data-variant="ghost" data-size="icon-xs" data-code="defmodule MyAppWeb.ReasoningDemo do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Button" data-code-block-copy>
+  
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 group-data-[copied=true]/code-block:hidden" aria-hidden="true">
+  
+  <rect phx-r width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
+  <path phx-r d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
+
+</svg>
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 hidden group-data-[copied=true]/code-block:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+
+</button>
+  <pre id="code-demo-start-code" dir="ltr" data-slot="code-block-pre" tabindex="0" style="" class="m-0 overflow-x-auto bg-transparent font-mono outline-none focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring py-4 text-sm leading-6 group-data-more-end/code-block:mask-r-from-[calc(100%-2.5rem)]"><code data-slot="code-block-code" data-line-numbers="true" data-language="elixir" style="--gutter: 2ch; counter-reset: line 0" class="block min-w-full w-max"><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]"><span class="hl-k">defmodule</span><span class=""> </span><span class="hl-n">MyAppWeb.ReasoningDemo</span><span class=""> </span><span class="hl-k">do</span>
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]"><span class="">  </span><span class="hl-k">use</span><span class=""> </span><span class="hl-n">MyAppWeb</span><span class="">, </span><span class="hl-n">:live_component</span>
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]">
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]"><span class="">  </span><span class="hl-k">import</span><span class=""> </span><span class="hl-n">MyAppWeb.Components.UI.Button</span>
+</span></code></pre>
+  
+  <span data-slot="code-block-status" role="status" aria-live="polite" class="sr-only" phx-update="ignore" id="code-demo-start-status"></span>
+</figure>
+
+  </div>
+  <div id="code-demo-foot" class="flex justify-center absolute inset-0 items-center bg-linear-to-t from-background/90 to-transparent">
+    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="code-demo-toggle" aria-label="View code: Open while it thinks" phx-click="toggle" phx-target="2" aria-expanded="false">
+  
+      View code
+    
+</button>
+  </div>
+</div>
+  </div>
+</div>
+
+        </div>
+      </section>
+
+      <section phx-r id="install" class="scroll-m-20">
+  <h2 class="scroll-m-20 font-semibold tracking-tight text-xl">
+  <a phx-r href="#install" class="underline-offset-4 hover:underline">Installation</a>
+</h2>
+  
+  <div phx-r class="mt-4">
+  <figure phx-r id="install-command" phx-hook="MojaUI.Components.CodeBlock.CodeBlock" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;data-copied&quot;,&quot;data-expanded&quot;,&quot;data-more-end&quot;]}]]" data-slot="code-block" data-copied-text="Code copied" data-failed-text="Could not copy" class="group/code-block relative m-0 min-w-0 overflow-hidden rounded-lg bg-muted/60 text-foreground max-sm:[&amp;&gt;[data-slot=code-block-pre]]:me-12 max-sm:[&amp;&gt;[data-slot=code-block-pre]]:pe-2">
+  
+  <button phx-r type="button" aria-label="Copy code" class="inline-flex shrink-0 items-center justify-center gap-2 text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-6 rounded-md [&amp;_svg:not([class*=&#39;size-&#39;])]:size-3 absolute end-2 z-10 bg-muted top-3" data-slot="button" data-variant="ghost" data-size="icon-xs" data-code="mix moja_ui.add collapsible marker trace" data-code-block-copy>
+  
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 group-data-[copied=true]/code-block:hidden" aria-hidden="true">
+  
+  <rect phx-r width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
+  <path phx-r d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
+
+</svg>
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 hidden group-data-[copied=true]/code-block:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+
+</button>
+  <pre id="install-command-code" dir="ltr" data-slot="code-block-pre" tabindex="0" style="" class="m-0 overflow-x-auto bg-transparent font-mono outline-none focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring py-4 text-sm leading-6 group-data-more-end/code-block:mask-r-from-[calc(100%-2.5rem)]"><code data-slot="code-block-code" data-language="bash" style="--gutter: 2ch; counter-reset: line 0" class="block min-w-full w-max"><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-4 pe-12"><span class="hl-f">mix</span><span class=""> moja_ui.add collapsible marker trace</span>
+</span></code></pre>
+  
+  <span data-slot="code-block-status" role="status" aria-live="polite" class="sr-only" phx-update="ignore" id="install-command-status"></span>
+</figure>
+
+</div>
+  <p id="made-of" class="mt-4 leading-7">
+    A pattern, not a component: copy the code below. It is made of
+    <span><a phx-r href="/mojaui/components/collapsible/" data-phx-link-state="push" class="font-medium underline underline-offset-4">Collapsible</a></span><span>, <a phx-r href="/mojaui/components/marker/" data-phx-link-state="push" class="font-medium underline underline-offset-4">Marker</a></span><span>, <a phx-r href="/mojaui/components/trace/" data-phx-link-state="push" class="font-medium underline underline-offset-4">Trace</a></span>.
+  </p>
+</section>
+
+      <section id="usage-text">
+        <div phx-r class="wrap-break-word ">
+  
+    
+        <h2 id="usage" class="scroll-m-20 text-xl font-semibold tracking-tight mt-10 first:mt-0"><a href="#usage" class="underline-offset-4 hover:underline">Usage</a></h2>
+    
+  
+    
+        <figure phx-r id="usage-code-1" phx-hook="MojaUI.Components.CodeBlock.CodeBlock" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;data-copied&quot;,&quot;data-expanded&quot;,&quot;data-more-end&quot;]}]]" data-slot="code-block" data-copied-text="Code copied" data-failed-text="Could not copy" class="group/code-block relative m-0 min-w-0 overflow-hidden rounded-lg bg-muted/60 text-foreground max-sm:[&amp;&gt;[data-slot=code-block-pre]]:me-12 max-sm:[&amp;&gt;[data-slot=code-block-pre]]:pe-2 mt-5">
+  
+  <button phx-r type="button" aria-label="Copy code" class="inline-flex shrink-0 items-center justify-center gap-2 text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-6 rounded-md [&amp;_svg:not([class*=&#39;size-&#39;])]:size-3 absolute end-2 z-10 bg-muted top-3" data-slot="button" data-variant="ghost" data-size="icon-xs" data-code="&lt;.collapsible :let={trigger} id=&quot;thought&quot; open={@open} on_open_change=&quot;open&quot;&gt;
+  &lt;.collapsible_trigger {trigger}&gt;
+    &lt;.marker_content shimmer={@thinking}&gt;
+      {if @thinking, do: &quot;Thinking…&quot;, else: &quot;Thought for 4 seconds&quot;}
+    &lt;/.marker_content&gt;
+  &lt;/.collapsible_trigger&gt;
+  &lt;.collapsible_content class=&quot;space-y-3 text-muted-foreground&quot;&gt;
+    &lt;p :for={{text, i} &lt;- Enum.with_index(@thoughts)} :key={i}&gt;{text}&lt;/p&gt;
+  &lt;/.collapsible_content&gt;
+&lt;/.collapsible&gt;" data-code-block-copy>
+  
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 group-data-[copied=true]/code-block:hidden" aria-hidden="true">
+  
+  <rect phx-r width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
+  <path phx-r d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
+
+</svg>
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 hidden group-data-[copied=true]/code-block:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+
+</button>
+  <pre id="usage-code-1-code" dir="ltr" data-slot="code-block-pre" tabindex="0" style="" class="m-0 overflow-x-auto bg-transparent font-mono outline-none focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring py-4 text-sm leading-6 group-data-more-end/code-block:mask-r-from-[calc(100%-2.5rem)]"><code data-slot="code-block-code" data-language="heex" style="--gutter: 2ch; counter-reset: line 0" class="block min-w-full w-max"><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-4 pe-12"><span class="hl-t">&lt;.collapsible</span><span class=""> </span><span class="hl-f">:let</span><span class="">={trigger} </span><span class="hl-f">id</span><span class="">=</span><span class="hl-s">&quot;thought&quot;</span><span class=""> </span><span class="hl-f">open</span><span class="">={</span><span class="hl-n">@open</span><span class="">} </span><span class="hl-f">on_open_change</span><span class="">=</span><span class="hl-s">&quot;open&quot;</span><span class="hl-t">&gt;</span>
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-4 pe-12"><span class="">  </span><span class="hl-t">&lt;.collapsible_trigger</span><span class=""> {trigger}</span><span class="hl-t">&gt;</span>
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-4 pe-12"><span class="">    </span><span class="hl-t">&lt;.marker_content</span><span class=""> </span><span class="hl-f">shimmer</span><span class="">={</span><span class="hl-n">@thinking</span><span class="">}</span><span class="hl-t">&gt;</span>
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-4 pe-12"><span class="">      {</span><span class="hl-k">if</span><span class=""> </span><span class="hl-n">@thinking</span><span class="">, </span><span class="hl-n">do:</span><span class=""> </span><span class="hl-s">&quot;Thinking…&quot;</span><span class="">, </span><span class="hl-n">else:</span><span class=""> </span><span class="hl-s">&quot;Thought for 4 seconds&quot;</span><span class="">}</span>
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-4 pe-12"><span class="">    </span><span class="hl-t">&lt;/.marker_content&gt;</span>
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-4 pe-12"><span class="">  </span><span class="hl-t">&lt;/.collapsible_trigger&gt;</span>
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-4 pe-12"><span class="">  </span><span class="hl-t">&lt;.collapsible_content</span><span class=""> </span><span class="hl-f">class</span><span class="">=</span><span class="hl-s">&quot;space-y-3 text-muted-foreground&quot;</span><span class="hl-t">&gt;</span>
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-4 pe-12"><span class="">    </span><span class="hl-t">&lt;p</span><span class=""> </span><span class="hl-f">:for</span><span class="">={{text, i} &lt;- </span><span class="hl-n">Enum</span><span class="">.</span><span class="hl-f">with_index</span><span class="">(</span><span class="hl-n">@thoughts</span><span class="">)} </span><span class="hl-f">:key</span><span class="">={i}</span><span class="hl-t">&gt;</span><span class="">{text}</span><span class="hl-t">&lt;/p&gt;</span>
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-4 pe-12"><span class="">  </span><span class="hl-t">&lt;/.collapsible_content&gt;</span>
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-4 pe-12"><span class="hl-t">&lt;/.collapsible&gt;</span>
+</span></code></pre>
+  
+  <span data-slot="code-block-status" role="status" aria-live="polite" class="sr-only" phx-update="ignore" id="usage-code-1-status"></span>
+</figure>
+
+      
+  
+    
+        <p class="mt-5 leading-7 first:mt-0">The server holds <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">open</code>: true when the thinking begins, false when the answer begins. A person who opens or closes it is heard by <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">on_open_change</code>, and from then on it is theirs.</p>
+    
+  
+    
+        <p class="mt-5 leading-7 first:mt-0">In an old conversation a folded <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">trace_step</code> is enough.</p>
+    
+  
+    
+        <h2 id="composition" class="scroll-m-20 text-xl font-semibold tracking-tight mt-10 first:mt-0"><a href="#composition" class="underline-offset-4 hover:underline">Composition</a></h2>
+    
+  
+    
+        <figure phx-r id="usage-code-5" phx-hook="MojaUI.Components.CodeBlock.CodeBlock" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;data-copied&quot;,&quot;data-expanded&quot;,&quot;data-more-end&quot;]}]]" data-slot="code-block" data-copied-text="Code copied" data-failed-text="Could not copy" class="group/code-block relative m-0 min-w-0 overflow-hidden rounded-lg bg-muted/60 text-foreground max-sm:[&amp;&gt;[data-slot=code-block-pre]]:me-12 max-sm:[&amp;&gt;[data-slot=code-block-pre]]:pe-2 mt-5">
+  
+  <button phx-r type="button" aria-label="Copy code" class="inline-flex shrink-0 items-center justify-center gap-2 text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-6 rounded-md [&amp;_svg:not([class*=&#39;size-&#39;])]:size-3 absolute end-2 z-10 bg-muted top-3" data-slot="button" data-variant="ghost" data-size="icon-xs" data-code="collapsible
+├── collapsible_trigger
+└── collapsible_content" data-code-block-copy>
+  
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 group-data-[copied=true]/code-block:hidden" aria-hidden="true">
+  
+  <rect phx-r width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
+  <path phx-r d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
+
+</svg>
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 hidden group-data-[copied=true]/code-block:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+
+</button>
+  <pre id="usage-code-5-code" dir="ltr" data-slot="code-block-pre" tabindex="0" style="" class="m-0 overflow-x-auto bg-transparent font-mono outline-none focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring py-4 text-sm leading-6 group-data-more-end/code-block:mask-r-from-[calc(100%-2.5rem)]"><code data-slot="code-block-code" data-language="text" style="--gutter: 2ch; counter-reset: line 0" class="block min-w-full w-max"><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-4 pe-12"><span class="">collapsible</span>
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-4 pe-12"><span class="">├── collapsible_trigger</span>
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-4 pe-12"><span class="">└── collapsible_content</span>
+</span></code></pre>
+  
+  <span data-slot="code-block-status" role="status" aria-live="polite" class="sr-only" phx-update="ignore" id="usage-code-5-status"></span>
+</figure>
+
+      
+  
+    
+        <h2 id="accessibility" class="scroll-m-20 text-xl font-semibold tracking-tight mt-10 first:mt-0"><a href="#accessibility" class="underline-offset-4 hover:underline">Accessibility</a></h2>
+    
+  
+    
+        <p class="mt-5 leading-7 first:mt-0">The thoughts are not spoken as they come. Whoever wants them opens the button and reads.</p>
+    
+  
+</div>
+      </section>
+
+      <section id="examples" class="scroll-m-20 space-y-10">
+        <h2 class="scroll-m-20 font-semibold tracking-tight text-xl">
+  <a phx-r href="#examples" class="underline-offset-4 hover:underline">Examples</a>
+</h2>
+        <div id="example-folded" class="scroll-m-20">
+          <h3 class="scroll-m-20 font-semibold tracking-tight text-base">
+  <a phx-r href="#example-folded" class="underline-offset-4 hover:underline">In an old conversation</a>
+</h3>
+          <p class="mt-2 leading-7">A finished thought is one step of a trace, folded, with its time.</p>
+          <div phx-r class="rounded-xl border mt-4" data-example-frame>
+  
+  <div id="preview-folded" phx-hook="MojaUIDocsWeb.ExampleFrame.Reach" class="flex min-h-72 items-center justify-center-safe max-sm:overflow-x-auto p-4 sm:p-10">
+    <div phx-r id="example-live-folded" class="w-full max-w-md">
+  <ol phx-r role="list" data-slot="trace" class="flex w-full min-w-0 list-none flex-col gap-2">
+  
+    <li phx-r id="example-live-folded-thought" data-slot="trace-step" data-status="done" class="min-w-0">
+  
+  <details phx-r id="example-live-folded-thought-details" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;open&quot;]}]]" data-slot="collapsible" class="">
+  
+    <summary phx-r data-slot="collapsible-trigger" class="cursor-pointer list-none [&amp;::-webkit-details-marker]:hidden flex w-fit max-w-full min-w-0 items-center gap-2 text-sm text-muted-foreground rounded-md transition-colors hover:text-foreground">
+  
+      <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0" aria-hidden="true">
+  
+  <circle phx-r cx="12" cy="12" r="10"></circle>
+  <path phx-r d="m16 9-5.5 5.5L8 12"></path>
+
+</svg>
+<span phx-r data-slot="trace-title" class="min-w-0 truncate">
+  Thought
+</span>
+<span phx-r class="sr-only">Done</span>
+<span phx-r data-slot="trace-duration" class="shrink-0 tabular-nums">
+  12 s
+</span>
+      <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 -ms-1 transition-transform in-[[open]&gt;summary]:rotate-90 motion-reduce:transition-none rtl:-scale-x-100" aria-hidden="true">
+  
+  <path phx-r d="m9 18 6-6-6-6"></path>
+
+</svg>
+    
+</summary>
+    <div phx-r data-slot="collapsible-content" class="ms-2 mt-2 mb-1 min-w-0 border-s ps-4 pe-1 text-sm leading-relaxed wrap-break-word text-muted-foreground">
+  
+      
+      Two suppliers have the part. One is cheaper, the other delivers this week. The machine stands still, so days cost more than the part.
+    
+    
+</div>
+  
+</details>
+</li>
+  
+</ol>
+</div>
+  </div>
+  <div class="border-t">
+    <div data-moja-part="1" phx-r id="code-folded" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
+  
+  <div id="code-folded-body" aria-hidden="true" inert class="h-28 overflow-hidden">
+    
+    <figure phx-r id="code-folded-start" phx-hook="MojaUI.Components.CodeBlock.CodeBlock" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;data-copied&quot;,&quot;data-expanded&quot;,&quot;data-more-end&quot;]}]]" data-slot="code-block" data-copied-text="Code copied" data-failed-text="Could not copy" class="group/code-block relative m-0 min-w-0 overflow-hidden text-foreground max-sm:[&amp;&gt;[data-slot=code-block-pre]]:me-12 max-sm:[&amp;&gt;[data-slot=code-block-pre]]:pe-2 rounded-none bg-transparent [&amp;_[data-code-block-copy]]:hidden [&amp;_pre]:overflow-hidden">
+  
+  <button phx-r type="button" aria-label="Copy code" class="inline-flex shrink-0 items-center justify-center gap-2 text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-6 rounded-md [&amp;_svg:not([class*=&#39;size-&#39;])]:size-3 absolute end-2 z-10 bg-muted top-3" data-slot="button" data-variant="ghost" data-size="icon-xs" data-code="defmodule MyAppWeb.ReasoningFolded do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Trace" data-code-block-copy>
+  
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 group-data-[copied=true]/code-block:hidden" aria-hidden="true">
+  
+  <rect phx-r width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
+  <path phx-r d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
+
+</svg>
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 hidden group-data-[copied=true]/code-block:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+
+</button>
+  <pre id="code-folded-start-code" dir="ltr" data-slot="code-block-pre" tabindex="0" style="" class="m-0 overflow-x-auto bg-transparent font-mono outline-none focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring py-4 text-sm leading-6 group-data-more-end/code-block:mask-r-from-[calc(100%-2.5rem)]"><code data-slot="code-block-code" data-line-numbers="true" data-language="elixir" style="--gutter: 2ch; counter-reset: line 0" class="block min-w-full w-max"><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]"><span class="hl-k">defmodule</span><span class=""> </span><span class="hl-n">MyAppWeb.ReasoningFolded</span><span class=""> </span><span class="hl-k">do</span>
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]"><span class="">  </span><span class="hl-k">use</span><span class=""> </span><span class="hl-n">MyAppWeb</span><span class="">, </span><span class="hl-n">:live_component</span>
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]">
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]"><span class="">  </span><span class="hl-k">import</span><span class=""> </span><span class="hl-n">MyAppWeb.Components.UI.Trace</span>
+</span></code></pre>
+  
+  <span data-slot="code-block-status" role="status" aria-live="polite" class="sr-only" phx-update="ignore" id="code-folded-start-status"></span>
+</figure>
+
+  </div>
+  <div id="code-folded-foot" class="flex justify-center absolute inset-0 items-center bg-linear-to-t from-background/90 to-transparent">
+    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="code-folded-toggle" aria-label="View code: In an old conversation" phx-click="toggle" phx-target="4" aria-expanded="false">
+  
+      View code
+    
+</button>
+  </div>
+</div>
+  </div>
+</div>
+
+        </div>
+        
+      </section>
+
+      
+
+      
+
+      
+    </div>
+  </div>
+
+    <nav aria-label="Previous and next page" class="mt-16 flex items-center justify-between gap-4">
+      <a phx-r href="/mojaui/components/queue/" data-phx-link-state="push" class="inline-flex items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 bg-secondary text-secondary-foreground hover:bg-secondary/80 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 min-w-0 shrink" data-slot="button" data-size="sm" data-variant="secondary">
+  
+        <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 rtl:-scale-x-100" aria-hidden="true">
+  
+  <path phx-r d="m12 19-7-7 7-7"></path>
+  <path phx-r d="M19 12H5"></path>
+
+</svg>
+        <span phx-r class="truncate">Queue</span>
+      
+</a>
+      <a phx-r href="/mojaui/components/sources/" data-phx-link-state="push" class="inline-flex items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 bg-secondary text-secondary-foreground hover:bg-secondary/80 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 ms-auto min-w-0 shrink" data-slot="button" data-size="sm" data-variant="secondary">
+  
+        <span phx-r class="truncate">Sources</span>
+        <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 rtl:-scale-x-100" aria-hidden="true">
+  
+  <path phx-r d="M5 12h14"></path>
+  <path phx-r d="m12 5 7 7-7 7"></path>
+
+</svg>
+      
+</a>
+    </nav>
+  </article>
+
+  <aside class="hidden xl:block">
+    <nav phx-r id="toc" phx-hook="MojaUIDocsWeb.DocComponents.Toc" aria-labelledby="toc-title" class="docs-fade-y sticky top-14 max-h-[calc(100svh-3.5rem)] overflow-y-auto overscroll-contain py-10 text-sm">
+  <h2 id="toc-title" class="mb-2 text-xs font-medium text-muted-foreground">
+    On this page
+  </h2>
+  <ul id="toc-list" phx-update="ignore" class="[&amp;_a]:block [&amp;_a]:py-1 [&amp;_a]:text-[0.8125rem] [&amp;_a]:leading-5 [&amp;_a]:text-muted-foreground [&amp;_a]:transition-colors [&amp;_a:hover]:text-foreground [&amp;_a[aria-current]]:font-medium [&amp;_a[aria-current]]:text-foreground [&amp;_a[data-level=&#39;3&#39;]]:ps-4">
+    <li>
+      <a href="#install" data-level="2">Installation</a>
+    </li><li>
+      <a href="#usage" data-level="2">Usage</a>
+    </li><li>
+      <a href="#composition" data-level="2">Composition</a>
+    </li><li>
+      <a href="#accessibility" data-level="2">Accessibility</a>
+    </li><li>
+      <a href="#examples" data-level="2">Examples</a>
+    </li><li>
+      <a href="#example-folded" data-level="3">In an old conversation</a>
+    </li>
+  </ul>
+</nav>
+
+  </aside>
+</div>
+
+    </main>
+  </div>
+
+  <div id="connection-lost" role="status" hidden phx-disconnected="[[&quot;remove_attr&quot;,{&quot;to&quot;:&quot;#connection-lost&quot;,&quot;attr&quot;:&quot;hidden&quot;}]]" phx-connected="[[&quot;set_attr&quot;,{&quot;to&quot;:&quot;#connection-lost&quot;,&quot;attr&quot;:[&quot;hidden&quot;,&quot;&quot;]}]]" class="fixed end-4 bottom-4 z-50 rounded-lg border bg-popover px-4 py-3 text-sm text-popover-foreground shadow-md">
+    Connection lost. Reconnecting…
+  </div>
+  <section phx-r id="toaster" role="region" aria-label="Notifications" aria-live="polite" aria-relevant="additions text" aria-atomic="false" phx-hook="MojaUI.Components.Sonner.Sonner" data-slot="toaster" data-position="bottom-end" data-y="bottom" data-duration="4000" data-visible="3" class="pointer-events-none fixed z-50 w-[356px] max-w-[calc(100vw-2rem)] bottom-4 end-4 sm:bottom-6 sm:end-6">
+  <ol id="toaster-list" phx-update="ignore" data-slot="toaster-list" class="flex flex-col gap-[14px] ">
+  </ol>
+  <div id="toaster-flash" hidden>
+    
+  </div>
+  <template data-part="toast">
+    <li data-slot="toast" data-state="opening" tabindex="0" class="pointer-events-auto relative flex w-full items-center gap-1.5 rounded-lg border bg-popover p-4 text-[13px] text-popover-foreground shadow-lg transition-[opacity,transform] duration-200 ease-out motion-reduce:transition-none data-[state=opening]:scale-95 data-[state=opening]:opacity-0 data-[state=closed]:scale-95 data-[state=closed]:opacity-0">
+      <span data-part="icon" class="flex shrink-0 items-center" hidden></span>
+      <div class="flex min-w-0 flex-1 flex-col gap-0.5">
+        <div data-slot="toast-title" class="font-medium leading-normal"></div>
+        <div data-slot="toast-description" class="leading-snug text-muted-foreground" hidden>
+        </div>
+      </div>
+      <button type="button" data-slot="toast-action" class="inline-flex items-center justify-center font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 bg-primary text-primary-foreground hover:bg-primary/90 h-6 gap-1 rounded-md px-2 text-xs has-[&gt;svg]:px-1.5 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-3 ms-auto shrink-0" hidden></button>
+      <button type="button" data-slot="toast-close" aria-label="Close" class="inline-flex size-6 shrink-0 items-center justify-center rounded-md text-muted-foreground opacity-70 transition-opacity hover:bg-accent hover:text-accent-foreground hover:opacity-100 motion-reduce:transition-none">
+        <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0" aria-hidden="true">
+  
+  <path phx-r d="M18 6 6 18"></path>
+  <path phx-r d="m6 6 12 12"></path>
+
+</svg>
+      </button>
+    </li>
+  </template>
+  <template data-icon="success"><svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 text-success" aria-hidden="true">
+  
+  <circle phx-r cx="12" cy="12" r="10"></circle>
+  <path phx-r d="m16 9-5.5 5.5L8 12"></path>
+
+</svg></template>
+  <template data-icon="info"><svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 text-info" aria-hidden="true">
+  
+  <circle phx-r cx="12" cy="12" r="10"></circle>
+  <path phx-r d="M12 16v-4"></path>
+  <path phx-r d="M12 8h.01"></path>
+
+</svg></template>
+  <template data-icon="warning"><svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 text-warning" aria-hidden="true">
+  
+  <path phx-r d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"></path>
+  <path phx-r d="M12 9v4"></path>
+  <path phx-r d="M12 17h.01"></path>
+
+</svg></template>
+  <template data-icon="error"><svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 text-destructive" aria-hidden="true">
+  
+  <circle phx-r cx="12" cy="12" r="10"></circle>
+  <path phx-r d="m15 9-6 6"></path>
+  <path phx-r d="m9 9 6 6"></path>
+
+</svg></template>
+  <template data-icon="loading">
+    <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 animate-spin motion-reduce:animate-none" aria-hidden="true">
+  
+  <path phx-r d="M21 12a9 9 0 1 1-6.219-8.56"></path>
+
+</svg>
+  </template>
+</section>
+
+</div></div>
+    <div id="phx-page-1" data-phx-session="page" data-phx-static=""><div phx-r id="docs-search-root" phx-hook="MojaUIDocsWeb.SearchLive.Search">
+  <div phx-r id="docs-search" data-moja-id="docs-search" class="contents" data-moja-root="attrs" data-moja-value="" data-moja-open="false" data-moja-items="">
+  
+  <ui-dialog phx-r class="contents" data-moja-el id="docs-search-dialog" pending-announcement="Loading" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;role&quot;,&quot;aria-*&quot;,&quot;data-*&quot;,&quot;tabindex&quot;,&quot;popover&quot;,&quot;open&quot;,&quot;inert&quot;,&quot;hidden&quot;,&quot;style&quot;]}]]">
+    <ui-dialog-trigger class="contents" id="docs-search-trigger" shortcut="mod+k" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;role&quot;,&quot;aria-*&quot;,&quot;data-*&quot;,&quot;tabindex&quot;,&quot;popover&quot;,&quot;open&quot;,&quot;inert&quot;,&quot;hidden&quot;,&quot;style&quot;]}]]">
+      <button type="button" id="docs-search-trigger-button" class="shrink-0 items-center gap-2 rounded-md text-sm whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50 h-9 px-4 py-2 has-[&gt;svg]:px-3 w-full justify-between font-normal text-muted-foreground hidden" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;role&quot;,&quot;aria-*&quot;,&quot;data-*&quot;,&quot;tabindex&quot;,&quot;popover&quot;,&quot;open&quot;,&quot;inert&quot;,&quot;hidden&quot;,&quot;style&quot;]}]]">
+        <span class="inline-flex min-w-0 items-center gap-2">
+          <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 opacity-50" aria-hidden="true">
+  
+  <path phx-r d="m21 21-4.34-4.34"></path>
+  <circle phx-r cx="11" cy="11" r="8"></circle>
+
+</svg>
+          <span class="truncate">
+            Search…
+          </span>
+        </span>
+        <ui-dialog-shortcut id="docs-search-trigger-shortcut" class="ms-auto shrink-0 text-xs text-muted-foreground" phx-update="ignore" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;role&quot;,&quot;aria-*&quot;,&quot;data-*&quot;,&quot;tabindex&quot;,&quot;popover&quot;,&quot;open&quot;,&quot;inert&quot;,&quot;hidden&quot;,&quot;style&quot;]}]]"></ui-dialog-shortcut>
+      </button>
+    </ui-dialog-trigger>
+    <ui-dialog-backdrop phx-r hidden id="docs-search-backdrop" class="fixed inset-0 z-50 bg-black/50 transition-opacity duration-200 data-starting-style:opacity-0 data-ending-style:opacity-0 motion-reduce:transition-none" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;role&quot;,&quot;aria-*&quot;,&quot;data-*&quot;,&quot;tabindex&quot;,&quot;popover&quot;,&quot;open&quot;,&quot;inert&quot;,&quot;hidden&quot;,&quot;style&quot;]}]]">
+</ui-dialog-backdrop>
+<ui-dialog-content phx-r hidden id="docs-search-content" class="fixed start-1/2 z-50 grid w-full max-w-[calc(100%-2rem)] -translate-x-1/2 rtl:translate-x-1/2 gap-4 rounded-lg border bg-background shadow-lg duration-200 transition-[opacity,scale] data-starting-style:scale-95 data-starting-style:opacity-0 data-ending-style:scale-95 data-ending-style:opacity-0 motion-reduce:transition-none overflow-hidden p-0 top-[12svh] translate-y-0 sm:max-w-xl" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;role&quot;,&quot;aria-*&quot;,&quot;data-*&quot;,&quot;tabindex&quot;,&quot;popover&quot;,&quot;open&quot;,&quot;inert&quot;,&quot;hidden&quot;,&quot;style&quot;]}]]">
+  
+      <ui-dialog-title phx-r id="docs-search-title" class="text-lg leading-none font-semibold sr-only" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;role&quot;,&quot;aria-*&quot;,&quot;data-*&quot;,&quot;tabindex&quot;,&quot;popover&quot;,&quot;open&quot;,&quot;inert&quot;,&quot;hidden&quot;,&quot;style&quot;]}]]">
+  Search the documentation
+</ui-dialog-title>
+      <ui-dialog-description phx-r id="docs-search-description" class="text-sm text-muted-foreground sr-only" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;role&quot;,&quot;aria-*&quot;,&quot;data-*&quot;,&quot;tabindex&quot;,&quot;popover&quot;,&quot;open&quot;,&quot;inert&quot;,&quot;hidden&quot;,&quot;style&quot;]}]]">
+  Type to find a page, then press Enter to open it.
+</ui-dialog-description>
+      <ui-command phx-r data-slot="command" id="docs-search-command" class="flex h-full w-full flex-col overflow-hidden rounded-md bg-popover text-popover-foreground **:data-[slot=command-input-wrapper]:h-12 [&amp;_[data-slot=command-input]]:h-12 [&amp;_[data-slot=command-input-wrapper]_svg]:size-5 [&amp;_[data-slot=command-item]]:px-2 [&amp;_[data-slot=command-item]]:py-3 [&amp;_[data-slot=command-item]_svg]:size-5 [&amp;_[data-slot=command-group]]:px-2 [&amp;_[data-slot=command-group-heading]]:px-2 [&amp;_[data-slot=command-group-heading]]:font-medium [&amp;_[data-slot=command-group-heading]]:text-muted-foreground [&amp;_[data-slot=&#39;command-group&#39;]:not([hidden])_~_[data-slot=&#39;command-group&#39;]]:pt-0" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;role&quot;,&quot;aria-*&quot;,&quot;data-*&quot;,&quot;tabindex&quot;,&quot;popover&quot;,&quot;open&quot;,&quot;inert&quot;,&quot;hidden&quot;,&quot;style&quot;]}]]">
+        
+    <div phx-r data-slot="command-input-wrapper" class="flex h-9 shrink-0 items-center gap-2 border-b px-3 has-[input:focus-visible]:border-ring">
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 opacity-50" aria-hidden="true">
+  
+  <path phx-r d="m21 21-4.34-4.34"></path>
+  <circle phx-r cx="11" cy="11" r="8"></circle>
+
+</svg>
+  <ui-command-input id="docs-search-command-input-wrap" class="contents" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;role&quot;,&quot;aria-*&quot;,&quot;data-*&quot;,&quot;tabindex&quot;,&quot;popover&quot;,&quot;open&quot;,&quot;inert&quot;,&quot;hidden&quot;,&quot;style&quot;]}]]">
+    <input id="docs-search-command-input" data-slot="command-input" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="Search documentation…" placeholder="Search documentation…" autofocus class="flex h-10 w-full min-w-0 rounded-md bg-transparent py-3 text-sm outline-hidden placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;role&quot;,&quot;aria-*&quot;,&quot;data-*&quot;,&quot;tabindex&quot;,&quot;popover&quot;,&quot;open&quot;,&quot;inert&quot;,&quot;hidden&quot;,&quot;style&quot;]}]]">
+  </ui-command-input>
+</div>
+    <ui-command-empty phx-r id="docs-search-command-empty" data-slot="command-empty" class="hidden text-center text-sm data-empty:block px-6 py-12" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;role&quot;,&quot;aria-*&quot;,&quot;data-*&quot;,&quot;tabindex&quot;,&quot;popover&quot;,&quot;open&quot;,&quot;inert&quot;,&quot;hidden&quot;,&quot;style&quot;]}]]">
+  
+      <span phx-r class="block font-medium">No page found.</span>
+      <span phx-r class="mt-1 block text-muted-foreground">
+        Try another word, such as the name of a component.
+      </span>
+    
+</ui-command-empty>
+    <ui-command-list phx-r id="docs-search-command-list" data-slot="command-list" class="block max-h-[300px] scroll-py-1 overflow-x-hidden overflow-y-auto h-[min(24rem,60svh)] max-h-none" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;role&quot;,&quot;aria-*&quot;,&quot;data-*&quot;,&quot;tabindex&quot;,&quot;popover&quot;,&quot;open&quot;,&quot;inert&quot;,&quot;hidden&quot;,&quot;style&quot;]}]]">
+  
+      
+      
+      
+    
+</ui-command-list>
+    <div phx-r class="flex items-center gap-4 border-t bg-muted/50 px-4 py-2.5 text-xs text-muted-foreground max-sm:hidden">
+      <span class="inline-flex items-center gap-1.5">
+        <kbd phx-r data-slot="kbd" class="pointer-events-none inline-flex h-5 w-fit min-w-5 items-center justify-center gap-1 rounded-sm px-1 font-sans text-xs font-medium text-muted-foreground select-none [&amp;_svg:not([class*=&#39;size-&#39;])]:size-3 [[data-slot=tooltip-content]_&amp;]:bg-background/20 [[data-slot=tooltip-content]_&amp;]:text-background dark:[[data-slot=tooltip-content]_&amp;]:bg-background/10 border bg-background">
+  ↵
+</kbd>
+        Open the page
+      </span>
+      <span class="inline-flex items-center gap-1.5">
+        <kbd phx-r data-slot="kbd" class="pointer-events-none inline-flex h-5 w-fit min-w-5 items-center justify-center gap-1 rounded-sm px-1 font-sans text-xs font-medium text-muted-foreground select-none [&amp;_svg:not([class*=&#39;size-&#39;])]:size-3 [[data-slot=tooltip-content]_&amp;]:bg-background/20 [[data-slot=tooltip-content]_&amp;]:text-background dark:[[data-slot=tooltip-content]_&amp;]:bg-background/10 border bg-background">
+  ↑
+</kbd>
+        <kbd phx-r data-slot="kbd" class="pointer-events-none inline-flex h-5 w-fit min-w-5 items-center justify-center gap-1 rounded-sm px-1 font-sans text-xs font-medium text-muted-foreground select-none [&amp;_svg:not([class*=&#39;size-&#39;])]:size-3 [[data-slot=tooltip-content]_&amp;]:bg-background/20 [[data-slot=tooltip-content]_&amp;]:text-background dark:[[data-slot=tooltip-content]_&amp;]:bg-background/10 border bg-background">
+  ↓
+</kbd>
+        Move
+      </span>
+    </div>
+  
+      </ui-command>
+    
+  
+</ui-dialog-content>
+  </ui-dialog>
+
+</div>
+</div>
+</div>
+    
+  <script type="application/json" id="moja-static">{"code":true,"vsn":"1.2.18","search":["phx-page-1",["a","Elixir.MojaUIDocsWeb.SearchLive"]],"base":"/mojaui","backends":["Elixir.MojaUIDocs.Gettext","Elixir.MojaUI.Host.Gettext"],"files":{"search-en.json":"assets/search-en-2c5267afae.json","search-sw.json":"assets/search-sw-196a16af7e.json"},"page":{"id":"phx-page-0","session":["m","locale","en"],"title":"Reasoning","parts":[["m",["a","assigns"],["m",["a","code"],"defmodule MyAppWeb.ReasoningDemo do\n  use MyAppWeb, :live_component\n\n  import MyAppWeb.Components.UI.Button\n  import MyAppWeb.Components.UI.Collapsible\n  import MyAppWeb.Components.UI.Icon\n  import MyAppWeb.Components.UI.Marker, only: [marker_content: 1]\n\n  @impl true\n  def mount(socket), do: {:ok, assign(socket, text: thought(), thinking: false, open: true)}\n\n  @impl true\n  def update(%{words: []}, socket), do: {:ok, assign(socket, thinking: false, open: false)}\n\n  def update(%{words: [word | rest]}, socket) do\n    send_update_after(socket.assigns.myself, [words: rest], 70)\n    {:ok, assign(socket, text: socket.assigns.text <> word <> \" \")}\n  end\n\n  def update(assigns, socket), do: {:ok, assign(socket, assigns)}\n\n  @impl true\n  def handle_event(\"think\", _params, %{assigns: %{thinking: false}} = socket) do\n    send_update_after(socket.assigns.myself, [words: String.split(thought(), \" \")], 200)\n    {:noreply, assign(socket, text: \"\", thinking: true, open: true)}\n  end\n\n  def handle_event(\"think\", _params, socket), do: {:noreply, socket}\n\n  def handle_event(\"open\", %{\"open\" => open}, socket),\n    do: {:noreply, assign(socket, open: open == \"true\")}\n\n  defp thought do\n    \"The bus leaves at 06:30 and needs four hours. The meeting starts at 11:00, so there is half an hour to spare.\\n\\nThe road floods in April. Then the ride took six hours last year, which is too late. The bus of the evening before is safer.\"\n  end\n\n  defp paragraphs(text), do: text |> String.split(\"\\n\\n\") |> Enum.with_index()\n\n  @impl true\n  def render(assigns) do\n    ~H\"\"\"\n    <div id={@id} class=\"flex min-h-80 w-full max-w-md flex-col gap-4 text-sm leading-relaxed\">\n      <.collapsible\n        :let={trigger}\n        id={\"#{@id}-thought\"}\n        open={@open}\n        on_open_change=\"open\"\n        target={@myself}\n      >\n        <.collapsible_trigger\n          {trigger}\n          class=\"flex w-fit items-center gap-2 rounded-md text-muted-foreground transition-colors hover:text-foreground\"\n        >\n          <.icon\n            name={if @thinking, do: \"loader-circle\", else: \"circle-check\"}\n            class={@thinking && \"animate-spin motion-reduce:animate-none\"}\n          />\n          <.marker_content shimmer={@thinking}>\n            {if @thinking,\n              do: \"Thinking…\",\n              else: \"Thought for 4 seconds\"}\n          <\/.marker_content>\n          <.icon\n            name=\"chevron-right\"\n            class=\"-ms-1 transition-transform in-[[open]>summary]:rotate-90 motion-reduce:transition-none rtl:-scale-x-100\"\n          />\n        <\/.collapsible_trigger>\n        <.collapsible_content class=\"ms-2 mt-2 space-y-3 border-s ps-4 text-muted-foreground\">\n          <p :for={{text, i} <- paragraphs(@text)} :key={i}>{text}<\/p>\n        <\/.collapsible_content>\n      <\/.collapsible>\n      <p :if={!@thinking}>\n        Take the evening bus on the 13th. In April the morning one may come too late.\n      <\/p>\n      <.button\n        variant=\"outline\"\n        size=\"sm\"\n        class=\"mt-auto self-start\"\n        phx-click=\"think\"\n        phx-target={@myself}\n      >\n        Play again\n      <\/.button>\n    <\/div>\n    \"\"\"\n  end\nend\n",["a","file"],"demo.ex",["a","name"],"Open while it thinks"],["a","id"],"code-demo",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"defmodule MyAppWeb.ReasoningFolded do\n  use MyAppWeb, :live_component\n\n  import MyAppWeb.Components.UI.Trace\n\n  @impl true\n  def render(assigns) do\n    ~H\"\"\"\n    <div id={@id} class=\"w-full max-w-md\">\n      <.trace>\n        <.trace_step id={\"#{@id}-thought\"} title=\"Thought\" duration=\"12 s\">\n          Two suppliers have the part. One is cheaper, the other delivers this week. The machine stands still, so days cost more than the part.\n        <\/.trace_step>\n      <\/.trace>\n    <\/div>\n    \"\"\"\n  end\nend\n",["a","file"],"folded.ex",["a","name"],"In an old conversation"],["a","id"],"code-folded",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","next_page"],"/components/reasoning",["a","query"],["m","locale","en"],["a","this_page"],"/components/reasoning"],["a","id"],"example-live-demo",["a","module"],["a","Elixir.MojaUI.Examples.Reasoning.Demo"]]],"paths":[["/components/reasoning",["m","name","reasoning"]]],"own":false,"view":["a","Elixir.MojaUIDocs.Static.Page"]},"locale":"en","bar":"<aside phx-r id=\"site-theme-bar\" aria-label=\"Theme on trial\" class=\"fixed inset-x-0 bottom-4 z-50 mx-auto flex w-fit max-w-[calc(100vw-2rem)] items-center gap-2 rounded-lg border bg-popover py-1.5 ps-4 pe-1.5 text-sm text-popover-foreground shadow-lg [body:has(#theme-builder)_&]:hidden\">\n  <span class=\"truncate\">You are trying a theme on this site.<\/span>\n  <a phx-r href=\"/mojaui/themes/?preset=\u0001\" class=\"inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5\" data-slot=\"button\" data-size=\"sm\" data-variant=\"ghost\">\n  \n    Change it\n  \n<\/a>\n  <form phx-r action=\"/mojaui/theme/stop\" method=\"post\" onsubmit=\"this.elements.to.value = location.pathname\">\n  \n  <input name=\"_csrf_token\" type=\"hidden\" hidden value=\"VRcuFWMkPUlhIhQIfm0zQCQFGX0XejoLxCtsZfYqLFvE7TvuCAWNn2Nx\">\n  \n  <input phx-r type=\"hidden\" name=\"to\" value=\"/\">\n  <button phx-r type=\"submit\" class=\"inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 bg-primary text-primary-foreground hover:bg-primary/90 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5\" data-slot=\"button\" data-variant=\"default\" data-size=\"sm\">\n  Back to normal\n<\/button>\n\n<\/form>\n<\/aside>","recorded":[["Elixir.MojaUIDocs.Examples","for_component/1",["reasoning"],["l",["m",["a","module"],["a","Elixir.MojaUI.Examples.Reasoning.Demo"],["a","name"],"demo",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Reasoning.Folded"],["a","name"],"folded",["a","source"],""]]]],"shared":[]}</script></body>
+</html>

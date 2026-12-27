@@ -1,0 +1,951 @@
+<!DOCTYPE html>
+<html phx-r lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="csrf-token" content="page">
+    <title phx-r data-default="MojaUI" data-suffix=" · MojaUI">Preview · MojaUI</title>
+
+    <script>
+      (() => {
+        const root = document.documentElement;
+        const apply = (theme) => {
+          root.classList.toggle("dark", theme === "dark");
+          root.setAttribute("data-theme", theme);
+          root.style.colorScheme = theme;
+        };
+        let theme =
+          root.getAttribute("data-theme-forced") || new URLSearchParams(location.search).get("theme");
+        // Inside a page of the site (a frame), the site's switch is followed.
+        if (!theme) {
+          window.addEventListener("storage", (e) => {
+            if (e.key === "moja-docs:theme" && (e.newValue === "dark" || e.newValue === "light")) apply(e.newValue);
+          });
+        }
+        if (theme !== "dark" && theme !== "light") {
+          try { theme = localStorage.getItem("moja-docs:theme"); } catch (_) { theme = null; }
+        }
+        if (theme !== "dark" && theme !== "light") {
+          theme = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        }
+        apply(theme);
+      })();
+      // window.__mojaPushes counts the LiveView events this page pushes to the
+      // server (the "event" messages on the socket), for no-echo checks. A slow
+      // WebSocket makes Phoenix go on over long polling, which posts one message
+      // a line.
+      (() => {
+        window.__mojaPushes = 0;
+        const count = (raw) => {
+          try {
+            const msg = JSON.parse(raw);
+            if (Array.isArray(msg) && msg[3] === "event") window.__mojaPushes += 1;
+          } catch (_) {}
+        };
+        const send = WebSocket.prototype.send;
+        WebSocket.prototype.send = function (data) {
+          if (typeof data === "string") count(data);
+          return send.call(this, data);
+        };
+        const post = XMLHttpRequest.prototype.send;
+        XMLHttpRequest.prototype.send = function (body) {
+          if (typeof body === "string") body.split("\n").forEach(count);
+          return post.call(this, body);
+        };
+      })();
+    </script>
+    <link phx-track-static rel="stylesheet" href="/mojaui/assets/css/app-ca138fc5f9.css">
+
+    <style id="site-theme">
+:root {
+  --accent: oklch(0.97 0 0);
+  --accent-foreground: oklch(0.205 0 0);
+  --background: oklch(1 0 0);
+  --border: oklch(0.922 0 0);
+  --border-width: 1px;
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.145 0 0);
+  --chart-1: oklch(0.45 0.18 260);
+  --chart-2: oklch(0.65 0.16 55);
+  --chart-3: oklch(0.625 0.11 185);
+  --chart-4: oklch(0.45 0.19 345);
+  --chart-5: oklch(0.675 0.2 300);
+  --density: 0.25rem;
+  --destructive: oklch(0.577 0.245 27.325);
+  --elevation-1: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+  --elevation-2: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+  --elevation-3: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+  --elevation-4: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+  --font-body: initial;
+  --font-heading: initial;
+  --foreground: oklch(0.145 0 0);
+  --info: oklch(0.546 0.245 262.881);
+  --info-foreground: oklch(0.985 0 0);
+  --input: oklch(0.922 0 0);
+  --link: var(--primary);
+  --menu: var(--popover);
+  --menu-accent: var(--accent);
+  --menu-accent-foreground: var(--accent-foreground);
+  --menu-accent-muted: var(--muted-foreground);
+  --menu-backdrop: none;
+  --menu-border: var(--border);
+  --menu-destructive: var(--destructive);
+  --menu-foreground: var(--popover-foreground);
+  --menu-muted-foreground: var(--muted-foreground);
+  --muted: oklch(0.97 0 0);
+  --muted-foreground: oklch(0.54 0 0);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.145 0 0);
+  --primary: oklch(0.205 0 0);
+  --primary-foreground: oklch(0.985 0 0);
+  --radius: 0.625rem;
+  --ring: oklch(0.556 0 0);
+  --secondary: oklch(0.97 0 0);
+  --secondary-foreground: oklch(0.205 0 0);
+  --sidebar: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.97 0 0);
+  --sidebar-accent-foreground: oklch(0.205 0 0);
+  --sidebar-border: oklch(0.922 0 0);
+  --sidebar-foreground: oklch(0.145 0 0);
+  --sidebar-primary: oklch(0.205 0 0);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-ring: oklch(0.556 0 0);
+  --success: oklch(0.527 0.154 150.069);
+  --success-foreground: oklch(0.985 0 0);
+  --warning: oklch(0.555 0.163 48.998);
+  --warning-foreground: oklch(0.985 0 0);
+}
+.dark,
+[data-theme="dark"] {
+  --accent: oklch(0.269 0 0);
+  --accent-foreground: oklch(0.985 0 0);
+  --background: oklch(0.145 0 0);
+  --border: oklch(1 0 0 / 10%);
+  --card: oklch(0.205 0 0);
+  --card-foreground: oklch(0.985 0 0);
+  --chart-1: oklch(0.525 0.21 260);
+  --chart-2: oklch(0.65 0.16 55);
+  --chart-3: oklch(0.675 0.13 170);
+  --chart-4: oklch(0.55 0.21 350);
+  --chart-5: oklch(0.69 0.18 300);
+  --destructive: oklch(0.704 0.191 22.216);
+  --foreground: oklch(0.985 0 0);
+  --info: oklch(0.707 0.165 254.624);
+  --info-foreground: oklch(0.145 0 0);
+  --input: oklch(1 0 0 / 15%);
+  --link: var(--primary);
+  --menu: var(--popover);
+  --menu-accent: var(--accent);
+  --menu-accent-foreground: var(--accent-foreground);
+  --menu-accent-muted: var(--muted-foreground);
+  --menu-border: var(--border);
+  --menu-destructive: var(--destructive);
+  --menu-foreground: var(--popover-foreground);
+  --menu-muted-foreground: var(--muted-foreground);
+  --muted: oklch(0.269 0 0);
+  --muted-foreground: oklch(0.708 0 0);
+  --popover: oklch(0.205 0 0);
+  --popover-foreground: oklch(0.985 0 0);
+  --primary: oklch(0.922 0 0);
+  --primary-foreground: oklch(0.205 0 0);
+  --ring: oklch(0.556 0 0);
+  --secondary: oklch(0.269 0 0);
+  --secondary-foreground: oklch(0.985 0 0);
+  --sidebar: oklch(0.205 0 0);
+  --sidebar-accent: oklch(0.269 0 0);
+  --sidebar-accent-foreground: oklch(0.985 0 0);
+  --sidebar-border: oklch(1 0 0 / 10%);
+  --sidebar-foreground: oklch(0.985 0 0);
+  --sidebar-primary: oklch(0.488 0.243 264.376);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-ring: oklch(0.556 0 0);
+  --success: oklch(0.723 0.219 149.579);
+  --success-foreground: oklch(0.145 0 0);
+  --warning: oklch(0.828 0.189 84.429);
+  --warning-foreground: oklch(0.145 0 0);
+}
+
+    </style>
+    <script defer src="/mojaui/assets/js/static-ba62dbf39f.js" data-echarts="/mojaui/assets/js/echarts-da44d01710.js"></script><script defer src="/mojaui/assets/js/site-efaeda9e3b.js"></script><script defer src="/mojaui/assets/js/page-423-3ae3006070.js"></script>
+  <script>
+  try {
+    const css = parent.document.getElementById("theme-builder")?.dataset.css;
+    if (css) document.getElementById("site-theme").textContent = css;
+  } catch (_) {}
+</script>
+</head>
+  <body class="min-h-svh bg-background text-foreground antialiased">
+    <div id="phx-page-0" data-phx-main data-phx-session="page" data-phx-static=""><main phx-r id="scene-cards" aria-label="Preview" class="gap-6 bg-muted/50 p-4 *:mb-6 *:break-inside-avoid sm:columns-2 md:p-6 lg:columns-3">
+  <h1 class="sr-only">Cards</h1>
+  <div phx-r data-slot="card" data-size="default" class="group/card flex flex-col gap-[var(--card-spacing)] rounded-xl border bg-card py-[var(--card-spacing)] text-card-foreground shadow-sm [--card-spacing:1.5rem]">
+  
+  <div phx-r data-slot="card-header" class="@container/card-header grid auto-rows-min grid-rows-[auto_auto] items-start gap-2 px-[var(--card-spacing)] has-data-[slot=card-action]:grid-cols-[1fr_auto] [.border-b]:pb-[var(--card-spacing)]">
+  
+    <div phx-r data-slot="card-title" class="leading-none font-semibold group-data-[size=sm]/card:text-sm">
+  Payments received
+</div>
+    <div phx-r data-slot="card-description" class="text-sm text-muted-foreground">
+  The last six months, in millions
+</div>
+  
+</div>
+  <div phx-r data-slot="card-content" class="px-[var(--card-spacing)] grid gap-4">
+  
+    <div phx-r id="scene-bars" data-slot="chart" class="relative w-full h-48">
+  
+  <div role="img" aria-label="Payments received" class="h-full w-full">
+    <div id="scene-bars-canvas" phx-hook="MojaUI.Components.Chart.Chart" phx-update="ignore" data-options="{&quot;tooltip&quot;:{&quot;trigger&quot;:&quot;axis&quot;},&quot;grid&quot;:{&quot;left&quot;:0,&quot;right&quot;:0,&quot;top&quot;:8,&quot;bottom&quot;:0,&quot;containLabel&quot;:true},&quot;series&quot;:[{&quot;data&quot;:[2.1,2.9,2.4,3.4,1.9,4.2],&quot;type&quot;:&quot;bar&quot;,&quot;itemStyle&quot;:{&quot;borderRadius&quot;:4}}],&quot;xAxis&quot;:{&quot;data&quot;:[&quot;Jan&quot;,&quot;Feb&quot;,&quot;Mar&quot;,&quot;Apr&quot;,&quot;May&quot;,&quot;Jun&quot;],&quot;type&quot;:&quot;category&quot;},&quot;yAxis&quot;:{&quot;type&quot;:&quot;value&quot;,&quot;show&quot;:false}}" data-renderer="svg" data-missing="The chart could not be drawn because the chart library is not loaded." class="h-full w-full">
+    </div>
+  </div>
+  <div class="sr-only" data-slot="chart-table">
+    <table>
+      <caption>Payments received</caption>
+      <thead>
+        <tr>
+          <th scope="col">Month</th><th scope="col">TZS</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">Jan</th>
+          <td>2.1</td>
+        </tr><tr>
+          <th scope="row">Feb</th>
+          <td>2.9</td>
+        </tr><tr>
+          <th scope="row">Mar</th>
+          <td>2.4</td>
+        </tr><tr>
+          <th scope="row">Apr</th>
+          <td>3.4</td>
+        </tr><tr>
+          <th scope="row">May</th>
+          <td>1.9</td>
+        </tr><tr>
+          <th scope="row">Jun</th>
+          <td>4.2</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+    <div phx-r class="grid grid-cols-2 gap-3">
+      <div class="rounded-md bg-muted p-3">
+        <p class="flex items-center gap-1.5 text-xs text-muted-foreground">
+          <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="shrink-0 size-3.5">
+  <path d="M8 2v3" /><path d="M16 2v3" /><rect x="3" y="3" width="18" height="18" rx="2" /><path d="M3 9h18" /><path d="M8 13h.01" /><path d="M12 13h.01" /><path d="M16 13h.01" /><path d="M8 17h.01" /><path d="M12 17h.01" /><path d="M16 17h.01" />
+</svg> Next payout
+        </p>
+        <p class="font-semibold">Friday</p>
+      </div>
+      <div class="rounded-md bg-muted p-3">
+        <p class="flex items-center gap-1.5 text-xs text-muted-foreground">
+          <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="shrink-0 size-3.5">
+  <path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1" /><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4" />
+</svg> Waiting
+        </p>
+        <p class="font-semibold tabular-nums">TZS 640,000</p>
+      </div>
+    </div>
+  
+</div>
+  <div phx-r data-slot="card-footer" class="flex items-center px-[var(--card-spacing)] [.border-t]:pt-[var(--card-spacing)]">
+  
+    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 bg-primary text-primary-foreground hover:bg-primary/90 h-9 px-4 py-2 has-[&gt;svg]:px-3 w-full" data-slot="button" data-variant="default" data-size="default">
+  See the whole report
+</button>
+  
+</div>
+
+</div>
+  <div phx-r data-slot="card" data-size="default" class="group/card flex flex-col gap-[var(--card-spacing)] rounded-xl border bg-card py-[var(--card-spacing)] text-card-foreground shadow-sm [--card-spacing:1.5rem]">
+  
+  <div phx-r data-slot="card-header" class="@container/card-header grid auto-rows-min grid-rows-[auto_auto] items-start gap-2 px-[var(--card-spacing)] has-data-[slot=card-action]:grid-cols-[1fr_auto] [.border-b]:pb-[var(--card-spacing)]">
+  
+    <div phx-r data-slot="card-title" class="leading-none font-semibold group-data-[size=sm]/card:text-sm">
+  When to pay out
+</div>
+    <div phx-r data-slot="card-description" class="text-sm text-muted-foreground">
+  
+      Money leaves when the balance reaches this much.
+    
+</div>
+  
+</div>
+  <div phx-r data-slot="card-content" class="px-[var(--card-spacing)] grid gap-5">
+  
+    <div phx-r id="scene-currency-l531y" data-moja-id="scene-currency" class="" data-moja-root="ignore" phx-update="ignore" data-moja-value="tzs" data-moja-open="false" data-moja-items="" data-moja-describedby="" data-moja-invalid="false" data-moja-select>
+  
+  <ui-select phx-r data-moja-el id="scene-currency" name="currency" default-value="tzs" placeholder="Select an option">
+    <ui-select-label class="sr-only">Currency</ui-select-label>
+    <ui-select-trigger>
+      <button type="button" id="scene-currency-trigger" data-size="default" class="flex items-center justify-between gap-2 rounded-md border border-input bg-transparent px-3 py-1 text-sm whitespace-nowrap shadow-xs transition-[color,box-shadow] disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 data-placeholder:text-muted-foreground dark:bg-input/30 dark:hover:bg-input/50 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 [&amp;_svg:not([class*=&#39;text-&#39;])]:text-muted-foreground h-9 w-full">
+        <ui-select-value class="line-clamp-1 flex items-center gap-2 data-placeholder:text-muted-foreground in-[ui-select:not(:defined)]:hidden"></ui-select-value>
+        <span aria-hidden="true" class="hidden truncate in-[ui-select:not(:defined)]:block">
+          Tanzanian shilling
+        </span>
+        <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 size-4 opacity-50" aria-hidden="true">
+  
+  <path phx-r d="m6 9 6 6 6-6"></path>
+
+</svg>
+      </button>
+    </ui-select-trigger>
+    <ui-select-content id="scene-currency-content" side="bottom" align="start" side-offset="4" hidden class="relative z-50 m-0 max-h-(--available-height) min-w-(--anchor-width) origin-(--transform-origin) overflow-x-hidden overflow-y-auto rounded-md border bg-popover p-1 text-popover-foreground shadow-md">
+      
+        
+            <ui-select-item phx-r value="tzs" class="relative flex w-full cursor-default items-center gap-2 rounded-sm py-1.5 ps-2 pe-8 text-sm outline-hidden select-none data-highlighted:bg-accent data-highlighted:text-accent-foreground data-disabled:pointer-events-none data-disabled:opacity-50 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 [&amp;_svg:not([class*=&#39;text-&#39;])]:text-muted-foreground">
+  Tanzanian shilling
+  <ui-select-item-indicator class="absolute end-2 flex size-3.5 items-center justify-center">
+    <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 size-4" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+  </ui-select-item-indicator>
+</ui-select-item>
+        
+      
+        
+            <ui-select-item phx-r value="kes" class="relative flex w-full cursor-default items-center gap-2 rounded-sm py-1.5 ps-2 pe-8 text-sm outline-hidden select-none data-highlighted:bg-accent data-highlighted:text-accent-foreground data-disabled:pointer-events-none data-disabled:opacity-50 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 [&amp;_svg:not([class*=&#39;text-&#39;])]:text-muted-foreground">
+  Kenyan shilling
+  <ui-select-item-indicator class="absolute end-2 flex size-3.5 items-center justify-center">
+    <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 size-4" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+  </ui-select-item-indicator>
+</ui-select-item>
+        
+      
+        
+            <ui-select-item phx-r value="usd" class="relative flex w-full cursor-default items-center gap-2 rounded-sm py-1.5 ps-2 pe-8 text-sm outline-hidden select-none data-highlighted:bg-accent data-highlighted:text-accent-foreground data-disabled:pointer-events-none data-disabled:opacity-50 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 [&amp;_svg:not([class*=&#39;text-&#39;])]:text-muted-foreground">
+  US dollar
+  <ui-select-item-indicator class="absolute end-2 flex size-3.5 items-center justify-center">
+    <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 size-4" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+  </ui-select-item-indicator>
+</ui-select-item>
+        
+      
+      
+    </ui-select-content>
+  </ui-select>
+
+</div>
+    <div phx-r class="grid gap-3">
+      <div class="flex items-baseline justify-between">
+        <label for="scene-least" class="text-sm font-medium">Least amount</label>
+        <span class="text-xl font-semibold tabular-nums">250,000</span>
+      </div>
+      <input phx-r type="range" id="scene-least" name="least" value="25" min="0" max="100" step="1" data-slot="slider" class="relative block h-4 w-full cursor-pointer touch-none appearance-none bg-transparent select-none disabled:cursor-not-allowed disabled:opacity-50 [&amp;::-webkit-slider-runnable-track]:h-1.5 [&amp;::-webkit-slider-runnable-track]:rounded-full [&amp;::-webkit-slider-runnable-track]:bg-[linear-gradient(to_right,var(--primary)_calc(0.5rem_+_(100%_-_1rem)_*_var(--moja-slider-fraction,0)),var(--muted)_calc(0.5rem_+_(100%_-_1rem)_*_var(--moja-slider-fraction,0)))] rtl:[&amp;::-webkit-slider-runnable-track]:bg-[linear-gradient(to_left,var(--primary)_calc(0.5rem_+_(100%_-_1rem)_*_var(--moja-slider-fraction,0)),var(--muted)_calc(0.5rem_+_(100%_-_1rem)_*_var(--moja-slider-fraction,0)))] [&amp;::-webkit-slider-thumb]:-mt-[5px] [&amp;::-webkit-slider-thumb]:size-4 [&amp;::-webkit-slider-thumb]:appearance-none [&amp;::-webkit-slider-thumb]:rounded-full [&amp;::-webkit-slider-thumb]:border [&amp;::-webkit-slider-thumb]:border-primary [&amp;::-webkit-slider-thumb]:bg-white [&amp;::-webkit-slider-thumb]:shadow-sm [&amp;::-moz-range-track]:h-1.5 [&amp;::-moz-range-track]:rounded-full [&amp;::-moz-range-track]:bg-muted [&amp;::-moz-range-progress]:h-1.5 [&amp;::-moz-range-progress]:rounded-full [&amp;::-moz-range-progress]:bg-primary [&amp;::-moz-range-thumb]:box-border [&amp;::-moz-range-thumb]:size-4 [&amp;::-moz-range-thumb]:rounded-full [&amp;::-moz-range-thumb]:border [&amp;::-moz-range-thumb]:border-solid [&amp;::-moz-range-thumb]:border-primary [&amp;::-moz-range-thumb]:bg-white [&amp;::-moz-range-thumb]:shadow-sm" style="--moja-slider-fraction: 0.25">
+    </div>
+    <div phx-r role="group" data-slot="field" data-orientation="vertical" class="group/field flex w-full data-[invalid=true]:text-destructive flex-col gap-2 [&amp;&gt;*]:w-full [&amp;&gt;.sr-only]:w-auto">
+  
+    <label phx-r for="scene-note" class="items-center text-sm font-medium select-none group-data-[disabled=true]:pointer-events-none group-data-[disabled=true]:opacity-50 peer-disabled:cursor-not-allowed peer-disabled:opacity-50 group/field-label peer/field-label flex w-fit gap-2 leading-none group-data-[disabled=true]/field:opacity-50 has-[&gt;[data-slot=field]]:w-full has-[&gt;[data-slot=field]]:flex-col has-[&gt;[data-slot=field]]:rounded-md has-[&gt;[data-slot=field]]:border [&amp;&gt;*]:data-[slot=field]:p-4 has-data-[state=checked]:border-primary has-data-[state=checked]:bg-primary/5 dark:has-data-[state=checked]:bg-primary/10" id="scene-note-label" data-slot="field-label">
+  
+      Note
+    
+</label>
+    
+      <textarea phx-r id="scene-note" data-slot="textarea" class="flex field-sizing-content min-h-16 w-full rounded-md border border-input bg-transparent px-3 py-2 text-base shadow-xs transition-[color,box-shadow] outline-none placeholder:text-muted-foreground focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 aria-invalid:focus-visible:ring-destructive md:text-sm dark:bg-input/30 dark:aria-invalid:ring-destructive/40" placeholder="For the bank statement">
+</textarea>
+    
+    
+    
+  
+</div>
+  
+</div>
+  <div phx-r data-slot="card-footer" class="flex items-center px-[var(--card-spacing)] [.border-t]:pt-[var(--card-spacing)] gap-2">
+  
+    <button phx-r type="button" class="inline-flex items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 bg-primary text-primary-foreground hover:bg-primary/90 h-9 px-4 py-2 has-[&gt;svg]:px-3 flex-1" data-slot="button" data-variant="default" data-size="default">
+  Save
+</button>
+    <button phx-r type="button" class="inline-flex items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50 h-9 px-4 py-2 has-[&gt;svg]:px-3 flex-1" data-slot="button" data-variant="outline" data-size="default">
+  Cancel
+</button>
+  
+</div>
+
+</div>
+  <div phx-r data-slot="card" data-size="default" class="group/card flex flex-col gap-[var(--card-spacing)] rounded-xl border bg-card py-[var(--card-spacing)] text-card-foreground shadow-sm [--card-spacing:1.5rem]">
+  
+  <div phx-r data-slot="card-header" class="@container/card-header grid auto-rows-min grid-rows-[auto_auto] items-start gap-2 px-[var(--card-spacing)] has-data-[slot=card-action]:grid-cols-[1fr_auto] [.border-b]:pb-[var(--card-spacing)]">
+  
+    <div phx-r data-slot="card-title" class="leading-none font-semibold group-data-[size=sm]/card:text-sm">
+  Savings
+</div>
+    <div phx-r data-slot="card-action" class="col-start-2 row-span-2 row-start-1 self-start justify-self-end">
+  
+      <span phx-r class="inline-flex w-fit shrink-0 items-center justify-center gap-1 overflow-hidden rounded-sm border border-transparent px-2 py-0.5 text-xs font-medium whitespace-nowrap transition-[color,box-shadow] aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;&gt;svg]:pointer-events-none [&amp;&gt;svg]:size-3 bg-secondary text-secondary-foreground [a&amp;]:hover:bg-secondary/90" data-slot="badge" data-variant="secondary">
+  2 of 3 on time
+</span>
+    
+</div>
+  
+</div>
+  <div phx-r data-slot="card-content" class="px-[var(--card-spacing)] grid gap-5">
+  
+    <div phx-r class="flex items-center gap-3">
+      <span class="grid size-9 shrink-0 place-items-center rounded-md bg-muted">
+        <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="shrink-0 size-4">
+  <path d="M5 6a4 4 0 0 1 4-4h6a4 4 0 0 1 4 4v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6Z" /> <path d="M5 10h14" /> <path d="M15 7v6" />
+</svg>
+      </span>
+      <div class="grid min-w-0 flex-1 gap-2">
+        <div class="flex items-baseline justify-between gap-2 text-sm">
+          <span class="font-medium">New fridge</span>
+          <span class="text-muted-foreground tabular-nums">TZS 910,000</span>
+        </div>
+        <div phx-r role="progressbar" aria-label="New fridge" aria-valuemin="0" aria-valuemax="100" aria-valuenow="65" data-slot="progress" data-state="loading" class="relative h-2 w-full overflow-hidden rounded-full bg-primary/20">
+  <div data-slot="progress-indicator" style="width: 65%" class="h-full bg-primary transition-all"></div>
+</div>
+      </div>
+    </div><div phx-r class="flex items-center gap-3">
+      <span class="grid size-9 shrink-0 place-items-center rounded-md bg-muted">
+        <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="shrink-0 size-4">
+  <path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z" /> <path d="M22 10v6" /> <path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5" />
+</svg>
+      </span>
+      <div class="grid min-w-0 flex-1 gap-2">
+        <div class="flex items-baseline justify-between gap-2 text-sm">
+          <span class="font-medium">School fees</span>
+          <span class="text-muted-foreground tabular-nums">TZS 480,000</span>
+        </div>
+        <div phx-r role="progressbar" aria-label="School fees" aria-valuemin="0" aria-valuemax="100" aria-valuenow="82" data-slot="progress" data-state="loading" class="relative h-2 w-full overflow-hidden rounded-full bg-primary/20">
+  <div data-slot="progress-indicator" style="width: 82%" class="h-full bg-primary transition-all"></div>
+</div>
+      </div>
+    </div><div phx-r class="flex items-center gap-3">
+      <span class="grid size-9 shrink-0 place-items-center rounded-md bg-muted">
+        <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="shrink-0 size-4">
+  <path d="M15 21v-5a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v5" /> <path d="M17.774 10.31a1.12 1.12 0 0 0-1.549 0 2.5 2.5 0 0 1-3.451 0 1.12 1.12 0 0 0-1.548 0 2.5 2.5 0 0 1-3.452 0 1.12 1.12 0 0 0-1.549 0 2.5 2.5 0 0 1-3.77-3.248l2.889-4.184A2 2 0 0 1 7 2h10a2 2 0 0 1 1.653.873l2.895 4.192a2.5 2.5 0 0 1-3.774 3.244" /> <path d="M4 10.95V19a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8.05" />
+</svg>
+      </span>
+      <div class="grid min-w-0 flex-1 gap-2">
+        <div class="flex items-baseline justify-between gap-2 text-sm">
+          <span class="font-medium">Second shop</span>
+          <span class="text-muted-foreground tabular-nums">TZS 2,150,000</span>
+        </div>
+        <div phx-r role="progressbar" aria-label="Second shop" aria-valuemin="0" aria-valuemax="100" aria-valuenow="24" data-slot="progress" data-state="loading" class="relative h-2 w-full overflow-hidden rounded-full bg-primary/20">
+  <div data-slot="progress-indicator" style="width: 24%" class="h-full bg-primary transition-all"></div>
+</div>
+      </div>
+    </div>
+  
+</div>
+
+</div>
+  <div phx-r data-slot="card" data-size="default" class="group/card flex flex-col gap-[var(--card-spacing)] rounded-xl border bg-card py-[var(--card-spacing)] text-card-foreground shadow-sm [--card-spacing:1.5rem]">
+  
+  <div phx-r data-slot="card-header" class="@container/card-header grid auto-rows-min grid-rows-[auto_auto] items-start gap-2 px-[var(--card-spacing)] has-data-[slot=card-action]:grid-cols-[1fr_auto] [.border-b]:pb-[var(--card-spacing)]">
+  
+    <div phx-r data-slot="card-title" class="leading-none font-semibold group-data-[size=sm]/card:text-sm">
+  Team
+</div>
+    <div phx-r data-slot="card-description" class="text-sm text-muted-foreground">
+  
+      Who may see sales and answer customers
+    
+</div>
+  
+</div>
+  <div phx-r data-slot="card-content" class="px-[var(--card-spacing)]">
+  
+    <div phx-r data-slot="item-group" class="group/item-group flex flex-col">
+  
+      <div phx-r class="group/item flex flex-wrap items-center rounded-md border border-transparent text-sm transition-colors duration-100 bg-transparent gap-2.5 py-3 px-0" data-slot="item" data-variant="default" data-size="sm">
+  
+        <div phx-r data-slot="item-media" data-variant="default" class="flex shrink-0 items-center justify-center gap-2 group-has-[[data-slot=item-description]]/item:translate-y-0.5 group-has-[[data-slot=item-description]]/item:self-start [&amp;_svg]:pointer-events-none bg-transparent">
+  
+          <span phx-r data-slot="avatar" data-size="default" class="group/avatar relative flex size-8 shrink-0 overflow-hidden rounded-full select-none data-[size=lg]:size-10 data-[size=sm]:size-6">
+  
+            <span phx-r data-slot="avatar-fallback" class="flex size-full items-center justify-center rounded-full bg-muted text-sm text-muted-foreground group-data-[size=sm]/avatar:text-xs">
+  AS
+</span>
+          
+</span>
+        
+</div>
+        <div phx-r data-slot="item-content" class="flex flex-1 flex-col gap-1 [&amp;+[data-slot=item-content]]:flex-none">
+  
+          <div phx-r data-slot="item-title" class="flex w-fit items-center gap-2 text-sm leading-snug font-medium">
+  Asha
+</div>
+          <p phx-r data-slot="item-description" class="line-clamp-2 text-sm leading-normal font-normal text-balance text-muted-foreground [&amp;&gt;a]:underline [&amp;&gt;a]:underline-offset-4 [&amp;&gt;a:hover]:text-primary">
+  Owner
+</p>
+        
+</div>
+        <div phx-r data-slot="item-actions" class="flex items-center gap-2">
+  
+          <span phx-r class="inline-flex w-fit shrink-0 items-center justify-center gap-1 overflow-hidden rounded-sm border border-transparent px-2 py-0.5 text-xs font-medium whitespace-nowrap transition-[color,box-shadow] aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;&gt;svg]:pointer-events-none [&amp;&gt;svg]:size-3 bg-secondary text-secondary-foreground [a&amp;]:hover:bg-secondary/90" data-slot="badge" data-variant="secondary">
+  
+            Active
+          
+</span>
+        
+</div>
+      
+</div><div phx-r class="group/item flex flex-wrap items-center rounded-md border border-transparent text-sm transition-colors duration-100 bg-transparent gap-2.5 py-3 px-0" data-slot="item" data-variant="default" data-size="sm">
+  
+        <div phx-r data-slot="item-media" data-variant="default" class="flex shrink-0 items-center justify-center gap-2 group-has-[[data-slot=item-description]]/item:translate-y-0.5 group-has-[[data-slot=item-description]]/item:self-start [&amp;_svg]:pointer-events-none bg-transparent">
+  
+          <span phx-r data-slot="avatar" data-size="default" class="group/avatar relative flex size-8 shrink-0 overflow-hidden rounded-full select-none data-[size=lg]:size-10 data-[size=sm]:size-6">
+  
+            <span phx-r data-slot="avatar-fallback" class="flex size-full items-center justify-center rounded-full bg-muted text-sm text-muted-foreground group-data-[size=sm]/avatar:text-xs">
+  JU
+</span>
+          
+</span>
+        
+</div>
+        <div phx-r data-slot="item-content" class="flex flex-1 flex-col gap-1 [&amp;+[data-slot=item-content]]:flex-none">
+  
+          <div phx-r data-slot="item-title" class="flex w-fit items-center gap-2 text-sm leading-snug font-medium">
+  Juma
+</div>
+          <p phx-r data-slot="item-description" class="line-clamp-2 text-sm leading-normal font-normal text-balance text-muted-foreground [&amp;&gt;a]:underline [&amp;&gt;a]:underline-offset-4 [&amp;&gt;a:hover]:text-primary">
+  Seller
+</p>
+        
+</div>
+        <div phx-r data-slot="item-actions" class="flex items-center gap-2">
+  
+          <span phx-r class="inline-flex w-fit shrink-0 items-center justify-center gap-1 overflow-hidden rounded-sm border border-transparent px-2 py-0.5 text-xs font-medium whitespace-nowrap transition-[color,box-shadow] aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;&gt;svg]:pointer-events-none [&amp;&gt;svg]:size-3 bg-secondary text-secondary-foreground [a&amp;]:hover:bg-secondary/90" data-slot="badge" data-variant="secondary">
+  
+            Active
+          
+</span>
+        
+</div>
+      
+</div><div phx-r class="group/item flex flex-wrap items-center rounded-md border border-transparent text-sm transition-colors duration-100 bg-transparent gap-2.5 py-3 px-0" data-slot="item" data-variant="default" data-size="sm">
+  
+        <div phx-r data-slot="item-media" data-variant="default" class="flex shrink-0 items-center justify-center gap-2 group-has-[[data-slot=item-description]]/item:translate-y-0.5 group-has-[[data-slot=item-description]]/item:self-start [&amp;_svg]:pointer-events-none bg-transparent">
+  
+          <span phx-r data-slot="avatar" data-size="default" class="group/avatar relative flex size-8 shrink-0 overflow-hidden rounded-full select-none data-[size=lg]:size-10 data-[size=sm]:size-6">
+  
+            <span phx-r data-slot="avatar-fallback" class="flex size-full items-center justify-center rounded-full bg-muted text-sm text-muted-foreground group-data-[size=sm]/avatar:text-xs">
+  NE
+</span>
+          
+</span>
+        
+</div>
+        <div phx-r data-slot="item-content" class="flex flex-1 flex-col gap-1 [&amp;+[data-slot=item-content]]:flex-none">
+  
+          <div phx-r data-slot="item-title" class="flex w-fit items-center gap-2 text-sm leading-snug font-medium">
+  Neema
+</div>
+          <p phx-r data-slot="item-description" class="line-clamp-2 text-sm leading-normal font-normal text-balance text-muted-foreground [&amp;&gt;a]:underline [&amp;&gt;a]:underline-offset-4 [&amp;&gt;a:hover]:text-primary">
+  Books
+</p>
+        
+</div>
+        <div phx-r data-slot="item-actions" class="flex items-center gap-2">
+  
+          <span phx-r class="inline-flex w-fit shrink-0 items-center justify-center gap-1 overflow-hidden rounded-sm border px-2 py-0.5 text-xs font-medium whitespace-nowrap transition-[color,box-shadow] aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;&gt;svg]:pointer-events-none [&amp;&gt;svg]:size-3 border-border text-foreground [a&amp;]:hover:bg-accent [a&amp;]:hover:text-accent-foreground" data-slot="badge" data-variant="outline">
+  
+            Invited
+          
+</span>
+        
+</div>
+      
+</div>
+    
+</div>
+  
+</div>
+  <div phx-r data-slot="card-footer" class="flex items-center px-[var(--card-spacing)] [.border-t]:pt-[var(--card-spacing)]">
+  
+    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 bg-secondary text-secondary-foreground hover:bg-secondary/80 h-9 px-4 py-2 has-[&gt;svg]:px-3 w-full" data-slot="button" data-variant="secondary" data-size="default">
+  
+      <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0" aria-hidden="true">
+  
+  <path phx-r d="M5 12h14"></path>
+  <path phx-r d="M12 5v14"></path>
+
+</svg> Invite someone
+    
+</button>
+  
+</div>
+
+</div>
+  <div phx-r data-slot="card" data-size="default" class="group/card flex flex-col gap-[var(--card-spacing)] rounded-xl border bg-card py-[var(--card-spacing)] text-card-foreground shadow-sm [--card-spacing:1.5rem]">
+  
+  <div phx-r data-slot="card-header" class="@container/card-header grid auto-rows-min grid-rows-[auto_auto] items-start gap-2 px-[var(--card-spacing)] has-data-[slot=card-action]:grid-cols-[1fr_auto] [.border-b]:pb-[var(--card-spacing)]">
+  
+    <div phx-r data-slot="card-title" class="leading-none font-semibold group-data-[size=sm]/card:text-sm">
+  Messages
+</div>
+  
+</div>
+  <div phx-r data-slot="card-content" class="px-[var(--card-spacing)] flex flex-col gap-3">
+  
+    <div phx-r data-slot="bubble" data-variant="muted" data-align="start" class="group/bubble relative flex w-fit max-w-[80%] min-w-0 flex-col gap-1 group-data-[align=end]/message:self-end data-[align=end]:self-end data-[variant=ghost]:max-w-full *:data-[slot=bubble-content]:bg-muted [&amp;&gt;[data-slot=bubble-content]:is(button,a):hover]:bg-[color-mix(in_oklch,var(--muted),var(--foreground)_5%)]">
+  
+      <div phx-r data-slot="bubble-content" class="w-fit max-w-full min-w-0 overflow-hidden rounded-xl border border-transparent px-3 py-2 text-sm leading-relaxed wrap-break-word group-data-[align=end]/bubble:self-end [button]:text-start [button,a]:transition-colors">
+  Hello, is my order ready?
+</div>
+    
+</div>
+    <div phx-r data-slot="bubble" data-variant="default" data-align="end" class="group/bubble relative flex w-fit max-w-[80%] min-w-0 flex-col gap-1 group-data-[align=end]/message:self-end data-[align=end]:self-end data-[variant=ghost]:max-w-full *:data-[slot=bubble-content]:bg-primary *:data-[slot=bubble-content]:text-primary-foreground [&amp;&gt;[data-slot=bubble-content]:is(button,a):hover]:bg-primary/80">
+  
+      <div phx-r data-slot="bubble-content" class="w-fit max-w-full min-w-0 overflow-hidden rounded-xl border border-transparent px-3 py-2 text-sm leading-relaxed wrap-break-word group-data-[align=end]/bubble:self-end [button]:text-start [button,a]:transition-colors">
+  It leaves the shop at two o&#39;clock.
+</div>
+    
+</div>
+    <div phx-r data-slot="bubble" data-variant="muted" data-align="start" class="group/bubble relative flex w-fit max-w-[80%] min-w-0 flex-col gap-1 group-data-[align=end]/message:self-end data-[align=end]:self-end data-[variant=ghost]:max-w-full *:data-[slot=bubble-content]:bg-muted [&amp;&gt;[data-slot=bubble-content]:is(button,a):hover]:bg-[color-mix(in_oklch,var(--muted),var(--foreground)_5%)]">
+  
+      <div phx-r data-slot="bubble-content" class="w-fit max-w-full min-w-0 overflow-hidden rounded-xl border border-transparent px-3 py-2 text-sm leading-relaxed wrap-break-word group-data-[align=end]/bubble:self-end [button]:text-start [button,a]:transition-colors">
+  Thank you!
+</div>
+    
+</div>
+    <form phx-r id="scene-reply" phx-submit="send" class="flex gap-2 pt-2">
+      <input phx-r type="text" id="scene-reply-text" name="text" value="" data-slot="input" class="w-full min-w-0 rounded-md border border-input bg-transparent px-3 py-1 text-base shadow-xs transition-[color,box-shadow] outline-none selection:bg-primary selection:text-primary-foreground file:inline-flex file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 md:text-sm dark:bg-input/30 focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring aria-invalid:border-destructive aria-invalid:ring-destructive/20 aria-invalid:focus-visible:ring-destructive dark:aria-invalid:ring-destructive/40 h-9 file:h-7" aria-label="Your answer" placeholder="Write an answer">
+      <button phx-r type="submit" class="inline-flex shrink-0 items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 bg-primary text-primary-foreground hover:bg-primary/90 h-9 px-4 py-2 has-[&gt;svg]:px-3" data-slot="button" data-variant="default" data-size="default">
+  Send
+</button>
+    </form>
+  
+</div>
+
+</div>
+  <div phx-r data-slot="card" data-size="default" class="group/card flex flex-col gap-[var(--card-spacing)] rounded-xl border bg-card py-[var(--card-spacing)] text-card-foreground shadow-sm [--card-spacing:1.5rem]">
+  
+  <div phx-r data-slot="card-header" class="@container/card-header grid auto-rows-min grid-rows-[auto_auto] items-start gap-2 px-[var(--card-spacing)] has-data-[slot=card-action]:grid-cols-[1fr_auto] [.border-b]:pb-[var(--card-spacing)]">
+  
+    <div phx-r data-slot="card-title" class="leading-none font-semibold group-data-[size=sm]/card:text-sm">
+  Calls today
+</div>
+  
+</div>
+  <div phx-r data-slot="card-content" class="px-[var(--card-spacing)]">
+  
+    <div phx-r id="scene-calls" data-moja-id="scene-calls" class="contents" data-moja-root="attrs" data-moja-value="all" data-moja-open="false" data-moja-items="">
+  
+  <ui-tabs phx-r data-moja-el id="scene-calls-tabs" default-value="all" orientation="horizontal" activation="automatic" data-orientation="horizontal" class="group/tabs flex gap-2 data-[orientation=horizontal]:flex-col" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;role&quot;,&quot;aria-*&quot;,&quot;data-*&quot;,&quot;tabindex&quot;,&quot;popover&quot;,&quot;open&quot;,&quot;inert&quot;,&quot;hidden&quot;,&quot;style&quot;]}]]">
+    
+      <ui-tabs-list phx-r id="scene-calls-list" aria-label="Calls" data-variant="default" class="group/tabs-list inline-flex items-center justify-center rounded-lg p-[3px] text-muted-foreground group-data-[orientation=horizontal]/tabs:h-9 group-data-[orientation=vertical]/tabs:h-fit group-data-[orientation=vertical]/tabs:flex-col data-[variant=line]:rounded-none bg-muted w-full" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;role&quot;,&quot;aria-*&quot;,&quot;data-*&quot;,&quot;tabindex&quot;,&quot;popover&quot;,&quot;open&quot;,&quot;inert&quot;,&quot;hidden&quot;,&quot;style&quot;]}]]">
+  
+        <ui-tabs-tab phx-r class="contents" id="scene-calls-trigger-all" value="all" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;role&quot;,&quot;aria-*&quot;,&quot;data-*&quot;,&quot;tabindex&quot;,&quot;popover&quot;,&quot;open&quot;,&quot;inert&quot;,&quot;hidden&quot;,&quot;style&quot;]}]]">
+  <button type="button" id="scene-calls-trigger-all-button" class="relative inline-flex h-[calc(100%-1px)] flex-1 items-center justify-center gap-1.5 rounded-md border border-transparent px-2 py-1 text-sm font-medium whitespace-nowrap text-foreground/60 transition-all group-data-[orientation=vertical]/tabs:w-full group-data-[orientation=vertical]/tabs:justify-start hover:text-foreground disabled:pointer-events-none disabled:opacity-50 data-disabled:pointer-events-none data-disabled:opacity-50 group-data-[variant=default]/tabs-list:data-selected:shadow-sm group-data-[variant=line]/tabs-list:data-selected:shadow-none dark:text-muted-foreground dark:hover:text-foreground [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 group-data-[variant=line]/tabs-list:bg-transparent group-data-[variant=line]/tabs-list:data-selected:bg-transparent dark:group-data-[variant=line]/tabs-list:data-selected:border-transparent dark:group-data-[variant=line]/tabs-list:data-selected:bg-transparent data-selected:bg-background data-selected:text-foreground dark:data-selected:border-input dark:data-selected:bg-input/30 dark:data-selected:text-foreground after:absolute after:bg-foreground after:opacity-0 after:transition-opacity group-data-[orientation=horizontal]/tabs:after:inset-x-0 group-data-[orientation=horizontal]/tabs:after:bottom-[-5px] group-data-[orientation=horizontal]/tabs:after:h-0.5 group-data-[orientation=vertical]/tabs:after:inset-y-0 group-data-[orientation=vertical]/tabs:after:-end-1 group-data-[orientation=vertical]/tabs:after:w-0.5 group-data-[variant=line]/tabs-list:data-selected:after:opacity-100" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;role&quot;,&quot;aria-*&quot;,&quot;data-*&quot;,&quot;tabindex&quot;,&quot;popover&quot;,&quot;open&quot;,&quot;inert&quot;,&quot;hidden&quot;,&quot;style&quot;]}]]">
+    All
+  </button>
+</ui-tabs-tab>
+        <ui-tabs-tab phx-r class="contents" id="scene-calls-trigger-missed" value="missed" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;role&quot;,&quot;aria-*&quot;,&quot;data-*&quot;,&quot;tabindex&quot;,&quot;popover&quot;,&quot;open&quot;,&quot;inert&quot;,&quot;hidden&quot;,&quot;style&quot;]}]]">
+  <button type="button" id="scene-calls-trigger-missed-button" class="relative inline-flex h-[calc(100%-1px)] flex-1 items-center justify-center gap-1.5 rounded-md border border-transparent px-2 py-1 text-sm font-medium whitespace-nowrap text-foreground/60 transition-all group-data-[orientation=vertical]/tabs:w-full group-data-[orientation=vertical]/tabs:justify-start hover:text-foreground disabled:pointer-events-none disabled:opacity-50 data-disabled:pointer-events-none data-disabled:opacity-50 group-data-[variant=default]/tabs-list:data-selected:shadow-sm group-data-[variant=line]/tabs-list:data-selected:shadow-none dark:text-muted-foreground dark:hover:text-foreground [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 group-data-[variant=line]/tabs-list:bg-transparent group-data-[variant=line]/tabs-list:data-selected:bg-transparent dark:group-data-[variant=line]/tabs-list:data-selected:border-transparent dark:group-data-[variant=line]/tabs-list:data-selected:bg-transparent data-selected:bg-background data-selected:text-foreground dark:data-selected:border-input dark:data-selected:bg-input/30 dark:data-selected:text-foreground after:absolute after:bg-foreground after:opacity-0 after:transition-opacity group-data-[orientation=horizontal]/tabs:after:inset-x-0 group-data-[orientation=horizontal]/tabs:after:bottom-[-5px] group-data-[orientation=horizontal]/tabs:after:h-0.5 group-data-[orientation=vertical]/tabs:after:inset-y-0 group-data-[orientation=vertical]/tabs:after:-end-1 group-data-[orientation=vertical]/tabs:after:w-0.5 group-data-[variant=line]/tabs-list:data-selected:after:opacity-100" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;role&quot;,&quot;aria-*&quot;,&quot;data-*&quot;,&quot;tabindex&quot;,&quot;popover&quot;,&quot;open&quot;,&quot;inert&quot;,&quot;hidden&quot;,&quot;style&quot;]}]]">
+    
+          Missed
+        
+  </button>
+</ui-tabs-tab>
+      
+</ui-tabs-list>
+      <ui-tabs-panel phx-r id="scene-calls-content-all" value="all" keep-mounted class="block flex-1" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;role&quot;,&quot;aria-*&quot;,&quot;data-*&quot;,&quot;tabindex&quot;,&quot;popover&quot;,&quot;open&quot;,&quot;inert&quot;,&quot;hidden&quot;,&quot;style&quot;]}]]">
+  
+        <ul phx-r class="divide-y text-sm">
+  <li class="flex items-center gap-3 py-2.5">
+    <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="shrink-0 size-4 text-success">
+  <path d="M16 2v6h6" /><path d="m22 2-6 6" /><path d="M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384" />
+</svg>
+    <span class="min-w-0 flex-1 truncate font-medium">Baraka</span>
+    <span class="text-muted-foreground tabular-nums">3:40</span>
+    <span class="tabular-nums">09:12</span>
+  </li><li class="flex items-center gap-3 py-2.5">
+    <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="shrink-0 size-4 text-destructive">
+  <path d="m16 2 6 6" /><path d="m22 2-6 6" /><path d="M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384" />
+</svg>
+    <span class="min-w-0 flex-1 truncate font-medium">0713 000 000</span>
+    <span class="text-muted-foreground tabular-nums">–</span>
+    <span class="tabular-nums">10:05</span>
+  </li><li class="flex items-center gap-3 py-2.5">
+    <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="shrink-0 size-4 text-success">
+  <path d="M16 2v6h6" /><path d="m22 2-6 6" /><path d="M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384" />
+</svg>
+    <span class="min-w-0 flex-1 truncate font-medium">Rehema</span>
+    <span class="text-muted-foreground tabular-nums">1:12</span>
+    <span class="tabular-nums">11:31</span>
+  </li><li class="flex items-center gap-3 py-2.5">
+    <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="shrink-0 size-4 text-destructive">
+  <path d="m16 2 6 6" /><path d="m22 2-6 6" /><path d="M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384" />
+</svg>
+    <span class="min-w-0 flex-1 truncate font-medium">Salim</span>
+    <span class="text-muted-foreground tabular-nums">–</span>
+    <span class="tabular-nums">13:20</span>
+  </li>
+</ul>
+      
+</ui-tabs-panel>
+      <ui-tabs-panel phx-r id="scene-calls-content-missed" value="missed" keep-mounted hidden class="block flex-1" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;role&quot;,&quot;aria-*&quot;,&quot;data-*&quot;,&quot;tabindex&quot;,&quot;popover&quot;,&quot;open&quot;,&quot;inert&quot;,&quot;hidden&quot;,&quot;style&quot;]}]]">
+  
+        <ul phx-r class="divide-y text-sm">
+  <li class="flex items-center gap-3 py-2.5">
+    <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="shrink-0 size-4 text-destructive">
+  <path d="m16 2 6 6" /><path d="m22 2-6 6" /><path d="M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384" />
+</svg>
+    <span class="min-w-0 flex-1 truncate font-medium">0713 000 000</span>
+    <span class="text-muted-foreground tabular-nums">–</span>
+    <span class="tabular-nums">10:05</span>
+  </li><li class="flex items-center gap-3 py-2.5">
+    <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="shrink-0 size-4 text-destructive">
+  <path d="m16 2 6 6" /><path d="m22 2-6 6" /><path d="M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384" />
+</svg>
+    <span class="min-w-0 flex-1 truncate font-medium">Salim</span>
+    <span class="text-muted-foreground tabular-nums">–</span>
+    <span class="tabular-nums">13:20</span>
+  </li>
+</ul>
+      
+</ui-tabs-panel>
+    
+  </ui-tabs>
+
+</div>
+  
+</div>
+
+</div>
+  <div phx-r data-slot="card" data-size="default" class="group/card flex flex-col gap-[var(--card-spacing)] rounded-xl border bg-card py-[var(--card-spacing)] text-card-foreground shadow-sm [--card-spacing:1.5rem] items-center">
+  
+  <div phx-r id="scene-days-7prtr" data-moja-id="scene-days" class="" data-moja-root="ignore" phx-update="ignore" data-moja-value="2027-01-14" data-moja-open="false" data-moja-items="" aria-label="Delivery day">
+  
+  <ui-calendar phx-r id="scene-days-calendar" data-slot="calendar" default-value="2027-01-14" default-month="2027-01" show-outside-days="true" week-starts-on="0" locale="en" today="2027-01-12" data-moja-names="{&quot;short&quot;:[&quot;Jan&quot;,&quot;Feb&quot;,&quot;Mar&quot;,&quot;Apr&quot;,&quot;May&quot;,&quot;Jun&quot;,&quot;Jul&quot;,&quot;Aug&quot;,&quot;Sep&quot;,&quot;Oct&quot;,&quot;Nov&quot;,&quot;Dec&quot;],&quot;week&quot;:&quot;Week {number}&quot;,&quot;months&quot;:[&quot;January&quot;,&quot;February&quot;,&quot;March&quot;,&quot;April&quot;,&quot;May&quot;,&quot;June&quot;,&quot;July&quot;,&quot;August&quot;,&quot;September&quot;,&quot;October&quot;,&quot;November&quot;,&quot;December&quot;],&quot;weekdays&quot;:[&quot;Su&quot;,&quot;Mo&quot;,&quot;Tu&quot;,&quot;We&quot;,&quot;Th&quot;,&quot;Fr&quot;,&quot;Sa&quot;]}" class="group/calendar block w-fit [--cell-size:--spacing(8)] [[data-slot=card-content]_&amp;]:bg-transparent [[data-slot=popover-content]_&amp;]:bg-transparent bg-transparent p-0" data-moja-el>
+  <div class="relative" style="--weeks:6">
+    <div class="absolute inset-x-0 top-0 flex w-full items-center justify-between gap-1">
+      <ui-calendar-previous>
+        <button type="button" id="scene-days-previous" aria-label="Previous month" class="inline-flex shrink-0 items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-(--cell-size) p-0 select-none aria-disabled:opacity-50">
+          <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 size-4 rtl:rotate-180" aria-hidden="true">
+  
+  <path phx-r d="m15 18-6-6 6-6"></path>
+
+</svg>
+        </button>
+      </ui-calendar-previous>
+      <ui-calendar-next>
+        <button type="button" id="scene-days-next" aria-label="Next month" class="inline-flex shrink-0 items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-(--cell-size) p-0 select-none aria-disabled:opacity-50">
+          <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 size-4 rtl:rotate-180" aria-hidden="true">
+  
+  <path phx-r d="m9 18 6-6-6-6"></path>
+
+</svg>
+        </button>
+      </ui-calendar-next>
+    </div>
+    <div class="flex flex-col gap-4 sm:flex-row">
+      <div class="flex w-full flex-col gap-4 " style="">
+        <div class="flex h-(--cell-size) w-full items-center justify-center px-(--cell-size)">
+          <ui-calendar-heading id="scene-days-heading" class="text-sm font-medium select-none">
+            <span data-moja-heading>January 2027</span>
+          </ui-calendar-heading>
+          
+          
+          
+        </div>
+        <ui-calendar-grid id="scene-days-grid" class="flex w-full flex-col in-[ui-calendar:not(:defined)]:w-[calc(var(--cell-size)*7)] in-[ui-calendar:not(:defined)]:h-[calc(1.2rem+(var(--cell-size)+--spacing(2))*var(--weeks))]">
+          <ui-calendar-weekdays>
+            <template>
+              <ui-calendar-weekday class="flex flex-1 items-center justify-center rounded-md text-[0.8rem] font-normal text-muted-foreground select-none">
+                <span data-moja-weekday></span>
+              </ui-calendar-weekday>
+            </template>
+            <div class="flex"></div>
+          </ui-calendar-weekdays>
+          <ui-calendar-weeks class="flex flex-col [&amp;&gt;ui-calendar-week]:mt-2 [&amp;&gt;ui-calendar-week]:flex [&amp;&gt;ui-calendar-week]:w-full [&amp;_[role=gridcell]:not(ui-calendar-day)]:flex-1">
+            <template>
+              <ui-calendar-day class="relative flex aspect-square w-full min-w-(--cell-size) flex-1 cursor-default items-center justify-center rounded-md p-0 text-center text-sm leading-none font-normal select-none transition-colors hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 data-today:not-data-selected:bg-accent data-today:not-data-selected:text-accent-foreground data-outside:not-data-selected:text-muted-foreground data-unavailable:text-muted-foreground data-unavailable:line-through data-unavailable:opacity-50 data-disabled:pointer-events-none data-disabled:text-muted-foreground data-disabled:opacity-50 data-selected:bg-primary data-selected:text-primary-foreground data-selected:hover:bg-primary data-selected:hover:text-primary-foreground"></ui-calendar-day>
+            </template>
+          </ui-calendar-weeks>
+        </ui-calendar-grid>
+      </div>
+    </div>
+  </div>
+</ui-calendar>
+
+</div>
+
+</div>
+  <div phx-r data-slot="card" data-size="default" class="group/card flex flex-col gap-[var(--card-spacing)] rounded-xl border bg-card py-[var(--card-spacing)] text-card-foreground shadow-sm [--card-spacing:1.5rem]">
+  
+  <div phx-r data-slot="card-header" class="@container/card-header grid auto-rows-min grid-rows-[auto_auto] items-start gap-2 px-[var(--card-spacing)] has-data-[slot=card-action]:grid-cols-[1fr_auto] [.border-b]:pb-[var(--card-spacing)]">
+  
+    <div phx-r data-slot="card-title" class="leading-none font-semibold group-data-[size=sm]/card:text-sm">
+  Tell me about
+</div>
+  
+</div>
+  <div phx-r data-slot="card-content" class="px-[var(--card-spacing)]">
+  <div phx-r class="grid gap-4">
+  <label class="flex items-center gap-3 text-sm">
+    <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="shrink-0 size-4 text-muted-foreground">
+  <path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z" /><path d="M12 22V12" /><polyline points="3.29 7 12 12 20.71 7" /><path d="m7.5 4.27 9 5.15" />
+</svg>
+    <span class="flex-1">A new order</span> <span phx-r data-slot="switch-wrapper" class="relative inline-flex shrink-0 group-data-[orientation=horizontal]/field:order-first">
+  <input type="hidden" name="new-order" value="false">
+  <input type="checkbox" role="switch" id="scene-new-order" name="new-order" value="true" checked data-slot="switch" data-size="default" class="peer inline-flex shrink-0 appearance-none items-center rounded-full border border-transparent bg-muted-foreground/80 shadow-xs transition-[color,background-color,border-color,box-shadow] disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 checked:bg-primary dark:bg-muted-foreground/65 dark:checked:bg-primary dark:aria-invalid:ring-destructive/40 h-[1.15rem] w-8">
+  <span data-slot="switch-thumb" class="pointer-events-none absolute start-px top-1/2 block -translate-y-1/2 rounded-full bg-background ring-0 transition-transform dark:bg-foreground dark:peer-checked:bg-primary-foreground size-4 peer-checked:translate-x-[calc(100%-2px)] rtl:peer-checked:-translate-x-[calc(100%-2px)]"></span>
+</span>
+  </label><label class="flex items-center gap-3 text-sm">
+    <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="shrink-0 size-4 text-muted-foreground">
+  <path d="m16 2 6 6" /><path d="m22 2-6 6" /><path d="M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384" />
+</svg>
+    <span class="flex-1">A missed call</span> <span phx-r data-slot="switch-wrapper" class="relative inline-flex shrink-0 group-data-[orientation=horizontal]/field:order-first">
+  <input type="hidden" name="missed-call" value="false">
+  <input type="checkbox" role="switch" id="scene-missed-call" name="missed-call" value="true" checked data-slot="switch" data-size="default" class="peer inline-flex shrink-0 appearance-none items-center rounded-full border border-transparent bg-muted-foreground/80 shadow-xs transition-[color,background-color,border-color,box-shadow] disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 checked:bg-primary dark:bg-muted-foreground/65 dark:checked:bg-primary dark:aria-invalid:ring-destructive/40 h-[1.15rem] w-8">
+  <span data-slot="switch-thumb" class="pointer-events-none absolute start-px top-1/2 block -translate-y-1/2 rounded-full bg-background ring-0 transition-transform dark:bg-foreground dark:peer-checked:bg-primary-foreground size-4 peer-checked:translate-x-[calc(100%-2px)] rtl:peer-checked:-translate-x-[calc(100%-2px)]"></span>
+</span>
+  </label><label class="flex items-center gap-3 text-sm">
+    <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="shrink-0 size-4 text-muted-foreground">
+  <path d="M12 22v-9" /> <path d="M15.17 2.21a1.67 1.67 0 0 1 1.63 0L21 4.57a1.93 1.93 0 0 1 0 3.36L8.82 14.79a1.655 1.655 0 0 1-1.64 0L3 12.43a1.93 1.93 0 0 1 0-3.36z" /> <path d="M20 13v3.87a2.06 2.06 0 0 1-1.11 1.83l-6 3.08a1.93 1.93 0 0 1-1.78 0l-6-3.08A2.06 2.06 0 0 1 4 16.87V13" /> <path d="M21 12.43a1.93 1.93 0 0 0 0-3.36L8.83 2.2a1.64 1.64 0 0 0-1.63 0L3 4.57a1.93 1.93 0 0 0 0 3.36l12.18 6.86a1.636 1.636 0 0 0 1.63 0z" />
+</svg>
+    <span class="flex-1">Little stock left</span> <span phx-r data-slot="switch-wrapper" class="relative inline-flex shrink-0 group-data-[orientation=horizontal]/field:order-first">
+  <input type="hidden" name="low-stock" value="false">
+  <input type="checkbox" role="switch" id="scene-low-stock" name="low-stock" value="true" data-slot="switch" data-size="default" class="peer inline-flex shrink-0 appearance-none items-center rounded-full border border-transparent bg-muted-foreground/80 shadow-xs transition-[color,background-color,border-color,box-shadow] disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 checked:bg-primary dark:bg-muted-foreground/65 dark:checked:bg-primary dark:aria-invalid:ring-destructive/40 h-[1.15rem] w-8">
+  <span data-slot="switch-thumb" class="pointer-events-none absolute start-px top-1/2 block -translate-y-1/2 rounded-full bg-background ring-0 transition-transform dark:bg-foreground dark:peer-checked:bg-primary-foreground size-4 peer-checked:translate-x-[calc(100%-2px)] rtl:peer-checked:-translate-x-[calc(100%-2px)]"></span>
+</span>
+  </label>
+</div>
+</div>
+
+</div>
+  <div phx-r data-slot="card" data-size="default" class="group/card flex flex-col gap-[var(--card-spacing)] rounded-xl border bg-card py-[var(--card-spacing)] text-card-foreground shadow-sm [--card-spacing:1.5rem]">
+  
+  <div phx-r data-slot="card-header" class="@container/card-header grid auto-rows-min grid-rows-[auto_auto] items-start gap-2 px-[var(--card-spacing)] has-data-[slot=card-action]:grid-cols-[1fr_auto] [.border-b]:pb-[var(--card-spacing)]">
+  
+    <div phx-r data-slot="card-title" class="leading-none font-semibold group-data-[size=sm]/card:text-sm">
+  Check your phone
+</div>
+    <div phx-r data-slot="card-description" class="text-sm text-muted-foreground">
+  
+      We sent six numbers to 0712 000 000.
+    
+</div>
+  
+</div>
+  <div phx-r data-slot="card-content" class="px-[var(--card-spacing)] grid gap-3">
+  
+    <div phx-r id="scene-code-root" phx-hook="MojaUI.Components.InputOtp.InputOtp" data-slot="input-otp" data-pattern="digits" data-moja-value="482" data-moja-id="scene-code" class="group/otp relative flex w-fit items-center has-disabled:opacity-50">
+  <input type="text" id="scene-code" name="code" value="482" maxlength="6" inputmode="numeric" pattern="[0-9]*" autocomplete="one-time-code" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Code" data-otp-input class="absolute inset-0 z-20 size-full cursor-text text-base opacity-0 disabled:cursor-not-allowed">
+  
+  <div id="scene-code-slots" phx-update="ignore" aria-hidden="true" class="flex items-center gap-2">
+    
+      
+      <div phx-r data-slot="input-otp-group" class="flex items-center">
+  
+        <div phx-r data-slot="input-otp-slot" data-otp-slot="0" data-active="false" data-caret="false" class="group/slot relative flex h-9 w-9 items-center justify-center border-y border-e border-input text-sm shadow-xs transition-all outline-none motion-reduce:transition-none first:rounded-s-md first:border-s last:rounded-e-md dark:bg-input/30 data-[active=true]:z-10 data-[active=true]:border-ring data-[active=true]:ring-[1.5px] data-[active=true]:ring-inset data-[active=true]:ring-ring group-data-[invalid=true]/otp:border-destructive group-data-[invalid=true]/otp:data-[active=true]:border-destructive group-data-[invalid=true]/otp:data-[active=true]:ring-destructive">
+  <span data-otp-char>4</span>
+  <div data-otp-caret class="pointer-events-none absolute inset-0 hidden items-center justify-center group-data-[caret=true]/slot:flex">
+    <div class="h-4 w-px bg-foreground"></div>
+  </div>
+</div><div phx-r data-slot="input-otp-slot" data-otp-slot="1" data-active="false" data-caret="false" class="group/slot relative flex h-9 w-9 items-center justify-center border-y border-e border-input text-sm shadow-xs transition-all outline-none motion-reduce:transition-none first:rounded-s-md first:border-s last:rounded-e-md dark:bg-input/30 data-[active=true]:z-10 data-[active=true]:border-ring data-[active=true]:ring-[1.5px] data-[active=true]:ring-inset data-[active=true]:ring-ring group-data-[invalid=true]/otp:border-destructive group-data-[invalid=true]/otp:data-[active=true]:border-destructive group-data-[invalid=true]/otp:data-[active=true]:ring-destructive">
+  <span data-otp-char>8</span>
+  <div data-otp-caret class="pointer-events-none absolute inset-0 hidden items-center justify-center group-data-[caret=true]/slot:flex">
+    <div class="h-4 w-px bg-foreground"></div>
+  </div>
+</div><div phx-r data-slot="input-otp-slot" data-otp-slot="2" data-active="false" data-caret="false" class="group/slot relative flex h-9 w-9 items-center justify-center border-y border-e border-input text-sm shadow-xs transition-all outline-none motion-reduce:transition-none first:rounded-s-md first:border-s last:rounded-e-md dark:bg-input/30 data-[active=true]:z-10 data-[active=true]:border-ring data-[active=true]:ring-[1.5px] data-[active=true]:ring-inset data-[active=true]:ring-ring group-data-[invalid=true]/otp:border-destructive group-data-[invalid=true]/otp:data-[active=true]:border-destructive group-data-[invalid=true]/otp:data-[active=true]:ring-destructive">
+  <span data-otp-char>2</span>
+  <div data-otp-caret class="pointer-events-none absolute inset-0 hidden items-center justify-center group-data-[caret=true]/slot:flex">
+    <div class="h-4 w-px bg-foreground"></div>
+  </div>
+</div><div phx-r data-slot="input-otp-slot" data-otp-slot="3" data-active="false" data-caret="false" class="group/slot relative flex h-9 w-9 items-center justify-center border-y border-e border-input text-sm shadow-xs transition-all outline-none motion-reduce:transition-none first:rounded-s-md first:border-s last:rounded-e-md dark:bg-input/30 data-[active=true]:z-10 data-[active=true]:border-ring data-[active=true]:ring-[1.5px] data-[active=true]:ring-inset data-[active=true]:ring-ring group-data-[invalid=true]/otp:border-destructive group-data-[invalid=true]/otp:data-[active=true]:border-destructive group-data-[invalid=true]/otp:data-[active=true]:ring-destructive">
+  <span data-otp-char></span>
+  <div data-otp-caret class="pointer-events-none absolute inset-0 hidden items-center justify-center group-data-[caret=true]/slot:flex">
+    <div class="h-4 w-px bg-foreground"></div>
+  </div>
+</div><div phx-r data-slot="input-otp-slot" data-otp-slot="4" data-active="false" data-caret="false" class="group/slot relative flex h-9 w-9 items-center justify-center border-y border-e border-input text-sm shadow-xs transition-all outline-none motion-reduce:transition-none first:rounded-s-md first:border-s last:rounded-e-md dark:bg-input/30 data-[active=true]:z-10 data-[active=true]:border-ring data-[active=true]:ring-[1.5px] data-[active=true]:ring-inset data-[active=true]:ring-ring group-data-[invalid=true]/otp:border-destructive group-data-[invalid=true]/otp:data-[active=true]:border-destructive group-data-[invalid=true]/otp:data-[active=true]:ring-destructive">
+  <span data-otp-char></span>
+  <div data-otp-caret class="pointer-events-none absolute inset-0 hidden items-center justify-center group-data-[caret=true]/slot:flex">
+    <div class="h-4 w-px bg-foreground"></div>
+  </div>
+</div><div phx-r data-slot="input-otp-slot" data-otp-slot="5" data-active="false" data-caret="false" class="group/slot relative flex h-9 w-9 items-center justify-center border-y border-e border-input text-sm shadow-xs transition-all outline-none motion-reduce:transition-none first:rounded-s-md first:border-s last:rounded-e-md dark:bg-input/30 data-[active=true]:z-10 data-[active=true]:border-ring data-[active=true]:ring-[1.5px] data-[active=true]:ring-inset data-[active=true]:ring-ring group-data-[invalid=true]/otp:border-destructive group-data-[invalid=true]/otp:data-[active=true]:border-destructive group-data-[invalid=true]/otp:data-[active=true]:ring-destructive">
+  <span data-otp-char></span>
+  <div data-otp-caret class="pointer-events-none absolute inset-0 hidden items-center justify-center group-data-[caret=true]/slot:flex">
+    <div class="h-4 w-px bg-foreground"></div>
+  </div>
+</div>
+      
+</div>
+    
+  </div>
+</div>
+
+    <p phx-r class="text-sm text-muted-foreground">
+      Nothing came?
+      <a href="#scene-cards" class="font-medium text-link underline underline-offset-4">
+        Send again
+      </a>
+    </p>
+  
+</div>
+
+</div>
+  <div phx-r class="grid gap-4">
+  <div phx-r role="status" data-slot="alert" data-variant="default" class="relative grid w-full grid-cols-[0_1fr] items-start gap-y-0.5 rounded-lg border px-4 py-3 text-sm has-[&gt;svg]:grid-cols-[calc(var(--spacing)*4)_1fr] has-[&gt;svg]:gap-x-3 [&amp;&gt;svg]:size-4 [&amp;&gt;svg]:translate-y-0.5 [&amp;&gt;svg]:text-current bg-card text-card-foreground">
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 text-info" aria-hidden="true">
+  
+  <circle phx-r cx="12" cy="12" r="10"></circle>
+  <path phx-r d="M12 16v-4"></path>
+  <path phx-r d="M12 8h.01"></path>
+
+</svg>
+    <div phx-r data-slot="alert-title" class="col-start-2 line-clamp-1 min-h-4 font-medium tracking-tight">
+  Stock is counted on Sunday
+</div>
+    <div phx-r data-slot="alert-description" class="col-start-2 grid justify-items-start gap-1 text-sm text-muted-foreground [&amp;_p]:leading-relaxed">
+  The shop opens an hour later.
+</div>
+  
+</div>
+  <div phx-r data-slot="card" data-size="default" class="group/card flex flex-col gap-[var(--card-spacing)] rounded-xl border bg-card py-[var(--card-spacing)] text-card-foreground shadow-sm [--card-spacing:1.5rem]">
+  
+  <div phx-r data-slot="card-content" class="px-[var(--card-spacing)] flex flex-wrap items-center gap-2">
+  
+    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 bg-primary text-primary-foreground hover:bg-primary/90 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5" data-slot="button" data-variant="default" data-size="sm">
+  Pay
+</button>
+    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 bg-secondary text-secondary-foreground hover:bg-secondary/80 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5" data-slot="button" data-variant="secondary" data-size="sm">
+  Later
+</button>
+    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5" data-slot="button" data-variant="outline" data-size="sm">
+  Details
+</button>
+    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 bg-destructive text-white hover:bg-destructive/90 dark:bg-destructive/60 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5" data-slot="button" data-variant="destructive" data-size="sm">
+  Delete
+</button>
+    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5" data-slot="button" data-variant="ghost" data-size="sm">
+  Skip
+</button>
+    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 text-primary underline-offset-4 hover:underline h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5" data-slot="button" data-variant="link" data-size="sm">
+  Help
+</button>
+    <span phx-r class="inline-flex w-fit shrink-0 items-center justify-center gap-1 overflow-hidden rounded-sm border border-transparent px-2 py-0.5 text-xs font-medium whitespace-nowrap transition-[color,box-shadow] aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;&gt;svg]:pointer-events-none [&amp;&gt;svg]:size-3 bg-primary text-primary-foreground [a&amp;]:hover:bg-primary/90" data-slot="badge" data-variant="default">
+  New
+</span>
+    <span phx-r class="inline-flex w-fit shrink-0 items-center justify-center gap-1 overflow-hidden rounded-sm border border-transparent px-2 py-0.5 text-xs font-medium whitespace-nowrap transition-[color,box-shadow] aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;&gt;svg]:pointer-events-none [&amp;&gt;svg]:size-3 bg-secondary text-secondary-foreground [a&amp;]:hover:bg-secondary/90" data-slot="badge" data-variant="secondary">
+  Paid
+</span>
+    <span phx-r class="inline-flex w-fit shrink-0 items-center justify-center gap-1 overflow-hidden rounded-sm border px-2 py-0.5 text-xs font-medium whitespace-nowrap transition-[color,box-shadow] aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;&gt;svg]:pointer-events-none [&amp;&gt;svg]:size-3 border-border text-foreground [a&amp;]:hover:bg-accent [a&amp;]:hover:text-accent-foreground" data-slot="badge" data-variant="outline">
+  Draft
+</span>
+    <span phx-r class="inline-flex w-fit shrink-0 items-center justify-center gap-1 overflow-hidden rounded-sm border border-transparent px-2 py-0.5 text-xs font-medium whitespace-nowrap transition-[color,box-shadow] aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;&gt;svg]:pointer-events-none [&amp;&gt;svg]:size-3 bg-destructive text-white dark:bg-destructive/60 [a&amp;]:hover:bg-destructive/90" data-slot="badge" data-variant="destructive">
+  Late
+</span>
+  
+</div>
+
+</div>
+</div>
+</main></div>
+  <script type="application/json" id="moja-static">{"code":true,"vsn":"1.2.18","search":false,"base":"/mojaui","backends":["Elixir.MojaUIDocs.Gettext","Elixir.MojaUI.Host.Gettext"],"files":{"search-en.json":"assets/search-en-2c5267afae.json","search-sw.json":"assets/search-sw-196a16af7e.json"},"page":{"id":"phx-page-0","session":["m","locale","en"],"title":"Preview","parts":[],"paths":[["/theme-preview/cards",["m","scene","cards"]]],"own":true,"view":["a","Elixir.MojaUIDocsWeb.ThemePreviewLive"]},"locale":"en","bar":false,"recorded":[],"shared":[]}</script></body>
+</html>

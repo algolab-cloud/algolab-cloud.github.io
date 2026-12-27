@@ -1,0 +1,1 @@
+MojaRT.texts("sw","examples",[["","Photos in a circle","Picha zinazozunguka"]]),MojaRT.texts("sw","moja_ui",[["","%{index} of %{total}","%{index} kati ya %{total}"],["","Next slide","Slaidi inayofuata"],["","Previous slide","Slaidi iliyotangulia"]]);

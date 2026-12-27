@@ -1,0 +1,520 @@
+# Carousel
+
+Slaidi zinazosogea na kusimama mahali pake, zenye vitufe vya iliyotangulia na inayofuata, kwa mlalo au wima, zinazoweza kuzunguka na kusogea zenyewe.
+
+```elixir
+defmodule MyAppWeb.CarouselBasic do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Carousel
+
+  def render(assigns) do
+    ~H"""
+    <div id={@id} data-tick={@tick} class="flex w-full min-w-0 items-center justify-center p-6 px-16">
+      <.carousel
+        id="carousel-basic"
+        label="Photos"
+        class="w-full min-w-0 max-w-xs"
+      >
+        <.carousel_content>
+          <.carousel_item :for={n <- 1..5}>
+            <div class="p-1">
+              <div class="flex aspect-square items-center justify-center rounded-xl border bg-card p-6 text-card-foreground shadow-sm">
+                <span class="text-4xl font-semibold">{n}</span>
+              </div>
+            </div>
+          </.carousel_item>
+        </.carousel_content>
+        <.carousel_previous />
+        <.carousel_next />
+      </.carousel>
+    </div>
+    """
+  end
+end
+```
+
+## Usakinishaji
+
+```bash
+mix moja_ui.add carousel
+```
+
+## Matumizi
+
+```heex
+<.carousel id="photos" label="Picha" class="mx-12 max-w-xs">
+  <.carousel_content>
+    <.carousel_item :for={n <- 1..3}>{n}</.carousel_item>
+  </.carousel_content>
+  <.carousel_previous />
+  <.carousel_next />
+</.carousel>
+```
+
+Vitufe viko nje ya carousel, kwa hiyo acha nafasi kwa `mx-12`.
+
+## Muundo
+
+```text
+carousel
+├─ carousel_content
+│  └─ carousel_item
+├─ carousel_play
+├─ carousel_previous
+└─ carousel_next
+```
+
+## Chaguo
+
+```heex
+<.carousel id="photos" label="Picha" loop per_view={2} class="md:[--per-view:3]">…</.carousel>
+<.carousel id="photos" label="Picha" value={@slide} align="center" on_change="moved">…</.carousel>
+<.carousel id="photos" label="Picha" autoplay={5000}>…<.carousel_play /></.carousel>
+```
+
+## Ufikikaji
+
+Ipe carousel jina kwa `label`. Husogea yenyewe kwa `autoplay` tu; hapo weka `carousel_play` ndani, ili kila mtu aweze kuisimamisha.
+
+## Carousel au scroll area
+
+Carousel husimama kwenye slaidi nzima. `scroll_area` husogea kwa uhuru.
+
+## Mifano
+
+### Slaidi kadhaa
+
+Slaidi kadhaa kwa pamoja kwa madarasa ya basis.
+
+```elixir
+defmodule MyAppWeb.CarouselSizes do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Carousel
+
+  def render(assigns) do
+    ~H"""
+    <div id={@id} class="flex w-full min-w-0 items-center justify-center p-6 px-16">
+      <.carousel
+        id="carousel-sizes"
+        label="Gallery"
+        class="w-full min-w-0 max-w-sm [--carousel-gap:0.25rem]"
+      >
+        <.carousel_content>
+          <.carousel_item :for={n <- 1..6} class="basis-1/3">
+            <div class="p-1">
+              <div class="flex aspect-square items-center justify-center rounded-xl border bg-card p-6 text-card-foreground shadow-sm">
+                <span class="text-3xl font-semibold">{n}</span>
+              </div>
+            </div>
+          </.carousel_item>
+        </.carousel_content>
+        <.carousel_previous />
+        <.carousel_next />
+      </.carousel>
+    </div>
+    """
+  end
+end
+```
+
+### Nafasi
+
+Nafasi kati ya slaidi ni padding kwenye kila kipengee na margin hasi kwenye mstari.
+
+```elixir
+defmodule MyAppWeb.CarouselSpacing do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Carousel
+
+  def render(assigns) do
+    ~H"""
+    <div id={@id} class="flex w-full min-w-0 justify-center p-6 px-16">
+      <.carousel id="carousel-spacing" label="Numbers" class="w-full max-w-xs">
+        <.carousel_content class="-ms-2">
+          <.carousel_item :for={n <- 1..8} class="basis-1/3 ps-2">
+            <div class="flex aspect-square items-center justify-center rounded-xl border text-xl font-semibold">
+              {n}
+            </div>
+          </.carousel_item>
+        </.carousel_content>
+        <.carousel_previous />
+        <.carousel_next />
+      </.carousel>
+    </div>
+    """
+  end
+end
+```
+
+### Kuzunguka
+
+Baada ya slaidi ya mwisho huja ya kwanza. Tatu zinaonekana, moja kwenye simu.
+
+```elixir
+defmodule MyAppWeb.CarouselLoop do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Carousel
+
+  def render(assigns) do
+    ~H"""
+    <div id={@id} data-tick={@tick} class="flex w-full min-w-0 justify-center p-6 px-16">
+      <.carousel
+        id="carousel-loop"
+        label="Photos in a circle"
+        loop
+        class="w-full min-w-0 max-w-md sm:[--per-view:3]"
+      >
+        <.carousel_content>
+          <.carousel_item :for={n <- 1..6}>
+            <div class="p-1">
+              <div class="flex aspect-square items-center justify-center rounded-xl border bg-card p-6 text-card-foreground shadow-sm">
+                <span class="text-3xl font-semibold">{n}</span>
+              </div>
+            </div>
+          </.carousel_item>
+        </.carousel_content>
+        <.carousel_previous />
+        <.carousel_next />
+      </.carousel>
+    </div>
+    """
+  end
+end
+```
+
+### Mwanzo na katikati
+
+Huanza kwenye slaidi ya tatu, katikati. Seva huisogeza kwa kitufe.
+
+```elixir
+defmodule MyAppWeb.CarouselStart do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Carousel
+  import MyAppWeb.Components.UI.Button
+
+  def mount(socket), do: {:ok, assign(socket, tick: 0, slide: 2)}
+
+  def handle_event("moved", %{"value" => slide}, socket),
+    do: {:noreply, assign(socket, :slide, slide)}
+
+  def handle_event("first", _params, socket), do: {:noreply, assign(socket, :slide, 0)}
+
+  def render(assigns) do
+    ~H"""
+    <div
+      id={@id}
+      data-tick={@tick}
+      class="flex w-full min-w-0 flex-col items-center gap-4 p-6 px-16"
+    >
+      <.carousel
+        id="carousel-start"
+        label="Strip of photos"
+        value={@slide}
+        align="center"
+        on_change="moved"
+        target={@myself}
+        class="w-full min-w-0 max-w-sm"
+      >
+        <.carousel_content>
+          <.carousel_item :for={n <- 1..5} class="basis-3/5">
+            <div class="p-1">
+              <div class="flex aspect-square items-center justify-center rounded-xl border bg-card p-6 text-card-foreground shadow-sm">
+                <span class="text-3xl font-semibold">{n}</span>
+              </div>
+            </div>
+          </.carousel_item>
+        </.carousel_content>
+        <.carousel_previous />
+        <.carousel_next />
+      </.carousel>
+      <div class="flex items-center gap-3">
+        <p id="carousel-start-slide" class="text-sm text-muted-foreground tabular-nums">
+          {gettext("Slide %{number} of 5", number: @slide + 1)}
+        </p>
+        <.button
+          id="carousel-start-first"
+          variant="outline"
+          size="sm"
+          phx-click="first"
+          phx-target={@myself}
+        >
+          Back to the first
+        </.button>
+      </div>
+    </div>
+    """
+  end
+end
+```
+
+### Husogea yenyewe
+
+Sekunde tatu kwa slaidi. Husubiri chini ya kipanya na kitovu, na kitufe huisimamisha.
+
+```elixir
+defmodule MyAppWeb.CarouselAutoplay do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Carousel
+
+  def render(assigns) do
+    ~H"""
+    <div id={@id} data-tick={@tick} class="flex w-full min-w-0 justify-center p-6 px-16">
+      <.carousel
+        id="carousel-autoplay"
+        label="Photos that change by themselves"
+        autoplay={3000}
+        loop
+        class="w-full min-w-0 max-w-xs"
+      >
+        <.carousel_content>
+          <.carousel_item :for={n <- 1..5}>
+            <div class="p-1">
+              <div class="flex aspect-square items-center justify-center rounded-xl border bg-card p-6 text-card-foreground shadow-sm">
+                <span class="text-3xl font-semibold">{n}</span>
+              </div>
+            </div>
+          </.carousel_item>
+        </.carousel_content>
+        <.carousel_play />
+        <.carousel_previous />
+        <.carousel_next />
+      </.carousel>
+    </div>
+    """
+  end
+end
+```
+
+### Wima
+
+Slaidi katika safu wima.
+
+```elixir
+defmodule MyAppWeb.CarouselVertical do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Carousel
+
+  def render(assigns) do
+    ~H"""
+    <div id={@id} class="flex items-center justify-center px-6 py-16">
+      <.carousel
+        id="carousel-vertical"
+        orientation="vertical"
+        label="News"
+        class="w-full max-w-xs [--carousel-gap:0.25rem]"
+      >
+        <.carousel_content class="h-[200px]">
+          <.carousel_item :for={n <- 1..5} class="basis-1/2">
+            <div class="p-1">
+              <div class="flex items-center justify-center rounded-xl border bg-card p-6 text-card-foreground shadow-sm">
+                <span class="text-3xl font-semibold">{n}</span>
+              </div>
+            </div>
+          </.carousel_item>
+        </.carousel_content>
+        <.carousel_previous />
+        <.carousel_next />
+      </.carousel>
+    </div>
+    """
+  end
+end
+```
+
+### Ripoti ya slaidi kwa seva
+
+Seva inaambiwa slaidi inayoonekana.
+
+```elixir
+defmodule MyAppWeb.CarouselServerIndex do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Carousel
+
+  def mount(socket), do: {:ok, assign(socket, tick: 0, index: 0, changes: 0)}
+
+  def handle_event("moved", %{"value" => index}, socket) do
+    {:noreply, assign(socket, index: index, changes: socket.assigns.changes + 1)}
+  end
+
+  def render(assigns) do
+    ~H"""
+    <div id={@id} class="flex w-full min-w-0 flex-col items-center gap-4 p-6 px-16">
+      <.carousel
+        id="carousel-server"
+        label="Reports"
+        class="w-full min-w-0 max-w-xs"
+        on_change="moved"
+        target={@myself}
+      >
+        <.carousel_content>
+          <.carousel_item :for={n <- 1..5}>
+            <div class="p-1">
+              <div class="flex aspect-square items-center justify-center rounded-xl border bg-card p-6 text-card-foreground shadow-sm">
+                <span class="text-4xl font-semibold">{n}</span>
+              </div>
+            </div>
+          </.carousel_item>
+        </.carousel_content>
+        <.carousel_previous />
+        <.carousel_next />
+      </.carousel>
+      <p id="carousel-server-index" class="text-sm text-muted-foreground">
+        {gettext("Slide %{index}, %{changes} updates",
+          index: @index,
+          changes: @changes
+        )}
+      </p>
+    </div>
+    """
+  end
+end
+```
+
+### Kulia kwenda kushoto
+
+Slaidi zinaenda kutoka kulia kwenda kushoto.
+
+```elixir
+defmodule MyAppWeb.CarouselRtl do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Carousel
+
+  def render(assigns) do
+    ~H"""
+    <div id={@id} dir="rtl" class="flex w-full min-w-0 items-center justify-center p-6 px-16">
+      <.carousel
+        id="carousel-rtl"
+        label="Photos from right to left"
+        class="w-full min-w-0 max-w-xs"
+      >
+        <.carousel_content>
+          <.carousel_item :for={n <- 1..5}>
+            <div class="p-1">
+              <div class="flex aspect-square items-center justify-center rounded-xl border bg-card p-6 text-card-foreground shadow-sm">
+                <span class="text-4xl font-semibold">{n}</span>
+              </div>
+            </div>
+          </.carousel_item>
+        </.carousel_content>
+        <.carousel_previous />
+        <.carousel_next />
+      </.carousel>
+    </div>
+    """
+  end
+end
+```
+
+## Kuhusu
+
+Maandishi ya HTML pamoja na kiunganishi cha ndani ya faili (`phx-hook=".Carousel"`), bila UI SDK. Slaidi ziko kwenye safu (au safu wima) inayosogea kwa CSS scroll-snap, kwa hiyo kutelezesha kidole, gurudumu na padi ya kugusa vyote hufanya kazi na kila mara husimama kwenye slaidi. Kiunganishi hufanya tu kile CSS haiwezi: husogeza slaidi moja kwa vitufe na vitufe vya mshale, huzima vitufe kwenye ncha, na huipa kila slaidi jina kama "1 kati ya 5".
+
+```heex
+<.carousel id="photos" label="Picha" class="mx-12 w-full max-w-xs">
+  <.carousel_content>
+    <.carousel_item :for={photo <- @photos}>…</.carousel_item>
+  </.carousel_content>
+  <.carousel_previous />
+  <.carousel_next />
+</.carousel>
+```
+
+Weka `orientation="vertical"` kwa safu wima (mpe `carousel_content` urefu, kwa mfano `class="h-[200px]"`). Weka `basis-1/2` au `basis-1/3` kwenye `carousel_item` ili kuonyesha slaidi kadhaa kwa pamoja. Vitufe viko nje ya karoseli, kama shadcn, kwa hiyo acha nafasi (`mx-12`). `dir="rtl"` hufanya kazi kama kwenye kipengele chochote: slaidi zinakwenda kutoka kulia kwenda kushoto, "iliyotangulia" iko kulia na vitufe vya mshale vinabadilishana.
+
+Mzizi ni `role="region"` wenye `aria-roledescription="carousel"`, na kila slaidi ni `role="group"` yenye `aria-roledescription="slide"` na `aria-label` kama "2 kati ya 5". Mpe karoseli `label` ili iwe na jina. Slaidi yenye `label` yake huiweka.
+
+Safu inayosogea ni mahali pa kitovu (`tabindex="0"`), kwa sababu inaweza kusogea na mtumiaji wa kibodi lazima aifikie. Vitufe vya mshale ndani ya karoseli husogeza slaidi moja, isipokuwa kwenye sehemu ya kuandika.
+
+Pengo kati ya slaidi ni `--carousel-gap` (1rem). Libadilishe kwenye karoseli, si kwenye sehemu zake: `<.carousel class="[--carousel-gap:0.25rem]">`.
+
+## Marejeo ya API
+
+### `<.carousel>`
+
+| Sifa | Aina | Chaguo-msingi | Maelezo |
+| --- | --- | --- | --- |
+| `id` (Inahitajika) | `string` | `—` | Inahitajika: kiunganishi hupata slaidi na vitufe vyake kwa kitambulisho hiki. |
+| `orientation` | `"horizontal" \| "vertical"` | `"horizontal"` | `horizontal` (kawaida) au `vertical`. `vertical` huweka slaidi kwenye safu wima. |
+| `label` | `string` | `nil` | Jina la eneo (`aria-label`), kwa mfano "Picha". |
+| `value` | `integer` | `nil` | Slaidi ya kuonyesha, kuanzia 0. Ikibadilishwa, karoseli husogea, na hakuna tukio linalorudi. |
+| `per_view` | `1 \| 2 \| 3 \| 4 \| 5 \| 6` | `1` | Slaidi ngapi zionekane kwa pamoja, 1 hadi 6. Kwa skrini nyingine: `class="md:[--per-view:3]"`. |
+| `align` | `"start" \| "center"` | `"start"` | `start` (kawaida), au `center` ili slaidi itulie katikati. |
+| `loop` | `boolean` | `false` | Baada ya slaidi ya mwisho huja ya kwanza. |
+| `autoplay` | `integer` | `nil` | Husogea yenyewe baada ya milisekunde hizo. Husubiri chini ya kipanya, kitovu kikiwa ndani na ukurasa ukiwa umefichwa, na haianzi kwa mtu aliyeomba mwendo mdogo. Weka `carousel_play` ndani. |
+| `on_change` | `any` | `nil` | Jina la tukio au `%JS{}`, hutumwa slaidi inayoonekana ikibadilika: `%{"id" => id, "value" => index}`. `target` ni `phx-target` yake. |
+| `target` | `any` | `nil` | `phx-target` for `on_change`. |
+| `class` | `any` | `nil` | Madarasa ya ziada. Yanaunganishwa na ya kijenzi, na yako yanashinda. |
+| `rest` | `global` | `—` | Sifa nyingine zinazowekwa kwenye mzizi: `dir`, `aria-labelledby` (badala ya `label`), `data-*`. |
+
+| Nafasi | Sifa | Maelezo |
+| --- | --- | --- |
+| `inner_block` (Inahitajika) |  | `carousel_content`, `carousel_previous` na `carousel_next`. |
+
+### `<.carousel_content>`
+
+| Sifa | Aina | Chaguo-msingi | Maelezo |
+| --- | --- | --- | --- |
+| `class` | `any` | `nil` | Madarasa ya ziada kwenye safu ya ndani, kwa mfano urefu wa karoseli wima. |
+| `rest` | `global` | `—` | Sifa nyingine zinazowekwa kwenye safu ya ndani. |
+
+| Nafasi | Sifa | Maelezo |
+| --- | --- | --- |
+| `inner_block` (Inahitajika) |  | Slaidi (`carousel_item`). |
+
+### `<.carousel_item>`
+
+| Sifa | Aina | Chaguo-msingi | Maelezo |
+| --- | --- | --- | --- |
+| `label` | `string` | `nil` | Hubadilisha jina "1 kati ya 5" la slaidi hii. |
+| `class` | `any` | `nil` | Madarasa ya ziada, kwa mfano `basis-1/2`. |
+| `rest` | `global` | `—` | Sifa nyingine. |
+
+| Nafasi | Sifa | Maelezo |
+| --- | --- | --- |
+| `inner_block` (Inahitajika) |  | Maudhui ya slaidi. |
+
+### `<.carousel_previous>`
+
+| Sifa | Aina | Chaguo-msingi | Maelezo |
+| --- | --- | --- | --- |
+| `label` | `string` | `nil` | Jina la kitufe. Kawaida ni "Slaidi iliyotangulia" kwa lugha ya ukurasa. |
+| `class` | `any` | `nil` | Madarasa ya ziada. |
+| `rest` | `global` | `—` | Sifa nyingine. |
+
+### `<.carousel_next>`
+
+| Sifa | Aina | Chaguo-msingi | Maelezo |
+| --- | --- | --- | --- |
+| `label` | `string` | `nil` | Jina la kitufe. Kawaida ni "Slaidi inayofuata" kwa lugha ya ukurasa. |
+| `class` | `any` | `nil` | Madarasa ya ziada. |
+| `rest` | `global` | `—` | Sifa nyingine. |
+
+### `<.carousel_play>`
+
+| Sifa | Aina | Chaguo-msingi | Maelezo |
+| --- | --- | --- | --- |
+| `stop_label` | `string` | `nil` | Jina lake slaidi zikisogea. Kawaida ni "Simamisha slaidi". |
+| `play_label` | `string` | `nil` | Jina lake zikiwa zimesimama. Kawaida ni "Endesha slaidi". |
+| `class` | `any` | `nil` | Madarasa ya ziada. |
+| `rest` | `global` | `—` | Sifa nyingine. |
+
+## Kibodi
+
+Mtindo: Carousel
+
+| Kitufe | Kitendo |
+| --- | --- |
+| `Tab` | Huhamisha kitovu kati ya safu ya slaidi na vitufe |
+| `Enter` | Huwasha kitufe chenye kitovu: iliyotangulia, inayofuata, au endesha na simamisha |
+| `Space` | Huwasha kitufe chenye kitovu: iliyotangulia, inayofuata, au endesha na simamisha |
+| `ArrowRight` | Huonyesha slaidi inayofuata (iliyotangulia kwa `dir="rtl"`); wima: `ArrowDown` |
+| `ArrowLeft` | Huonyesha slaidi iliyotangulia (inayofuata kwa `dir="rtl"`); wima: `ArrowUp` |

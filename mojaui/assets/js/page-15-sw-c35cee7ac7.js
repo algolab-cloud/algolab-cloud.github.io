@@ -1,0 +1,1 @@
+MojaRT.texts("sw","examples",[["","Nothing opened yet.","Hakuna kilichofunguliwa bado."],["","Open contract.pdf","Fungua contract.pdf"],["","Press to open","Bonyeza kufungua"],["","Remove contract.pdf","Ondoa contract.pdf"],["","The server opened the file.","Seva imefungua faili."]]);

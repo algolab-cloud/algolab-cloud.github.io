@@ -1,0 +1,1 @@
+MojaRT.texts("sw","examples",[["","A call","Simu"],["","Picked: %{reply}","Imechaguliwa: %{reply}"],["","The office","Ofisini"],["","The shared document","Hati iliyogawanywa"],["","Where should we meet?","Tukutane wapi?"]]);

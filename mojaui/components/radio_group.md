@@ -1,0 +1,438 @@
+# Radio Group
+
+A group of native radio buttons in shadcn's shape, with the form field's id, name, chosen value and error state.
+
+```elixir
+defmodule MyAppWeb.RadioGroupDescription do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.RadioGroup
+
+  @impl true
+  def render(assigns) do
+    ~H"""
+    <div id={@id} class="w-full max-w-sm">
+      <.radio_group
+        id={"#{@id}-delivery"}
+        name="delivery"
+        value="standard"
+        aria-label="Delivery"
+      >
+        <:item
+          value="standard"
+          label="Standard"
+          description="Two to three days."
+        />
+        <:item
+          value="same_day"
+          label="Same day"
+          description="Order before 11:00."
+        />
+        <:item
+          value="pickup"
+          label="Collect from the shop"
+          description="Ready in one hour."
+        />
+      </.radio_group>
+    </div>
+    """
+  end
+end
+```
+
+## Installation
+
+```bash
+mix moja_ui.add radio_group
+```
+
+## Usage
+
+```heex
+<.radio_group name="delivery" value="standard" aria-label="Delivery">
+  <:item value="standard" label="Standard" />
+  <:item value="same_day" label="Same day" />
+</.radio_group>
+```
+
+## Composition
+
+```text
+radio_group
+└── item (value, label, description)
+```
+
+## Radio group, select or segmented
+
+Use radios for up to about five choices worth seeing together. For more, use `select/1`.
+
+## Examples
+
+### Radio group
+
+One choice out of a few.
+
+```elixir
+defmodule MyAppWeb.RadioGroupBasic do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.RadioGroup
+
+  @impl true
+  def render(assigns) do
+    ~H"""
+    <div id={@id} class="w-full max-w-sm">
+      <.radio_group
+        id={"#{@id}-density"}
+        name="density"
+        value="comfortable"
+        aria-label="Density"
+      >
+        <:item value="default" label="Default" />
+        <:item value="comfortable" label="Comfortable" />
+        <:item value="compact" label="Compact" />
+      </.radio_group>
+    </div>
+    """
+  end
+end
+```
+
+### Horizontal
+
+Items side by side.
+
+```elixir
+defmodule MyAppWeb.RadioGroupHorizontal do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.RadioGroup
+
+  @impl true
+  def render(assigns) do
+    ~H"""
+    <div id={@id} class="w-full max-w-md">
+      <.radio_group
+        id={"#{@id}-size"}
+        name="size"
+        value="m"
+        orientation="horizontal"
+        aria-label="Size"
+      >
+        <:item value="s" label="Small" />
+        <:item value="m" label="Medium" />
+        <:item value="l" label="Large" />
+      </.radio_group>
+    </div>
+    """
+  end
+end
+```
+
+### Choice cards
+
+The whole card is the label, so it can be pressed anywhere.
+
+```elixir
+defmodule MyAppWeb.RadioGroupChoiceCard do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Label
+  import MyAppWeb.Components.UI.RadioGroup
+
+  @impl true
+  def render(assigns) do
+    ~H"""
+    <div
+      id={@id}
+      class="grid w-full max-w-sm gap-3"
+      role="radiogroup"
+      aria-label="Plan"
+    >
+      <.label
+        :for={
+          {value, name, note} <- [
+            {"basic", "Basic",
+             "One person answers calls."},
+            {"team", "Team", "Up to ten people."}
+          ]
+        }
+        for={"#{@id}-#{value}"}
+        class="flex items-start gap-3 rounded-lg border p-4 has-[:checked]:border-primary has-[:checked]:bg-muted/50"
+      >
+        <span class="grid flex-1 gap-1">
+          <span class="text-sm font-medium">{name}</span>
+          <span class="text-sm font-normal text-muted-foreground">{note}</span>
+        </span>
+        <.radio_group_item
+          id={"#{@id}-#{value}"}
+          name="plan"
+          value={value}
+          checked={value == "basic"}
+        />
+      </.label>
+    </div>
+    """
+  end
+end
+```
+
+### Fieldset
+
+A fieldset names the group for everyone, with a legend in view.
+
+```elixir
+defmodule MyAppWeb.RadioGroupFieldset do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.RadioGroup
+
+  @impl true
+  def render(assigns) do
+    ~H"""
+    <fieldset id={@id} class="grid w-full max-w-sm gap-3">
+      <legend class="mb-1 text-sm font-medium">
+        How do you want your receipt?
+      </legend>
+      <.radio_group id={"#{@id}-receipt"} name="receipt" value="sms">
+        <:item value="sms" label="Text message" />
+        <:item value="email" label="Email" />
+        <:item value="none" label="No receipt" />
+      </.radio_group>
+    </fieldset>
+    """
+  end
+end
+```
+
+### Disabled
+
+The whole group or one item can be off.
+
+```elixir
+defmodule MyAppWeb.RadioGroupDisabled do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.RadioGroup
+
+  @impl true
+  def render(assigns) do
+    ~H"""
+    <div id={@id} class="grid w-full max-w-sm gap-8">
+      <.radio_group
+        id={"#{@id}-one"}
+        name="one"
+        value="pro"
+        aria-label="Plan"
+      >
+        <:item value="free" label="Free" />
+        <:item value="pro" label="Pro" />
+        <:item value="team" label="Team, not available yet" disabled />
+      </.radio_group>
+
+      <.radio_group
+        id={"#{@id}-all"}
+        name="all"
+        value="free"
+        disabled
+        aria-label="Locked plan"
+      >
+        <:item value="free" label="Free" />
+        <:item value="pro" label="Pro" />
+      </.radio_group>
+    </div>
+    """
+  end
+end
+```
+
+### Invalid
+
+The error is linked to the group and read out.
+
+```elixir
+defmodule MyAppWeb.RadioGroupInvalid do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Field
+  import MyAppWeb.Components.UI.RadioGroup
+
+  @impl true
+  def update(assigns, socket) do
+    socket = assign(socket, assigns)
+
+    {:ok,
+     socket
+     |> assign_new(:errors, fn -> ["Choose how to pay."] end)}
+  end
+
+  @impl true
+  def render(assigns) do
+    ~H"""
+    <div id={@id} class="w-full max-w-sm">
+      <.field :let={c} id={"#{@id}-pay"} label="Payment" errors={@errors}>
+        <.radio_group {c} aria-labelledby={"#{c.id}-label"}>
+          <:item value="cash" label="Cash on delivery" />
+          <:item value="mobile" label="Mobile money" />
+        </.radio_group>
+      </.field>
+    </div>
+    """
+  end
+end
+```
+
+### In a field
+
+In a field with a label, help text and an error.
+
+```elixir
+defmodule MyAppWeb.RadioGroupWithField do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Field
+  import MyAppWeb.Components.UI.RadioGroup
+
+  @impl true
+  def render(assigns) do
+    assigns = assign(assigns, :errors, ["Choose a plan to continue."])
+
+    ~H"""
+    <div id={@id} class="grid w-full max-w-sm gap-8">
+      <.field
+        :let={c}
+        id={"#{@id}-size"}
+        label="Size"
+        description="You can change it later."
+      >
+        <.radio_group {c} value="m" aria-labelledby={"#{c.id}-label"}>
+          <:item value="s" label="Small" />
+          <:item value="m" label="Medium" />
+          <:item value="l" label="Large" />
+        </.radio_group>
+      </.field>
+
+      <.field :let={c} id={"#{@id}-plan"} label="Plan" errors={@errors}>
+        <.radio_group {c} aria-labelledby={"#{c.id}-label"}>
+          <:item value="free" label="Free" />
+          <:item value="pro" label="Pro" />
+        </.radio_group>
+      </.field>
+    </div>
+    """
+  end
+end
+```
+
+### Right to left
+
+The circles move to the right and arrow keys follow.
+
+```elixir
+defmodule MyAppWeb.RadioGroupRtl do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.RadioGroup
+
+  @impl true
+  def render(assigns) do
+    ~H"""
+    <div id={@id} dir="rtl" lang="ar" class="w-full max-w-sm">
+      <.radio_group id={"#{@id}-pay"} name="pay_ar" value="cash" aria-label="طريقة الدفع">
+        <:item value="cash" label="نقدا عند الاستلام" />
+        <:item value="card" label="بطاقة" />
+      </.radio_group>
+    </div>
+    """
+  end
+end
+```
+
+## About
+
+Markup only, no JavaScript. It renders native `<input type="radio">` elements
+that share one `name`, inside a `role="radiogroup"` element, so the browser
+does the work: Tab enters the group at the chosen radio, the arrow keys move
+to the next or previous radio and choose it, and the group submits as one
+value. The dot is a Lucide `circle` that CSS shows when the radio is
+`:checked`.
+
+The radio is shadcn's: `size-4 rounded-full border shadow-xs`, with
+a `size-2` filled dot. `orientation` is `vertical` (`grid gap-3`) or
+`horizontal` (a wrapping row).
+
+    <.radio_group id="plan" name="plan" value="pro" aria-label="Plan">
+      <:item value="free" label="Free" />
+      <:item value="pro" label="Pro" description="Billed each month." />
+      <:item value="team" label="Team" disabled />
+    </.radio_group>
+
+For items that need their own markup, use the group's inner block. It receives
+the map a `radio_group_item/1` needs; spread it and add the item's `value` and
+`id`:
+
+    <.radio_group :let={g} id="plan" name="plan" value="pro" aria-label="Plan">
+      <div class="flex items-center gap-3">
+        <.radio_group_item {g} value="free" id="plan-free" />
+        <.label for="plan-free">Free</.label>
+      </div>
+    </.radio_group>
+
+Pass `field={@form[:plan]}` and the id, name and chosen value come from the form
+field. When the field has been used and has errors, the group and every radio get
+`aria-invalid="true"`. Inside `<.field>`, spread the map on the group, and name
+it with the field's label, since a `<label for>` cannot point at a group:
+
+    <.field :let={c} field={@form[:plan]} label="Plan">
+      <.radio_group {c} aria-labelledby={"#{c.id}-label"}>
+        <:item value="free" label="Free" />
+      </.radio_group>
+    </.field>
+
+Without `name`, the radios share the group's `id` as their name, so the arrow
+keys still move between them.
+
+## API Reference
+
+### `<.radio_group>`
+
+| Attribute | Type | Default | Description |
+| --- | --- | --- | --- |
+| `id` | `string` | `nil` | Required unless `field` is given. Item ids derive from it. |
+| `name` | `string` | `—` | The name the radios share. With `field`, it comes from the field. |
+| `value` | `any` | `—` | The chosen value (compared as a string). With `field`, it comes from the field. |
+| `field` | `Phoenix.HTML.FormField` | `—` | A form field, such as `@form[:plan]`. Gives id, name, value and `aria-invalid`. |
+| `orientation` | `"vertical" \| "horizontal"` | `"vertical"` |  |
+| `disabled` | `boolean` | `false` | Disables every radio in the group. |
+| `class` | `any` | `nil` | Merged after the base classes, on the group. |
+| `rest` | `global` | `—` | Spread on the group: `aria-label` or `aria-labelledby` (one is required), `phx-*`. |
+
+| Slot | Attributes | Description |
+| --- | --- | --- |
+| `item` | `value`, `id`, `label`, `description`, `disabled`, `class` | One radio with its label. |
+| `inner_block` |  | Items with their own markup. `:let` receives the map to spread on each `radio_group_item/1`. |
+
+### `<.radio_group_item>`
+
+| Attribute | Type | Default | Description |
+| --- | --- | --- | --- |
+| `id` | `string` | `nil` |  |
+| `name` | `string` | `—` | The name the group's radios share. From the group's map. |
+| `value` (Required) | `any` | `—` | What this radio submits when chosen. |
+| `selected` | `any` | `nil` | The group's chosen value. This radio is checked when it equals `value`. |
+| `checked` | `boolean` | `nil` | Overrides the comparison of `selected` with `value`. |
+| `invalid` | `boolean` | `false` | Sets `aria-invalid="true"`. From the group's map. |
+| `disabled` | `boolean` | `false` |  |
+| `class` | `any` | `nil` | Merged after the base classes, on the `input`. |
+| `rest` | `global` | `—` | Spread on the `input`: `aria-*` (such as `aria-describedby`), `phx-*`. |
+
+## Keyboard
+
+Pattern: Radio Group
+
+| Key | Action |
+| --- | --- |
+| `Tab`, `Shift+Tab` | Moves focus into the group, to the chosen radio (or the first), and out |
+| `ArrowDown`, `ArrowRight` | Moves to the next radio and chooses it |
+| `ArrowUp`, `ArrowLeft` | Moves to the previous radio and chooses it |
+| `Space` | Chooses the focused radio when none is chosen |

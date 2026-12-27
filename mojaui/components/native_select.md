@@ -1,0 +1,381 @@
+# Native Select
+
+The browser's own select in shadcn's box, with a Lucide chevron and the form field's id, name, value and error state.
+
+```elixir
+defmodule MyAppWeb.NativeSelectBasic do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Label
+  import MyAppWeb.Components.UI.NativeSelect
+
+  @impl true
+  def render(assigns) do
+    assigns =
+      assign(assigns, :fruits, [
+        {"Apple", "apple"},
+        {"Banana", "banana"},
+        {"Mango", "mango"},
+        {"Orange", "orange"}
+      ])
+
+    ~H"""
+    <div id={@id} class="grid w-full max-w-sm gap-6">
+      <div class="grid gap-2">
+        <.label for={"#{@id}-fruit"}>Fruit</.label>
+        <.native_select
+          id={"#{@id}-fruit"}
+          name="fruit"
+          options={@fruits}
+          prompt="Choose a fruit"
+        />
+      </div>
+      <div class="grid gap-2">
+        <.label for={"#{@id}-small"}>Small</.label>
+        <.native_select
+          id={"#{@id}-small"}
+          name="small"
+          size="sm"
+          value="banana"
+          options={@fruits}
+        />
+      </div>
+    </div>
+    """
+  end
+end
+```
+
+## Installation
+
+```bash
+mix moja_ui.add native_select
+```
+
+## Usage
+
+```heex
+<.native_select name="town" prompt="Choose a town" options={["Arusha", "Dodoma", "Mbeya"]} aria-label="Town" />
+```
+
+You can also write the options yourself with `native_select_option/1` and `native_select_optgroup/1`.
+
+## Composition
+
+```text
+native_select
+└── native_select_optgroup
+    └── native_select_option
+```
+
+## Native select or select
+
+The native select uses the phone's own picker and works with no script. Use `select/1` when options need icons, two lines or a styled list.
+
+## Examples
+
+### With groups
+
+Options under headings.
+
+```elixir
+defmodule MyAppWeb.NativeSelectGroups do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Label
+  import MyAppWeb.Components.UI.NativeSelect
+
+  @impl true
+  def render(assigns) do
+    assigns =
+      assign(assigns, :food, [
+        {"Fruit",
+         [
+           {"Apple", "apple"},
+           {"Banana", "banana"},
+           {"Mango", "mango"}
+         ]},
+        {"Vegetables",
+         [
+           {"Carrot", "carrot"},
+           {"Spinach", "spinach"}
+         ]}
+      ])
+
+    ~H"""
+    <div id={@id} class="grid w-full max-w-sm gap-6">
+      <div class="grid gap-2">
+        <.label for={"#{@id}-options"}>Food, from options</.label>
+        <.native_select
+          id={"#{@id}-options"}
+          name="food"
+          options={@food}
+          prompt="Choose a food"
+        />
+      </div>
+
+      <div class="grid gap-2">
+        <.label for={"#{@id}-parts"}>Food, from parts</.label>
+        <.native_select id={"#{@id}-parts"} name="food_parts">
+          <.native_select_optgroup label="Fruit">
+            <.native_select_option value="apple">
+              Apple
+            </.native_select_option>
+            <.native_select_option value="banana" disabled>
+              Banana, sold out
+            </.native_select_option>
+          </.native_select_optgroup>
+          <.native_select_optgroup label="Vegetables">
+            <.native_select_option value="carrot">
+              Carrot
+            </.native_select_option>
+          </.native_select_optgroup>
+        </.native_select>
+      </div>
+    </div>
+    """
+  end
+end
+```
+
+### Disabled
+
+A disabled select.
+
+```elixir
+defmodule MyAppWeb.NativeSelectDisabled do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Label
+  import MyAppWeb.Components.UI.NativeSelect
+
+  @impl true
+  def render(assigns) do
+    assigns =
+      assign(assigns, :fruits, [
+        {"Apple", "apple"},
+        {"Banana", "banana"}
+      ])
+
+    ~H"""
+    <div id={@id} class="grid w-full max-w-sm gap-6">
+      <.native_select
+        id={"#{@id}-bare"}
+        disabled
+        options={@fruits}
+        aria-label="Fruit"
+      />
+      <div class="group grid gap-2" data-disabled="true">
+        <.label for={"#{@id}-labelled"}>
+          Fruit, dimmed with its select
+        </.label>
+        <.native_select id={"#{@id}-labelled"} disabled value="banana" options={@fruits} />
+      </div>
+    </div>
+    """
+  end
+end
+```
+
+### Invalid
+
+A missing choice shows the danger border and says what to pick.
+
+```elixir
+defmodule MyAppWeb.NativeSelectInvalid do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Field
+  import MyAppWeb.Components.UI.NativeSelect
+
+  @impl true
+  def update(assigns, socket) do
+    socket = assign(socket, assigns)
+
+    {:ok,
+     socket
+     |> assign_new(:errors, fn -> ["Choose a town."] end)}
+  end
+
+  @impl true
+  def render(assigns) do
+    ~H"""
+    <div id={@id} class="w-full max-w-xs">
+      <.field :let={c} id={"#{@id}-town"} label="Town" errors={@errors}>
+        <.native_select
+          {c}
+          name="town"
+          prompt="Choose a town"
+          options={["Arusha", "Dodoma", "Mbeya", "Mwanza"]}
+        />
+      </.field>
+    </div>
+    """
+  end
+end
+```
+
+### In a field
+
+In a field, with its error.
+
+```elixir
+defmodule MyAppWeb.NativeSelectWithField do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Field
+  import MyAppWeb.Components.UI.Input
+  import MyAppWeb.Components.UI.NativeSelect
+
+  @impl true
+  def render(assigns) do
+    assigns =
+      assigns
+      |> assign(:errors, ["Choose a country."])
+      |> assign(:countries, [
+        {"Kenya", "ke"},
+        {"Tanzania", "tz"},
+        {"Uganda", "ug"}
+      ])
+
+    ~H"""
+    <div id={@id} class="grid w-full max-w-sm gap-8">
+      <.field :let={c} id={"#{@id}-name"} label="Name">
+        <.input {c} name="name" />
+      </.field>
+
+      <.field
+        :let={c}
+        id={"#{@id}-home"}
+        label="Home country"
+        description="Where you live now."
+      >
+        <.native_select {c} name="home" value="tz" options={@countries} />
+      </.field>
+
+      <.field
+        :let={c}
+        id={"#{@id}-work"}
+        label="Work country"
+        errors={@errors}
+      >
+        <.native_select
+          {c}
+          name="work"
+          options={@countries}
+          prompt="Choose a country"
+        />
+      </.field>
+    </div>
+    """
+  end
+end
+```
+
+### Right to left
+
+The arrow moves to the left edge.
+
+```elixir
+defmodule MyAppWeb.NativeSelectRtl do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.NativeSelect
+
+  @impl true
+  def render(assigns) do
+    ~H"""
+    <div id={@id} dir="rtl" lang="ar" class="w-full max-w-xs">
+      <.native_select
+        id={"#{@id}-city"}
+        name="city_ar"
+        aria-label="المدينة"
+        options={[{"دار السلام", "dar"}, {"أروشا", "arusha"}]}
+      />
+    </div>
+    """
+  end
+end
+```
+
+## About
+
+Markup only, no JavaScript, and the lightest way to choose one option from a
+list. It renders a native `<select>` with `appearance-none` and a Lucide
+`chevron-down` over its end edge, never the browser's arrow. The browser's own
+list opens on a click, and on a phone it is the system picker. Use `select`
+when the list needs search, icons or custom items; use this one when a native
+list is enough, a form must work without scripts, or the page must stay small.
+
+The box is the same as `input`'s and `select`'s trigger: `h-9 w-full
+rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-xs`, so
+the three line up in one column. `size="sm"` gives `h-8`.
+
+Give the options as `options`, in the forms `Phoenix.HTML.Form.options_for_select/2`
+takes: `["Apple", "Banana"]`, `[{"Apple", "apple"}]`, `[Apple: "apple"]`, or
+groups `[{"Fruit", [{"Apple", "apple"}]}]`. `prompt` adds an empty first option.
+Or write `<.native_select_option>` and `<.native_select_optgroup>` in the inner
+block.
+
+    <.native_select id="fruit" name="fruit" value="banana" options={["Apple", "Banana"]} />
+
+Pass `field={@form[:fruit]}` and the id, name and chosen value come from the form
+field. When the field has been used and has errors, the select gets
+`aria-invalid="true"` and the destructive border. Inside `<.field>` the label,
+the description and the error text are wired for you:
+
+    <.field :let={c} field={@form[:fruit]} label="Fruit">
+      <.native_select {c} options={["Apple", "Banana"]} />
+    </.field>
+
+`LiveViewTest`'s `form/3` can drive a native select as it drives any form
+control.
+
+## API Reference
+
+### `<.native_select>`
+
+| Attribute | Type | Default | Description |
+| --- | --- | --- | --- |
+| `id` | `string` | `nil` |  |
+| `name` | `string` | `—` | The name the browser sends. With `field`, it comes from the field. |
+| `value` | `any` | `—` | The chosen value, or a list of them with `multiple`. With `field`, it comes from the field. |
+| `field` | `Phoenix.HTML.FormField` | `—` | A form field, such as `@form[:fruit]`. Gives id, name, value and `aria-invalid`. |
+| `options` | `list` | `[]` | As `Phoenix.HTML.Form.options_for_select/2`: strings, `{label, value}`, a keyword list, or `{group, options}`. |
+| `prompt` | `string` | `nil` | Adds an empty first option with this text, such as "Choose a fruit". |
+| `size` | `"default" \| "sm"` | `"default"` | `default` is `h-9` (36 px), `sm` is `h-8`. |
+| `multiple` | `boolean` | `false` |  |
+| `disabled` | `boolean` | `false` |  |
+| `class` | `any` | `nil` | Merged after the base classes, on the `select`. |
+| `wrapper_class` | `any` | `nil` | Merged after the wrapper's classes. |
+| `rest` | `global` | `—` | Spread on the `select`: `aria-*` (such as `aria-label`), `phx-*`. |
+
+| Slot | Attributes | Description |
+| --- | --- | --- |
+| `inner_block` |  | `native_select_option/1` and `native_select_optgroup/1`, after any `options`. |
+
+### `<.native_select_option>`
+
+| Attribute | Type | Default | Description |
+| --- | --- | --- | --- |
+| `class` | `any` | `nil` |  |
+| `rest` | `global` | `—` |  |
+
+| Slot | Attributes | Description |
+| --- | --- | --- |
+| `inner_block` (Required) |  |  |
+
+### `<.native_select_optgroup>`
+
+| Attribute | Type | Default | Description |
+| --- | --- | --- | --- |
+| `class` | `any` | `nil` |  |
+| `rest` | `global` | `—` |  |
+
+| Slot | Attributes | Description |
+| --- | --- | --- |
+| `inner_block` (Required) |  |  |
+
+## Keyboard
+
+Pattern: none

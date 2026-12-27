@@ -1,0 +1,523 @@
+# Input OTP
+
+Sehemu ya msimbo wa mara moja: sehemu moja halisi ya kuandika inayochorwa kama mstari wa visanduku, yenye makundi, kubandika msimbo mzima na tukio la kukamilika.
+
+```elixir
+defmodule MyAppWeb.InputOtpBasic do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.InputOtp
+  import MyAppWeb.Components.UI.Label
+
+  @impl true
+  def mount(socket), do: {:ok, assign(socket, tick: 0, entered: nil, completions: 0)}
+
+  # on_complete: the last slot was filled by the person.
+  @impl true
+  def handle_event("complete", %{"value" => value}, socket) do
+    {:noreply, assign(socket, entered: value, completions: socket.assigns.completions + 1)}
+  end
+
+  @impl true
+  def render(assigns) do
+    ~H"""
+    <div id={@id} class="flex flex-col gap-4">
+      <div class="grid gap-2">
+        <.label for={"#{@id}-code"}>Verification code</.label>
+        <.input_otp
+          id={"#{@id}-code"}
+          name="code"
+          length={6}
+          on_complete="complete"
+          target={@myself}
+        />
+      </div>
+      <p class="text-sm text-muted-foreground">
+        Full code:
+        <span id={"#{@id}-entered"} class="font-medium text-foreground">{@entered}</span>
+        <span id={"#{@id}-completions"} class="sr-only">{@completions}</span>
+      </p>
+    </div>
+    """
+  end
+end
+```
+
+## Usakinishaji
+
+```bash
+mix moja_ui.add input_otp
+```
+
+## Matumizi
+
+`input_otp/1` ni sehemu moja halisi ya kuandika inayochorwa kama visanduku tofauti. Ipe `id`, `name` au uga wa fomu, `length`, na `label` kwa visoma skrini.
+
+```heex
+<.input_otp id="code" name="code" length={6} groups={[3, 3]} label="Msimbo wa uthibitisho" />
+```
+
+## Muundo
+
+`groups` inakuchorea nafasi na vitenganishi. Kuvichora mwenyewe, tumia sehemu zake.
+
+```text
+input_otp
+├── input_otp_group
+│   └── input_otp_slot (index)
+└── input_otp_separator
+```
+
+## Ufikivu
+
+Visoma skrini vinakutana na uga mmoja wa maandishi, si sita. Kubandika na pendekezo la msimbo la simu vinaujaza kwa hatua moja.
+
+## Mifano
+
+### Na kitenganishi
+
+Gawa msimbo mrefu katika makundi yanayosomeka kwa urahisi.
+
+```elixir
+defmodule MyAppWeb.InputOtpSeparator do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.InputOtp
+  import MyAppWeb.Components.UI.Label
+
+  @impl true
+  def render(assigns) do
+    ~H"""
+    <div id={@id} class="grid gap-2">
+      <.label for={"#{@id}-code"}>Verification code</.label>
+      <.input_otp id={"#{@id}-code"} name="code" length={6} groups={[3, 3]} />
+      <p class="text-sm text-muted-foreground">
+        Six digits, in two groups of three.
+      </p>
+    </div>
+    """
+  end
+end
+```
+
+### Tarakimu nne
+
+Msimbo mfupi kama PIN.
+
+```elixir
+defmodule MyAppWeb.InputOtpFourDigits do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.InputOtp
+
+  @impl true
+  def render(assigns) do
+    ~H"""
+    <div id={@id} class="flex justify-center">
+      <.input_otp
+        id={"#{@id}-pin"}
+        name="pin"
+        length={4}
+        label="Four digit PIN"
+      />
+    </div>
+    """
+  end
+end
+```
+
+### Herufi na tarakimu
+
+Mtindo unaokubali herufi na tarakimu.
+
+```elixir
+defmodule MyAppWeb.InputOtpAlphanumeric do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.InputOtp
+  import MyAppWeb.Components.UI.Label
+
+  @impl true
+  def render(assigns) do
+    ~H"""
+    <div id={@id} class="grid gap-2">
+      <.label for={"#{@id}-code"}>Backup code</.label>
+      <.input_otp id={"#{@id}-code"} name="backup" length={6} pattern="alphanumeric" />
+      <p class="text-sm text-muted-foreground">
+        Letters and digits are allowed.
+      </p>
+    </div>
+    """
+  end
+end
+```
+
+### Mtindo
+
+Mtindo unaamua herufi zipi zinaweza kuandikwa: tarakimu tu, au herufi na tarakimu.
+
+```elixir
+defmodule MyAppWeb.InputOtpPattern do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.InputOtp
+
+  @impl true
+  def render(assigns) do
+    ~H"""
+    <div id={@id} class="flex flex-col items-center gap-6">
+      <div class="grid justify-items-center gap-2">
+        <p class="text-sm font-medium">Digits only</p>
+        <.input_otp
+          id={"#{@id}-digits"}
+          name="digits"
+          length={4}
+          pattern="digits"
+          label="Digits only"
+        />
+      </div>
+      <div class="grid justify-items-center gap-2">
+        <p class="text-sm font-medium">Letters and digits</p>
+        <.input_otp
+          id={"#{@id}-mixed"}
+          name="mixed"
+          length={4}
+          pattern="alphanumeric"
+          label="Letters and digits"
+        />
+      </div>
+    </div>
+    """
+  end
+end
+```
+
+### Imezimwa
+
+Uga wa msimbo uliozimwa unaonyesha thamani yake bila kupokea maandishi.
+
+```elixir
+defmodule MyAppWeb.InputOtpDisabled do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.InputOtp
+
+  @impl true
+  def render(assigns) do
+    ~H"""
+    <div id={@id} class="flex justify-center">
+      <.input_otp
+        id={"#{@id}-code"}
+        name="code"
+        value="4821"
+        length={6}
+        disabled
+        label="Code already used"
+      />
+    </div>
+    """
+  end
+end
+```
+
+### Si sahihi
+
+Msimbo usio sahihi unapata mpaka wa hatari na ujumbe unaoeleza cha kufanya.
+
+```elixir
+defmodule MyAppWeb.InputOtpInvalid do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.InputOtp
+
+  @impl true
+  def render(assigns) do
+    ~H"""
+    <div id={@id} class="flex flex-col items-center gap-2">
+      <.input_otp
+        id={"#{@id}-code"}
+        name="code"
+        value="000000"
+        length={6}
+        groups={[3, 3]}
+        invalid
+        label="Verification code"
+        aria-describedby={"#{@id}-error"}
+      />
+      <p id={"#{@id}-error"} class="text-sm text-destructive">
+        That code is not right. Ask for a new one.
+      </p>
+    </div>
+    """
+  end
+end
+```
+
+### Ndani ya fomu
+
+Seva inakagua msimbo na kuonyesha kosa chini ya uga.
+
+```elixir
+defmodule MyAppWeb.InputOtpForm do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Button
+  import MyAppWeb.Components.UI.Field
+  import MyAppWeb.Components.UI.InputOtp
+
+  @impl true
+  def update(assigns, socket) do
+    {:ok,
+     socket
+     |> assign(assigns)
+     |> assign_new(:form, fn -> to_form(%{}, as: "verify") end)
+     |> assign_new(:verified, fn -> false end)}
+  end
+
+  @impl true
+  def handle_event("validate", %{"verify" => params}, socket) do
+    {:noreply, assign(socket, form: to_form(params, as: "verify", errors: errors(params)))}
+  end
+
+  def handle_event("save", %{"verify" => params}, socket) do
+    # A submit counts the field as used, so its error shows.
+    params = Map.reject(params, fn {key, _} -> String.starts_with?(key, "_unused_") end)
+
+    case errors(params) do
+      [] ->
+        {:noreply, assign(socket, verified: true, form: to_form(params, as: "verify"))}
+
+      errors ->
+        {:noreply,
+         assign(socket, verified: false, form: to_form(params, as: "verify", errors: errors))}
+    end
+  end
+
+  defp errors(%{"code" => code}) when byte_size(code) >= 6, do: []
+  defp errors(%{"code" => ""}), do: [code: {"can't be blank", []}]
+
+  defp errors(_params),
+    do: [
+      code:
+        {"should be at least %{count} character(s)", [count: 6, validation: :length, kind: :min]}
+    ]
+
+  @impl true
+  def render(assigns) do
+    ~H"""
+    <div id={@id} class="w-full max-w-sm">
+      <.form
+        for={@form}
+        id={"#{@id}-form"}
+        phx-change="validate"
+        phx-submit="save"
+        phx-target={@myself}
+        class="grid gap-6"
+      >
+        <.field
+          :let={c}
+          field={@form[:code]}
+          label="Verification code"
+          description="We sent it to your phone."
+        >
+          <.input_otp {c} length={6} groups={[3, 3]} />
+        </.field>
+        <.button type="submit" class="w-fit">Verify</.button>
+        <p :if={@verified} id={"#{@id}-verified"} role="status" class="text-sm font-medium">
+          Code accepted.
+        </p>
+      </.form>
+    </div>
+    """
+  end
+end
+```
+
+### Thamani iliyowekwa na seva
+
+Seva inamiliki thamani na inaweza kuijaza au kuifuta.
+
+```elixir
+defmodule MyAppWeb.InputOtpServerValue do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Button
+  import MyAppWeb.Components.UI.InputOtp
+  import MyAppWeb.Components.UI.Label
+
+  @impl true
+  def mount(socket), do: {:ok, assign(socket, tick: 0, value: nil, completions: 0)}
+
+  @impl true
+  def handle_event("set", %{"code" => code}, socket) do
+    {:noreply, assign(socket, :value, if(code == "", do: nil, else: code))}
+  end
+
+  # on_complete: only the person's typing sends it, never a value set here.
+  def handle_event("complete", %{"value" => value}, socket) do
+    {:noreply, assign(socket, value: value, completions: socket.assigns.completions + 1)}
+  end
+
+  @impl true
+  def render(assigns) do
+    ~H"""
+    <div id={@id} class="flex flex-col gap-4">
+      <div class="grid gap-2">
+        <.label for={"#{@id}-code"}>Verification code</.label>
+        <.input_otp
+          id={"#{@id}-code"}
+          name="code"
+          value={@value}
+          on_complete="complete"
+          target={@myself}
+        />
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <.button
+          variant="outline"
+          size="sm"
+          id={"#{@id}-set"}
+          phx-click="set"
+          phx-value-code="123456"
+          phx-target={@myself}
+        >
+          Fill with 123456
+        </.button>
+        <.button
+          variant="outline"
+          size="sm"
+          id={"#{@id}-clear"}
+          phx-click="set"
+          phx-value-code=""
+          phx-target={@myself}
+        >
+          Clear
+        </.button>
+      </div>
+      <p class="text-sm text-muted-foreground">
+        Value on the server:
+        <span id={"#{@id}-value"} class="font-medium text-foreground">{@value}</span>
+        <span id={"#{@id}-completions"} class="sr-only">{@completions}</span>
+        <span id={"#{@id}-tick"} class="sr-only">{@tick}</span>
+      </p>
+    </div>
+    """
+  end
+end
+```
+
+### Kulia kwenda kushoto
+
+Misimbo husomwa kushoto kwenda kulia hata kwenye ukurasa wa kulia kwenda kushoto, kwa hiyo uga wenyewe ubaki hivyo.
+
+```elixir
+defmodule MyAppWeb.InputOtpRtl do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.InputOtp
+
+  @impl true
+  def render(assigns) do
+    ~H"""
+    <div id={@id} dir="rtl" lang="ar" class="flex flex-col items-center gap-2">
+      <p class="text-sm">{"رمز التحقق"}</p>
+      <div dir="ltr">
+        <.input_otp
+          id={"#{@id}-code"}
+          name="code_ar"
+          length={6}
+          groups={[3, 3]}
+          label="رمز التحقق"
+        />
+      </div>
+    </div>
+    """
+  end
+end
+```
+
+## Kuhusu
+
+HTML pamoja na hook yetu (`.InputOtp`) iliyo ndani ya faili ya kijenzi, bila UI SDK. Inafuata `input-otp` ya shadcn. Haina mtindo wa APG.
+
+`<input>` moja ya asili ndiyo inayobeba thamani, kwa hiyo fomu, ujazaji wa kiotomatiki na teknolojia saidizi huona sehemu ya kawaida ya maandishi yenye jina `name`, `autocomplete="one-time-code"` na kibodi ya namba kwenye simu. Imelala juu ya visanduku bila kuonekana; visanduku vinaonyesha tu kilichomo. Visanduku vimefichwa kwa teknolojia saidizi, ambayo husoma sehemu ya kuandika.
+
+```heex
+<.field :let={c} field={@form[:code]} label="Msimbo wa uthibitisho">
+  <.input_otp {c} length={6} on_complete="verify" />
+</.field>
+```
+
+`length` ni idadi ya visanduku (chaguo-msingi `6`). `groups` huvigawanya, na kitenganishi huwekwa kati ya makundi: `groups={[3, 3]}` huchora `000-000`. Jumla ya ukubwa lazima iwe sawa na `length`.
+
+`pattern` ni `"digits"` (kawaida) au `"alphanumeric"`. Kitufe ambacho muundo hauruhusu hupuuzwa, na msimbo uliobandikwa au kujazwa kiotomatiki hutolewa kila kisichoruhusiwa (`"123 456"` huwa `123456`). Kubandika msimbo mzima hujaza visanduku vyote, kaneti ilipokuwa popote.
+
+`on_complete` ni jina la tukio au `%JS{}`, hutumwa pale kuandika, kubandika au kujaza kiotomatiki kwa mtu kunapojaza kisanduku cha mwisho. Hupokea `%{"id" => id, "value" => msimbo}`. Thamani ambayo seva imeweka haitumi tukio hili.
+
+### Seva ndiyo inayomiliki thamani
+
+`value` (au thamani ya uga wa fomu) hufika kwenye ukurasa kupitia `data-moja-value` na huandikwa kwenye sehemu ya kuandika bila tukio, kwa hiyo hakuna mrudisho. Baada ya kiraka msimbo ambao mtu ameandika hubaki; hubadilishwa tu pale thamani ya seva inapobadilika tangu kiraka cha mwisho. Ndani ya fomu, `phx-change` hupokea msimbo ulioandikwa kama kwa sehemu yoyote ya maandishi.
+
+Sehemu ya kuandika haina maandishi yanayoonekana yenyewe. Ipe jina kwa `<.label for={id}>`, `<.field>` au `label` (`aria-label`). Makosa kutoka kwa `field` huonekana tu baada ya sehemu kutumika, na huipa sehemu `aria-invalid` na kila kisanduku mpaka wa rangi ya hatari.
+
+Kishale bandia hupepesa kupitia Web Animations API, si kwa CSS, kwa hiyo kijenzi hakihitaji sheria ya mtindo; hakipepesi mtu anapoomba mwendo mdogo.
+
+## Marejeo ya API
+
+### `<.input_otp>`
+
+| Sifa | Aina | Chaguo-msingi | Maelezo |
+| --- | --- | --- | --- |
+| `id` | `string` | `nil` | id ya sehemu ya kuandika, ili `<label for>` iipe jina. Kipengele cha hook ni `"#{id}-root"`. |
+| `name` | `string` | `—` | jina ambalo msimbo hutumwa nalo. Ukiweka `field`, linatoka kwenye uga. |
+| `value` | `any` | `—` | msimbo ambao seva inao. Ukiweka `field`, unatoka kwenye uga. Ukiwa mrefu kuliko `length` hukatwa. |
+| `field` | `Phoenix.HTML.FormField` | `—` | uga wa fomu, kama `@form[:code]`. Unatoa id, jina, thamani na `aria-invalid`. |
+| `length` | `integer` | `6` | idadi ya visanduku. |
+| `groups` | `list` | `nil` | visanduku kwa kila kundi, kama `[3, 3]`. Kitenganishi huchorwa kati ya makundi. Jumla ni `length`. |
+| `pattern` | `"digits" \| "alphanumeric"` | `"digits"` | `digits` (kibodi ya namba) au `alphanumeric` (herufi na tarakimu). |
+| `label` | `string` | `nil` | jina linalosomwa na visoma skrini, halionyeshwi. Liache ikiwa `<.label for>` au `<.field>` tayari inaipa jina. |
+| `disabled` | `boolean` | `false` | huzima sehemu ya kuandika. |
+| `invalid` | `boolean` | `false` | Draws the slots as invalid. With `field`, it follows the field's errors. |
+| `on_complete` | `any` | `nil` | jina la tukio au `%JS{}`; hupokea `%{"id" => id, "value" => msimbo}`. |
+| `target` | `any` | `nil` | `phx-target` kwa `on_complete`. |
+| `class` | `any` | `nil` | huunganishwa na madarasa ya kipengele cha msingi. |
+| `rest` | `global` | `—` | sifa nyingine zinazopelekwa kwenye `input`: `aria-*`, `autofocus`, `required`, `phx-*`. |
+
+### `<.input_otp_group>`
+
+| Sifa | Aina | Chaguo-msingi | Maelezo |
+| --- | --- | --- | --- |
+| `class` | `any` | `nil` | madarasa ya ziada, yanaunganishwa mwisho. |
+| `rest` | `global` | `—` | sifa nyingine, huwekwa kwenye kipengele. |
+
+| Nafasi | Sifa | Maelezo |
+| --- | --- | --- |
+| `inner_block` (Inahitajika) |  | visanduku vya kundi. |
+
+### `<.input_otp_slot>`
+
+| Sifa | Aina | Chaguo-msingi | Maelezo |
+| --- | --- | --- | --- |
+| `index` (Inahitajika) | `integer` | `—` | mahali pake katika msimbo, kuanzia 0. |
+| `char` | `string` | `nil` | herufi ambayo seva huchora ndani yake. |
+| `class` | `any` | `nil` | madarasa ya ziada, yanaunganishwa mwisho. |
+| `rest` | `global` | `—` | sifa nyingine, huwekwa kwenye kipengele. |
+
+### `<.input_otp_separator>`
+
+| Sifa | Aina | Chaguo-msingi | Maelezo |
+| --- | --- | --- | --- |
+| `class` | `any` | `nil` | madarasa ya ziada. |
+| `rest` | `global` | `—` | sifa nyingine, huwekwa kwenye kipengele. |
+
+## Kibodi
+
+Mtindo: hakuna
+
+| Kitufe | Kitendo |
+| --- | --- |
+| `ArrowLeft`, `ArrowRight` | Huhamia kisanduku kilichotangulia au kinachofuata (hubadilishana kwa maandishi ya kulia-kwenda-kushoto) |
+| `Home`, `End` | Huhamia kisanduku cha kwanza, au cha kwanza kilicho tupu (cha mwisho kikiwa kimejaa) |
+| `Backspace` | Hufuta kisanduku kilicho kabla ya kaneti, au kilichochaguliwa, na kurudi nyuma |
+| `Delete` | Hufuta kisanduku kilichochaguliwa |
+| Tarakimu (herufi au tarakimu kwa `alphanumeric`) | Hujaza kisanduku na kuendelea |

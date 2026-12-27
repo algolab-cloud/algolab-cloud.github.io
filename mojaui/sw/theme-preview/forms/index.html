@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html phx-r lang="sw">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="csrf-token" content="page">
+    <title phx-r data-default="MojaUI" data-suffix=" · MojaUI">Onyesho · MojaUI</title>
+
+    <script>
+      (() => {
+        const root = document.documentElement;
+        const apply = (theme) => {
+          root.classList.toggle("dark", theme === "dark");
+          root.setAttribute("data-theme", theme);
+          root.style.colorScheme = theme;
+        };
+        let theme =
+          root.getAttribute("data-theme-forced") || new URLSearchParams(location.search).get("theme");
+        // Inside a page of the site (a frame), the site's switch is followed.
+        if (!theme) {
+          window.addEventListener("storage", (e) => {
+            if (e.key === "moja-docs:theme" && (e.newValue === "dark" || e.newValue === "light")) apply(e.newValue);
+          });
+        }
+        if (theme !== "dark" && theme !== "light") {
+          try { theme = localStorage.getItem("moja-docs:theme"); } catch (_) { theme = null; }
+        }
+        if (theme !== "dark" && theme !== "light") {
+          theme = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        }
+        apply(theme);
+      })();
+      // window.__mojaPushes counts the LiveView events this page pushes to the
+      // server (the "event" messages on the socket), for no-echo checks. A slow
+      // WebSocket makes Phoenix go on over long polling, which posts one message
+      // a line.
+      (() => {
+        window.__mojaPushes = 0;
+        const count = (raw) => {
+          try {
+            const msg = JSON.parse(raw);
+            if (Array.isArray(msg) && msg[3] === "event") window.__mojaPushes += 1;
+          } catch (_) {}
+        };
+        const send = WebSocket.prototype.send;
+        WebSocket.prototype.send = function (data) {
+          if (typeof data === "string") count(data);
+          return send.call(this, data);
+        };
+        const post = XMLHttpRequest.prototype.send;
+        XMLHttpRequest.prototype.send = function (body) {
+          if (typeof body === "string") body.split("\n").forEach(count);
+          return post.call(this, body);
+        };
+      })();
+    </script>
+    <link phx-track-static rel="stylesheet" href="/mojaui/assets/css/app-ca138fc5f9.css">
+
+    <style id="site-theme">
+:root {
+  --accent: oklch(0.97 0 0);
+  --accent-foreground: oklch(0.205 0 0);
+  --background: oklch(1 0 0);
+  --border: oklch(0.922 0 0);
+  --border-width: 1px;
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.145 0 0);
+  --chart-1: oklch(0.45 0.18 260);
+  --chart-2: oklch(0.65 0.16 55);
+  --chart-3: oklch(0.625 0.11 185);
+  --chart-4: oklch(0.45 0.19 345);
+  --chart-5: oklch(0.675 0.2 300);
+  --density: 0.25rem;
+  --destructive: oklch(0.577 0.245 27.325);
+  --elevation-1: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+  --elevation-2: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+  --elevation-3: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+  --elevation-4: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+  --font-body: initial;
+  --font-heading: initial;
+  --foreground: oklch(0.145 0 0);
+  --info: oklch(0.546 0.245 262.881);
+  --info-foreground: oklch(0.985 0 0);
+  --input: oklch(0.922 0 0);
+  --link: var(--primary);
+  --menu: var(--popover);
+  --menu-accent: var(--accent);
+  --menu-accent-foreground: var(--accent-foreground);
+  --menu-accent-muted: var(--muted-foreground);
+  --menu-backdrop: none;
+  --menu-border: var(--border);
+  --menu-destructive: var(--destructive);
+  --menu-foreground: var(--popover-foreground);
+  --menu-muted-foreground: var(--muted-foreground);
+  --muted: oklch(0.97 0 0);
+  --muted-foreground: oklch(0.54 0 0);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.145 0 0);
+  --primary: oklch(0.205 0 0);
+  --primary-foreground: oklch(0.985 0 0);
+  --radius: 0.625rem;
+  --ring: oklch(0.556 0 0);
+  --secondary: oklch(0.97 0 0);
+  --secondary-foreground: oklch(0.205 0 0);
+  --sidebar: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.97 0 0);
+  --sidebar-accent-foreground: oklch(0.205 0 0);
+  --sidebar-border: oklch(0.922 0 0);
+  --sidebar-foreground: oklch(0.145 0 0);
+  --sidebar-primary: oklch(0.205 0 0);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-ring: oklch(0.556 0 0);
+  --success: oklch(0.527 0.154 150.069);
+  --success-foreground: oklch(0.985 0 0);
+  --warning: oklch(0.555 0.163 48.998);
+  --warning-foreground: oklch(0.985 0 0);
+}
+.dark,
+[data-theme="dark"] {
+  --accent: oklch(0.269 0 0);
+  --accent-foreground: oklch(0.985 0 0);
+  --background: oklch(0.145 0 0);
+  --border: oklch(1 0 0 / 10%);
+  --card: oklch(0.205 0 0);
+  --card-foreground: oklch(0.985 0 0);
+  --chart-1: oklch(0.525 0.21 260);
+  --chart-2: oklch(0.65 0.16 55);
+  --chart-3: oklch(0.675 0.13 170);
+  --chart-4: oklch(0.55 0.21 350);
+  --chart-5: oklch(0.69 0.18 300);
+  --destructive: oklch(0.704 0.191 22.216);
+  --foreground: oklch(0.985 0 0);
+  --info: oklch(0.707 0.165 254.624);
+  --info-foreground: oklch(0.145 0 0);
+  --input: oklch(1 0 0 / 15%);
+  --link: var(--primary);
+  --menu: var(--popover);
+  --menu-accent: var(--accent);
+  --menu-accent-foreground: var(--accent-foreground);
+  --menu-accent-muted: var(--muted-foreground);
+  --menu-border: var(--border);
+  --menu-destructive: var(--destructive);
+  --menu-foreground: var(--popover-foreground);
+  --menu-muted-foreground: var(--muted-foreground);
+  --muted: oklch(0.269 0 0);
+  --muted-foreground: oklch(0.708 0 0);
+  --popover: oklch(0.205 0 0);
+  --popover-foreground: oklch(0.985 0 0);
+  --primary: oklch(0.922 0 0);
+  --primary-foreground: oklch(0.205 0 0);
+  --ring: oklch(0.556 0 0);
+  --secondary: oklch(0.269 0 0);
+  --secondary-foreground: oklch(0.985 0 0);
+  --sidebar: oklch(0.205 0 0);
+  --sidebar-accent: oklch(0.269 0 0);
+  --sidebar-accent-foreground: oklch(0.985 0 0);
+  --sidebar-border: oklch(1 0 0 / 10%);
+  --sidebar-foreground: oklch(0.985 0 0);
+  --sidebar-primary: oklch(0.488 0.243 264.376);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-ring: oklch(0.556 0 0);
+  --success: oklch(0.723 0.219 149.579);
+  --success-foreground: oklch(0.145 0 0);
+  --warning: oklch(0.828 0.189 84.429);
+  --warning-foreground: oklch(0.145 0 0);
+}
+
+    </style>
+    <script defer src="/mojaui/assets/js/static-ba62dbf39f.js" data-echarts="/mojaui/assets/js/echarts-da44d01710.js"></script><script defer src="/mojaui/assets/js/site-efaeda9e3b.js"></script><script defer src="/mojaui/assets/js/site-sw-b988bf2c1b.js"></script><script defer src="/mojaui/assets/js/page-423-3ae3006070.js"></script><script defer src="/mojaui/assets/js/page-423-sw-ad3432d430.js"></script>
+  <script>
+  try {
+    const css = parent.document.getElementById("theme-builder")?.dataset.css;
+    if (css) document.getElementById("site-theme").textContent = css;
+  } catch (_) {}
+</script>
+</head>
+  <body class="min-h-svh bg-background text-foreground antialiased">
+    <div id="phx-page-0" data-phx-main data-phx-session="page" data-phx-static=""><main phx-r id="scene-forms" aria-label="Onyesho" class="grid items-start gap-6 p-4 md:grid-cols-2 md:p-6 lg:grid-cols-3">
+  
+  <h1 class="sr-only">Fomu</h1>
+  <div class="grid gap-6">
+    <div phx-r data-slot="card" data-size="default" class="group/card flex flex-col gap-[var(--card-spacing)] rounded-xl border bg-card py-[var(--card-spacing)] text-card-foreground shadow-sm [--card-spacing:1.5rem]">
+  
+      <div phx-r data-slot="card-header" class="@container/card-header grid auto-rows-min grid-rows-[auto_auto] items-start gap-2 px-[var(--card-spacing)] has-data-[slot=card-action]:grid-cols-[1fr_auto] [.border-b]:pb-[var(--card-spacing)]">
+  
+        <div phx-r data-slot="card-title" class="leading-none font-semibold group-data-[size=sm]/card:text-sm">
+  Menyu
+</div>
+        <div phx-r data-slot="card-description" class="text-sm text-muted-foreground">
+  
+          Zifungue: hizi ni sehemu halisi.
+        
+</div>
+      
+</div>
+      <div phx-r data-slot="card-content" class="px-[var(--card-spacing)] grid min-h-80 content-start gap-4">
+  
+        <div phx-r id="scene-menu" data-moja-id="scene-menu" class="inline-block" data-moja-root="ignore" phx-update="ignore" data-moja-value="" data-moja-open="true" data-moja-items="" data-slot="dropdown-menu">
+  
+  <ui-menu phx-r data-moja-el id="scene-menu-menu" class="contents" presentation="auto" pending-announcement="Inapakia">
+    
+  <ui-menu-trigger phx-r data-slot="dropdown-menu-trigger" class="inline-flex w-fit">
+  
+    <span phx-r class="inline-flex h-9 items-center gap-2 rounded-md border bg-background px-4 text-sm font-medium shadow-xs dark:border-input dark:bg-input/30">
+      Oda 1042 <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0" aria-hidden="true">
+  
+  <path phx-r d="m6 9 6 6 6-6"></path>
+
+</svg>
+    </span>
+  
+</ui-menu-trigger>
+  <ui-menu-content phx-r hidden data-slot="dropdown-menu-content" side="bottom" align="start" align-offset="0" side-offset="4" class="z-50 m-0 max-h-(--available-height) min-w-[8rem] origin-(--transform-origin) overflow-x-hidden overflow-y-auto rounded-md border bg-popover p-1 text-popover-foreground shadow-md transition-[opacity,scale] duration-100 data-starting-style:scale-95 data-starting-style:opacity-0 data-ending-style:scale-95 data-ending-style:opacity-0 motion-reduce:transition-none w-56">
+  
+    <ui-menu-group-label phx-r data-slot="dropdown-menu-label" class="block px-2 py-1.5 text-sm font-medium data-inset:ps-8">
+  Oda
+</ui-menu-group-label>
+    
+<ui-menu-item phx-r data-slot="dropdown-menu-item" data-variant="default" class="relative flex cursor-default items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-hidden select-none data-highlighted:bg-accent data-highlighted:text-accent-foreground data-disabled:pointer-events-none data-disabled:opacity-50 data-inset:ps-8 data-[variant=destructive]:text-destructive data-[variant=destructive]:data-highlighted:bg-destructive/10 data-[variant=destructive]:data-highlighted:text-destructive dark:data-[variant=destructive]:data-highlighted:bg-destructive/20 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 [&amp;_svg:not([class*=&#39;text-&#39;])]:text-muted-foreground data-[variant=destructive]:*:[svg]:text-destructive!">
+  
+      <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg> Weka kuwa imelipwa
+      <span phx-r data-slot="dropdown-menu-shortcut" class="ms-auto text-xs tracking-widest text-muted-foreground">
+  ⌘P
+</span>
+    
+</ui-menu-item>
+    
+<ui-menu-item phx-r data-slot="dropdown-menu-item" data-variant="default" class="relative flex cursor-default items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-hidden select-none data-highlighted:bg-accent data-highlighted:text-accent-foreground data-disabled:pointer-events-none data-disabled:opacity-50 data-inset:ps-8 data-[variant=destructive]:text-destructive data-[variant=destructive]:data-highlighted:bg-destructive/10 data-[variant=destructive]:data-highlighted:text-destructive dark:data-[variant=destructive]:data-highlighted:bg-destructive/20 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 [&amp;_svg:not([class*=&#39;text-&#39;])]:text-muted-foreground data-[variant=destructive]:*:[svg]:text-destructive!">
+  
+      <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0" aria-hidden="true">
+  
+  <path phx-r d="M12 15V3"></path>
+  <path phx-r d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+  <path phx-r d="m7 10 5 5 5-5"></path>
+
+</svg> Risiti
+      <span phx-r data-slot="dropdown-menu-shortcut" class="ms-auto text-xs tracking-widest text-muted-foreground">
+  ⌘R
+</span>
+    
+</ui-menu-item>
+    <ui-menu-separator phx-r data-slot="dropdown-menu-separator" class="-mx-1 my-1 block h-px bg-border"></ui-menu-separator>
+    <ui-menu-checkbox-item phx-r data-slot="dropdown-menu-checkbox-item" value="urgent" default-checked class="relative flex cursor-default items-center gap-2 rounded-sm py-1.5 ps-8 pe-2 text-sm outline-hidden select-none data-highlighted:bg-accent data-highlighted:text-accent-foreground data-disabled:pointer-events-none data-disabled:opacity-50 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4">
+  <span class="pointer-events-none absolute start-2 flex size-3.5 items-center justify-center">
+    <ui-menu-item-indicator>
+      <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 size-4" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+    </ui-menu-item-indicator>
+  </span>
+  
+      Haraka
+    
+</ui-menu-checkbox-item>
+    <ui-menu-separator phx-r data-slot="dropdown-menu-separator" class="-mx-1 my-1 block h-px bg-border"></ui-menu-separator>
+    
+<ui-menu-item phx-r data-slot="dropdown-menu-item" data-variant="destructive" class="relative flex cursor-default items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-hidden select-none data-highlighted:bg-accent data-highlighted:text-accent-foreground data-disabled:pointer-events-none data-disabled:opacity-50 data-inset:ps-8 data-[variant=destructive]:text-destructive data-[variant=destructive]:data-highlighted:bg-destructive/10 data-[variant=destructive]:data-highlighted:text-destructive dark:data-[variant=destructive]:data-highlighted:bg-destructive/20 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 [&amp;_svg:not([class*=&#39;text-&#39;])]:text-muted-foreground data-[variant=destructive]:*:[svg]:text-destructive!">
+  
+      <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0" aria-hidden="true">
+  
+  <path phx-r d="M18 6 6 18"></path>
+  <path phx-r d="m6 6 12 12"></path>
+
+</svg> Ghairi oda
+    
+</ui-menu-item>
+  
+</ui-menu-content>
+
+  </ui-menu>
+
+</div>
+      
+</div>
+    
+</div>
+    <div phx-r data-slot="card" data-size="default" class="group/card flex flex-col gap-[var(--card-spacing)] rounded-xl border bg-card py-[var(--card-spacing)] text-card-foreground shadow-sm [--card-spacing:1.5rem]">
+  
+      <div phx-r data-slot="card-content" class="px-[var(--card-spacing)] grid gap-4">
+  
+        <div phx-r id="scene-place-h6hl0" data-moja-id="scene-place" class="" data-moja-root="ignore" phx-update="ignore" data-moja-value="" data-moja-open="false" data-moja-items="" data-moja-describedby="" data-moja-invalid="false" data-moja-select>
+  
+  <ui-select phx-r data-moja-el id="scene-place" name="place" placeholder="Chagua mahali">
+    <ui-select-label class="sr-only">Mahali</ui-select-label>
+    <ui-select-trigger>
+      <button type="button" id="scene-place-trigger" data-size="default" data-placeholder class="flex items-center justify-between gap-2 rounded-md border border-input bg-transparent px-3 py-1 text-sm whitespace-nowrap shadow-xs transition-[color,box-shadow] disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 data-placeholder:text-muted-foreground dark:bg-input/30 dark:hover:bg-input/50 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 [&amp;_svg:not([class*=&#39;text-&#39;])]:text-muted-foreground h-9 w-full">
+        <ui-select-value class="line-clamp-1 flex items-center gap-2 data-placeholder:text-muted-foreground in-[ui-select:not(:defined)]:hidden"></ui-select-value>
+        <span aria-hidden="true" class="hidden truncate in-[ui-select:not(:defined)]:block">
+          Chagua mahali
+        </span>
+        <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 size-4 opacity-50" aria-hidden="true">
+  
+  <path phx-r d="m6 9 6 6 6-6"></path>
+
+</svg>
+      </button>
+    </ui-select-trigger>
+    <ui-select-content id="scene-place-content" side="bottom" align="start" side-offset="4" hidden class="relative z-50 m-0 max-h-(--available-height) min-w-(--anchor-width) origin-(--transform-origin) overflow-x-hidden overflow-y-auto rounded-md border bg-popover p-1 text-popover-foreground shadow-md">
+      
+        
+            <ui-select-item phx-r value="Sokoni" class="relative flex w-full cursor-default items-center gap-2 rounded-sm py-1.5 ps-2 pe-8 text-sm outline-hidden select-none data-highlighted:bg-accent data-highlighted:text-accent-foreground data-disabled:pointer-events-none data-disabled:opacity-50 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 [&amp;_svg:not([class*=&#39;text-&#39;])]:text-muted-foreground">
+  Sokoni
+  <ui-select-item-indicator class="absolute end-2 flex size-3.5 items-center justify-center">
+    <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 size-4" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+  </ui-select-item-indicator>
+</ui-select-item>
+        
+      
+        
+            <ui-select-item phx-r value="Mjini" class="relative flex w-full cursor-default items-center gap-2 rounded-sm py-1.5 ps-2 pe-8 text-sm outline-hidden select-none data-highlighted:bg-accent data-highlighted:text-accent-foreground data-disabled:pointer-events-none data-disabled:opacity-50 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 [&amp;_svg:not([class*=&#39;text-&#39;])]:text-muted-foreground">
+  Mjini
+  <ui-select-item-indicator class="absolute end-2 flex size-3.5 items-center justify-center">
+    <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 size-4" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+  </ui-select-item-indicator>
+</ui-select-item>
+        
+      
+        
+            <ui-select-item phx-r value="Mtandaoni" class="relative flex w-full cursor-default items-center gap-2 rounded-sm py-1.5 ps-2 pe-8 text-sm outline-hidden select-none data-highlighted:bg-accent data-highlighted:text-accent-foreground data-disabled:pointer-events-none data-disabled:opacity-50 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 [&amp;_svg:not([class*=&#39;text-&#39;])]:text-muted-foreground">
+  Mtandaoni
+  <ui-select-item-indicator class="absolute end-2 flex size-3.5 items-center justify-center">
+    <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 size-4" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+  </ui-select-item-indicator>
+</ui-select-item>
+        
+      
+      
+    </ui-select-content>
+  </ui-select>
+
+</div>
+        <div phx-r class="flex flex-wrap gap-2">
+          <div phx-r id="scene-dialog" data-moja-id="scene-dialog" class="contents" data-moja-root="attrs" data-moja-value="" data-moja-open="false" data-moja-items="">
+  
+  <ui-dialog phx-r data-moja-el id="scene-dialog-dialog" pending-announcement="Inapakia" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;role&quot;,&quot;aria-*&quot;,&quot;data-*&quot;,&quot;tabindex&quot;,&quot;popover&quot;,&quot;open&quot;,&quot;inert&quot;,&quot;hidden&quot;,&quot;style&quot;]}]]">
+    
+  <ui-dialog-trigger phx-r id="scene-dialog-trigger" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;role&quot;,&quot;aria-*&quot;,&quot;data-*&quot;,&quot;tabindex&quot;,&quot;popover&quot;,&quot;open&quot;,&quot;inert&quot;,&quot;hidden&quot;,&quot;style&quot;]}]]">
+  <button type="button" id="scene-dialog-trigger-button" class="inline-flex shrink-0 items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50 h-9 px-4 py-2 has-[&gt;svg]:px-3" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;role&quot;,&quot;aria-*&quot;,&quot;data-*&quot;,&quot;tabindex&quot;,&quot;popover&quot;,&quot;open&quot;,&quot;inert&quot;,&quot;hidden&quot;,&quot;style&quot;]}]]">
+    
+    Dirisha
+  
+  </button>
+</ui-dialog-trigger>
+  <ui-dialog-backdrop phx-r hidden id="scene-dialog-backdrop" class="fixed inset-0 z-50 bg-black/50 transition-opacity duration-200 data-starting-style:opacity-0 data-ending-style:opacity-0 motion-reduce:transition-none" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;role&quot;,&quot;aria-*&quot;,&quot;data-*&quot;,&quot;tabindex&quot;,&quot;popover&quot;,&quot;open&quot;,&quot;inert&quot;,&quot;hidden&quot;,&quot;style&quot;]}]]">
+</ui-dialog-backdrop>
+<ui-dialog-content phx-r hidden id="scene-dialog-content" class="fixed top-1/2 start-1/2 z-50 grid w-full max-w-[calc(100%-2rem)] -translate-x-1/2 rtl:translate-x-1/2 -translate-y-1/2 gap-4 rounded-lg border bg-background p-6 shadow-lg duration-200 transition-[opacity,scale] data-starting-style:scale-95 data-starting-style:opacity-0 data-ending-style:scale-95 data-ending-style:opacity-0 motion-reduce:transition-none sm:max-w-lg" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;role&quot;,&quot;aria-*&quot;,&quot;data-*&quot;,&quot;tabindex&quot;,&quot;popover&quot;,&quot;open&quot;,&quot;inert&quot;,&quot;hidden&quot;,&quot;style&quot;]}]]">
+  
+    <div phx-r class="flex flex-col gap-2 text-center sm:text-start">
+  
+      <ui-dialog-title phx-r id="scene-dialog-title" class="text-lg leading-none font-semibold" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;role&quot;,&quot;aria-*&quot;,&quot;data-*&quot;,&quot;tabindex&quot;,&quot;popover&quot;,&quot;open&quot;,&quot;inert&quot;,&quot;hidden&quot;,&quot;style&quot;]}]]">
+  Ufunge hesabu ya leo?
+</ui-dialog-title>
+      <ui-dialog-description phx-r id="scene-dialog-description" class="text-sm text-muted-foreground" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;role&quot;,&quot;aria-*&quot;,&quot;data-*&quot;,&quot;tabindex&quot;,&quot;popover&quot;,&quot;open&quot;,&quot;inert&quot;,&quot;hidden&quot;,&quot;style&quot;]}]]">
+  
+        Mauzo baada ya hapa yatahesabiwa kesho.
+      
+</ui-dialog-description>
+    
+</div>
+    <div phx-r role="group" data-slot="field" data-orientation="vertical" class="group/field flex w-full data-[invalid=true]:text-destructive flex-col gap-2 [&amp;&gt;*]:w-full [&amp;&gt;.sr-only]:w-auto">
+  
+    <label phx-r for="scene-cash" class="items-center text-sm font-medium select-none group-data-[disabled=true]:pointer-events-none group-data-[disabled=true]:opacity-50 peer-disabled:cursor-not-allowed peer-disabled:opacity-50 group/field-label peer/field-label flex w-fit gap-2 leading-none group-data-[disabled=true]/field:opacity-50 has-[&gt;[data-slot=field]]:w-full has-[&gt;[data-slot=field]]:flex-col has-[&gt;[data-slot=field]]:rounded-md has-[&gt;[data-slot=field]]:border [&amp;&gt;*]:data-[slot=field]:p-4 has-data-[state=checked]:border-primary has-data-[state=checked]:bg-primary/5 dark:has-data-[state=checked]:bg-primary/10" id="scene-cash-label" data-slot="field-label">
+  
+      Pesa zilizohesabiwa
+    
+</label>
+    
+      <input phx-r type="text" id="scene-cash" value="318,500" data-slot="input" class="w-full min-w-0 rounded-md border border-input bg-transparent px-3 py-1 text-base shadow-xs transition-[color,box-shadow] outline-none selection:bg-primary selection:text-primary-foreground file:inline-flex file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 md:text-sm dark:bg-input/30 focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring aria-invalid:border-destructive aria-invalid:ring-destructive/20 aria-invalid:focus-visible:ring-destructive dark:aria-invalid:ring-destructive/40 h-9 file:h-7" inputmode="numeric">
+    
+    
+    
+  
+</div>
+    <div phx-r class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+  
+      <ui-dialog-close phx-r id="scene-dialog-close" class="" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;role&quot;,&quot;aria-*&quot;,&quot;data-*&quot;,&quot;tabindex&quot;,&quot;popover&quot;,&quot;open&quot;,&quot;inert&quot;,&quot;hidden&quot;,&quot;style&quot;]}],[&quot;ignore_attrs&quot;,{&quot;to&quot;:{&quot;inner&quot;:&quot;:scope &gt; button, :scope &gt; a&quot;},&quot;attrs&quot;:[&quot;role&quot;,&quot;aria-*&quot;,&quot;data-*&quot;,&quot;tabindex&quot;,&quot;popover&quot;,&quot;open&quot;,&quot;inert&quot;,&quot;hidden&quot;,&quot;style&quot;]}]]">
+  
+        <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50 h-9 px-4 py-2 has-[&gt;svg]:px-3" data-slot="button" data-variant="outline" data-size="default">
+  Ghairi
+</button>
+      
+</ui-dialog-close>
+      <ui-dialog-close phx-r id="scene-dialog-done" class="" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;role&quot;,&quot;aria-*&quot;,&quot;data-*&quot;,&quot;tabindex&quot;,&quot;popover&quot;,&quot;open&quot;,&quot;inert&quot;,&quot;hidden&quot;,&quot;style&quot;]}],[&quot;ignore_attrs&quot;,{&quot;to&quot;:{&quot;inner&quot;:&quot;:scope &gt; button, :scope &gt; a&quot;},&quot;attrs&quot;:[&quot;role&quot;,&quot;aria-*&quot;,&quot;data-*&quot;,&quot;tabindex&quot;,&quot;popover&quot;,&quot;open&quot;,&quot;inert&quot;,&quot;hidden&quot;,&quot;style&quot;]}]]">
+  
+        <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 bg-primary text-primary-foreground hover:bg-primary/90 h-9 px-4 py-2 has-[&gt;svg]:px-3" data-slot="button" data-variant="default" data-size="default">
+  Funga hesabu
+</button>
+      
+</ui-dialog-close>
+    
+</div>
+  
+  <ui-dialog-close id="scene-dialog-close-x" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;role&quot;,&quot;aria-*&quot;,&quot;data-*&quot;,&quot;tabindex&quot;,&quot;popover&quot;,&quot;open&quot;,&quot;inert&quot;,&quot;hidden&quot;,&quot;style&quot;]}]]">
+    <button type="button" id="scene-dialog-close-x-button" class="absolute top-4 end-4 rounded-xs opacity-70 transition-opacity hover:opacity-100 disabled:pointer-events-none [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;role&quot;,&quot;aria-*&quot;,&quot;data-*&quot;,&quot;tabindex&quot;,&quot;popover&quot;,&quot;open&quot;,&quot;inert&quot;,&quot;hidden&quot;,&quot;style&quot;]}]]">
+      <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0" aria-hidden="true">
+  
+  <path phx-r d="M18 6 6 18"></path>
+  <path phx-r d="m6 6 12 12"></path>
+
+</svg>
+      <span class="sr-only">Funga</span>
+    </button>
+  </ui-dialog-close>
+</ui-dialog-content>
+
+  </ui-dialog>
+
+</div>
+          <div phx-r id="scene-popover" data-moja-id="scene-popover" class="contents" data-moja-root="attrs" data-moja-value="" data-moja-open="false" data-moja-items="">
+  
+  <ui-popover phx-r data-moja-el id="scene-popover-popover" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;role&quot;,&quot;aria-*&quot;,&quot;data-*&quot;,&quot;tabindex&quot;,&quot;popover&quot;,&quot;open&quot;,&quot;inert&quot;,&quot;hidden&quot;,&quot;style&quot;]}]]">
+    
+            <ui-popover-trigger phx-r id="scene-popover-trigger" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;role&quot;,&quot;aria-*&quot;,&quot;data-*&quot;,&quot;tabindex&quot;,&quot;popover&quot;,&quot;open&quot;,&quot;inert&quot;,&quot;hidden&quot;,&quot;style&quot;]}]]">
+  <button type="button" id="scene-popover-trigger-button" class="inline-flex shrink-0 items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50 h-9 px-4 py-2 has-[&gt;svg]:px-3" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;role&quot;,&quot;aria-*&quot;,&quot;data-*&quot;,&quot;tabindex&quot;,&quot;popover&quot;,&quot;open&quot;,&quot;inert&quot;,&quot;hidden&quot;,&quot;style&quot;]}]]">
+    Kidirisha
+  </button>
+</ui-popover-trigger>
+            <ui-popover-content phx-r hidden id="scene-popover-content" side="bottom" align="start" side-offset="4" align-offset="0" class="z-50 m-0 w-72 origin-(--transform-origin) rounded-md border bg-popover p-4 text-popover-foreground shadow-md transition-[opacity,scale] duration-150 ease-out data-starting-style:scale-95 data-starting-style:opacity-0 data-ending-style:scale-95 data-ending-style:opacity-0 motion-reduce:transition-none" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;role&quot;,&quot;aria-*&quot;,&quot;data-*&quot;,&quot;tabindex&quot;,&quot;popover&quot;,&quot;open&quot;,&quot;inert&quot;,&quot;hidden&quot;,&quot;style&quot;]}]]">
+  
+              <div phx-r data-slot="popover-header" class="flex flex-col gap-1 text-sm">
+  
+                <ui-popover-title phx-r id="scene-popover-title" class="block font-medium" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;role&quot;,&quot;aria-*&quot;,&quot;data-*&quot;,&quot;tabindex&quot;,&quot;popover&quot;,&quot;open&quot;,&quot;inert&quot;,&quot;hidden&quot;,&quot;style&quot;]}]]">
+  
+                  Saa za kazi
+                
+</ui-popover-title>
+                <ui-popover-description phx-r id="scene-popover-description" class="block text-muted-foreground" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;role&quot;,&quot;aria-*&quot;,&quot;data-*&quot;,&quot;tabindex&quot;,&quot;popover&quot;,&quot;open&quot;,&quot;inert&quot;,&quot;hidden&quot;,&quot;style&quot;]}]]">
+  
+                  Jumatatu hadi Jumamosi, saa 2 hadi saa 12.
+                
+</ui-popover-description>
+              
+</div>
+            
+</ui-popover-content>
+          
+  </ui-popover>
+
+</div>
+          
+<div phx-r id="scene-tooltip-22mwbj" data-moja-id="scene-tooltip" class="inline-flex" data-moja-root="ignore" phx-update="ignore" data-moja-value="" data-moja-open="false" data-moja-items="">
+  
+  <ui-tooltip phx-r data-moja-el id="scene-tooltip" delay="0">
+    
+            <ui-tooltip-trigger phx-r class="">
+              <button phx-r type="button" aria-label="Pakua" class="inline-flex shrink-0 items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50 size-9" data-slot="button" data-variant="outline" data-size="icon">
+  
+                <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0" aria-hidden="true">
+  
+  <path phx-r d="M12 15V3"></path>
+  <path phx-r d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+  <path phx-r d="m7 10 5 5 5-5"></path>
+
+</svg>
+              
+</button>
+            </ui-tooltip-trigger>
+            <ui-tooltip-content phx-r hidden side="top" align="center" align-offset="0" side-offset="10" class="z-50 m-0 w-fit origin-(--transform-origin) rounded-md border-0 bg-foreground px-3 py-1.5 text-xs text-balance text-background overflow-visible transition-[opacity,scale] duration-150 ease-out data-starting-style:scale-95 data-starting-style:opacity-0 data-ending-style:scale-95 data-ending-style:opacity-0 data-instant:transition-none motion-reduce:transition-none">
+  Pakua
+  <ui-tooltip-arrow class="z-50 size-2.5 rotate-45 rounded-xs bg-foreground fill-foreground data-[side=top]:top-full data-[side=top]:-translate-y-[calc(50%+2px)] data-[side=bottom]:bottom-full data-[side=bottom]:translate-y-[calc(50%+2px)] data-[side=left]:left-full data-[side=left]:-translate-x-[calc(50%+2px)] data-[side=right]:right-full data-[side=right]:translate-x-[calc(50%+2px)]"></ui-tooltip-arrow>
+</ui-tooltip-content>
+          
+  </ui-tooltip>
+
+</div>
+        </div>
+      
+</div>
+    
+</div>
+  </div>
+
+  <div phx-r data-slot="card" data-size="default" class="group/card flex flex-col gap-[var(--card-spacing)] rounded-xl border bg-card py-[var(--card-spacing)] text-card-foreground shadow-sm [--card-spacing:1.5rem]">
+  
+    <div phx-r data-slot="card-header" class="@container/card-header grid auto-rows-min grid-rows-[auto_auto] items-start gap-2 px-[var(--card-spacing)] has-data-[slot=card-action]:grid-cols-[1fr_auto] [.border-b]:pb-[var(--card-spacing)]">
+  
+      <div phx-r data-slot="card-title" class="leading-none font-semibold group-data-[size=sm]/card:text-sm">
+  Mteja mpya
+</div>
+      <div phx-r data-slot="card-description" class="text-sm text-muted-foreground">
+  
+        Jina na namba vinatosha kuanza.
+      
+</div>
+    
+</div>
+    <div phx-r data-slot="card-content" class="px-[var(--card-spacing)]">
+  
+      <form phx-r id="customer-form" phx-submit="save" class="grid gap-5">
+        <div phx-r role="group" data-slot="field" data-orientation="vertical" class="group/field flex w-full data-[invalid=true]:text-destructive flex-col gap-2 [&amp;&gt;*]:w-full [&amp;&gt;.sr-only]:w-auto">
+  
+    <label phx-r for="customer-name" class="items-center text-sm font-medium select-none group-data-[disabled=true]:pointer-events-none group-data-[disabled=true]:opacity-50 peer-disabled:cursor-not-allowed peer-disabled:opacity-50 group/field-label peer/field-label flex w-fit gap-2 leading-none group-data-[disabled=true]/field:opacity-50 has-[&gt;[data-slot=field]]:w-full has-[&gt;[data-slot=field]]:flex-col has-[&gt;[data-slot=field]]:rounded-md has-[&gt;[data-slot=field]]:border [&amp;&gt;*]:data-[slot=field]:p-4 has-data-[state=checked]:border-primary has-data-[state=checked]:bg-primary/5 dark:has-data-[state=checked]:bg-primary/10" id="customer-name-label" data-slot="field-label">
+  
+      Jina kamili
+    
+</label>
+    
+          <input phx-r type="text" id="customer-name" data-slot="input" class="w-full min-w-0 rounded-md border border-input bg-transparent px-3 py-1 text-base shadow-xs transition-[color,box-shadow] outline-none selection:bg-primary selection:text-primary-foreground file:inline-flex file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 md:text-sm dark:bg-input/30 focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring aria-invalid:border-destructive aria-invalid:ring-destructive/20 aria-invalid:focus-visible:ring-destructive dark:aria-invalid:ring-destructive/40 h-9 file:h-7" placeholder="Kama kwenye ankara">
+        
+    
+    
+  
+</div>
+        <div phx-r role="group" data-slot="field" data-orientation="vertical" class="group/field flex w-full data-[invalid=true]:text-destructive flex-col gap-2 [&amp;&gt;*]:w-full [&amp;&gt;.sr-only]:w-auto">
+  
+    <label phx-r for="customer-phone" class="items-center text-sm font-medium select-none group-data-[disabled=true]:pointer-events-none group-data-[disabled=true]:opacity-50 peer-disabled:cursor-not-allowed peer-disabled:opacity-50 group/field-label peer/field-label flex w-fit gap-2 leading-none group-data-[disabled=true]/field:opacity-50 has-[&gt;[data-slot=field]]:w-full has-[&gt;[data-slot=field]]:flex-col has-[&gt;[data-slot=field]]:rounded-md has-[&gt;[data-slot=field]]:border [&amp;&gt;*]:data-[slot=field]:p-4 has-data-[state=checked]:border-primary has-data-[state=checked]:bg-primary/5 dark:has-data-[state=checked]:bg-primary/10" id="customer-phone-label" data-slot="field-label">
+  
+      Simu
+    
+</label>
+    
+          <input phx-r type="tel" id="customer-phone" value="0712 000 000" data-slot="input" class="w-full min-w-0 rounded-md border border-input bg-transparent px-3 py-1 text-base shadow-xs transition-[color,box-shadow] outline-none selection:bg-primary selection:text-primary-foreground file:inline-flex file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 md:text-sm dark:bg-input/30 focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring aria-invalid:border-destructive aria-invalid:ring-destructive/20 aria-invalid:focus-visible:ring-destructive dark:aria-invalid:ring-destructive/40 h-9 file:h-7" aria-describedby="customer-phone-description">
+        
+    <p phx-r id="customer-phone-description" data-slot="field-description" class="text-sm leading-normal font-normal text-muted-foreground group-has-[[data-orientation=horizontal]]/field:text-balance last:mt-0 nth-last-2:-mt-1 [[data-variant=legend]+&amp;]:-mt-1.5 [&amp;&gt;a]:underline [&amp;&gt;a]:underline-offset-4 [&amp;&gt;a:hover]:text-primary">
+  
+      Tunatuma risiti hapa.
+    
+</p>
+    
+  
+</div>
+        <div phx-r role="group" data-slot="field" data-orientation="vertical" data-invalid="true" class="group/field flex w-full data-[invalid=true]:text-destructive flex-col gap-2 [&amp;&gt;*]:w-full [&amp;&gt;.sr-only]:w-auto">
+  
+    <label phx-r for="customer-mail" class="items-center text-sm font-medium select-none group-data-[disabled=true]:pointer-events-none group-data-[disabled=true]:opacity-50 peer-disabled:cursor-not-allowed peer-disabled:opacity-50 group/field-label peer/field-label flex w-fit gap-2 leading-none group-data-[disabled=true]/field:opacity-50 has-[&gt;[data-slot=field]]:w-full has-[&gt;[data-slot=field]]:flex-col has-[&gt;[data-slot=field]]:rounded-md has-[&gt;[data-slot=field]]:border [&amp;&gt;*]:data-[slot=field]:p-4 has-data-[state=checked]:border-primary has-data-[state=checked]:bg-primary/5 dark:has-data-[state=checked]:bg-primary/10" id="customer-mail-label" data-slot="field-label">
+  
+      Barua pepe
+    
+</label>
+    
+          <input phx-r type="text" id="customer-mail" value="asha@" data-slot="input" class="w-full min-w-0 rounded-md border border-input bg-transparent px-3 py-1 text-base shadow-xs transition-[color,box-shadow] outline-none selection:bg-primary selection:text-primary-foreground file:inline-flex file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 md:text-sm dark:bg-input/30 focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring aria-invalid:border-destructive aria-invalid:ring-destructive/20 aria-invalid:focus-visible:ring-destructive dark:aria-invalid:ring-destructive/40 h-9 file:h-7" aria-describedby="customer-mail-error" aria-invalid="true">
+        
+    
+    <div phx-r id="customer-mail-error" role="alert" data-slot="field-error" class="text-sm font-normal text-destructive">
+  
+      Hii si anwani ya barua pepe.
+    
+</div>
+  
+</div>
+        <div phx-r role="group" data-slot="field" data-orientation="vertical" class="group/field flex w-full data-[invalid=true]:text-destructive flex-col gap-2 [&amp;&gt;*]:w-full [&amp;&gt;.sr-only]:w-auto">
+  
+    <label phx-r for="customer-note" class="items-center text-sm font-medium select-none group-data-[disabled=true]:pointer-events-none group-data-[disabled=true]:opacity-50 peer-disabled:cursor-not-allowed peer-disabled:opacity-50 group/field-label peer/field-label flex w-fit gap-2 leading-none group-data-[disabled=true]/field:opacity-50 has-[&gt;[data-slot=field]]:w-full has-[&gt;[data-slot=field]]:flex-col has-[&gt;[data-slot=field]]:rounded-md has-[&gt;[data-slot=field]]:border [&amp;&gt;*]:data-[slot=field]:p-4 has-data-[state=checked]:border-primary has-data-[state=checked]:bg-primary/5 dark:has-data-[state=checked]:bg-primary/10" id="customer-note-label" data-slot="field-label">
+  
+      Maelezo
+    
+</label>
+    
+          <textarea phx-r id="customer-note" data-slot="textarea" class="flex field-sizing-content min-h-16 w-full rounded-md border border-input bg-transparent px-3 py-2 text-base shadow-xs transition-[color,box-shadow] outline-none placeholder:text-muted-foreground focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 aria-invalid:focus-visible:ring-destructive md:text-sm dark:bg-input/30 dark:aria-invalid:ring-destructive/40" placeholder="Pa kupeleka, wakati wa kupiga">
+</textarea>
+        
+    
+    
+  
+</div>
+        <label class="flex items-center gap-2 text-sm">
+          <span phx-r data-slot="checkbox-wrapper" class="relative inline-flex size-4 shrink-0 group-data-[orientation=horizontal]/field:order-first">
+  <input type="hidden" name="agree" value="false">
+  <input type="checkbox" id="customer-agree" name="agree" value="true" checked data-slot="checkbox" class="peer size-4 shrink-0 appearance-none rounded-xs border border-muted-foreground shadow-xs transition-shadow disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 checked:border-primary checked:bg-primary data-[indeterminate=true]:border-primary data-[indeterminate=true]:bg-primary dark:bg-input/30 dark:aria-invalid:ring-destructive/40 dark:checked:bg-primary dark:data-[indeterminate=true]:bg-primary">
+  
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 pointer-events-none absolute inset-0 m-auto hidden size-3.5 text-primary-foreground peer-checked:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+  
+</span>
+          Anaweza kupata habari zetu
+        </label>
+        <div class="flex flex-wrap justify-end gap-2">
+          <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 h-9 px-4 py-2 has-[&gt;svg]:px-3" data-slot="button" data-variant="ghost" data-size="default">
+  Ghairi
+</button>
+          <button phx-r type="submit" class="inline-flex shrink-0 items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 bg-primary text-primary-foreground hover:bg-primary/90 h-9 px-4 py-2 has-[&gt;svg]:px-3" data-slot="button" data-variant="default" data-size="default">
+  Hifadhi
+</button>
+        </div>
+      </form>
+    
+</div>
+  
+</div>
+
+  <div class="grid gap-6">
+    <div phx-r data-slot="card" data-size="default" class="group/card flex flex-col gap-[var(--card-spacing)] rounded-xl border bg-card py-[var(--card-spacing)] text-card-foreground shadow-sm [--card-spacing:1.5rem]">
+  
+      <div phx-r data-slot="card-header" class="@container/card-header grid auto-rows-min grid-rows-[auto_auto] items-start gap-2 px-[var(--card-spacing)] has-data-[slot=card-action]:grid-cols-[1fr_auto] [.border-b]:pb-[var(--card-spacing)]">
+  
+        <div phx-r data-slot="card-title" class="leading-none font-semibold group-data-[size=sm]/card:text-sm">
+  Mpango
+</div>
+      
+</div>
+      <div phx-r data-slot="card-content" class="px-[var(--card-spacing)] grid gap-5">
+  
+        <div phx-r role="radiogroup" id="scene-plan" data-slot="radio-group" data-orientation="vertical" class="grid gap-3" aria-label="Mpango">
+  <div data-slot="radio-group-row" class="flex items-start gap-3">
+    <span phx-r data-slot="radio-group-item-wrapper" class="relative inline-flex size-4 shrink-0 mt-px">
+  <input type="radio" id="scene-plan-stall" name="plan" value="stall" data-slot="radio-group-item" class="peer aspect-square size-4 shrink-0 appearance-none rounded-full border border-muted-foreground text-primary shadow-xs transition-[color,box-shadow] disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:bg-input/30 dark:aria-invalid:ring-destructive/40" aria-describedby="scene-plan-stall-description">
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 pointer-events-none absolute inset-0 m-auto hidden size-2 fill-primary peer-checked:block" aria-hidden="true">
+  
+  <circle phx-r cx="12" cy="12" r="10"></circle>
+
+</svg>
+</span>
+    <div class="grid gap-1.5">
+      <label phx-r for="scene-plan-stall" class="flex items-center gap-2 text-sm leading-none font-medium select-none group-data-[disabled=true]:pointer-events-none group-data-[disabled=true]:opacity-50 peer-disabled:cursor-not-allowed peer-disabled:opacity-50" data-slot="label">
+  Kibanda
+</label>
+      <p id="scene-plan-stall-description" class="text-sm leading-normal text-muted-foreground">
+        Mtu mmoja, simu moja
+      </p>
+    </div>
+  </div><div data-slot="radio-group-row" class="flex items-start gap-3">
+    <span phx-r data-slot="radio-group-item-wrapper" class="relative inline-flex size-4 shrink-0 mt-px">
+  <input type="radio" id="scene-plan-shop" name="plan" value="shop" checked data-slot="radio-group-item" class="peer aspect-square size-4 shrink-0 appearance-none rounded-full border border-muted-foreground text-primary shadow-xs transition-[color,box-shadow] disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:bg-input/30 dark:aria-invalid:ring-destructive/40" aria-describedby="scene-plan-shop-description">
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 pointer-events-none absolute inset-0 m-auto hidden size-2 fill-primary peer-checked:block" aria-hidden="true">
+  
+  <circle phx-r cx="12" cy="12" r="10"></circle>
+
+</svg>
+</span>
+    <div class="grid gap-1.5">
+      <label phx-r for="scene-plan-shop" class="flex items-center gap-2 text-sm leading-none font-medium select-none group-data-[disabled=true]:pointer-events-none group-data-[disabled=true]:opacity-50 peer-disabled:cursor-not-allowed peer-disabled:opacity-50" data-slot="label">
+  Duka
+</label>
+      <p id="scene-plan-shop-description" class="text-sm leading-normal text-muted-foreground">
+        Hadi watu watano
+      </p>
+    </div>
+  </div><div data-slot="radio-group-row" class="flex items-start gap-3">
+    <span phx-r data-slot="radio-group-item-wrapper" class="relative inline-flex size-4 shrink-0 mt-px">
+  <input type="radio" id="scene-plan-chain" name="plan" value="chain" data-slot="radio-group-item" class="peer aspect-square size-4 shrink-0 appearance-none rounded-full border border-muted-foreground text-primary shadow-xs transition-[color,box-shadow] disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:bg-input/30 dark:aria-invalid:ring-destructive/40" aria-describedby="scene-plan-chain-description">
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 pointer-events-none absolute inset-0 m-auto hidden size-2 fill-primary peer-checked:block" aria-hidden="true">
+  
+  <circle phx-r cx="12" cy="12" r="10"></circle>
+
+</svg>
+</span>
+    <div class="grid gap-1.5">
+      <label phx-r for="scene-plan-chain" class="flex items-center gap-2 text-sm leading-none font-medium select-none group-data-[disabled=true]:pointer-events-none group-data-[disabled=true]:opacity-50 peer-disabled:cursor-not-allowed peer-disabled:opacity-50" data-slot="label">
+  Maduka mengi
+</label>
+      <p id="scene-plan-chain-description" class="text-sm leading-normal text-muted-foreground">
+        Sehemu kadhaa
+      </p>
+    </div>
+  </div>
+  
+          
+</div>
+        <div phx-r data-slot="separator" data-orientation="horizontal" role="none" class="shrink-0 bg-border data-[orientation=horizontal]:h-px data-[orientation=horizontal]:w-full"></div>
+        <div phx-r class="grid gap-4">
+  <label class="flex items-center gap-3 text-sm">
+    <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="shrink-0 size-4 text-muted-foreground">
+  <path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z" /><path d="M12 22V12" /><polyline points="3.29 7 12 12 20.71 7" /><path d="m7.5 4.27 9 5.15" />
+</svg>
+    <span class="flex-1">Oda mpya</span> <span phx-r data-slot="switch-wrapper" class="relative inline-flex shrink-0 group-data-[orientation=horizontal]/field:order-first">
+  <input type="hidden" name="new-order" value="false">
+  <input type="checkbox" role="switch" id="scene-new-order" name="new-order" value="true" checked data-slot="switch" data-size="default" class="peer inline-flex shrink-0 appearance-none items-center rounded-full border border-transparent bg-muted-foreground/80 shadow-xs transition-[color,background-color,border-color,box-shadow] disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 checked:bg-primary dark:bg-muted-foreground/65 dark:checked:bg-primary dark:aria-invalid:ring-destructive/40 h-[1.15rem] w-8">
+  <span data-slot="switch-thumb" class="pointer-events-none absolute start-px top-1/2 block -translate-y-1/2 rounded-full bg-background ring-0 transition-transform dark:bg-foreground dark:peer-checked:bg-primary-foreground size-4 peer-checked:translate-x-[calc(100%-2px)] rtl:peer-checked:-translate-x-[calc(100%-2px)]"></span>
+</span>
+  </label><label class="flex items-center gap-3 text-sm">
+    <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="shrink-0 size-4 text-muted-foreground">
+  <path d="m16 2 6 6" /><path d="m22 2-6 6" /><path d="M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384" />
+</svg>
+    <span class="flex-1">Simu iliyokosa kujibiwa</span> <span phx-r data-slot="switch-wrapper" class="relative inline-flex shrink-0 group-data-[orientation=horizontal]/field:order-first">
+  <input type="hidden" name="missed-call" value="false">
+  <input type="checkbox" role="switch" id="scene-missed-call" name="missed-call" value="true" checked data-slot="switch" data-size="default" class="peer inline-flex shrink-0 appearance-none items-center rounded-full border border-transparent bg-muted-foreground/80 shadow-xs transition-[color,background-color,border-color,box-shadow] disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 checked:bg-primary dark:bg-muted-foreground/65 dark:checked:bg-primary dark:aria-invalid:ring-destructive/40 h-[1.15rem] w-8">
+  <span data-slot="switch-thumb" class="pointer-events-none absolute start-px top-1/2 block -translate-y-1/2 rounded-full bg-background ring-0 transition-transform dark:bg-foreground dark:peer-checked:bg-primary-foreground size-4 peer-checked:translate-x-[calc(100%-2px)] rtl:peer-checked:-translate-x-[calc(100%-2px)]"></span>
+</span>
+  </label><label class="flex items-center gap-3 text-sm">
+    <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="shrink-0 size-4 text-muted-foreground">
+  <path d="M12 22v-9" /> <path d="M15.17 2.21a1.67 1.67 0 0 1 1.63 0L21 4.57a1.93 1.93 0 0 1 0 3.36L8.82 14.79a1.655 1.655 0 0 1-1.64 0L3 12.43a1.93 1.93 0 0 1 0-3.36z" /> <path d="M20 13v3.87a2.06 2.06 0 0 1-1.11 1.83l-6 3.08a1.93 1.93 0 0 1-1.78 0l-6-3.08A2.06 2.06 0 0 1 4 16.87V13" /> <path d="M21 12.43a1.93 1.93 0 0 0 0-3.36L8.83 2.2a1.64 1.64 0 0 0-1.63 0L3 4.57a1.93 1.93 0 0 0 0 3.36l12.18 6.86a1.636 1.636 0 0 0 1.63 0z" />
+</svg>
+    <span class="flex-1">Bidhaa zinakaribia kuisha</span> <span phx-r data-slot="switch-wrapper" class="relative inline-flex shrink-0 group-data-[orientation=horizontal]/field:order-first">
+  <input type="hidden" name="low-stock" value="false">
+  <input type="checkbox" role="switch" id="scene-low-stock" name="low-stock" value="true" data-slot="switch" data-size="default" class="peer inline-flex shrink-0 appearance-none items-center rounded-full border border-transparent bg-muted-foreground/80 shadow-xs transition-[color,background-color,border-color,box-shadow] disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 checked:bg-primary dark:bg-muted-foreground/65 dark:checked:bg-primary dark:aria-invalid:ring-destructive/40 h-[1.15rem] w-8">
+  <span data-slot="switch-thumb" class="pointer-events-none absolute start-px top-1/2 block -translate-y-1/2 rounded-full bg-background ring-0 transition-transform dark:bg-foreground dark:peer-checked:bg-primary-foreground size-4 peer-checked:translate-x-[calc(100%-2px)] rtl:peer-checked:-translate-x-[calc(100%-2px)]"></span>
+</span>
+  </label>
+</div>
+      
+</div>
+    
+</div>
+    <div phx-r data-slot="card" data-size="default" class="group/card flex flex-col gap-[var(--card-spacing)] rounded-xl border bg-card py-[var(--card-spacing)] text-card-foreground shadow-sm [--card-spacing:1.5rem]">
+  
+  <div phx-r data-slot="card-content" class="px-[var(--card-spacing)] flex flex-wrap items-center gap-2">
+  
+    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 bg-primary text-primary-foreground hover:bg-primary/90 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5" data-slot="button" data-variant="default" data-size="sm">
+  Lipa
+</button>
+    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 bg-secondary text-secondary-foreground hover:bg-secondary/80 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5" data-slot="button" data-variant="secondary" data-size="sm">
+  Baadaye
+</button>
+    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5" data-slot="button" data-variant="outline" data-size="sm">
+  Maelezo zaidi
+</button>
+    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 bg-destructive text-white hover:bg-destructive/90 dark:bg-destructive/60 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5" data-slot="button" data-variant="destructive" data-size="sm">
+  Futa
+</button>
+    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5" data-slot="button" data-variant="ghost" data-size="sm">
+  Ruka
+</button>
+    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 text-primary underline-offset-4 hover:underline h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5" data-slot="button" data-variant="link" data-size="sm">
+  Msaada
+</button>
+    <span phx-r class="inline-flex w-fit shrink-0 items-center justify-center gap-1 overflow-hidden rounded-sm border border-transparent px-2 py-0.5 text-xs font-medium whitespace-nowrap transition-[color,box-shadow] aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;&gt;svg]:pointer-events-none [&amp;&gt;svg]:size-3 bg-primary text-primary-foreground [a&amp;]:hover:bg-primary/90" data-slot="badge" data-variant="default">
+  Mpya
+</span>
+    <span phx-r class="inline-flex w-fit shrink-0 items-center justify-center gap-1 overflow-hidden rounded-sm border border-transparent px-2 py-0.5 text-xs font-medium whitespace-nowrap transition-[color,box-shadow] aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;&gt;svg]:pointer-events-none [&amp;&gt;svg]:size-3 bg-secondary text-secondary-foreground [a&amp;]:hover:bg-secondary/90" data-slot="badge" data-variant="secondary">
+  Imelipwa
+</span>
+    <span phx-r class="inline-flex w-fit shrink-0 items-center justify-center gap-1 overflow-hidden rounded-sm border px-2 py-0.5 text-xs font-medium whitespace-nowrap transition-[color,box-shadow] aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;&gt;svg]:pointer-events-none [&amp;&gt;svg]:size-3 border-border text-foreground [a&amp;]:hover:bg-accent [a&amp;]:hover:text-accent-foreground" data-slot="badge" data-variant="outline">
+  Rasimu
+</span>
+    <span phx-r class="inline-flex w-fit shrink-0 items-center justify-center gap-1 overflow-hidden rounded-sm border border-transparent px-2 py-0.5 text-xs font-medium whitespace-nowrap transition-[color,box-shadow] aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;&gt;svg]:pointer-events-none [&amp;&gt;svg]:size-3 bg-destructive text-white dark:bg-destructive/60 [a&amp;]:hover:bg-destructive/90" data-slot="badge" data-variant="destructive">
+  Imechelewa
+</span>
+  
+</div>
+
+</div>
+    <div phx-r role="alert" data-slot="alert" data-variant="destructive" class="relative grid w-full grid-cols-[0_1fr] items-start gap-y-0.5 rounded-lg border px-4 py-3 text-sm has-[&gt;svg]:grid-cols-[calc(var(--spacing)*4)_1fr] has-[&gt;svg]:gap-x-3 [&amp;&gt;svg]:size-4 [&amp;&gt;svg]:translate-y-0.5 bg-card text-destructive *:data-[slot=alert-description]:text-destructive [&amp;&gt;svg]:text-current">
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0" aria-hidden="true">
+  
+  <path phx-r d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"></path>
+  <path phx-r d="M12 9v4"></path>
+  <path phx-r d="M12 17h.01"></path>
+
+</svg>
+      <div phx-r data-slot="alert-title" class="col-start-2 line-clamp-1 min-h-4 font-medium tracking-tight">
+  Malipo hayakufanikiwa
+</div>
+      <div phx-r data-slot="alert-description" class="col-start-2 grid justify-items-start gap-1 text-sm text-muted-foreground [&amp;_p]:leading-relaxed">
+  
+        Hakuna kilichokatwa. Jaribu tena baada ya dakika moja.
+      
+</div>
+    
+</div>
+  </div>
+</main></div>
+  <script type="application/json" id="moja-static">{"code":true,"vsn":"1.2.18","search":false,"base":"/mojaui","backends":["Elixir.MojaUIDocs.Gettext","Elixir.MojaUI.Host.Gettext"],"files":{"search-en.json":"assets/search-en-2c5267afae.json","search-sw.json":"assets/search-sw-196a16af7e.json"},"page":{"id":"phx-page-0","session":["m","locale","sw"],"title":"Onyesho","parts":[],"paths":[["/theme-preview/forms",["m","scene","forms"]]],"own":true,"view":["a","Elixir.MojaUIDocsWeb.ThemePreviewLive"]},"locale":"sw","bar":false,"recorded":[],"shared":[]}</script></body>
+</html>

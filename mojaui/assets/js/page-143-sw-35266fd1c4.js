@@ -1,0 +1,1 @@
+MojaRT.texts("sw","examples",[["","Add a project","Ongeza mradi"],["","Loading","Inapakia"],["","Project %{n}","Mradi %{n}"],["","Projects","Miradi"]]),MojaRT.texts("sw","moja_ui",[["","Loading","Inapakia"],["","Projects","Miradi"]]);

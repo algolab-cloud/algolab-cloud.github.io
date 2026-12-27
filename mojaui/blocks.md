@@ -1,0 +1,34 @@
+# Blocks
+
+- [App Inbox](/mojaui/components/app_inbox.md): An inbox: folders, a list of messages, and the open one beside it to read and answer.
+- [App Settings](/mojaui/components/app_settings.md): A settings page: its sections at the side, rows with one control each, and a bar to save.
+- [App Welcome](/mojaui/components/app_welcome.md): The first page of a new account: a few steps, how far the person is, and where to find help.
+- [Dashboard Full](/mojaui/components/dashboard_full.md): A whole dashboard: figures with their change, a chart with a choice of time, and a table to work in.
+- [Dashboard Simple](/mojaui/components/dashboard_simple.md): A dashboard with figures, a chart over time, a searchable table and a short list, beside a sidebar.
+- [Sidebar Both](/mojaui/components/sidebar_both.md): An app's page between a menu of pages and a day planner: a calendar and what is on that day.
+- [Sidebar Calendar](/mojaui/components/sidebar_calendar.md): An app's page with a calendar and lists to tick in the sidebar, showing the chosen day.
+- [Sidebar Columns](/mojaui/components/sidebar_columns.md): An app's page with a sidebar of two columns: the sections, and the list of the chosen one.
+- [Sidebar Dialog](/mojaui/components/sidebar_dialog.md): A window of settings with a sidebar of sections inside it.
+- [Sidebar Dropdown](/mojaui/components/sidebar_dropdown.md): An app's page with a short sidebar whose sections open as menus beside it.
+- [Sidebar End](/mojaui/components/sidebar_end.md): An app's page between the main menu and a second sidebar with the details of what is open.
+- [Sidebar Files](/mojaui/components/sidebar_files.md): An app's page with a tree of files in the sidebar, and a list of what changed.
+- [Sidebar Floating](/mojaui/components/sidebar_floating.md): An app's page with a sidebar that floats beside it in a bordered panel.
+- [Sidebar Grouped](/mojaui/components/sidebar_grouped.md): An app's page with a sidebar whose groups open and close, with counts.
+- [Sidebar Icons](/mojaui/components/sidebar_icons.md): An app's page with a sidebar that collapses to a rail of icons with tooltips.
+- [Sidebar Raised](/mojaui/components/sidebar_raised.md): An app's page raised as a sheet of paper on the sidebar's ground, with help at the bottom.
+- [Sidebar Simple](/mojaui/components/sidebar_simple.md): An app's page with a sidebar, a header with a breadcrumb and an account menu.
+- [Sidebar Submenus](/mojaui/components/sidebar_submenus.md): An app's page with a sidebar of two levels, and a search over it.
+- [Sidebar Teams](/mojaui/components/sidebar_teams.md): An app's page with a sidebar for several teams: a team switcher, two levels, projects and an account menu.
+- [Sidebar Topbar](/mojaui/components/sidebar_topbar.md): An app's page with one bar across the top, and the sidebar and the page under it.
+- [Sign In Card](/mojaui/components/sign_in_card.md): A sign-in form and a picture together in one wide card, on a quiet page.
+- [Sign In Code](/mojaui/components/sign_in_code.md): A page of its own for a one-time code, with where it went and a way to get another.
+- [Sign In Email](/mojaui/components/sign_in_email.md): A sign-in form that asks for an email only, then says where to look for the link.
+- [Sign In Muted](/mojaui/components/sign_in_muted.md): A sign-in form in a card on a quiet page, with the other ways in first.
+- [Sign In Reset](/mojaui/components/sign_in_reset.md): A forgotten password from start to end: ask for a link, choose a new password, done.
+- [Sign In Simple](/mojaui/components/sign_in_simple.md): A sign-in form in one narrow column, with a second step for a one-time code, errors and other ways in.
+- [Sign In Split](/mojaui/components/sign_in_split.md): A sign-in form beside a picture or a message, in one column where the space is narrow.
+- [Sign Up Card](/mojaui/components/sign_up_card.md): A form that makes an account and a picture together in one wide card.
+- [Sign Up Email](/mojaui/components/sign_up_email.md): A form that starts an account with an email only, then says where to look for the link.
+- [Sign Up Muted](/mojaui/components/sign_up_muted.md): A form that makes an account, in a card on a quiet page.
+- [Sign Up Simple](/mojaui/components/sign_up_simple.md): A form that makes an account: name, email, password and terms, with errors and other ways in.
+- [Sign Up Split](/mojaui/components/sign_up_split.md): A form that makes an account beside a picture or a message.

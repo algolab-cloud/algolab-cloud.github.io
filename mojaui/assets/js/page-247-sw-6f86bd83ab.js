@@ -1,0 +1,1 @@
+MojaRT.texts("sw","examples",[["","14D","Siku 14"],["","30D","Siku 30"],["","7D","Siku 7"],["","Live","Moja kwa moja"],["","Range","Kipindi"]]),MojaRT.texts("sw","moja_ui",[["","Live","Moja kwa moja"]]);

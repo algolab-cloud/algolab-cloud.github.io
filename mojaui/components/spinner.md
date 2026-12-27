@@ -1,0 +1,262 @@
+# Spinner
+
+A spinning ring that says something is loading, read out as a status with a translated label.
+
+```elixir
+defmodule MyAppWeb.SpinnerInline do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Badge
+  import MyAppWeb.Components.UI.Button
+  import MyAppWeb.Components.UI.Spinner
+
+  @impl true
+  def render(assigns) do
+    ~H"""
+    <div id={@id} class="flex flex-wrap items-center gap-6 p-6">
+      <div class="flex items-center gap-2 text-sm text-muted-foreground">
+        <.spinner label="Searching" />
+        <span aria-hidden="true">Searching</span>
+      </div>
+      <.button disabled variant="secondary">
+        <.spinner label="Saving" />Saving
+      </.button>
+      <.badge variant="outline">
+        <.spinner size="sm" label="Syncing" />Syncing
+      </.badge>
+    </div>
+    """
+  end
+end
+```
+
+## Installation
+
+```bash
+mix moja_ui.add spinner
+```
+
+## Usage
+
+```heex
+<.spinner label="Loading orders" />
+```
+
+`size` is `sm`, `default`, `lg` or `xl`.
+
+## Spinner or skeleton
+
+A spinner says work is going on. A skeleton shows the shape of what is coming; use it for content.
+
+## Examples
+
+### Sizes
+
+Small, default, large and extra large.
+
+```elixir
+defmodule MyAppWeb.SpinnerSizes do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Spinner
+
+  @impl true
+  def render(assigns) do
+    ~H"""
+    <div id={@id} class="flex flex-wrap items-center gap-6 p-6">
+      <.spinner size="sm" />
+      <.spinner />
+      <.spinner size="lg" />
+      <.spinner size="xl" />
+    </div>
+    """
+  end
+end
+```
+
+### Button
+
+A loading button shows the spinner and cannot be pressed again.
+
+```elixir
+defmodule MyAppWeb.SpinnerButton do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Button
+
+  @impl true
+  def render(assigns) do
+    ~H"""
+    <div id={@id} class="flex flex-wrap gap-3">
+      <.button loading>Saving</.button>
+      <.button loading variant="outline">Sending</.button>
+      <.button loading variant="secondary">Loading</.button>
+    </div>
+    """
+  end
+end
+```
+
+### Badge
+
+A small spinner inside a badge for work in progress.
+
+```elixir
+defmodule MyAppWeb.SpinnerBadge do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Badge
+  import MyAppWeb.Components.UI.Spinner
+
+  @impl true
+  def render(assigns) do
+    ~H"""
+    <div id={@id} class="flex flex-wrap gap-3">
+      <.badge><.spinner size="sm" />Syncing</.badge>
+      <.badge variant="secondary"><.spinner size="sm" />Checking</.badge>
+      <.badge variant="outline"><.spinner size="sm" />Waiting</.badge>
+    </div>
+    """
+  end
+end
+```
+
+### Input group
+
+A spinner inside an input while the server searches.
+
+```elixir
+defmodule MyAppWeb.SpinnerInputGroup do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.InputGroup
+  import MyAppWeb.Components.UI.Spinner
+
+  @impl true
+  def render(assigns) do
+    ~H"""
+    <div id={@id} class="w-full max-w-sm">
+      <.input_group>
+        <.input_group_input
+          name="q"
+          aria-label="Search"
+          placeholder="Search…"
+        />
+        <.input_group_addon align="inline-end"><.spinner /></.input_group_addon>
+      </.input_group>
+    </div>
+    """
+  end
+end
+```
+
+### Empty state
+
+A whole area waiting for its first result.
+
+```elixir
+defmodule MyAppWeb.SpinnerEmpty do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Empty
+  import MyAppWeb.Components.UI.Spinner
+
+  @impl true
+  def render(assigns) do
+    ~H"""
+    <div id={@id} class="w-full max-w-md">
+      <.empty>
+        <.empty_header>
+          <.empty_media variant="icon"><.spinner /></.empty_media>
+          <.empty_title>Preparing your report</.empty_title>
+          <.empty_description>
+            This can take a minute. You can leave the page.
+          </.empty_description>
+        </.empty_header>
+      </.empty>
+    </div>
+    """
+  end
+end
+```
+
+### Colour and speed
+
+A text colour class changes the colour; an animation class changes the speed.
+
+```elixir
+defmodule MyAppWeb.SpinnerCustom do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Spinner
+
+  @impl true
+  def render(assigns) do
+    ~H"""
+    <div id={@id} class="flex items-center gap-6">
+      <.spinner size="lg" />
+      <.spinner size="lg" class="text-muted-foreground" />
+      <.spinner size="lg" class="text-success [animation-duration:2s]" />
+    </div>
+    """
+  end
+end
+```
+
+### Right to left
+
+The words follow the spinner from the right.
+
+```elixir
+defmodule MyAppWeb.SpinnerRtl do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Spinner
+
+  @impl true
+  def render(assigns) do
+    ~H"""
+    <p id={@id} dir="rtl" lang="ar" class="flex items-center gap-2 text-sm">
+      <.spinner label="جارٍ التحميل" />{"جارٍ تجهيز الطلب"}
+    </p>
+    """
+  end
+end
+```
+
+## About
+
+Markup only, no JavaScript. It is the Lucide `loader-circle` icon with
+`animate-spin`, and it is a live region: `role="status"` with an accessible
+name, so a screen reader announces "Loading" (in Kiswahili, "Inapakia") when
+it appears.
+
+    <.spinner />
+    <.spinner size="lg" />
+    <.spinner label="Saving" />
+    <.spinner class="text-muted-foreground" />
+
+`label` is the spoken name and defaults to the translated word for "Loading".
+Say what is loading where you can ("Saving", "Searching").
+
+The sizes are `sm` (`size-3`), `default` (`size-4`), `lg` (`size-6`) and `xl`
+(`size-8`). The ring takes the colour of the text around it. Under
+`prefers-reduced-motion` the ring stops turning; it stays on screen, and the
+status role still tells assistive technology what is going on.
+
+## API Reference
+
+### `<.spinner>`
+
+| Attribute | Type | Default | Description |
+| --- | --- | --- | --- |
+| `size` | `"sm" \| "default" \| "lg" \| "xl"` | `"default"` |  |
+| `label` | `string` | `nil` | The spoken name. Defaults to the translated word for "Loading". |
+| `class` | `any` | `nil` |  |
+| `rest` | `global` | `—` |  |
+
+## Keyboard
+
+Pattern: none
+
+No keys of its own. It is not focusable.

@@ -1,0 +1,1 @@
+MojaRT.texts("sw","examples",[["","Photos that change by themselves","Picha zinazobadilika zenyewe"]]),MojaRT.texts("sw","moja_ui",[["","%{index} of %{total}","%{index} kati ya %{total}"],["","Next slide","Slaidi inayofuata"],["","Play the slides","Endesha slaidi"],["","Previous slide","Slaidi iliyotangulia"],["","Stop the slides","Simamisha slaidi"]]);

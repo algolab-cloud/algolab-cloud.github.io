@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html phx-r lang="sw">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="csrf-token" content="page">
+    <title phx-r data-default="MojaUI" data-suffix=" · MojaUI">Kupakia, hitilafu na bila kupakua · MojaUI</title>
+
+    <script>
+      (() => {
+        const root = document.documentElement;
+        const apply = (theme) => {
+          root.classList.toggle("dark", theme === "dark");
+          root.setAttribute("data-theme", theme);
+          root.style.colorScheme = theme;
+        };
+        let theme =
+          root.getAttribute("data-theme-forced") || new URLSearchParams(location.search).get("theme");
+        // Inside a page of the site (a frame), the site's switch is followed.
+        if (!theme) {
+          window.addEventListener("storage", (e) => {
+            if (e.key === "moja-docs:theme" && (e.newValue === "dark" || e.newValue === "light")) apply(e.newValue);
+          });
+        }
+        if (theme !== "dark" && theme !== "light") {
+          try { theme = localStorage.getItem("moja-docs:theme"); } catch (_) { theme = null; }
+        }
+        if (theme !== "dark" && theme !== "light") {
+          theme = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        }
+        apply(theme);
+      })();
+      // window.__mojaPushes counts the LiveView events this page pushes to the
+      // server (the "event" messages on the socket), for no-echo checks. A slow
+      // WebSocket makes Phoenix go on over long polling, which posts one message
+      // a line.
+      (() => {
+        window.__mojaPushes = 0;
+        const count = (raw) => {
+          try {
+            const msg = JSON.parse(raw);
+            if (Array.isArray(msg) && msg[3] === "event") window.__mojaPushes += 1;
+          } catch (_) {}
+        };
+        const send = WebSocket.prototype.send;
+        WebSocket.prototype.send = function (data) {
+          if (typeof data === "string") count(data);
+          return send.call(this, data);
+        };
+        const post = XMLHttpRequest.prototype.send;
+        XMLHttpRequest.prototype.send = function (body) {
+          if (typeof body === "string") body.split("\n").forEach(count);
+          return post.call(this, body);
+        };
+      })();
+    </script>
+    <link phx-track-static rel="stylesheet" href="/mojaui/assets/css/app-ca138fc5f9.css">
+
+    
+    <script defer src="/mojaui/assets/js/static-ba62dbf39f.js" data-echarts="/mojaui/assets/js/echarts-da44d01710.js"></script><script defer src="/mojaui/assets/js/site-efaeda9e3b.js"></script><script defer src="/mojaui/assets/js/site-sw-b988bf2c1b.js"></script><script defer src="/mojaui/assets/js/page-20-3e0856752a.js"></script><script defer src="/mojaui/assets/js/page-20-sw-7d6ee4c189.js"></script>
+  <script>
+  try {
+    const theme = JSON.parse(localStorage.getItem("moja-docs:site-theme"));
+    if (theme) {
+      const style = document.createElement("style");
+      style.id = "site-theme";
+      style.textContent = theme.css;
+      document.head.append(style);
+    }
+  } catch (_) {}
+</script>
+</head>
+  <body class="min-h-svh bg-background text-foreground antialiased">
+    <div id="phx-page-0" data-phx-main data-phx-session="page" data-phx-static=""><main id="example-root" class="p-6">
+  <div data-moja-part="0" phx-r id="example" class="flex w-full max-w-xl flex-col gap-6 p-6">
+  <div phx-r id="example-loading" phx-hook="MojaUI.Components.AudioPlayer.AudioPlayer" role="group" aria-label="Salamu" aria-busy="true" data-slot="audio-player" data-state="loading" data-server-loading="true" data-off="true" data-play="Cheza Salamu" data-pause="Sitisha Salamu" data-of="{time} kati ya {total}" class="group/audio flex w-full min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
+  
+
+  <button phx-r type="button" disabled aria-label="Cheza Salamu" class="inline-flex items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50 size-9 shrink-0 max-sm:size-10" data-slot="button" data-variant="outline" data-size="icon" data-audio-toggle>
+  
+    <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 group-data-[state=loading]/audio:hidden group-data-[state=playing]/audio:hidden" aria-hidden="true" data-icon="play">
+  
+  <path phx-r d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"></path>
+
+</svg>
+    <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 hidden group-data-[state=playing]/audio:block" aria-hidden="true" data-icon="pause">
+  
+  <rect phx-r x="14" y="3" width="5" height="18" rx="1"></rect>
+  <rect phx-r x="5" y="3" width="5" height="18" rx="1"></rect>
+
+</svg>
+    <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 hidden animate-spin motion-reduce:animate-none group-data-[state=loading]/audio:block" aria-hidden="true">
+  
+  <path phx-r d="M21 12a9 9 0 1 1-6.219-8.56"></path>
+
+</svg>
+  
+</button>
+
+  <div class="flex min-w-0 flex-1 basis-40 flex-col">
+    <span class="truncate text-sm font-medium">
+      Salamu
+    </span>
+    <p class="text-xs text-muted-foreground" role="status" data-slot="audio-loading">
+      Inapakia
+    </p>
+    
+    <div class="hidden min-w-0 items-center gap-2 text-xs text-destructive" data-slot="audio-error">
+      <span role="alert" data-message="Sauti hii haikuweza kuchezwa"></span>
+      <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 max-sm:h-10" data-slot="button" data-variant="outline" data-size="sm" data-audio-retry>
+  
+        Jaribu tena
+      
+</button>
+    </div>
+    <div class="min-w-0 flex-1 items-center gap-2 hidden" data-slot="audio-track">
+      <input phx-r type="range" id="example-loading-position" value="0" min="0" max="100" step="0.01" disabled data-slot="slider" class="relative block h-4 w-full cursor-pointer touch-none appearance-none bg-transparent select-none disabled:cursor-not-allowed disabled:opacity-50 [&amp;::-webkit-slider-runnable-track]:h-1.5 [&amp;::-webkit-slider-runnable-track]:rounded-full [&amp;::-webkit-slider-runnable-track]:bg-[linear-gradient(to_right,var(--primary)_calc(0.5rem_+_(100%_-_1rem)_*_var(--moja-slider-fraction,0)),var(--muted)_calc(0.5rem_+_(100%_-_1rem)_*_var(--moja-slider-fraction,0)))] rtl:[&amp;::-webkit-slider-runnable-track]:bg-[linear-gradient(to_left,var(--primary)_calc(0.5rem_+_(100%_-_1rem)_*_var(--moja-slider-fraction,0)),var(--muted)_calc(0.5rem_+_(100%_-_1rem)_*_var(--moja-slider-fraction,0)))] [&amp;::-webkit-slider-thumb]:-mt-[5px] [&amp;::-webkit-slider-thumb]:size-4 [&amp;::-webkit-slider-thumb]:appearance-none [&amp;::-webkit-slider-thumb]:rounded-full [&amp;::-webkit-slider-thumb]:border [&amp;::-webkit-slider-thumb]:border-primary [&amp;::-webkit-slider-thumb]:bg-white [&amp;::-webkit-slider-thumb]:shadow-sm [&amp;::-moz-range-track]:h-1.5 [&amp;::-moz-range-track]:rounded-full [&amp;::-moz-range-track]:bg-muted [&amp;::-moz-range-progress]:h-1.5 [&amp;::-moz-range-progress]:rounded-full [&amp;::-moz-range-progress]:bg-primary [&amp;::-moz-range-thumb]:box-border [&amp;::-moz-range-thumb]:size-4 [&amp;::-moz-range-thumb]:rounded-full [&amp;::-moz-range-thumb]:border [&amp;::-moz-range-thumb]:border-solid [&amp;::-moz-range-thumb]:border-primary [&amp;::-moz-range-thumb]:bg-white [&amp;::-moz-range-thumb]:shadow-sm min-w-0 flex-1 max-sm:h-10" style="--moja-slider-fraction: 0.0" aria-label="Mahali katika Salamu" aria-valuetext="0:00" data-audio-position>
+      <span class="shrink-0 text-xs text-muted-foreground tabular-nums" dir="ltr" data-audio-time>
+        0:00 / –:––
+      </span>
+    </div>
+  </div>
+
+  
+</div>
+
+  <div phx-r id="example-server" phx-hook="MojaUI.Components.AudioPlayer.AudioPlayer" role="group" aria-label="Muziki wa kusubiri" data-slot="audio-player" data-state="paused" data-server-error="true" data-off="true" data-play="Cheza Muziki wa kusubiri" data-pause="Sitisha Muziki wa kusubiri" data-of="{time} kati ya {total}" class="group/audio flex w-full min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
+  
+
+  <button phx-r type="button" disabled aria-label="Cheza Muziki wa kusubiri" class="inline-flex items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50 size-9 shrink-0 max-sm:size-10" data-slot="button" data-variant="outline" data-size="icon" data-audio-toggle>
+  
+    <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 group-data-[state=loading]/audio:hidden group-data-[state=playing]/audio:hidden" aria-hidden="true" data-icon="play">
+  
+  <path phx-r d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"></path>
+
+</svg>
+    <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 hidden group-data-[state=playing]/audio:block" aria-hidden="true" data-icon="pause">
+  
+  <rect phx-r x="14" y="3" width="5" height="18" rx="1"></rect>
+  <rect phx-r x="5" y="3" width="5" height="18" rx="1"></rect>
+
+</svg>
+    <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 hidden animate-spin motion-reduce:animate-none group-data-[state=loading]/audio:block" aria-hidden="true">
+  
+  <path phx-r d="M21 12a9 9 0 1 1-6.219-8.56"></path>
+
+</svg>
+  
+</button>
+
+  <div class="flex min-w-0 flex-1 basis-40 flex-col">
+    <span class="truncate text-sm font-medium">
+      Muziki wa kusubiri
+    </span>
+    
+    <div class="flex min-w-0 items-center gap-2 text-xs text-destructive" data-slot="audio-server-error">
+      <span role="alert">Rekodi bado haijawa tayari</span>
+      <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 max-sm:h-10" data-slot="button" data-variant="outline" data-size="sm" phx-click="retry" phx-target="1">
+  
+        Jaribu tena
+      
+</button>
+    </div>
+    <div class="hidden min-w-0 items-center gap-2 text-xs text-destructive" data-slot="audio-error">
+      <span role="alert" data-message="Sauti hii haikuweza kuchezwa"></span>
+      <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 max-sm:h-10" data-slot="button" data-variant="outline" data-size="sm" data-audio-retry>
+  
+        Jaribu tena
+      
+</button>
+    </div>
+    <div class="min-w-0 flex-1 items-center gap-2 hidden" data-slot="audio-track">
+      <input phx-r type="range" id="example-server-position" value="0" min="0" max="100" step="0.01" disabled data-slot="slider" class="relative block h-4 w-full cursor-pointer touch-none appearance-none bg-transparent select-none disabled:cursor-not-allowed disabled:opacity-50 [&amp;::-webkit-slider-runnable-track]:h-1.5 [&amp;::-webkit-slider-runnable-track]:rounded-full [&amp;::-webkit-slider-runnable-track]:bg-[linear-gradient(to_right,var(--primary)_calc(0.5rem_+_(100%_-_1rem)_*_var(--moja-slider-fraction,0)),var(--muted)_calc(0.5rem_+_(100%_-_1rem)_*_var(--moja-slider-fraction,0)))] rtl:[&amp;::-webkit-slider-runnable-track]:bg-[linear-gradient(to_left,var(--primary)_calc(0.5rem_+_(100%_-_1rem)_*_var(--moja-slider-fraction,0)),var(--muted)_calc(0.5rem_+_(100%_-_1rem)_*_var(--moja-slider-fraction,0)))] [&amp;::-webkit-slider-thumb]:-mt-[5px] [&amp;::-webkit-slider-thumb]:size-4 [&amp;::-webkit-slider-thumb]:appearance-none [&amp;::-webkit-slider-thumb]:rounded-full [&amp;::-webkit-slider-thumb]:border [&amp;::-webkit-slider-thumb]:border-primary [&amp;::-webkit-slider-thumb]:bg-white [&amp;::-webkit-slider-thumb]:shadow-sm [&amp;::-moz-range-track]:h-1.5 [&amp;::-moz-range-track]:rounded-full [&amp;::-moz-range-track]:bg-muted [&amp;::-moz-range-progress]:h-1.5 [&amp;::-moz-range-progress]:rounded-full [&amp;::-moz-range-progress]:bg-primary [&amp;::-moz-range-thumb]:box-border [&amp;::-moz-range-thumb]:size-4 [&amp;::-moz-range-thumb]:rounded-full [&amp;::-moz-range-thumb]:border [&amp;::-moz-range-thumb]:border-solid [&amp;::-moz-range-thumb]:border-primary [&amp;::-moz-range-thumb]:bg-white [&amp;::-moz-range-thumb]:shadow-sm min-w-0 flex-1 max-sm:h-10" style="--moja-slider-fraction: 0.0" aria-label="Mahali katika Muziki wa kusubiri" aria-valuetext="0:00" data-audio-position>
+      <span class="shrink-0 text-xs text-muted-foreground tabular-nums" dir="ltr" data-audio-time>
+        0:00 / –:––
+      </span>
+    </div>
+  </div>
+
+  
+</div>
+
+  <p class="sr-only" data-testid="asked">0</p>
+  <div phx-r id="example-broken" phx-hook="MojaUI.Components.AudioPlayer.AudioPlayer" role="group" aria-label="Ujumbe wa zamani" data-slot="audio-player" data-state="paused" data-play="Cheza Ujumbe wa zamani" data-pause="Sitisha Ujumbe wa zamani" data-of="{time} kati ya {total}" class="group/audio flex w-full min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
+  <audio id="example-broken-audio" src="/mojaui/sw/missing-recording.wav" preload="metadata"></audio>
+
+  <button phx-r type="button" aria-label="Cheza Ujumbe wa zamani" class="inline-flex items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50 size-9 shrink-0 max-sm:size-10" data-slot="button" data-variant="outline" data-size="icon" data-audio-toggle>
+  
+    <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 group-data-[state=loading]/audio:hidden group-data-[state=playing]/audio:hidden" aria-hidden="true" data-icon="play">
+  
+  <path phx-r d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"></path>
+
+</svg>
+    <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 hidden group-data-[state=playing]/audio:block" aria-hidden="true" data-icon="pause">
+  
+  <rect phx-r x="14" y="3" width="5" height="18" rx="1"></rect>
+  <rect phx-r x="5" y="3" width="5" height="18" rx="1"></rect>
+
+</svg>
+    <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 hidden animate-spin motion-reduce:animate-none group-data-[state=loading]/audio:block" aria-hidden="true">
+  
+  <path phx-r d="M21 12a9 9 0 1 1-6.219-8.56"></path>
+
+</svg>
+  
+</button>
+
+  <div class="flex min-w-0 flex-1 basis-40 flex-col">
+    <span class="truncate text-sm font-medium">
+      Ujumbe wa zamani
+    </span>
+    
+    
+    <div class="hidden min-w-0 items-center gap-2 text-xs text-destructive" data-slot="audio-error">
+      <span role="alert" data-message="Sauti hii haikuweza kuchezwa"></span>
+      <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 max-sm:h-10" data-slot="button" data-variant="outline" data-size="sm" data-audio-retry>
+  
+        Jaribu tena
+      
+</button>
+    </div>
+    <div class="flex min-w-0 flex-1 items-center gap-2" data-slot="audio-track">
+      <input phx-r type="range" id="example-broken-position" value="0" min="0" max="100" step="0.01" disabled data-slot="slider" class="relative block h-4 w-full cursor-pointer touch-none appearance-none bg-transparent select-none disabled:cursor-not-allowed disabled:opacity-50 [&amp;::-webkit-slider-runnable-track]:h-1.5 [&amp;::-webkit-slider-runnable-track]:rounded-full [&amp;::-webkit-slider-runnable-track]:bg-[linear-gradient(to_right,var(--primary)_calc(0.5rem_+_(100%_-_1rem)_*_var(--moja-slider-fraction,0)),var(--muted)_calc(0.5rem_+_(100%_-_1rem)_*_var(--moja-slider-fraction,0)))] rtl:[&amp;::-webkit-slider-runnable-track]:bg-[linear-gradient(to_left,var(--primary)_calc(0.5rem_+_(100%_-_1rem)_*_var(--moja-slider-fraction,0)),var(--muted)_calc(0.5rem_+_(100%_-_1rem)_*_var(--moja-slider-fraction,0)))] [&amp;::-webkit-slider-thumb]:-mt-[5px] [&amp;::-webkit-slider-thumb]:size-4 [&amp;::-webkit-slider-thumb]:appearance-none [&amp;::-webkit-slider-thumb]:rounded-full [&amp;::-webkit-slider-thumb]:border [&amp;::-webkit-slider-thumb]:border-primary [&amp;::-webkit-slider-thumb]:bg-white [&amp;::-webkit-slider-thumb]:shadow-sm [&amp;::-moz-range-track]:h-1.5 [&amp;::-moz-range-track]:rounded-full [&amp;::-moz-range-track]:bg-muted [&amp;::-moz-range-progress]:h-1.5 [&amp;::-moz-range-progress]:rounded-full [&amp;::-moz-range-progress]:bg-primary [&amp;::-moz-range-thumb]:box-border [&amp;::-moz-range-thumb]:size-4 [&amp;::-moz-range-thumb]:rounded-full [&amp;::-moz-range-thumb]:border [&amp;::-moz-range-thumb]:border-solid [&amp;::-moz-range-thumb]:border-primary [&amp;::-moz-range-thumb]:bg-white [&amp;::-moz-range-thumb]:shadow-sm min-w-0 flex-1 max-sm:h-10" style="--moja-slider-fraction: 0.0" aria-label="Mahali katika Ujumbe wa zamani" aria-valuetext="0:00" data-audio-position>
+      <span class="shrink-0 text-xs text-muted-foreground tabular-nums" dir="ltr" data-audio-time>
+        0:00 / –:––
+      </span>
+    </div>
+  </div>
+
+  <div class="ms-auto flex shrink-0 items-center gap-1 group-data-[state=error]/audio:hidden">
+    <div phx-r data-slot="native-select-wrapper" class="group/native-select relative w-full has-[select:disabled]:opacity-50">
+  <select id="example-broken-speed" data-slot="native-select" data-size="sm" class="h-9 w-full min-w-0 appearance-none rounded-md border border-input bg-transparent px-3 py-2 pe-9 text-sm shadow-xs transition-[color,box-shadow] selection:bg-primary selection:text-primary-foreground placeholder:text-muted-foreground disabled:pointer-events-none disabled:cursor-not-allowed data-[size=sm]:h-8 data-[size=sm]:py-1 dark:bg-input/30 dark:hover:bg-input/50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 max-sm:data-[size=sm]:h-10" aria-label="Kasi ya Ujumbe wa zamani" data-audio-speed>
+    
+    <option value="0.75">⁦0.75×⁩</option><option selected value="1">⁦1×⁩</option><option value="1.25">⁦1.25×⁩</option><option value="1.5">⁦1.5×⁩</option><option value="2">⁦2×⁩</option>
+    
+  </select>
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 pointer-events-none absolute end-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground opacity-50 select-none" aria-hidden="true" data-slot="native-select-icon">
+  
+  <path phx-r d="m6 9 6 6 6-6"></path>
+
+</svg>
+</div>
+    
+    
+  </div>
+</div>
+
+</div>
+</main>
+<section phx-r id="toaster" role="region" aria-label="Arifa" aria-live="polite" aria-relevant="additions text" aria-atomic="false" phx-hook="MojaUI.Components.Sonner.Sonner" data-slot="toaster" data-position="bottom-end" data-y="bottom" data-duration="4000" data-visible="3" class="pointer-events-none fixed z-50 w-[356px] max-w-[calc(100vw-2rem)] bottom-4 end-4 sm:bottom-6 sm:end-6">
+  <ol id="toaster-list" phx-update="ignore" data-slot="toaster-list" class="flex flex-col gap-[14px] ">
+  </ol>
+  <div id="toaster-flash" hidden>
+    
+  </div>
+  <template data-part="toast">
+    <li data-slot="toast" data-state="opening" tabindex="0" class="pointer-events-auto relative flex w-full items-center gap-1.5 rounded-lg border bg-popover p-4 text-[13px] text-popover-foreground shadow-lg transition-[opacity,transform] duration-200 ease-out motion-reduce:transition-none data-[state=opening]:scale-95 data-[state=opening]:opacity-0 data-[state=closed]:scale-95 data-[state=closed]:opacity-0">
+      <span data-part="icon" class="flex shrink-0 items-center" hidden></span>
+      <div class="flex min-w-0 flex-1 flex-col gap-0.5">
+        <div data-slot="toast-title" class="font-medium leading-normal"></div>
+        <div data-slot="toast-description" class="leading-snug text-muted-foreground" hidden>
+        </div>
+      </div>
+      <button type="button" data-slot="toast-action" class="inline-flex items-center justify-center font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 bg-primary text-primary-foreground hover:bg-primary/90 h-6 gap-1 rounded-md px-2 text-xs has-[&gt;svg]:px-1.5 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-3 ms-auto shrink-0" hidden></button>
+      <button type="button" data-slot="toast-close" aria-label="Funga" class="inline-flex size-6 shrink-0 items-center justify-center rounded-md text-muted-foreground opacity-70 transition-opacity hover:bg-accent hover:text-accent-foreground hover:opacity-100 motion-reduce:transition-none">
+        <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0" aria-hidden="true">
+  
+  <path phx-r d="M18 6 6 18"></path>
+  <path phx-r d="m6 6 12 12"></path>
+
+</svg>
+      </button>
+    </li>
+  </template>
+  <template data-icon="success"><svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 text-success" aria-hidden="true">
+  
+  <circle phx-r cx="12" cy="12" r="10"></circle>
+  <path phx-r d="m16 9-5.5 5.5L8 12"></path>
+
+</svg></template>
+  <template data-icon="info"><svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 text-info" aria-hidden="true">
+  
+  <circle phx-r cx="12" cy="12" r="10"></circle>
+  <path phx-r d="M12 16v-4"></path>
+  <path phx-r d="M12 8h.01"></path>
+
+</svg></template>
+  <template data-icon="warning"><svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 text-warning" aria-hidden="true">
+  
+  <path phx-r d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"></path>
+  <path phx-r d="M12 9v4"></path>
+  <path phx-r d="M12 17h.01"></path>
+
+</svg></template>
+  <template data-icon="error"><svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 text-destructive" aria-hidden="true">
+  
+  <circle phx-r cx="12" cy="12" r="10"></circle>
+  <path phx-r d="m15 9-6 6"></path>
+  <path phx-r d="m9 9 6 6"></path>
+
+</svg></template>
+  <template data-icon="loading">
+    <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 animate-spin motion-reduce:animate-none" aria-hidden="true">
+  
+  <path phx-r d="M21 12a9 9 0 1 1-6.219-8.56"></path>
+
+</svg>
+  </template>
+</section>
+
+
+</div>
+  <script type="application/json" id="moja-static">{"code":true,"vsn":"1.2.18","search":false,"base":"/mojaui","backends":["Elixir.MojaUIDocs.Gettext","Elixir.MojaUI.Host.Gettext"],"files":{"search-en.json":"assets/search-en-2c5267afae.json","search-sw.json":"assets/search-sw-196a16af7e.json"},"page":{"id":"phx-page-0","session":["m","locale","sw"],"title":"Kupakia, hitilafu na bila kupakua","parts":[["m",["a","assigns"],["m",["a","next_page"],"/examples/audio_player/states",["a","query"],["m","locale","sw"],["a","this_page"],"/examples/audio_player/states"],["a","id"],"example",["a","module"],["a","Elixir.MojaUI.Examples.AudioPlayer.States"]]],"paths":[["/examples/audio_player/states",["m","component","audio_player","example","states"]]],"own":false,"view":["a","Elixir.MojaUIDocs.Static.Page"]},"locale":"sw","bar":false,"recorded":[["Elixir.MojaUIDocs.Examples","for_component/1",["audio_player"],["l",["m",["a","module"],["a","Elixir.MojaUI.Examples.AudioPlayer.Basic"],["a","name"],"basic",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.AudioPlayer.List"],["a","name"],"list",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.AudioPlayer.Rtl"],["a","name"],"rtl",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.AudioPlayer.States"],["a","name"],"states",["a","source"],""]]]],"shared":[]}</script></body>
+</html>

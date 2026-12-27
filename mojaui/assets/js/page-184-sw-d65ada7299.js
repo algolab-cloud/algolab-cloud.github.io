@@ -1,0 +1,1 @@
+MojaRT.texts("sw","examples",[["","Largest amount","Kiasi kikubwa"],["","List options","Chaguo za orodha"],["","Loading","Inapakia"],["","Newest first","Mpya kwanza"],["","Oldest first","Za zamani kwanza"],["","Sort","Panga"]]),MojaRT.texts("sw","moja_ui",[["","Loading","Inapakia"]]);

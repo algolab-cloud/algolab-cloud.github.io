@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html phx-r lang="sw">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex">
+    <title>Ukurasa haupatikani · MojaUI</title><script>
+  const theme = location.pathname.match(/^(.*\/themes\/)([^/]+)\/?$/);
+  if (theme) {
+    const query = new URLSearchParams(location.search);
+    query.set("preset", decodeURIComponent(theme[2]));
+    location.replace(theme[1] + "?" + query + location.hash);
+  }
+</script>
+
+    <script phx-r>
+  (() => {
+    const KEY = "moja-docs:theme";
+    const root = document.documentElement;
+    const read = () => { try { return localStorage.getItem(KEY); } catch (_) { return null; } };
+    const write = (t) => { try { localStorage.setItem(KEY, t); } catch (_) {} };
+    const apply = (t) => {
+      root.classList.toggle("dark", t === "dark");
+      root.setAttribute("data-theme", t);
+      root.style.colorScheme = t;
+    };
+    const system = () => matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    const stored = read();
+    apply(stored === "dark" || stored === "light" ? stored : system());
+    window.addEventListener("moja-docs:toggle-theme", () => {
+      const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      write(next);
+      apply(next);
+    });
+    window.addEventListener("storage", (e) => {
+      if (e.key === KEY && (e.newValue === "dark" || e.newValue === "light")) apply(e.newValue);
+    });
+    // The key of a shortcut is named as the machine names it.
+    if (/Mac|iPhone|iPad/.test(navigator.platform)) root.setAttribute("data-mac", "");
+    // The left navigation: back to where the reader left it, with the
+    // current page in view.
+    window.mojaDocsNav = () => {
+      const nav = document.getElementById("docs-nav");
+      if (!nav || !nav.clientHeight) return;
+      try { nav.scrollTop = Number(sessionStorage.getItem("moja-docs:nav")) || 0; } catch (_) {}
+      const link = nav.querySelector("[aria-current]");
+      if (!link) return;
+      const box = nav.getBoundingClientRect();
+      const at = link.getBoundingClientRect();
+      if (at.top < box.top + 40 || at.bottom > box.bottom - 40)
+        nav.scrollTop += at.top - box.top - nav.clientHeight / 2;
+    };
+  })();
+</script>
+    <link rel="stylesheet" href="/mojaui/assets/css/app-ca138fc5f9.css">
+  </head>
+  <body class="flex min-h-svh flex-col bg-background text-foreground antialiased">
+    <header class="mx-auto flex h-14 w-full max-w-[90rem] items-center px-4 lg:px-6">
+      <a href="/mojaui/sw/" class="inline-flex h-9 items-center gap-2 rounded-md px-1 font-semibold lg:px-2">
+        <span class="inline-flex size-6 items-center justify-center rounded-sm bg-primary text-xs text-primary-foreground">
+          M
+        </span>
+        <span>MojaUI</span>
+      </a>
+    </header>
+    <main class="mx-auto flex w-full max-w-160 flex-1 flex-col items-center justify-center px-4 pb-32 text-center">
+      <p class="font-mono text-sm text-muted-foreground">404</p>
+      <h1 class="mt-3 text-3xl font-semibold tracking-tight">Ukurasa haupatikani</h1>
+      <p class="mt-3 text-balance text-muted-foreground">Hakuna ukurasa kwenye anwani hii. Huenda umehamishwa, au kiungo si sahihi.</p>
+      <div class="mt-8 flex flex-wrap justify-center gap-2">
+        <a phx-r href="/mojaui/sw/components/" class="inline-flex shrink-0 items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 bg-primary text-primary-foreground hover:bg-primary/90 h-9 px-4 py-2 has-[&gt;svg]:px-3" data-slot="button" data-size="default" data-variant="default">
+  Tazama vijenzi
+</a>
+        <a phx-r href="/mojaui/sw/docs/installation/" class="inline-flex shrink-0 items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50 h-9 px-4 py-2 has-[&gt;svg]:px-3" data-slot="button" data-size="default" data-variant="outline">
+  
+          Soma nyaraka
+        
+</a>
+      </div>
+    </main>
+  </body>
+</html>

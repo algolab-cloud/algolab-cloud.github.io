@@ -1,0 +1,1 @@
+MojaRT.texts("sw","examples",[["","12 invoices read","Ankara 12 zimesomwa"],["","Finish","Maliza"],["","Reading 12 invoices\xE2\x80\xA6","Inasoma ankara 12\xE2\x80\xA6"],["","Start again","Anza tena"]]),MojaRT.texts("sw","pages",[["","Start again","Anza tena"]]);

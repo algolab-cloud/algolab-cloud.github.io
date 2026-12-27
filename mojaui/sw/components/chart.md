@@ -1,0 +1,848 @@
+# Chart
+
+Chati shirikishi inayochorwa na Apache ECharts na kupewa mandhari ya tokeni za chati. Ni hiari: mwenyeji huongeza echarts.
+
+```elixir
+defmodule MyAppWeb.ChartAreaInteractive do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Card
+  import MyAppWeb.Components.UI.Chart
+  import MyAppWeb.Components.UI.NativeSelect
+
+  @ranges %{"90" => 91, "30" => 30, "7" => 7}
+
+  @impl true
+  def mount(socket), do: {:ok, assign(socket, range: "90")}
+
+  @impl true
+  def handle_event("range", %{"range" => range}, socket) when is_map_key(@ranges, range),
+    do: {:noreply, assign(socket, range: range)}
+
+  @impl true
+  def render(assigns) do
+    days = Enum.take(days(), -@ranges[assigns.range])
+
+    assigns =
+      assign(assigns,
+        ranges: [
+          {"Last 3 months", "90"},
+          {"Last 30 days", "30"},
+          {"Last 7 days", "7"}
+        ],
+        headers: [
+          "Day",
+          "Answered",
+          "Missed"
+        ],
+        rows: Enum.map(days, &[day(&1.date), &1.answered, &1.missed]),
+        options: %{
+          tooltip: %{trigger: "axis"},
+          legend: %{bottom: 0},
+          grid: %{left: 16, right: 24, top: 12, bottom: 32},
+          xAxis: %{
+            type: "category",
+            data: Enum.map(days, &day(&1.date)),
+            boundaryGap: false,
+            axisLine: %{show: false},
+            axisLabel: %{hideOverlap: true}
+          },
+          yAxis: %{type: "value", splitNumber: 3, axisLabel: %{show: false}},
+          series: [
+            %{
+              name: "Answered",
+              type: "line",
+              smooth: true,
+              symbol: "none",
+              data: Enum.map(days, & &1.answered),
+              areaStyle: gradient("var(--chart-1)")
+            },
+            %{
+              name: "Missed",
+              type: "line",
+              smooth: true,
+              symbol: "none",
+              data: Enum.map(days, & &1.missed),
+              areaStyle: gradient("var(--chart-2)")
+            }
+          ]
+        }
+      )
+
+    ~H"""
+    <div id={@id} class="w-full p-6">
+      <.card>
+        <.card_header class="border-b max-sm:has-data-[slot=card-action]:grid-cols-1">
+          <.card_title>{title()}</.card_title>
+          <.card_description>{description()}</.card_description>
+          <.card_action class="max-sm:col-start-1 max-sm:row-start-3 max-sm:mt-2 max-sm:justify-self-start">
+            <form id={"#{@id}-form"} phx-change="range" phx-target={@myself}>
+              <.native_select
+                id={"#{@id}-range"}
+                name="range"
+                aria-label="Period"
+                value={@range}
+                options={@ranges}
+              />
+            </form>
+          </.card_action>
+        </.card_header>
+        <.card_content>
+          <.chart
+            id={"#{@id}-chart"}
+            class="h-64"
+            label={description()}
+            headers={@headers}
+            rows={@rows}
+            options={@options}
+          />
+        </.card_content>
+      </.card>
+    </div>
+    """
+  end
+
+  defp gradient(color) do
+    %{
+      opacity: 0.5,
+      color: %{
+        type: "linear",
+        x: 0,
+        y: 0,
+        x2: 0,
+        y2: 1,
+        colorStops: [%{offset: 0, color: color}, %{offset: 1, color: "var(--card)"}]
+      }
+    }
+  end
+
+  # Made-up numbers: fewer calls at the weekend, and slow growth.
+  defp days do
+    for {date, i} <- Enum.with_index(Date.range(~D[2026-04-01], ~D[2026-06-30])) do
+      weekend = if Date.day_of_week(date) > 5, do: 0.55, else: 1
+
+      %{
+        date: date,
+        answered: round((60 + rem(i * i * 7 + i * 13, 43) + i * 0.6) * weekend),
+        missed: round((34 + rem(i * i * 5 + i * 11, 29) - i * 0.2) * weekend)
+      }
+    end
+  end
+
+  defp day(date) do
+    month =
+      case date.month do
+        4 -> "Apr"
+        5 -> "May"
+        6 -> "Jun"
+      end
+
+    "#{date.day} #{month}"
+  end
+end
+```
+
+## Usakinishaji
+
+```bash
+mix moja_ui.add chart
+```
+
+## Mifano
+
+### Paa kwa vikundi
+
+Simu zilizopokelewa na zilizokosa, Januari hadi Juni
+
+```elixir
+defmodule MyAppWeb.ChartBarMultiple do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Card
+  import MyAppWeb.Components.UI.Chart
+
+  @impl true
+  def render(assigns) do
+    months = [
+      "Jan",
+      "Feb",
+      "Mar",
+      "Apr",
+      "May",
+      "Jun"
+    ]
+
+    answered = [420, 510, 468, 590, 640, 702]
+    missed = [96, 142, 118, 71, 88, 52]
+
+    assigns =
+      assign(assigns,
+        headers: [
+          "Month",
+          "Answered",
+          "Missed"
+        ],
+        rows: Enum.zip_with([months, answered, missed], & &1),
+        options: %{
+          tooltip: %{trigger: "axis", axisPointer: %{type: "shadow"}},
+          grid: %{left: 16, right: 16, top: 12, bottom: 32},
+          legend: %{bottom: 0},
+          xAxis: %{type: "category", data: months, axisLine: %{show: false}},
+          yAxis: %{type: "value", splitNumber: 3, axisLabel: %{show: false}},
+          series: [
+            %{
+              name: "Answered",
+              type: "bar",
+              data: answered,
+              itemStyle: %{borderRadius: 4},
+              barGap: "10%"
+            },
+            %{
+              name: "Missed",
+              type: "bar",
+              data: missed,
+              itemStyle: %{borderRadius: 4}
+            }
+          ]
+        }
+      )
+
+    ~H"""
+    <div id={@id} class="w-full max-w-xl p-6">
+      <.card>
+        <.card_header>
+          <.card_title>{title()}</.card_title>
+          <.card_description>{description()}</.card_description>
+        </.card_header>
+        <.card_content>
+          <.chart
+            id={"#{@id}-chart"}
+            class="h-56"
+            label="Answered and missed calls, January to June"
+            headers={@headers}
+            rows={@rows}
+            options={@options}
+          />
+        </.card_content>
+        <.card_footer class="text-sm">
+          52 missed calls in June, the fewest this year.
+        </.card_footer>
+      </.card>
+    </div>
+    """
+  end
+end
+```
+
+### Mstari wenye vitone
+
+Simu zilizopokelewa, Januari hadi Juni
+
+```elixir
+defmodule MyAppWeb.ChartLineDots do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Card
+  import MyAppWeb.Components.UI.Chart
+
+  @impl true
+  def render(assigns) do
+    months = [
+      "Jan",
+      "Feb",
+      "Mar",
+      "Apr",
+      "May",
+      "Jun"
+    ]
+
+    answered = [420, 510, 468, 590, 640, 702]
+
+    assigns =
+      assign(assigns,
+        headers: ["Month", "Answered"],
+        rows: Enum.zip_with([months, answered], & &1),
+        options: %{
+          tooltip: %{trigger: "axis"},
+          grid: %{left: 16, right: 16, top: 12, bottom: 0},
+          xAxis: %{type: "category", data: months, boundaryGap: false, axisLine: %{show: false}},
+          yAxis: %{type: "value", splitNumber: 3, axisLabel: %{show: false}},
+          series: [
+            %{
+              name: "Answered",
+              type: "line",
+              data: answered,
+              smooth: true,
+              symbol: "circle",
+              symbolSize: 8,
+              lineStyle: %{width: 2}
+            }
+          ]
+        }
+      )
+
+    ~H"""
+    <div id={@id} class="w-full max-w-xl p-6">
+      <.card>
+        <.card_header>
+          <.card_title>{title()}</.card_title>
+          <.card_description>{description()}</.card_description>
+        </.card_header>
+        <.card_content>
+          <.chart
+            id={"#{@id}-chart"}
+            class="h-56"
+            label="Calls answered, January to June"
+            headers={@headers}
+            rows={@rows}
+            options={@options}
+          />
+        </.card_content>
+        <.card_footer class="text-sm">
+          702 calls in June, 10% more than in May.
+        </.card_footer>
+      </.card>
+    </div>
+    """
+  end
+end
+```
+
+### Donati yenye jumla
+
+Simu 900 mwezi Juni, kwa njia
+
+```elixir
+defmodule MyAppWeb.ChartDonutText do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Card
+  import MyAppWeb.Components.UI.Chart
+
+  @impl true
+  def render(assigns) do
+    names = [
+      "Phone",
+      "WhatsApp",
+      "Web chat",
+      "SMS",
+      "Other"
+    ]
+
+    values = [312, 268, 174, 96, 50]
+
+    assigns =
+      assign(assigns,
+        headers: ["Channel", "Calls"],
+        rows: Enum.zip_with([names, values], & &1),
+        options: %{
+          tooltip: %{trigger: "item"},
+          legend: %{show: false},
+          series: [
+            %{
+              name: "Calls",
+              type: "pie",
+              radius: ["58%", "85%"],
+              itemStyle: %{borderColor: "var(--card)", borderWidth: 2},
+              label: %{
+                show: false,
+                position: "center",
+                formatter: "{total|900}\n{unit|#Calls}",
+                rich: %{
+                  total: %{
+                    fontSize: 30,
+                    fontWeight: 700,
+                    lineHeight: 36,
+                    color: "var(--foreground)"
+                  },
+                  unit: %{fontSize: 12, color: "var(--muted-foreground)"}
+                }
+              },
+              # Each slice has this label, so only the first one shows it.
+              data:
+                names
+                |> Enum.zip(values)
+                |> Enum.with_index(fn {name, value}, i ->
+                  %{name: name, value: value, label: %{show: i == 0}}
+                end)
+            }
+          ]
+        }
+      )
+
+    ~H"""
+    <div id={@id} class="w-full max-w-xl p-6">
+      <.card>
+        <.card_header>
+          <.card_title>{title()}</.card_title>
+          <.card_description>{description()}</.card_description>
+        </.card_header>
+        <.card_content>
+          <.chart
+            id={"#{@id}-chart"}
+            class="h-64"
+            label="900 calls in June, by channel"
+            headers={@headers}
+            rows={@rows}
+            options={@options}
+          />
+        </.card_content>
+        <.card_footer class="text-sm">
+          The phone brings 35% of the calls.
+        </.card_footer>
+      </.card>
+    </div>
+    """
+  end
+end
+```
+
+### Rada yenye gridi yenye rangi
+
+Alama kati ya 100, Juni
+
+```elixir
+defmodule MyAppWeb.ChartRadarFilled do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Card
+  import MyAppWeb.Components.UI.Chart
+
+  @impl true
+  def render(assigns) do
+    skills = [
+      "Greeting",
+      "Accuracy",
+      "Speed",
+      "Tone",
+      "Follow-up"
+    ]
+
+    assistant = [86, 78, 90, 70, 65]
+
+    assigns =
+      assign(assigns,
+        headers: ["Skill", "Assistant"],
+        rows: Enum.zip_with([skills, assistant], & &1),
+        options: %{
+          tooltip: %{trigger: "item"},
+          legend: %{show: false},
+          radar: %{
+            indicator: Enum.map(skills, &%{name: &1, max: 100}),
+            radius: "78%",
+            splitArea: %{show: true, areaStyle: %{color: ["var(--muted)", "var(--card)"]}}
+          },
+          series: [
+            %{
+              type: "radar",
+              data: [
+                %{
+                  name: "Assistant",
+                  value: assistant,
+                  symbol: "none",
+                  areaStyle: %{opacity: 0.35}
+                }
+              ]
+            }
+          ]
+        }
+      )
+
+    ~H"""
+    <div id={@id} class="w-full max-w-xl p-6">
+      <.card>
+        <.card_header>
+          <.card_title>{title()}</.card_title>
+          <.card_description>{description()}</.card_description>
+        </.card_header>
+        <.card_content>
+          <.chart
+            id={"#{@id}-chart"}
+            class="h-64"
+            label="Marks out of 100, June"
+            headers={@headers}
+            rows={@rows}
+            options={@options}
+          />
+        </.card_content>
+        <.card_footer class="text-sm">
+          Best at speed, weakest at follow-up.
+        </.card_footer>
+      </.card>
+    </div>
+    """
+  end
+end
+```
+
+### Maendeleo ya mviringo
+
+Kiwango cha kupokea, Juni
+
+```elixir
+defmodule MyAppWeb.ChartRadialGauge do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Card
+  import MyAppWeb.Components.UI.Chart
+
+  @impl true
+  def render(assigns) do
+    assigns =
+      assign(assigns,
+        headers: ["Measure", "Value"],
+        rows: [["Answer rate", "93%"]],
+        options: %{
+          series: [
+            %{
+              type: "gauge",
+              radius: "85%",
+              startAngle: 90,
+              endAngle: -270,
+              pointer: %{show: false},
+              progress: %{
+                show: true,
+                overlap: false,
+                roundCap: true,
+                width: 16,
+                itemStyle: %{color: "var(--chart-1)"}
+              },
+              axisLine: %{roundCap: true, lineStyle: %{width: 16, color: [[1, "var(--muted)"]]}},
+              axisTick: %{show: false},
+              splitLine: %{show: false},
+              axisLabel: %{show: false},
+              detail: %{
+                formatter: "{value}%",
+                fontSize: 32,
+                fontWeight: 600,
+                color: "var(--foreground)",
+                offsetCenter: [0, 0]
+              },
+              data: [%{value: 93}]
+            }
+          ]
+        }
+      )
+
+    ~H"""
+    <div id={@id} class="w-full max-w-xl p-6">
+      <.card>
+        <.card_header>
+          <.card_title>{title()}</.card_title>
+          <.card_description>{description()}</.card_description>
+        </.card_header>
+        <.card_content>
+          <.chart
+            id={"#{@id}-chart"}
+            class="h-64"
+            label="Answer rate, 93 percent"
+            headers={@headers}
+            rows={@rows}
+            options={@options}
+          />
+        </.card_content>
+        <.card_footer class="text-sm">
+          52 of 754 calls were missed.
+        </.card_footer>
+      </.card>
+    </div>
+    """
+  end
+end
+```
+
+### Paa za mlalo
+
+Simu zilizopokelewa, Januari hadi Juni
+
+```elixir
+defmodule MyAppWeb.ChartBarHorizontal do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Card
+  import MyAppWeb.Components.UI.Chart
+
+  @impl true
+  def render(assigns) do
+    months = [
+      "Jan",
+      "Feb",
+      "Mar",
+      "Apr",
+      "May",
+      "Jun"
+    ]
+
+    answered = [420, 510, 468, 590, 640, 702]
+
+    assigns =
+      assign(assigns,
+        headers: ["Month", "Answered"],
+        rows: Enum.zip_with([months, answered], & &1),
+        options: %{
+          tooltip: %{trigger: "axis", axisPointer: %{type: "shadow"}},
+          grid: %{left: 12, right: 16, top: 0, bottom: 0},
+          xAxis: %{type: "value", axisLabel: %{show: false}, splitLine: %{show: false}},
+          yAxis: %{type: "category", data: months, inverse: true, axisLine: %{show: false}},
+          series: [
+            %{
+              name: "Answered",
+              type: "bar",
+              data: answered,
+              itemStyle: %{borderRadius: 6},
+              barCategoryGap: "20%"
+            }
+          ]
+        }
+      )
+
+    ~H"""
+    <div id={@id} class="w-full max-w-xl p-6">
+      <.card>
+        <.card_header>
+          <.card_title>{title()}</.card_title>
+          <.card_description>{description()}</.card_description>
+        </.card_header>
+        <.card_content>
+          <.chart
+            id={"#{@id}-chart"}
+            class="h-56"
+            label="Calls answered, January to June"
+            headers={@headers}
+            rows={@rows}
+            options={@options}
+          />
+        </.card_content>
+        <.card_footer class="text-sm">
+          702 calls in June, 10% more than in May.
+        </.card_footer>
+      </.card>
+    </div>
+    """
+  end
+end
+```
+
+### Kidokezo chenye namba fupi
+
+Wageni kwa kifaa, kwa maelfu
+
+```elixir
+defmodule MyAppWeb.ChartTooltipFormatted do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Card
+  import MyAppWeb.Components.UI.Chart
+
+  @impl true
+  def render(assigns) do
+    months = [
+      "Jan",
+      "Feb",
+      "Mar",
+      "Apr",
+      "May",
+      "Jun"
+    ]
+
+    desktop = [1860, 2050, 1790, 2190, 2410, 2520]
+    mobile = [1680, 1950, 2340, 2730, 3060, 3530]
+
+    assigns =
+      assign(assigns,
+        headers: [
+          "Month",
+          "Desktop",
+          "Mobile"
+        ],
+        rows: Enum.zip_with([months, desktop, mobile], & &1),
+        options: %{
+          tooltip: %{trigger: "axis", axisPointer: %{type: "shadow"}, valueKind: "compact"},
+          grid: %{left: 12, right: 16, top: 12, bottom: 32},
+          legend: %{bottom: 0},
+          xAxis: %{type: "category", data: months, axisLine: %{show: false}},
+          yAxis: %{type: "value", axisLabel: %{formatterKind: "compact"}},
+          series: [
+            %{
+              name: "Desktop",
+              type: "bar",
+              data: desktop,
+              stack: "calls",
+              barCategoryGap: "25%",
+              itemStyle: %{borderColor: "var(--card)", borderWidth: 1, borderRadius: 4}
+            },
+            %{
+              name: "Mobile",
+              type: "bar",
+              data: mobile,
+              stack: "calls",
+              barCategoryGap: "25%",
+              itemStyle: %{borderColor: "var(--card)", borderWidth: 1, borderRadius: 4}
+            }
+          ]
+        }
+      )
+
+    ~H"""
+    <div id={@id} class="w-full max-w-xl p-6">
+      <.card>
+        <.card_header>
+          <.card_title>{title()}</.card_title>
+          <.card_description>{description()}</.card_description>
+        </.card_header>
+        <.card_content>
+          <.chart
+            id={"#{@id}-chart"}
+            class="h-56"
+            label="Visitors by device, in thousands"
+            headers={@headers}
+            rows={@rows}
+            options={@options}
+          />
+        </.card_content>
+        <.card_footer class="text-sm">
+          2.5K is short for 2,520.
+        </.card_footer>
+      </.card>
+    </div>
+    """
+  end
+end
+```
+
+### Imesasishwa na seva
+
+```elixir
+defmodule MyAppWeb.ChartLive do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Chart
+  import MyAppWeb.Components.UI.Button
+
+  @impl true
+  def mount(socket), do: {:ok, assign(socket, tick: 0, values: [8, 14, 11, 19, 16])}
+
+  @impl true
+  def update(assigns, socket), do: {:ok, assign(socket, assigns)}
+
+  @impl true
+  def handle_event("more", _params, socket) do
+    values =
+      Enum.take(socket.assigns.values ++ [rem(length(socket.assigns.values) * 7, 13) + 10], -8)
+
+    {:noreply, assign(socket, :values, values)}
+  end
+
+  @impl true
+  def render(assigns) do
+    assigns = assign(assigns, :days, Enum.to_list(1..length(assigns.values)))
+
+    ~H"""
+    <div id={@id} class="flex w-full max-w-2xl flex-col gap-4 p-6">
+      <.button
+        id={"#{@id}-more"}
+        variant="outline"
+        size="sm"
+        phx-click="more"
+        phx-target={@myself}
+        class="self-start"
+      >
+        Add a reading
+      </.button>
+      <.chart
+        id={"#{@id}-chart"}
+        label="Readings"
+        headers={["Reading", "Value"]}
+        rows={Enum.zip_with(@days, @values, fn d, v -> [d, v] end)}
+        options={
+          %{
+            tooltip: %{trigger: "axis"},
+            xAxis: %{type: "category", boundaryGap: false, data: @days},
+            yAxis: %{type: "value"},
+            series: [
+              %{
+                name: "Value",
+                type: "line",
+                data: @values,
+                smooth: true,
+                areaStyle: %{opacity: 0.12}
+              }
+            ]
+          }
+        }
+      />
+    </div>
+    """
+  end
+end
+```
+
+## Kuhusu
+
+HTML pamoja na hook iliyowekwa pamoja (`phx-hook=".Chart"`), hakuna UI SDK. Seva huchora kontena yenye chaguo za chati kama JSON; hook huzichora. Ni hiari: mwenyeji huongeza `echarts` mwenyewe, na vijenzi vingine vya chati (`time_chart`, `bar_list`, `funnel_chart`) havihitaji chochote.
+
+```heex
+<.chart
+  id="calls"
+  label="Simu kwa siku"
+  class="h-72"
+  headers={["Siku", "Simu"]}
+  rows={[["Jtatu", 12], ["Jnne", 18], ["Jtano", 9]]}
+  options={%{
+    xAxis: %{type: "category", data: ["Jtatu", "Jnne", "Jtano"]},
+    yAxis: %{type: "value"},
+    series: [%{type: "bar", data: [12, 18, 9]}]
+  }}
+/>
+```
+
+`options` ni ramani ya kawaida ya chaguo za ECharts. Rangi: andika `"var(--chart-1)"` (tokeni yoyote) popote rangi inapokwenda na hook huitatua, katika mandhari ya sasa na tena mandhari yanapobadilika kati ya mwanga na giza. Mfululizo huanza na `--chart-1` hadi `--chart-5` kwa mpangilio, na mihimili, mistari ya gridi, maandishi na kidokezo hutumia tokeni za muted, border na popover. JSON haiwezi kubeba kazi, kwa hiyo mambo mawili hutajwa kwa jina: `axisLabel: %{formatterKind: "compact" | "percent"}` na `tooltip: %{valueKind: "compact" | "percent"}`.
+
+Kila kitu ndani ya `options` ni data, si HTML. ECharts huweka `formatter` ya kidokezo kwenye ukurasa kama HTML, kwa hiyo hook huisafisha: `<br/>` (au mstari mpya) pekee huachwa. `link` lazima iwe `http`, `https`, `mailto` au `tel`. `nil` katika mfululizo ni thamani isiyopo: ECharts huacha pengo. Nambari za `"compact"` na `"percent"` hufuata `lang` ya ukurasa.
+
+`options` mpya kutoka kwa seva (kiraka cha LiveView) huisogeza chati hadi thamani mpya kwa uhuishaji; mchoro wa kwanza hutokea papo hapo. Uhuishaji huzimwa chini ya `prefers-reduced-motion`. Chati hujaza kontena yake na kufuata ukubwa wake; ipe kontena urefu kwa `class`.
+
+### Kuongeza `echarts` kwa mwenyeji
+
+Hook husoma `window.echarts`, kwa hiyo maktaba huunganishwa na JavaScript ya mwenyeji mwenyewe, mara moja, na tu ikiwa anataka chati. Katika `assets/js/app.js`, baada ya `npm install echarts`:
+
+```js
+import * as echarts from "echarts/core"
+import {BarChart, LineChart} from "echarts/charts"
+import {GridComponent, TooltipComponent, LegendComponent} from "echarts/components"
+import {SVGRenderer} from "echarts/renderers"
+
+echarts.use([BarChart, LineChart, GridComponent, TooltipComponent, LegendComponent, SVGRenderer])
+window.echarts = echarts
+```
+
+Ili ipakuliwe tu kwenye ukurasa wenye chati, weka `window.loadEcharts` badala ya `window.echarts`: function inayorudisha promise na kuweka maktaba kwenye `window.echarts`. Chati ya kwanza huiita. Mwongozo wa Chati unaonyesha jinsi ya kufanya.
+
+Sajili aina za chati unazochora tu. Bila `window.echarts` chati haivunji ukurasa: kontena huonyesha ujumbe mfupi uliotafsiriwa (`data-state="missing"`) na konsoli ya kivinjari husema nini cha kuongeza.
+
+Hakuna kinachohitaji `unsafe-eval`. Chini ya sera ya usalama wa maudhui isiyo na `style-src 'unsafe-inline'`, weka `tooltip: %{renderMode: "richText"}`: kidokezo huchorwa ndani ya chati.
+
+### Ufikiaji
+
+`label` inahitajika: chati ni picha moja kwa kisoma-skrini. Ukiipa pia `headers` na `rows`, jedwali lililofichwa hubeba nambari zile zile, jambo ambalo picha haiwezi.
+
+## Marejeo ya API
+
+### `<.chart>`
+
+| Sifa | Aina | Chaguo-msingi | Maelezo |
+| --- | --- | --- | --- |
+| `id` (Inahitajika) | `string` | `—` | The chart's id; the hook needs it. |
+| `options` (Inahitajika) | `map` | `—` | An ECharts option map, sent to the browser as JSON. |
+| `label` | `string` | `nil` | The chart's accessible name. Required: a picture has no text of its own. |
+| `headers` | `list` | `nil` | Column headings of the hidden table. |
+| `rows` | `list` | `nil` | Rows of the hidden table, each a list of cells. |
+| `renderer` | `"svg" \| "canvas"` | `"svg"` | Which ECharts renderer to ask for. The host must have registered it. |
+| `class` | `any` | `nil` | Give the chart its height, for example `h-72`. |
+| `rest` | `global` | `—` |  |
+
+## Kibodi
+
+Mtindo: hakuna
+
+Haina vitufe vyake yenyewe. Chati haipati kitovu; vidokezo hufuata kielekezi.

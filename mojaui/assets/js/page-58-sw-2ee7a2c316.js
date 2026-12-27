@@ -1,0 +1,1 @@
+MojaRT.texts("sw","examples",[["","Accept calls outside working hours","Pokea simu nje ya saa za kazi"],["","The server sees it empty.","Seva inaona haina alama."],["","The server sees it ticked.","Seva inaona imewekwa alama."],["","on","imewashwa"]]),MojaRT.texts("sw","moja_ui",[["","Partly selected","Imechaguliwa kwa sehemu"]]);

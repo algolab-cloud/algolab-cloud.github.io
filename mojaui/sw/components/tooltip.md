@@ -1,0 +1,299 @@
+# Tooltip
+
+Kidokezo kifupi kinachoonekana kikielea juu au kwa kibodi, kinachotaja au kueleza kidhibiti, chenye mshale.
+
+```elixir
+defmodule MyAppWeb.TooltipIconButton do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Icon
+  import MyAppWeb.Components.UI.Tooltip
+  import MyAppWeb.Components.UI.Button
+
+  @impl true
+  def render(assigns) do
+    ~H"""
+    <div id={@id} class="flex items-center justify-center gap-2 p-16">
+      <%!-- The button's label and the tooltip say the same thing, so the
+            tooltip is the name (type="label"): a screen reader hears it once. --%>
+      <.tooltip :for={{name, label} <- buttons()} id={"icon-button-#{name}"} type="label">
+        <.tooltip_trigger>
+          <.button variant="outline" size="icon" label={label}>
+            <.icon name={name} />
+          </.button>
+        </.tooltip_trigger>
+        <.tooltip_content>{label}</.tooltip_content>
+      </.tooltip>
+    </div>
+    """
+  end
+
+  defp buttons do
+    [
+      {"plus", "Add item"},
+      {"copy", "Copy link"},
+      {"search", "Search the library"}
+    ]
+  end
+end
+```
+
+## Usakinishaji
+
+```bash
+mix moja_ui.add tooltip
+```
+
+## Matumizi
+
+```heex
+<.tooltip id="save-tip">
+  <.tooltip_trigger><button type="button" aria-label="Hifadhi">H</button></.tooltip_trigger>
+  <.tooltip_content>Hifadhi</.tooltip_content>
+</.tooltip>
+```
+
+## Muundo
+
+```text
+tooltip
+├── tooltip_trigger
+└── tooltip_content
+```
+
+## Ufikivu
+
+Tooltip ni nyongeza, si jina la kidhibiti: kitufe cha aikoni bado kinahitaji `label` yake. Skrini za kugusa huenda zisiionyeshe kamwe.
+
+## Mifano
+
+### Kidokezo cha msingi
+
+Maneno machache yanayotokea juu ya kitufe.
+
+```elixir
+defmodule MyAppWeb.TooltipBasic do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Tooltip
+  import MyAppWeb.Components.UI.Button
+
+  @impl true
+  def mount(socket), do: {:ok, assign(socket, :tick, 0)}
+
+  @impl true
+  def render(assigns) do
+    ~H"""
+    <div id={@id} data-tick={@tick} class="flex items-center justify-center p-16">
+      <.tooltip id="basic-tooltip">
+        <.tooltip_trigger>
+          <.button variant="outline">
+            Hover here
+          </.button>
+        </.tooltip_trigger>
+        <.tooltip_content>
+          <p>Add to library</p>
+        </.tooltip_content>
+      </.tooltip>
+    </div>
+    """
+  end
+end
+```
+
+### Pande
+
+Upande wowote kati ya minne.
+
+```elixir
+defmodule MyAppWeb.TooltipSides do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Tooltip
+  import MyAppWeb.Components.UI.Button
+
+  @impl true
+  def render(assigns) do
+    ~H"""
+    <div id={@id} class="flex flex-wrap items-center justify-center gap-4 p-20">
+      <.tooltip :for={{side, label} <- sides()} id={"sides-#{side}"}>
+        <.tooltip_trigger>
+          <.button variant="outline">
+            {label}
+          </.button>
+        </.tooltip_trigger>
+        <.tooltip_content side={side}>
+          <p>Add to library</p>
+        </.tooltip_content>
+      </.tooltip>
+    </div>
+    """
+  end
+
+  defp sides do
+    [
+      {"left", "Left"},
+      {"top", "Top"},
+      {"bottom", "Bottom"},
+      {"right", "Right"}
+    ]
+  end
+end
+```
+
+### Pamoja na njia ya mkato
+
+Taja kitendo na uonyeshe vitufe vyake.
+
+```elixir
+defmodule MyAppWeb.TooltipShortcut do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Button
+  import MyAppWeb.Components.UI.Icon
+  import MyAppWeb.Components.UI.Kbd
+  import MyAppWeb.Components.UI.Tooltip
+
+  @impl true
+  def render(assigns) do
+    ~H"""
+    <div id={@id} class="flex justify-center p-12">
+      <.tooltip id={"#{@id}-tip"}>
+        <.tooltip_trigger>
+          <.button variant="outline" size="icon" label="Save"><.icon name="download" /></.button>
+        </.tooltip_trigger>
+        <.tooltip_content>
+          Save
+          <.kbd>{"Ctrl S"}</.kbd>
+        </.tooltip_content>
+      </.tooltip>
+    </div>
+    """
+  end
+end
+```
+
+### Kitufe kilichozimwa
+
+Kitufe kilichozimwa hakipokei matukio, kwa hiyo kizungushie kipengee kinachoweza kulengwa.
+
+```elixir
+defmodule MyAppWeb.TooltipDisabledButton do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Button
+  import MyAppWeb.Components.UI.Tooltip
+
+  @impl true
+  def render(assigns) do
+    ~H"""
+    <div id={@id} class="flex justify-center p-12">
+      <.tooltip id={"#{@id}-tip"}>
+        <.tooltip_trigger>
+          <span tabindex="0" class="inline-block rounded-md">
+            <.button disabled>Send</.button>
+          </span>
+        </.tooltip_trigger>
+        <.tooltip_content>Add a phone number first.</.tooltip_content>
+      </.tooltip>
+    </div>
+    """
+  end
+end
+```
+
+### Kulia kwenda kushoto
+
+Maneno yanasomwa kutoka kulia.
+
+```elixir
+defmodule MyAppWeb.TooltipRtl do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Button
+  import MyAppWeb.Components.UI.Tooltip
+
+  @impl true
+  def render(assigns) do
+    ~H"""
+    <div id={@id} dir="rtl" lang="ar" class="flex justify-center p-12">
+      <.tooltip id={"#{@id}-tip"}>
+        <.tooltip_trigger><.button variant="outline">{"مرر هنا"}</.button></.tooltip_trigger>
+        <.tooltip_content>{"إضافة إلى القائمة"}</.tooltip_content>
+      </.tooltip>
+    </div>
+    """
+  end
+end
+```
+
+## Kuhusu
+
+Kimejengwa juu ya `ui-tooltip` ya UI SDK. Maumbo na madarasa ni ya shadcn/ui new-york v4: kiputo cha `bg-foreground` chenye mshale mdogo.
+
+```heex
+<.tooltip id="save-tip">
+  <.tooltip_trigger>
+    <button type="button">Hifadhi</button>
+  </.tooltip_trigger>
+  <.tooltip_content>Hifadhi mabadiliko yako</.tooltip_content>
+</.tooltip>
+```
+
+`tooltip_trigger` inafunika kitufe au kiungo chako mwenyewe, kinachobaki kilivyo. Maudhui yapo ndani ya ukurasa tangu mwanzo, yakiwa yamefichwa, na `aria-describedby` ya kichochezi inayaelekeza, kwa hiyo msomaji wa skrini husikia kidokezo pamoja na kidhibiti. Kichochezi kisicho na jina lake chenyewe (kitufe chenye aikoni tu) kinapewa jina na kidokezo (`aria-labelledby`); weka `type="label"` ili kutaja kichochezi chenye `aria-label` pia, ili maneno yale yale yasisomwe mara mbili.
+
+Kinaonekana pale kielekezi kinapokaa juu ya kichochezi (baada ya `delay`, milisekunde 0 kama mtoaji wa shadcn), na mara moja pale kitovu cha kibodi kinapofika. Kinaendelea kuonekana kielekezi kinapohama kutoka kwa kichochezi hadi kwenye kiputo, na `Escape` kinakificha bila kuhamisha kitovu (WCAG 1.4.13: kinaweza kufungwa, kinaweza kuelekezwa, kinadumu).
+
+Kiambatanishi kina `phx-update="ignore"`, kwa hiyo sasisho la ukurasa halifuti alichoandika UI SDK. Seva ikibadilisha maandishi ya ndani, kitambulisho cha kiambatanishi kinabeba muhtasari mfupi wa maudhui, hivyo LiveView inapachika kijenzi upya na maandishi mapya. Kijenzi chenyewe kinabaki na `id={@id}`, kwa hiyo `MojaUI.JS.open("#save-tip")` na majaribio hutumia kitambulisho ulichoandika.
+
+Kidokezo hakiwezi kupokea kitovu, na hakionyeshi chochote kwenye skrini ya kugusa (kugusa kunabonyeza kichochezi tu). Usiweke nakala pekee ya taarifa anayoihitaji mtumiaji wa kugusa ndani ya kidokezo: kinapokea maandishi matupu tu, bila viungo wala vitufe. Tumia popover kwa chochote kinachohitaji mwingiliano.
+
+## Marejeo ya API
+
+### `<.tooltip>`
+
+| Sifa | Aina | Chaguo-msingi | Maelezo |
+| --- | --- | --- | --- |
+| `id` (Inahitajika) | `string` | `—` | Kitambulisho cha kidokezo. Kijenzi kinabaki nacho; kiambatanishi kinaongeza muhtasari. |
+| `delay` | `integer` | `0` | Milisekunde ambazo kielekezi kinakaa juu ya kichochezi kabla kidokezo hakijaonekana (chaguo-msingi la mtoaji wa shadcn ni 0). Kitovu cha kibodi kinakionyesha mara moja. |
+| `type` | `nil \| "label" \| "description"` | `nil` | `"label"` hufanya maudhui kuwa jina la kichochezi (`aria-labelledby`), `"description"` hufanya kuwa maelezo yake (`aria-describedby`). Ukiacha `nil`, UI SDK huamua: kichochezi kisicho na jina lake kinapewa jina, kingine kinaelezwa. |
+| `class` | `any` | `nil` | Huunganishwa baada ya `inline-flex` kwenye kiambatanishi. |
+| `rest` | `global` | `—` | Huwekwa kwenye kiambatanishi. |
+
+| Nafasi | Sifa | Maelezo |
+| --- | --- | --- |
+| `inner_block` (Inahitajika) |  | `tooltip_trigger` na `tooltip_content`. |
+
+### `<.tooltip_trigger>`
+
+| Sifa | Aina | Chaguo-msingi | Maelezo |
+| --- | --- | --- | --- |
+| `class` | `any` | `nil` | Madarasa ya ziada. |
+| `rest` | `global` | `—` | Sifa nyingine zinazopelekwa kwenye kichochezi. |
+
+| Nafasi | Sifa | Maelezo |
+| --- | --- | --- |
+| `inner_block` (Inahitajika) |  | Kitufe au kiungo chako mwenyewe, kinachobaki kipengele hicho hicho. |
+
+### `<.tooltip_content>`
+
+| Sifa | Aina | Chaguo-msingi | Maelezo |
+| --- | --- | --- | --- |
+| `side` | `"top" \| "right" \| "bottom" \| "left"` | `"top"` | Mahali kiputo kinapofunguka. Kinahamia upande wa pili pasipo nafasi, na mshale unafuata. |
+| `align` | `"start" \| "center" \| "end"` | `"center"` | jinsi inavyojipanga kwenye ukingo huo: `start`, `center` (kawaida) au `end`. |
+| `align_offset` | `integer` | `0` | huisogeza kando ya ukingo huo, kwa px. |
+| `side_offset` | `integer` | `0` | Pikseli kati ya ncha ya mshale na kichochezi, kama `sideOffset` ya shadcn. |
+| `class` | `any` | `nil` | Madarasa ya ziada. Yanaunganishwa na ya kijenzi, na yako yanashinda. |
+| `rest` | `global` | `—` | Sifa nyingine zinazopelekwa kwenye kiputo. |
+
+| Nafasi | Sifa | Maelezo |
+| --- | --- | --- |
+| `inner_block` (Inahitajika) |  | Maandishi matupu. |
+
+## Kibodi
+
+Mtindo: Tooltip
+
+| Kitufe | Kitendo |
+| --- | --- |
+| `Escape` | Hukificha kidokezo. Kitovu kinabaki kwenye kichochezi |

@@ -1,0 +1,1 @@
+MojaRT.texts("sw","docs",[["","Calls","Simu"]]),MojaRT.texts("sw","examples",[["","Add a call","Ongeza simu"],["","Call","Simu"],["","Call %{n}","Simu %{n}"],["","Calls","Simu"],["","Minutes","Dakika"],["","calls","simu"]]);

@@ -1,0 +1,1 @@
+MojaRT.texts("sw","examples",[["","Load earlier messages","Pakia ujumbe wa awali"],["","Message %{n}","Ujumbe %{n}"],["","off","imezimwa"]]),MojaRT.texts("sw","moja_ui",[["","Scroll to end","Sogeza mwishoni"],["","Scroll to start","Sogeza mwanzoni"]]);

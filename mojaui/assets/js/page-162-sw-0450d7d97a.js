@@ -1,0 +1,1 @@
+MojaRT.texts("sw","docs",[["","Missed","Zilizokosa kujibiwa"],["","Today","Leo"]]),MojaRT.texts("sw","examples",[["","Mine","Zangu"],["","Missed","Zilizokosa"],["","Today","Leo"],["","on","imewashwa"]]),MojaRT.texts("sw","moja_ui",[["","Today","Leo"]]),MojaRT.texts("sw","pages",[["","Missed","Zilizokosa"]]);

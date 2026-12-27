@@ -1,0 +1,34 @@
+# Sehemu tayari
+
+- [App Inbox](/mojaui/sw/components/app_inbox.md): Kikasha: folda, orodha ya ujumbe, na ulio wazi kando yake wa kusoma na kujibu.
+- [App Settings](/mojaui/sw/components/app_settings.md): Ukurasa wa mipangilio: sehemu zake pembeni, mistari yenye kidhibiti kimoja kila mmoja, na upau wa kuhifadhi.
+- [App Welcome](/mojaui/sw/components/app_welcome.md): Ukurasa wa kwanza wa akaunti mpya: hatua chache, mtu amefika wapi, na mahali pa kupata msaada.
+- [Dashboard Full](/mojaui/sw/components/dashboard_full.md): Dashibodi kamili: takwimu na mabadiliko yake, chati yenye chaguo la muda, na jedwali la kufanyia kazi.
+- [Dashboard Simple](/mojaui/sw/components/dashboard_simple.md): Dashibodi yenye takwimu, chati ya muda, jedwali linalotafutika na orodha fupi, kando ya menyu ya pembeni.
+- [Sidebar Both](/mojaui/sw/components/sidebar_both.md): Ukurasa wa programu kati ya menyu ya kurasa na mpango wa siku: kalenda na matukio ya siku hiyo.
+- [Sidebar Calendar](/mojaui/sw/components/sidebar_calendar.md): Ukurasa wa programu wenye kalenda na orodha za kutia alama kwenye menyu ya pembeni, ukionyesha siku iliyochaguliwa.
+- [Sidebar Columns](/mojaui/sw/components/sidebar_columns.md): Ukurasa wa programu wenye menyu ya pembeni ya safu mbili: sehemu, na orodha ya iliyochaguliwa.
+- [Sidebar Dialog](/mojaui/sw/components/sidebar_dialog.md): Dirisha la mipangilio lenye menyu ya pembeni ya sehemu ndani yake.
+- [Sidebar Dropdown](/mojaui/sw/components/sidebar_dropdown.md): Ukurasa wa programu wenye menyu fupi ya pembeni ambayo sehemu zake zinafunguka kama menyu kando yake.
+- [Sidebar End](/mojaui/sw/components/sidebar_end.md): Ukurasa wa programu kati ya menyu kuu na menyu ya pili ya pembeni yenye maelezo ya kilichofunguliwa.
+- [Sidebar Files](/mojaui/sw/components/sidebar_files.md): Ukurasa wa programu wenye mti wa faili kwenye menyu ya pembeni, na orodha ya zilizobadilika.
+- [Sidebar Floating](/mojaui/sw/components/sidebar_floating.md): Ukurasa wa programu wenye menyu ya pembeni inayoelea kando yake ndani ya fremu.
+- [Sidebar Grouped](/mojaui/sw/components/sidebar_grouped.md): Ukurasa wa programu wenye menyu ya pembeni ambayo makundi yake yanafunguka na kufungwa, na idadi.
+- [Sidebar Icons](/mojaui/sw/components/sidebar_icons.md): Ukurasa wa programu wenye menyu ya pembeni inayojikunja kuwa safu ya aikoni zenye vidokezo.
+- [Sidebar Raised](/mojaui/sw/components/sidebar_raised.md): Ukurasa wa programu ulioinuliwa kama karatasi juu ya eneo la menyu ya pembeni, na msaada chini.
+- [Sidebar Simple](/mojaui/sw/components/sidebar_simple.md): Ukurasa wa programu wenye menyu ya pembeni, kichwa chenye njia ya ukurasa na menyu ya akaunti.
+- [Sidebar Submenus](/mojaui/sw/components/sidebar_submenus.md): Ukurasa wa programu wenye menyu ya pembeni ya ngazi mbili, na utafutaji juu yake.
+- [Sidebar Teams](/mojaui/sw/components/sidebar_teams.md): Ukurasa wa programu wenye menyu ya pembeni ya timu kadhaa: kibadilishi cha timu, ngazi mbili, miradi na menyu ya akaunti.
+- [Sidebar Topbar](/mojaui/sw/components/sidebar_topbar.md): Ukurasa wa programu wenye upau mmoja juu, na menyu ya pembeni na ukurasa chini yake.
+- [Sign In Card](/mojaui/sw/components/sign_in_card.md): Fomu ya kuingia na picha pamoja katika kadi moja pana, kwenye ukurasa mtulivu.
+- [Sign In Code](/mojaui/sw/components/sign_in_code.md): Ukurasa wa msimbo wa mara moja, unaosema umetumwa wapi na njia ya kupata mwingine.
+- [Sign In Email](/mojaui/sw/components/sign_in_email.md): Fomu ya kuingia inayouliza barua pepe tu, kisha inasema kiungo kiko wapi.
+- [Sign In Muted](/mojaui/sw/components/sign_in_muted.md): Fomu ya kuingia katika kadi kwenye ukurasa mtulivu, njia nyingine za kuingia zikiwa kwanza.
+- [Sign In Reset](/mojaui/sw/components/sign_in_reset.md): Nenosiri lililosahaulika mwanzo hadi mwisho: omba kiungo, chagua nenosiri jipya, tayari.
+- [Sign In Simple](/mojaui/sw/components/sign_in_simple.md): Fomu ya kuingia kwenye safu moja nyembamba, yenye hatua ya pili ya msimbo wa mara moja, makosa na njia nyingine za kuingia.
+- [Sign In Split](/mojaui/sw/components/sign_in_split.md): Fomu ya kuingia kando ya picha au ujumbe, na safu moja pale nafasi ni finyu.
+- [Sign Up Card](/mojaui/sw/components/sign_up_card.md): Fomu ya kufungua akaunti na picha pamoja katika kadi moja pana.
+- [Sign Up Email](/mojaui/sw/components/sign_up_email.md): Fomu inayoanza akaunti kwa barua pepe tu, kisha inasema kiungo kiko wapi.
+- [Sign Up Muted](/mojaui/sw/components/sign_up_muted.md): Fomu ya kufungua akaunti, katika kadi kwenye ukurasa mtulivu.
+- [Sign Up Simple](/mojaui/sw/components/sign_up_simple.md): Fomu ya kufungua akaunti: jina, barua pepe, nenosiri na masharti, yenye makosa na njia nyingine.
+- [Sign Up Split](/mojaui/sw/components/sign_up_split.md): Fomu ya kufungua akaunti kando ya picha au ujumbe.

@@ -1,0 +1,1 @@
+MojaRT.texts("sw","docs",[["","Phone","Simu"]]),MojaRT.texts("sw","examples",[["","Add a phone call","Ongeza simu"],["","App","Programu"],["","Calls by channel","Simu kwa njia"],["","No data","Hakuna data"],["","Phone","Simu"],["","Web","Wavuti"]]),MojaRT.texts("sw","moja_ui",[["","No data","Hakuna data"]]),MojaRT.texts("sw","pages",[["","Phone","Simu"]]);

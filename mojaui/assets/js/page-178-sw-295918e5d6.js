@@ -1,0 +1,1 @@
+MojaRT.texts("sw","examples",[["","Open the full history","Fungua historia yote"],["","The delivery day moved to Friday.","Siku ya kufikisha imehamia Ijumaa."],["","What changed?","Nini kimebadilika?"]]);

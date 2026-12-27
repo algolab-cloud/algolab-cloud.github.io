@@ -1,0 +1,1 @@
+MojaRT.texts("sw","docs",[["","Sidebar","Upau wa pembeni"]]),MojaRT.texts("sw","examples",[["","Content","Maudhui"],["","Sidebar","Utepe wa pembeni"]]),MojaRT.texts("sw","moja_ui",[["","Resize","Badilisha ukubwa"],["","Sidebar","Menyu ya pembeni"]]),MojaRT.texts("sw","pages",[["","Sidebar","Menyu ya pembeni"]]);
