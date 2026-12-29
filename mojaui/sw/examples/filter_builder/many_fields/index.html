@@ -1,0 +1,1860 @@
+<!DOCTYPE html>
+<html phx-r lang="sw">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="csrf-token" content="page">
+    <link rel="icon" type="image/svg+xml" href="/mojaui/sw/favicon.svg">
+    <title phx-r data-default="mojaui" data-suffix=" · mojaui">Sehemu na chaguo nyingi · mojaui</title>
+
+    <script>
+      (() => {
+        const root = document.documentElement;
+        const apply = (theme) => {
+          root.classList.toggle("dark", theme === "dark");
+          root.setAttribute("data-theme", theme);
+          root.style.colorScheme = theme;
+        };
+        let theme =
+          root.getAttribute("data-theme-forced") || new URLSearchParams(location.search).get("theme");
+        // Inside a page of the site (a frame), the site's switch is followed.
+        if (!theme) {
+          window.addEventListener("storage", (e) => {
+            if (e.key === "moja-docs:theme" && (e.newValue === "dark" || e.newValue === "light")) apply(e.newValue);
+          });
+        }
+        if (theme !== "dark" && theme !== "light") {
+          try { theme = localStorage.getItem("moja-docs:theme"); } catch (_) { theme = null; }
+        }
+        if (theme !== "dark" && theme !== "light") {
+          theme = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        }
+        apply(theme);
+      })();
+      // window.__mojaPushes counts the LiveView events this page pushes to the
+      // server (the "event" messages on the socket), for no-echo checks. A slow
+      // WebSocket makes Phoenix go on over long polling, which posts one message
+      // a line.
+      (() => {
+        window.__mojaPushes = 0;
+        const count = (raw) => {
+          try {
+            const msg = JSON.parse(raw);
+            if (Array.isArray(msg) && msg[3] === "event") window.__mojaPushes += 1;
+          } catch (_) {}
+        };
+        const send = WebSocket.prototype.send;
+        WebSocket.prototype.send = function (data) {
+          if (typeof data === "string") count(data);
+          return send.call(this, data);
+        };
+        const post = XMLHttpRequest.prototype.send;
+        XMLHttpRequest.prototype.send = function (body) {
+          if (typeof body === "string") body.split("\n").forEach(count);
+          return post.call(this, body);
+        };
+      })();
+    </script>
+    <link phx-track-static rel="stylesheet" href="/mojaui/assets/css/app-09168ab491.css">
+
+    
+    <script defer src="/mojaui/assets/js/static-659e4a9e54.js" data-echarts="/mojaui/assets/js/echarts-c7f1db78b2.js"></script><script defer src="/mojaui/assets/js/site-b033bcab8b.js"></script><script defer src="/mojaui/assets/js/site-sw-51d025bbd7.js"></script><script defer src="/mojaui/assets/js/page-225-02b67b8868.js"></script><script defer src="/mojaui/assets/js/page-225-sw-3207ce78ae.js"></script>
+  <script>
+  try {
+    const theme = JSON.parse(localStorage.getItem("moja-docs:site-theme"));
+    if (theme) {
+      const style = document.createElement("style");
+      style.id = "site-theme";
+      style.textContent = theme.css;
+      document.head.append(style);
+    }
+  } catch (_) {}
+</script>
+</head>
+  <body class="min-h-svh bg-background text-foreground antialiased">
+    <div id="phx-page-0" data-phx-main data-phx-session="page" data-phx-static=""><main id="example-root" class="p-6">
+  <div data-moja-part="0" phx-r id="example" class="w-full max-w-2xl">
+  <div phx-r id="people-filter" role="group" phx-hook="MojaUI.Components.FilterBuilder.FilterBuilder" aria-label="Vichujio vya watu" data-slot="filter-builder" data-state="{&quot;filters&quot;:[],&quot;match&quot;:&quot;all&quot;}" data-on-change="[[&quot;push&quot;,{&quot;target&quot;:1,&quot;event&quot;:&quot;filter&quot;}]]" class="flex flex-wrap items-center gap-2">
+  
+  <div class="contents">
+    
+  </div>
+  <div class="contents">
+    
+  </div>
+  <fieldset class="contents">
+    <div phx-r id="people-filter-add" data-moja-id="people-filter-add" class="contents" data-moja-root="attrs" data-moja-value="" data-moja-open="false" data-moja-items="">
+  
+  <ui-popover phx-r data-moja-el id="people-filter-add-popover" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;role&quot;,&quot;aria-*&quot;,&quot;data-*&quot;,&quot;tabindex&quot;,&quot;popover&quot;,&quot;open&quot;,&quot;inert&quot;,&quot;hidden&quot;,&quot;style&quot;]}]]">
+    
+      <ui-popover-trigger phx-r id="people-filter-add-trigger" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;role&quot;,&quot;aria-*&quot;,&quot;data-*&quot;,&quot;tabindex&quot;,&quot;popover&quot;,&quot;open&quot;,&quot;inert&quot;,&quot;hidden&quot;,&quot;style&quot;]}]]">
+  <button type="button" id="people-filter-add-trigger-button" class="inline-flex shrink-0 items-center justify-center whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 border-dashed font-normal h-8 text-sm" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;role&quot;,&quot;aria-*&quot;,&quot;data-*&quot;,&quot;tabindex&quot;,&quot;popover&quot;,&quot;open&quot;,&quot;inert&quot;,&quot;hidden&quot;,&quot;style&quot;]}]]">
+    
+        <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0" aria-hidden="true">
+  
+  <path phx-r d="M5 12h14"></path>
+  <path phx-r d="M12 5v14"></path>
+
+</svg>Ongeza kichujio
+      
+  </button>
+</ui-popover-trigger>
+      <ui-popover-content phx-r hidden id="people-filter-add-content" side="bottom" align="start" side-offset="4" align-offset="0" class="z-50 m-0 origin-(--transform-origin) rounded-md border bg-popover text-popover-foreground shadow-md transition-[opacity,scale] duration-(--motion-fast) ease-enter data-starting-style:scale-95 data-starting-style:opacity-0 data-ending-style:scale-95 data-ending-style:opacity-0 motion-reduce:transition-none w-64 p-0" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;role&quot;,&quot;aria-*&quot;,&quot;data-*&quot;,&quot;tabindex&quot;,&quot;popover&quot;,&quot;open&quot;,&quot;inert&quot;,&quot;hidden&quot;,&quot;style&quot;]}]]">
+  
+        <div phx-r id="people-filter-add-steps-74705966" phx-update="ignore" data-steps data-slot="filter-builder-steps">
+  <div data-view-of="field" data-list class="p-1">
+    <input phx-r type="text" data-slot="input" class="w-full min-w-0 rounded-md border border-input bg-transparent px-3 py-1 text-base shadow-xs transition-[color,box-shadow] outline-none selection:bg-primary selection:text-primary-foreground file:inline-flex file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 md:text-sm dark:bg-input/30 focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring aria-invalid:border-destructive aria-invalid:ring-destructive/20 aria-invalid:focus-visible:ring-destructive dark:aria-invalid:ring-destructive/40 h-8 file:h-6 mb-1" placeholder="Tafuta…" aria-label="Tafuta sehemu" autocomplete="off" data-search>
+    <p class="px-2 py-1.5 text-xs text-muted-foreground">Chuja kwa</p>
+    <ul class="max-h-64 overflow-y-auto">
+      <li>
+        <button type="button" data-find data-pick="field" data-value="region" class="flex min-h-8 w-full cursor-default items-center gap-2 rounded-sm px-2 py-1 text-start text-sm outline-hidden hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground [&amp;[hidden]]:hidden">
+          Mkoa
+        </button>
+      </li><li>
+        <button type="button" data-find data-pick="field" data-value="name" class="flex min-h-8 w-full cursor-default items-center gap-2 rounded-sm px-2 py-1 text-start text-sm outline-hidden hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground [&amp;[hidden]]:hidden">
+          Jina
+        </button>
+      </li><li>
+        <button type="button" data-find data-pick="field" data-value="phone" class="flex min-h-8 w-full cursor-default items-center gap-2 rounded-sm px-2 py-1 text-start text-sm outline-hidden hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground [&amp;[hidden]]:hidden">
+          Simu
+        </button>
+      </li><li>
+        <button type="button" data-find data-pick="field" data-value="email" class="flex min-h-8 w-full cursor-default items-center gap-2 rounded-sm px-2 py-1 text-start text-sm outline-hidden hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground [&amp;[hidden]]:hidden">
+          Barua pepe
+        </button>
+      </li><li>
+        <button type="button" data-find data-pick="field" data-value="rooms" class="flex min-h-8 w-full cursor-default items-center gap-2 rounded-sm px-2 py-1 text-start text-sm outline-hidden hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground [&amp;[hidden]]:hidden">
+          Vyumba
+        </button>
+      </li><li>
+        <button type="button" data-find data-pick="field" data-value="floor" class="flex min-h-8 w-full cursor-default items-center gap-2 rounded-sm px-2 py-1 text-start text-sm outline-hidden hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground [&amp;[hidden]]:hidden">
+          Ghorofa
+        </button>
+      </li><li>
+        <button type="button" data-find data-pick="field" data-value="moved_in" class="flex min-h-8 w-full cursor-default items-center gap-2 rounded-sm px-2 py-1 text-start text-sm outline-hidden hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground [&amp;[hidden]]:hidden">
+          Alihamia
+        </button>
+      </li><li>
+        <button type="button" data-find data-pick="field" data-value="moved_out" class="flex min-h-8 w-full cursor-default items-center gap-2 rounded-sm px-2 py-1 text-start text-sm outline-hidden hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground [&amp;[hidden]]:hidden">
+          Aliondoka
+        </button>
+      </li><li>
+        <button type="button" data-find data-pick="field" data-value="pets" class="flex min-h-8 w-full cursor-default items-center gap-2 rounded-sm px-2 py-1 text-start text-sm outline-hidden hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground [&amp;[hidden]]:hidden">
+          Ana wanyama
+        </button>
+      </li>
+    </ul>
+    <p phx-r data-none hidden class="px-2 py-1.5 text-sm text-muted-foreground">
+  Hakuna matokeo
+</p>
+  </div>
+  <div data-field-steps="region">
+    <div data-view-of="operator" hidden>
+      <div phx-r class="flex min-h-10 items-center gap-1 border-b px-1 text-sm font-medium">
+  <button phx-r type="button" aria-label="Rudi nyuma" class="inline-flex shrink-0 items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-8" data-slot="button" data-variant="ghost" data-size="icon-sm" data-back>
+  
+    <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 rtl:-scale-x-100" aria-hidden="true">
+  
+  <path phx-r d="m15 18-6-6 6-6"></path>
+
+</svg>
+  
+</button>
+  <p class="">Mkoa</p>
+</div>
+      <ul class="max-h-72 overflow-y-auto p-1">
+        <li>
+          <button type="button" data-pick="operator" data-value="is" data-kind="one" class="group/choice flex min-h-8 w-full cursor-default items-center gap-2 rounded-sm px-2 py-1 text-start text-sm outline-hidden hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground [&amp;[hidden]]:hidden">
+            ni
+            <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 ms-auto hidden group-aria-[current]/choice:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+          </button>
+        </li><li>
+          <button type="button" data-pick="operator" data-value="is_not" data-kind="one" class="group/choice flex min-h-8 w-full cursor-default items-center gap-2 rounded-sm px-2 py-1 text-start text-sm outline-hidden hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground [&amp;[hidden]]:hidden">
+            si
+            <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 ms-auto hidden group-aria-[current]/choice:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+          </button>
+        </li><li>
+          <button type="button" data-pick="operator" data-value="any_of" data-kind="many" class="group/choice flex min-h-8 w-full cursor-default items-center gap-2 rounded-sm px-2 py-1 text-start text-sm outline-hidden hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground [&amp;[hidden]]:hidden">
+            ni mojawapo ya
+            <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 ms-auto hidden group-aria-[current]/choice:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+          </button>
+        </li><li>
+          <button type="button" data-pick="operator" data-value="none_of" data-kind="many" class="group/choice flex min-h-8 w-full cursor-default items-center gap-2 rounded-sm px-2 py-1 text-start text-sm outline-hidden hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground [&amp;[hidden]]:hidden">
+            si yoyote kati ya
+            <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 ms-auto hidden group-aria-[current]/choice:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+          </button>
+        </li><li>
+          <button type="button" data-pick="operator" data-value="empty" data-kind="none" class="group/choice flex min-h-8 w-full cursor-default items-center gap-2 rounded-sm px-2 py-1 text-start text-sm outline-hidden hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground [&amp;[hidden]]:hidden">
+            ni tupu
+            <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 ms-auto hidden group-aria-[current]/choice:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+          </button>
+        </li><li>
+          <button type="button" data-pick="operator" data-value="not_empty" data-kind="none" class="group/choice flex min-h-8 w-full cursor-default items-center gap-2 rounded-sm px-2 py-1 text-start text-sm outline-hidden hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground [&amp;[hidden]]:hidden">
+            si tupu
+            <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 ms-auto hidden group-aria-[current]/choice:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+          </button>
+        </li>
+      </ul>
+    </div>
+    <div data-view-of="value" hidden>
+      <div phx-r class="flex min-h-10 items-center gap-1 border-b px-1 text-sm font-medium">
+  <button phx-r type="button" aria-label="Rudi nyuma" class="inline-flex shrink-0 items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-8" data-slot="button" data-variant="ghost" data-size="icon-sm" data-back>
+  
+    <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 rtl:-scale-x-100" aria-hidden="true">
+  
+  <path phx-r d="m15 18-6-6 6-6"></path>
+
+</svg>
+  
+</button>
+  <p class="">
+        Mkoa <span phx-r data-operator-name class="font-normal text-muted-foreground"></span>
+      </p>
+</div>
+      
+        <div data-kinds="one" data-list class="p-1">
+          <input phx-r type="text" data-slot="input" class="w-full min-w-0 rounded-md border border-input bg-transparent px-3 py-1 text-base shadow-xs transition-[color,box-shadow] outline-none selection:bg-primary selection:text-primary-foreground file:inline-flex file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 md:text-sm dark:bg-input/30 focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring aria-invalid:border-destructive aria-invalid:ring-destructive/20 aria-invalid:focus-visible:ring-destructive dark:aria-invalid:ring-destructive/40 h-8 file:h-6 mb-1" placeholder="Tafuta…" aria-label="Tafuta thamani" autocomplete="off" data-search>
+          <ul class="max-h-64 overflow-y-auto">
+            <li>
+              <button type="button" data-find data-pick="choice" data-value="Arusha" class="group/choice flex min-h-8 w-full cursor-default items-center gap-2 rounded-sm px-2 py-1 text-start text-sm outline-hidden hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground [&amp;[hidden]]:hidden">
+                Arusha
+                <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 ms-auto hidden group-aria-[current]/choice:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+              </button>
+            </li><li>
+              <button type="button" data-find data-pick="choice" data-value="Dodoma" class="group/choice flex min-h-8 w-full cursor-default items-center gap-2 rounded-sm px-2 py-1 text-start text-sm outline-hidden hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground [&amp;[hidden]]:hidden">
+                Dodoma
+                <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 ms-auto hidden group-aria-[current]/choice:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+              </button>
+            </li><li>
+              <button type="button" data-find data-pick="choice" data-value="Geita" class="group/choice flex min-h-8 w-full cursor-default items-center gap-2 rounded-sm px-2 py-1 text-start text-sm outline-hidden hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground [&amp;[hidden]]:hidden">
+                Geita
+                <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 ms-auto hidden group-aria-[current]/choice:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+              </button>
+            </li><li>
+              <button type="button" data-find data-pick="choice" data-value="Iringa" class="group/choice flex min-h-8 w-full cursor-default items-center gap-2 rounded-sm px-2 py-1 text-start text-sm outline-hidden hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground [&amp;[hidden]]:hidden">
+                Iringa
+                <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 ms-auto hidden group-aria-[current]/choice:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+              </button>
+            </li><li>
+              <button type="button" data-find data-pick="choice" data-value="Kagera" class="group/choice flex min-h-8 w-full cursor-default items-center gap-2 rounded-sm px-2 py-1 text-start text-sm outline-hidden hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground [&amp;[hidden]]:hidden">
+                Kagera
+                <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 ms-auto hidden group-aria-[current]/choice:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+              </button>
+            </li><li>
+              <button type="button" data-find data-pick="choice" data-value="Katavi" class="group/choice flex min-h-8 w-full cursor-default items-center gap-2 rounded-sm px-2 py-1 text-start text-sm outline-hidden hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground [&amp;[hidden]]:hidden">
+                Katavi
+                <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 ms-auto hidden group-aria-[current]/choice:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+              </button>
+            </li><li>
+              <button type="button" data-find data-pick="choice" data-value="Kigoma" class="group/choice flex min-h-8 w-full cursor-default items-center gap-2 rounded-sm px-2 py-1 text-start text-sm outline-hidden hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground [&amp;[hidden]]:hidden">
+                Kigoma
+                <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 ms-auto hidden group-aria-[current]/choice:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+              </button>
+            </li><li>
+              <button type="button" data-find data-pick="choice" data-value="Kilimanjaro" class="group/choice flex min-h-8 w-full cursor-default items-center gap-2 rounded-sm px-2 py-1 text-start text-sm outline-hidden hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground [&amp;[hidden]]:hidden">
+                Kilimanjaro
+                <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 ms-auto hidden group-aria-[current]/choice:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+              </button>
+            </li><li>
+              <button type="button" data-find data-pick="choice" data-value="Lindi" class="group/choice flex min-h-8 w-full cursor-default items-center gap-2 rounded-sm px-2 py-1 text-start text-sm outline-hidden hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground [&amp;[hidden]]:hidden">
+                Lindi
+                <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 ms-auto hidden group-aria-[current]/choice:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+              </button>
+            </li><li>
+              <button type="button" data-find data-pick="choice" data-value="Manyara" class="group/choice flex min-h-8 w-full cursor-default items-center gap-2 rounded-sm px-2 py-1 text-start text-sm outline-hidden hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground [&amp;[hidden]]:hidden">
+                Manyara
+                <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 ms-auto hidden group-aria-[current]/choice:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+              </button>
+            </li><li>
+              <button type="button" data-find data-pick="choice" data-value="Mara" class="group/choice flex min-h-8 w-full cursor-default items-center gap-2 rounded-sm px-2 py-1 text-start text-sm outline-hidden hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground [&amp;[hidden]]:hidden">
+                Mara
+                <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 ms-auto hidden group-aria-[current]/choice:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+              </button>
+            </li><li>
+              <button type="button" data-find data-pick="choice" data-value="Mbeya" class="group/choice flex min-h-8 w-full cursor-default items-center gap-2 rounded-sm px-2 py-1 text-start text-sm outline-hidden hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground [&amp;[hidden]]:hidden">
+                Mbeya
+                <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 ms-auto hidden group-aria-[current]/choice:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+              </button>
+            </li><li>
+              <button type="button" data-find data-pick="choice" data-value="Morogoro" class="group/choice flex min-h-8 w-full cursor-default items-center gap-2 rounded-sm px-2 py-1 text-start text-sm outline-hidden hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground [&amp;[hidden]]:hidden">
+                Morogoro
+                <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 ms-auto hidden group-aria-[current]/choice:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+              </button>
+            </li><li>
+              <button type="button" data-find data-pick="choice" data-value="Mtwara" class="group/choice flex min-h-8 w-full cursor-default items-center gap-2 rounded-sm px-2 py-1 text-start text-sm outline-hidden hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground [&amp;[hidden]]:hidden">
+                Mtwara
+                <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 ms-auto hidden group-aria-[current]/choice:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+              </button>
+            </li><li>
+              <button type="button" data-find data-pick="choice" data-value="Mwanza" class="group/choice flex min-h-8 w-full cursor-default items-center gap-2 rounded-sm px-2 py-1 text-start text-sm outline-hidden hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground [&amp;[hidden]]:hidden">
+                Mwanza
+                <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 ms-auto hidden group-aria-[current]/choice:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+              </button>
+            </li><li>
+              <button type="button" data-find data-pick="choice" data-value="Njombe" class="group/choice flex min-h-8 w-full cursor-default items-center gap-2 rounded-sm px-2 py-1 text-start text-sm outline-hidden hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground [&amp;[hidden]]:hidden">
+                Njombe
+                <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 ms-auto hidden group-aria-[current]/choice:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+              </button>
+            </li><li>
+              <button type="button" data-find data-pick="choice" data-value="Pwani" class="group/choice flex min-h-8 w-full cursor-default items-center gap-2 rounded-sm px-2 py-1 text-start text-sm outline-hidden hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground [&amp;[hidden]]:hidden">
+                Pwani
+                <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 ms-auto hidden group-aria-[current]/choice:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+              </button>
+            </li><li>
+              <button type="button" data-find data-pick="choice" data-value="Rukwa" class="group/choice flex min-h-8 w-full cursor-default items-center gap-2 rounded-sm px-2 py-1 text-start text-sm outline-hidden hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground [&amp;[hidden]]:hidden">
+                Rukwa
+                <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 ms-auto hidden group-aria-[current]/choice:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+              </button>
+            </li><li>
+              <button type="button" data-find data-pick="choice" data-value="Ruvuma" class="group/choice flex min-h-8 w-full cursor-default items-center gap-2 rounded-sm px-2 py-1 text-start text-sm outline-hidden hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground [&amp;[hidden]]:hidden">
+                Ruvuma
+                <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 ms-auto hidden group-aria-[current]/choice:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+              </button>
+            </li><li>
+              <button type="button" data-find data-pick="choice" data-value="Shinyanga" class="group/choice flex min-h-8 w-full cursor-default items-center gap-2 rounded-sm px-2 py-1 text-start text-sm outline-hidden hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground [&amp;[hidden]]:hidden">
+                Shinyanga
+                <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 ms-auto hidden group-aria-[current]/choice:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+              </button>
+            </li><li>
+              <button type="button" data-find data-pick="choice" data-value="Simiyu" class="group/choice flex min-h-8 w-full cursor-default items-center gap-2 rounded-sm px-2 py-1 text-start text-sm outline-hidden hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground [&amp;[hidden]]:hidden">
+                Simiyu
+                <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 ms-auto hidden group-aria-[current]/choice:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+              </button>
+            </li><li>
+              <button type="button" data-find data-pick="choice" data-value="Singida" class="group/choice flex min-h-8 w-full cursor-default items-center gap-2 rounded-sm px-2 py-1 text-start text-sm outline-hidden hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground [&amp;[hidden]]:hidden">
+                Singida
+                <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 ms-auto hidden group-aria-[current]/choice:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+              </button>
+            </li><li>
+              <button type="button" data-find data-pick="choice" data-value="Songwe" class="group/choice flex min-h-8 w-full cursor-default items-center gap-2 rounded-sm px-2 py-1 text-start text-sm outline-hidden hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground [&amp;[hidden]]:hidden">
+                Songwe
+                <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 ms-auto hidden group-aria-[current]/choice:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+              </button>
+            </li><li>
+              <button type="button" data-find data-pick="choice" data-value="Tabora" class="group/choice flex min-h-8 w-full cursor-default items-center gap-2 rounded-sm px-2 py-1 text-start text-sm outline-hidden hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground [&amp;[hidden]]:hidden">
+                Tabora
+                <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 ms-auto hidden group-aria-[current]/choice:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+              </button>
+            </li><li>
+              <button type="button" data-find data-pick="choice" data-value="Tanga" class="group/choice flex min-h-8 w-full cursor-default items-center gap-2 rounded-sm px-2 py-1 text-start text-sm outline-hidden hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground [&amp;[hidden]]:hidden">
+                Tanga
+                <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 ms-auto hidden group-aria-[current]/choice:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+              </button>
+            </li>
+          </ul>
+          <p phx-r data-none hidden class="px-2 py-1.5 text-sm text-muted-foreground">
+  Hakuna matokeo
+</p>
+        </div>
+        <div data-kinds="many" data-list class="p-1">
+          <input phx-r type="text" data-slot="input" class="w-full min-w-0 rounded-md border border-input bg-transparent px-3 py-1 text-base shadow-xs transition-[color,box-shadow] outline-none selection:bg-primary selection:text-primary-foreground file:inline-flex file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 md:text-sm dark:bg-input/30 focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring aria-invalid:border-destructive aria-invalid:ring-destructive/20 aria-invalid:focus-visible:ring-destructive dark:aria-invalid:ring-destructive/40 h-8 file:h-6 mb-1" placeholder="Tafuta…" aria-label="Tafuta thamani" autocomplete="off" data-search>
+          <div class="max-h-64 overflow-y-auto">
+            <label data-find class="flex min-h-8 w-full cursor-default items-center gap-2 rounded-sm px-2 py-1 text-start text-sm outline-hidden hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground [&amp;[hidden]]:hidden has-focus-visible:bg-accent">
+              <span phx-r data-slot="checkbox-wrapper" class="relative inline-flex size-4 shrink-0 group-data-[orientation=horizontal]/field:order-first">
+  
+  <input type="checkbox" id="people-filter-add-region-0" value="Arusha" data-slot="checkbox" class="peer size-4 shrink-0 appearance-none rounded-xs border border-muted-foreground shadow-xs transition-[background-color,border-color,box-shadow] duration-(--motion-fast) disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 checked:border-primary checked:bg-primary data-[indeterminate=true]:border-primary data-[indeterminate=true]:bg-primary dark:bg-input/30 dark:aria-invalid:ring-destructive/40 dark:checked:bg-primary dark:data-[indeterminate=true]:bg-primary" data-many>
+  
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 pointer-events-none invisible absolute inset-0 m-auto size-3.5 text-primary-foreground opacity-0 [stroke-dasharray:24] [stroke-dashoffset:-24] transition-[stroke-dashoffset,opacity,visibility] duration-(--motion-base) ease-enter peer-checked:visible peer-checked:opacity-100 peer-checked:[stroke-dashoffset:0]" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+  
+</span>
+              Arusha
+            </label><label data-find class="flex min-h-8 w-full cursor-default items-center gap-2 rounded-sm px-2 py-1 text-start text-sm outline-hidden hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground [&amp;[hidden]]:hidden has-focus-visible:bg-accent">
+              <span phx-r data-slot="checkbox-wrapper" class="relative inline-flex size-4 shrink-0 group-data-[orientation=horizontal]/field:order-first">
+  
+  <input type="checkbox" id="people-filter-add-region-1" value="Dodoma" data-slot="checkbox" class="peer size-4 shrink-0 appearance-none rounded-xs border border-muted-foreground shadow-xs transition-[background-color,border-color,box-shadow] duration-(--motion-fast) disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 checked:border-primary checked:bg-primary data-[indeterminate=true]:border-primary data-[indeterminate=true]:bg-primary dark:bg-input/30 dark:aria-invalid:ring-destructive/40 dark:checked:bg-primary dark:data-[indeterminate=true]:bg-primary" data-many>
+  
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 pointer-events-none invisible absolute inset-0 m-auto size-3.5 text-primary-foreground opacity-0 [stroke-dasharray:24] [stroke-dashoffset:-24] transition-[stroke-dashoffset,opacity,visibility] duration-(--motion-base) ease-enter peer-checked:visible peer-checked:opacity-100 peer-checked:[stroke-dashoffset:0]" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+  
+</span>
+              Dodoma
+            </label><label data-find class="flex min-h-8 w-full cursor-default items-center gap-2 rounded-sm px-2 py-1 text-start text-sm outline-hidden hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground [&amp;[hidden]]:hidden has-focus-visible:bg-accent">
+              <span phx-r data-slot="checkbox-wrapper" class="relative inline-flex size-4 shrink-0 group-data-[orientation=horizontal]/field:order-first">
+  
+  <input type="checkbox" id="people-filter-add-region-2" value="Geita" data-slot="checkbox" class="peer size-4 shrink-0 appearance-none rounded-xs border border-muted-foreground shadow-xs transition-[background-color,border-color,box-shadow] duration-(--motion-fast) disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 checked:border-primary checked:bg-primary data-[indeterminate=true]:border-primary data-[indeterminate=true]:bg-primary dark:bg-input/30 dark:aria-invalid:ring-destructive/40 dark:checked:bg-primary dark:data-[indeterminate=true]:bg-primary" data-many>
+  
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 pointer-events-none invisible absolute inset-0 m-auto size-3.5 text-primary-foreground opacity-0 [stroke-dasharray:24] [stroke-dashoffset:-24] transition-[stroke-dashoffset,opacity,visibility] duration-(--motion-base) ease-enter peer-checked:visible peer-checked:opacity-100 peer-checked:[stroke-dashoffset:0]" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+  
+</span>
+              Geita
+            </label><label data-find class="flex min-h-8 w-full cursor-default items-center gap-2 rounded-sm px-2 py-1 text-start text-sm outline-hidden hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground [&amp;[hidden]]:hidden has-focus-visible:bg-accent">
+              <span phx-r data-slot="checkbox-wrapper" class="relative inline-flex size-4 shrink-0 group-data-[orientation=horizontal]/field:order-first">
+  
+  <input type="checkbox" id="people-filter-add-region-3" value="Iringa" data-slot="checkbox" class="peer size-4 shrink-0 appearance-none rounded-xs border border-muted-foreground shadow-xs transition-[background-color,border-color,box-shadow] duration-(--motion-fast) disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 checked:border-primary checked:bg-primary data-[indeterminate=true]:border-primary data-[indeterminate=true]:bg-primary dark:bg-input/30 dark:aria-invalid:ring-destructive/40 dark:checked:bg-primary dark:data-[indeterminate=true]:bg-primary" data-many>
+  
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 pointer-events-none invisible absolute inset-0 m-auto size-3.5 text-primary-foreground opacity-0 [stroke-dasharray:24] [stroke-dashoffset:-24] transition-[stroke-dashoffset,opacity,visibility] duration-(--motion-base) ease-enter peer-checked:visible peer-checked:opacity-100 peer-checked:[stroke-dashoffset:0]" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+  
+</span>
+              Iringa
+            </label><label data-find class="flex min-h-8 w-full cursor-default items-center gap-2 rounded-sm px-2 py-1 text-start text-sm outline-hidden hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground [&amp;[hidden]]:hidden has-focus-visible:bg-accent">
+              <span phx-r data-slot="checkbox-wrapper" class="relative inline-flex size-4 shrink-0 group-data-[orientation=horizontal]/field:order-first">
+  
+  <input type="checkbox" id="people-filter-add-region-4" value="Kagera" data-slot="checkbox" class="peer size-4 shrink-0 appearance-none rounded-xs border border-muted-foreground shadow-xs transition-[background-color,border-color,box-shadow] duration-(--motion-fast) disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 checked:border-primary checked:bg-primary data-[indeterminate=true]:border-primary data-[indeterminate=true]:bg-primary dark:bg-input/30 dark:aria-invalid:ring-destructive/40 dark:checked:bg-primary dark:data-[indeterminate=true]:bg-primary" data-many>
+  
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 pointer-events-none invisible absolute inset-0 m-auto size-3.5 text-primary-foreground opacity-0 [stroke-dasharray:24] [stroke-dashoffset:-24] transition-[stroke-dashoffset,opacity,visibility] duration-(--motion-base) ease-enter peer-checked:visible peer-checked:opacity-100 peer-checked:[stroke-dashoffset:0]" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+  
+</span>
+              Kagera
+            </label><label data-find class="flex min-h-8 w-full cursor-default items-center gap-2 rounded-sm px-2 py-1 text-start text-sm outline-hidden hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground [&amp;[hidden]]:hidden has-focus-visible:bg-accent">
+              <span phx-r data-slot="checkbox-wrapper" class="relative inline-flex size-4 shrink-0 group-data-[orientation=horizontal]/field:order-first">
+  
+  <input type="checkbox" id="people-filter-add-region-5" value="Katavi" data-slot="checkbox" class="peer size-4 shrink-0 appearance-none rounded-xs border border-muted-foreground shadow-xs transition-[background-color,border-color,box-shadow] duration-(--motion-fast) disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 checked:border-primary checked:bg-primary data-[indeterminate=true]:border-primary data-[indeterminate=true]:bg-primary dark:bg-input/30 dark:aria-invalid:ring-destructive/40 dark:checked:bg-primary dark:data-[indeterminate=true]:bg-primary" data-many>
+  
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 pointer-events-none invisible absolute inset-0 m-auto size-3.5 text-primary-foreground opacity-0 [stroke-dasharray:24] [stroke-dashoffset:-24] transition-[stroke-dashoffset,opacity,visibility] duration-(--motion-base) ease-enter peer-checked:visible peer-checked:opacity-100 peer-checked:[stroke-dashoffset:0]" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+  
+</span>
+              Katavi
+            </label><label data-find class="flex min-h-8 w-full cursor-default items-center gap-2 rounded-sm px-2 py-1 text-start text-sm outline-hidden hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground [&amp;[hidden]]:hidden has-focus-visible:bg-accent">
+              <span phx-r data-slot="checkbox-wrapper" class="relative inline-flex size-4 shrink-0 group-data-[orientation=horizontal]/field:order-first">
+  
+  <input type="checkbox" id="people-filter-add-region-6" value="Kigoma" data-slot="checkbox" class="peer size-4 shrink-0 appearance-none rounded-xs border border-muted-foreground shadow-xs transition-[background-color,border-color,box-shadow] duration-(--motion-fast) disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 checked:border-primary checked:bg-primary data-[indeterminate=true]:border-primary data-[indeterminate=true]:bg-primary dark:bg-input/30 dark:aria-invalid:ring-destructive/40 dark:checked:bg-primary dark:data-[indeterminate=true]:bg-primary" data-many>
+  
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 pointer-events-none invisible absolute inset-0 m-auto size-3.5 text-primary-foreground opacity-0 [stroke-dasharray:24] [stroke-dashoffset:-24] transition-[stroke-dashoffset,opacity,visibility] duration-(--motion-base) ease-enter peer-checked:visible peer-checked:opacity-100 peer-checked:[stroke-dashoffset:0]" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+  
+</span>
+              Kigoma
+            </label><label data-find class="flex min-h-8 w-full cursor-default items-center gap-2 rounded-sm px-2 py-1 text-start text-sm outline-hidden hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground [&amp;[hidden]]:hidden has-focus-visible:bg-accent">
+              <span phx-r data-slot="checkbox-wrapper" class="relative inline-flex size-4 shrink-0 group-data-[orientation=horizontal]/field:order-first">
+  
+  <input type="checkbox" id="people-filter-add-region-7" value="Kilimanjaro" data-slot="checkbox" class="peer size-4 shrink-0 appearance-none rounded-xs border border-muted-foreground shadow-xs transition-[background-color,border-color,box-shadow] duration-(--motion-fast) disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 checked:border-primary checked:bg-primary data-[indeterminate=true]:border-primary data-[indeterminate=true]:bg-primary dark:bg-input/30 dark:aria-invalid:ring-destructive/40 dark:checked:bg-primary dark:data-[indeterminate=true]:bg-primary" data-many>
+  
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 pointer-events-none invisible absolute inset-0 m-auto size-3.5 text-primary-foreground opacity-0 [stroke-dasharray:24] [stroke-dashoffset:-24] transition-[stroke-dashoffset,opacity,visibility] duration-(--motion-base) ease-enter peer-checked:visible peer-checked:opacity-100 peer-checked:[stroke-dashoffset:0]" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+  
+</span>
+              Kilimanjaro
+            </label><label data-find class="flex min-h-8 w-full cursor-default items-center gap-2 rounded-sm px-2 py-1 text-start text-sm outline-hidden hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground [&amp;[hidden]]:hidden has-focus-visible:bg-accent">
+              <span phx-r data-slot="checkbox-wrapper" class="relative inline-flex size-4 shrink-0 group-data-[orientation=horizontal]/field:order-first">
+  
+  <input type="checkbox" id="people-filter-add-region-8" value="Lindi" data-slot="checkbox" class="peer size-4 shrink-0 appearance-none rounded-xs border border-muted-foreground shadow-xs transition-[background-color,border-color,box-shadow] duration-(--motion-fast) disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 checked:border-primary checked:bg-primary data-[indeterminate=true]:border-primary data-[indeterminate=true]:bg-primary dark:bg-input/30 dark:aria-invalid:ring-destructive/40 dark:checked:bg-primary dark:data-[indeterminate=true]:bg-primary" data-many>
+  
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 pointer-events-none invisible absolute inset-0 m-auto size-3.5 text-primary-foreground opacity-0 [stroke-dasharray:24] [stroke-dashoffset:-24] transition-[stroke-dashoffset,opacity,visibility] duration-(--motion-base) ease-enter peer-checked:visible peer-checked:opacity-100 peer-checked:[stroke-dashoffset:0]" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+  
+</span>
+              Lindi
+            </label><label data-find class="flex min-h-8 w-full cursor-default items-center gap-2 rounded-sm px-2 py-1 text-start text-sm outline-hidden hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground [&amp;[hidden]]:hidden has-focus-visible:bg-accent">
+              <span phx-r data-slot="checkbox-wrapper" class="relative inline-flex size-4 shrink-0 group-data-[orientation=horizontal]/field:order-first">
+  
+  <input type="checkbox" id="people-filter-add-region-9" value="Manyara" data-slot="checkbox" class="peer size-4 shrink-0 appearance-none rounded-xs border border-muted-foreground shadow-xs transition-[background-color,border-color,box-shadow] duration-(--motion-fast) disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 checked:border-primary checked:bg-primary data-[indeterminate=true]:border-primary data-[indeterminate=true]:bg-primary dark:bg-input/30 dark:aria-invalid:ring-destructive/40 dark:checked:bg-primary dark:data-[indeterminate=true]:bg-primary" data-many>
+  
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 pointer-events-none invisible absolute inset-0 m-auto size-3.5 text-primary-foreground opacity-0 [stroke-dasharray:24] [stroke-dashoffset:-24] transition-[stroke-dashoffset,opacity,visibility] duration-(--motion-base) ease-enter peer-checked:visible peer-checked:opacity-100 peer-checked:[stroke-dashoffset:0]" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+  
+</span>
+              Manyara
+            </label><label data-find class="flex min-h-8 w-full cursor-default items-center gap-2 rounded-sm px-2 py-1 text-start text-sm outline-hidden hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground [&amp;[hidden]]:hidden has-focus-visible:bg-accent">
+              <span phx-r data-slot="checkbox-wrapper" class="relative inline-flex size-4 shrink-0 group-data-[orientation=horizontal]/field:order-first">
+  
+  <input type="checkbox" id="people-filter-add-region-10" value="Mara" data-slot="checkbox" class="peer size-4 shrink-0 appearance-none rounded-xs border border-muted-foreground shadow-xs transition-[background-color,border-color,box-shadow] duration-(--motion-fast) disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 checked:border-primary checked:bg-primary data-[indeterminate=true]:border-primary data-[indeterminate=true]:bg-primary dark:bg-input/30 dark:aria-invalid:ring-destructive/40 dark:checked:bg-primary dark:data-[indeterminate=true]:bg-primary" data-many>
+  
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 pointer-events-none invisible absolute inset-0 m-auto size-3.5 text-primary-foreground opacity-0 [stroke-dasharray:24] [stroke-dashoffset:-24] transition-[stroke-dashoffset,opacity,visibility] duration-(--motion-base) ease-enter peer-checked:visible peer-checked:opacity-100 peer-checked:[stroke-dashoffset:0]" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+  
+</span>
+              Mara
+            </label><label data-find class="flex min-h-8 w-full cursor-default items-center gap-2 rounded-sm px-2 py-1 text-start text-sm outline-hidden hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground [&amp;[hidden]]:hidden has-focus-visible:bg-accent">
+              <span phx-r data-slot="checkbox-wrapper" class="relative inline-flex size-4 shrink-0 group-data-[orientation=horizontal]/field:order-first">
+  
+  <input type="checkbox" id="people-filter-add-region-11" value="Mbeya" data-slot="checkbox" class="peer size-4 shrink-0 appearance-none rounded-xs border border-muted-foreground shadow-xs transition-[background-color,border-color,box-shadow] duration-(--motion-fast) disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 checked:border-primary checked:bg-primary data-[indeterminate=true]:border-primary data-[indeterminate=true]:bg-primary dark:bg-input/30 dark:aria-invalid:ring-destructive/40 dark:checked:bg-primary dark:data-[indeterminate=true]:bg-primary" data-many>
+  
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 pointer-events-none invisible absolute inset-0 m-auto size-3.5 text-primary-foreground opacity-0 [stroke-dasharray:24] [stroke-dashoffset:-24] transition-[stroke-dashoffset,opacity,visibility] duration-(--motion-base) ease-enter peer-checked:visible peer-checked:opacity-100 peer-checked:[stroke-dashoffset:0]" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+  
+</span>
+              Mbeya
+            </label><label data-find class="flex min-h-8 w-full cursor-default items-center gap-2 rounded-sm px-2 py-1 text-start text-sm outline-hidden hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground [&amp;[hidden]]:hidden has-focus-visible:bg-accent">
+              <span phx-r data-slot="checkbox-wrapper" class="relative inline-flex size-4 shrink-0 group-data-[orientation=horizontal]/field:order-first">
+  
+  <input type="checkbox" id="people-filter-add-region-12" value="Morogoro" data-slot="checkbox" class="peer size-4 shrink-0 appearance-none rounded-xs border border-muted-foreground shadow-xs transition-[background-color,border-color,box-shadow] duration-(--motion-fast) disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 checked:border-primary checked:bg-primary data-[indeterminate=true]:border-primary data-[indeterminate=true]:bg-primary dark:bg-input/30 dark:aria-invalid:ring-destructive/40 dark:checked:bg-primary dark:data-[indeterminate=true]:bg-primary" data-many>
+  
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 pointer-events-none invisible absolute inset-0 m-auto size-3.5 text-primary-foreground opacity-0 [stroke-dasharray:24] [stroke-dashoffset:-24] transition-[stroke-dashoffset,opacity,visibility] duration-(--motion-base) ease-enter peer-checked:visible peer-checked:opacity-100 peer-checked:[stroke-dashoffset:0]" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+  
+</span>
+              Morogoro
+            </label><label data-find class="flex min-h-8 w-full cursor-default items-center gap-2 rounded-sm px-2 py-1 text-start text-sm outline-hidden hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground [&amp;[hidden]]:hidden has-focus-visible:bg-accent">
+              <span phx-r data-slot="checkbox-wrapper" class="relative inline-flex size-4 shrink-0 group-data-[orientation=horizontal]/field:order-first">
+  
+  <input type="checkbox" id="people-filter-add-region-13" value="Mtwara" data-slot="checkbox" class="peer size-4 shrink-0 appearance-none rounded-xs border border-muted-foreground shadow-xs transition-[background-color,border-color,box-shadow] duration-(--motion-fast) disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 checked:border-primary checked:bg-primary data-[indeterminate=true]:border-primary data-[indeterminate=true]:bg-primary dark:bg-input/30 dark:aria-invalid:ring-destructive/40 dark:checked:bg-primary dark:data-[indeterminate=true]:bg-primary" data-many>
+  
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 pointer-events-none invisible absolute inset-0 m-auto size-3.5 text-primary-foreground opacity-0 [stroke-dasharray:24] [stroke-dashoffset:-24] transition-[stroke-dashoffset,opacity,visibility] duration-(--motion-base) ease-enter peer-checked:visible peer-checked:opacity-100 peer-checked:[stroke-dashoffset:0]" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+  
+</span>
+              Mtwara
+            </label><label data-find class="flex min-h-8 w-full cursor-default items-center gap-2 rounded-sm px-2 py-1 text-start text-sm outline-hidden hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground [&amp;[hidden]]:hidden has-focus-visible:bg-accent">
+              <span phx-r data-slot="checkbox-wrapper" class="relative inline-flex size-4 shrink-0 group-data-[orientation=horizontal]/field:order-first">
+  
+  <input type="checkbox" id="people-filter-add-region-14" value="Mwanza" data-slot="checkbox" class="peer size-4 shrink-0 appearance-none rounded-xs border border-muted-foreground shadow-xs transition-[background-color,border-color,box-shadow] duration-(--motion-fast) disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 checked:border-primary checked:bg-primary data-[indeterminate=true]:border-primary data-[indeterminate=true]:bg-primary dark:bg-input/30 dark:aria-invalid:ring-destructive/40 dark:checked:bg-primary dark:data-[indeterminate=true]:bg-primary" data-many>
+  
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 pointer-events-none invisible absolute inset-0 m-auto size-3.5 text-primary-foreground opacity-0 [stroke-dasharray:24] [stroke-dashoffset:-24] transition-[stroke-dashoffset,opacity,visibility] duration-(--motion-base) ease-enter peer-checked:visible peer-checked:opacity-100 peer-checked:[stroke-dashoffset:0]" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+  
+</span>
+              Mwanza
+            </label><label data-find class="flex min-h-8 w-full cursor-default items-center gap-2 rounded-sm px-2 py-1 text-start text-sm outline-hidden hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground [&amp;[hidden]]:hidden has-focus-visible:bg-accent">
+              <span phx-r data-slot="checkbox-wrapper" class="relative inline-flex size-4 shrink-0 group-data-[orientation=horizontal]/field:order-first">
+  
+  <input type="checkbox" id="people-filter-add-region-15" value="Njombe" data-slot="checkbox" class="peer size-4 shrink-0 appearance-none rounded-xs border border-muted-foreground shadow-xs transition-[background-color,border-color,box-shadow] duration-(--motion-fast) disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 checked:border-primary checked:bg-primary data-[indeterminate=true]:border-primary data-[indeterminate=true]:bg-primary dark:bg-input/30 dark:aria-invalid:ring-destructive/40 dark:checked:bg-primary dark:data-[indeterminate=true]:bg-primary" data-many>
+  
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 pointer-events-none invisible absolute inset-0 m-auto size-3.5 text-primary-foreground opacity-0 [stroke-dasharray:24] [stroke-dashoffset:-24] transition-[stroke-dashoffset,opacity,visibility] duration-(--motion-base) ease-enter peer-checked:visible peer-checked:opacity-100 peer-checked:[stroke-dashoffset:0]" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+  
+</span>
+              Njombe
+            </label><label data-find class="flex min-h-8 w-full cursor-default items-center gap-2 rounded-sm px-2 py-1 text-start text-sm outline-hidden hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground [&amp;[hidden]]:hidden has-focus-visible:bg-accent">
+              <span phx-r data-slot="checkbox-wrapper" class="relative inline-flex size-4 shrink-0 group-data-[orientation=horizontal]/field:order-first">
+  
+  <input type="checkbox" id="people-filter-add-region-16" value="Pwani" data-slot="checkbox" class="peer size-4 shrink-0 appearance-none rounded-xs border border-muted-foreground shadow-xs transition-[background-color,border-color,box-shadow] duration-(--motion-fast) disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 checked:border-primary checked:bg-primary data-[indeterminate=true]:border-primary data-[indeterminate=true]:bg-primary dark:bg-input/30 dark:aria-invalid:ring-destructive/40 dark:checked:bg-primary dark:data-[indeterminate=true]:bg-primary" data-many>
+  
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 pointer-events-none invisible absolute inset-0 m-auto size-3.5 text-primary-foreground opacity-0 [stroke-dasharray:24] [stroke-dashoffset:-24] transition-[stroke-dashoffset,opacity,visibility] duration-(--motion-base) ease-enter peer-checked:visible peer-checked:opacity-100 peer-checked:[stroke-dashoffset:0]" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+  
+</span>
+              Pwani
+            </label><label data-find class="flex min-h-8 w-full cursor-default items-center gap-2 rounded-sm px-2 py-1 text-start text-sm outline-hidden hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground [&amp;[hidden]]:hidden has-focus-visible:bg-accent">
+              <span phx-r data-slot="checkbox-wrapper" class="relative inline-flex size-4 shrink-0 group-data-[orientation=horizontal]/field:order-first">
+  
+  <input type="checkbox" id="people-filter-add-region-17" value="Rukwa" data-slot="checkbox" class="peer size-4 shrink-0 appearance-none rounded-xs border border-muted-foreground shadow-xs transition-[background-color,border-color,box-shadow] duration-(--motion-fast) disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 checked:border-primary checked:bg-primary data-[indeterminate=true]:border-primary data-[indeterminate=true]:bg-primary dark:bg-input/30 dark:aria-invalid:ring-destructive/40 dark:checked:bg-primary dark:data-[indeterminate=true]:bg-primary" data-many>
+  
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 pointer-events-none invisible absolute inset-0 m-auto size-3.5 text-primary-foreground opacity-0 [stroke-dasharray:24] [stroke-dashoffset:-24] transition-[stroke-dashoffset,opacity,visibility] duration-(--motion-base) ease-enter peer-checked:visible peer-checked:opacity-100 peer-checked:[stroke-dashoffset:0]" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+  
+</span>
+              Rukwa
+            </label><label data-find class="flex min-h-8 w-full cursor-default items-center gap-2 rounded-sm px-2 py-1 text-start text-sm outline-hidden hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground [&amp;[hidden]]:hidden has-focus-visible:bg-accent">
+              <span phx-r data-slot="checkbox-wrapper" class="relative inline-flex size-4 shrink-0 group-data-[orientation=horizontal]/field:order-first">
+  
+  <input type="checkbox" id="people-filter-add-region-18" value="Ruvuma" data-slot="checkbox" class="peer size-4 shrink-0 appearance-none rounded-xs border border-muted-foreground shadow-xs transition-[background-color,border-color,box-shadow] duration-(--motion-fast) disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 checked:border-primary checked:bg-primary data-[indeterminate=true]:border-primary data-[indeterminate=true]:bg-primary dark:bg-input/30 dark:aria-invalid:ring-destructive/40 dark:checked:bg-primary dark:data-[indeterminate=true]:bg-primary" data-many>
+  
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 pointer-events-none invisible absolute inset-0 m-auto size-3.5 text-primary-foreground opacity-0 [stroke-dasharray:24] [stroke-dashoffset:-24] transition-[stroke-dashoffset,opacity,visibility] duration-(--motion-base) ease-enter peer-checked:visible peer-checked:opacity-100 peer-checked:[stroke-dashoffset:0]" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+  
+</span>
+              Ruvuma
+            </label><label data-find class="flex min-h-8 w-full cursor-default items-center gap-2 rounded-sm px-2 py-1 text-start text-sm outline-hidden hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground [&amp;[hidden]]:hidden has-focus-visible:bg-accent">
+              <span phx-r data-slot="checkbox-wrapper" class="relative inline-flex size-4 shrink-0 group-data-[orientation=horizontal]/field:order-first">
+  
+  <input type="checkbox" id="people-filter-add-region-19" value="Shinyanga" data-slot="checkbox" class="peer size-4 shrink-0 appearance-none rounded-xs border border-muted-foreground shadow-xs transition-[background-color,border-color,box-shadow] duration-(--motion-fast) disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 checked:border-primary checked:bg-primary data-[indeterminate=true]:border-primary data-[indeterminate=true]:bg-primary dark:bg-input/30 dark:aria-invalid:ring-destructive/40 dark:checked:bg-primary dark:data-[indeterminate=true]:bg-primary" data-many>
+  
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 pointer-events-none invisible absolute inset-0 m-auto size-3.5 text-primary-foreground opacity-0 [stroke-dasharray:24] [stroke-dashoffset:-24] transition-[stroke-dashoffset,opacity,visibility] duration-(--motion-base) ease-enter peer-checked:visible peer-checked:opacity-100 peer-checked:[stroke-dashoffset:0]" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+  
+</span>
+              Shinyanga
+            </label><label data-find class="flex min-h-8 w-full cursor-default items-center gap-2 rounded-sm px-2 py-1 text-start text-sm outline-hidden hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground [&amp;[hidden]]:hidden has-focus-visible:bg-accent">
+              <span phx-r data-slot="checkbox-wrapper" class="relative inline-flex size-4 shrink-0 group-data-[orientation=horizontal]/field:order-first">
+  
+  <input type="checkbox" id="people-filter-add-region-20" value="Simiyu" data-slot="checkbox" class="peer size-4 shrink-0 appearance-none rounded-xs border border-muted-foreground shadow-xs transition-[background-color,border-color,box-shadow] duration-(--motion-fast) disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 checked:border-primary checked:bg-primary data-[indeterminate=true]:border-primary data-[indeterminate=true]:bg-primary dark:bg-input/30 dark:aria-invalid:ring-destructive/40 dark:checked:bg-primary dark:data-[indeterminate=true]:bg-primary" data-many>
+  
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 pointer-events-none invisible absolute inset-0 m-auto size-3.5 text-primary-foreground opacity-0 [stroke-dasharray:24] [stroke-dashoffset:-24] transition-[stroke-dashoffset,opacity,visibility] duration-(--motion-base) ease-enter peer-checked:visible peer-checked:opacity-100 peer-checked:[stroke-dashoffset:0]" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+  
+</span>
+              Simiyu
+            </label><label data-find class="flex min-h-8 w-full cursor-default items-center gap-2 rounded-sm px-2 py-1 text-start text-sm outline-hidden hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground [&amp;[hidden]]:hidden has-focus-visible:bg-accent">
+              <span phx-r data-slot="checkbox-wrapper" class="relative inline-flex size-4 shrink-0 group-data-[orientation=horizontal]/field:order-first">
+  
+  <input type="checkbox" id="people-filter-add-region-21" value="Singida" data-slot="checkbox" class="peer size-4 shrink-0 appearance-none rounded-xs border border-muted-foreground shadow-xs transition-[background-color,border-color,box-shadow] duration-(--motion-fast) disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 checked:border-primary checked:bg-primary data-[indeterminate=true]:border-primary data-[indeterminate=true]:bg-primary dark:bg-input/30 dark:aria-invalid:ring-destructive/40 dark:checked:bg-primary dark:data-[indeterminate=true]:bg-primary" data-many>
+  
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 pointer-events-none invisible absolute inset-0 m-auto size-3.5 text-primary-foreground opacity-0 [stroke-dasharray:24] [stroke-dashoffset:-24] transition-[stroke-dashoffset,opacity,visibility] duration-(--motion-base) ease-enter peer-checked:visible peer-checked:opacity-100 peer-checked:[stroke-dashoffset:0]" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+  
+</span>
+              Singida
+            </label><label data-find class="flex min-h-8 w-full cursor-default items-center gap-2 rounded-sm px-2 py-1 text-start text-sm outline-hidden hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground [&amp;[hidden]]:hidden has-focus-visible:bg-accent">
+              <span phx-r data-slot="checkbox-wrapper" class="relative inline-flex size-4 shrink-0 group-data-[orientation=horizontal]/field:order-first">
+  
+  <input type="checkbox" id="people-filter-add-region-22" value="Songwe" data-slot="checkbox" class="peer size-4 shrink-0 appearance-none rounded-xs border border-muted-foreground shadow-xs transition-[background-color,border-color,box-shadow] duration-(--motion-fast) disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 checked:border-primary checked:bg-primary data-[indeterminate=true]:border-primary data-[indeterminate=true]:bg-primary dark:bg-input/30 dark:aria-invalid:ring-destructive/40 dark:checked:bg-primary dark:data-[indeterminate=true]:bg-primary" data-many>
+  
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 pointer-events-none invisible absolute inset-0 m-auto size-3.5 text-primary-foreground opacity-0 [stroke-dasharray:24] [stroke-dashoffset:-24] transition-[stroke-dashoffset,opacity,visibility] duration-(--motion-base) ease-enter peer-checked:visible peer-checked:opacity-100 peer-checked:[stroke-dashoffset:0]" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+  
+</span>
+              Songwe
+            </label><label data-find class="flex min-h-8 w-full cursor-default items-center gap-2 rounded-sm px-2 py-1 text-start text-sm outline-hidden hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground [&amp;[hidden]]:hidden has-focus-visible:bg-accent">
+              <span phx-r data-slot="checkbox-wrapper" class="relative inline-flex size-4 shrink-0 group-data-[orientation=horizontal]/field:order-first">
+  
+  <input type="checkbox" id="people-filter-add-region-23" value="Tabora" data-slot="checkbox" class="peer size-4 shrink-0 appearance-none rounded-xs border border-muted-foreground shadow-xs transition-[background-color,border-color,box-shadow] duration-(--motion-fast) disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 checked:border-primary checked:bg-primary data-[indeterminate=true]:border-primary data-[indeterminate=true]:bg-primary dark:bg-input/30 dark:aria-invalid:ring-destructive/40 dark:checked:bg-primary dark:data-[indeterminate=true]:bg-primary" data-many>
+  
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 pointer-events-none invisible absolute inset-0 m-auto size-3.5 text-primary-foreground opacity-0 [stroke-dasharray:24] [stroke-dashoffset:-24] transition-[stroke-dashoffset,opacity,visibility] duration-(--motion-base) ease-enter peer-checked:visible peer-checked:opacity-100 peer-checked:[stroke-dashoffset:0]" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+  
+</span>
+              Tabora
+            </label><label data-find class="flex min-h-8 w-full cursor-default items-center gap-2 rounded-sm px-2 py-1 text-start text-sm outline-hidden hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground [&amp;[hidden]]:hidden has-focus-visible:bg-accent">
+              <span phx-r data-slot="checkbox-wrapper" class="relative inline-flex size-4 shrink-0 group-data-[orientation=horizontal]/field:order-first">
+  
+  <input type="checkbox" id="people-filter-add-region-24" value="Tanga" data-slot="checkbox" class="peer size-4 shrink-0 appearance-none rounded-xs border border-muted-foreground shadow-xs transition-[background-color,border-color,box-shadow] duration-(--motion-fast) disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 checked:border-primary checked:bg-primary data-[indeterminate=true]:border-primary data-[indeterminate=true]:bg-primary dark:bg-input/30 dark:aria-invalid:ring-destructive/40 dark:checked:bg-primary dark:data-[indeterminate=true]:bg-primary" data-many>
+  
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 pointer-events-none invisible absolute inset-0 m-auto size-3.5 text-primary-foreground opacity-0 [stroke-dasharray:24] [stroke-dashoffset:-24] transition-[stroke-dashoffset,opacity,visibility] duration-(--motion-base) ease-enter peer-checked:visible peer-checked:opacity-100 peer-checked:[stroke-dashoffset:0]" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+  
+</span>
+              Tanga
+            </label>
+          </div>
+          <p phx-r data-none hidden class="px-2 py-1.5 text-sm text-muted-foreground">
+  Hakuna matokeo
+</p>
+          <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) bg-primary text-primary-foreground hover:bg-primary/90 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 m-1 mt-2" data-slot="button" data-variant="default" data-size="sm" data-apply>
+  Tumia
+</button>
+        </div>
+      
+    </div>
+  </div><div data-field-steps="name">
+    <div data-view-of="operator" hidden>
+      <div phx-r class="flex min-h-10 items-center gap-1 border-b px-1 text-sm font-medium">
+  <button phx-r type="button" aria-label="Rudi nyuma" class="inline-flex shrink-0 items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-8" data-slot="button" data-variant="ghost" data-size="icon-sm" data-back>
+  
+    <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 rtl:-scale-x-100" aria-hidden="true">
+  
+  <path phx-r d="m15 18-6-6 6-6"></path>
+
+</svg>
+  
+</button>
+  <p class="">Jina</p>
+</div>
+      <ul class="max-h-72 overflow-y-auto p-1">
+        <li>
+          <button type="button" data-pick="operator" data-value="contains" data-kind="one" class="group/choice flex min-h-8 w-full cursor-default items-center gap-2 rounded-sm px-2 py-1 text-start text-sm outline-hidden hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground [&amp;[hidden]]:hidden">
+            ina
+            <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 ms-auto hidden group-aria-[current]/choice:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+          </button>
+        </li><li>
+          <button type="button" data-pick="operator" data-value="not_contains" data-kind="one" class="group/choice flex min-h-8 w-full cursor-default items-center gap-2 rounded-sm px-2 py-1 text-start text-sm outline-hidden hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground [&amp;[hidden]]:hidden">
+            haina
+            <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 ms-auto hidden group-aria-[current]/choice:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+          </button>
+        </li><li>
+          <button type="button" data-pick="operator" data-value="is" data-kind="one" class="group/choice flex min-h-8 w-full cursor-default items-center gap-2 rounded-sm px-2 py-1 text-start text-sm outline-hidden hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground [&amp;[hidden]]:hidden">
+            ni
+            <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 ms-auto hidden group-aria-[current]/choice:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+          </button>
+        </li><li>
+          <button type="button" data-pick="operator" data-value="is_not" data-kind="one" class="group/choice flex min-h-8 w-full cursor-default items-center gap-2 rounded-sm px-2 py-1 text-start text-sm outline-hidden hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground [&amp;[hidden]]:hidden">
+            si
+            <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 ms-auto hidden group-aria-[current]/choice:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+          </button>
+        </li><li>
+          <button type="button" data-pick="operator" data-value="starts_with" data-kind="one" class="group/choice flex min-h-8 w-full cursor-default items-center gap-2 rounded-sm px-2 py-1 text-start text-sm outline-hidden hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground [&amp;[hidden]]:hidden">
+            inaanza na
+            <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 ms-auto hidden group-aria-[current]/choice:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+          </button>
+        </li><li>
+          <button type="button" data-pick="operator" data-value="empty" data-kind="none" class="group/choice flex min-h-8 w-full cursor-default items-center gap-2 rounded-sm px-2 py-1 text-start text-sm outline-hidden hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground [&amp;[hidden]]:hidden">
+            ni tupu
+            <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 ms-auto hidden group-aria-[current]/choice:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+          </button>
+        </li><li>
+          <button type="button" data-pick="operator" data-value="not_empty" data-kind="none" class="group/choice flex min-h-8 w-full cursor-default items-center gap-2 rounded-sm px-2 py-1 text-start text-sm outline-hidden hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground [&amp;[hidden]]:hidden">
+            si tupu
+            <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 ms-auto hidden group-aria-[current]/choice:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+          </button>
+        </li>
+      </ul>
+    </div>
+    <div data-view-of="value" hidden>
+      <div phx-r class="flex min-h-10 items-center gap-1 border-b px-1 text-sm font-medium">
+  <button phx-r type="button" aria-label="Rudi nyuma" class="inline-flex shrink-0 items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-8" data-slot="button" data-variant="ghost" data-size="icon-sm" data-back>
+  
+    <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 rtl:-scale-x-100" aria-hidden="true">
+  
+  <path phx-r d="m15 18-6-6 6-6"></path>
+
+</svg>
+  
+</button>
+  <p class="">
+        Jina <span phx-r data-operator-name class="font-normal text-muted-foreground"></span>
+      </p>
+</div>
+      
+        <div data-kinds="one" class="grid gap-3 p-3">
+          <div phx-r class="flex items-center gap-2">
+  <input phx-r type="text" data-slot="input" class="w-full min-w-0 rounded-md border border-input bg-transparent px-3 py-1 text-base shadow-xs transition-[color,box-shadow] outline-none selection:bg-primary selection:text-primary-foreground file:inline-flex file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 md:text-sm dark:bg-input/30 focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring aria-invalid:border-destructive aria-invalid:ring-destructive/20 aria-invalid:focus-visible:ring-destructive dark:aria-invalid:ring-destructive/40 h-8 file:h-6" aria-label="Jina: Thamani" autocomplete="off" data-one>
+  
+</div>
+          <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) bg-primary text-primary-foreground hover:bg-primary/90 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5" data-slot="button" data-variant="default" data-size="sm" data-apply>
+  Tumia
+</button>
+        </div>
+        <div data-kinds="two" class="grid gap-3 p-3">
+          <div class="grid grid-cols-[auto_1fr] items-center gap-2 text-sm">
+            <span aria-hidden="true" class="text-muted-foreground">Kuanzia</span>
+            <div phx-r class="flex items-center gap-2">
+  <input phx-r type="text" data-slot="input" class="w-full min-w-0 rounded-md border border-input bg-transparent px-3 py-1 text-base shadow-xs transition-[color,box-shadow] outline-none selection:bg-primary selection:text-primary-foreground file:inline-flex file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 md:text-sm dark:bg-input/30 focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring aria-invalid:border-destructive aria-invalid:ring-destructive/20 aria-invalid:focus-visible:ring-destructive dark:aria-invalid:ring-destructive/40 h-8 file:h-6" aria-label="Jina: Kuanzia" autocomplete="off" data-two>
+  
+</div>
+            <span aria-hidden="true" class="text-muted-foreground">Hadi</span>
+            <div phx-r class="flex items-center gap-2">
+  <input phx-r type="text" data-slot="input" class="w-full min-w-0 rounded-md border border-input bg-transparent px-3 py-1 text-base shadow-xs transition-[color,box-shadow] outline-none selection:bg-primary selection:text-primary-foreground file:inline-flex file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 md:text-sm dark:bg-input/30 focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring aria-invalid:border-destructive aria-invalid:ring-destructive/20 aria-invalid:focus-visible:ring-destructive dark:aria-invalid:ring-destructive/40 h-8 file:h-6" aria-label="Jina: Hadi" autocomplete="off" data-two>
+  
+</div>
+          </div>
+          <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) bg-primary text-primary-foreground hover:bg-primary/90 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5" data-slot="button" data-variant="default" data-size="sm" data-apply>
+  Tumia
+</button>
+        </div>
+      
+    </div>
+  </div><div data-field-steps="phone">
+    <div data-view-of="operator" hidden>
+      <div phx-r class="flex min-h-10 items-center gap-1 border-b px-1 text-sm font-medium">
+  <button phx-r type="button" aria-label="Rudi nyuma" class="inline-flex shrink-0 items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-8" data-slot="button" data-variant="ghost" data-size="icon-sm" data-back>
+  
+    <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 rtl:-scale-x-100" aria-hidden="true">
+  
+  <path phx-r d="m15 18-6-6 6-6"></path>
+
+</svg>
+  
+</button>
+  <p class="">Simu</p>
+</div>
+      <ul class="max-h-72 overflow-y-auto p-1">
+        <li>
+          <button type="button" data-pick="operator" data-value="contains" data-kind="one" class="group/choice flex min-h-8 w-full cursor-default items-center gap-2 rounded-sm px-2 py-1 text-start text-sm outline-hidden hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground [&amp;[hidden]]:hidden">
+            ina
+            <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 ms-auto hidden group-aria-[current]/choice:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+          </button>
+        </li><li>
+          <button type="button" data-pick="operator" data-value="not_contains" data-kind="one" class="group/choice flex min-h-8 w-full cursor-default items-center gap-2 rounded-sm px-2 py-1 text-start text-sm outline-hidden hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground [&amp;[hidden]]:hidden">
+            haina
+            <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 ms-auto hidden group-aria-[current]/choice:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+          </button>
+        </li><li>
+          <button type="button" data-pick="operator" data-value="is" data-kind="one" class="group/choice flex min-h-8 w-full cursor-default items-center gap-2 rounded-sm px-2 py-1 text-start text-sm outline-hidden hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground [&amp;[hidden]]:hidden">
+            ni
+            <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 ms-auto hidden group-aria-[current]/choice:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+          </button>
+        </li><li>
+          <button type="button" data-pick="operator" data-value="is_not" data-kind="one" class="group/choice flex min-h-8 w-full cursor-default items-center gap-2 rounded-sm px-2 py-1 text-start text-sm outline-hidden hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground [&amp;[hidden]]:hidden">
+            si
+            <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 ms-auto hidden group-aria-[current]/choice:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+          </button>
+        </li><li>
+          <button type="button" data-pick="operator" data-value="starts_with" data-kind="one" class="group/choice flex min-h-8 w-full cursor-default items-center gap-2 rounded-sm px-2 py-1 text-start text-sm outline-hidden hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground [&amp;[hidden]]:hidden">
+            inaanza na
+            <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 ms-auto hidden group-aria-[current]/choice:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+          </button>
+        </li><li>
+          <button type="button" data-pick="operator" data-value="empty" data-kind="none" class="group/choice flex min-h-8 w-full cursor-default items-center gap-2 rounded-sm px-2 py-1 text-start text-sm outline-hidden hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground [&amp;[hidden]]:hidden">
+            ni tupu
+            <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 ms-auto hidden group-aria-[current]/choice:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+          </button>
+        </li><li>
+          <button type="button" data-pick="operator" data-value="not_empty" data-kind="none" class="group/choice flex min-h-8 w-full cursor-default items-center gap-2 rounded-sm px-2 py-1 text-start text-sm outline-hidden hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground [&amp;[hidden]]:hidden">
+            si tupu
+            <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 ms-auto hidden group-aria-[current]/choice:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+          </button>
+        </li>
+      </ul>
+    </div>
+    <div data-view-of="value" hidden>
+      <div phx-r class="flex min-h-10 items-center gap-1 border-b px-1 text-sm font-medium">
+  <button phx-r type="button" aria-label="Rudi nyuma" class="inline-flex shrink-0 items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-8" data-slot="button" data-variant="ghost" data-size="icon-sm" data-back>
+  
+    <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 rtl:-scale-x-100" aria-hidden="true">
+  
+  <path phx-r d="m15 18-6-6 6-6"></path>
+
+</svg>
+  
+</button>
+  <p class="">
+        Simu <span phx-r data-operator-name class="font-normal text-muted-foreground"></span>
+      </p>
+</div>
+      
+        <div data-kinds="one" class="grid gap-3 p-3">
+          <div phx-r class="flex items-center gap-2">
+  <input phx-r type="text" data-slot="input" class="w-full min-w-0 rounded-md border border-input bg-transparent px-3 py-1 text-base shadow-xs transition-[color,box-shadow] outline-none selection:bg-primary selection:text-primary-foreground file:inline-flex file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 md:text-sm dark:bg-input/30 focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring aria-invalid:border-destructive aria-invalid:ring-destructive/20 aria-invalid:focus-visible:ring-destructive dark:aria-invalid:ring-destructive/40 h-8 file:h-6" aria-label="Simu: Thamani" autocomplete="off" data-one>
+  
+</div>
+          <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) bg-primary text-primary-foreground hover:bg-primary/90 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5" data-slot="button" data-variant="default" data-size="sm" data-apply>
+  Tumia
+</button>
+        </div>
+        <div data-kinds="two" class="grid gap-3 p-3">
+          <div class="grid grid-cols-[auto_1fr] items-center gap-2 text-sm">
+            <span aria-hidden="true" class="text-muted-foreground">Kuanzia</span>
+            <div phx-r class="flex items-center gap-2">
+  <input phx-r type="text" data-slot="input" class="w-full min-w-0 rounded-md border border-input bg-transparent px-3 py-1 text-base shadow-xs transition-[color,box-shadow] outline-none selection:bg-primary selection:text-primary-foreground file:inline-flex file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 md:text-sm dark:bg-input/30 focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring aria-invalid:border-destructive aria-invalid:ring-destructive/20 aria-invalid:focus-visible:ring-destructive dark:aria-invalid:ring-destructive/40 h-8 file:h-6" aria-label="Simu: Kuanzia" autocomplete="off" data-two>
+  
+</div>
+            <span aria-hidden="true" class="text-muted-foreground">Hadi</span>
+            <div phx-r class="flex items-center gap-2">
+  <input phx-r type="text" data-slot="input" class="w-full min-w-0 rounded-md border border-input bg-transparent px-3 py-1 text-base shadow-xs transition-[color,box-shadow] outline-none selection:bg-primary selection:text-primary-foreground file:inline-flex file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 md:text-sm dark:bg-input/30 focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring aria-invalid:border-destructive aria-invalid:ring-destructive/20 aria-invalid:focus-visible:ring-destructive dark:aria-invalid:ring-destructive/40 h-8 file:h-6" aria-label="Simu: Hadi" autocomplete="off" data-two>
+  
+</div>
+          </div>
+          <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) bg-primary text-primary-foreground hover:bg-primary/90 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5" data-slot="button" data-variant="default" data-size="sm" data-apply>
+  Tumia
+</button>
+        </div>
+      
+    </div>
+  </div><div data-field-steps="email">
+    <div data-view-of="operator" hidden>
+      <div phx-r class="flex min-h-10 items-center gap-1 border-b px-1 text-sm font-medium">
+  <button phx-r type="button" aria-label="Rudi nyuma" class="inline-flex shrink-0 items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-8" data-slot="button" data-variant="ghost" data-size="icon-sm" data-back>
+  
+    <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 rtl:-scale-x-100" aria-hidden="true">
+  
+  <path phx-r d="m15 18-6-6 6-6"></path>
+
+</svg>
+  
+</button>
+  <p class="">Barua pepe</p>
+</div>
+      <ul class="max-h-72 overflow-y-auto p-1">
+        <li>
+          <button type="button" data-pick="operator" data-value="contains" data-kind="one" class="group/choice flex min-h-8 w-full cursor-default items-center gap-2 rounded-sm px-2 py-1 text-start text-sm outline-hidden hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground [&amp;[hidden]]:hidden">
+            ina
+            <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 ms-auto hidden group-aria-[current]/choice:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+          </button>
+        </li><li>
+          <button type="button" data-pick="operator" data-value="not_contains" data-kind="one" class="group/choice flex min-h-8 w-full cursor-default items-center gap-2 rounded-sm px-2 py-1 text-start text-sm outline-hidden hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground [&amp;[hidden]]:hidden">
+            haina
+            <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 ms-auto hidden group-aria-[current]/choice:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+          </button>
+        </li><li>
+          <button type="button" data-pick="operator" data-value="is" data-kind="one" class="group/choice flex min-h-8 w-full cursor-default items-center gap-2 rounded-sm px-2 py-1 text-start text-sm outline-hidden hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground [&amp;[hidden]]:hidden">
+            ni
+            <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 ms-auto hidden group-aria-[current]/choice:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+          </button>
+        </li><li>
+          <button type="button" data-pick="operator" data-value="is_not" data-kind="one" class="group/choice flex min-h-8 w-full cursor-default items-center gap-2 rounded-sm px-2 py-1 text-start text-sm outline-hidden hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground [&amp;[hidden]]:hidden">
+            si
+            <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 ms-auto hidden group-aria-[current]/choice:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+          </button>
+        </li><li>
+          <button type="button" data-pick="operator" data-value="starts_with" data-kind="one" class="group/choice flex min-h-8 w-full cursor-default items-center gap-2 rounded-sm px-2 py-1 text-start text-sm outline-hidden hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground [&amp;[hidden]]:hidden">
+            inaanza na
+            <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 ms-auto hidden group-aria-[current]/choice:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+          </button>
+        </li><li>
+          <button type="button" data-pick="operator" data-value="empty" data-kind="none" class="group/choice flex min-h-8 w-full cursor-default items-center gap-2 rounded-sm px-2 py-1 text-start text-sm outline-hidden hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground [&amp;[hidden]]:hidden">
+            ni tupu
+            <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 ms-auto hidden group-aria-[current]/choice:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+          </button>
+        </li><li>
+          <button type="button" data-pick="operator" data-value="not_empty" data-kind="none" class="group/choice flex min-h-8 w-full cursor-default items-center gap-2 rounded-sm px-2 py-1 text-start text-sm outline-hidden hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground [&amp;[hidden]]:hidden">
+            si tupu
+            <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 ms-auto hidden group-aria-[current]/choice:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+          </button>
+        </li>
+      </ul>
+    </div>
+    <div data-view-of="value" hidden>
+      <div phx-r class="flex min-h-10 items-center gap-1 border-b px-1 text-sm font-medium">
+  <button phx-r type="button" aria-label="Rudi nyuma" class="inline-flex shrink-0 items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-8" data-slot="button" data-variant="ghost" data-size="icon-sm" data-back>
+  
+    <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 rtl:-scale-x-100" aria-hidden="true">
+  
+  <path phx-r d="m15 18-6-6 6-6"></path>
+
+</svg>
+  
+</button>
+  <p class="">
+        Barua pepe <span phx-r data-operator-name class="font-normal text-muted-foreground"></span>
+      </p>
+</div>
+      
+        <div data-kinds="one" class="grid gap-3 p-3">
+          <div phx-r class="flex items-center gap-2">
+  <input phx-r type="text" data-slot="input" class="w-full min-w-0 rounded-md border border-input bg-transparent px-3 py-1 text-base shadow-xs transition-[color,box-shadow] outline-none selection:bg-primary selection:text-primary-foreground file:inline-flex file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 md:text-sm dark:bg-input/30 focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring aria-invalid:border-destructive aria-invalid:ring-destructive/20 aria-invalid:focus-visible:ring-destructive dark:aria-invalid:ring-destructive/40 h-8 file:h-6" aria-label="Barua pepe: Thamani" autocomplete="off" data-one>
+  
+</div>
+          <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) bg-primary text-primary-foreground hover:bg-primary/90 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5" data-slot="button" data-variant="default" data-size="sm" data-apply>
+  Tumia
+</button>
+        </div>
+        <div data-kinds="two" class="grid gap-3 p-3">
+          <div class="grid grid-cols-[auto_1fr] items-center gap-2 text-sm">
+            <span aria-hidden="true" class="text-muted-foreground">Kuanzia</span>
+            <div phx-r class="flex items-center gap-2">
+  <input phx-r type="text" data-slot="input" class="w-full min-w-0 rounded-md border border-input bg-transparent px-3 py-1 text-base shadow-xs transition-[color,box-shadow] outline-none selection:bg-primary selection:text-primary-foreground file:inline-flex file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 md:text-sm dark:bg-input/30 focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring aria-invalid:border-destructive aria-invalid:ring-destructive/20 aria-invalid:focus-visible:ring-destructive dark:aria-invalid:ring-destructive/40 h-8 file:h-6" aria-label="Barua pepe: Kuanzia" autocomplete="off" data-two>
+  
+</div>
+            <span aria-hidden="true" class="text-muted-foreground">Hadi</span>
+            <div phx-r class="flex items-center gap-2">
+  <input phx-r type="text" data-slot="input" class="w-full min-w-0 rounded-md border border-input bg-transparent px-3 py-1 text-base shadow-xs transition-[color,box-shadow] outline-none selection:bg-primary selection:text-primary-foreground file:inline-flex file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 md:text-sm dark:bg-input/30 focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring aria-invalid:border-destructive aria-invalid:ring-destructive/20 aria-invalid:focus-visible:ring-destructive dark:aria-invalid:ring-destructive/40 h-8 file:h-6" aria-label="Barua pepe: Hadi" autocomplete="off" data-two>
+  
+</div>
+          </div>
+          <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) bg-primary text-primary-foreground hover:bg-primary/90 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5" data-slot="button" data-variant="default" data-size="sm" data-apply>
+  Tumia
+</button>
+        </div>
+      
+    </div>
+  </div><div data-field-steps="rooms">
+    <div data-view-of="operator" hidden>
+      <div phx-r class="flex min-h-10 items-center gap-1 border-b px-1 text-sm font-medium">
+  <button phx-r type="button" aria-label="Rudi nyuma" class="inline-flex shrink-0 items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-8" data-slot="button" data-variant="ghost" data-size="icon-sm" data-back>
+  
+    <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 rtl:-scale-x-100" aria-hidden="true">
+  
+  <path phx-r d="m15 18-6-6 6-6"></path>
+
+</svg>
+  
+</button>
+  <p class="">Vyumba</p>
+</div>
+      <ul class="max-h-72 overflow-y-auto p-1">
+        <li>
+          <button type="button" data-pick="operator" data-value="is" data-kind="one" class="group/choice flex min-h-8 w-full cursor-default items-center gap-2 rounded-sm px-2 py-1 text-start text-sm outline-hidden hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground [&amp;[hidden]]:hidden">
+            ni
+            <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 ms-auto hidden group-aria-[current]/choice:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+          </button>
+        </li><li>
+          <button type="button" data-pick="operator" data-value="is_not" data-kind="one" class="group/choice flex min-h-8 w-full cursor-default items-center gap-2 rounded-sm px-2 py-1 text-start text-sm outline-hidden hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground [&amp;[hidden]]:hidden">
+            si
+            <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 ms-auto hidden group-aria-[current]/choice:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+          </button>
+        </li><li>
+          <button type="button" data-pick="operator" data-value="more" data-kind="one" class="group/choice flex min-h-8 w-full cursor-default items-center gap-2 rounded-sm px-2 py-1 text-start text-sm outline-hidden hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground [&amp;[hidden]]:hidden">
+            ni zaidi ya
+            <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 ms-auto hidden group-aria-[current]/choice:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+          </button>
+        </li><li>
+          <button type="button" data-pick="operator" data-value="less" data-kind="one" class="group/choice flex min-h-8 w-full cursor-default items-center gap-2 rounded-sm px-2 py-1 text-start text-sm outline-hidden hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground [&amp;[hidden]]:hidden">
+            ni chini ya
+            <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 ms-auto hidden group-aria-[current]/choice:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+          </button>
+        </li><li>
+          <button type="button" data-pick="operator" data-value="between" data-kind="two" class="group/choice flex min-h-8 w-full cursor-default items-center gap-2 rounded-sm px-2 py-1 text-start text-sm outline-hidden hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground [&amp;[hidden]]:hidden">
+            ni kati ya
+            <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 ms-auto hidden group-aria-[current]/choice:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+          </button>
+        </li><li>
+          <button type="button" data-pick="operator" data-value="empty" data-kind="none" class="group/choice flex min-h-8 w-full cursor-default items-center gap-2 rounded-sm px-2 py-1 text-start text-sm outline-hidden hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground [&amp;[hidden]]:hidden">
+            ni tupu
+            <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 ms-auto hidden group-aria-[current]/choice:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+          </button>
+        </li><li>
+          <button type="button" data-pick="operator" data-value="not_empty" data-kind="none" class="group/choice flex min-h-8 w-full cursor-default items-center gap-2 rounded-sm px-2 py-1 text-start text-sm outline-hidden hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground [&amp;[hidden]]:hidden">
+            si tupu
+            <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 ms-auto hidden group-aria-[current]/choice:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+          </button>
+        </li>
+      </ul>
+    </div>
+    <div data-view-of="value" hidden>
+      <div phx-r class="flex min-h-10 items-center gap-1 border-b px-1 text-sm font-medium">
+  <button phx-r type="button" aria-label="Rudi nyuma" class="inline-flex shrink-0 items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-8" data-slot="button" data-variant="ghost" data-size="icon-sm" data-back>
+  
+    <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 rtl:-scale-x-100" aria-hidden="true">
+  
+  <path phx-r d="m15 18-6-6 6-6"></path>
+
+</svg>
+  
+</button>
+  <p class="">
+        Vyumba <span phx-r data-operator-name class="font-normal text-muted-foreground"></span>
+      </p>
+</div>
+      
+        <div data-kinds="one" class="grid gap-3 p-3">
+          <div phx-r class="flex items-center gap-2">
+  <input phx-r type="number" data-slot="input" class="w-full min-w-0 rounded-md border border-input bg-transparent px-3 py-1 text-base shadow-xs transition-[color,box-shadow] outline-none selection:bg-primary selection:text-primary-foreground file:inline-flex file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 md:text-sm dark:bg-input/30 focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring aria-invalid:border-destructive aria-invalid:ring-destructive/20 aria-invalid:focus-visible:ring-destructive dark:aria-invalid:ring-destructive/40 h-8 file:h-6" step="any" aria-label="Vyumba: Thamani" autocomplete="off" data-one>
+  
+</div>
+          <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) bg-primary text-primary-foreground hover:bg-primary/90 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5" data-slot="button" data-variant="default" data-size="sm" data-apply>
+  Tumia
+</button>
+        </div>
+        <div data-kinds="two" class="grid gap-3 p-3">
+          <div class="grid grid-cols-[auto_1fr] items-center gap-2 text-sm">
+            <span aria-hidden="true" class="text-muted-foreground">Kuanzia</span>
+            <div phx-r class="flex items-center gap-2">
+  <input phx-r type="number" data-slot="input" class="w-full min-w-0 rounded-md border border-input bg-transparent px-3 py-1 text-base shadow-xs transition-[color,box-shadow] outline-none selection:bg-primary selection:text-primary-foreground file:inline-flex file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 md:text-sm dark:bg-input/30 focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring aria-invalid:border-destructive aria-invalid:ring-destructive/20 aria-invalid:focus-visible:ring-destructive dark:aria-invalid:ring-destructive/40 h-8 file:h-6" step="any" aria-label="Vyumba: Kuanzia" autocomplete="off" data-two>
+  
+</div>
+            <span aria-hidden="true" class="text-muted-foreground">Hadi</span>
+            <div phx-r class="flex items-center gap-2">
+  <input phx-r type="number" data-slot="input" class="w-full min-w-0 rounded-md border border-input bg-transparent px-3 py-1 text-base shadow-xs transition-[color,box-shadow] outline-none selection:bg-primary selection:text-primary-foreground file:inline-flex file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 md:text-sm dark:bg-input/30 focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring aria-invalid:border-destructive aria-invalid:ring-destructive/20 aria-invalid:focus-visible:ring-destructive dark:aria-invalid:ring-destructive/40 h-8 file:h-6" step="any" aria-label="Vyumba: Hadi" autocomplete="off" data-two>
+  
+</div>
+          </div>
+          <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) bg-primary text-primary-foreground hover:bg-primary/90 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5" data-slot="button" data-variant="default" data-size="sm" data-apply>
+  Tumia
+</button>
+        </div>
+      
+    </div>
+  </div><div data-field-steps="floor">
+    <div data-view-of="operator" hidden>
+      <div phx-r class="flex min-h-10 items-center gap-1 border-b px-1 text-sm font-medium">
+  <button phx-r type="button" aria-label="Rudi nyuma" class="inline-flex shrink-0 items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-8" data-slot="button" data-variant="ghost" data-size="icon-sm" data-back>
+  
+    <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 rtl:-scale-x-100" aria-hidden="true">
+  
+  <path phx-r d="m15 18-6-6 6-6"></path>
+
+</svg>
+  
+</button>
+  <p class="">Ghorofa</p>
+</div>
+      <ul class="max-h-72 overflow-y-auto p-1">
+        <li>
+          <button type="button" data-pick="operator" data-value="is" data-kind="one" class="group/choice flex min-h-8 w-full cursor-default items-center gap-2 rounded-sm px-2 py-1 text-start text-sm outline-hidden hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground [&amp;[hidden]]:hidden">
+            ni
+            <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 ms-auto hidden group-aria-[current]/choice:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+          </button>
+        </li><li>
+          <button type="button" data-pick="operator" data-value="is_not" data-kind="one" class="group/choice flex min-h-8 w-full cursor-default items-center gap-2 rounded-sm px-2 py-1 text-start text-sm outline-hidden hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground [&amp;[hidden]]:hidden">
+            si
+            <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 ms-auto hidden group-aria-[current]/choice:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+          </button>
+        </li><li>
+          <button type="button" data-pick="operator" data-value="more" data-kind="one" class="group/choice flex min-h-8 w-full cursor-default items-center gap-2 rounded-sm px-2 py-1 text-start text-sm outline-hidden hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground [&amp;[hidden]]:hidden">
+            ni zaidi ya
+            <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 ms-auto hidden group-aria-[current]/choice:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+          </button>
+        </li><li>
+          <button type="button" data-pick="operator" data-value="less" data-kind="one" class="group/choice flex min-h-8 w-full cursor-default items-center gap-2 rounded-sm px-2 py-1 text-start text-sm outline-hidden hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground [&amp;[hidden]]:hidden">
+            ni chini ya
+            <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 ms-auto hidden group-aria-[current]/choice:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+          </button>
+        </li><li>
+          <button type="button" data-pick="operator" data-value="between" data-kind="two" class="group/choice flex min-h-8 w-full cursor-default items-center gap-2 rounded-sm px-2 py-1 text-start text-sm outline-hidden hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground [&amp;[hidden]]:hidden">
+            ni kati ya
+            <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 ms-auto hidden group-aria-[current]/choice:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+          </button>
+        </li><li>
+          <button type="button" data-pick="operator" data-value="empty" data-kind="none" class="group/choice flex min-h-8 w-full cursor-default items-center gap-2 rounded-sm px-2 py-1 text-start text-sm outline-hidden hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground [&amp;[hidden]]:hidden">
+            ni tupu
+            <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 ms-auto hidden group-aria-[current]/choice:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+          </button>
+        </li><li>
+          <button type="button" data-pick="operator" data-value="not_empty" data-kind="none" class="group/choice flex min-h-8 w-full cursor-default items-center gap-2 rounded-sm px-2 py-1 text-start text-sm outline-hidden hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground [&amp;[hidden]]:hidden">
+            si tupu
+            <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 ms-auto hidden group-aria-[current]/choice:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+          </button>
+        </li>
+      </ul>
+    </div>
+    <div data-view-of="value" hidden>
+      <div phx-r class="flex min-h-10 items-center gap-1 border-b px-1 text-sm font-medium">
+  <button phx-r type="button" aria-label="Rudi nyuma" class="inline-flex shrink-0 items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-8" data-slot="button" data-variant="ghost" data-size="icon-sm" data-back>
+  
+    <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 rtl:-scale-x-100" aria-hidden="true">
+  
+  <path phx-r d="m15 18-6-6 6-6"></path>
+
+</svg>
+  
+</button>
+  <p class="">
+        Ghorofa <span phx-r data-operator-name class="font-normal text-muted-foreground"></span>
+      </p>
+</div>
+      
+        <div data-kinds="one" class="grid gap-3 p-3">
+          <div phx-r class="flex items-center gap-2">
+  <input phx-r type="number" data-slot="input" class="w-full min-w-0 rounded-md border border-input bg-transparent px-3 py-1 text-base shadow-xs transition-[color,box-shadow] outline-none selection:bg-primary selection:text-primary-foreground file:inline-flex file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 md:text-sm dark:bg-input/30 focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring aria-invalid:border-destructive aria-invalid:ring-destructive/20 aria-invalid:focus-visible:ring-destructive dark:aria-invalid:ring-destructive/40 h-8 file:h-6" step="any" aria-label="Ghorofa: Thamani" autocomplete="off" data-one>
+  
+</div>
+          <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) bg-primary text-primary-foreground hover:bg-primary/90 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5" data-slot="button" data-variant="default" data-size="sm" data-apply>
+  Tumia
+</button>
+        </div>
+        <div data-kinds="two" class="grid gap-3 p-3">
+          <div class="grid grid-cols-[auto_1fr] items-center gap-2 text-sm">
+            <span aria-hidden="true" class="text-muted-foreground">Kuanzia</span>
+            <div phx-r class="flex items-center gap-2">
+  <input phx-r type="number" data-slot="input" class="w-full min-w-0 rounded-md border border-input bg-transparent px-3 py-1 text-base shadow-xs transition-[color,box-shadow] outline-none selection:bg-primary selection:text-primary-foreground file:inline-flex file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 md:text-sm dark:bg-input/30 focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring aria-invalid:border-destructive aria-invalid:ring-destructive/20 aria-invalid:focus-visible:ring-destructive dark:aria-invalid:ring-destructive/40 h-8 file:h-6" step="any" aria-label="Ghorofa: Kuanzia" autocomplete="off" data-two>
+  
+</div>
+            <span aria-hidden="true" class="text-muted-foreground">Hadi</span>
+            <div phx-r class="flex items-center gap-2">
+  <input phx-r type="number" data-slot="input" class="w-full min-w-0 rounded-md border border-input bg-transparent px-3 py-1 text-base shadow-xs transition-[color,box-shadow] outline-none selection:bg-primary selection:text-primary-foreground file:inline-flex file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 md:text-sm dark:bg-input/30 focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring aria-invalid:border-destructive aria-invalid:ring-destructive/20 aria-invalid:focus-visible:ring-destructive dark:aria-invalid:ring-destructive/40 h-8 file:h-6" step="any" aria-label="Ghorofa: Hadi" autocomplete="off" data-two>
+  
+</div>
+          </div>
+          <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) bg-primary text-primary-foreground hover:bg-primary/90 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5" data-slot="button" data-variant="default" data-size="sm" data-apply>
+  Tumia
+</button>
+        </div>
+      
+    </div>
+  </div><div data-field-steps="moved_in">
+    <div data-view-of="operator" hidden>
+      <div phx-r class="flex min-h-10 items-center gap-1 border-b px-1 text-sm font-medium">
+  <button phx-r type="button" aria-label="Rudi nyuma" class="inline-flex shrink-0 items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-8" data-slot="button" data-variant="ghost" data-size="icon-sm" data-back>
+  
+    <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 rtl:-scale-x-100" aria-hidden="true">
+  
+  <path phx-r d="m15 18-6-6 6-6"></path>
+
+</svg>
+  
+</button>
+  <p class="">Alihamia</p>
+</div>
+      <ul class="max-h-72 overflow-y-auto p-1">
+        <li>
+          <button type="button" data-pick="operator" data-value="is" data-kind="one" class="group/choice flex min-h-8 w-full cursor-default items-center gap-2 rounded-sm px-2 py-1 text-start text-sm outline-hidden hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground [&amp;[hidden]]:hidden">
+            ni
+            <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 ms-auto hidden group-aria-[current]/choice:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+          </button>
+        </li><li>
+          <button type="button" data-pick="operator" data-value="before" data-kind="one" class="group/choice flex min-h-8 w-full cursor-default items-center gap-2 rounded-sm px-2 py-1 text-start text-sm outline-hidden hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground [&amp;[hidden]]:hidden">
+            ni kabla ya
+            <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 ms-auto hidden group-aria-[current]/choice:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+          </button>
+        </li><li>
+          <button type="button" data-pick="operator" data-value="after" data-kind="one" class="group/choice flex min-h-8 w-full cursor-default items-center gap-2 rounded-sm px-2 py-1 text-start text-sm outline-hidden hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground [&amp;[hidden]]:hidden">
+            ni baada ya
+            <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 ms-auto hidden group-aria-[current]/choice:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+          </button>
+        </li><li>
+          <button type="button" data-pick="operator" data-value="between" data-kind="two" class="group/choice flex min-h-8 w-full cursor-default items-center gap-2 rounded-sm px-2 py-1 text-start text-sm outline-hidden hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground [&amp;[hidden]]:hidden">
+            ni kati ya
+            <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 ms-auto hidden group-aria-[current]/choice:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+          </button>
+        </li><li>
+          <button type="button" data-pick="operator" data-value="empty" data-kind="none" class="group/choice flex min-h-8 w-full cursor-default items-center gap-2 rounded-sm px-2 py-1 text-start text-sm outline-hidden hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground [&amp;[hidden]]:hidden">
+            ni tupu
+            <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 ms-auto hidden group-aria-[current]/choice:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+          </button>
+        </li><li>
+          <button type="button" data-pick="operator" data-value="not_empty" data-kind="none" class="group/choice flex min-h-8 w-full cursor-default items-center gap-2 rounded-sm px-2 py-1 text-start text-sm outline-hidden hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground [&amp;[hidden]]:hidden">
+            si tupu
+            <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 ms-auto hidden group-aria-[current]/choice:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+          </button>
+        </li>
+      </ul>
+    </div>
+    <div data-view-of="value" hidden>
+      <div phx-r class="flex min-h-10 items-center gap-1 border-b px-1 text-sm font-medium">
+  <button phx-r type="button" aria-label="Rudi nyuma" class="inline-flex shrink-0 items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-8" data-slot="button" data-variant="ghost" data-size="icon-sm" data-back>
+  
+    <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 rtl:-scale-x-100" aria-hidden="true">
+  
+  <path phx-r d="m15 18-6-6 6-6"></path>
+
+</svg>
+  
+</button>
+  <p class="">
+        Alihamia <span phx-r data-operator-name class="font-normal text-muted-foreground"></span>
+      </p>
+</div>
+      
+        <div data-kinds="one" class="grid gap-3 p-3">
+          <div phx-r class="flex items-center gap-2">
+  <input phx-r type="date" data-slot="input" class="w-full min-w-0 rounded-md border border-input bg-transparent px-3 py-1 text-base shadow-xs transition-[color,box-shadow] outline-none selection:bg-primary selection:text-primary-foreground file:inline-flex file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 md:text-sm dark:bg-input/30 focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring aria-invalid:border-destructive aria-invalid:ring-destructive/20 aria-invalid:focus-visible:ring-destructive dark:aria-invalid:ring-destructive/40 h-8 file:h-6" aria-label="Alihamia: Thamani" autocomplete="off" data-one>
+  
+</div>
+          <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) bg-primary text-primary-foreground hover:bg-primary/90 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5" data-slot="button" data-variant="default" data-size="sm" data-apply>
+  Tumia
+</button>
+        </div>
+        <div data-kinds="two" class="grid gap-3 p-3">
+          <div class="grid grid-cols-[auto_1fr] items-center gap-2 text-sm">
+            <span aria-hidden="true" class="text-muted-foreground">Kuanzia</span>
+            <div phx-r class="flex items-center gap-2">
+  <input phx-r type="date" data-slot="input" class="w-full min-w-0 rounded-md border border-input bg-transparent px-3 py-1 text-base shadow-xs transition-[color,box-shadow] outline-none selection:bg-primary selection:text-primary-foreground file:inline-flex file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 md:text-sm dark:bg-input/30 focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring aria-invalid:border-destructive aria-invalid:ring-destructive/20 aria-invalid:focus-visible:ring-destructive dark:aria-invalid:ring-destructive/40 h-8 file:h-6" aria-label="Alihamia: Kuanzia" autocomplete="off" data-two>
+  
+</div>
+            <span aria-hidden="true" class="text-muted-foreground">Hadi</span>
+            <div phx-r class="flex items-center gap-2">
+  <input phx-r type="date" data-slot="input" class="w-full min-w-0 rounded-md border border-input bg-transparent px-3 py-1 text-base shadow-xs transition-[color,box-shadow] outline-none selection:bg-primary selection:text-primary-foreground file:inline-flex file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 md:text-sm dark:bg-input/30 focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring aria-invalid:border-destructive aria-invalid:ring-destructive/20 aria-invalid:focus-visible:ring-destructive dark:aria-invalid:ring-destructive/40 h-8 file:h-6" aria-label="Alihamia: Hadi" autocomplete="off" data-two>
+  
+</div>
+          </div>
+          <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) bg-primary text-primary-foreground hover:bg-primary/90 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5" data-slot="button" data-variant="default" data-size="sm" data-apply>
+  Tumia
+</button>
+        </div>
+      
+    </div>
+  </div><div data-field-steps="moved_out">
+    <div data-view-of="operator" hidden>
+      <div phx-r class="flex min-h-10 items-center gap-1 border-b px-1 text-sm font-medium">
+  <button phx-r type="button" aria-label="Rudi nyuma" class="inline-flex shrink-0 items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-8" data-slot="button" data-variant="ghost" data-size="icon-sm" data-back>
+  
+    <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 rtl:-scale-x-100" aria-hidden="true">
+  
+  <path phx-r d="m15 18-6-6 6-6"></path>
+
+</svg>
+  
+</button>
+  <p class="">Aliondoka</p>
+</div>
+      <ul class="max-h-72 overflow-y-auto p-1">
+        <li>
+          <button type="button" data-pick="operator" data-value="is" data-kind="one" class="group/choice flex min-h-8 w-full cursor-default items-center gap-2 rounded-sm px-2 py-1 text-start text-sm outline-hidden hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground [&amp;[hidden]]:hidden">
+            ni
+            <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 ms-auto hidden group-aria-[current]/choice:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+          </button>
+        </li><li>
+          <button type="button" data-pick="operator" data-value="before" data-kind="one" class="group/choice flex min-h-8 w-full cursor-default items-center gap-2 rounded-sm px-2 py-1 text-start text-sm outline-hidden hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground [&amp;[hidden]]:hidden">
+            ni kabla ya
+            <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 ms-auto hidden group-aria-[current]/choice:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+          </button>
+        </li><li>
+          <button type="button" data-pick="operator" data-value="after" data-kind="one" class="group/choice flex min-h-8 w-full cursor-default items-center gap-2 rounded-sm px-2 py-1 text-start text-sm outline-hidden hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground [&amp;[hidden]]:hidden">
+            ni baada ya
+            <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 ms-auto hidden group-aria-[current]/choice:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+          </button>
+        </li><li>
+          <button type="button" data-pick="operator" data-value="between" data-kind="two" class="group/choice flex min-h-8 w-full cursor-default items-center gap-2 rounded-sm px-2 py-1 text-start text-sm outline-hidden hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground [&amp;[hidden]]:hidden">
+            ni kati ya
+            <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 ms-auto hidden group-aria-[current]/choice:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+          </button>
+        </li><li>
+          <button type="button" data-pick="operator" data-value="empty" data-kind="none" class="group/choice flex min-h-8 w-full cursor-default items-center gap-2 rounded-sm px-2 py-1 text-start text-sm outline-hidden hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground [&amp;[hidden]]:hidden">
+            ni tupu
+            <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 ms-auto hidden group-aria-[current]/choice:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+          </button>
+        </li><li>
+          <button type="button" data-pick="operator" data-value="not_empty" data-kind="none" class="group/choice flex min-h-8 w-full cursor-default items-center gap-2 rounded-sm px-2 py-1 text-start text-sm outline-hidden hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground [&amp;[hidden]]:hidden">
+            si tupu
+            <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 ms-auto hidden group-aria-[current]/choice:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+          </button>
+        </li>
+      </ul>
+    </div>
+    <div data-view-of="value" hidden>
+      <div phx-r class="flex min-h-10 items-center gap-1 border-b px-1 text-sm font-medium">
+  <button phx-r type="button" aria-label="Rudi nyuma" class="inline-flex shrink-0 items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-8" data-slot="button" data-variant="ghost" data-size="icon-sm" data-back>
+  
+    <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 rtl:-scale-x-100" aria-hidden="true">
+  
+  <path phx-r d="m15 18-6-6 6-6"></path>
+
+</svg>
+  
+</button>
+  <p class="">
+        Aliondoka <span phx-r data-operator-name class="font-normal text-muted-foreground"></span>
+      </p>
+</div>
+      
+        <div data-kinds="one" class="grid gap-3 p-3">
+          <div phx-r class="flex items-center gap-2">
+  <input phx-r type="date" data-slot="input" class="w-full min-w-0 rounded-md border border-input bg-transparent px-3 py-1 text-base shadow-xs transition-[color,box-shadow] outline-none selection:bg-primary selection:text-primary-foreground file:inline-flex file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 md:text-sm dark:bg-input/30 focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring aria-invalid:border-destructive aria-invalid:ring-destructive/20 aria-invalid:focus-visible:ring-destructive dark:aria-invalid:ring-destructive/40 h-8 file:h-6" aria-label="Aliondoka: Thamani" autocomplete="off" data-one>
+  
+</div>
+          <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) bg-primary text-primary-foreground hover:bg-primary/90 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5" data-slot="button" data-variant="default" data-size="sm" data-apply>
+  Tumia
+</button>
+        </div>
+        <div data-kinds="two" class="grid gap-3 p-3">
+          <div class="grid grid-cols-[auto_1fr] items-center gap-2 text-sm">
+            <span aria-hidden="true" class="text-muted-foreground">Kuanzia</span>
+            <div phx-r class="flex items-center gap-2">
+  <input phx-r type="date" data-slot="input" class="w-full min-w-0 rounded-md border border-input bg-transparent px-3 py-1 text-base shadow-xs transition-[color,box-shadow] outline-none selection:bg-primary selection:text-primary-foreground file:inline-flex file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 md:text-sm dark:bg-input/30 focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring aria-invalid:border-destructive aria-invalid:ring-destructive/20 aria-invalid:focus-visible:ring-destructive dark:aria-invalid:ring-destructive/40 h-8 file:h-6" aria-label="Aliondoka: Kuanzia" autocomplete="off" data-two>
+  
+</div>
+            <span aria-hidden="true" class="text-muted-foreground">Hadi</span>
+            <div phx-r class="flex items-center gap-2">
+  <input phx-r type="date" data-slot="input" class="w-full min-w-0 rounded-md border border-input bg-transparent px-3 py-1 text-base shadow-xs transition-[color,box-shadow] outline-none selection:bg-primary selection:text-primary-foreground file:inline-flex file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 md:text-sm dark:bg-input/30 focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring aria-invalid:border-destructive aria-invalid:ring-destructive/20 aria-invalid:focus-visible:ring-destructive dark:aria-invalid:ring-destructive/40 h-8 file:h-6" aria-label="Aliondoka: Hadi" autocomplete="off" data-two>
+  
+</div>
+          </div>
+          <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) bg-primary text-primary-foreground hover:bg-primary/90 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5" data-slot="button" data-variant="default" data-size="sm" data-apply>
+  Tumia
+</button>
+        </div>
+      
+    </div>
+  </div><div data-field-steps="pets">
+    <div data-view-of="operator" hidden>
+      <div phx-r class="flex min-h-10 items-center gap-1 border-b px-1 text-sm font-medium">
+  <button phx-r type="button" aria-label="Rudi nyuma" class="inline-flex shrink-0 items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-8" data-slot="button" data-variant="ghost" data-size="icon-sm" data-back>
+  
+    <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 rtl:-scale-x-100" aria-hidden="true">
+  
+  <path phx-r d="m15 18-6-6 6-6"></path>
+
+</svg>
+  
+</button>
+  <p class="">Ana wanyama</p>
+</div>
+      <ul class="max-h-72 overflow-y-auto p-1">
+        <li>
+          <button type="button" data-pick="operator" data-value="is" data-kind="one" class="group/choice flex min-h-8 w-full cursor-default items-center gap-2 rounded-sm px-2 py-1 text-start text-sm outline-hidden hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground [&amp;[hidden]]:hidden">
+            ni
+            <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 ms-auto hidden group-aria-[current]/choice:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+          </button>
+        </li>
+      </ul>
+    </div>
+    <div data-view-of="value" hidden>
+      <div phx-r class="flex min-h-10 items-center gap-1 border-b px-1 text-sm font-medium">
+  <button phx-r type="button" aria-label="Rudi nyuma" class="inline-flex shrink-0 items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-8" data-slot="button" data-variant="ghost" data-size="icon-sm" data-back>
+  
+    <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 rtl:-scale-x-100" aria-hidden="true">
+  
+  <path phx-r d="m15 18-6-6 6-6"></path>
+
+</svg>
+  
+</button>
+  <p class="">
+        Ana wanyama <span phx-r data-operator-name class="font-normal text-muted-foreground"></span>
+      </p>
+</div>
+      
+        <div data-kinds="one" data-list class="p-1">
+          
+          <ul class="max-h-64 overflow-y-auto">
+            <li>
+              <button type="button" data-find data-pick="choice" data-value="true" class="group/choice flex min-h-8 w-full cursor-default items-center gap-2 rounded-sm px-2 py-1 text-start text-sm outline-hidden hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground [&amp;[hidden]]:hidden">
+                Ndiyo
+                <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 ms-auto hidden group-aria-[current]/choice:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+              </button>
+            </li><li>
+              <button type="button" data-find data-pick="choice" data-value="false" class="group/choice flex min-h-8 w-full cursor-default items-center gap-2 rounded-sm px-2 py-1 text-start text-sm outline-hidden hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground [&amp;[hidden]]:hidden">
+                Hapana
+                <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 ms-auto hidden group-aria-[current]/choice:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+              </button>
+            </li>
+          </ul>
+          <p phx-r data-none hidden class="px-2 py-1.5 text-sm text-muted-foreground">
+  Hakuna matokeo
+</p>
+        </div>
+        <div data-kinds="many" data-list class="p-1">
+          
+          <div class="max-h-64 overflow-y-auto">
+            <label data-find class="flex min-h-8 w-full cursor-default items-center gap-2 rounded-sm px-2 py-1 text-start text-sm outline-hidden hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground [&amp;[hidden]]:hidden has-focus-visible:bg-accent">
+              <span phx-r data-slot="checkbox-wrapper" class="relative inline-flex size-4 shrink-0 group-data-[orientation=horizontal]/field:order-first">
+  
+  <input type="checkbox" id="people-filter-add-pets-0" value="true" data-slot="checkbox" class="peer size-4 shrink-0 appearance-none rounded-xs border border-muted-foreground shadow-xs transition-[background-color,border-color,box-shadow] duration-(--motion-fast) disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 checked:border-primary checked:bg-primary data-[indeterminate=true]:border-primary data-[indeterminate=true]:bg-primary dark:bg-input/30 dark:aria-invalid:ring-destructive/40 dark:checked:bg-primary dark:data-[indeterminate=true]:bg-primary" data-many>
+  
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 pointer-events-none invisible absolute inset-0 m-auto size-3.5 text-primary-foreground opacity-0 [stroke-dasharray:24] [stroke-dashoffset:-24] transition-[stroke-dashoffset,opacity,visibility] duration-(--motion-base) ease-enter peer-checked:visible peer-checked:opacity-100 peer-checked:[stroke-dashoffset:0]" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+  
+</span>
+              Ndiyo
+            </label><label data-find class="flex min-h-8 w-full cursor-default items-center gap-2 rounded-sm px-2 py-1 text-start text-sm outline-hidden hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground [&amp;[hidden]]:hidden has-focus-visible:bg-accent">
+              <span phx-r data-slot="checkbox-wrapper" class="relative inline-flex size-4 shrink-0 group-data-[orientation=horizontal]/field:order-first">
+  
+  <input type="checkbox" id="people-filter-add-pets-1" value="true" data-slot="checkbox" class="peer size-4 shrink-0 appearance-none rounded-xs border border-muted-foreground shadow-xs transition-[background-color,border-color,box-shadow] duration-(--motion-fast) disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 checked:border-primary checked:bg-primary data-[indeterminate=true]:border-primary data-[indeterminate=true]:bg-primary dark:bg-input/30 dark:aria-invalid:ring-destructive/40 dark:checked:bg-primary dark:data-[indeterminate=true]:bg-primary" data-many>
+  
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 pointer-events-none invisible absolute inset-0 m-auto size-3.5 text-primary-foreground opacity-0 [stroke-dasharray:24] [stroke-dashoffset:-24] transition-[stroke-dashoffset,opacity,visibility] duration-(--motion-base) ease-enter peer-checked:visible peer-checked:opacity-100 peer-checked:[stroke-dashoffset:0]" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+  
+</span>
+              Hapana
+            </label>
+          </div>
+          <p phx-r data-none hidden class="px-2 py-1.5 text-sm text-muted-foreground">
+  Hakuna matokeo
+</p>
+          <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) bg-primary text-primary-foreground hover:bg-primary/90 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 m-1 mt-2" data-slot="button" data-variant="default" data-size="sm" data-apply>
+  Tumia
+</button>
+        </div>
+      
+    </div>
+  </div>
+</div>
+      
+</ui-popover-content>
+    
+  </ui-popover>
+
+</div>
+    
+  </fieldset>
+  <span role="status" class="sr-only">
+    Vichujio vinavyotumika: 0
+  </span>
+</div>
+
+</div>
+</main>
+<section phx-r id="toaster" role="region" aria-label="Arifa" aria-live="polite" aria-relevant="additions text" aria-atomic="false" phx-hook="MojaUI.Components.Sonner.Sonner" data-slot="toaster" data-position="bottom-end" data-y="bottom" data-duration="4000" data-visible="3" class="pointer-events-none fixed z-50 w-[356px] max-w-[calc(100vw-2rem)] bottom-4 end-4 sm:bottom-6 sm:end-6">
+  <ol id="toaster-list" phx-update="ignore" data-slot="toaster-list" class="flex flex-col gap-[14px] ">
+  </ol>
+  <div id="toaster-flash" hidden>
+    
+  </div>
+  <template data-part="toast">
+    <li data-slot="toast" data-state="opening" tabindex="0" class="pointer-events-auto relative flex w-full items-center gap-1.5 rounded-lg border bg-popover p-4 text-[13px] text-popover-foreground shadow-lg transition-[opacity,translate,scale] duration-(--motion-base) ease-enter motion-reduce:transition-none data-[state=opening]:translate-y-4 data-[state=opening]:opacity-0 in-data-[y=top]:data-[state=opening]:-translate-y-4 data-[state=closed]:scale-97 data-[state=closed]:opacity-0">
+      <span data-part="icon" class="flex shrink-0 items-center" hidden></span>
+      <div class="flex min-w-0 flex-1 flex-col gap-0.5">
+        <div data-slot="toast-title" class="font-medium leading-normal"></div>
+        <div data-slot="toast-description" class="leading-snug text-muted-foreground" hidden>
+        </div>
+      </div>
+      <button type="button" data-slot="toast-action" class="inline-flex items-center justify-center font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) bg-secondary text-secondary-foreground hover:bg-secondary/80 h-6 gap-1 rounded-sm px-2 text-xs has-[&gt;svg]:px-1.5 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-3 ms-auto shrink-0" hidden></button>
+      <button type="button" data-slot="toast-close" aria-label="Funga" class="inline-flex size-6 shrink-0 items-center justify-center rounded-sm text-muted-foreground opacity-70 transition-opacity hover:bg-accent hover:text-accent-foreground hover:opacity-100 motion-reduce:transition-none">
+        <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0" aria-hidden="true">
+  
+  <path phx-r d="M18 6 6 18"></path>
+  <path phx-r d="m6 6 12 12"></path>
+
+</svg>
+      </button>
+    </li>
+  </template>
+  <template data-icon="success"><svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 size-4.5 stroke-popover fill-success" aria-hidden="true">
+  
+  <circle phx-r cx="12" cy="12" r="10"></circle>
+  <path phx-r d="m16 9-5.5 5.5L8 12"></path>
+
+</svg></template>
+  <template data-icon="info"><svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 size-4.5 stroke-popover fill-info" aria-hidden="true">
+  
+  <circle phx-r cx="12" cy="12" r="10"></circle>
+  <path phx-r d="M12 16v-4"></path>
+  <path phx-r d="M12 8h.01"></path>
+
+</svg></template>
+  <template data-icon="warning"><svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 size-4.5 stroke-popover fill-warning" aria-hidden="true">
+  
+  <path phx-r d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"></path>
+  <path phx-r d="M12 9v4"></path>
+  <path phx-r d="M12 17h.01"></path>
+
+</svg></template>
+  <template data-icon="error"><svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 size-4.5 stroke-popover fill-destructive" aria-hidden="true">
+  
+  <circle phx-r cx="12" cy="12" r="10"></circle>
+  <path phx-r d="m15 9-6 6"></path>
+  <path phx-r d="m9 9 6 6"></path>
+
+</svg></template>
+  <template data-icon="loading">
+    <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 animate-spin motion-reduce:animate-none" aria-hidden="true">
+  
+  <path phx-r d="M21 12a9 9 0 1 1-6.219-8.56"></path>
+
+</svg>
+  </template>
+</section>
+
+
+</div>
+  <script type="application/json" id="moja-static">{"code":true,"vsn":"1.2.18","search":false,"base":"/mojaui","backends":["Elixir.MojaUIDocs.Gettext","Elixir.MojaUI.Host.Gettext"],"files":{"search-en.json":"assets/search-en-2137d6d754.json","search-sw.json":"assets/search-sw-8713a57953.json"},"page":{"id":"phx-page-0","session":["m","locale","sw"],"title":"Sehemu na chaguo nyingi","parts":[["m",["a","assigns"],["m",["a","next_page"],"/examples/filter_builder/url",["a","query"],["m","locale","sw"],["a","this_page"],"/examples/filter_builder/many_fields"],["a","id"],"example",["a","module"],["a","Elixir.MojaUI.Examples.FilterBuilder.ManyFields"]]],"paths":[["/examples/filter_builder/many_fields",["m","component","filter_builder","example","many_fields"]]],"own":false,"view":["a","Elixir.MojaUIDocs.Static.Page"]},"locale":"sw","bar":false,"recorded":[["Elixir.MojaUIDocs.Examples","for_component/1",["filter_builder"],["l",["m",["a","module"],["a","Elixir.MojaUI.Examples.FilterBuilder.Basic"],["a","name"],"basic",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.FilterBuilder.ManyFields"],["a","name"],"many_fields",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.FilterBuilder.Options"],["a","name"],"options",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.FilterBuilder.Rtl"],["a","name"],"rtl",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.FilterBuilder.Url"],["a","name"],"url",["a","source"],""]]]],"shared":[]}</script></body>
+</html>

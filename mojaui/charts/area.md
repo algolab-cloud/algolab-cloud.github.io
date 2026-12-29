@@ -156,6 +156,169 @@ defmodule MyAppWeb.ChartAreaBasic do
 end
 ```
 
+## Area to zoom in on
+
+```elixir
+defmodule MyAppWeb.ChartAreaBrush do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Card
+  import MyAppWeb.Components.UI.Chart
+
+  @impl true
+  def render(assigns) do
+    {days, calls} = Enum.unzip(days())
+
+    assigns =
+      assign(assigns,
+        headers: ["Day", "Calls"],
+        rows: Enum.zip_with([days, calls], & &1),
+        options: %{
+          tooltip: %{trigger: "axis"},
+          grid: %{left: 16, right: 24, top: 12},
+          xAxis: %{
+            type: "category",
+            data: days,
+            boundaryGap: false,
+            axisLine: %{show: false},
+            axisLabel: %{hideOverlap: true}
+          },
+          yAxis: %{type: "value", splitNumber: 3, axisLabel: %{show: false}},
+          series: [
+            %{
+              name: "Calls",
+              type: "line",
+              data: calls,
+              smooth: true,
+              symbol: "none",
+              lineStyle: %{width: 2},
+              areaStyle: %{}
+            }
+          ]
+        }
+      )
+
+    ~H"""
+    <div id={@id} class="w-full max-w-xl p-6">
+      <.card>
+        <.card_header>
+          <.card_title>{title()}</.card_title>
+          <.card_description>{description()}</.card_description>
+        </.card_header>
+        <.card_content>
+          <.chart
+            id={"#{@id}-chart"}
+            class="h-72"
+            fill="gradient"
+            brush
+            label={description()}
+            headers={@headers}
+            rows={@rows}
+            options={@options}
+          />
+        </.card_content>
+        <.card_footer class="text-sm">
+          Drag the ends of the strip to see fewer days.
+        </.card_footer>
+      </.card>
+    </div>
+    """
+  end
+
+  # Made-up numbers: fewer at the weekend, and slow growth.
+  defp days do
+    for {date, i} <- Enum.with_index(Date.range(~D[2026-04-01], ~D[2026-06-30])) do
+      weekend = if Date.day_of_week(date) > 5, do: 0.55, else: 1
+      {day(date), round((60 + rem(i * i * 7 + i * 13, 43) + i * 0.6) * weekend)}
+    end
+  end
+
+  defp day(date) do
+    month =
+      case date.month do
+        4 -> "Apr"
+        5 -> "May"
+        6 -> "Jun"
+      end
+
+    "#{date.day} #{month}"
+  end
+end
+```
+
+## Area that fades upwards
+
+```elixir
+defmodule MyAppWeb.ChartAreaFade do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Card
+  import MyAppWeb.Components.UI.Chart
+
+  @impl true
+  def render(assigns) do
+    months = [
+      "Jan",
+      "Feb",
+      "Mar",
+      "Apr",
+      "May",
+      "Jun"
+    ]
+
+    answered = [420, 510, 468, 590, 640, 702]
+
+    assigns =
+      assign(assigns,
+        headers: ["Month", "Answered"],
+        rows: Enum.zip_with([months, answered], & &1),
+        options: %{
+          tooltip: %{trigger: "axis"},
+          grid: %{left: 16, right: 16, top: 12, bottom: 6},
+          xAxis: %{type: "category", data: months, boundaryGap: false, axisLine: %{show: false}},
+          yAxis: %{type: "value", splitNumber: 3, axisLabel: %{show: false}},
+          series: [
+            %{
+              name: "Answered",
+              type: "line",
+              data: answered,
+              smooth: true,
+              symbol: "none",
+              lineStyle: %{width: 2},
+              areaStyle: %{}
+            }
+          ]
+        }
+      )
+
+    ~H"""
+    <div id={@id} class="w-full max-w-xl p-6">
+      <.card>
+        <.card_header>
+          <.card_title>{title()}</.card_title>
+          <.card_description>{description()}</.card_description>
+        </.card_header>
+        <.card_content>
+          <.chart
+            id={"#{@id}-chart"}
+            class="h-56"
+            fill="fade"
+            label={description()}
+            headers={@headers}
+            rows={@rows}
+            options={@options}
+          />
+        </.card_content>
+        <.card_footer class="text-sm">
+          702 calls in June, 10% more than in May.
+        </.card_footer>
+      </.card>
+    </div>
+    """
+  end
+end
+```
+
 ## Area with a gap
 
 ```elixir
@@ -213,6 +376,80 @@ defmodule MyAppWeb.ChartAreaGap do
             id={"#{@id}-chart"}
             class="h-56"
             label="Calls answered, no numbers for March"
+            headers={@headers}
+            rows={@rows}
+            options={@options}
+          />
+        </.card_content>
+        <.card_footer class="text-sm">
+          702 calls in June, 10% more than in May.
+        </.card_footer>
+      </.card>
+    </div>
+    """
+  end
+end
+```
+
+## Area with a glow
+
+```elixir
+defmodule MyAppWeb.ChartAreaGlow do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Card
+  import MyAppWeb.Components.UI.Chart
+
+  @impl true
+  def render(assigns) do
+    months = [
+      "Jan",
+      "Feb",
+      "Mar",
+      "Apr",
+      "May",
+      "Jun"
+    ]
+
+    answered = [420, 510, 468, 590, 640, 702]
+
+    assigns =
+      assign(assigns,
+        headers: ["Month", "Answered"],
+        rows: Enum.zip_with([months, answered], & &1),
+        options: %{
+          tooltip: %{trigger: "axis"},
+          grid: %{left: 16, right: 16, top: 12, bottom: 6},
+          xAxis: %{type: "category", data: months, boundaryGap: false, axisLine: %{show: false}},
+          yAxis: %{type: "value", splitNumber: 3, axisLabel: %{show: false}},
+          series: [
+            %{
+              name: "Answered",
+              type: "line",
+              data: answered,
+              smooth: true,
+              symbol: "none",
+              lineStyle: %{width: 2},
+              areaStyle: %{}
+            }
+          ]
+        }
+      )
+
+    ~H"""
+    <div id={@id} class="w-full max-w-xl p-6">
+      <.card>
+        <.card_header>
+          <.card_title>{title()}</.card_title>
+          <.card_description>{description()}</.card_description>
+        </.card_header>
+        <.card_content>
+          <.chart
+            id={"#{@id}-chart"}
+            class="h-56"
+            fill="gradient"
+            glow
+            label={description()}
             headers={@headers}
             rows={@rows}
             options={@options}
@@ -710,6 +947,261 @@ defmodule MyAppWeb.ChartAreaLinear do
         </.card_content>
         <.card_footer class="text-sm">
           702 calls in June, 10% more than in May.
+        </.card_footer>
+      </.card>
+    </div>
+    """
+  end
+end
+```
+
+## Area with a light fill
+
+```elixir
+defmodule MyAppWeb.ChartAreaOutline do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Card
+  import MyAppWeb.Components.UI.Chart
+
+  @impl true
+  def render(assigns) do
+    months = [
+      "Jan",
+      "Feb",
+      "Mar",
+      "Apr",
+      "May",
+      "Jun"
+    ]
+
+    answered = [420, 510, 468, 590, 640, 702]
+    missed = [196, 242, 218, 171, 158, 122]
+
+    assigns =
+      assign(assigns,
+        headers: [
+          "Month",
+          "Answered",
+          "Missed"
+        ],
+        rows: Enum.zip_with([months, answered, missed], & &1),
+        options: %{
+          tooltip: %{trigger: "axis"},
+          grid: %{left: 16, right: 16, top: 12, bottom: 32},
+          legend: %{bottom: 0},
+          xAxis: %{type: "category", data: months, boundaryGap: false, axisLine: %{show: false}},
+          yAxis: %{type: "value", splitNumber: 3, axisLabel: %{show: false}},
+          series: [
+            %{
+              name: "Answered",
+              type: "line",
+              data: answered,
+              smooth: true,
+              symbol: "none",
+              lineStyle: %{width: 2},
+              areaStyle: %{}
+            },
+            %{
+              name: "Missed",
+              type: "line",
+              data: missed,
+              smooth: true,
+              symbol: "none",
+              lineStyle: %{width: 2},
+              areaStyle: %{}
+            }
+          ]
+        }
+      )
+
+    ~H"""
+    <div id={@id} class="w-full max-w-xl p-6">
+      <.card>
+        <.card_header>
+          <.card_title>{title()}</.card_title>
+          <.card_description>{description()}</.card_description>
+        </.card_header>
+        <.card_content>
+          <.chart
+            id={"#{@id}-chart"}
+            class="h-56"
+            fill="outline"
+            label={description()}
+            headers={@headers}
+            rows={@rows}
+            options={@options}
+          />
+        </.card_content>
+        <.card_footer class="text-sm">
+          122 missed calls in June, the fewest this year.
+        </.card_footer>
+      </.card>
+    </div>
+    """
+  end
+end
+```
+
+## Area with patterns
+
+```elixir
+defmodule MyAppWeb.ChartAreaPatterns do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Card
+  import MyAppWeb.Components.UI.Chart
+
+  @impl true
+  def render(assigns) do
+    months = [
+      "Jan",
+      "Feb",
+      "Mar",
+      "Apr",
+      "May",
+      "Jun"
+    ]
+
+    staff = [290, 345, 258, 350, 335, 354]
+    assistant = [130, 165, 210, 240, 305, 348]
+
+    assigns =
+      assign(assigns,
+        headers: [
+          "Month",
+          "Staff",
+          "Assistant"
+        ],
+        rows: Enum.zip_with([months, staff, assistant], & &1),
+        options: %{
+          tooltip: %{trigger: "axis"},
+          grid: %{left: 16, right: 16, top: 12, bottom: 32},
+          legend: %{bottom: 0},
+          xAxis: %{type: "category", data: months, boundaryGap: false, axisLine: %{show: false}},
+          yAxis: %{type: "value", splitNumber: 3, axisLabel: %{show: false}},
+          series: [
+            %{
+              name: "Staff",
+              type: "line",
+              data: staff,
+              stack: "calls",
+              fill: "hatched",
+              smooth: true,
+              symbol: "none",
+              lineStyle: %{width: 2},
+              areaStyle: %{}
+            },
+            %{
+              name: "Assistant",
+              type: "line",
+              data: assistant,
+              stack: "calls",
+              fill: "dots",
+              smooth: true,
+              symbol: "none",
+              lineStyle: %{width: 2},
+              areaStyle: %{}
+            }
+          ]
+        }
+      )
+
+    ~H"""
+    <div id={@id} class="w-full max-w-xl p-6">
+      <.card>
+        <.card_header>
+          <.card_title>{title()}</.card_title>
+          <.card_description>{description()}</.card_description>
+        </.card_header>
+        <.card_content>
+          <.chart
+            id={"#{@id}-chart"}
+            class="h-56"
+            label={description()}
+            headers={@headers}
+            rows={@rows}
+            options={@options}
+          />
+        </.card_content>
+        <.card_footer class="text-sm">
+          Stripes and dots tell the two apart without colour.
+        </.card_footer>
+      </.card>
+    </div>
+    """
+  end
+end
+```
+
+## Area with a month that is not over
+
+```elixir
+defmodule MyAppWeb.ChartAreaPending do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Card
+  import MyAppWeb.Components.UI.Chart
+
+  @impl true
+  def render(assigns) do
+    months = [
+      "Jan",
+      "Feb",
+      "Mar",
+      "Apr",
+      "May",
+      "Jun",
+      "Jul",
+      "Aug"
+    ]
+
+    answered = [420, 510, 468, 590, 640, 702, 731, 690]
+
+    assigns =
+      assign(assigns,
+        headers: ["Month", "Answered"],
+        rows: Enum.zip_with([months, answered], & &1),
+        options: %{
+          tooltip: %{trigger: "axis"},
+          grid: %{left: 16, right: 16, top: 12, bottom: 6},
+          xAxis: %{type: "category", data: months, boundaryGap: false, axisLine: %{show: false}},
+          yAxis: %{type: "value", splitNumber: 3, axisLabel: %{show: false}},
+          series: [
+            %{
+              name: "Answered",
+              type: "line",
+              data: answered,
+              pending: 1,
+              smooth: true,
+              symbol: "none",
+              lineStyle: %{width: 2},
+              areaStyle: %{}
+            }
+          ]
+        }
+      )
+
+    ~H"""
+    <div id={@id} class="w-full max-w-xl p-6">
+      <.card>
+        <.card_header>
+          <.card_title>{title()}</.card_title>
+          <.card_description>{description()}</.card_description>
+        </.card_header>
+        <.card_content>
+          <.chart
+            id={"#{@id}-chart"}
+            class="h-56"
+            fill="gradient"
+            label={description()}
+            headers={@headers}
+            rows={@rows}
+            options={@options}
+          />
+        </.card_content>
+        <.card_footer class="text-sm">
+          The dashed part can still change: August is not over.
         </.card_footer>
       </.card>
     </div>

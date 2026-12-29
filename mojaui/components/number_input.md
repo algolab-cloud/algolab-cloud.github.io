@@ -257,6 +257,53 @@ defmodule MyAppWeb.NumberInputServerValue do
 end
 ```
 
+### Buttons and movement
+
+Both buttons at the end, or none, and a number that moves as it is stepped.
+
+```elixir
+defmodule MyAppWeb.NumberInputControls do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Label
+  import MyAppWeb.Components.UI.NumberInput
+
+  @impl true
+  def render(assigns) do
+    ~H"""
+    <div id={@id} class="grid w-full max-w-sm gap-6">
+      <div class="grid gap-2">
+        <.label for={"#{@id}-split"}>One at each end</.label>
+        <.number_input id={"#{@id}-split"} name="split" value={2} animate />
+      </div>
+      <div class="grid gap-2">
+        <.label for={"#{@id}-end"}>Both at the end</.label>
+        <.number_input
+          id={"#{@id}-end"}
+          name="end"
+          value={12}
+          min={0}
+          controls="end"
+          variant="filled"
+          animate
+        />
+      </div>
+      <div class="grid gap-2">
+        <.label for={"#{@id}-none"}>No buttons</.label>
+        <.number_input
+          id={"#{@id}-none"}
+          name="none"
+          value={5}
+          controls="none"
+          variant="underline"
+        />
+      </div>
+    </div>
+    """
+  end
+end
+```
+
 ## About
 
 Markup plus a colocated hook (`.NumberInput`), no UI SDK. It follows the APG
@@ -267,6 +314,11 @@ in one column. `size="sm"` gives `h-8`.
     <.field :let={c} field={@form[:quantity]} label="Quantity">
       <.number_input {c} min={1} max={10} />
     </.field>
+
+`variant` is the look of the box: `outline` (a border, the default), `filled` (a
+grey ground) or `underline` (one line below). `size` is `sm`, `default` or `lg`.
+The names are the same on `input`, `textarea`, `native_select`, `number_input`,
+`password_input` and `phone_input`, so the fields of one form can match.
 
 ### Why a text field
 
@@ -294,6 +346,11 @@ The value reaches the server as any text field's does: a `phx-change` on the
 form receives it after every step. The buttons are not in the tab order (the
 keys do the same), and are named by `decrease_label` and `increase_label`.
 
+`controls` is where the buttons are: `split` puts one at each end, `end` puts both at
+the end and the number at the start, and `none` leaves them out, for a narrow column
+where the keys are enough. `animate` lets the number move up or down a little when
+it is stepped, so the direction shows.
+
 ### The server owns the value
 
 `value` (or the form field's value) reaches the page through
@@ -317,7 +374,10 @@ or `<.field>`. Errors from `field` show only once the input has been used.
 | `min` | `any` | `nil` | The lowest value. A number, or `nil` for none. |
 | `max` | `any` | `nil` | The highest value. A number, or `nil` for none. |
 | `step` | `any` | `1` | The size of one step. `PageUp` and `PageDown` take ten. |
-| `size` | `"default" \| "sm"` | `"default"` | `default` is `h-9` (36 px), `sm` is `h-8`. |
+| `variant` | `"outline" \| "filled" \| "underline"` | `"outline"` | The look of the box: `outline` has a border, `filled` a grey ground and `underline` one line below. The same names on every text field. |
+| `size` | `"default" \| "sm" \| "lg"` | `"default"` | `default` is `h-9` (36 px), `sm` is `h-8` and `lg` is `h-10`. |
+| `controls` | `"split" \| "end" \| "none"` | `"split"` | The buttons: one at each end, both at the end, or none. |
+| `animate` | `boolean` | `false` | The number moves a little up or down when it is stepped. |
 | `disabled` | `boolean` | `false` |  |
 | `decrease_label` | `string` | `nil` | The name of the lower button. Defaults to the translated "Decrease". |
 | `increase_label` | `string` | `nil` | The name of the raise button. Defaults to the translated "Increase". |

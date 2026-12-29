@@ -249,6 +249,81 @@ defmodule MyAppWeb.BreadcrumbLinkComponent do
 end
 ```
 
+### Kutoka kwenye orodha, imekunjwa
+
+Katikati ya njia ndefu hukunjwa. Bonyeza nukta na inafunguka hapo hapo.
+
+```elixir
+defmodule MyAppWeb.BreadcrumbTrail do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Breadcrumb
+
+  defp items do
+    [
+      %{label: "Home", href: "#home"},
+      %{label: "Reports", href: "#reports"},
+      %{label: "Sales", href: "#sales"},
+      %{label: "Northern region", href: "#north"},
+      %{label: "Orders by month"}
+    ]
+  end
+
+  @impl true
+  def render(assigns) do
+    ~H"""
+    <div id={@id} class="grid gap-6">
+      <.breadcrumb_trail id={"#{@id}-long"} max={3} items={items()} />
+      <.breadcrumb_trail
+        id={"#{@id}-short"}
+        label="Reports"
+        separator="slash"
+        items={Enum.take(items(), 3)}
+      />
+    </div>
+    """
+  end
+end
+```
+
+### Alama nyingine
+
+Mkwaju, nukta au mshale kati ya ngazi.
+
+```elixir
+defmodule MyAppWeb.BreadcrumbSeparators do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Breadcrumb
+
+  @impl true
+  def render(assigns) do
+    ~H"""
+    <div id={@id} class="grid gap-4">
+      <.breadcrumb
+        :for={{variant, n} <- Enum.with_index(["slash", "dot", "arrow"], 1)}
+        label={gettext("Path %{n}", n: n)}
+      >
+        <.breadcrumb_list>
+          <.breadcrumb_item>
+            <.breadcrumb_link href="#home">Home</.breadcrumb_link>
+          </.breadcrumb_item>
+          <.breadcrumb_separator variant={variant} />
+          <.breadcrumb_item>
+            <.breadcrumb_link href="#reports">Reports</.breadcrumb_link>
+          </.breadcrumb_item>
+          <.breadcrumb_separator variant={variant} />
+          <.breadcrumb_item>
+            <.breadcrumb_page>Sales</.breadcrumb_page>
+          </.breadcrumb_item>
+        </.breadcrumb_list>
+      </.breadcrumb>
+    </div>
+    """
+  end
+end
+```
+
 ### Kulia kwenda kushoto
 
 Njia inasomwa kutoka kulia na mishale inageuka.
@@ -304,6 +379,24 @@ Maandishi ya HTML tu, hakuna JavaScript. Unganisha sehemu kama katika shadcn/ui 
 `<nav>` inaitwa "Njia ya ukurasa" (`label` inabadilisha jina). Ukurasa wa sasa ni `breadcrumb_page`, ambao una `aria-current="page"` na si kiungo cha kufuata. Kitenganishi ni kipengee cha orodha chenye `role="presentation"` na `aria-hidden="true"`; kinachora `chevron-right` ya Lucide (inageuzwa katika ukurasa unaosomwa kutoka kulia kwenda kushoto) usipoweka maudhui yako.
 
 `breadcrumb_ellipsis` inawakilisha ngazi ulizoziacha. Inachora `ellipsis` ya Lucide na neno lililofichwa "Zaidi". Iweke ndani ya kifyatuo cha `dropdown_menu` ili watu wafikie ngazi hizo.
+
+`variant` kwenye kitenganishi huchagua alama nyingine: `slash`, `dot` au `arrow`.
+
+### Kutoka kwenye orodha
+
+`breadcrumb_trail` huchora njia nzima kutoka kwenye orodha, na hukunja katikati ya njia ndefu. Kubonyeza nukta tatu hufungua ngazi zilizoachwa na kuweka kitovu kwenye ya kwanza yake, bila kwenda kwenye seva:
+
+```heex
+<.breadcrumb_trail
+  id="njia"
+  max={4}
+  items={[
+    %{label: "Mwanzo", navigate: "/"},
+    %{label: "Ripoti", navigate: "/reports"},
+    %{label: "Mauzo"}
+  ]}
+/>
+```
 
 ## Marejeo ya API
 
@@ -370,12 +463,26 @@ Maandishi ya HTML tu, hakuna JavaScript. Unganisha sehemu kama katika shadcn/ui 
 
 | Sifa | Aina | Chaguo-msingi | Maelezo |
 | --- | --- | --- | --- |
+| `variant` | `"chevron" \| "slash" \| "dot" \| "arrow"` | `"chevron"` | alama pasipo maudhui: `chevron` (kawaida), `slash`, `dot` au `arrow`. |
 | `class` | `any` | `nil` | madarasa ya ziada. |
 | `rest` | `global` | `—` | sifa nyingine zinazopelekwa kwenye `<li>`. |
 
 | Nafasi | Sifa | Maelezo |
 | --- | --- | --- |
 | `inner_block` |  | kitenganishi chako. Bila maudhui kinachora `chevron-right`. |
+
+### `<.breadcrumb_trail>`
+
+| Sifa | Aina | Chaguo-msingi | Maelezo |
+| --- | --- | --- | --- |
+| `id` (Inahitajika) | `string` | `—` | inahitajika: nukta tatu na ngazi zilizofichwa hupatikana kwa kitambulisho hiki. |
+| `items` (Inahitajika) | `list` | `—` | orodha ya ramani zenye `label` na `navigate`, `patch` au `href`. Ya mwisho ni ukurasa wa sasa. |
+| `max` | `integer` | `4` | ngazi ngapi zionekane kwa wingi, pamoja na ya kwanza. Angalau 2. |
+| `separator` | `"chevron" \| "slash" \| "dot" \| "arrow"` | `"chevron"` | alama kati ya ngazi mbili: `chevron`, `slash`, `dot` au `arrow`. |
+| `label` | `string` | `nil` | jina la `<nav>` kwa teknolojia saidizi. Kawaida ni "Njia ya ukurasa". |
+| `expand_label` | `string` | `nil` | jina la kitufe cha nukta tatu. Kawaida ni "Onyesha njia nzima". |
+| `class` | `any` | `nil` | madarasa ya ziada. |
+| `rest` | `global` | `—` | sifa nyingine zinazopelekwa kwenye `<nav>`. |
 
 ### `<.breadcrumb_ellipsis>`
 
@@ -392,4 +499,5 @@ Mtindo: Breadcrumb
 | Kitufe | Kitendo |
 | --- | --- |
 | `Tab` | Huhamia kiungo kinachofuata kwenye njia. Ukurasa wa sasa hauna kitovu |
-| `Enter` | Hufuata kiungo chenye kitovu |
+| `Enter` | Hufuata kiungo chenye kitovu. Kwenye nukta tatu za `breadcrumb_trail`, hufungua ngazi zilizofichwa |
+| `Space` | Kwenye nukta tatu za `breadcrumb_trail`, hufungua ngazi zilizofichwa |

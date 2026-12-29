@@ -1,0 +1,2052 @@
+<!DOCTYPE html>
+<html phx-r lang="sw">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="csrf-token" content="page">
+    <link rel="icon" type="image/svg+xml" href="/mojaui/sw/favicon.svg">
+    <title phx-r data-default="mojaui" data-suffix=" · mojaui">Ramani za joto · mojaui</title>
+    <meta phx-r name="description" content="Zinachorwa na Apache ECharts kwa rangi za mandhari yako, nyeupe na nyeusi. Kila moja huja na takwimu zake kama jedwali kwa visoma skrini.">
+<link phx-r rel="canonical" href="https://algolab-cloud.github.io/mojaui/sw/charts/heatmap/">
+<link phx-r rel="alternate" hreflang="en" href="https://algolab-cloud.github.io/mojaui/charts/heatmap/"><link phx-r rel="alternate" hreflang="sw" href="https://algolab-cloud.github.io/mojaui/sw/charts/heatmap/">
+<link phx-r rel="alternate" type="text/markdown" href="/mojaui/sw/charts/heatmap.md">
+<meta phx-r property="og:type" content="website">
+<meta phx-r property="og:site_name" content="mojaui">
+<meta phx-r property="og:title" content="Ramani za joto · mojaui">
+<meta phx-r property="og:description" content="Zinachorwa na Apache ECharts kwa rangi za mandhari yako, nyeupe na nyeusi. Kila moja huja na takwimu zake kama jedwali kwa visoma skrini.">
+<meta phx-r property="og:url" content="https://algolab-cloud.github.io/mojaui/sw/charts/heatmap/">
+<meta phx-r property="og:image" content="https://algolab-cloud.github.io/mojaui/images/social.png">
+<meta phx-r property="og:image:width" content="1200">
+<meta phx-r property="og:image:height" content="630">
+<meta phx-r name="twitter:card" content="summary_large_image">
+    <script phx-r>
+  (() => {
+    const KEY = "moja-docs:theme";
+    const root = document.documentElement;
+    const read = () => { try { return localStorage.getItem(KEY); } catch (_) { return null; } };
+    const write = (t) => { try { localStorage.setItem(KEY, t); } catch (_) {} };
+    const apply = (t) => {
+      root.classList.toggle("dark", t === "dark");
+      root.setAttribute("data-theme", t);
+      root.style.colorScheme = t;
+    };
+    const system = () => matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    const stored = read();
+    apply(stored === "dark" || stored === "light" ? stored : system());
+    window.addEventListener("moja-docs:toggle-theme", () => {
+      const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      write(next);
+      apply(next);
+    });
+    window.addEventListener("storage", (e) => {
+      if (e.key === KEY && (e.newValue === "dark" || e.newValue === "light")) apply(e.newValue);
+    });
+    // The key of a shortcut is named as the machine names it.
+    if (/Mac|iPhone|iPad/.test(navigator.platform)) root.setAttribute("data-mac", "");
+    // The left navigation: back to where the reader left it, with the
+    // current page in view.
+    window.mojaDocsNav = (first) => {
+      const nav = document.getElementById("docs-nav");
+      if (!nav || !nav.clientHeight) return;
+      if (first) nav.mojaPlaced = true;
+      try { nav.scrollTop = Number(sessionStorage.getItem("moja-docs:nav")) || 0; } catch (_) {}
+      const link = nav.querySelector("[aria-current]");
+      if (!link) return;
+      const box = nav.getBoundingClientRect();
+      const at = link.getBoundingClientRect();
+      if (at.top < box.top + 40 || at.bottom > box.bottom - 40)
+        nav.scrollTop += at.top - box.top - nav.clientHeight / 2;
+    };
+  })();
+</script>
+    <link rel="preload" as="font" type="font/woff2" href="/mojaui/fonts/inter-latin.woff2" crossorigin>
+    <link phx-track-static rel="stylesheet" href="/mojaui/assets/css/app-09168ab491.css">
+    
+    <script defer src="/mojaui/assets/js/static-659e4a9e54.js" data-echarts="/mojaui/assets/js/echarts-c7f1db78b2.js"></script><script defer src="/mojaui/assets/js/site-b033bcab8b.js"></script><script defer src="/mojaui/assets/js/site-sw-51d025bbd7.js"></script><script defer src="/mojaui/assets/js/page-534-38cd14af01.js"></script><script defer src="/mojaui/assets/js/page-534-sw-40b66d28ce.js"></script><script defer src="/mojaui/assets/js/page-59-d0de0382e2.js"></script><script defer src="/mojaui/assets/js/page-59-sw-79e9c2bcd5.js"></script>
+  <script>
+  try {
+    const theme = JSON.parse(localStorage.getItem("moja-docs:site-theme"));
+    if (theme) {
+      const style = document.createElement("style");
+      style.id = "site-theme";
+      style.textContent = theme.css;
+      document.head.append(style);
+    }
+  } catch (_) {}
+</script>
+</head>
+  <body class="bg-background text-foreground antialiased">
+    <div id="phx-page-0" data-phx-main data-phx-session="page" data-phx-static=""><div phx-r class="flex min-h-svh flex-col bg-background text-foreground">
+  <a href="#content" class="fixed start-4 -top-20 z-50 inline-flex h-9 items-center rounded-md border bg-background px-3 text-sm font-medium focus:top-4">
+    Ruka hadi maudhui
+  </a>
+  <header class="sticky top-0 z-40 bg-background">
+    <div class="mx-auto flex h-14 max-w-[90rem] items-center gap-2 px-4 lg:px-6">
+      <div phx-r class="lg:hidden">
+  <div phx-r id="site-menu" data-moja-id="site-menu" class="contents" data-moja-root="attrs" data-moja-value="" data-moja-open="false" data-moja-items="">
+  
+  <ui-drawer phx-r data-moja-el id="site-menu-sheet" side="start" pending-announcement="Inapakia" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;role&quot;,&quot;aria-*&quot;,&quot;data-*&quot;,&quot;tabindex&quot;,&quot;popover&quot;,&quot;open&quot;,&quot;inert&quot;,&quot;hidden&quot;,&quot;style&quot;]}]]">
+    
+    <ui-drawer-trigger phx-r id="site-menu-trigger" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;role&quot;,&quot;aria-*&quot;,&quot;data-*&quot;,&quot;tabindex&quot;,&quot;popover&quot;,&quot;open&quot;,&quot;inert&quot;,&quot;hidden&quot;,&quot;style&quot;]}]]">
+  <button type="button" id="site-menu-trigger-button" class="inline-flex shrink-0 items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-9 -ms-2" aria-label="Menyu" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;role&quot;,&quot;aria-*&quot;,&quot;data-*&quot;,&quot;tabindex&quot;,&quot;popover&quot;,&quot;open&quot;,&quot;inert&quot;,&quot;hidden&quot;,&quot;style&quot;]}]]">
+    
+      <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="shrink-0 size-5">
+  
+      <path d="M4 12h16"></path><path d="M4 18h16"></path><path d="M4 6h16"></path>
+  
+</svg>
+    
+  </button>
+</ui-drawer-trigger>
+    <ui-drawer-backdrop phx-r hidden id="site-menu-backdrop" class="fixed inset-0 z-50 bg-black/50" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;role&quot;,&quot;aria-*&quot;,&quot;data-*&quot;,&quot;tabindex&quot;,&quot;popover&quot;,&quot;open&quot;,&quot;inert&quot;,&quot;hidden&quot;,&quot;style&quot;]}]]">
+</ui-drawer-backdrop>
+<ui-drawer-viewport phx-r id="site-menu-viewport" class="fixed inset-0 z-50 flex flex-col justify-end pointer-events-none data-[side=top]:justify-start data-[side=left]:flex-row data-[side=right]:flex-row data-[side=right]:justify-end *:pointer-events-auto" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;role&quot;,&quot;aria-*&quot;,&quot;data-*&quot;,&quot;tabindex&quot;,&quot;popover&quot;,&quot;open&quot;,&quot;inert&quot;,&quot;hidden&quot;,&quot;style&quot;]}]]">
+  <ui-drawer-content hidden id="site-menu-content" class="relative flex flex-col bg-background shadow-lg data-[side=right]:h-full data-[side=right]:w-3/4 data-[side=right]:border-l data-[side=right]:sm:max-w-sm data-[side=left]:h-full data-[side=left]:w-3/4 data-[side=left]:border-r data-[side=left]:sm:max-w-sm data-[side=top]:h-auto data-[side=top]:w-full data-[side=top]:border-b data-[side=bottom]:h-auto data-[side=bottom]:w-full data-[side=bottom]:border-t gap-0 data-[side=left]:w-80 data-[side=right]:w-80 max-w-[85vw]" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;role&quot;,&quot;aria-*&quot;,&quot;data-*&quot;,&quot;tabindex&quot;,&quot;popover&quot;,&quot;open&quot;,&quot;inert&quot;,&quot;hidden&quot;,&quot;style&quot;]}]]">
+    
+      <div phx-r class="flex flex-col gap-1.5 p-4 border-b px-5">
+  
+        <ui-drawer-title phx-r id="site-menu-title" class="font-semibold text-foreground" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;role&quot;,&quot;aria-*&quot;,&quot;data-*&quot;,&quot;tabindex&quot;,&quot;popover&quot;,&quot;open&quot;,&quot;inert&quot;,&quot;hidden&quot;,&quot;style&quot;]}]]">
+  Menyu
+</ui-drawer-title>
+        <ui-drawer-description phx-r id="site-menu-description" class="text-sm text-muted-foreground sr-only" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;role&quot;,&quot;aria-*&quot;,&quot;data-*&quot;,&quot;tabindex&quot;,&quot;popover&quot;,&quot;open&quot;,&quot;inert&quot;,&quot;hidden&quot;,&quot;style&quot;]}]]">
+  
+          Kurasa za tovuti, na lugha yake.
+        
+</ui-drawer-description>
+      
+</div>
+      <div phx-r class="min-h-0 flex-1 space-y-8 overflow-y-auto overscroll-contain px-3 py-5 [&_a]:h-9! [&_a]:w-full! [&_a]:text-base!">
+        <nav aria-label="Kuu">
+          <div phx-r class="space-y-8 [&amp;_a]:flex [&amp;_a]:w-fit [&amp;_a]:items-center [&amp;_a]:rounded-md [&amp;_a]:px-2 [&amp;_a]:font-medium [&amp;_a]:transition-colors [&amp;_a:hover]:bg-accent [&amp;_a[aria-current]]:bg-accent [&amp;_a]:h-7.5 [&amp;_a]:text-[0.8125rem] [&amp;_a]:text-foreground">
+  <section data-section="main">
+    <h2 class="mb-1.5 px-2 text-xs font-medium text-muted-foreground">Menyu</h2>
+    <ul class="space-y-0.5">
+      <li>
+        <a phx-r href="/mojaui/sw/" data-phx-link-state="push">Mwanzo</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/docs/installation/" data-phx-link-state="push">Nyaraka</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/" data-phx-link-state="push">Vijenzi</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/blocks/" data-phx-link-state="push">Sehemu tayari</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/charts/area/" data-phx-link-state="push">Chati</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/themes/" data-phx-link-state="push">Mandhari</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/colors/" data-phx-link-state="push">Rangi</a>
+      </li>
+    </ul>
+  </section>
+</div>
+        </nav>
+        <nav aria-label="Nyaraka">
+          <div phx-r class="space-y-8 [&amp;_a]:flex [&amp;_a]:w-fit [&amp;_a]:items-center [&amp;_a]:rounded-md [&amp;_a]:px-2 [&amp;_a]:font-medium [&amp;_a]:transition-colors [&amp;_a:hover]:bg-accent [&amp;_a[aria-current]]:bg-accent [&amp;_a]:h-7.5 [&amp;_a]:text-[0.8125rem] [&amp;_a]:text-foreground">
+  <section data-section="sections">
+    <h2 class="mb-1.5 px-2 text-xs font-medium text-muted-foreground">Sehemu</h2>
+    <ul class="space-y-0.5">
+      <li>
+        <a phx-r href="/mojaui/sw/docs/introduction/" data-phx-link-state="push">Utangulizi</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/" data-phx-link-state="push">Vijenzi</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/docs/ai-chat/" data-phx-link-state="push">Mazungumzo ya AI</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/docs/installation/" data-phx-link-state="push">Usakinishaji</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/docs/theming/" data-phx-link-state="push">Mandhari</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/docs/cli/" data-phx-link-state="push">Amri</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/docs/blocks/" data-phx-link-state="push">Sehemu tayari</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/docs/registry/" data-phx-link-state="push">Rejista</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/docs/ai/" data-phx-link-state="push">Zana za AI</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/docs/changelog/" data-phx-link-state="push">Mabadiliko</a>
+      </li>
+    </ul>
+  </section><section data-section="components">
+    <h2 class="mb-1.5 px-2 text-xs font-medium text-muted-foreground">Vijenzi</h2>
+    <ul class="space-y-0.5">
+      <li>
+        <a phx-r href="/mojaui/sw/components/accordion/" data-phx-link-state="push">Accordion</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/alert/" data-phx-link-state="push">Alert</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/alert_dialog/" data-phx-link-state="push">Alert Dialog</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/animated_number/" data-phx-link-state="push">Animated Number</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/aspect_ratio/" data-phx-link-state="push">Aspect Ratio</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/attachment/" data-phx-link-state="push">Attachment</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/audio_player/" data-phx-link-state="push">Audio Player</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/avatar/" data-phx-link-state="push">Avatar</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/badge/" data-phx-link-state="push">Badge</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/bar_list/" data-phx-link-state="push">Bar List</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/breadcrumb/" data-phx-link-state="push">Breadcrumb</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/bubble/" data-phx-link-state="push">Bubble</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/button/" data-phx-link-state="push">Button</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/button_group/" data-phx-link-state="push">Button Group</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/calendar/" data-phx-link-state="push">Calendar</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/card/" data-phx-link-state="push">Card</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/carousel/" data-phx-link-state="push">Carousel</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/cascader/" data-phx-link-state="push">Cascader</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/cell_chart/" data-phx-link-state="push">Cell Chart</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/chart/" data-phx-link-state="push">Chart</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/checkbox/" data-phx-link-state="push">Checkbox</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/code_block/" data-phx-link-state="push">Code Block</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/collapsible/" data-phx-link-state="push">Collapsible</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/color_picker/" data-phx-link-state="push">Color Picker</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/combobox/" data-phx-link-state="push">Combobox</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/command/" data-phx-link-state="push">Command</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/context_menu/" data-phx-link-state="push">Context Menu</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/copy_button/" data-phx-link-state="push">Copy Button</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/data_list/" data-phx-link-state="push">Data List</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/data_table/" data-phx-link-state="push">Data Table</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/date_input/" data-phx-link-state="push">Date Input</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/date_picker/" data-phx-link-state="push">Date Picker</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/date_range_filter/" data-phx-link-state="push">Date Range Filter</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/dialog/" data-phx-link-state="push">Dialog</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/drawer/" data-phx-link-state="push">Drawer</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/dropdown_menu/" data-phx-link-state="push">Dropdown Menu</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/dropdown_menu_extras/" data-phx-link-state="push">Dropdown Menu Extras</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/empty/" data-phx-link-state="push">Empty</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/event_calendar/" data-phx-link-state="push">Event Calendar</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/field/" data-phx-link-state="push">Field</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/file_type/" data-phx-link-state="push">File Type</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/file_upload/" data-phx-link-state="push">File Upload</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/filter_builder/" data-phx-link-state="push">Filter Builder</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/filter_chip/" data-phx-link-state="push">Filter Chip</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/form/" data-phx-link-state="push">Form</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/funnel_chart/" data-phx-link-state="push">Funnel Chart</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/gantt/" data-phx-link-state="push">Gantt</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/hold_button/" data-phx-link-state="push">Hold Button</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/hover_card/" data-phx-link-state="push">Hover Card</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/icon/" data-phx-link-state="push">Icon</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/icon_tile/" data-phx-link-state="push">Icon Tile</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/input/" data-phx-link-state="push">Input</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/input_group/" data-phx-link-state="push">Input Group</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/input_otp/" data-phx-link-state="push">Input OTP</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/item/" data-phx-link-state="push">Item</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/kanban/" data-phx-link-state="push">Kanban</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/kbd/" data-phx-link-state="push">Kbd</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/label/" data-phx-link-state="push">Label</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/list_state/" data-phx-link-state="push">List State</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/marker/" data-phx-link-state="push">Marker</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/menubar/" data-phx-link-state="push">Menubar</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/message/" data-phx-link-state="push">Message</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/message_scroller/" data-phx-link-state="push">Message Scroller</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/meter/" data-phx-link-state="push">Meter</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/native_select/" data-phx-link-state="push">Native Select</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/navigation_menu/" data-phx-link-state="push">Navigation Menu</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/number_input/" data-phx-link-state="push">Number Input</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/pagination/" data-phx-link-state="push">Pagination</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/panel/" data-phx-link-state="push">Panel</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/password_input/" data-phx-link-state="push">Password Input</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/phone_input/" data-phx-link-state="push">Phone Input</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/popover/" data-phx-link-state="push">Popover</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/progress/" data-phx-link-state="push">Progress</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/questionnaire/" data-phx-link-state="push">Questionnaire</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/radio_group/" data-phx-link-state="push">Radio Group</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/rating/" data-phx-link-state="push">Rating</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/resizable/" data-phx-link-state="push">Resizable</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/scroll_area/" data-phx-link-state="push">Scroll Area</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/scroll_spy/" data-phx-link-state="push">Scroll Spy</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/segmented/" data-phx-link-state="push">Segmented</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/select/" data-phx-link-state="push">Select</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/separator/" data-phx-link-state="push">Separator</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/sheet/" data-phx-link-state="push">Sheet</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/sidebar/" data-phx-link-state="push">Sidebar</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/signature_pad/" data-phx-link-state="push">Signature Pad</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/skeleton/" data-phx-link-state="push">Skeleton</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/slider/" data-phx-link-state="push">Slider</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/sonner/" data-phx-link-state="push">Sonner</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/sortable/" data-phx-link-state="push">Sortable</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/spinner/" data-phx-link-state="push">Spinner</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/spreadsheet/" data-phx-link-state="push">Spreadsheet</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/stat/" data-phx-link-state="push">Stat</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/stepper/" data-phx-link-state="push">Stepper</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/swap/" data-phx-link-state="push">Swap</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/switch/" data-phx-link-state="push">Switch</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/table/" data-phx-link-state="push">Table</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/tabs/" data-phx-link-state="push">Tabs</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/tags_input/" data-phx-link-state="push">Tags Input</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/textarea/" data-phx-link-state="push">Textarea</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/time_chart/" data-phx-link-state="push">Time Chart</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/time_input/" data-phx-link-state="push">Time Input</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/timeline/" data-phx-link-state="push">Timeline</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/toggle/" data-phx-link-state="push">Toggle</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/toggle_group/" data-phx-link-state="push">Toggle Group</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/toolbar/" data-phx-link-state="push">Toolbar</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/tooltip/" data-phx-link-state="push">Tooltip</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/trace/" data-phx-link-state="push">Trace</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/tree/" data-phx-link-state="push">Tree</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/typography/" data-phx-link-state="push">Typography</a>
+      </li>
+    </ul>
+  </section><section data-section="ai">
+    <h2 class="mb-1.5 px-2 text-xs font-medium text-muted-foreground">AI</h2>
+    <ul class="space-y-0.5">
+      <li>
+        <a phx-r href="/mojaui/sw/components/chain_of_thought/" data-phx-link-state="push">Chain of Thought</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/chat/" data-phx-link-state="push">Chat</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/checkpoint/" data-phx-link-state="push">Checkpoint</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/confirmation/" data-phx-link-state="push">Confirmation</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/context/" data-phx-link-state="push">Context</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/file_tree/" data-phx-link-state="push">File Tree</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/inline_citation/" data-phx-link-state="push">Inline Citation</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/model_selector/" data-phx-link-state="push">Model Selector</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/plan/" data-phx-link-state="push">Plan</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/prompt_input/" data-phx-link-state="push">Prompt Input</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/queue/" data-phx-link-state="push">Queue</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/reasoning/" data-phx-link-state="push">Reasoning</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/sources/" data-phx-link-state="push">Sources</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/stack_trace/" data-phx-link-state="push">Stack Trace</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/subagent/" data-phx-link-state="push">Subagent</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/suggestion/" data-phx-link-state="push">Suggestion</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/task/" data-phx-link-state="push">Task</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/terminal/" data-phx-link-state="push">Terminal</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/test_results/" data-phx-link-state="push">Test Results</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/tool/" data-phx-link-state="push">Tool</a>
+      </li>
+    </ul>
+  </section><section data-section="blocks">
+    <h2 class="mb-1.5 px-2 text-xs font-medium text-muted-foreground">Sehemu tayari</h2>
+    <ul class="space-y-0.5">
+      <li>
+        <a phx-r href="/mojaui/sw/components/app_inbox/" data-phx-link-state="push">App Inbox</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/app_settings/" data-phx-link-state="push">App Settings</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/app_welcome/" data-phx-link-state="push">App Welcome</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/dashboard_full/" data-phx-link-state="push">Dashboard Full</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/dashboard_simple/" data-phx-link-state="push">Dashboard Simple</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/sidebar_both/" data-phx-link-state="push">Sidebar Both</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/sidebar_calendar/" data-phx-link-state="push">Sidebar Calendar</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/sidebar_columns/" data-phx-link-state="push">Sidebar Columns</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/sidebar_dialog/" data-phx-link-state="push">Sidebar Dialog</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/sidebar_dropdown/" data-phx-link-state="push">Sidebar Dropdown</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/sidebar_end/" data-phx-link-state="push">Sidebar End</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/sidebar_files/" data-phx-link-state="push">Sidebar Files</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/sidebar_floating/" data-phx-link-state="push">Sidebar Floating</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/sidebar_grouped/" data-phx-link-state="push">Sidebar Grouped</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/sidebar_icons/" data-phx-link-state="push">Sidebar Icons</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/sidebar_raised/" data-phx-link-state="push">Sidebar Raised</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/sidebar_simple/" data-phx-link-state="push">Sidebar Simple</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/sidebar_submenus/" data-phx-link-state="push">Sidebar Submenus</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/sidebar_teams/" data-phx-link-state="push">Sidebar Teams</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/sidebar_topbar/" data-phx-link-state="push">Sidebar Topbar</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/sign_in_card/" data-phx-link-state="push">Sign In Card</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/sign_in_code/" data-phx-link-state="push">Sign In Code</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/sign_in_email/" data-phx-link-state="push">Sign In Email</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/sign_in_muted/" data-phx-link-state="push">Sign In Muted</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/sign_in_reset/" data-phx-link-state="push">Sign In Reset</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/sign_in_simple/" data-phx-link-state="push">Sign In Simple</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/sign_in_split/" data-phx-link-state="push">Sign In Split</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/sign_up_card/" data-phx-link-state="push">Sign Up Card</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/sign_up_email/" data-phx-link-state="push">Sign Up Email</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/sign_up_muted/" data-phx-link-state="push">Sign Up Muted</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/sign_up_simple/" data-phx-link-state="push">Sign Up Simple</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/components/sign_up_split/" data-phx-link-state="push">Sign Up Split</a>
+      </li>
+    </ul>
+  </section><section data-section="guides">
+    <h2 class="mb-1.5 px-2 text-xs font-medium text-muted-foreground">Miongozo</h2>
+    <ul class="space-y-0.5">
+      <li>
+        <a phx-r href="/mojaui/sw/docs/dark-mode/" data-phx-link-state="push">Hali ya giza</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/docs/rtl/" data-phx-link-state="push">Kulia kwenda kushoto</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/docs/languages/" data-phx-link-state="push">Lugha</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/docs/forms/" data-phx-link-state="push">Fomu</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/docs/data-table/" data-phx-link-state="push">Jedwali la data</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/docs/charts/" data-phx-link-state="push">Chati</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/docs/javascript/" data-phx-link-state="push">JavaScript na hooks</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/docs/testing/" data-phx-link-state="push">Majaribio</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/docs/accessibility/" data-phx-link-state="push">Ufikivu</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/docs/browser-support/" data-phx-link-state="push">Vivinjari vinavyotumika</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/docs/updating/" data-phx-link-state="push">Kusasisha</a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/docs/faq/" data-phx-link-state="push">Maswali na majibu</a>
+      </li>
+    </ul>
+  </section>
+</div>
+        </nav>
+      </div>
+      <div phx-r class="mt-auto flex gap-2 p-4 flex-row items-center border-t px-5">
+  
+        <span phx-r id="menu-language" class="text-sm text-muted-foreground">
+          Lugha
+        </span>
+        <nav phx-r aria-labelledby="menu-language" class="ms-auto flex gap-1">
+          <a phx-r href="/mojaui/charts/heatmap/" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5" hreflang="en" lang="en" data-size="sm" data-slot="button" data-variant="ghost">
+  
+            English
+          
+</a><a phx-r href="/mojaui/sw/charts/heatmap/" aria-current="true" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) bg-secondary text-secondary-foreground hover:bg-secondary/80 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5" hreflang="sw" lang="sw" data-size="sm" data-slot="button" data-variant="secondary">
+  
+            Kiswahili
+          
+</a>
+        </nav>
+      
+</div>
+    
+    <ui-drawer-close id="site-menu-close-x" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;role&quot;,&quot;aria-*&quot;,&quot;data-*&quot;,&quot;tabindex&quot;,&quot;popover&quot;,&quot;open&quot;,&quot;inert&quot;,&quot;hidden&quot;,&quot;style&quot;]}]]">
+      <button type="button" id="site-menu-close-x-button" class="absolute top-4 end-4 rounded-xs opacity-70 transition-opacity hover:opacity-100 disabled:pointer-events-none [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;role&quot;,&quot;aria-*&quot;,&quot;data-*&quot;,&quot;tabindex&quot;,&quot;popover&quot;,&quot;open&quot;,&quot;inert&quot;,&quot;hidden&quot;,&quot;style&quot;]}]]">
+        <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0" aria-hidden="true">
+  
+  <path phx-r d="M18 6 6 18"></path>
+  <path phx-r d="m6 6 12 12"></path>
+
+</svg>
+        <span class="sr-only">Funga</span>
+      </button>
+    </ui-drawer-close>
+  </ui-drawer-content>
+</ui-drawer-viewport>
+  
+  </ui-drawer>
+
+</div>
+</div>
+      <a phx-r href="/mojaui/sw/" data-phx-link-state="push" id="brand" class="inline-flex h-9 items-center gap-2 rounded-md px-1 font-semibold lg:px-2">
+        <svg phx-r viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" class="size-5 shrink-0">
+  <path d="M3 7.35Q3 6.4 3.8 5.95C5.8 4.95 7.8 5.05 9.8 6.3C11.2 7.2 12.8 7.2 14.2 6.3C16.2 5.05 18.2 4.95 20.2 5.95Q21 6.4 21 7.35V9.65Q21 10.6 20.2 10.15C18.2 9.15 16.2 9.25 14.2 10.5C12.8 11.4 11.2 11.4 9.8 10.5C7.8 9.25 5.8 9.15 3.8 10.15Q3 10.6 3 9.65Z"></path>
+  <path opacity="0.45" d="M7.5 14.65Q7.5 13.7 8.3 14.25C10.3 15.55 13.7 15.55 15.7 14.25Q16.5 13.7 16.5 14.65V16.95Q16.5 17.9 15.7 18.45C13.7 19.75 10.3 19.75 8.3 18.45Q7.5 17.9 7.5 16.95Z"></path>
+</svg>
+<span phx-r class="tracking-tight">moja<span class="text-muted-foreground">ui</span></span>
+      </a>
+      <nav aria-label="Kuu" class="hidden items-center text-sm lg:flex">
+        <a phx-r href="/mojaui/sw/docs/installation/" data-phx-link-state="push" class="inline-flex h-8 items-center rounded-md px-2.5 font-medium text-muted-foreground transition-colors hover:text-foreground aria-[current]:text-foreground">
+          Nyaraka
+        </a><a phx-r href="/mojaui/sw/components/" data-phx-link-state="push" class="inline-flex h-8 items-center rounded-md px-2.5 font-medium text-muted-foreground transition-colors hover:text-foreground aria-[current]:text-foreground">
+          Vijenzi
+        </a><a phx-r href="/mojaui/sw/blocks/" data-phx-link-state="push" class="inline-flex h-8 items-center rounded-md px-2.5 font-medium text-muted-foreground transition-colors hover:text-foreground aria-[current]:text-foreground">
+          Sehemu tayari
+        </a><a phx-r href="/mojaui/sw/charts/area/" data-phx-link-state="push" aria-current="true" class="inline-flex h-8 items-center rounded-md px-2.5 font-medium text-muted-foreground transition-colors hover:text-foreground aria-[current]:text-foreground">
+          Chati
+        </a><a phx-r href="/mojaui/sw/themes/" data-phx-link-state="push" class="inline-flex h-8 items-center rounded-md px-2.5 font-medium text-muted-foreground transition-colors hover:text-foreground aria-[current]:text-foreground">
+          Mandhari
+        </a><a phx-r href="/mojaui/sw/colors/" data-phx-link-state="push" class="inline-flex h-8 items-center rounded-md px-2.5 font-medium text-muted-foreground transition-colors hover:text-foreground aria-[current]:text-foreground">
+          Rangi
+        </a>
+      </nav>
+      <div class="ms-auto flex items-center gap-1">
+        <button type="button" id="search-button" phx-click="[[&quot;dispatch&quot;,{&quot;to&quot;:&quot;#docs-search&quot;,&quot;event&quot;:&quot;moja:open&quot;}]]" aria-haspopup="dialog" class="inline-flex size-9 items-center justify-center gap-2 rounded-md text-sm text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground sm:me-1 sm:h-8 sm:w-44 sm:justify-start sm:bg-muted sm:ps-3 sm:pe-1.5 md:w-52 xl:w-64">
+          <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 sm:hidden" aria-hidden="true">
+  
+  <path phx-r d="m21 21-4.34-4.34"></path>
+  <circle phx-r cx="11" cy="11" r="8"></circle>
+
+</svg>
+          <span class="sr-only min-w-0 flex-1 text-start sm:not-sr-only sm:truncate">
+            Tafuta kwenye nyaraka…
+          </span>
+          <kbd phx-r data-slot="kbd" class="pointer-events-none h-5 w-fit min-w-5 items-center justify-center gap-1 rounded-xs px-1 font-sans text-xs font-medium text-muted-foreground select-none [&amp;_svg:not([class*=&#39;size-&#39;])]:size-3 [[data-slot=tooltip-content]_&amp;]:bg-background/20 [[data-slot=tooltip-content]_&amp;]:text-background dark:[[data-slot=tooltip-content]_&amp;]:bg-background/10 hidden bg-background sm:inline-flex" aria-hidden="true">
+  
+            <span phx-r class="hidden [[data-mac]_&]:inline">⌘K</span>
+            <span phx-r class="[[data-mac]_&]:hidden">Ctrl K</span>
+          
+</kbd>
+        </button>
+        <span aria-hidden="true" class="mx-1 hidden h-4 w-px bg-border sm:block"></span>
+        <a phx-r href="https://github.com/algolab-cloud/mojaui" title="Msimbo" class="shrink-0 items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-8 hidden sm:inline-flex" aria-label="Msimbo" data-size="icon-sm" data-slot="button" data-variant="ghost">
+  
+          <svg phx-r viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" class="size-4">
+            <path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"></path>
+          </svg>
+        
+</a>
+        <div class="hidden sm:block">
+          <nav phx-r id="language-switch" aria-label="Lugha" class="flex">
+  <div phx-r id="language-menu" data-moja-id="language-menu" class="inline-block" data-moja-root="ignore" phx-update="ignore" data-moja-value="" data-moja-open="false" data-moja-items="" data-slot="dropdown-menu">
+  
+  <ui-menu phx-r data-moja-el id="language-menu-menu" class="contents" presentation="auto" pending-announcement="Inapakia">
+    
+    <ui-menu-trigger phx-r data-slot="dropdown-menu-trigger" class="inline-flex">
+  
+      <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 h-8 rounded-md has-[&gt;svg]:px-2.5 gap-1.5 px-2 uppercase" data-slot="button" data-variant="ghost" data-size="sm">
+  
+        <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="shrink-0 size-4">
+  
+      <path d="m5 8 6 6"></path><path d="m4 14 6-6 2-3"></path><path d="M2 5h12"></path><path d="M7 2h1"></path><path d="m22 22-5-10-5 10"></path><path d="M14 18h6"></path>
+    
+</svg>
+        <span phx-r class="sr-only">Lugha: Kiswahili</span>
+        <span phx-r class="text-xs">sw</span>
+      
+</button>
+    
+</ui-menu-trigger>
+    <ui-menu-content phx-r hidden data-slot="dropdown-menu-content" side="bottom" align="end" align-offset="0" side-offset="4" class="z-50 m-0 max-h-(--available-height) min-w-[8rem] origin-(--transform-origin) overflow-x-hidden overflow-y-auto rounded-md border bg-popover p-1 text-popover-foreground shadow-md transition-[opacity,scale] duration-(--motion-fast) ease-enter data-starting-style:scale-95 data-starting-style:opacity-0 data-ending-style:scale-95 data-ending-style:opacity-0 motion-reduce:transition-none">
+  
+      <ui-menu-item phx-r as-child class="contents">
+  <a phx-r href="/mojaui/charts/heatmap/" class="relative flex cursor-default items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-hidden select-none data-highlighted:bg-accent data-highlighted:text-accent-foreground data-disabled:pointer-events-none data-disabled:opacity-50 data-inset:ps-8 data-[variant=destructive]:text-destructive data-[variant=destructive]:data-highlighted:bg-destructive/10 data-[variant=destructive]:data-highlighted:text-destructive dark:data-[variant=destructive]:data-highlighted:bg-destructive/20 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 [&amp;_svg:not([class*=&#39;text-&#39;])]:text-muted-foreground data-[variant=destructive]:*:[svg]:text-destructive!" lang="en" data-slot="dropdown-menu-item" data-variant="default">
+    
+        English
+        <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 ms-auto invisible" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+      
+  </a>
+</ui-menu-item>
+<ui-menu-item phx-r as-child class="contents">
+  <a phx-r href="/mojaui/sw/charts/heatmap/" aria-current="true" class="relative flex cursor-default items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-hidden select-none data-highlighted:bg-accent data-highlighted:text-accent-foreground data-disabled:pointer-events-none data-disabled:opacity-50 data-inset:ps-8 data-[variant=destructive]:text-destructive data-[variant=destructive]:data-highlighted:bg-destructive/10 data-[variant=destructive]:data-highlighted:text-destructive dark:data-[variant=destructive]:data-highlighted:bg-destructive/20 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 [&amp;_svg:not([class*=&#39;text-&#39;])]:text-muted-foreground data-[variant=destructive]:*:[svg]:text-destructive!" lang="sw" data-slot="dropdown-menu-item" data-variant="default">
+    
+        Kiswahili
+        <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 ms-auto" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+      
+  </a>
+</ui-menu-item>
+
+    
+</ui-menu-content>
+  
+  </ui-menu>
+
+</div>
+</nav>
+        </div>
+        <button phx-r type="button" id="theme-toggle" class="inline-flex size-9 items-center justify-center rounded-md text-foreground hover:bg-accent hover:text-accent-foreground" phx-click="[[&quot;dispatch&quot;,{&quot;event&quot;:&quot;moja-docs:toggle-theme&quot;}]]" data-theme-toggle>
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="shrink-0 hidden size-4 dark:block">
+  
+      <circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path>
+    
+</svg>
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="shrink-0 size-4 dark:hidden">
+  
+      <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+    
+</svg>
+  <span class="sr-only">Badilisha mandhari</span>
+</button>
+        <span aria-hidden="true" class="mx-1 hidden h-4 w-px bg-border sm:block"></span>
+        <a phx-r href="/mojaui/sw/themes/" data-phx-link-state="push" title="Kitengeneza mandhari" class="shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) bg-primary text-primary-foreground hover:bg-primary/90 rounded-md has-[&gt;svg]:px-2.5 hidden h-8 gap-1 px-2.5 sm:inline-flex" data-size="sm" data-slot="button" data-variant="default">
+  
+          <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 size-3.5" aria-hidden="true">
+  
+  <path phx-r d="M5 12h14"></path>
+  <path phx-r d="M12 5v14"></path>
+
+</svg>
+          <span phx-r>Mpya</span>
+        
+</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="content" class="min-w-0 flex-1">
+    
+  <section phx-r class="mx-auto flex max-w-5xl flex-col items-center gap-3 px-4 pt-10 pb-8 text-center sm:px-6 sm:pt-14 sm:pb-12" id="charts-hero">
+  <div class="inline-flex items-center gap-1.5 rounded-md bg-muted px-3 py-1 text-xs font-medium text-foreground">
+    <a phx-r href="/mojaui/sw/components/#new-components" data-phx-link-state="push" class="inline-flex items-center gap-1.5 hover:underline">
+  <span phx-r>Mpya: kalenda ya matukio, Gantt, ubao na lahajedwali</span>
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 size-3.5 rtl:-scale-x-100" aria-hidden="true">
+  
+  <path phx-r d="M5 12h14"></path>
+  <path phx-r d="m12 5 7 7-7 7"></path>
+
+</svg>
+</a>
+  </div>
+  <h1 class="text-3xl font-semibold tracking-tight text-balance sm:text-5xl">Chati kwa rangi zako</h1>
+  <div class="max-w-2xl text-base text-pretty text-muted-foreground sm:text-lg">
+    
+    <p phx-r>
+      Zinachorwa na Apache ECharts kwa rangi za mandhari yako, nyeupe na nyeusi. Kila moja huja na takwimu zake kama jedwali kwa visoma skrini.
+    </p>
+    
+  </div>
+  <div class="mt-2 flex flex-wrap items-center justify-center gap-2">
+    
+      <a phx-r href="#charts" class="inline-flex shrink-0 items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) bg-primary text-primary-foreground hover:bg-primary/90 h-9 px-4 py-2 has-[&gt;svg]:px-3" data-size="default" data-slot="button" data-variant="default">
+  Tazama chati
+</a>
+      <a phx-r href="/mojaui/sw/components/chart/" data-phx-link-state="push" class="inline-flex shrink-0 items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) bg-secondary text-secondary-foreground hover:bg-secondary/80 h-9 px-4 py-2 has-[&gt;svg]:px-3" data-size="default" data-slot="button" data-variant="secondary">
+  
+        Namna ya kuzitumia
+      
+</a>
+    
+  </div>
+</section>
+
+  <div phx-r id="charts" class="mx-auto max-w-360 scroll-mt-20 px-4 pb-20 sm:px-6">
+    <div phx-r class="flex items-center gap-4">
+  <nav id="charts-nav" aria-label="Aina za chati" class="-mx-1 min-w-0 overflow-x-auto px-1 py-1">
+    <ul class="flex w-max gap-6 sm:gap-8">
+      <li>
+        <a phx-r href="/mojaui/sw/charts/area/" data-phx-link="patch" data-phx-link-state="push" class="inline-flex h-9 items-center rounded-sm font-medium whitespace-nowrap transition-colors text-muted-foreground hover:text-foreground">
+          Chati za eneo
+        </a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/charts/bar/" data-phx-link="patch" data-phx-link-state="push" class="inline-flex h-9 items-center rounded-sm font-medium whitespace-nowrap transition-colors text-muted-foreground hover:text-foreground">
+          Chati za paa
+        </a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/charts/line/" data-phx-link="patch" data-phx-link-state="push" class="inline-flex h-9 items-center rounded-sm font-medium whitespace-nowrap transition-colors text-muted-foreground hover:text-foreground">
+          Chati za mstari
+        </a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/charts/composed/" data-phx-link="patch" data-phx-link-state="push" class="inline-flex h-9 items-center rounded-sm font-medium whitespace-nowrap transition-colors text-muted-foreground hover:text-foreground">
+          Chati mseto
+        </a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/charts/pie/" data-phx-link="patch" data-phx-link-state="push" class="inline-flex h-9 items-center rounded-sm font-medium whitespace-nowrap transition-colors text-muted-foreground hover:text-foreground">
+          Chati za pai
+        </a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/charts/radar/" data-phx-link="patch" data-phx-link-state="push" class="inline-flex h-9 items-center rounded-sm font-medium whitespace-nowrap transition-colors text-muted-foreground hover:text-foreground">
+          Chati za rada
+        </a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/charts/radial/" data-phx-link="patch" data-phx-link-state="push" class="inline-flex h-9 items-center rounded-sm font-medium whitespace-nowrap transition-colors text-muted-foreground hover:text-foreground">
+          Chati za mviringo
+        </a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/charts/heatmap/" data-phx-link="patch" data-phx-link-state="push" aria-current="page" class="inline-flex h-9 items-center rounded-sm font-medium whitespace-nowrap transition-colors text-foreground">
+          Ramani za joto
+        </a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/charts/sankey/" data-phx-link="patch" data-phx-link-state="push" class="inline-flex h-9 items-center rounded-sm font-medium whitespace-nowrap transition-colors text-muted-foreground hover:text-foreground">
+          Chati za mtiririko
+        </a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/charts/looks/" data-phx-link="patch" data-phx-link-state="push" class="inline-flex h-9 items-center rounded-sm font-medium whitespace-nowrap transition-colors text-muted-foreground hover:text-foreground">
+          Mionekano
+        </a>
+      </li><li>
+        <a phx-r href="/mojaui/sw/charts/tooltip/" data-phx-link="patch" data-phx-link-state="push" class="inline-flex h-9 items-center rounded-sm font-medium whitespace-nowrap transition-colors text-muted-foreground hover:text-foreground">
+          Vidokezo
+        </a>
+      </li>
+    </ul>
+  </nav>
+  
+</div>
+    <div id="charts-heatmap" class="mt-4 grid items-start gap-x-8 gap-y-12 md:grid-cols-2 xl:grid-cols-3">
+      <section id="card-heatmap_hours" class="min-w-0 ">
+        <div class="flex h-10 items-center gap-1 ps-3 pe-1">
+          <h2 class="flex min-w-0 flex-1 items-center gap-2 text-sm font-normal text-muted-foreground">
+            <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="shrink-0 size-3.5">
+  <path d="M8 2v3" /><path d="M16 2v3" /><rect x="3" y="3" width="18" height="18" rx="2" /><path d="M3 9h18" /><path d="M8 13h.01" /><path d="M12 13h.01" /><path d="M16 13h.01" /><path d="M8 17h.01" /><path d="M12 17h.01" /><path d="M16 17h.01" />
+</svg>
+            <span class="truncate">Ramani za joto</span>
+            <span class="sr-only">Ramani ya joto ya wiki</span>
+          </h2>
+          <button phx-r type="button" id="copy-heatmap_hours" phx-hook="MojaUIDocsWeb.PageComponents.CopyText" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;data-copied&quot;]}]]" data-copy="defmodule MyAppWeb.ChartHeatmapHours do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Card
+  import MyAppWeb.Components.UI.Chart
+
+  @impl true
+  def render(assigns) do
+    days = [
+      &quot;Mon&quot;,
+      &quot;Tue&quot;,
+      &quot;Wed&quot;,
+      &quot;Thu&quot;,
+      &quot;Fri&quot;,
+      &quot;Sat&quot;,
+      &quot;Sun&quot;
+    ]
+
+    hours = Enum.map(8..18, &amp;String.pad_leading(&quot;#{&amp;1}&quot;, 2, &quot;0&quot;))
+    # Made-up numbers: busy in the morning and after four, quiet at the weekend.
+    calls =
+      for {_, d} &lt;- Enum.with_index(days) do
+        for h &lt;- 8..18 do
+          peak = 34 - 5 * min(abs(h - 10), abs(h - 16))
+          round(max(peak + rem(d * 7 + h * 5, 9), 2) * if(d &gt; 4, do: 0.35, else: 1))
+        end
+      end
+
+    assigns =
+      assign(assigns,
+        headers: [&quot;Day&quot; | hours],
+        rows: Enum.zip_with(days, calls, &amp;[&amp;1 | &amp;2]),
+        options: %{
+          tooltip: %{trigger: &quot;item&quot;},
+          grid: %{left: 8, right: 0, top: 8, bottom: 44},
+          xAxis: %{
+            type: &quot;category&quot;,
+            data: hours,
+            axisLine: %{show: false},
+            splitLine: %{show: false}
+          },
+          yAxis: %{
+            type: &quot;category&quot;,
+            data: days,
+            inverse: true,
+            axisLine: %{show: false},
+            splitLine: %{show: false}
+          },
+          visualMap: %{text: [&quot;Many&quot;, &quot;Few&quot;]},
+          series: [
+            %{
+              name: &quot;Calls&quot;,
+              type: &quot;heatmap&quot;,
+              data:
+                for(
+                  {day, row} &lt;- Enum.zip(days, calls),
+                  {hour, value} &lt;- Enum.zip(hours, row),
+                  do: [hour, day, value]
+                )
+            }
+          ]
+        }
+      )
+
+    ~H&quot;&quot;&quot;
+    &lt;div id={@id} class=&quot;w-full max-w-xl p-6&quot;&gt;
+      &lt;.card&gt;
+        &lt;.card_header&gt;
+          &lt;.card_title&gt;{title()}&lt;/.card_title&gt;
+          &lt;.card_description&gt;{description()}&lt;/.card_description&gt;
+        &lt;/.card_header&gt;
+        &lt;.card_content&gt;
+          &lt;.chart
+            id={&quot;#{@id}-chart&quot;}
+            class=&quot;h-72&quot;
+            label={description()}
+            headers={@headers}
+            rows={@rows}
+            options={@options}
+          /&gt;
+        &lt;/.card_content&gt;
+        &lt;.card_footer class=&quot;text-sm&quot;&gt;
+          Busiest at ten in the morning and at four in the afternoon.
+        &lt;/.card_footer&gt;
+      &lt;/.card&gt;
+    &lt;/div&gt;
+    &quot;&quot;&quot;
+  end
+end
+" data-copied-text="Imenakiliwa" data-failed-text="Imeshindikana kunakili" aria-label="Nakili msimbo: Ramani ya joto ya wiki" title="Nakili msimbo: Ramani ya joto ya wiki" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 gap-1.5 rounded-md has-[&gt;svg]:px-2.5 group/copy size-8 p-0">
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 group-data-copied/copy:hidden" aria-hidden="true">
+  
+  <rect phx-r width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
+  <path phx-r d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
+
+</svg>
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 hidden group-data-copied/copy:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+  
+</button>
+
+          <div phx-r data-slot="separator" data-orientation="vertical" role="none" class="shrink-0 bg-border data-[orientation=vertical]:h-full data-[orientation=vertical]:w-px mx-1.5 h-4!"></div>
+          <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50 gap-1.5 rounded-md has-[&gt;svg]:px-2.5 h-7 px-2.5 text-xs" data-slot="button" data-variant="outline" data-size="sm" id="code-heatmap_hours" aria-label="Tazama msimbo: Ramani ya joto ya wiki" phx-click="code" phx-value-name="heatmap_hours">
+  
+            Tazama msimbo
+          
+</button>
+        </div>
+        <div class="*:max-w-none! *:p-0!">
+          <div phx-r id="chart-heatmap_hours" class="w-full max-w-xl p-6">
+  <div phx-r data-slot="card" data-variant="default" data-size="default" class="group/card flex flex-col gap-[var(--card-spacing)] rounded-xl bg-card py-[var(--card-spacing)] text-card-foreground [--card-spacing:1.5rem] border shadow-sm [--card-bar-y:0px] [--card-panel-y:0px]">
+  
+    <div phx-r data-slot="card-header" class="@container/card-header grid auto-rows-min grid-rows-[auto_auto] items-start gap-2 px-[var(--card-spacing)] py-[var(--card-bar-y)] has-data-[slot=card-action]:grid-cols-[1fr_auto] [.border-b]:pb-[var(--card-spacing)]">
+  
+      <div phx-r data-slot="card-title" class="leading-none font-semibold group-data-[size=sm]/card:text-sm">
+  
+    Ramani ya joto ya wiki
+  
+</div>
+      <div phx-r data-slot="card-description" class="text-sm text-muted-foreground">
+  Simu kwa siku na saa
+</div>
+    
+</div>
+    <div phx-r data-slot="card-content" class="px-[var(--card-spacing)] py-[var(--card-panel-y)]">
+  
+      <div phx-r id="chart-heatmap_hours-chart" data-slot="chart" class="relative w-full h-72">
+  
+  
+  
+  <div role="img" aria-label="Simu kwa siku na saa" class="relative h-full w-full transition-opacity duration-(--motion-base) ">
+    <div id="chart-heatmap_hours-chart-canvas" phx-hook="MojaUI.Components.Chart.Chart" phx-update="ignore" data-options="{&quot;series&quot;:[{&quot;data&quot;:[[&quot;08&quot;,&quot;Jtatu&quot;,28],[&quot;09&quot;,&quot;Jtatu&quot;,29],[&quot;10&quot;,&quot;Jtatu&quot;,39],[&quot;11&quot;,&quot;Jtatu&quot;,30],[&quot;12&quot;,&quot;Jtatu&quot;,30],[&quot;13&quot;,&quot;Jtatu&quot;,21],[&quot;14&quot;,&quot;Jtatu&quot;,31],[&quot;15&quot;,&quot;Jtatu&quot;,32],[&quot;16&quot;,&quot;Jtatu&quot;,42],[&quot;17&quot;,&quot;Jtatu&quot;,33],[&quot;18&quot;,&quot;Jtatu&quot;,24],[&quot;08&quot;,&quot;Jnne&quot;,26],[&quot;09&quot;,&quot;Jnne&quot;,36],[&quot;10&quot;,&quot;Jnne&quot;,37],[&quot;11&quot;,&quot;Jnne&quot;,37],[&quot;12&quot;,&quot;Jnne&quot;,28],[&quot;13&quot;,&quot;Jnne&quot;,19],[&quot;14&quot;,&quot;Jnne&quot;,29],[&quot;15&quot;,&quot;Jnne&quot;,30],[&quot;16&quot;,&quot;Jnne&quot;,40],[&quot;17&quot;,&quot;Jnne&quot;,31],[&quot;18&quot;,&quot;Jnne&quot;,31],[&quot;08&quot;,&quot;Jtano&quot;,24],[&quot;09&quot;,&quot;Jtano&quot;,34],[&quot;10&quot;,&quot;Jtano&quot;,35],[&quot;11&quot;,&quot;Jtano&quot;,35],[&quot;12&quot;,&quot;Jtano&quot;,26],[&quot;13&quot;,&quot;Jtano&quot;,26],[&quot;14&quot;,&quot;Jtano&quot;,27],[&quot;15&quot;,&quot;Jtano&quot;,37],[&quot;16&quot;,&quot;Jtano&quot;,38],[&quot;17&quot;,&quot;Jtano&quot;,29],[&quot;18&quot;,&quot;Jtano&quot;,29],[&quot;08&quot;,&quot;Alh&quot;,31],[&quot;09&quot;,&quot;Alh&quot;,32],[&quot;10&quot;,&quot;Alh&quot;,42],[&quot;11&quot;,&quot;Alh&quot;,33],[&quot;12&quot;,&quot;Alh&quot;,24],[&quot;13&quot;,&quot;Alh&quot;,24],[&quot;14&quot;,&quot;Alh&quot;,25],[&quot;15&quot;,&quot;Alh&quot;,35],[&quot;16&quot;,&quot;Alh&quot;,36],[&quot;17&quot;,&quot;Alh&quot;,36],[&quot;18&quot;,&quot;Alh&quot;,27],[&quot;08&quot;,&quot;Ijm&quot;,29],[&quot;09&quot;,&quot;Ijm&quot;,30],[&quot;10&quot;,&quot;Ijm&quot;,40],[&quot;11&quot;,&quot;Ijm&quot;,31],[&quot;12&quot;,&quot;Ijm&quot;,31],[&quot;13&quot;,&quot;Ijm&quot;,22],[&quot;14&quot;,&quot;Ijm&quot;,32],[&quot;15&quot;,&quot;Ijm&quot;,33],[&quot;16&quot;,&quot;Ijm&quot;,34],[&quot;17&quot;,&quot;Ijm&quot;,34],[&quot;18&quot;,&quot;Ijm&quot;,25],[&quot;08&quot;,&quot;Jmosi&quot;,9],[&quot;09&quot;,&quot;Jmosi&quot;,13],[&quot;10&quot;,&quot;Jmosi&quot;,13],[&quot;11&quot;,&quot;Jmosi&quot;,10],[&quot;12&quot;,&quot;Jmosi&quot;,10],[&quot;13&quot;,&quot;Jmosi&quot;,7],[&quot;14&quot;,&quot;Jmosi&quot;,11],[&quot;15&quot;,&quot;Jmosi&quot;,11],[&quot;16&quot;,&quot;Jmosi&quot;,14],[&quot;17&quot;,&quot;Jmosi&quot;,11],[&quot;18&quot;,&quot;Jmosi&quot;,11],[&quot;08&quot;,&quot;Jpili&quot;,9],[&quot;09&quot;,&quot;Jpili&quot;,12],[&quot;10&quot;,&quot;Jpili&quot;,13],[&quot;11&quot;,&quot;Jpili&quot;,13],[&quot;12&quot;,&quot;Jpili&quot;,9],[&quot;13&quot;,&quot;Jpili&quot;,9],[&quot;14&quot;,&quot;Jpili&quot;,10],[&quot;15&quot;,&quot;Jpili&quot;,10],[&quot;16&quot;,&quot;Jpili&quot;,14],[&quot;17&quot;,&quot;Jpili&quot;,11],[&quot;18&quot;,&quot;Jpili&quot;,11]],&quot;name&quot;:&quot;Simu&quot;,&quot;type&quot;:&quot;heatmap&quot;}],&quot;tooltip&quot;:{&quot;trigger&quot;:&quot;item&quot;},&quot;grid&quot;:{&quot;left&quot;:8,&quot;right&quot;:0,&quot;top&quot;:8,&quot;bottom&quot;:44},&quot;xAxis&quot;:{&quot;data&quot;:[&quot;08&quot;,&quot;09&quot;,&quot;10&quot;,&quot;11&quot;,&quot;12&quot;,&quot;13&quot;,&quot;14&quot;,&quot;15&quot;,&quot;16&quot;,&quot;17&quot;,&quot;18&quot;],&quot;type&quot;:&quot;category&quot;,&quot;axisLine&quot;:{&quot;show&quot;:false},&quot;splitLine&quot;:{&quot;show&quot;:false}},&quot;yAxis&quot;:{&quot;data&quot;:[&quot;Jtatu&quot;,&quot;Jnne&quot;,&quot;Jtano&quot;,&quot;Alh&quot;,&quot;Ijm&quot;,&quot;Jmosi&quot;,&quot;Jpili&quot;],&quot;type&quot;:&quot;category&quot;,&quot;inverse&quot;:true,&quot;axisLine&quot;:{&quot;show&quot;:false},&quot;splitLine&quot;:{&quot;show&quot;:false}},&quot;visualMap&quot;:{&quot;text&quot;:[&quot;Nyingi&quot;,&quot;Chache&quot;]}}" data-look="{&quot;trace&quot;:false,&quot;group&quot;:null,&quot;loading&quot;:false,&quot;dots&quot;:null,&quot;reveal&quot;:&quot;none&quot;,&quot;highlight&quot;:false,&quot;tooltip&quot;:&quot;card&quot;,&quot;legend&quot;:&quot;auto&quot;,&quot;fill&quot;:null,&quot;stroke&quot;:null,&quot;glow&quot;:false,&quot;brush&quot;:false,&quot;legendShape&quot;:&quot;dot&quot;}" data-renderer="svg" data-missing="Chati haikuweza kuchorwa kwa sababu maktaba ya chati haijapakiwa." class="h-full w-full">
+    </div>
+  </div>
+  <div class="sr-only" data-slot="chart-table">
+    <table>
+      <caption>Simu kwa siku na saa</caption>
+      <thead>
+        <tr>
+          <th scope="col">Siku</th><th scope="col">08</th><th scope="col">09</th><th scope="col">10</th><th scope="col">11</th><th scope="col">12</th><th scope="col">13</th><th scope="col">14</th><th scope="col">15</th><th scope="col">16</th><th scope="col">17</th><th scope="col">18</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">Jtatu</th>
+          <td>28</td><td>29</td><td>39</td><td>30</td><td>30</td><td>21</td><td>31</td><td>32</td><td>42</td><td>33</td><td>24</td>
+        </tr><tr>
+          <th scope="row">Jnne</th>
+          <td>26</td><td>36</td><td>37</td><td>37</td><td>28</td><td>19</td><td>29</td><td>30</td><td>40</td><td>31</td><td>31</td>
+        </tr><tr>
+          <th scope="row">Jtano</th>
+          <td>24</td><td>34</td><td>35</td><td>35</td><td>26</td><td>26</td><td>27</td><td>37</td><td>38</td><td>29</td><td>29</td>
+        </tr><tr>
+          <th scope="row">Alh</th>
+          <td>31</td><td>32</td><td>42</td><td>33</td><td>24</td><td>24</td><td>25</td><td>35</td><td>36</td><td>36</td><td>27</td>
+        </tr><tr>
+          <th scope="row">Ijm</th>
+          <td>29</td><td>30</td><td>40</td><td>31</td><td>31</td><td>22</td><td>32</td><td>33</td><td>34</td><td>34</td><td>25</td>
+        </tr><tr>
+          <th scope="row">Jmosi</th>
+          <td>9</td><td>13</td><td>13</td><td>10</td><td>10</td><td>7</td><td>11</td><td>11</td><td>14</td><td>11</td><td>11</td>
+        </tr><tr>
+          <th scope="row">Jpili</th>
+          <td>9</td><td>12</td><td>13</td><td>13</td><td>9</td><td>9</td><td>10</td><td>10</td><td>14</td><td>11</td><td>11</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+    
+</div>
+    <div phx-r data-slot="card-footer" class="flex items-center px-[var(--card-spacing)] py-[var(--card-bar-y)] [.border-t]:pt-[var(--card-spacing)] text-sm">
+  
+      Shughuli nyingi zaidi ni saa nne asubuhi na saa kumi alasiri.
+    
+</div>
+  
+</div>
+</div>
+        </div>
+      </section><section id="card-heatmap_steps" class="min-w-0 ">
+        <div class="flex h-10 items-center gap-1 ps-3 pe-1">
+          <h2 class="flex min-w-0 flex-1 items-center gap-2 text-sm font-normal text-muted-foreground">
+            <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="shrink-0 size-3.5">
+  <path d="M8 2v3" /><path d="M16 2v3" /><rect x="3" y="3" width="18" height="18" rx="2" /><path d="M3 9h18" /><path d="M8 13h.01" /><path d="M12 13h.01" /><path d="M16 13h.01" /><path d="M8 17h.01" /><path d="M12 17h.01" /><path d="M16 17h.01" />
+</svg>
+            <span class="truncate">Ramani za joto</span>
+            <span class="sr-only">Ramani ya joto ya hatua</span>
+          </h2>
+          <button phx-r type="button" id="copy-heatmap_steps" phx-hook="MojaUIDocsWeb.PageComponents.CopyText" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;data-copied&quot;]}]]" data-copy="defmodule MyAppWeb.ChartHeatmapSteps do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Card
+  import MyAppWeb.Components.UI.Chart
+
+  @impl true
+  def render(assigns) do
+    days = [
+      &quot;Mon&quot;,
+      &quot;Tue&quot;,
+      &quot;Wed&quot;,
+      &quot;Thu&quot;,
+      &quot;Fri&quot;,
+      &quot;Sat&quot;,
+      &quot;Sun&quot;
+    ]
+
+    hours = Enum.map(8..18, &amp;String.pad_leading(&quot;#{&amp;1}&quot;, 2, &quot;0&quot;))
+    # Made-up numbers: busy in the morning and after four, quiet at the weekend.
+    calls =
+      for {_, d} &lt;- Enum.with_index(days) do
+        for h &lt;- 8..18 do
+          peak = 34 - 5 * min(abs(h - 10), abs(h - 16))
+          round(max(peak + rem(d * 7 + h * 5, 9), 2) * if(d &gt; 4, do: 0.35, else: 1))
+        end
+      end
+
+    assigns =
+      assign(assigns,
+        headers: [&quot;Day&quot; | hours],
+        rows: Enum.zip_with(days, calls, &amp;[&amp;1 | &amp;2]),
+        options: %{
+          tooltip: %{trigger: &quot;item&quot;},
+          grid: %{left: 8, right: 0, top: 8, bottom: 44},
+          xAxis: %{
+            type: &quot;category&quot;,
+            data: hours,
+            axisLine: %{show: false},
+            splitLine: %{show: false}
+          },
+          yAxis: %{
+            type: &quot;category&quot;,
+            data: days,
+            inverse: true,
+            axisLine: %{show: false},
+            splitLine: %{show: false}
+          },
+          visualMap: %{
+            type: &quot;piecewise&quot;,
+            itemWidth: 12,
+            itemHeight: 12,
+            itemGap: 10,
+            text: nil,
+            showLabel: true,
+            pieces: [
+              %{lt: 15, label: &quot;0–14&quot;},
+              %{gte: 15, lt: 25, label: &quot;15–24&quot;},
+              %{gte: 25, lt: 35, label: &quot;25–34&quot;},
+              %{gte: 35, label: &quot;35+&quot;}
+            ]
+          },
+          series: [
+            %{
+              name: &quot;Calls&quot;,
+              type: &quot;heatmap&quot;,
+              data:
+                for(
+                  {day, row} &lt;- Enum.zip(days, calls),
+                  {hour, value} &lt;- Enum.zip(hours, row),
+                  do: [hour, day, value]
+                ),
+              color: &quot;var(--chart-3)&quot;
+            }
+          ]
+        }
+      )
+
+    ~H&quot;&quot;&quot;
+    &lt;div id={@id} class=&quot;w-full max-w-xl p-6&quot;&gt;
+      &lt;.card&gt;
+        &lt;.card_header&gt;
+          &lt;.card_title&gt;{title()}&lt;/.card_title&gt;
+          &lt;.card_description&gt;{description()}&lt;/.card_description&gt;
+        &lt;/.card_header&gt;
+        &lt;.card_content&gt;
+          &lt;.chart
+            id={&quot;#{@id}-chart&quot;}
+            class=&quot;h-72&quot;
+            label={description()}
+            headers={@headers}
+            rows={@rows}
+            options={@options}
+          /&gt;
+        &lt;/.card_content&gt;
+        &lt;.card_footer class=&quot;text-sm&quot;&gt;
+          Four steps are easier to name than a sliding scale.
+        &lt;/.card_footer&gt;
+      &lt;/.card&gt;
+    &lt;/div&gt;
+    &quot;&quot;&quot;
+  end
+end
+" data-copied-text="Imenakiliwa" data-failed-text="Imeshindikana kunakili" aria-label="Nakili msimbo: Ramani ya joto ya hatua" title="Nakili msimbo: Ramani ya joto ya hatua" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 gap-1.5 rounded-md has-[&gt;svg]:px-2.5 group/copy size-8 p-0">
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 group-data-copied/copy:hidden" aria-hidden="true">
+  
+  <rect phx-r width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
+  <path phx-r d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
+
+</svg>
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 hidden group-data-copied/copy:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+  
+</button>
+
+          <div phx-r data-slot="separator" data-orientation="vertical" role="none" class="shrink-0 bg-border data-[orientation=vertical]:h-full data-[orientation=vertical]:w-px mx-1.5 h-4!"></div>
+          <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50 gap-1.5 rounded-md has-[&gt;svg]:px-2.5 h-7 px-2.5 text-xs" data-slot="button" data-variant="outline" data-size="sm" id="code-heatmap_steps" aria-label="Tazama msimbo: Ramani ya joto ya hatua" phx-click="code" phx-value-name="heatmap_steps">
+  
+            Tazama msimbo
+          
+</button>
+        </div>
+        <div class="*:max-w-none! *:p-0!">
+          <div phx-r id="chart-heatmap_steps" class="w-full max-w-xl p-6">
+  <div phx-r data-slot="card" data-variant="default" data-size="default" class="group/card flex flex-col gap-[var(--card-spacing)] rounded-xl bg-card py-[var(--card-spacing)] text-card-foreground [--card-spacing:1.5rem] border shadow-sm [--card-bar-y:0px] [--card-panel-y:0px]">
+  
+    <div phx-r data-slot="card-header" class="@container/card-header grid auto-rows-min grid-rows-[auto_auto] items-start gap-2 px-[var(--card-spacing)] py-[var(--card-bar-y)] has-data-[slot=card-action]:grid-cols-[1fr_auto] [.border-b]:pb-[var(--card-spacing)]">
+  
+      <div phx-r data-slot="card-title" class="leading-none font-semibold group-data-[size=sm]/card:text-sm">
+  
+    Ramani ya joto ya hatua
+  
+</div>
+      <div phx-r data-slot="card-description" class="text-sm text-muted-foreground">
+  Simu kwa siku na saa
+</div>
+    
+</div>
+    <div phx-r data-slot="card-content" class="px-[var(--card-spacing)] py-[var(--card-panel-y)]">
+  
+      <div phx-r id="chart-heatmap_steps-chart" data-slot="chart" class="relative w-full h-72">
+  
+  
+  
+  <div role="img" aria-label="Simu kwa siku na saa" class="relative h-full w-full transition-opacity duration-(--motion-base) ">
+    <div id="chart-heatmap_steps-chart-canvas" phx-hook="MojaUI.Components.Chart.Chart" phx-update="ignore" data-options="{&quot;series&quot;:[{&quot;data&quot;:[[&quot;08&quot;,&quot;Jtatu&quot;,28],[&quot;09&quot;,&quot;Jtatu&quot;,29],[&quot;10&quot;,&quot;Jtatu&quot;,39],[&quot;11&quot;,&quot;Jtatu&quot;,30],[&quot;12&quot;,&quot;Jtatu&quot;,30],[&quot;13&quot;,&quot;Jtatu&quot;,21],[&quot;14&quot;,&quot;Jtatu&quot;,31],[&quot;15&quot;,&quot;Jtatu&quot;,32],[&quot;16&quot;,&quot;Jtatu&quot;,42],[&quot;17&quot;,&quot;Jtatu&quot;,33],[&quot;18&quot;,&quot;Jtatu&quot;,24],[&quot;08&quot;,&quot;Jnne&quot;,26],[&quot;09&quot;,&quot;Jnne&quot;,36],[&quot;10&quot;,&quot;Jnne&quot;,37],[&quot;11&quot;,&quot;Jnne&quot;,37],[&quot;12&quot;,&quot;Jnne&quot;,28],[&quot;13&quot;,&quot;Jnne&quot;,19],[&quot;14&quot;,&quot;Jnne&quot;,29],[&quot;15&quot;,&quot;Jnne&quot;,30],[&quot;16&quot;,&quot;Jnne&quot;,40],[&quot;17&quot;,&quot;Jnne&quot;,31],[&quot;18&quot;,&quot;Jnne&quot;,31],[&quot;08&quot;,&quot;Jtano&quot;,24],[&quot;09&quot;,&quot;Jtano&quot;,34],[&quot;10&quot;,&quot;Jtano&quot;,35],[&quot;11&quot;,&quot;Jtano&quot;,35],[&quot;12&quot;,&quot;Jtano&quot;,26],[&quot;13&quot;,&quot;Jtano&quot;,26],[&quot;14&quot;,&quot;Jtano&quot;,27],[&quot;15&quot;,&quot;Jtano&quot;,37],[&quot;16&quot;,&quot;Jtano&quot;,38],[&quot;17&quot;,&quot;Jtano&quot;,29],[&quot;18&quot;,&quot;Jtano&quot;,29],[&quot;08&quot;,&quot;Alh&quot;,31],[&quot;09&quot;,&quot;Alh&quot;,32],[&quot;10&quot;,&quot;Alh&quot;,42],[&quot;11&quot;,&quot;Alh&quot;,33],[&quot;12&quot;,&quot;Alh&quot;,24],[&quot;13&quot;,&quot;Alh&quot;,24],[&quot;14&quot;,&quot;Alh&quot;,25],[&quot;15&quot;,&quot;Alh&quot;,35],[&quot;16&quot;,&quot;Alh&quot;,36],[&quot;17&quot;,&quot;Alh&quot;,36],[&quot;18&quot;,&quot;Alh&quot;,27],[&quot;08&quot;,&quot;Ijm&quot;,29],[&quot;09&quot;,&quot;Ijm&quot;,30],[&quot;10&quot;,&quot;Ijm&quot;,40],[&quot;11&quot;,&quot;Ijm&quot;,31],[&quot;12&quot;,&quot;Ijm&quot;,31],[&quot;13&quot;,&quot;Ijm&quot;,22],[&quot;14&quot;,&quot;Ijm&quot;,32],[&quot;15&quot;,&quot;Ijm&quot;,33],[&quot;16&quot;,&quot;Ijm&quot;,34],[&quot;17&quot;,&quot;Ijm&quot;,34],[&quot;18&quot;,&quot;Ijm&quot;,25],[&quot;08&quot;,&quot;Jmosi&quot;,9],[&quot;09&quot;,&quot;Jmosi&quot;,13],[&quot;10&quot;,&quot;Jmosi&quot;,13],[&quot;11&quot;,&quot;Jmosi&quot;,10],[&quot;12&quot;,&quot;Jmosi&quot;,10],[&quot;13&quot;,&quot;Jmosi&quot;,7],[&quot;14&quot;,&quot;Jmosi&quot;,11],[&quot;15&quot;,&quot;Jmosi&quot;,11],[&quot;16&quot;,&quot;Jmosi&quot;,14],[&quot;17&quot;,&quot;Jmosi&quot;,11],[&quot;18&quot;,&quot;Jmosi&quot;,11],[&quot;08&quot;,&quot;Jpili&quot;,9],[&quot;09&quot;,&quot;Jpili&quot;,12],[&quot;10&quot;,&quot;Jpili&quot;,13],[&quot;11&quot;,&quot;Jpili&quot;,13],[&quot;12&quot;,&quot;Jpili&quot;,9],[&quot;13&quot;,&quot;Jpili&quot;,9],[&quot;14&quot;,&quot;Jpili&quot;,10],[&quot;15&quot;,&quot;Jpili&quot;,10],[&quot;16&quot;,&quot;Jpili&quot;,14],[&quot;17&quot;,&quot;Jpili&quot;,11],[&quot;18&quot;,&quot;Jpili&quot;,11]],&quot;name&quot;:&quot;Simu&quot;,&quot;type&quot;:&quot;heatmap&quot;,&quot;color&quot;:&quot;var(--chart-3)&quot;}],&quot;tooltip&quot;:{&quot;trigger&quot;:&quot;item&quot;},&quot;grid&quot;:{&quot;left&quot;:8,&quot;right&quot;:0,&quot;top&quot;:8,&quot;bottom&quot;:44},&quot;xAxis&quot;:{&quot;data&quot;:[&quot;08&quot;,&quot;09&quot;,&quot;10&quot;,&quot;11&quot;,&quot;12&quot;,&quot;13&quot;,&quot;14&quot;,&quot;15&quot;,&quot;16&quot;,&quot;17&quot;,&quot;18&quot;],&quot;type&quot;:&quot;category&quot;,&quot;axisLine&quot;:{&quot;show&quot;:false},&quot;splitLine&quot;:{&quot;show&quot;:false}},&quot;yAxis&quot;:{&quot;data&quot;:[&quot;Jtatu&quot;,&quot;Jnne&quot;,&quot;Jtano&quot;,&quot;Alh&quot;,&quot;Ijm&quot;,&quot;Jmosi&quot;,&quot;Jpili&quot;],&quot;type&quot;:&quot;category&quot;,&quot;inverse&quot;:true,&quot;axisLine&quot;:{&quot;show&quot;:false},&quot;splitLine&quot;:{&quot;show&quot;:false}},&quot;visualMap&quot;:{&quot;type&quot;:&quot;piecewise&quot;,&quot;text&quot;:null,&quot;itemGap&quot;:10,&quot;itemWidth&quot;:12,&quot;itemHeight&quot;:12,&quot;pieces&quot;:[{&quot;label&quot;:&quot;0–14&quot;,&quot;lt&quot;:15},{&quot;label&quot;:&quot;15–24&quot;,&quot;lt&quot;:25,&quot;gte&quot;:15},{&quot;label&quot;:&quot;25–34&quot;,&quot;lt&quot;:35,&quot;gte&quot;:25},{&quot;label&quot;:&quot;35+&quot;,&quot;gte&quot;:35}],&quot;showLabel&quot;:true}}" data-look="{&quot;trace&quot;:false,&quot;group&quot;:null,&quot;loading&quot;:false,&quot;dots&quot;:null,&quot;reveal&quot;:&quot;none&quot;,&quot;highlight&quot;:false,&quot;tooltip&quot;:&quot;card&quot;,&quot;legend&quot;:&quot;auto&quot;,&quot;fill&quot;:null,&quot;stroke&quot;:null,&quot;glow&quot;:false,&quot;brush&quot;:false,&quot;legendShape&quot;:&quot;dot&quot;}" data-renderer="svg" data-missing="Chati haikuweza kuchorwa kwa sababu maktaba ya chati haijapakiwa." class="h-full w-full">
+    </div>
+  </div>
+  <div class="sr-only" data-slot="chart-table">
+    <table>
+      <caption>Simu kwa siku na saa</caption>
+      <thead>
+        <tr>
+          <th scope="col">Siku</th><th scope="col">08</th><th scope="col">09</th><th scope="col">10</th><th scope="col">11</th><th scope="col">12</th><th scope="col">13</th><th scope="col">14</th><th scope="col">15</th><th scope="col">16</th><th scope="col">17</th><th scope="col">18</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">Jtatu</th>
+          <td>28</td><td>29</td><td>39</td><td>30</td><td>30</td><td>21</td><td>31</td><td>32</td><td>42</td><td>33</td><td>24</td>
+        </tr><tr>
+          <th scope="row">Jnne</th>
+          <td>26</td><td>36</td><td>37</td><td>37</td><td>28</td><td>19</td><td>29</td><td>30</td><td>40</td><td>31</td><td>31</td>
+        </tr><tr>
+          <th scope="row">Jtano</th>
+          <td>24</td><td>34</td><td>35</td><td>35</td><td>26</td><td>26</td><td>27</td><td>37</td><td>38</td><td>29</td><td>29</td>
+        </tr><tr>
+          <th scope="row">Alh</th>
+          <td>31</td><td>32</td><td>42</td><td>33</td><td>24</td><td>24</td><td>25</td><td>35</td><td>36</td><td>36</td><td>27</td>
+        </tr><tr>
+          <th scope="row">Ijm</th>
+          <td>29</td><td>30</td><td>40</td><td>31</td><td>31</td><td>22</td><td>32</td><td>33</td><td>34</td><td>34</td><td>25</td>
+        </tr><tr>
+          <th scope="row">Jmosi</th>
+          <td>9</td><td>13</td><td>13</td><td>10</td><td>10</td><td>7</td><td>11</td><td>11</td><td>14</td><td>11</td><td>11</td>
+        </tr><tr>
+          <th scope="row">Jpili</th>
+          <td>9</td><td>12</td><td>13</td><td>13</td><td>9</td><td>9</td><td>10</td><td>10</td><td>14</td><td>11</td><td>11</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+    
+</div>
+    <div phx-r data-slot="card-footer" class="flex items-center px-[var(--card-spacing)] py-[var(--card-bar-y)] [.border-t]:pt-[var(--card-spacing)] text-sm">
+  
+      Hatua nne ni rahisi kutaja kuliko kipimo kinachoteleza.
+    
+</div>
+  
+</div>
+</div>
+        </div>
+      </section><section id="card-heatmap_values" class="min-w-0 ">
+        <div class="flex h-10 items-center gap-1 ps-3 pe-1">
+          <h2 class="flex min-w-0 flex-1 items-center gap-2 text-sm font-normal text-muted-foreground">
+            <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="shrink-0 size-3.5">
+  <path d="M8 2v3" /><path d="M16 2v3" /><rect x="3" y="3" width="18" height="18" rx="2" /><path d="M3 9h18" /><path d="M8 13h.01" /><path d="M12 13h.01" /><path d="M16 13h.01" /><path d="M8 17h.01" /><path d="M12 17h.01" /><path d="M16 17h.01" />
+</svg>
+            <span class="truncate">Ramani za joto</span>
+            <span class="sr-only">Ramani ya joto yenye namba</span>
+          </h2>
+          <button phx-r type="button" id="copy-heatmap_values" phx-hook="MojaUIDocsWeb.PageComponents.CopyText" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;data-copied&quot;]}]]" data-copy="defmodule MyAppWeb.ChartHeatmapValues do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Card
+  import MyAppWeb.Components.UI.Chart
+
+  @impl true
+  def render(assigns) do
+    months = [
+      &quot;Jan&quot;,
+      &quot;Feb&quot;,
+      &quot;Mar&quot;,
+      &quot;Apr&quot;,
+      &quot;May&quot;,
+      &quot;Jun&quot;
+    ]
+
+    shops = [
+      &quot;North&quot;,
+      &quot;South&quot;,
+      &quot;East&quot;,
+      &quot;West&quot;
+    ]
+
+    orders = [
+      [42, 51, 47, 63, 70, 78],
+      [31, 28, 35, 33, 41, 38],
+      [58, 62, 66, 71, 69, 84],
+      [19, 24, 22, 30, 36, 45]
+    ]
+
+    assigns =
+      assign(assigns,
+        headers: [&quot;Shop&quot; | months],
+        rows: Enum.zip_with(shops, orders, &amp;[&amp;1 | &amp;2]),
+        options: %{
+          tooltip: %{trigger: &quot;item&quot;},
+          grid: %{left: 8, right: 0, top: 8, bottom: 6},
+          xAxis: %{
+            type: &quot;category&quot;,
+            data: months,
+            axisLine: %{show: false},
+            splitLine: %{show: false}
+          },
+          yAxis: %{
+            type: &quot;category&quot;,
+            data: shops,
+            inverse: true,
+            axisLine: %{show: false},
+            splitLine: %{show: false}
+          },
+          visualMap: %{show: false},
+          series: [
+            %{
+              name: &quot;Orders&quot;,
+              type: &quot;heatmap&quot;,
+              itemStyle: %{borderRadius: 6},
+              label: %{show: true, fontWeight: 500},
+              # White on the full colour, the text colour on the light one.
+              data:
+                for(
+                  {shop, row} &lt;- Enum.zip(shops, orders),
+                  {month, value} &lt;- Enum.zip(months, row),
+                  do: %{
+                    value: [month, shop, value],
+                    label: %{color: if(value &gt; 64, do: &quot;white&quot;, else: &quot;var(--foreground)&quot;)}
+                  }
+                )
+            }
+          ]
+        }
+      )
+
+    ~H&quot;&quot;&quot;
+    &lt;div id={@id} class=&quot;w-full max-w-xl p-6&quot;&gt;
+      &lt;.card&gt;
+        &lt;.card_header&gt;
+          &lt;.card_title&gt;{title()}&lt;/.card_title&gt;
+          &lt;.card_description&gt;{description()}&lt;/.card_description&gt;
+        &lt;/.card_header&gt;
+        &lt;.card_content&gt;
+          &lt;.chart
+            id={&quot;#{@id}-chart&quot;}
+            class=&quot;h-60&quot;
+            label={description()}
+            headers={@headers}
+            rows={@rows}
+            options={@options}
+          /&gt;
+        &lt;/.card_content&gt;
+        &lt;.card_footer class=&quot;text-sm&quot;&gt;
+          East sells the most, and West has more than doubled.
+        &lt;/.card_footer&gt;
+      &lt;/.card&gt;
+    &lt;/div&gt;
+    &quot;&quot;&quot;
+  end
+end
+" data-copied-text="Imenakiliwa" data-failed-text="Imeshindikana kunakili" aria-label="Nakili msimbo: Ramani ya joto yenye namba" title="Nakili msimbo: Ramani ya joto yenye namba" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 gap-1.5 rounded-md has-[&gt;svg]:px-2.5 group/copy size-8 p-0">
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 group-data-copied/copy:hidden" aria-hidden="true">
+  
+  <rect phx-r width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
+  <path phx-r d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
+
+</svg>
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 hidden group-data-copied/copy:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+  
+</button>
+
+          <div phx-r data-slot="separator" data-orientation="vertical" role="none" class="shrink-0 bg-border data-[orientation=vertical]:h-full data-[orientation=vertical]:w-px mx-1.5 h-4!"></div>
+          <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50 gap-1.5 rounded-md has-[&gt;svg]:px-2.5 h-7 px-2.5 text-xs" data-slot="button" data-variant="outline" data-size="sm" id="code-heatmap_values" aria-label="Tazama msimbo: Ramani ya joto yenye namba" phx-click="code" phx-value-name="heatmap_values">
+  
+            Tazama msimbo
+          
+</button>
+        </div>
+        <div class="*:max-w-none! *:p-0!">
+          <div phx-r id="chart-heatmap_values" class="w-full max-w-xl p-6">
+  <div phx-r data-slot="card" data-variant="default" data-size="default" class="group/card flex flex-col gap-[var(--card-spacing)] rounded-xl bg-card py-[var(--card-spacing)] text-card-foreground [--card-spacing:1.5rem] border shadow-sm [--card-bar-y:0px] [--card-panel-y:0px]">
+  
+    <div phx-r data-slot="card-header" class="@container/card-header grid auto-rows-min grid-rows-[auto_auto] items-start gap-2 px-[var(--card-spacing)] py-[var(--card-bar-y)] has-data-[slot=card-action]:grid-cols-[1fr_auto] [.border-b]:pb-[var(--card-spacing)]">
+  
+      <div phx-r data-slot="card-title" class="leading-none font-semibold group-data-[size=sm]/card:text-sm">
+  
+    Ramani ya joto yenye namba
+  
+</div>
+      <div phx-r data-slot="card-description" class="text-sm text-muted-foreground">
+  Oda kwa duka na mwezi
+</div>
+    
+</div>
+    <div phx-r data-slot="card-content" class="px-[var(--card-spacing)] py-[var(--card-panel-y)]">
+  
+      <div phx-r id="chart-heatmap_values-chart" data-slot="chart" class="relative w-full h-60">
+  
+  
+  
+  <div role="img" aria-label="Oda kwa duka na mwezi" class="relative h-full w-full transition-opacity duration-(--motion-base) ">
+    <div id="chart-heatmap_values-chart-canvas" phx-hook="MojaUI.Components.Chart.Chart" phx-update="ignore" data-options="{&quot;series&quot;:[{&quot;data&quot;:[{&quot;label&quot;:{&quot;color&quot;:&quot;var(--foreground)&quot;},&quot;value&quot;:[&quot;Jan&quot;,&quot;Kaskazini&quot;,42]},{&quot;label&quot;:{&quot;color&quot;:&quot;var(--foreground)&quot;},&quot;value&quot;:[&quot;Feb&quot;,&quot;Kaskazini&quot;,51]},{&quot;label&quot;:{&quot;color&quot;:&quot;var(--foreground)&quot;},&quot;value&quot;:[&quot;Mac&quot;,&quot;Kaskazini&quot;,47]},{&quot;label&quot;:{&quot;color&quot;:&quot;var(--foreground)&quot;},&quot;value&quot;:[&quot;Apr&quot;,&quot;Kaskazini&quot;,63]},{&quot;label&quot;:{&quot;color&quot;:&quot;white&quot;},&quot;value&quot;:[&quot;Mei&quot;,&quot;Kaskazini&quot;,70]},{&quot;label&quot;:{&quot;color&quot;:&quot;white&quot;},&quot;value&quot;:[&quot;Jun&quot;,&quot;Kaskazini&quot;,78]},{&quot;label&quot;:{&quot;color&quot;:&quot;var(--foreground)&quot;},&quot;value&quot;:[&quot;Jan&quot;,&quot;Kusini&quot;,31]},{&quot;label&quot;:{&quot;color&quot;:&quot;var(--foreground)&quot;},&quot;value&quot;:[&quot;Feb&quot;,&quot;Kusini&quot;,28]},{&quot;label&quot;:{&quot;color&quot;:&quot;var(--foreground)&quot;},&quot;value&quot;:[&quot;Mac&quot;,&quot;Kusini&quot;,35]},{&quot;label&quot;:{&quot;color&quot;:&quot;var(--foreground)&quot;},&quot;value&quot;:[&quot;Apr&quot;,&quot;Kusini&quot;,33]},{&quot;label&quot;:{&quot;color&quot;:&quot;var(--foreground)&quot;},&quot;value&quot;:[&quot;Mei&quot;,&quot;Kusini&quot;,41]},{&quot;label&quot;:{&quot;color&quot;:&quot;var(--foreground)&quot;},&quot;value&quot;:[&quot;Jun&quot;,&quot;Kusini&quot;,38]},{&quot;label&quot;:{&quot;color&quot;:&quot;var(--foreground)&quot;},&quot;value&quot;:[&quot;Jan&quot;,&quot;Mashariki&quot;,58]},{&quot;label&quot;:{&quot;color&quot;:&quot;var(--foreground)&quot;},&quot;value&quot;:[&quot;Feb&quot;,&quot;Mashariki&quot;,62]},{&quot;label&quot;:{&quot;color&quot;:&quot;white&quot;},&quot;value&quot;:[&quot;Mac&quot;,&quot;Mashariki&quot;,66]},{&quot;label&quot;:{&quot;color&quot;:&quot;white&quot;},&quot;value&quot;:[&quot;Apr&quot;,&quot;Mashariki&quot;,71]},{&quot;label&quot;:{&quot;color&quot;:&quot;white&quot;},&quot;value&quot;:[&quot;Mei&quot;,&quot;Mashariki&quot;,69]},{&quot;label&quot;:{&quot;color&quot;:&quot;white&quot;},&quot;value&quot;:[&quot;Jun&quot;,&quot;Mashariki&quot;,84]},{&quot;label&quot;:{&quot;color&quot;:&quot;var(--foreground)&quot;},&quot;value&quot;:[&quot;Jan&quot;,&quot;Magharibi&quot;,19]},{&quot;label&quot;:{&quot;color&quot;:&quot;var(--foreground)&quot;},&quot;value&quot;:[&quot;Feb&quot;,&quot;Magharibi&quot;,24]},{&quot;label&quot;:{&quot;color&quot;:&quot;var(--foreground)&quot;},&quot;value&quot;:[&quot;Mac&quot;,&quot;Magharibi&quot;,22]},{&quot;label&quot;:{&quot;color&quot;:&quot;var(--foreground)&quot;},&quot;value&quot;:[&quot;Apr&quot;,&quot;Magharibi&quot;,30]},{&quot;label&quot;:{&quot;color&quot;:&quot;var(--foreground)&quot;},&quot;value&quot;:[&quot;Mei&quot;,&quot;Magharibi&quot;,36]},{&quot;label&quot;:{&quot;color&quot;:&quot;var(--foreground)&quot;},&quot;value&quot;:[&quot;Jun&quot;,&quot;Magharibi&quot;,45]}],&quot;label&quot;:{&quot;show&quot;:true,&quot;fontWeight&quot;:500},&quot;name&quot;:&quot;Oda&quot;,&quot;type&quot;:&quot;heatmap&quot;,&quot;itemStyle&quot;:{&quot;borderRadius&quot;:6}}],&quot;tooltip&quot;:{&quot;trigger&quot;:&quot;item&quot;},&quot;grid&quot;:{&quot;left&quot;:8,&quot;right&quot;:0,&quot;top&quot;:8,&quot;bottom&quot;:6},&quot;xAxis&quot;:{&quot;data&quot;:[&quot;Jan&quot;,&quot;Feb&quot;,&quot;Mac&quot;,&quot;Apr&quot;,&quot;Mei&quot;,&quot;Jun&quot;],&quot;type&quot;:&quot;category&quot;,&quot;axisLine&quot;:{&quot;show&quot;:false},&quot;splitLine&quot;:{&quot;show&quot;:false}},&quot;yAxis&quot;:{&quot;data&quot;:[&quot;Kaskazini&quot;,&quot;Kusini&quot;,&quot;Mashariki&quot;,&quot;Magharibi&quot;],&quot;type&quot;:&quot;category&quot;,&quot;inverse&quot;:true,&quot;axisLine&quot;:{&quot;show&quot;:false},&quot;splitLine&quot;:{&quot;show&quot;:false}},&quot;visualMap&quot;:{&quot;show&quot;:false}}" data-look="{&quot;trace&quot;:false,&quot;group&quot;:null,&quot;loading&quot;:false,&quot;dots&quot;:null,&quot;reveal&quot;:&quot;none&quot;,&quot;highlight&quot;:false,&quot;tooltip&quot;:&quot;card&quot;,&quot;legend&quot;:&quot;auto&quot;,&quot;fill&quot;:null,&quot;stroke&quot;:null,&quot;glow&quot;:false,&quot;brush&quot;:false,&quot;legendShape&quot;:&quot;dot&quot;}" data-renderer="svg" data-missing="Chati haikuweza kuchorwa kwa sababu maktaba ya chati haijapakiwa." class="h-full w-full">
+    </div>
+  </div>
+  <div class="sr-only" data-slot="chart-table">
+    <table>
+      <caption>Oda kwa duka na mwezi</caption>
+      <thead>
+        <tr>
+          <th scope="col">Duka</th><th scope="col">Jan</th><th scope="col">Feb</th><th scope="col">Mac</th><th scope="col">Apr</th><th scope="col">Mei</th><th scope="col">Jun</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">Kaskazini</th>
+          <td>42</td><td>51</td><td>47</td><td>63</td><td>70</td><td>78</td>
+        </tr><tr>
+          <th scope="row">Kusini</th>
+          <td>31</td><td>28</td><td>35</td><td>33</td><td>41</td><td>38</td>
+        </tr><tr>
+          <th scope="row">Mashariki</th>
+          <td>58</td><td>62</td><td>66</td><td>71</td><td>69</td><td>84</td>
+        </tr><tr>
+          <th scope="row">Magharibi</th>
+          <td>19</td><td>24</td><td>22</td><td>30</td><td>36</td><td>45</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+    
+</div>
+    <div phx-r data-slot="card-footer" class="flex items-center px-[var(--card-spacing)] py-[var(--card-bar-y)] [.border-t]:pt-[var(--card-spacing)] text-sm">
+  
+      Mashariki huuza zaidi, na Magharibi imeongezeka zaidi ya mara mbili.
+    
+</div>
+  
+</div>
+</div>
+        </div>
+      </section><section id="card-heatmap_year" class="min-w-0 col-span-full">
+        <div class="flex h-10 items-center gap-1 ps-3 pe-1">
+          <h2 class="flex min-w-0 flex-1 items-center gap-2 text-sm font-normal text-muted-foreground">
+            <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="shrink-0 size-3.5">
+  <path d="M8 2v3" /><path d="M16 2v3" /><rect x="3" y="3" width="18" height="18" rx="2" /><path d="M3 9h18" /><path d="M8 13h.01" /><path d="M12 13h.01" /><path d="M16 13h.01" /><path d="M8 17h.01" /><path d="M12 17h.01" /><path d="M16 17h.01" />
+</svg>
+            <span class="truncate">Ramani za joto</span>
+            <span class="sr-only">Ramani ya joto ya mwaka</span>
+          </h2>
+          <button phx-r type="button" id="copy-heatmap_year" phx-hook="MojaUIDocsWeb.PageComponents.CopyText" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;data-copied&quot;]}]]" data-copy="defmodule MyAppWeb.ChartHeatmapYear do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Card
+  import MyAppWeb.Components.UI.Chart
+
+  @impl true
+  def render(assigns) do
+    days = [
+      &quot;Mon&quot;,
+      &quot;Tue&quot;,
+      &quot;Wed&quot;,
+      &quot;Thu&quot;,
+      &quot;Fri&quot;,
+      &quot;Sat&quot;,
+      &quot;Sun&quot;
+    ]
+
+    dates = Date.range(~D[2026-01-01], ~D[2026-12-31])
+    # Made-up numbers: a quiet start, a busy end of the year, closed on Sunday.
+    orders =
+      for {date, i} &lt;- Enum.with_index(dates), into: %{} do
+        weekday = Date.day_of_week(date)
+        busy = 3 + i / 25 + weekday + rem(i * 7 + div(i, 9) * 3, 5)
+        {date, if(weekday == 7, do: 0, else: round(busy))}
+      end
+
+    monday = Date.beginning_of_week(~D[2026-01-01])
+    weeks = for n &lt;- 0..52, do: Date.add(monday, n * 7)
+
+    assigns =
+      assign(assigns,
+        headers: [&quot;Week from&quot; | days],
+        rows:
+          Enum.map(weeks, fn week -&gt;
+            [Date.to_iso8601(week) | Enum.map(0..6, &amp;orders[Date.add(week, &amp;1)])]
+          end),
+        options: %{
+          tooltip: %{trigger: &quot;item&quot;},
+          calendar: %{
+            range: &quot;2026&quot;,
+            cellSize: [&quot;auto&quot;, 15],
+            left: 48,
+            # The names start with Sunday, whichever day the week starts with.
+            dayLabel: %{nameMap: [List.last(days) | Enum.drop(days, -1)]}
+          },
+          visualMap: %{
+            left: 48,
+            text: [&quot;Many&quot;, &quot;Few&quot;]
+          },
+          series: [
+            %{
+              name: &quot;Orders&quot;,
+              type: &quot;heatmap&quot;,
+              coordinateSystem: &quot;calendar&quot;,
+              itemStyle: %{borderRadius: 3},
+              data: Enum.map(dates, &amp;[Date.to_iso8601(&amp;1), orders[&amp;1]])
+            }
+          ]
+        }
+      )
+
+    ~H&quot;&quot;&quot;
+    &lt;div id={@id} class=&quot;w-full max-w-5xl p-6&quot;&gt;
+      &lt;.card&gt;
+        &lt;.card_header&gt;
+          &lt;.card_title&gt;{title()}&lt;/.card_title&gt;
+          &lt;.card_description&gt;{description()}&lt;/.card_description&gt;
+        &lt;/.card_header&gt;
+        &lt;.card_content&gt;
+          &lt;p class=&quot;mb-2 text-xs text-muted-foreground lg:hidden&quot;&gt;
+            The year is wider than the screen: scroll sideways.
+          &lt;/p&gt;
+          &lt;div
+            tabindex=&quot;0&quot;
+            role=&quot;region&quot;
+            aria-label=&quot;A year of orders, scrolls sideways&quot;
+            class=&quot;overflow-x-auto&quot;
+          &gt;
+            &lt;div class=&quot;mx-auto min-w-3xl&quot;&gt;
+              &lt;.chart
+                id={&quot;#{@id}-chart&quot;}
+                class=&quot;h-44&quot;
+                label={description()}
+                headers={@headers}
+                rows={@rows}
+                options={@options}
+              /&gt;
+            &lt;/div&gt;
+          &lt;/div&gt;
+        &lt;/.card_content&gt;
+        &lt;.card_footer class=&quot;text-sm&quot;&gt;
+          Quiet in January, busy in December, closed on Sundays.
+        &lt;/.card_footer&gt;
+      &lt;/.card&gt;
+    &lt;/div&gt;
+    &quot;&quot;&quot;
+  end
+end
+" data-copied-text="Imenakiliwa" data-failed-text="Imeshindikana kunakili" aria-label="Nakili msimbo: Ramani ya joto ya mwaka" title="Nakili msimbo: Ramani ya joto ya mwaka" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 gap-1.5 rounded-md has-[&gt;svg]:px-2.5 group/copy size-8 p-0">
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 group-data-copied/copy:hidden" aria-hidden="true">
+  
+  <rect phx-r width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
+  <path phx-r d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
+
+</svg>
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 hidden group-data-copied/copy:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+  
+</button>
+
+          <div phx-r data-slot="separator" data-orientation="vertical" role="none" class="shrink-0 bg-border data-[orientation=vertical]:h-full data-[orientation=vertical]:w-px mx-1.5 h-4!"></div>
+          <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50 gap-1.5 rounded-md has-[&gt;svg]:px-2.5 h-7 px-2.5 text-xs" data-slot="button" data-variant="outline" data-size="sm" id="code-heatmap_year" aria-label="Tazama msimbo: Ramani ya joto ya mwaka" phx-click="code" phx-value-name="heatmap_year">
+  
+            Tazama msimbo
+          
+</button>
+        </div>
+        <div class="*:max-w-none! *:p-0!">
+          <div phx-r id="chart-heatmap_year" class="w-full max-w-5xl p-6">
+  <div phx-r data-slot="card" data-variant="default" data-size="default" class="group/card flex flex-col gap-[var(--card-spacing)] rounded-xl bg-card py-[var(--card-spacing)] text-card-foreground [--card-spacing:1.5rem] border shadow-sm [--card-bar-y:0px] [--card-panel-y:0px]">
+  
+    <div phx-r data-slot="card-header" class="@container/card-header grid auto-rows-min grid-rows-[auto_auto] items-start gap-2 px-[var(--card-spacing)] py-[var(--card-bar-y)] has-data-[slot=card-action]:grid-cols-[1fr_auto] [.border-b]:pb-[var(--card-spacing)]">
+  
+      <div phx-r data-slot="card-title" class="leading-none font-semibold group-data-[size=sm]/card:text-sm">
+  
+    Ramani ya joto ya mwaka
+  
+</div>
+      <div phx-r data-slot="card-description" class="text-sm text-muted-foreground">
+  Oda za kila siku ya 2026
+</div>
+    
+</div>
+    <div phx-r data-slot="card-content" class="px-[var(--card-spacing)] py-[var(--card-panel-y)]">
+  
+      <p phx-r class="mb-2 text-xs text-muted-foreground lg:hidden">
+        Mwaka ni mpana kuliko skrini: sogeza kando.
+      </p>
+      <div phx-r tabindex="0" role="region" aria-label="Oda za mwaka mzima, husogezwa kando" class="overflow-x-auto">
+        <div class="mx-auto min-w-3xl">
+          <div phx-r id="chart-heatmap_year-chart" data-slot="chart" class="relative w-full h-44">
+  
+  
+  
+  <div role="img" aria-label="Oda za kila siku ya 2026" class="relative h-full w-full transition-opacity duration-(--motion-base) ">
+    <div id="chart-heatmap_year-chart-canvas" phx-hook="MojaUI.Components.Chart.Chart" phx-update="ignore" data-options="{&quot;calendar&quot;:{&quot;range&quot;:&quot;2026&quot;,&quot;left&quot;:48,&quot;cellSize&quot;:[&quot;auto&quot;,15],&quot;dayLabel&quot;:{&quot;nameMap&quot;:[&quot;Jpili&quot;,&quot;Jtatu&quot;,&quot;Jnne&quot;,&quot;Jtano&quot;,&quot;Alh&quot;,&quot;Ijm&quot;,&quot;Jmosi&quot;]}},&quot;series&quot;:[{&quot;data&quot;:[[&quot;2026-01-01&quot;,7],[&quot;2026-01-02&quot;,10],[&quot;2026-01-03&quot;,13],[&quot;2026-01-04&quot;,0],[&quot;2026-01-05&quot;,7],[&quot;2026-01-06&quot;,5],[&quot;2026-01-07&quot;,8],[&quot;2026-01-08&quot;,11],[&quot;2026-01-09&quot;,9],[&quot;2026-01-10&quot;,10],[&quot;2026-01-11&quot;,0],[&quot;2026-01-12&quot;,4],[&quot;2026-01-13&quot;,7],[&quot;2026-01-14&quot;,11],[&quot;2026-01-15&quot;,9],[&quot;2026-01-16&quot;,12],[&quot;2026-01-17&quot;,10],[&quot;2026-01-18&quot;,0],[&quot;2026-01-19&quot;,7],[&quot;2026-01-20&quot;,10],[&quot;2026-01-21&quot;,8],[&quot;2026-01-22&quot;,11],[&quot;2026-01-23&quot;,9],[&quot;2026-01-24&quot;,12],[&quot;2026-01-25&quot;,0],[&quot;2026-01-26&quot;,6],[&quot;2026-01-27&quot;,9],[&quot;2026-01-28&quot;,10],[&quot;2026-01-29&quot;,8],[&quot;2026-01-30&quot;,11],[&quot;2026-01-31&quot;,14],[&quot;2026-02-01&quot;,0],[&quot;2026-02-02&quot;,8],[&quot;2026-02-03&quot;,6],[&quot;2026-02-04&quot;,9],[&quot;2026-02-05&quot;,12],[&quot;2026-02-06&quot;,13],[&quot;2026-02-07&quot;,11],[&quot;2026-02-08&quot;,0],[&quot;2026-02-09&quot;,6],[&quot;2026-02-10&quot;,9],[&quot;2026-02-11&quot;,12],[&quot;2026-02-12&quot;,10],[&quot;2026-02-13&quot;,13],[&quot;2026-02-14&quot;,11],[&quot;2026-02-15&quot;,0],[&quot;2026-02-16&quot;,8],[&quot;2026-02-17&quot;,11],[&quot;2026-02-18&quot;,9],[&quot;2026-02-19&quot;,12],[&quot;2026-02-20&quot;,10],[&quot;2026-02-21&quot;,13],[&quot;2026-02-22&quot;,0],[&quot;2026-02-23&quot;,7],[&quot;2026-02-24&quot;,8],[&quot;2026-02-25&quot;,11],[&quot;2026-02-26&quot;,9],[&quot;2026-02-27&quot;,12],[&quot;2026-02-28&quot;,15],[&quot;2026-03-01&quot;,0],[&quot;2026-03-02&quot;,9],[&quot;2026-03-03&quot;,7],[&quot;2026-03-04&quot;,10],[&quot;2026-03-05&quot;,12],[&quot;2026-03-06&quot;,15],[&quot;2026-03-07&quot;,13],[&quot;2026-03-08&quot;,0],[&quot;2026-03-09&quot;,7],[&quot;2026-03-10&quot;,10],[&quot;2026-03-11&quot;,13],[&quot;2026-03-12&quot;,11],[&quot;2026-03-13&quot;,14],[&quot;2026-03-14&quot;,15],[&quot;2026-03-15&quot;,0],[&quot;2026-03-16&quot;,9],[&quot;2026-03-17&quot;,12],[&quot;2026-03-18&quot;,10],[&quot;2026-03-19&quot;,13],[&quot;2026-03-20&quot;,11],[&quot;2026-03-21&quot;,14],[&quot;2026-03-22&quot;,0],[&quot;2026-03-23&quot;,11],[&quot;2026-03-24&quot;,9],[&quot;2026-03-25&quot;,12],[&quot;2026-03-26&quot;,10],[&quot;2026-03-27&quot;,13],[&quot;2026-03-28&quot;,16],[&quot;2026-03-29&quot;,0],[&quot;2026-03-30&quot;,11],[&quot;2026-03-31&quot;,9],[&quot;2026-04-01&quot;,10],[&quot;2026-04-02&quot;,13],[&quot;2026-04-03&quot;,16],[&quot;2026-04-04&quot;,14],[&quot;2026-04-05&quot;,0],[&quot;2026-04-06&quot;,8],[&quot;2026-04-07&quot;,11],[&quot;2026-04-08&quot;,14],[&quot;2026-04-09&quot;,12],[&quot;2026-04-10&quot;,13],[&quot;2026-04-11&quot;,16],[&quot;2026-04-12&quot;,0],[&quot;2026-04-13&quot;,10],[&quot;2026-04-14&quot;,13],[&quot;2026-04-15&quot;,11],[&quot;2026-04-16&quot;,14],[&quot;2026-04-17&quot;,12],[&quot;2026-04-18&quot;,15],[&quot;2026-04-19&quot;,0],[&quot;2026-04-20&quot;,12],[&quot;2026-04-21&quot;,10],[&quot;2026-04-22&quot;,13],[&quot;2026-04-23&quot;,11],[&quot;2026-04-24&quot;,15],[&quot;2026-04-25&quot;,18],[&quot;2026-04-26&quot;,0],[&quot;2026-04-27&quot;,12],[&quot;2026-04-28&quot;,13],[&quot;2026-04-29&quot;,11],[&quot;2026-04-30&quot;,14],[&quot;2026-05-01&quot;,17],[&quot;2026-05-02&quot;,15],[&quot;2026-05-03&quot;,0],[&quot;2026-05-04&quot;,9],[&quot;2026-05-05&quot;,12],[&quot;2026-05-06&quot;,15],[&quot;2026-05-07&quot;,16],[&quot;2026-05-08&quot;,14],[&quot;2026-05-09&quot;,17],[&quot;2026-05-10&quot;,0],[&quot;2026-05-11&quot;,11],[&quot;2026-05-12&quot;,14],[&quot;2026-05-13&quot;,12],[&quot;2026-05-14&quot;,15],[&quot;2026-05-15&quot;,13],[&quot;2026-05-16&quot;,14],[&quot;2026-05-17&quot;,0],[&quot;2026-05-18&quot;,13],[&quot;2026-05-19&quot;,12],[&quot;2026-05-20&quot;,15],[&quot;2026-05-21&quot;,13],[&quot;2026-05-22&quot;,16],[&quot;2026-05-23&quot;,19],[&quot;2026-05-24&quot;,0],[&quot;2026-05-25&quot;,11],[&quot;2026-05-26&quot;,14],[&quot;2026-05-27&quot;,12],[&quot;2026-05-28&quot;,15],[&quot;2026-05-29&quot;,18],[&quot;2026-05-30&quot;,16],[&quot;2026-05-31&quot;,0],[&quot;2026-06-01&quot;,10],[&quot;2026-06-02&quot;,13],[&quot;2026-06-03&quot;,14],[&quot;2026-06-04&quot;,17],[&quot;2026-06-05&quot;,15],[&quot;2026-06-06&quot;,18],[&quot;2026-06-07&quot;,0],[&quot;2026-06-08&quot;,12],[&quot;2026-06-09&quot;,15],[&quot;2026-06-10&quot;,13],[&quot;2026-06-11&quot;,16],[&quot;2026-06-12&quot;,17],[&quot;2026-06-13&quot;,16],[&quot;2026-06-14&quot;,0],[&quot;2026-06-15&quot;,15],[&quot;2026-06-16&quot;,13],[&quot;2026-06-17&quot;,16],[&quot;2026-06-18&quot;,14],[&quot;2026-06-19&quot;,17],[&quot;2026-06-20&quot;,20],[&quot;2026-06-21&quot;,0],[&quot;2026-06-22&quot;,12],[&quot;2026-06-23&quot;,15],[&quot;2026-06-24&quot;,13],[&quot;2026-06-25&quot;,16],[&quot;2026-06-26&quot;,19],[&quot;2026-06-27&quot;,17],[&quot;2026-06-28&quot;,0],[&quot;2026-06-29&quot;,11],[&quot;2026-06-30&quot;,12],[&quot;2026-07-01&quot;,15],[&quot;2026-07-02&quot;,18],[&quot;2026-07-03&quot;,16],[&quot;2026-07-04&quot;,19],[&quot;2026-07-05&quot;,0],[&quot;2026-07-06&quot;,13],[&quot;2026-07-07&quot;,16],[&quot;2026-07-08&quot;,15],[&quot;2026-07-09&quot;,16],[&quot;2026-07-10&quot;,19],[&quot;2026-07-11&quot;,17],[&quot;2026-07-12&quot;,0],[&quot;2026-07-13&quot;,16],[&quot;2026-07-14&quot;,14],[&quot;2026-07-15&quot;,17],[&quot;2026-07-16&quot;,15],[&quot;2026-07-17&quot;,18],[&quot;2026-07-18&quot;,19],[&quot;2026-07-19&quot;,0],[&quot;2026-07-20&quot;,13],[&quot;2026-07-21&quot;,16],[&quot;2026-07-22&quot;,14],[&quot;2026-07-23&quot;,17],[&quot;2026-07-24&quot;,20],[&quot;2026-07-25&quot;,18],[&quot;2026-07-26&quot;,0],[&quot;2026-07-27&quot;,15],[&quot;2026-07-28&quot;,13],[&quot;2026-07-29&quot;,16],[&quot;2026-07-30&quot;,19],[&quot;2026-07-31&quot;,17],[&quot;2026-08-01&quot;,20],[&quot;2026-08-02&quot;,0],[&quot;2026-08-03&quot;,15],[&quot;2026-08-04&quot;,18],[&quot;2026-08-05&quot;,19],[&quot;2026-08-06&quot;,17],[&quot;2026-08-07&quot;,20],[&quot;2026-08-08&quot;,18],[&quot;2026-08-09&quot;,0],[&quot;2026-08-10&quot;,17],[&quot;2026-08-11&quot;,15],[&quot;2026-08-12&quot;,18],[&quot;2026-08-13&quot;,16],[&quot;2026-08-14&quot;,17],[&quot;2026-08-15&quot;,20],[&quot;2026-08-16&quot;,0],[&quot;2026-08-17&quot;,14],[&quot;2026-08-18&quot;,17],[&quot;2026-08-19&quot;,15],[&quot;2026-08-20&quot;,18],[&quot;2026-08-21&quot;,21],[&quot;2026-08-22&quot;,19],[&quot;2026-08-23&quot;,0],[&quot;2026-08-24&quot;,16],[&quot;2026-08-25&quot;,14],[&quot;2026-08-26&quot;,17],[&quot;2026-08-27&quot;,21],[&quot;2026-08-28&quot;,19],[&quot;2026-08-29&quot;,22],[&quot;2026-08-30&quot;,0],[&quot;2026-08-31&quot;,16],[&quot;2026-09-01&quot;,17],[&quot;2026-09-02&quot;,20],[&quot;2026-09-03&quot;,18],[&quot;2026-09-04&quot;,21],[&quot;2026-09-05&quot;,19],[&quot;2026-09-06&quot;,0],[&quot;2026-09-07&quot;,18],[&quot;2026-09-08&quot;,16],[&quot;2026-09-09&quot;,19],[&quot;2026-09-10&quot;,20],[&quot;2026-09-11&quot;,18],[&quot;2026-09-12&quot;,21],[&quot;2026-09-13&quot;,0],[&quot;2026-09-14&quot;,15],[&quot;2026-09-15&quot;,18],[&quot;2026-09-16&quot;,16],[&quot;2026-09-17&quot;,19],[&quot;2026-09-18&quot;,22],[&quot;2026-09-19&quot;,23],[&quot;2026-09-20&quot;,0],[&quot;2026-09-21&quot;,18],[&quot;2026-09-22&quot;,16],[&quot;2026-09-23&quot;,19],[&quot;2026-09-24&quot;,22],[&quot;2026-09-25&quot;,20],[&quot;2026-09-26&quot;,23],[&quot;2026-09-27&quot;,0],[&quot;2026-09-28&quot;,15],[&quot;2026-09-29&quot;,18],[&quot;2026-09-30&quot;,21],[&quot;2026-10-01&quot;,19],[&quot;2026-10-02&quot;,22],[&quot;2026-10-03&quot;,20],[&quot;2026-10-04&quot;,0],[&quot;2026-10-05&quot;,19],[&quot;2026-10-06&quot;,17],[&quot;2026-10-07&quot;,18],[&quot;2026-10-08&quot;,21],[&quot;2026-10-09&quot;,19],[&quot;2026-10-10&quot;,22],[&quot;2026-10-11&quot;,0],[&quot;2026-10-12&quot;,16],[&quot;2026-10-13&quot;,19],[&quot;2026-10-14&quot;,17],[&quot;2026-10-15&quot;,20],[&quot;2026-10-16&quot;,22],[&quot;2026-10-17&quot;,25],[&quot;2026-10-18&quot;,0],[&quot;2026-10-19&quot;,19],[&quot;2026-10-20&quot;,17],[&quot;2026-10-21&quot;,20],[&quot;2026-10-22&quot;,23],[&quot;2026-10-23&quot;,21],[&quot;2026-10-24&quot;,24],[&quot;2026-10-25&quot;,0],[&quot;2026-10-26&quot;,16],[&quot;2026-10-27&quot;,19],[&quot;2026-10-28&quot;,22],[&quot;2026-10-29&quot;,20],[&quot;2026-10-30&quot;,23],[&quot;2026-10-31&quot;,21],[&quot;2026-11-01&quot;,0],[&quot;2026-11-02&quot;,20],[&quot;2026-11-03&quot;,21],[&quot;2026-11-04&quot;,19],[&quot;2026-11-05&quot;,22],[&quot;2026-11-06&quot;,20],[&quot;2026-11-07&quot;,23],[&quot;2026-11-08&quot;,0],[&quot;2026-11-09&quot;,17],[&quot;2026-11-10&quot;,21],[&quot;2026-11-11&quot;,19],[&quot;2026-11-12&quot;,20],[&quot;2026-11-13&quot;,23],[&quot;2026-11-14&quot;,26],[&quot;2026-11-15&quot;,0],[&quot;2026-11-16&quot;,20],[&quot;2026-11-17&quot;,18],[&quot;2026-11-18&quot;,21],[&quot;2026-11-19&quot;,24],[&quot;2026-11-20&quot;,22],[&quot;2026-11-21&quot;,23],[&quot;2026-11-22&quot;,0],[&quot;2026-11-23&quot;,17],[&quot;2026-11-24&quot;,20],[&quot;2026-11-25&quot;,23],[&quot;2026-11-26&quot;,21],[&quot;2026-11-27&quot;,24],[&quot;2026-11-28&quot;,22],[&quot;2026-11-29&quot;,0],[&quot;2026-11-30&quot;,19],[&quot;2026-12-01&quot;,22],[&quot;2026-12-02&quot;,20],[&quot;2026-12-03&quot;,23],[&quot;2026-12-04&quot;,21],[&quot;2026-12-05&quot;,25],[&quot;2026-12-06&quot;,0],[&quot;2026-12-07&quot;,19],[&quot;2026-12-08&quot;,22],[&quot;2026-12-09&quot;,23],[&quot;2026-12-10&quot;,21],[&quot;2026-12-11&quot;,24],[&quot;2026-12-12&quot;,27],[&quot;2026-12-13&quot;,0],[&quot;2026-12-14&quot;,21],[&quot;2026-12-15&quot;,19],[&quot;2026-12-16&quot;,22],[&quot;2026-12-17&quot;,25],[&quot;2026-12-18&quot;,26],[&quot;2026-12-19&quot;,24],[&quot;2026-12-20&quot;,0],[&quot;2026-12-21&quot;,18],[&quot;2026-12-22&quot;,21],[&quot;2026-12-23&quot;,24],[&quot;2026-12-24&quot;,22],[&quot;2026-12-25&quot;,25],[&quot;2026-12-26&quot;,23],[&quot;2026-12-27&quot;,0],[&quot;2026-12-28&quot;,20],[&quot;2026-12-29&quot;,23],[&quot;2026-12-30&quot;,22],[&quot;2026-12-31&quot;,25]],&quot;name&quot;:&quot;Oda&quot;,&quot;type&quot;:&quot;heatmap&quot;,&quot;itemStyle&quot;:{&quot;borderRadius&quot;:3},&quot;coordinateSystem&quot;:&quot;calendar&quot;}],&quot;tooltip&quot;:{&quot;trigger&quot;:&quot;item&quot;},&quot;visualMap&quot;:{&quot;text&quot;:[&quot;Nyingi&quot;,&quot;Chache&quot;],&quot;left&quot;:48}}" data-look="{&quot;trace&quot;:false,&quot;group&quot;:null,&quot;loading&quot;:false,&quot;dots&quot;:null,&quot;reveal&quot;:&quot;none&quot;,&quot;highlight&quot;:false,&quot;tooltip&quot;:&quot;card&quot;,&quot;legend&quot;:&quot;auto&quot;,&quot;fill&quot;:null,&quot;stroke&quot;:null,&quot;glow&quot;:false,&quot;brush&quot;:false,&quot;legendShape&quot;:&quot;dot&quot;}" data-renderer="svg" data-missing="Chati haikuweza kuchorwa kwa sababu maktaba ya chati haijapakiwa." class="h-full w-full">
+    </div>
+  </div>
+  <div class="sr-only" data-slot="chart-table">
+    <table>
+      <caption>Oda za kila siku ya 2026</caption>
+      <thead>
+        <tr>
+          <th scope="col">Wiki kuanzia</th><th scope="col">Jtatu</th><th scope="col">Jnne</th><th scope="col">Jtano</th><th scope="col">Alh</th><th scope="col">Ijm</th><th scope="col">Jmosi</th><th scope="col">Jpili</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">2025-12-29</th>
+          <td>—</td><td>—</td><td>—</td><td>7</td><td>10</td><td>13</td><td>0</td>
+        </tr><tr>
+          <th scope="row">2026-01-05</th>
+          <td>7</td><td>5</td><td>8</td><td>11</td><td>9</td><td>10</td><td>0</td>
+        </tr><tr>
+          <th scope="row">2026-01-12</th>
+          <td>4</td><td>7</td><td>11</td><td>9</td><td>12</td><td>10</td><td>0</td>
+        </tr><tr>
+          <th scope="row">2026-01-19</th>
+          <td>7</td><td>10</td><td>8</td><td>11</td><td>9</td><td>12</td><td>0</td>
+        </tr><tr>
+          <th scope="row">2026-01-26</th>
+          <td>6</td><td>9</td><td>10</td><td>8</td><td>11</td><td>14</td><td>0</td>
+        </tr><tr>
+          <th scope="row">2026-02-02</th>
+          <td>8</td><td>6</td><td>9</td><td>12</td><td>13</td><td>11</td><td>0</td>
+        </tr><tr>
+          <th scope="row">2026-02-09</th>
+          <td>6</td><td>9</td><td>12</td><td>10</td><td>13</td><td>11</td><td>0</td>
+        </tr><tr>
+          <th scope="row">2026-02-16</th>
+          <td>8</td><td>11</td><td>9</td><td>12</td><td>10</td><td>13</td><td>0</td>
+        </tr><tr>
+          <th scope="row">2026-02-23</th>
+          <td>7</td><td>8</td><td>11</td><td>9</td><td>12</td><td>15</td><td>0</td>
+        </tr><tr>
+          <th scope="row">2026-03-02</th>
+          <td>9</td><td>7</td><td>10</td><td>12</td><td>15</td><td>13</td><td>0</td>
+        </tr><tr>
+          <th scope="row">2026-03-09</th>
+          <td>7</td><td>10</td><td>13</td><td>11</td><td>14</td><td>15</td><td>0</td>
+        </tr><tr>
+          <th scope="row">2026-03-16</th>
+          <td>9</td><td>12</td><td>10</td><td>13</td><td>11</td><td>14</td><td>0</td>
+        </tr><tr>
+          <th scope="row">2026-03-23</th>
+          <td>11</td><td>9</td><td>12</td><td>10</td><td>13</td><td>16</td><td>0</td>
+        </tr><tr>
+          <th scope="row">2026-03-30</th>
+          <td>11</td><td>9</td><td>10</td><td>13</td><td>16</td><td>14</td><td>0</td>
+        </tr><tr>
+          <th scope="row">2026-04-06</th>
+          <td>8</td><td>11</td><td>14</td><td>12</td><td>13</td><td>16</td><td>0</td>
+        </tr><tr>
+          <th scope="row">2026-04-13</th>
+          <td>10</td><td>13</td><td>11</td><td>14</td><td>12</td><td>15</td><td>0</td>
+        </tr><tr>
+          <th scope="row">2026-04-20</th>
+          <td>12</td><td>10</td><td>13</td><td>11</td><td>15</td><td>18</td><td>0</td>
+        </tr><tr>
+          <th scope="row">2026-04-27</th>
+          <td>12</td><td>13</td><td>11</td><td>14</td><td>17</td><td>15</td><td>0</td>
+        </tr><tr>
+          <th scope="row">2026-05-04</th>
+          <td>9</td><td>12</td><td>15</td><td>16</td><td>14</td><td>17</td><td>0</td>
+        </tr><tr>
+          <th scope="row">2026-05-11</th>
+          <td>11</td><td>14</td><td>12</td><td>15</td><td>13</td><td>14</td><td>0</td>
+        </tr><tr>
+          <th scope="row">2026-05-18</th>
+          <td>13</td><td>12</td><td>15</td><td>13</td><td>16</td><td>19</td><td>0</td>
+        </tr><tr>
+          <th scope="row">2026-05-25</th>
+          <td>11</td><td>14</td><td>12</td><td>15</td><td>18</td><td>16</td><td>0</td>
+        </tr><tr>
+          <th scope="row">2026-06-01</th>
+          <td>10</td><td>13</td><td>14</td><td>17</td><td>15</td><td>18</td><td>0</td>
+        </tr><tr>
+          <th scope="row">2026-06-08</th>
+          <td>12</td><td>15</td><td>13</td><td>16</td><td>17</td><td>16</td><td>0</td>
+        </tr><tr>
+          <th scope="row">2026-06-15</th>
+          <td>15</td><td>13</td><td>16</td><td>14</td><td>17</td><td>20</td><td>0</td>
+        </tr><tr>
+          <th scope="row">2026-06-22</th>
+          <td>12</td><td>15</td><td>13</td><td>16</td><td>19</td><td>17</td><td>0</td>
+        </tr><tr>
+          <th scope="row">2026-06-29</th>
+          <td>11</td><td>12</td><td>15</td><td>18</td><td>16</td><td>19</td><td>0</td>
+        </tr><tr>
+          <th scope="row">2026-07-06</th>
+          <td>13</td><td>16</td><td>15</td><td>16</td><td>19</td><td>17</td><td>0</td>
+        </tr><tr>
+          <th scope="row">2026-07-13</th>
+          <td>16</td><td>14</td><td>17</td><td>15</td><td>18</td><td>19</td><td>0</td>
+        </tr><tr>
+          <th scope="row">2026-07-20</th>
+          <td>13</td><td>16</td><td>14</td><td>17</td><td>20</td><td>18</td><td>0</td>
+        </tr><tr>
+          <th scope="row">2026-07-27</th>
+          <td>15</td><td>13</td><td>16</td><td>19</td><td>17</td><td>20</td><td>0</td>
+        </tr><tr>
+          <th scope="row">2026-08-03</th>
+          <td>15</td><td>18</td><td>19</td><td>17</td><td>20</td><td>18</td><td>0</td>
+        </tr><tr>
+          <th scope="row">2026-08-10</th>
+          <td>17</td><td>15</td><td>18</td><td>16</td><td>17</td><td>20</td><td>0</td>
+        </tr><tr>
+          <th scope="row">2026-08-17</th>
+          <td>14</td><td>17</td><td>15</td><td>18</td><td>21</td><td>19</td><td>0</td>
+        </tr><tr>
+          <th scope="row">2026-08-24</th>
+          <td>16</td><td>14</td><td>17</td><td>21</td><td>19</td><td>22</td><td>0</td>
+        </tr><tr>
+          <th scope="row">2026-08-31</th>
+          <td>16</td><td>17</td><td>20</td><td>18</td><td>21</td><td>19</td><td>0</td>
+        </tr><tr>
+          <th scope="row">2026-09-07</th>
+          <td>18</td><td>16</td><td>19</td><td>20</td><td>18</td><td>21</td><td>0</td>
+        </tr><tr>
+          <th scope="row">2026-09-14</th>
+          <td>15</td><td>18</td><td>16</td><td>19</td><td>22</td><td>23</td><td>0</td>
+        </tr><tr>
+          <th scope="row">2026-09-21</th>
+          <td>18</td><td>16</td><td>19</td><td>22</td><td>20</td><td>23</td><td>0</td>
+        </tr><tr>
+          <th scope="row">2026-09-28</th>
+          <td>15</td><td>18</td><td>21</td><td>19</td><td>22</td><td>20</td><td>0</td>
+        </tr><tr>
+          <th scope="row">2026-10-05</th>
+          <td>19</td><td>17</td><td>18</td><td>21</td><td>19</td><td>22</td><td>0</td>
+        </tr><tr>
+          <th scope="row">2026-10-12</th>
+          <td>16</td><td>19</td><td>17</td><td>20</td><td>22</td><td>25</td><td>0</td>
+        </tr><tr>
+          <th scope="row">2026-10-19</th>
+          <td>19</td><td>17</td><td>20</td><td>23</td><td>21</td><td>24</td><td>0</td>
+        </tr><tr>
+          <th scope="row">2026-10-26</th>
+          <td>16</td><td>19</td><td>22</td><td>20</td><td>23</td><td>21</td><td>0</td>
+        </tr><tr>
+          <th scope="row">2026-11-02</th>
+          <td>20</td><td>21</td><td>19</td><td>22</td><td>20</td><td>23</td><td>0</td>
+        </tr><tr>
+          <th scope="row">2026-11-09</th>
+          <td>17</td><td>21</td><td>19</td><td>20</td><td>23</td><td>26</td><td>0</td>
+        </tr><tr>
+          <th scope="row">2026-11-16</th>
+          <td>20</td><td>18</td><td>21</td><td>24</td><td>22</td><td>23</td><td>0</td>
+        </tr><tr>
+          <th scope="row">2026-11-23</th>
+          <td>17</td><td>20</td><td>23</td><td>21</td><td>24</td><td>22</td><td>0</td>
+        </tr><tr>
+          <th scope="row">2026-11-30</th>
+          <td>19</td><td>22</td><td>20</td><td>23</td><td>21</td><td>25</td><td>0</td>
+        </tr><tr>
+          <th scope="row">2026-12-07</th>
+          <td>19</td><td>22</td><td>23</td><td>21</td><td>24</td><td>27</td><td>0</td>
+        </tr><tr>
+          <th scope="row">2026-12-14</th>
+          <td>21</td><td>19</td><td>22</td><td>25</td><td>26</td><td>24</td><td>0</td>
+        </tr><tr>
+          <th scope="row">2026-12-21</th>
+          <td>18</td><td>21</td><td>24</td><td>22</td><td>25</td><td>23</td><td>0</td>
+        </tr><tr>
+          <th scope="row">2026-12-28</th>
+          <td>20</td><td>23</td><td>22</td><td>25</td><td>—</td><td>—</td><td>—</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+        </div>
+      </div>
+    
+</div>
+    <div phx-r data-slot="card-footer" class="flex items-center px-[var(--card-spacing)] py-[var(--card-bar-y)] [.border-t]:pt-[var(--card-spacing)] text-sm">
+  
+      Tulivu Januari, shughuli nyingi Desemba, hufungwa Jumapili.
+    
+</div>
+  
+</div>
+</div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  
+
+  <div phx-r id="chart-code" data-moja-id="chart-code" class="contents" data-moja-root="attrs" data-moja-value="" data-moja-open="false" data-moja-items="" data-moja-on-open-change="[[&quot;push&quot;,{&quot;event&quot;:&quot;code-open&quot;}]]">
+  
+  <ui-drawer phx-r data-moja-el id="chart-code-sheet" side="end" pending-announcement="Inapakia" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;role&quot;,&quot;aria-*&quot;,&quot;data-*&quot;,&quot;tabindex&quot;,&quot;popover&quot;,&quot;open&quot;,&quot;inert&quot;,&quot;hidden&quot;,&quot;style&quot;]}]]">
+    
+    <ui-drawer-backdrop phx-r hidden id="chart-code-backdrop" class="fixed inset-0 z-50 bg-black/50" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;role&quot;,&quot;aria-*&quot;,&quot;data-*&quot;,&quot;tabindex&quot;,&quot;popover&quot;,&quot;open&quot;,&quot;inert&quot;,&quot;hidden&quot;,&quot;style&quot;]}]]">
+</ui-drawer-backdrop>
+<ui-drawer-viewport phx-r id="chart-code-viewport" class="fixed inset-0 z-50 flex flex-col justify-end pointer-events-none data-[side=top]:justify-start data-[side=left]:flex-row data-[side=right]:flex-row data-[side=right]:justify-end *:pointer-events-auto" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;role&quot;,&quot;aria-*&quot;,&quot;data-*&quot;,&quot;tabindex&quot;,&quot;popover&quot;,&quot;open&quot;,&quot;inert&quot;,&quot;hidden&quot;,&quot;style&quot;]}]]">
+  <ui-drawer-content hidden id="chart-code-content" class="relative flex flex-col bg-background shadow-lg data-[side=right]:h-full data-[side=right]:w-3/4 data-[side=right]:border-l data-[side=right]:sm:max-w-sm data-[side=left]:h-full data-[side=left]:w-3/4 data-[side=left]:border-r data-[side=left]:sm:max-w-sm data-[side=top]:h-auto data-[side=top]:w-full data-[side=top]:border-b data-[side=bottom]:h-auto data-[side=bottom]:w-full data-[side=bottom]:border-t w-full gap-0 sm:max-w-2xl" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;role&quot;,&quot;aria-*&quot;,&quot;data-*&quot;,&quot;tabindex&quot;,&quot;popover&quot;,&quot;open&quot;,&quot;inert&quot;,&quot;hidden&quot;,&quot;style&quot;]}]]">
+    
+      <div phx-r class="flex flex-col gap-1.5 p-4">
+  
+        <ui-drawer-title phx-r id="chart-code-title" class="font-semibold text-foreground" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;role&quot;,&quot;aria-*&quot;,&quot;data-*&quot;,&quot;tabindex&quot;,&quot;popover&quot;,&quot;open&quot;,&quot;inert&quot;,&quot;hidden&quot;,&quot;style&quot;]}]]">
+  
+</ui-drawer-title>
+        <ui-drawer-description phx-r id="chart-code-description" class="text-sm text-muted-foreground" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;role&quot;,&quot;aria-*&quot;,&quot;data-*&quot;,&quot;tabindex&quot;,&quot;popover&quot;,&quot;open&quot;,&quot;inert&quot;,&quot;hidden&quot;,&quot;style&quot;]}]]">
+  
+          Mfano mzima. Badilisha takwimu na ni wako.
+        
+</ui-drawer-description>
+      
+</div>
+      <div phx-r class="min-h-0 flex-1 overflow-auto px-4 pb-4">
+        
+      </div>
+    
+    <ui-drawer-close id="chart-code-close-x" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;role&quot;,&quot;aria-*&quot;,&quot;data-*&quot;,&quot;tabindex&quot;,&quot;popover&quot;,&quot;open&quot;,&quot;inert&quot;,&quot;hidden&quot;,&quot;style&quot;]}]]">
+      <button type="button" id="chart-code-close-x-button" class="absolute top-4 end-4 rounded-xs opacity-70 transition-opacity hover:opacity-100 disabled:pointer-events-none [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;role&quot;,&quot;aria-*&quot;,&quot;data-*&quot;,&quot;tabindex&quot;,&quot;popover&quot;,&quot;open&quot;,&quot;inert&quot;,&quot;hidden&quot;,&quot;style&quot;]}]]">
+        <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0" aria-hidden="true">
+  
+  <path phx-r d="M18 6 6 18"></path>
+  <path phx-r d="m6 6 12 12"></path>
+
+</svg>
+        <span class="sr-only">Funga</span>
+      </button>
+    </ui-drawer-close>
+  </ui-drawer-content>
+</ui-drawer-viewport>
+  
+  </ui-drawer>
+
+</div>
+
+  </main>
+  
+
+  <footer phx-r class="overflow-hidden border-t">
+  <div class="mx-auto max-w-6xl px-4 pt-12 sm:px-6">
+    <div class="grid grid-cols-2 gap-x-6 gap-y-10 md:grid-cols-[1.6fr_1fr_1fr_1fr]">
+      <div class="col-span-2 grid content-start gap-3 text-sm md:col-span-1">
+        <p class="flex items-center gap-2 text-base font-semibold">
+          <svg phx-r viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" class="size-5 shrink-0">
+  <path d="M3 7.35Q3 6.4 3.8 5.95C5.8 4.95 7.8 5.05 9.8 6.3C11.2 7.2 12.8 7.2 14.2 6.3C16.2 5.05 18.2 4.95 20.2 5.95Q21 6.4 21 7.35V9.65Q21 10.6 20.2 10.15C18.2 9.15 16.2 9.25 14.2 10.5C12.8 11.4 11.2 11.4 9.8 10.5C7.8 9.25 5.8 9.15 3.8 10.15Q3 10.6 3 9.65Z"></path>
+  <path opacity="0.45" d="M7.5 14.65Q7.5 13.7 8.3 14.25C10.3 15.55 13.7 15.55 15.7 14.25Q16.5 13.7 16.5 14.65V16.95Q16.5 17.9 15.7 18.45C13.7 19.75 10.3 19.75 8.3 18.45Q7.5 17.9 7.5 16.95Z"></path>
+</svg>
+<span phx-r class="tracking-tight">moja<span class="text-muted-foreground">ui</span></span>
+        </p>
+        <p class="max-w-64 text-pretty text-muted-foreground">
+          Vijenzi vya Phoenix LiveView. Vinakili, vibadilishe, viwe vyako.
+        </p>
+        <p class="text-muted-foreground">
+          Msimbo chanzo unapatikana kwenye
+          <a href="https://github.com/algolab-cloud/mojaui" class="font-medium text-foreground underline underline-offset-4">GitHub</a>.
+        </p>
+      </div>
+      <nav aria-labelledby="foot-library">
+        <h2 id="foot-library" class="text-sm font-medium">Maktaba</h2>
+        <ul class="mt-3 grid gap-1 text-sm">
+          <li>
+            <a phx-r href="/mojaui/sw/components/" data-phx-link-state="push" class="inline-block py-1 text-muted-foreground transition-colors hover:text-foreground">
+              Vijenzi
+            </a>
+          </li><li>
+            <a phx-r href="/mojaui/sw/blocks/" data-phx-link-state="push" class="inline-block py-1 text-muted-foreground transition-colors hover:text-foreground">
+              Sehemu tayari
+            </a>
+          </li><li>
+            <a phx-r href="/mojaui/sw/charts/area/" data-phx-link-state="push" class="inline-block py-1 text-muted-foreground transition-colors hover:text-foreground">
+              Chati
+            </a>
+          </li><li>
+            <a phx-r href="/mojaui/sw/examples/dashboard/" data-phx-link-state="push" class="inline-block py-1 text-muted-foreground transition-colors hover:text-foreground">
+              Kurasa nzima
+            </a>
+          </li><li>
+            <a phx-r href="/mojaui/sw/docs/ai-chat/" data-phx-link-state="push" class="inline-block py-1 text-muted-foreground transition-colors hover:text-foreground">
+              Mazungumzo ya AI
+            </a>
+          </li>
+        </ul>
+      </nav><nav aria-labelledby="foot-learn">
+        <h2 id="foot-learn" class="text-sm font-medium">Jifunze</h2>
+        <ul class="mt-3 grid gap-1 text-sm">
+          <li>
+            <a phx-r href="/mojaui/sw/docs/installation/" data-phx-link-state="push" class="inline-block py-1 text-muted-foreground transition-colors hover:text-foreground">
+              Usakinishaji
+            </a>
+          </li><li>
+            <a phx-r href="/mojaui/sw/docs/theming/" data-phx-link-state="push" class="inline-block py-1 text-muted-foreground transition-colors hover:text-foreground">
+              Mandhari
+            </a>
+          </li><li>
+            <a phx-r href="/mojaui/sw/docs/forms/" data-phx-link-state="push" class="inline-block py-1 text-muted-foreground transition-colors hover:text-foreground">
+              Fomu
+            </a>
+          </li><li>
+            <a phx-r href="/mojaui/sw/docs/accessibility/" data-phx-link-state="push" class="inline-block py-1 text-muted-foreground transition-colors hover:text-foreground">
+              Ufikivu
+            </a>
+          </li><li>
+            <a phx-r href="/mojaui/sw/docs/changelog/" data-phx-link-state="push" class="inline-block py-1 text-muted-foreground transition-colors hover:text-foreground">
+              Mabadiliko
+            </a>
+          </li>
+        </ul>
+      </nav><nav aria-labelledby="foot-make">
+        <h2 id="foot-make" class="text-sm font-medium">Ifanye yako</h2>
+        <ul class="mt-3 grid gap-1 text-sm">
+          <li>
+            <a phx-r href="/mojaui/sw/themes/" data-phx-link-state="push" class="inline-block py-1 text-muted-foreground transition-colors hover:text-foreground">
+              Kitengeneza mandhari
+            </a>
+          </li><li>
+            <a phx-r href="/mojaui/sw/colors/" data-phx-link-state="push" class="inline-block py-1 text-muted-foreground transition-colors hover:text-foreground">
+              Rangi
+            </a>
+          </li><li>
+            <a phx-r href="/mojaui/sw/docs/languages/" data-phx-link-state="push" class="inline-block py-1 text-muted-foreground transition-colors hover:text-foreground">
+              Lugha
+            </a>
+          </li><li>
+            <a phx-r href="/mojaui/sw/docs/ai/" data-phx-link-state="push" class="inline-block py-1 text-muted-foreground transition-colors hover:text-foreground">
+              Mwongozo wa zana za AI
+            </a>
+          </li><li>
+            <a phx-r href="/mojaui/sw/docs/faq/" data-phx-link-state="push" class="inline-block py-1 text-muted-foreground transition-colors hover:text-foreground">
+              Maswali na majibu
+            </a>
+          </li>
+        </ul>
+      </nav>
+    </div>
+    
+    <svg viewBox="0 0 330 104" fill="currentColor" aria-hidden="true" class="mt-8 w-full font-semibold tracking-tighter select-none">
+      <text x="165" y="76" text-anchor="middle" font-size="92" fill-opacity=".1">
+        moja<tspan fill-opacity=".05">ui</tspan>
+      </text>
+    </svg>
+  </div>
+</footer>
+  
+
+  <div id="connection-lost" role="status" hidden phx-disconnected="[[&quot;remove_attr&quot;,{&quot;to&quot;:&quot;#connection-lost&quot;,&quot;attr&quot;:&quot;hidden&quot;}]]" phx-connected="[[&quot;set_attr&quot;,{&quot;to&quot;:&quot;#connection-lost&quot;,&quot;attr&quot;:[&quot;hidden&quot;,&quot;&quot;]}]]" class="fixed end-4 bottom-4 z-50 rounded-lg border bg-popover px-4 py-3 text-sm text-popover-foreground shadow-md">
+    Muunganisho umekatika. Inaunganisha tena…
+  </div>
+  <section phx-r id="toaster" role="region" aria-label="Arifa" aria-live="polite" aria-relevant="additions text" aria-atomic="false" phx-hook="MojaUI.Components.Sonner.Sonner" data-slot="toaster" data-position="bottom-end" data-y="bottom" data-duration="4000" data-visible="3" class="pointer-events-none fixed z-50 w-[356px] max-w-[calc(100vw-2rem)] bottom-4 end-4 sm:bottom-6 sm:end-6">
+  <ol id="toaster-list" phx-update="ignore" data-slot="toaster-list" class="flex flex-col gap-[14px] ">
+  </ol>
+  <div id="toaster-flash" hidden>
+    
+  </div>
+  <template data-part="toast">
+    <li data-slot="toast" data-state="opening" tabindex="0" class="pointer-events-auto relative flex w-full items-center gap-1.5 rounded-lg border bg-popover p-4 text-[13px] text-popover-foreground shadow-lg transition-[opacity,translate,scale] duration-(--motion-base) ease-enter motion-reduce:transition-none data-[state=opening]:translate-y-4 data-[state=opening]:opacity-0 in-data-[y=top]:data-[state=opening]:-translate-y-4 data-[state=closed]:scale-97 data-[state=closed]:opacity-0">
+      <span data-part="icon" class="flex shrink-0 items-center" hidden></span>
+      <div class="flex min-w-0 flex-1 flex-col gap-0.5">
+        <div data-slot="toast-title" class="font-medium leading-normal"></div>
+        <div data-slot="toast-description" class="leading-snug text-muted-foreground" hidden>
+        </div>
+      </div>
+      <button type="button" data-slot="toast-action" class="inline-flex items-center justify-center font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) bg-secondary text-secondary-foreground hover:bg-secondary/80 h-6 gap-1 rounded-sm px-2 text-xs has-[&gt;svg]:px-1.5 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-3 ms-auto shrink-0" hidden></button>
+      <button type="button" data-slot="toast-close" aria-label="Funga" class="inline-flex size-6 shrink-0 items-center justify-center rounded-sm text-muted-foreground opacity-70 transition-opacity hover:bg-accent hover:text-accent-foreground hover:opacity-100 motion-reduce:transition-none">
+        <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0" aria-hidden="true">
+  
+  <path phx-r d="M18 6 6 18"></path>
+  <path phx-r d="m6 6 12 12"></path>
+
+</svg>
+      </button>
+    </li>
+  </template>
+  <template data-icon="success"><svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 size-4.5 stroke-popover fill-success" aria-hidden="true">
+  
+  <circle phx-r cx="12" cy="12" r="10"></circle>
+  <path phx-r d="m16 9-5.5 5.5L8 12"></path>
+
+</svg></template>
+  <template data-icon="info"><svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 size-4.5 stroke-popover fill-info" aria-hidden="true">
+  
+  <circle phx-r cx="12" cy="12" r="10"></circle>
+  <path phx-r d="M12 16v-4"></path>
+  <path phx-r d="M12 8h.01"></path>
+
+</svg></template>
+  <template data-icon="warning"><svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 size-4.5 stroke-popover fill-warning" aria-hidden="true">
+  
+  <path phx-r d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"></path>
+  <path phx-r d="M12 9v4"></path>
+  <path phx-r d="M12 17h.01"></path>
+
+</svg></template>
+  <template data-icon="error"><svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 size-4.5 stroke-popover fill-destructive" aria-hidden="true">
+  
+  <circle phx-r cx="12" cy="12" r="10"></circle>
+  <path phx-r d="m15 9-6 6"></path>
+  <path phx-r d="m9 9 6 6"></path>
+
+</svg></template>
+  <template data-icon="loading">
+    <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 animate-spin motion-reduce:animate-none" aria-hidden="true">
+  
+  <path phx-r d="M21 12a9 9 0 1 1-6.219-8.56"></path>
+
+</svg>
+  </template>
+</section>
+
+</div>
+</div>
+    <div id="phx-page-1" data-phx-session="page" data-phx-static=""><div phx-r id="docs-search-root" phx-hook="MojaUIDocsWeb.SearchLive.Search">
+  <div phx-r id="docs-search" data-moja-id="docs-search" class="contents" data-moja-root="attrs" data-moja-value="" data-moja-open="false" data-moja-items="">
+  
+  <ui-dialog phx-r class="contents" data-moja-el id="docs-search-dialog" pending-announcement="Inapakia" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;role&quot;,&quot;aria-*&quot;,&quot;data-*&quot;,&quot;tabindex&quot;,&quot;popover&quot;,&quot;open&quot;,&quot;inert&quot;,&quot;hidden&quot;,&quot;style&quot;]}]]">
+    <ui-dialog-trigger class="contents" id="docs-search-trigger" shortcut="mod+k" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;role&quot;,&quot;aria-*&quot;,&quot;data-*&quot;,&quot;tabindex&quot;,&quot;popover&quot;,&quot;open&quot;,&quot;inert&quot;,&quot;hidden&quot;,&quot;style&quot;]}]]">
+      <button type="button" id="docs-search-trigger-button" class="shrink-0 items-center gap-2 rounded-md text-sm whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50 h-9 px-4 py-2 has-[&gt;svg]:px-3 w-full justify-between font-normal text-muted-foreground hidden" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;role&quot;,&quot;aria-*&quot;,&quot;data-*&quot;,&quot;tabindex&quot;,&quot;popover&quot;,&quot;open&quot;,&quot;inert&quot;,&quot;hidden&quot;,&quot;style&quot;]}]]">
+        <span class="inline-flex min-w-0 items-center gap-2">
+          <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 opacity-50" aria-hidden="true">
+  
+  <path phx-r d="m21 21-4.34-4.34"></path>
+  <circle phx-r cx="11" cy="11" r="8"></circle>
+
+</svg>
+          <span class="truncate">
+            Tafuta…
+          </span>
+        </span>
+        <ui-dialog-shortcut id="docs-search-trigger-shortcut" class="ms-auto shrink-0 text-xs text-muted-foreground" phx-update="ignore" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;role&quot;,&quot;aria-*&quot;,&quot;data-*&quot;,&quot;tabindex&quot;,&quot;popover&quot;,&quot;open&quot;,&quot;inert&quot;,&quot;hidden&quot;,&quot;style&quot;]}]]"></ui-dialog-shortcut>
+      </button>
+    </ui-dialog-trigger>
+    <ui-dialog-backdrop phx-r hidden id="docs-search-backdrop" class="fixed inset-0 z-50 bg-black/50 transition-opacity duration-(--motion-base) ease-enter data-starting-style:opacity-0 data-ending-style:opacity-0 motion-reduce:transition-none" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;role&quot;,&quot;aria-*&quot;,&quot;data-*&quot;,&quot;tabindex&quot;,&quot;popover&quot;,&quot;open&quot;,&quot;inert&quot;,&quot;hidden&quot;,&quot;style&quot;]}]]">
+</ui-dialog-backdrop>
+<ui-dialog-content phx-r hidden id="docs-search-content" class="fixed start-1/2 z-50 grid w-full max-w-[calc(100%-2rem)] -translate-x-1/2 rtl:translate-x-1/2 gap-4 rounded-lg border bg-background shadow-lg duration-(--motion-base) ease-enter transition-[opacity,scale] data-starting-style:scale-95 data-starting-style:opacity-0 data-ending-style:scale-95 data-ending-style:opacity-0 motion-reduce:transition-none overflow-hidden p-0 top-[12svh] translate-y-0 sm:max-w-xl" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;role&quot;,&quot;aria-*&quot;,&quot;data-*&quot;,&quot;tabindex&quot;,&quot;popover&quot;,&quot;open&quot;,&quot;inert&quot;,&quot;hidden&quot;,&quot;style&quot;]}]]">
+  
+      <ui-dialog-title phx-r id="docs-search-title" class="text-lg leading-none font-semibold sr-only" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;role&quot;,&quot;aria-*&quot;,&quot;data-*&quot;,&quot;tabindex&quot;,&quot;popover&quot;,&quot;open&quot;,&quot;inert&quot;,&quot;hidden&quot;,&quot;style&quot;]}]]">
+  Tafuta kwenye nyaraka
+</ui-dialog-title>
+      <ui-dialog-description phx-r id="docs-search-description" class="text-sm text-muted-foreground sr-only" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;role&quot;,&quot;aria-*&quot;,&quot;data-*&quot;,&quot;tabindex&quot;,&quot;popover&quot;,&quot;open&quot;,&quot;inert&quot;,&quot;hidden&quot;,&quot;style&quot;]}]]">
+  Andika ili kupata ukurasa, kisha bonyeza Enter kuufungua.
+</ui-dialog-description>
+      <ui-command phx-r data-slot="command" id="docs-search-command" class="flex h-full w-full flex-col overflow-hidden rounded-md bg-popover text-popover-foreground **:data-[slot=command-input-wrapper]:h-12 [&amp;_[data-slot=command-input]]:h-12 [&amp;_[data-slot=command-input-wrapper]_svg]:size-5 [&amp;_[data-slot=command-item]]:px-2 [&amp;_[data-slot=command-item]]:py-3 [&amp;_[data-slot=command-item]_svg]:size-5 [&amp;_[data-slot=command-group]]:px-2 [&amp;_[data-slot=command-group-heading]]:px-2 [&amp;_[data-slot=command-group-heading]]:font-medium [&amp;_[data-slot=command-group-heading]]:text-muted-foreground [&amp;_[data-slot=&#39;command-group&#39;]:not([hidden])_~_[data-slot=&#39;command-group&#39;]]:pt-0" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;role&quot;,&quot;aria-*&quot;,&quot;data-*&quot;,&quot;tabindex&quot;,&quot;popover&quot;,&quot;open&quot;,&quot;inert&quot;,&quot;hidden&quot;,&quot;style&quot;]}]]">
+        
+    <div phx-r data-slot="command-input-wrapper" class="flex h-9 shrink-0 items-center gap-2 border-b px-3 has-[input:focus-visible]:border-ring">
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 opacity-50" aria-hidden="true">
+  
+  <path phx-r d="m21 21-4.34-4.34"></path>
+  <circle phx-r cx="11" cy="11" r="8"></circle>
+
+</svg>
+  <ui-command-input id="docs-search-command-input-wrap" class="contents" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;role&quot;,&quot;aria-*&quot;,&quot;data-*&quot;,&quot;tabindex&quot;,&quot;popover&quot;,&quot;open&quot;,&quot;inert&quot;,&quot;hidden&quot;,&quot;style&quot;]}]]">
+    <input id="docs-search-command-input" data-slot="command-input" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="Tafuta kwenye nyaraka…" placeholder="Tafuta kwenye nyaraka…" autofocus class="flex h-10 w-full min-w-0 rounded-md bg-transparent py-3 text-sm outline-hidden placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;role&quot;,&quot;aria-*&quot;,&quot;data-*&quot;,&quot;tabindex&quot;,&quot;popover&quot;,&quot;open&quot;,&quot;inert&quot;,&quot;hidden&quot;,&quot;style&quot;]}]]">
+  </ui-command-input>
+</div>
+    <ui-command-empty phx-r id="docs-search-command-empty" data-slot="command-empty" class="hidden text-center text-sm data-empty:block px-6 py-12" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;role&quot;,&quot;aria-*&quot;,&quot;data-*&quot;,&quot;tabindex&quot;,&quot;popover&quot;,&quot;open&quot;,&quot;inert&quot;,&quot;hidden&quot;,&quot;style&quot;]}]]">
+  
+      <span phx-r class="block font-medium">Hakuna ukurasa uliopatikana.</span>
+      <span phx-r class="mt-1 block text-muted-foreground">
+        Jaribu neno lingine, kama jina la kijenzi.
+      </span>
+    
+</ui-command-empty>
+    <ui-command-list phx-r id="docs-search-command-list" data-slot="command-list" class="block max-h-[300px] scroll-py-1 overflow-x-hidden overflow-y-auto h-[min(24rem,60svh)] max-h-none" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;role&quot;,&quot;aria-*&quot;,&quot;data-*&quot;,&quot;tabindex&quot;,&quot;popover&quot;,&quot;open&quot;,&quot;inert&quot;,&quot;hidden&quot;,&quot;style&quot;]}]]">
+  
+      
+      
+      
+    
+</ui-command-list>
+    <div phx-r class="flex items-center gap-4 border-t bg-muted/50 px-4 py-2.5 text-xs text-muted-foreground max-sm:hidden">
+      <span class="inline-flex items-center gap-1.5">
+        <kbd phx-r data-slot="kbd" class="pointer-events-none inline-flex h-5 w-fit min-w-5 items-center justify-center gap-1 rounded-xs px-1 font-sans text-xs font-medium text-muted-foreground select-none [&amp;_svg:not([class*=&#39;size-&#39;])]:size-3 [[data-slot=tooltip-content]_&amp;]:bg-background/20 [[data-slot=tooltip-content]_&amp;]:text-background dark:[[data-slot=tooltip-content]_&amp;]:bg-background/10 border bg-background">
+  ↵
+</kbd>
+        Fungua ukurasa
+      </span>
+      <span class="inline-flex items-center gap-1.5">
+        <kbd phx-r data-slot="kbd" class="pointer-events-none inline-flex h-5 w-fit min-w-5 items-center justify-center gap-1 rounded-xs px-1 font-sans text-xs font-medium text-muted-foreground select-none [&amp;_svg:not([class*=&#39;size-&#39;])]:size-3 [[data-slot=tooltip-content]_&amp;]:bg-background/20 [[data-slot=tooltip-content]_&amp;]:text-background dark:[[data-slot=tooltip-content]_&amp;]:bg-background/10 border bg-background">
+  ↑
+</kbd>
+        <kbd phx-r data-slot="kbd" class="pointer-events-none inline-flex h-5 w-fit min-w-5 items-center justify-center gap-1 rounded-xs px-1 font-sans text-xs font-medium text-muted-foreground select-none [&amp;_svg:not([class*=&#39;size-&#39;])]:size-3 [[data-slot=tooltip-content]_&amp;]:bg-background/20 [[data-slot=tooltip-content]_&amp;]:text-background dark:[[data-slot=tooltip-content]_&amp;]:bg-background/10 border bg-background">
+  ↓
+</kbd>
+        Sogea
+      </span>
+    </div>
+  
+      </ui-command>
+    
+  
+</ui-dialog-content>
+  </ui-dialog>
+
+</div>
+</div>
+</div>
+    
+  <script type="application/json" id="moja-static">{"code":true,"vsn":"1.2.18","search":["phx-page-1",["a","Elixir.MojaUIDocsWeb.SearchLive"]],"base":"/mojaui","backends":["Elixir.MojaUIDocs.Gettext","Elixir.MojaUI.Host.Gettext"],"files":{"search-en.json":"assets/search-en-2137d6d754.json","search-sw.json":"assets/search-sw-8713a57953.json"},"page":{"id":"phx-page-0","session":["m","locale","sw"],"title":"Ramani za joto","parts":[],"paths":[["/charts/heatmap",["m","type","heatmap"]]],"own":true,"view":["a","Elixir.MojaUIDocsWeb.ChartsLive"]},"locale":"sw","bar":"<aside phx-r id=\"site-theme-bar\" aria-label=\"Mandhari inayojaribiwa\" class=\"fixed inset-x-0 bottom-4 z-50 mx-auto flex w-fit max-w-[calc(100vw-2rem)] items-center gap-2 rounded-lg border bg-popover py-1.5 ps-4 pe-1.5 text-sm text-popover-foreground shadow-lg [body:has(#theme-builder)_&]:hidden\">\n  <span class=\"truncate\">Unajaribu mandhari kwenye tovuti hii.<\/span>\n  <a phx-r href=\"/mojaui/sw/themes/?preset=\u0001\" class=\"inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5\" data-size=\"sm\" data-slot=\"button\" data-variant=\"ghost\">\n  \n    Ibadilishe\n  \n<\/a>\n  <form phx-r action=\"/mojaui/theme/stop\" method=\"post\" onsubmit=\"this.elements.to.value = location.pathname\">\n  \n  <input name=\"_csrf_token\" type=\"hidden\" hidden value=\"Gz0UBQQ5SRdsPjJGNRQSBiIYTQAmIhtdOkAKljxy5Sk2mFzQo59peLhl\">\n  \n  <input phx-r type=\"hidden\" name=\"to\" value=\"/\">\n  <button phx-r type=\"submit\" class=\"inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) bg-primary text-primary-foreground hover:bg-primary/90 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5\" data-slot=\"button\" data-variant=\"default\" data-size=\"sm\">\n  Rudi kwenye kawaida\n<\/button>\n\n<\/form>\n<\/aside>","recorded":[["Elixir.MojaUIDocs.Examples","for_component/1",["chart"],["l",["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.AreaAxes"],["a","name"],"area_axes",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.AreaBasic"],["a","name"],"area_basic",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.AreaBrush"],["a","name"],"area_brush",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.AreaFade"],["a","name"],"area_fade",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.AreaGap"],["a","name"],"area_gap",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.AreaGlow"],["a","name"],"area_glow",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.AreaGoal"],["a","name"],"area_goal",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.AreaGradient"],["a","name"],"area_gradient",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.AreaInteractive"],["a","name"],"area_interactive",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.AreaLegend"],["a","name"],"area_legend",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.AreaLinear"],["a","name"],"area_linear",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.AreaOutline"],["a","name"],"area_outline",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.AreaPatterns"],["a","name"],"area_patterns",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.AreaPending"],["a","name"],"area_pending",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.AreaPercent"],["a","name"],"area_percent",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.AreaStacked"],["a","name"],"area_stacked",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.AreaStep"],["a","name"],"area_step",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.Background"],["a","name"],"background",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.Bar"],["a","name"],"bar",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.BarActive"],["a","name"],"bar_active",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.BarBlocks"],["a","name"],"bar_blocks",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.BarBrush"],["a","name"],"bar_brush",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.BarDuotone"],["a","name"],"bar_duotone",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.BarGlow"],["a","name"],"bar_glow",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.BarGradient"],["a","name"],"bar_gradient",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.BarHatched"],["a","name"],"bar_hatched",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.BarHighest"],["a","name"],"bar_highest",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.BarHorizontal"],["a","name"],"bar_horizontal",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.BarInteractive"],["a","name"],"bar_interactive",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.BarLabels"],["a","name"],"bar_labels",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.BarLabelsInside"],["a","name"],"bar_labels_inside",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.BarMixed"],["a","name"],"bar_mixed",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.BarMultiple"],["a","name"],"bar_multiple",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.BarNegative"],["a","name"],"bar_negative",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.BarOutline"],["a","name"],"bar_outline",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.BarPending"],["a","name"],"bar_pending",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.BarStacked"],["a","name"],"bar_stacked",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.BarTrack"],["a","name"],"bar_track",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.BarVertical"],["a","name"],"bar_vertical",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.ComposedAverage"],["a","name"],"composed_average",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.ComposedGoal"],["a","name"],"composed_goal",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.ComposedLastYear"],["a","name"],"composed_last_year",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.Donut"],["a","name"],"donut",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.DonutActive"],["a","name"],"donut_active",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.DonutHalf"],["a","name"],"donut_half",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.DonutRounded"],["a","name"],"donut_rounded",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.DonutSweep"],["a","name"],"donut_sweep",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.DonutText"],["a","name"],"donut_text",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.Group"],["a","name"],"group",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.HeatmapHours"],["a","name"],"heatmap_hours",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.HeatmapSteps"],["a","name"],"heatmap_steps",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.HeatmapValues"],["a","name"],"heatmap_values",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.HeatmapYear"],["a","name"],"heatmap_year",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.Legend"],["a","name"],"legend",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.LineAverage"],["a","name"],"line_average",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.LineAxes"],["a","name"],"line_axes",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.LineBasic"],["a","name"],"line_basic",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.LineDotColors"],["a","name"],"line_dot_colors",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.LineDots"],["a","name"],"line_dots",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.LineFlowing"],["a","name"],"line_flowing",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.LineForecast"],["a","name"],"line_forecast",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.LineGlow"],["a","name"],"line_glow",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.LineHighlight"],["a","name"],"line_highlight",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.LineInteractive"],["a","name"],"line_interactive",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.LineLabels"],["a","name"],"line_labels",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.LineLinear"],["a","name"],"line_linear",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.LineMultiple"],["a","name"],"line_multiple",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.LinePending"],["a","name"],"line_pending",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.LineShapes"],["a","name"],"line_shapes",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.LineStep"],["a","name"],"line_step",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.LineTrace"],["a","name"],"line_trace",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.Live"],["a","name"],"live",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.Loading"],["a","name"],"loading",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.PieBasic"],["a","name"],"pie_basic",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.PieInteractive"],["a","name"],"pie_interactive",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.PieLabels"],["a","name"],"pie_labels",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.PieLegend"],["a","name"],"pie_legend",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.PieNames"],["a","name"],"pie_names",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.PiePatterns"],["a","name"],"pie_patterns",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.PiePlain"],["a","name"],"pie_plain",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.PieRose"],["a","name"],"pie_rose",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.PieStacked"],["a","name"],"pie_stacked",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.Playground"],["a","name"],"playground",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.RadarBasic"],["a","name"],"radar_basic",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.RadarCircle"],["a","name"],"radar_circle",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.RadarCircleFilled"],["a","name"],"radar_circle_filled",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.RadarCirclePlain"],["a","name"],"radar_circle_plain",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.RadarDots"],["a","name"],"radar_dots",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.RadarFilled"],["a","name"],"radar_filled",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.RadarGlow"],["a","name"],"radar_glow",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.RadarLegend"],["a","name"],"radar_legend",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.RadarLines"],["a","name"],"radar_lines",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.RadarMultiple"],["a","name"],"radar_multiple",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.RadarNumbers"],["a","name"],"radar_numbers",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.RadarPatterns"],["a","name"],"radar_patterns",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.RadarPlain"],["a","name"],"radar_plain",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.RadarScale"],["a","name"],"radar_scale",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.RadialBar"],["a","name"],"radial_bar",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.RadialDial"],["a","name"],"radial_dial",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.RadialGauge"],["a","name"],"radial_gauge",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.RadialGlow"],["a","name"],"radial_glow",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.RadialGradient"],["a","name"],"radial_gradient",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.RadialGrid"],["a","name"],"radial_grid",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.RadialHalf"],["a","name"],"radial_half",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.RadialLabels"],["a","name"],"radial_labels",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.RadialStacked"],["a","name"],"radial_stacked",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.Reveal"],["a","name"],"reveal",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.SankeyBudget"],["a","name"],"sankey_budget",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.SankeyColumns"],["a","name"],"sankey_columns",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.SankeyOrders"],["a","name"],"sankey_orders",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.Select"],["a","name"],"select",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.TooltipBasic"],["a","name"],"tooltip_basic",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.TooltipCrosshair"],["a","name"],"tooltip_crosshair",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.TooltipFormatted"],["a","name"],"tooltip_formatted",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.TooltipGlass"],["a","name"],"tooltip_glass",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.TooltipInverse"],["a","name"],"tooltip_inverse",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.TooltipItem"],["a","name"],"tooltip_item",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.TooltipLine"],["a","name"],"tooltip_line",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.TooltipPercent"],["a","name"],"tooltip_percent",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.TooltipPlain"],["a","name"],"tooltip_plain",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.TooltipPlainBox"],["a","name"],"tooltip_plain_box",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.TooltipText"],["a","name"],"tooltip_text",["a","source"],""]]],["Elixir.MojaUIDocsWeb.ChartsLive","charts/1",["heatmap"],["l",["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.HeatmapHours"],["a","name"],"heatmap_hours",["a","source"],"defmodule MyAppWeb.ChartHeatmapHours do\n  use MyAppWeb, :live_component\n\n  import MyAppWeb.Components.UI.Card\n  import MyAppWeb.Components.UI.Chart\n\n  @impl true\n  def render(assigns) do\n    days = [\n      \"Mon\",\n      \"Tue\",\n      \"Wed\",\n      \"Thu\",\n      \"Fri\",\n      \"Sat\",\n      \"Sun\"\n    ]\n\n    hours = Enum.map(8..18, &String.pad_leading(\"#{&1}\", 2, \"0\"))\n    # Made-up numbers: busy in the morning and after four, quiet at the weekend.\n    calls =\n      for {_, d} <- Enum.with_index(days) do\n        for h <- 8..18 do\n          peak = 34 - 5 * min(abs(h - 10), abs(h - 16))\n          round(max(peak + rem(d * 7 + h * 5, 9), 2) * if(d > 4, do: 0.35, else: 1))\n        end\n      end\n\n    assigns =\n      assign(assigns,\n        headers: [\"Day\" | hours],\n        rows: Enum.zip_with(days, calls, &[&1 | &2]),\n        options: %{\n          tooltip: %{trigger: \"item\"},\n          grid: %{left: 8, right: 0, top: 8, bottom: 44},\n          xAxis: %{\n            type: \"category\",\n            data: hours,\n            axisLine: %{show: false},\n            splitLine: %{show: false}\n          },\n          yAxis: %{\n            type: \"category\",\n            data: days,\n            inverse: true,\n            axisLine: %{show: false},\n            splitLine: %{show: false}\n          },\n          visualMap: %{text: [\"Many\", \"Few\"]},\n          series: [\n            %{\n              name: \"Calls\",\n              type: \"heatmap\",\n              data:\n                for(\n                  {day, row} <- Enum.zip(days, calls),\n                  {hour, value} <- Enum.zip(hours, row),\n                  do: [hour, day, value]\n                )\n            }\n          ]\n        }\n      )\n\n    ~H\"\"\"\n    <div id={@id} class=\"w-full max-w-xl p-6\">\n      <.card>\n        <.card_header>\n          <.card_title>{title()}<\/.card_title>\n          <.card_description>{description()}<\/.card_description>\n        <\/.card_header>\n        <.card_content>\n          <.chart\n            id={\"#{@id}-chart\"}\n            class=\"h-72\"\n            label={description()}\n            headers={@headers}\n            rows={@rows}\n            options={@options}\n          />\n        <\/.card_content>\n        <.card_footer class=\"text-sm\">\n          Busiest at ten in the morning and at four in the afternoon.\n        <\/.card_footer>\n      <\/.card>\n    <\/div>\n    \"\"\"\n  end\nend\n"],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.HeatmapSteps"],["a","name"],"heatmap_steps",["a","source"],"defmodule MyAppWeb.ChartHeatmapSteps do\n  use MyAppWeb, :live_component\n\n  import MyAppWeb.Components.UI.Card\n  import MyAppWeb.Components.UI.Chart\n\n  @impl true\n  def render(assigns) do\n    days = [\n      \"Mon\",\n      \"Tue\",\n      \"Wed\",\n      \"Thu\",\n      \"Fri\",\n      \"Sat\",\n      \"Sun\"\n    ]\n\n    hours = Enum.map(8..18, &String.pad_leading(\"#{&1}\", 2, \"0\"))\n    # Made-up numbers: busy in the morning and after four, quiet at the weekend.\n    calls =\n      for {_, d} <- Enum.with_index(days) do\n        for h <- 8..18 do\n          peak = 34 - 5 * min(abs(h - 10), abs(h - 16))\n          round(max(peak + rem(d * 7 + h * 5, 9), 2) * if(d > 4, do: 0.35, else: 1))\n        end\n      end\n\n    assigns =\n      assign(assigns,\n        headers: [\"Day\" | hours],\n        rows: Enum.zip_with(days, calls, &[&1 | &2]),\n        options: %{\n          tooltip: %{trigger: \"item\"},\n          grid: %{left: 8, right: 0, top: 8, bottom: 44},\n          xAxis: %{\n            type: \"category\",\n            data: hours,\n            axisLine: %{show: false},\n            splitLine: %{show: false}\n          },\n          yAxis: %{\n            type: \"category\",\n            data: days,\n            inverse: true,\n            axisLine: %{show: false},\n            splitLine: %{show: false}\n          },\n          visualMap: %{\n            type: \"piecewise\",\n            itemWidth: 12,\n            itemHeight: 12,\n            itemGap: 10,\n            text: nil,\n            showLabel: true,\n            pieces: [\n              %{lt: 15, label: \"0–14\"},\n              %{gte: 15, lt: 25, label: \"15–24\"},\n              %{gte: 25, lt: 35, label: \"25–34\"},\n              %{gte: 35, label: \"35+\"}\n            ]\n          },\n          series: [\n            %{\n              name: \"Calls\",\n              type: \"heatmap\",\n              data:\n                for(\n                  {day, row} <- Enum.zip(days, calls),\n                  {hour, value} <- Enum.zip(hours, row),\n                  do: [hour, day, value]\n                ),\n              color: \"var(--chart-3)\"\n            }\n          ]\n        }\n      )\n\n    ~H\"\"\"\n    <div id={@id} class=\"w-full max-w-xl p-6\">\n      <.card>\n        <.card_header>\n          <.card_title>{title()}<\/.card_title>\n          <.card_description>{description()}<\/.card_description>\n        <\/.card_header>\n        <.card_content>\n          <.chart\n            id={\"#{@id}-chart\"}\n            class=\"h-72\"\n            label={description()}\n            headers={@headers}\n            rows={@rows}\n            options={@options}\n          />\n        <\/.card_content>\n        <.card_footer class=\"text-sm\">\n          Four steps are easier to name than a sliding scale.\n        <\/.card_footer>\n      <\/.card>\n    <\/div>\n    \"\"\"\n  end\nend\n"],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.HeatmapValues"],["a","name"],"heatmap_values",["a","source"],"defmodule MyAppWeb.ChartHeatmapValues do\n  use MyAppWeb, :live_component\n\n  import MyAppWeb.Components.UI.Card\n  import MyAppWeb.Components.UI.Chart\n\n  @impl true\n  def render(assigns) do\n    months = [\n      \"Jan\",\n      \"Feb\",\n      \"Mar\",\n      \"Apr\",\n      \"May\",\n      \"Jun\"\n    ]\n\n    shops = [\n      \"North\",\n      \"South\",\n      \"East\",\n      \"West\"\n    ]\n\n    orders = [\n      [42, 51, 47, 63, 70, 78],\n      [31, 28, 35, 33, 41, 38],\n      [58, 62, 66, 71, 69, 84],\n      [19, 24, 22, 30, 36, 45]\n    ]\n\n    assigns =\n      assign(assigns,\n        headers: [\"Shop\" | months],\n        rows: Enum.zip_with(shops, orders, &[&1 | &2]),\n        options: %{\n          tooltip: %{trigger: \"item\"},\n          grid: %{left: 8, right: 0, top: 8, bottom: 6},\n          xAxis: %{\n            type: \"category\",\n            data: months,\n            axisLine: %{show: false},\n            splitLine: %{show: false}\n          },\n          yAxis: %{\n            type: \"category\",\n            data: shops,\n            inverse: true,\n            axisLine: %{show: false},\n            splitLine: %{show: false}\n          },\n          visualMap: %{show: false},\n          series: [\n            %{\n              name: \"Orders\",\n              type: \"heatmap\",\n              itemStyle: %{borderRadius: 6},\n              label: %{show: true, fontWeight: 500},\n              # White on the full colour, the text colour on the light one.\n              data:\n                for(\n                  {shop, row} <- Enum.zip(shops, orders),\n                  {month, value} <- Enum.zip(months, row),\n                  do: %{\n                    value: [month, shop, value],\n                    label: %{color: if(value > 64, do: \"white\", else: \"var(--foreground)\")}\n                  }\n                )\n            }\n          ]\n        }\n      )\n\n    ~H\"\"\"\n    <div id={@id} class=\"w-full max-w-xl p-6\">\n      <.card>\n        <.card_header>\n          <.card_title>{title()}<\/.card_title>\n          <.card_description>{description()}<\/.card_description>\n        <\/.card_header>\n        <.card_content>\n          <.chart\n            id={\"#{@id}-chart\"}\n            class=\"h-60\"\n            label={description()}\n            headers={@headers}\n            rows={@rows}\n            options={@options}\n          />\n        <\/.card_content>\n        <.card_footer class=\"text-sm\">\n          East sells the most, and West has more than doubled.\n        <\/.card_footer>\n      <\/.card>\n    <\/div>\n    \"\"\"\n  end\nend\n"],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.HeatmapYear"],["a","name"],"heatmap_year",["a","source"],"defmodule MyAppWeb.ChartHeatmapYear do\n  use MyAppWeb, :live_component\n\n  import MyAppWeb.Components.UI.Card\n  import MyAppWeb.Components.UI.Chart\n\n  @impl true\n  def render(assigns) do\n    days = [\n      \"Mon\",\n      \"Tue\",\n      \"Wed\",\n      \"Thu\",\n      \"Fri\",\n      \"Sat\",\n      \"Sun\"\n    ]\n\n    dates = Date.range(~D[2026-01-01], ~D[2026-12-31])\n    # Made-up numbers: a quiet start, a busy end of the year, closed on Sunday.\n    orders =\n      for {date, i} <- Enum.with_index(dates), into: %{} do\n        weekday = Date.day_of_week(date)\n        busy = 3 + i / 25 + weekday + rem(i * 7 + div(i, 9) * 3, 5)\n        {date, if(weekday == 7, do: 0, else: round(busy))}\n      end\n\n    monday = Date.beginning_of_week(~D[2026-01-01])\n    weeks = for n <- 0..52, do: Date.add(monday, n * 7)\n\n    assigns =\n      assign(assigns,\n        headers: [\"Week from\" | days],\n        rows:\n          Enum.map(weeks, fn week ->\n            [Date.to_iso8601(week) | Enum.map(0..6, &orders[Date.add(week, &1)])]\n          end),\n        options: %{\n          tooltip: %{trigger: \"item\"},\n          calendar: %{\n            range: \"2026\",\n            cellSize: [\"auto\", 15],\n            left: 48,\n            # The names start with Sunday, whichever day the week starts with.\n            dayLabel: %{nameMap: [List.last(days) | Enum.drop(days, -1)]}\n          },\n          visualMap: %{\n            left: 48,\n            text: [\"Many\", \"Few\"]\n          },\n          series: [\n            %{\n              name: \"Orders\",\n              type: \"heatmap\",\n              coordinateSystem: \"calendar\",\n              itemStyle: %{borderRadius: 3},\n              data: Enum.map(dates, &[Date.to_iso8601(&1), orders[&1]])\n            }\n          ]\n        }\n      )\n\n    ~H\"\"\"\n    <div id={@id} class=\"w-full max-w-5xl p-6\">\n      <.card>\n        <.card_header>\n          <.card_title>{title()}<\/.card_title>\n          <.card_description>{description()}<\/.card_description>\n        <\/.card_header>\n        <.card_content>\n          <p class=\"mb-2 text-xs text-muted-foreground lg:hidden\">\n            The year is wider than the screen: scroll sideways.\n          <\/p>\n          <div\n            tabindex=\"0\"\n            role=\"region\"\n            aria-label=\"A year of orders, scrolls sideways\"\n            class=\"overflow-x-auto\"\n          >\n            <div class=\"mx-auto min-w-3xl\">\n              <.chart\n                id={\"#{@id}-chart\"}\n                class=\"h-44\"\n                label={description()}\n                headers={@headers}\n                rows={@rows}\n                options={@options}\n              />\n            <\/div>\n          <\/div>\n        <\/.card_content>\n        <.card_footer class=\"text-sm\">\n          Quiet in January, busy in December, closed on Sundays.\n        <\/.card_footer>\n      <\/.card>\n    <\/div>\n    \"\"\"\n  end\nend\n"]]]],"shared":[]}</script></body>
+</html>

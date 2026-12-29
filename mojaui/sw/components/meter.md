@@ -193,6 +193,8 @@ Kujaza hubadilika kuanzia asilimia 80 ya kikomo (`data-state="warn"`) na kuwa `d
 | `label` | `string` | `nil` | The accessible name (`aria-label`). Required: a meter has no text of its own. |
 | `valuetext` | `string` | `nil` | The level in words for a screen reader (`aria-valuetext`), such as "80%". Defaults to `value / max`. |
 | `show_text` | `boolean` | `false` | Write `value / max` beside the track. |
+| `size` | `"sm" \| "default" \| "lg"` | `"default"` | kimo: `sm`, `default` au `lg`. |
+| `animate` | `boolean` | `false` | upau unajaa kutoka mwanzo unapoonekana mara ya kwanza. |
 | `class` | `any` | `nil` |  |
 | `rest` | `global` | `—` | Spread on the root element. |
 

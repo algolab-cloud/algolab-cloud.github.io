@@ -445,6 +445,73 @@ defmodule MyAppWeb.TreeStates do
 end
 ```
 
+### Mistari ya matawi, safu fupi na mwendo
+
+Mstari chini ya kila tawi lililofunguliwa, safu fupi kwa paneli ya pembeni, na vitu vinavyoingia.
+
+```elixir
+defmodule MyAppWeb.TreeLooks do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Tree
+
+  @impl true
+  def mount(socket), do: {:ok, assign(socket, folder: "letters", open: ["office"])}
+
+  @impl true
+  def handle_event("pick", %{"value" => value}, socket),
+    do: {:noreply, assign(socket, :folder, value)}
+
+  def handle_event("open", %{"open" => open}, socket),
+    do: {:noreply, assign(socket, :open, open)}
+
+  defp items do
+    [
+      %{
+        value: "office",
+        label: "Office",
+        icon: "folder",
+        children: [
+          %{value: "letters", label: "Letters", icon: "file"},
+          %{value: "invoices", label: "Invoices", icon: "file"},
+          %{
+            value: "staff",
+            label: "Staff",
+            icon: "folder",
+            children: [
+              %{value: "leave", label: "Leave requests", icon: "file"},
+              %{value: "contracts", label: "Contracts", icon: "file"}
+            ]
+          }
+        ]
+      },
+      %{value: "archive", label: "Old files", icon: "file"}
+    ]
+  end
+
+  @impl true
+  def render(assigns) do
+    ~H"""
+    <div id={@id} class="w-full max-w-xs">
+      <.tree
+        id="tree-looks"
+        label="Folders"
+        items={items()}
+        value={@folder}
+        open={@open}
+        guides
+        size="sm"
+        animate
+        on_change="pick"
+        on_open_change="open"
+        target={@myself}
+      />
+    </div>
+    """
+  end
+end
+```
+
 ## Kuhusu
 
 Kimejengwa juu ya mti wa UI SDK (`import "moja_ui/tree"`). Inabaki hai, ili seva iweze kuongeza vitu kwenye tawi. Hook iliyo ndani ya kijenzi (`phx-hook=".Tree"`) hulinganisha sehemu za fomu na matawi ambayo seva imeweka alama au kufungua.
@@ -467,6 +534,8 @@ Kimejengwa juu ya mti wa UI SDK (`import "moja_ui/tree"`). Inabaki hai, ili seva
 
 `open` huorodhesha matawi yaliyofunguliwa. Iache ili kivinjari kikumbuke; itoe, pamoja na `on_open_change`, seva ikiyamiliki. Tawi la `lazy` hutuma `on_load` linapofunguliwa mara ya kwanza. Jibu kwa kuweka `children` kwenye kitu hicho. Ikishindikana weka `failed`. Baada ya sekunde kumi bila jibu huhesabiwa kuwa imeshindikana.
 
+`guides` huchora mstari chini ya kila tawi lililofunguliwa. `size="sm"` hupunguza kimo cha mistari, kwa paneli ya pembeni. Ukiwa na `animate` vitu vya tawi huingia linapofunguka.
+
 ## Marejeo ya API
 
 ### `<.tree>`
@@ -487,6 +556,9 @@ Kimejengwa juu ya mti wa UI SDK (`import "moja_ui/tree"`). Inabaki hai, ili seva
 | `on_open_change` | `any` | `nil` | la matawi yaliyofunguliwa. |
 | `on_load` | `any` | `nil` | la kupakia tawi. |
 | `target` | `any` | `nil` | `phx-target` ya matukio. |
+| `guides` | `boolean` | `false` | huchora mstari chini ya kila tawi lililofunguliwa. |
+| `size` | `"default" \| "sm"` | `"default"` | `sm`: mistari ya 28 px, kwa paneli ya pembeni. Kwenye simu hubaki na kimo chake. |
+| `animate` | `boolean` | `false` | vitu vya tawi huingia linapofunguka. |
 | `class` | `any` | `nil` | madarasa ya ziada kwenye mti. |
 | `rest` | `global` | `—` | sifa nyingine kwenye kifuniko. `aria-describedby` huenda kwenye mti. |
 

@@ -445,6 +445,73 @@ defmodule MyAppWeb.TreeStates do
 end
 ```
 
+### Lines, low rows and movement
+
+A line down each open branch, lower rows for a side panel, and items that come in.
+
+```elixir
+defmodule MyAppWeb.TreeLooks do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Tree
+
+  @impl true
+  def mount(socket), do: {:ok, assign(socket, folder: "letters", open: ["office"])}
+
+  @impl true
+  def handle_event("pick", %{"value" => value}, socket),
+    do: {:noreply, assign(socket, :folder, value)}
+
+  def handle_event("open", %{"open" => open}, socket),
+    do: {:noreply, assign(socket, :open, open)}
+
+  defp items do
+    [
+      %{
+        value: "office",
+        label: "Office",
+        icon: "folder",
+        children: [
+          %{value: "letters", label: "Letters", icon: "file"},
+          %{value: "invoices", label: "Invoices", icon: "file"},
+          %{
+            value: "staff",
+            label: "Staff",
+            icon: "folder",
+            children: [
+              %{value: "leave", label: "Leave requests", icon: "file"},
+              %{value: "contracts", label: "Contracts", icon: "file"}
+            ]
+          }
+        ]
+      },
+      %{value: "archive", label: "Old files", icon: "file"}
+    ]
+  end
+
+  @impl true
+  def render(assigns) do
+    ~H"""
+    <div id={@id} class="w-full max-w-xs">
+      <.tree
+        id="tree-looks"
+        label="Folders"
+        items={items()}
+        value={@folder}
+        open={@open}
+        guides
+        size="sm"
+        animate
+        on_change="pick"
+        on_open_change="open"
+        target={@myself}
+      />
+    </div>
+    """
+  end
+end
+```
+
 ## About
 
 Built on UI SDK's tree (`import "moja_ui/tree"`). It stays live, so the server
@@ -475,6 +542,12 @@ dash. `choice="none"` is for navigation: `value` marks the current page.
 `field`, the value also goes into hidden inputs, so `phx-change` and submit
 send it; with several, the name ends in `[]`, and nothing checked sends one
 empty string (which `Ecto.Changeset.cast/4` drops).
+
+### Looks
+
+`guides` draws a line down each open branch, which helps the eye in a deep tree.
+`size="sm"` makes the rows lower, for a side panel. With `animate` the items of a branch
+come in when it opens.
 
 ### Open branches and loading
 
@@ -508,6 +581,9 @@ failed.
 | `on_open_change` | `any` | `nil` | Event name or `%JS{}`; receives `%{"id" => id, "open" => values}`. |
 | `on_load` | `any` | `nil` | Event name or `%JS{}`; receives `%{"id" => id, "value" => branch}`. |
 | `target` | `any` | `nil` | `phx-target` for the events. |
+| `guides` | `boolean` | `false` | Draws a line down each open branch. |
+| `size` | `"default" \| "sm"` | `"default"` | `sm`: rows of 28 px, for a side panel. On a phone they keep their height. |
+| `animate` | `boolean` | `false` | The items of a branch come in when it opens. |
 | `class` | `any` | `nil` | Merged onto the tree element. |
 | `rest` | `global` | `—` | Spread on the wrapper. `aria-describedby` goes to the tree. |
 

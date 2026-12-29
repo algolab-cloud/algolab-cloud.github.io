@@ -200,6 +200,8 @@ start edge, so it fills from the right in `dir="rtl"`.
 | `label` | `string` | `nil` | The accessible name (`aria-label`). Required: a meter has no text of its own. |
 | `valuetext` | `string` | `nil` | The level in words for a screen reader (`aria-valuetext`), such as "80%". Defaults to `value / max`. |
 | `show_text` | `boolean` | `false` | Write `value / max` beside the track. |
+| `size` | `"sm" \| "default" \| "lg"` | `"default"` | The height: `sm` is 4 px, `default` 8 px and `lg` 12 px. |
+| `animate` | `boolean` | `false` | The bar fills from nothing when it first shows. A later change always moves. |
 | `class` | `any` | `nil` |  |
 | `rest` | `global` | `—` | Spread on the root element. |
 

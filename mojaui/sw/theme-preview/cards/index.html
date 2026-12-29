@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="page">
     <link rel="icon" type="image/svg+xml" href="/mojaui/sw/favicon.svg">
-    <title phx-r data-default="MojaUI" data-suffix=" · MojaUI">Onyesho · MojaUI</title>
+    <title phx-r data-default="mojaui" data-suffix=" · mojaui">Onyesho · mojaui</title>
 
     <script>
       (() => {
@@ -55,14 +55,14 @@
         };
       })();
     </script>
-    <link phx-track-static rel="stylesheet" href="/mojaui/assets/css/app-a5cb30b121.css">
+    <link phx-track-static rel="stylesheet" href="/mojaui/assets/css/app-09168ab491.css">
 
     <style id="site-theme">
 :root {
   --accent: oklch(0.97 0 0);
   --accent-foreground: oklch(0.205 0 0);
   --background: oklch(1 0 0);
-  --border: oklch(0.922 0 0);
+  --border: oklch(0.145 0 0 / 8%);
   --border-width: 1px;
   --card: oklch(1 0 0);
   --card-foreground: oklch(0.145 0 0);
@@ -73,16 +73,16 @@
   --chart-5: oklch(0.675 0.2 300);
   --density: 0.25rem;
   --destructive: oklch(0.577 0.245 27.325);
-  --elevation-1: 0 1px 2px 0 rgb(0 0 0 / 0.05);
-  --elevation-2: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
-  --elevation-3: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
-  --elevation-4: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+  --elevation-1: 0 0 0 0 transparent;
+  --elevation-2: 0 1px 2px 0 rgb(0 0 0 / 0.03);
+  --elevation-3: 0 6px 20px -8px rgb(0 0 0 / 0.1);
+  --elevation-4: 0 16px 40px -16px rgb(0 0 0 / 0.16);
   --font-body: initial;
   --font-heading: initial;
   --foreground: oklch(0.145 0 0);
   --info: oklch(0.546 0.245 262.881);
   --info-foreground: oklch(0.985 0 0);
-  --input: oklch(0.922 0 0);
+  --input: oklch(0.145 0 0 / 14%);
   --link: var(--primary);
   --menu: var(--popover);
   --menu-accent: var(--accent);
@@ -93,20 +93,21 @@
   --menu-destructive: var(--destructive);
   --menu-foreground: var(--popover-foreground);
   --menu-muted-foreground: var(--muted-foreground);
+  --motion: 1;
   --muted: oklch(0.97 0 0);
   --muted-foreground: oklch(0.54 0 0);
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.145 0 0);
   --primary: oklch(0.205 0 0);
   --primary-foreground: oklch(0.985 0 0);
-  --radius: 0.625rem;
+  --radius: 0.875rem;
   --ring: oklch(0.556 0 0);
   --secondary: oklch(0.97 0 0);
   --secondary-foreground: oklch(0.205 0 0);
   --sidebar: oklch(0.985 0 0);
   --sidebar-accent: oklch(0.97 0 0);
   --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
+  --sidebar-border: oklch(0.145 0 0 / 8%);
   --sidebar-foreground: oklch(0.145 0 0);
   --sidebar-primary: oklch(0.205 0 0);
   --sidebar-primary-foreground: oklch(0.985 0 0);
@@ -121,7 +122,7 @@
   --accent: oklch(0.269 0 0);
   --accent-foreground: oklch(0.985 0 0);
   --background: oklch(0.145 0 0);
-  --border: oklch(1 0 0 / 10%);
+  --border: oklch(1 0 0 / 7%);
   --card: oklch(0.205 0 0);
   --card-foreground: oklch(0.985 0 0);
   --chart-1: oklch(0.525 0.21 260);
@@ -133,7 +134,7 @@
   --foreground: oklch(0.985 0 0);
   --info: oklch(0.707 0.165 254.624);
   --info-foreground: oklch(0.145 0 0);
-  --input: oklch(1 0 0 / 15%);
+  --input: oklch(1 0 0 / 13%);
   --link: var(--primary);
   --menu: var(--popover);
   --menu-accent: var(--accent);
@@ -155,7 +156,7 @@
   --sidebar: oklch(0.205 0 0);
   --sidebar-accent: oklch(0.269 0 0);
   --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
+  --sidebar-border: oklch(1 0 0 / 7%);
   --sidebar-foreground: oklch(0.985 0 0);
   --sidebar-primary: oklch(0.488 0.243 264.376);
   --sidebar-primary-foreground: oklch(0.985 0 0);
@@ -167,7 +168,7 @@
 }
 
     </style>
-    <script defer src="/mojaui/assets/js/static-ba62dbf39f.js" data-echarts="/mojaui/assets/js/echarts-da44d01710.js"></script><script defer src="/mojaui/assets/js/site-efaeda9e3b.js"></script><script defer src="/mojaui/assets/js/site-sw-b988bf2c1b.js"></script><script defer src="/mojaui/assets/js/page-423-38ba36ad1a.js"></script><script defer src="/mojaui/assets/js/page-423-sw-ad3432d430.js"></script>
+    <script defer src="/mojaui/assets/js/static-659e4a9e54.js" data-echarts="/mojaui/assets/js/echarts-c7f1db78b2.js"></script><script defer src="/mojaui/assets/js/site-b033bcab8b.js"></script><script defer src="/mojaui/assets/js/site-sw-51d025bbd7.js"></script><script defer src="/mojaui/assets/js/page-540-e146e435c2.js"></script><script defer src="/mojaui/assets/js/page-540-sw-91d8f21faa.js"></script>
   <script>
   try {
     const css = parent.document.getElementById("theme-builder")?.dataset.css;
@@ -178,24 +179,28 @@
   <body class="min-h-svh bg-background text-foreground antialiased">
     <div id="phx-page-0" data-phx-main data-phx-session="page" data-phx-static=""><main phx-r id="scene-cards" aria-label="Onyesho" class="gap-6 bg-muted/50 p-4 *:mb-6 *:break-inside-avoid sm:columns-2 md:p-6 lg:columns-3">
   <h1 class="sr-only">Kadi</h1>
-  <div phx-r data-slot="card" data-size="default" class="group/card flex flex-col gap-[var(--card-spacing)] rounded-xl border bg-card py-[var(--card-spacing)] text-card-foreground shadow-sm [--card-spacing:1.5rem]">
+  <div phx-r data-slot="card" data-variant="default" data-size="default" class="group/card flex flex-col gap-[var(--card-spacing)] rounded-xl bg-card py-[var(--card-spacing)] text-card-foreground [--card-spacing:1.5rem] border shadow-sm [--card-bar-y:0px] [--card-panel-y:0px]">
   
-  <div phx-r data-slot="card-header" class="@container/card-header grid auto-rows-min grid-rows-[auto_auto] items-start gap-2 px-[var(--card-spacing)] has-data-[slot=card-action]:grid-cols-[1fr_auto] [.border-b]:pb-[var(--card-spacing)]">
+  <div phx-r data-slot="card-header" class="@container/card-header grid auto-rows-min grid-rows-[auto_auto] items-start gap-2 px-[var(--card-spacing)] py-[var(--card-bar-y)] has-data-[slot=card-action]:grid-cols-[1fr_auto] [.border-b]:pb-[var(--card-spacing)]">
   
     <div phx-r data-slot="card-title" class="leading-none font-semibold group-data-[size=sm]/card:text-sm">
-  Malipo yaliyopokelewa
+  
+    Malipo yaliyopokelewa
+  
 </div>
     <div phx-r data-slot="card-description" class="text-sm text-muted-foreground">
   Miezi sita iliyopita, kwa milioni
 </div>
   
 </div>
-  <div phx-r data-slot="card-content" class="px-[var(--card-spacing)] grid gap-4">
+  <div phx-r data-slot="card-content" class="px-[var(--card-spacing)] py-[var(--card-panel-y)] grid gap-4">
   
     <div phx-r id="scene-bars" data-slot="chart" class="relative w-full h-48">
   
-  <div role="img" aria-label="Malipo yaliyopokelewa" class="h-full w-full">
-    <div id="scene-bars-canvas" phx-hook="MojaUI.Components.Chart.Chart" phx-update="ignore" data-options="{&quot;series&quot;:[{&quot;data&quot;:[2.1,2.9,2.4,3.4,1.9,4.2],&quot;type&quot;:&quot;bar&quot;,&quot;itemStyle&quot;:{&quot;borderRadius&quot;:4}}],&quot;tooltip&quot;:{&quot;trigger&quot;:&quot;axis&quot;},&quot;grid&quot;:{&quot;left&quot;:0,&quot;right&quot;:0,&quot;top&quot;:8,&quot;bottom&quot;:0,&quot;containLabel&quot;:true},&quot;xAxis&quot;:{&quot;data&quot;:[&quot;Jan&quot;,&quot;Feb&quot;,&quot;Mac&quot;,&quot;Apr&quot;,&quot;Mei&quot;,&quot;Jun&quot;],&quot;type&quot;:&quot;category&quot;},&quot;yAxis&quot;:{&quot;type&quot;:&quot;value&quot;,&quot;show&quot;:false}}" data-renderer="svg" data-missing="Chati haikuweza kuchorwa kwa sababu maktaba ya chati haijapakiwa." class="h-full w-full">
+  
+  
+  <div role="img" aria-label="Malipo yaliyopokelewa" class="relative h-full w-full transition-opacity duration-(--motion-base) ">
+    <div id="scene-bars-canvas" phx-hook="MojaUI.Components.Chart.Chart" phx-update="ignore" data-options="{&quot;series&quot;:[{&quot;data&quot;:[2.1,2.9,2.4,3.4,1.9,4.2],&quot;type&quot;:&quot;bar&quot;,&quot;itemStyle&quot;:{&quot;borderRadius&quot;:4}}],&quot;tooltip&quot;:{&quot;trigger&quot;:&quot;axis&quot;},&quot;grid&quot;:{&quot;left&quot;:0,&quot;right&quot;:0,&quot;top&quot;:8,&quot;bottom&quot;:0,&quot;containLabel&quot;:true},&quot;xAxis&quot;:{&quot;data&quot;:[&quot;Jan&quot;,&quot;Feb&quot;,&quot;Mac&quot;,&quot;Apr&quot;,&quot;Mei&quot;,&quot;Jun&quot;],&quot;type&quot;:&quot;category&quot;},&quot;yAxis&quot;:{&quot;type&quot;:&quot;value&quot;,&quot;show&quot;:false}}" data-look="{&quot;trace&quot;:false,&quot;group&quot;:null,&quot;loading&quot;:false,&quot;dots&quot;:null,&quot;reveal&quot;:&quot;none&quot;,&quot;highlight&quot;:false,&quot;tooltip&quot;:&quot;card&quot;,&quot;legend&quot;:&quot;auto&quot;,&quot;fill&quot;:null,&quot;stroke&quot;:null,&quot;glow&quot;:false,&quot;brush&quot;:false,&quot;legendShape&quot;:&quot;dot&quot;}" data-renderer="svg" data-missing="Chati haikuweza kuchorwa kwa sababu maktaba ya chati haijapakiwa." class="h-full w-full">
     </div>
   </div>
   <div class="sr-only" data-slot="chart-table">
@@ -251,21 +256,23 @@
     </div>
   
 </div>
-  <div phx-r data-slot="card-footer" class="flex items-center px-[var(--card-spacing)] [.border-t]:pt-[var(--card-spacing)]">
+  <div phx-r data-slot="card-footer" class="flex items-center px-[var(--card-spacing)] py-[var(--card-bar-y)] [.border-t]:pt-[var(--card-spacing)]">
   
-    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 bg-primary text-primary-foreground hover:bg-primary/90 h-9 px-4 py-2 has-[&gt;svg]:px-3 w-full" data-slot="button" data-variant="default" data-size="default">
+    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) bg-primary text-primary-foreground hover:bg-primary/90 h-9 px-4 py-2 has-[&gt;svg]:px-3 w-full" data-slot="button" data-variant="default" data-size="default">
   Tazama ripoti nzima
 </button>
   
 </div>
 
 </div>
-  <div phx-r data-slot="card" data-size="default" class="group/card flex flex-col gap-[var(--card-spacing)] rounded-xl border bg-card py-[var(--card-spacing)] text-card-foreground shadow-sm [--card-spacing:1.5rem]">
+  <div phx-r data-slot="card" data-variant="default" data-size="default" class="group/card flex flex-col gap-[var(--card-spacing)] rounded-xl bg-card py-[var(--card-spacing)] text-card-foreground [--card-spacing:1.5rem] border shadow-sm [--card-bar-y:0px] [--card-panel-y:0px]">
   
-  <div phx-r data-slot="card-header" class="@container/card-header grid auto-rows-min grid-rows-[auto_auto] items-start gap-2 px-[var(--card-spacing)] has-data-[slot=card-action]:grid-cols-[1fr_auto] [.border-b]:pb-[var(--card-spacing)]">
+  <div phx-r data-slot="card-header" class="@container/card-header grid auto-rows-min grid-rows-[auto_auto] items-start gap-2 px-[var(--card-spacing)] py-[var(--card-bar-y)] has-data-[slot=card-action]:grid-cols-[1fr_auto] [.border-b]:pb-[var(--card-spacing)]">
   
     <div phx-r data-slot="card-title" class="leading-none font-semibold group-data-[size=sm]/card:text-sm">
-  Wakati wa kulipwa
+  
+    Wakati wa kulipwa
+  
 </div>
     <div phx-r data-slot="card-description" class="text-sm text-muted-foreground">
   
@@ -274,16 +281,17 @@
 </div>
   
 </div>
-  <div phx-r data-slot="card-content" class="px-[var(--card-spacing)] grid gap-5">
+  <div phx-r data-slot="card-content" class="px-[var(--card-spacing)] py-[var(--card-panel-y)] grid gap-5">
   
     <div phx-r id="scene-currency-sg2wi" data-moja-id="scene-currency" class="" data-moja-root="ignore" phx-update="ignore" data-moja-value="tzs" data-moja-open="false" data-moja-items="" data-moja-describedby="" data-moja-invalid="false" data-moja-select>
   
   <ui-select phx-r data-moja-el id="scene-currency" name="currency" default-value="tzs" placeholder="Chagua chaguo">
-    <ui-select-label class="sr-only">Sarafu</ui-select-label>
+    <ui-select-label id="scene-currency-label" class="sr-only">Sarafu</ui-select-label>
     <ui-select-trigger>
-      <button type="button" id="scene-currency-trigger" data-size="default" class="flex items-center justify-between gap-2 rounded-md border border-input bg-transparent px-3 py-1 text-sm whitespace-nowrap shadow-xs transition-[color,box-shadow] disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 data-placeholder:text-muted-foreground dark:bg-input/30 dark:hover:bg-input/50 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 [&amp;_svg:not([class*=&#39;text-&#39;])]:text-muted-foreground h-9 w-full">
+      <button type="button" id="scene-currency-trigger" data-size="default" aria-labelledby="scene-currency-label" class="flex items-center justify-between gap-2 rounded-md border border-input bg-transparent px-3 py-1 text-sm whitespace-nowrap shadow-xs transition-[color,box-shadow] disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 data-placeholder:text-muted-foreground dark:bg-input/30 dark:hover:bg-input/50 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 [&amp;_svg:not([class*=&#39;text-&#39;])]:text-muted-foreground h-9 w-full">
         <ui-select-value class="line-clamp-1 flex items-center gap-2 data-placeholder:text-muted-foreground in-[ui-select:not(:defined)]:hidden"></ui-select-value>
-        <span aria-hidden="true" class="hidden truncate in-[ui-select:not(:defined)]:block">
+        
+        <span class="hidden truncate in-[ui-select:not(:defined)]:block">
           Shilingi ya Tanzania
         </span>
         <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 size-4 opacity-50" aria-hidden="true">
@@ -293,7 +301,7 @@
 </svg>
       </button>
     </ui-select-trigger>
-    <ui-select-content id="scene-currency-content" side="bottom" align="start" side-offset="4" hidden class="relative z-50 m-0 max-h-(--available-height) min-w-(--anchor-width) origin-(--transform-origin) overflow-x-hidden overflow-y-auto rounded-md border bg-popover p-1 text-popover-foreground shadow-md">
+    <ui-select-content id="scene-currency-content" side="bottom" align="start" side-offset="4" hidden class="relative z-50 m-0 max-h-(--available-height) min-w-(--anchor-width) origin-(--transform-origin) overflow-x-hidden overflow-y-auto rounded-md border bg-popover p-1 text-popover-foreground shadow-md transition-[opacity,scale] duration-(--motion-fast) ease-enter data-starting-style:scale-95 data-starting-style:opacity-0 data-ending-style:scale-95 data-ending-style:opacity-0">
       
         
             <ui-select-item phx-r value="tzs" class="relative flex w-full cursor-default items-center gap-2 rounded-sm py-1.5 ps-2 pe-8 text-sm outline-hidden select-none data-highlighted:bg-accent data-highlighted:text-accent-foreground data-disabled:pointer-events-none data-disabled:opacity-50 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 [&amp;_svg:not([class*=&#39;text-&#39;])]:text-muted-foreground">
@@ -354,6 +362,7 @@
     
 </label>
     
+    
       <textarea phx-r id="scene-note" data-slot="textarea" class="flex field-sizing-content min-h-16 w-full rounded-md border border-input bg-transparent px-3 py-2 text-base shadow-xs transition-[color,box-shadow] outline-none placeholder:text-muted-foreground focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 aria-invalid:focus-visible:ring-destructive md:text-sm dark:bg-input/30 dark:aria-invalid:ring-destructive/40" placeholder="Kwa taarifa ya benki">
 </textarea>
     
@@ -363,24 +372,26 @@
 </div>
   
 </div>
-  <div phx-r data-slot="card-footer" class="flex items-center px-[var(--card-spacing)] [.border-t]:pt-[var(--card-spacing)] gap-2">
+  <div phx-r data-slot="card-footer" class="flex items-center px-[var(--card-spacing)] py-[var(--card-bar-y)] [.border-t]:pt-[var(--card-spacing)] gap-2">
   
-    <button phx-r type="button" class="inline-flex items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 bg-primary text-primary-foreground hover:bg-primary/90 h-9 px-4 py-2 has-[&gt;svg]:px-3 flex-1" data-slot="button" data-variant="default" data-size="default">
+    <button phx-r type="button" class="inline-flex items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) bg-primary text-primary-foreground hover:bg-primary/90 h-9 px-4 py-2 has-[&gt;svg]:px-3 flex-1" data-slot="button" data-variant="default" data-size="default">
   Hifadhi
 </button>
-    <button phx-r type="button" class="inline-flex items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50 h-9 px-4 py-2 has-[&gt;svg]:px-3 flex-1" data-slot="button" data-variant="outline" data-size="default">
+    <button phx-r type="button" class="inline-flex items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50 h-9 px-4 py-2 has-[&gt;svg]:px-3 flex-1" data-slot="button" data-variant="outline" data-size="default">
   Ghairi
 </button>
   
 </div>
 
 </div>
-  <div phx-r data-slot="card" data-size="default" class="group/card flex flex-col gap-[var(--card-spacing)] rounded-xl border bg-card py-[var(--card-spacing)] text-card-foreground shadow-sm [--card-spacing:1.5rem]">
+  <div phx-r data-slot="card" data-variant="default" data-size="default" class="group/card flex flex-col gap-[var(--card-spacing)] rounded-xl bg-card py-[var(--card-spacing)] text-card-foreground [--card-spacing:1.5rem] border shadow-sm [--card-bar-y:0px] [--card-panel-y:0px]">
   
-  <div phx-r data-slot="card-header" class="@container/card-header grid auto-rows-min grid-rows-[auto_auto] items-start gap-2 px-[var(--card-spacing)] has-data-[slot=card-action]:grid-cols-[1fr_auto] [.border-b]:pb-[var(--card-spacing)]">
+  <div phx-r data-slot="card-header" class="@container/card-header grid auto-rows-min grid-rows-[auto_auto] items-start gap-2 px-[var(--card-spacing)] py-[var(--card-bar-y)] has-data-[slot=card-action]:grid-cols-[1fr_auto] [.border-b]:pb-[var(--card-spacing)]">
   
     <div phx-r data-slot="card-title" class="leading-none font-semibold group-data-[size=sm]/card:text-sm">
-  Akiba
+  
+    Akiba
+  
 </div>
     <div phx-r data-slot="card-action" class="col-start-2 row-span-2 row-start-1 self-start justify-self-end">
   
@@ -391,7 +402,7 @@
 </div>
   
 </div>
-  <div phx-r data-slot="card-content" class="px-[var(--card-spacing)] grid gap-5">
+  <div phx-r data-slot="card-content" class="px-[var(--card-spacing)] py-[var(--card-panel-y)] grid gap-5">
   
     <div phx-r class="flex items-center gap-3">
       <span class="grid size-9 shrink-0 place-items-center rounded-md bg-muted">
@@ -404,8 +415,8 @@
           <span class="font-medium">Friji mpya</span>
           <span class="text-muted-foreground tabular-nums">TZS 910,000</span>
         </div>
-        <div phx-r role="progressbar" aria-label="Friji mpya" aria-valuemin="0" aria-valuemax="100" aria-valuenow="65" data-slot="progress" data-state="loading" class="relative h-2 w-full overflow-hidden rounded-full bg-primary/20">
-  <div data-slot="progress-indicator" style="width: 65%" class="h-full bg-primary transition-all"></div>
+        <div phx-r role="progressbar" aria-label="Friji mpya" aria-valuemin="0" aria-valuemax="100" aria-valuenow="65" data-slot="progress" data-state="loading" class="relative w-full overflow-hidden rounded-full h-2 bg-primary/20">
+  <div data-slot="progress-indicator" style="width: 65%" class="h-full rounded-full transition-[width] duration-(--motion-slow) ease-enter bg-primary"></div>
 </div>
       </div>
     </div><div phx-r class="flex items-center gap-3">
@@ -419,8 +430,8 @@
           <span class="font-medium">Ada ya shule</span>
           <span class="text-muted-foreground tabular-nums">TZS 480,000</span>
         </div>
-        <div phx-r role="progressbar" aria-label="Ada ya shule" aria-valuemin="0" aria-valuemax="100" aria-valuenow="82" data-slot="progress" data-state="loading" class="relative h-2 w-full overflow-hidden rounded-full bg-primary/20">
-  <div data-slot="progress-indicator" style="width: 82%" class="h-full bg-primary transition-all"></div>
+        <div phx-r role="progressbar" aria-label="Ada ya shule" aria-valuemin="0" aria-valuemax="100" aria-valuenow="82" data-slot="progress" data-state="loading" class="relative w-full overflow-hidden rounded-full h-2 bg-primary/20">
+  <div data-slot="progress-indicator" style="width: 82%" class="h-full rounded-full transition-[width] duration-(--motion-slow) ease-enter bg-primary"></div>
 </div>
       </div>
     </div><div phx-r class="flex items-center gap-3">
@@ -434,8 +445,8 @@
           <span class="font-medium">Duka la pili</span>
           <span class="text-muted-foreground tabular-nums">TZS 2,150,000</span>
         </div>
-        <div phx-r role="progressbar" aria-label="Duka la pili" aria-valuemin="0" aria-valuemax="100" aria-valuenow="24" data-slot="progress" data-state="loading" class="relative h-2 w-full overflow-hidden rounded-full bg-primary/20">
-  <div data-slot="progress-indicator" style="width: 24%" class="h-full bg-primary transition-all"></div>
+        <div phx-r role="progressbar" aria-label="Duka la pili" aria-valuemin="0" aria-valuemax="100" aria-valuenow="24" data-slot="progress" data-state="loading" class="relative w-full overflow-hidden rounded-full h-2 bg-primary/20">
+  <div data-slot="progress-indicator" style="width: 24%" class="h-full rounded-full transition-[width] duration-(--motion-slow) ease-enter bg-primary"></div>
 </div>
       </div>
     </div>
@@ -443,12 +454,14 @@
 </div>
 
 </div>
-  <div phx-r data-slot="card" data-size="default" class="group/card flex flex-col gap-[var(--card-spacing)] rounded-xl border bg-card py-[var(--card-spacing)] text-card-foreground shadow-sm [--card-spacing:1.5rem]">
+  <div phx-r data-slot="card" data-variant="default" data-size="default" class="group/card flex flex-col gap-[var(--card-spacing)] rounded-xl bg-card py-[var(--card-spacing)] text-card-foreground [--card-spacing:1.5rem] border shadow-sm [--card-bar-y:0px] [--card-panel-y:0px]">
   
-  <div phx-r data-slot="card-header" class="@container/card-header grid auto-rows-min grid-rows-[auto_auto] items-start gap-2 px-[var(--card-spacing)] has-data-[slot=card-action]:grid-cols-[1fr_auto] [.border-b]:pb-[var(--card-spacing)]">
+  <div phx-r data-slot="card-header" class="@container/card-header grid auto-rows-min grid-rows-[auto_auto] items-start gap-2 px-[var(--card-spacing)] py-[var(--card-bar-y)] has-data-[slot=card-action]:grid-cols-[1fr_auto] [.border-b]:pb-[var(--card-spacing)]">
   
     <div phx-r data-slot="card-title" class="leading-none font-semibold group-data-[size=sm]/card:text-sm">
-  Timu
+  
+    Timu
+  
 </div>
     <div phx-r data-slot="card-description" class="text-sm text-muted-foreground">
   
@@ -457,11 +470,11 @@
 </div>
   
 </div>
-  <div phx-r data-slot="card-content" class="px-[var(--card-spacing)]">
+  <div phx-r data-slot="card-content" class="px-[var(--card-spacing)] py-[var(--card-panel-y)]">
   
     <div phx-r data-slot="item-group" class="group/item-group flex flex-col">
   
-      <div phx-r class="group/item flex flex-wrap items-center rounded-md border border-transparent text-sm transition-colors duration-100 bg-transparent gap-2.5 py-3 px-0" data-slot="item" data-variant="default" data-size="sm">
+      <div phx-r class="group/item flex flex-wrap items-center rounded-md border border-transparent text-sm transition-colors duration-(--motion-fast) bg-transparent gap-2.5 py-3 px-0" data-slot="item" data-variant="default" data-size="sm">
   
         <div phx-r data-slot="item-media" data-variant="default" class="flex shrink-0 items-center justify-center gap-2 group-has-[[data-slot=item-description]]/item:translate-y-0.5 group-has-[[data-slot=item-description]]/item:self-start [&amp;_svg]:pointer-events-none bg-transparent">
   
@@ -494,7 +507,7 @@
         
 </div>
       
-</div><div phx-r class="group/item flex flex-wrap items-center rounded-md border border-transparent text-sm transition-colors duration-100 bg-transparent gap-2.5 py-3 px-0" data-slot="item" data-variant="default" data-size="sm">
+</div><div phx-r class="group/item flex flex-wrap items-center rounded-md border border-transparent text-sm transition-colors duration-(--motion-fast) bg-transparent gap-2.5 py-3 px-0" data-slot="item" data-variant="default" data-size="sm">
   
         <div phx-r data-slot="item-media" data-variant="default" class="flex shrink-0 items-center justify-center gap-2 group-has-[[data-slot=item-description]]/item:translate-y-0.5 group-has-[[data-slot=item-description]]/item:self-start [&amp;_svg]:pointer-events-none bg-transparent">
   
@@ -527,7 +540,7 @@
         
 </div>
       
-</div><div phx-r class="group/item flex flex-wrap items-center rounded-md border border-transparent text-sm transition-colors duration-100 bg-transparent gap-2.5 py-3 px-0" data-slot="item" data-variant="default" data-size="sm">
+</div><div phx-r class="group/item flex flex-wrap items-center rounded-md border border-transparent text-sm transition-colors duration-(--motion-fast) bg-transparent gap-2.5 py-3 px-0" data-slot="item" data-variant="default" data-size="sm">
   
         <div phx-r data-slot="item-media" data-variant="default" class="flex shrink-0 items-center justify-center gap-2 group-has-[[data-slot=item-description]]/item:translate-y-0.5 group-has-[[data-slot=item-description]]/item:self-start [&amp;_svg]:pointer-events-none bg-transparent">
   
@@ -565,9 +578,9 @@
 </div>
   
 </div>
-  <div phx-r data-slot="card-footer" class="flex items-center px-[var(--card-spacing)] [.border-t]:pt-[var(--card-spacing)]">
+  <div phx-r data-slot="card-footer" class="flex items-center px-[var(--card-spacing)] py-[var(--card-bar-y)] [.border-t]:pt-[var(--card-spacing)]">
   
-    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 bg-secondary text-secondary-foreground hover:bg-secondary/80 h-9 px-4 py-2 has-[&gt;svg]:px-3 w-full" data-slot="button" data-variant="secondary" data-size="default">
+    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) bg-secondary text-secondary-foreground hover:bg-secondary/80 h-9 px-4 py-2 has-[&gt;svg]:px-3 w-full" data-slot="button" data-variant="secondary" data-size="default">
   
       <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0" aria-hidden="true">
   
@@ -581,16 +594,18 @@
 </div>
 
 </div>
-  <div phx-r data-slot="card" data-size="default" class="group/card flex flex-col gap-[var(--card-spacing)] rounded-xl border bg-card py-[var(--card-spacing)] text-card-foreground shadow-sm [--card-spacing:1.5rem]">
+  <div phx-r data-slot="card" data-variant="default" data-size="default" class="group/card flex flex-col gap-[var(--card-spacing)] rounded-xl bg-card py-[var(--card-spacing)] text-card-foreground [--card-spacing:1.5rem] border shadow-sm [--card-bar-y:0px] [--card-panel-y:0px]">
   
-  <div phx-r data-slot="card-header" class="@container/card-header grid auto-rows-min grid-rows-[auto_auto] items-start gap-2 px-[var(--card-spacing)] has-data-[slot=card-action]:grid-cols-[1fr_auto] [.border-b]:pb-[var(--card-spacing)]">
+  <div phx-r data-slot="card-header" class="@container/card-header grid auto-rows-min grid-rows-[auto_auto] items-start gap-2 px-[var(--card-spacing)] py-[var(--card-bar-y)] has-data-[slot=card-action]:grid-cols-[1fr_auto] [.border-b]:pb-[var(--card-spacing)]">
   
     <div phx-r data-slot="card-title" class="leading-none font-semibold group-data-[size=sm]/card:text-sm">
-  Ujumbe
+  
+    Ujumbe
+  
 </div>
   
 </div>
-  <div phx-r data-slot="card-content" class="px-[var(--card-spacing)] flex flex-col gap-3">
+  <div phx-r data-slot="card-content" class="px-[var(--card-spacing)] py-[var(--card-panel-y)] flex flex-col gap-3">
   
     <div phx-r data-slot="bubble" data-variant="muted" data-align="start" class="group/bubble relative flex w-fit max-w-[80%] min-w-0 flex-col gap-1 group-data-[align=end]/message:self-end data-[align=end]:self-end data-[variant=ghost]:max-w-full *:data-[slot=bubble-content]:bg-muted [&amp;&gt;[data-slot=bubble-content]:is(button,a):hover]:bg-[color-mix(in_oklch,var(--muted),var(--foreground)_5%)]">
   
@@ -614,8 +629,8 @@
     
 </div>
     <form phx-r id="scene-reply" phx-submit="send" class="flex gap-2 pt-2">
-      <input phx-r type="text" id="scene-reply-text" name="text" value="" data-slot="input" class="w-full min-w-0 rounded-md border border-input bg-transparent px-3 py-1 text-base shadow-xs transition-[color,box-shadow] outline-none selection:bg-primary selection:text-primary-foreground file:inline-flex file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 md:text-sm dark:bg-input/30 focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring aria-invalid:border-destructive aria-invalid:ring-destructive/20 aria-invalid:focus-visible:ring-destructive dark:aria-invalid:ring-destructive/40 h-9 file:h-7" aria-label="Jibu lako" placeholder="Andika jibu">
-      <button phx-r type="submit" class="inline-flex shrink-0 items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 bg-primary text-primary-foreground hover:bg-primary/90 h-9 px-4 py-2 has-[&gt;svg]:px-3" data-slot="button" data-variant="default" data-size="default">
+      <input phx-r type="text" id="scene-reply-text" name="text" value="" data-slot="input" class="w-full min-w-0 rounded-md border border-input bg-transparent px-3 py-1 text-base shadow-xs transition-[color,box-shadow] outline-none selection:bg-primary selection:text-primary-foreground file:inline-flex file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 md:text-sm dark:bg-input/30 focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring aria-invalid:border-destructive aria-invalid:ring-destructive/20 aria-invalid:focus-visible:ring-destructive dark:aria-invalid:ring-destructive/40 h-9 file:h-7" placeholder="Andika jibu" aria-label="Jibu lako">
+      <button phx-r type="submit" class="inline-flex shrink-0 items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) bg-primary text-primary-foreground hover:bg-primary/90 h-9 px-4 py-2 has-[&gt;svg]:px-3" data-slot="button" data-variant="default" data-size="default">
   Tuma
 </button>
     </form>
@@ -623,30 +638,32 @@
 </div>
 
 </div>
-  <div phx-r data-slot="card" data-size="default" class="group/card flex flex-col gap-[var(--card-spacing)] rounded-xl border bg-card py-[var(--card-spacing)] text-card-foreground shadow-sm [--card-spacing:1.5rem]">
+  <div phx-r data-slot="card" data-variant="default" data-size="default" class="group/card flex flex-col gap-[var(--card-spacing)] rounded-xl bg-card py-[var(--card-spacing)] text-card-foreground [--card-spacing:1.5rem] border shadow-sm [--card-bar-y:0px] [--card-panel-y:0px]">
   
-  <div phx-r data-slot="card-header" class="@container/card-header grid auto-rows-min grid-rows-[auto_auto] items-start gap-2 px-[var(--card-spacing)] has-data-[slot=card-action]:grid-cols-[1fr_auto] [.border-b]:pb-[var(--card-spacing)]">
+  <div phx-r data-slot="card-header" class="@container/card-header grid auto-rows-min grid-rows-[auto_auto] items-start gap-2 px-[var(--card-spacing)] py-[var(--card-bar-y)] has-data-[slot=card-action]:grid-cols-[1fr_auto] [.border-b]:pb-[var(--card-spacing)]">
   
     <div phx-r data-slot="card-title" class="leading-none font-semibold group-data-[size=sm]/card:text-sm">
-  Simu za leo
+  
+    Simu za leo
+  
 </div>
   
 </div>
-  <div phx-r data-slot="card-content" class="px-[var(--card-spacing)]">
+  <div phx-r data-slot="card-content" class="px-[var(--card-spacing)] py-[var(--card-panel-y)]">
   
     <div phx-r id="scene-calls" data-moja-id="scene-calls" class="contents" data-moja-root="attrs" data-moja-value="all" data-moja-open="false" data-moja-items="">
   
   <ui-tabs phx-r data-moja-el id="scene-calls-tabs" default-value="all" orientation="horizontal" activation="automatic" data-orientation="horizontal" class="group/tabs flex gap-2 data-[orientation=horizontal]:flex-col" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;role&quot;,&quot;aria-*&quot;,&quot;data-*&quot;,&quot;tabindex&quot;,&quot;popover&quot;,&quot;open&quot;,&quot;inert&quot;,&quot;hidden&quot;,&quot;style&quot;]}]]">
     
-      <ui-tabs-list phx-r id="scene-calls-list" aria-label="Simu" data-variant="default" class="group/tabs-list inline-flex items-center justify-center rounded-lg p-[3px] text-muted-foreground group-data-[orientation=horizontal]/tabs:h-9 group-data-[orientation=vertical]/tabs:h-fit group-data-[orientation=vertical]/tabs:flex-col data-[variant=line]:rounded-none bg-muted w-full" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;role&quot;,&quot;aria-*&quot;,&quot;data-*&quot;,&quot;tabindex&quot;,&quot;popover&quot;,&quot;open&quot;,&quot;inert&quot;,&quot;hidden&quot;,&quot;style&quot;]}]]">
+      <ui-tabs-list phx-r id="scene-calls-list" data-slide="default" aria-label="Simu" data-variant="default" class="group/tabs-list inline-flex items-center justify-center rounded-lg p-[3px] text-muted-foreground group-data-[orientation=horizontal]/tabs:h-9 group-data-[orientation=vertical]/tabs:h-fit group-data-[orientation=vertical]/tabs:flex-col data-[variant=line]:rounded-none bg-muted w-full" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;role&quot;,&quot;aria-*&quot;,&quot;data-*&quot;,&quot;tabindex&quot;,&quot;popover&quot;,&quot;open&quot;,&quot;inert&quot;,&quot;hidden&quot;,&quot;style&quot;]}]]">
   
         <ui-tabs-tab phx-r class="contents" id="scene-calls-trigger-all" value="all" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;role&quot;,&quot;aria-*&quot;,&quot;data-*&quot;,&quot;tabindex&quot;,&quot;popover&quot;,&quot;open&quot;,&quot;inert&quot;,&quot;hidden&quot;,&quot;style&quot;]}]]">
-  <button type="button" id="scene-calls-trigger-all-button" class="relative inline-flex h-[calc(100%-1px)] flex-1 items-center justify-center gap-1.5 rounded-md border border-transparent px-2 py-1 text-sm font-medium whitespace-nowrap text-foreground/60 transition-all group-data-[orientation=vertical]/tabs:w-full group-data-[orientation=vertical]/tabs:justify-start hover:text-foreground disabled:pointer-events-none disabled:opacity-50 data-disabled:pointer-events-none data-disabled:opacity-50 group-data-[variant=default]/tabs-list:data-selected:shadow-sm group-data-[variant=line]/tabs-list:data-selected:shadow-none dark:text-muted-foreground dark:hover:text-foreground [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 group-data-[variant=line]/tabs-list:bg-transparent group-data-[variant=line]/tabs-list:data-selected:bg-transparent dark:group-data-[variant=line]/tabs-list:data-selected:border-transparent dark:group-data-[variant=line]/tabs-list:data-selected:bg-transparent data-selected:bg-background data-selected:text-foreground dark:data-selected:border-input dark:data-selected:bg-input/30 dark:data-selected:text-foreground after:absolute after:bg-foreground after:opacity-0 after:transition-opacity group-data-[orientation=horizontal]/tabs:after:inset-x-0 group-data-[orientation=horizontal]/tabs:after:bottom-[-5px] group-data-[orientation=horizontal]/tabs:after:h-0.5 group-data-[orientation=vertical]/tabs:after:inset-y-0 group-data-[orientation=vertical]/tabs:after:-end-1 group-data-[orientation=vertical]/tabs:after:w-0.5 group-data-[variant=line]/tabs-list:data-selected:after:opacity-100" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;role&quot;,&quot;aria-*&quot;,&quot;data-*&quot;,&quot;tabindex&quot;,&quot;popover&quot;,&quot;open&quot;,&quot;inert&quot;,&quot;hidden&quot;,&quot;style&quot;]}]]">
+  <button type="button" id="scene-calls-trigger-all-button" class="relative inline-flex h-[calc(100%-1px)] flex-1 items-center justify-center gap-1.5 rounded-md border border-transparent px-2 py-1 text-sm font-medium whitespace-nowrap text-foreground/60 transition-colors duration-(--motion-base) group-data-[orientation=vertical]/tabs:w-full group-data-[orientation=vertical]/tabs:justify-start hover:text-foreground disabled:pointer-events-none disabled:opacity-50 data-disabled:pointer-events-none data-disabled:opacity-50 group-data-[variant=default]/tabs-list:data-selected:shadow-sm group-data-[variant=line]/tabs-list:data-selected:shadow-none dark:text-muted-foreground dark:hover:text-foreground [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 group-data-[variant=line]/tabs-list:bg-transparent group-data-[variant=line]/tabs-list:data-selected:bg-transparent dark:group-data-[variant=line]/tabs-list:data-selected:border-transparent dark:group-data-[variant=line]/tabs-list:data-selected:bg-transparent data-selected:bg-background data-selected:text-foreground dark:data-selected:border-input dark:data-selected:bg-input/30 dark:data-selected:text-foreground after:absolute after:bg-foreground after:opacity-0 after:transition-opacity group-data-[orientation=horizontal]/tabs:after:inset-x-0 group-data-[orientation=horizontal]/tabs:after:bottom-[-5px] group-data-[orientation=horizontal]/tabs:after:h-0.5 group-data-[orientation=vertical]/tabs:after:inset-y-0 group-data-[orientation=vertical]/tabs:after:-end-1 group-data-[orientation=vertical]/tabs:after:w-0.5 group-data-[variant=line]/tabs-list:data-selected:after:opacity-100" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;role&quot;,&quot;aria-*&quot;,&quot;data-*&quot;,&quot;tabindex&quot;,&quot;popover&quot;,&quot;open&quot;,&quot;inert&quot;,&quot;hidden&quot;,&quot;style&quot;]}]]">
     Zote
   </button>
 </ui-tabs-tab>
         <ui-tabs-tab phx-r class="contents" id="scene-calls-trigger-missed" value="missed" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;role&quot;,&quot;aria-*&quot;,&quot;data-*&quot;,&quot;tabindex&quot;,&quot;popover&quot;,&quot;open&quot;,&quot;inert&quot;,&quot;hidden&quot;,&quot;style&quot;]}]]">
-  <button type="button" id="scene-calls-trigger-missed-button" class="relative inline-flex h-[calc(100%-1px)] flex-1 items-center justify-center gap-1.5 rounded-md border border-transparent px-2 py-1 text-sm font-medium whitespace-nowrap text-foreground/60 transition-all group-data-[orientation=vertical]/tabs:w-full group-data-[orientation=vertical]/tabs:justify-start hover:text-foreground disabled:pointer-events-none disabled:opacity-50 data-disabled:pointer-events-none data-disabled:opacity-50 group-data-[variant=default]/tabs-list:data-selected:shadow-sm group-data-[variant=line]/tabs-list:data-selected:shadow-none dark:text-muted-foreground dark:hover:text-foreground [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 group-data-[variant=line]/tabs-list:bg-transparent group-data-[variant=line]/tabs-list:data-selected:bg-transparent dark:group-data-[variant=line]/tabs-list:data-selected:border-transparent dark:group-data-[variant=line]/tabs-list:data-selected:bg-transparent data-selected:bg-background data-selected:text-foreground dark:data-selected:border-input dark:data-selected:bg-input/30 dark:data-selected:text-foreground after:absolute after:bg-foreground after:opacity-0 after:transition-opacity group-data-[orientation=horizontal]/tabs:after:inset-x-0 group-data-[orientation=horizontal]/tabs:after:bottom-[-5px] group-data-[orientation=horizontal]/tabs:after:h-0.5 group-data-[orientation=vertical]/tabs:after:inset-y-0 group-data-[orientation=vertical]/tabs:after:-end-1 group-data-[orientation=vertical]/tabs:after:w-0.5 group-data-[variant=line]/tabs-list:data-selected:after:opacity-100" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;role&quot;,&quot;aria-*&quot;,&quot;data-*&quot;,&quot;tabindex&quot;,&quot;popover&quot;,&quot;open&quot;,&quot;inert&quot;,&quot;hidden&quot;,&quot;style&quot;]}]]">
+  <button type="button" id="scene-calls-trigger-missed-button" class="relative inline-flex h-[calc(100%-1px)] flex-1 items-center justify-center gap-1.5 rounded-md border border-transparent px-2 py-1 text-sm font-medium whitespace-nowrap text-foreground/60 transition-colors duration-(--motion-base) group-data-[orientation=vertical]/tabs:w-full group-data-[orientation=vertical]/tabs:justify-start hover:text-foreground disabled:pointer-events-none disabled:opacity-50 data-disabled:pointer-events-none data-disabled:opacity-50 group-data-[variant=default]/tabs-list:data-selected:shadow-sm group-data-[variant=line]/tabs-list:data-selected:shadow-none dark:text-muted-foreground dark:hover:text-foreground [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 group-data-[variant=line]/tabs-list:bg-transparent group-data-[variant=line]/tabs-list:data-selected:bg-transparent dark:group-data-[variant=line]/tabs-list:data-selected:border-transparent dark:group-data-[variant=line]/tabs-list:data-selected:bg-transparent data-selected:bg-background data-selected:text-foreground dark:data-selected:border-input dark:data-selected:bg-input/30 dark:data-selected:text-foreground after:absolute after:bg-foreground after:opacity-0 after:transition-opacity group-data-[orientation=horizontal]/tabs:after:inset-x-0 group-data-[orientation=horizontal]/tabs:after:bottom-[-5px] group-data-[orientation=horizontal]/tabs:after:h-0.5 group-data-[orientation=vertical]/tabs:after:inset-y-0 group-data-[orientation=vertical]/tabs:after:-end-1 group-data-[orientation=vertical]/tabs:after:w-0.5 group-data-[variant=line]/tabs-list:data-selected:after:opacity-100" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;role&quot;,&quot;aria-*&quot;,&quot;data-*&quot;,&quot;tabindex&quot;,&quot;popover&quot;,&quot;open&quot;,&quot;inert&quot;,&quot;hidden&quot;,&quot;style&quot;]}]]">
     
           Zilizokosa kujibiwa
         
@@ -718,7 +735,7 @@
 </div>
 
 </div>
-  <div phx-r data-slot="card" data-size="default" class="group/card flex flex-col gap-[var(--card-spacing)] rounded-xl border bg-card py-[var(--card-spacing)] text-card-foreground shadow-sm [--card-spacing:1.5rem] items-center">
+  <div phx-r data-slot="card" data-variant="default" data-size="default" class="group/card flex flex-col gap-[var(--card-spacing)] rounded-xl bg-card py-[var(--card-spacing)] text-card-foreground [--card-spacing:1.5rem] border shadow-sm [--card-bar-y:0px] [--card-panel-y:0px] items-center">
   
   <div phx-r id="scene-days-751mi" data-moja-id="scene-days" class="" data-moja-root="ignore" phx-update="ignore" data-moja-value="2027-01-14" data-moja-open="false" data-moja-items="" aria-label="Siku ya kupeleka">
   
@@ -726,7 +743,7 @@
   <div class="relative" style="--weeks:5">
     <div class="absolute inset-x-0 top-0 flex w-full items-center justify-between gap-1">
       <ui-calendar-previous>
-        <button type="button" id="scene-days-previous" aria-label="Mwezi uliopita" class="inline-flex shrink-0 items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-(--cell-size) p-0 select-none aria-disabled:opacity-50">
+        <button type="button" id="scene-days-previous" aria-label="Mwezi uliopita" class="inline-flex shrink-0 items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-(--cell-size) p-0 select-none aria-disabled:opacity-50">
           <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 size-4 rtl:rotate-180" aria-hidden="true">
   
   <path phx-r d="m15 18-6-6 6-6"></path>
@@ -735,7 +752,7 @@
         </button>
       </ui-calendar-previous>
       <ui-calendar-next>
-        <button type="button" id="scene-days-next" aria-label="Mwezi ujao" class="inline-flex shrink-0 items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-(--cell-size) p-0 select-none aria-disabled:opacity-50">
+        <button type="button" id="scene-days-next" aria-label="Mwezi ujao" class="inline-flex shrink-0 items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-(--cell-size) p-0 select-none aria-disabled:opacity-50">
           <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 size-4 rtl:rotate-180" aria-hidden="true">
   
   <path phx-r d="m9 18 6-6-6-6"></path>
@@ -777,16 +794,18 @@
 </div>
 
 </div>
-  <div phx-r data-slot="card" data-size="default" class="group/card flex flex-col gap-[var(--card-spacing)] rounded-xl border bg-card py-[var(--card-spacing)] text-card-foreground shadow-sm [--card-spacing:1.5rem]">
+  <div phx-r data-slot="card" data-variant="default" data-size="default" class="group/card flex flex-col gap-[var(--card-spacing)] rounded-xl bg-card py-[var(--card-spacing)] text-card-foreground [--card-spacing:1.5rem] border shadow-sm [--card-bar-y:0px] [--card-panel-y:0px]">
   
-  <div phx-r data-slot="card-header" class="@container/card-header grid auto-rows-min grid-rows-[auto_auto] items-start gap-2 px-[var(--card-spacing)] has-data-[slot=card-action]:grid-cols-[1fr_auto] [.border-b]:pb-[var(--card-spacing)]">
+  <div phx-r data-slot="card-header" class="@container/card-header grid auto-rows-min grid-rows-[auto_auto] items-start gap-2 px-[var(--card-spacing)] py-[var(--card-bar-y)] has-data-[slot=card-action]:grid-cols-[1fr_auto] [.border-b]:pb-[var(--card-spacing)]">
   
     <div phx-r data-slot="card-title" class="leading-none font-semibold group-data-[size=sm]/card:text-sm">
-  Nijulishe kuhusu
+  
+    Nijulishe kuhusu
+  
 </div>
   
 </div>
-  <div phx-r data-slot="card-content" class="px-[var(--card-spacing)]">
+  <div phx-r data-slot="card-content" class="px-[var(--card-spacing)] py-[var(--card-panel-y)]">
   <div phx-r class="grid gap-4">
   <label class="flex items-center gap-3 text-sm">
     <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="shrink-0 size-4 text-muted-foreground">
@@ -795,7 +814,10 @@
     <span class="flex-1">Oda mpya</span> <span phx-r data-slot="switch-wrapper" class="relative inline-flex shrink-0 group-data-[orientation=horizontal]/field:order-first">
   <input type="hidden" name="new-order" value="false">
   <input type="checkbox" role="switch" id="scene-new-order" name="new-order" value="true" checked data-slot="switch" data-size="default" class="peer inline-flex shrink-0 appearance-none items-center rounded-full border border-transparent bg-muted-foreground/80 shadow-xs transition-[color,background-color,border-color,box-shadow] disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 checked:bg-primary dark:bg-muted-foreground/65 dark:checked:bg-primary dark:aria-invalid:ring-destructive/40 h-[1.15rem] w-8">
-  <span data-slot="switch-thumb" class="pointer-events-none absolute start-px top-1/2 block -translate-y-1/2 rounded-full bg-background ring-0 transition-transform dark:bg-foreground dark:peer-checked:bg-primary-foreground size-4 peer-checked:translate-x-[calc(100%-2px)] rtl:peer-checked:-translate-x-[calc(100%-2px)]"></span>
+  <span data-slot="switch-thumb" class="pointer-events-none absolute flex items-center justify-center top-1/2 -translate-y-1/2 rounded-full bg-background ring-0 transition-[translate,width] duration-(--motion-base) ease-enter dark:bg-foreground dark:peer-checked:bg-primary-foreground start-px size-4 peer-checked:translate-x-[calc(100%-2px)] rtl:peer-checked:-translate-x-[calc(100%-2px)] peer-enabled:peer-active:w-5 peer-enabled:peer-checked:peer-active:translate-x-[calc(60%-2px)] rtl:peer-enabled:peer-checked:peer-active:-translate-x-[calc(60%-2px)]">
+    
+    
+  </span>
 </span>
   </label><label class="flex items-center gap-3 text-sm">
     <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="shrink-0 size-4 text-muted-foreground">
@@ -804,7 +826,10 @@
     <span class="flex-1">Simu iliyokosa kujibiwa</span> <span phx-r data-slot="switch-wrapper" class="relative inline-flex shrink-0 group-data-[orientation=horizontal]/field:order-first">
   <input type="hidden" name="missed-call" value="false">
   <input type="checkbox" role="switch" id="scene-missed-call" name="missed-call" value="true" checked data-slot="switch" data-size="default" class="peer inline-flex shrink-0 appearance-none items-center rounded-full border border-transparent bg-muted-foreground/80 shadow-xs transition-[color,background-color,border-color,box-shadow] disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 checked:bg-primary dark:bg-muted-foreground/65 dark:checked:bg-primary dark:aria-invalid:ring-destructive/40 h-[1.15rem] w-8">
-  <span data-slot="switch-thumb" class="pointer-events-none absolute start-px top-1/2 block -translate-y-1/2 rounded-full bg-background ring-0 transition-transform dark:bg-foreground dark:peer-checked:bg-primary-foreground size-4 peer-checked:translate-x-[calc(100%-2px)] rtl:peer-checked:-translate-x-[calc(100%-2px)]"></span>
+  <span data-slot="switch-thumb" class="pointer-events-none absolute flex items-center justify-center top-1/2 -translate-y-1/2 rounded-full bg-background ring-0 transition-[translate,width] duration-(--motion-base) ease-enter dark:bg-foreground dark:peer-checked:bg-primary-foreground start-px size-4 peer-checked:translate-x-[calc(100%-2px)] rtl:peer-checked:-translate-x-[calc(100%-2px)] peer-enabled:peer-active:w-5 peer-enabled:peer-checked:peer-active:translate-x-[calc(60%-2px)] rtl:peer-enabled:peer-checked:peer-active:-translate-x-[calc(60%-2px)]">
+    
+    
+  </span>
 </span>
   </label><label class="flex items-center gap-3 text-sm">
     <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="shrink-0 size-4 text-muted-foreground">
@@ -813,19 +838,24 @@
     <span class="flex-1">Bidhaa zinakaribia kuisha</span> <span phx-r data-slot="switch-wrapper" class="relative inline-flex shrink-0 group-data-[orientation=horizontal]/field:order-first">
   <input type="hidden" name="low-stock" value="false">
   <input type="checkbox" role="switch" id="scene-low-stock" name="low-stock" value="true" data-slot="switch" data-size="default" class="peer inline-flex shrink-0 appearance-none items-center rounded-full border border-transparent bg-muted-foreground/80 shadow-xs transition-[color,background-color,border-color,box-shadow] disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 checked:bg-primary dark:bg-muted-foreground/65 dark:checked:bg-primary dark:aria-invalid:ring-destructive/40 h-[1.15rem] w-8">
-  <span data-slot="switch-thumb" class="pointer-events-none absolute start-px top-1/2 block -translate-y-1/2 rounded-full bg-background ring-0 transition-transform dark:bg-foreground dark:peer-checked:bg-primary-foreground size-4 peer-checked:translate-x-[calc(100%-2px)] rtl:peer-checked:-translate-x-[calc(100%-2px)]"></span>
+  <span data-slot="switch-thumb" class="pointer-events-none absolute flex items-center justify-center top-1/2 -translate-y-1/2 rounded-full bg-background ring-0 transition-[translate,width] duration-(--motion-base) ease-enter dark:bg-foreground dark:peer-checked:bg-primary-foreground start-px size-4 peer-checked:translate-x-[calc(100%-2px)] rtl:peer-checked:-translate-x-[calc(100%-2px)] peer-enabled:peer-active:w-5 peer-enabled:peer-checked:peer-active:translate-x-[calc(60%-2px)] rtl:peer-enabled:peer-checked:peer-active:-translate-x-[calc(60%-2px)]">
+    
+    
+  </span>
 </span>
   </label>
 </div>
 </div>
 
 </div>
-  <div phx-r data-slot="card" data-size="default" class="group/card flex flex-col gap-[var(--card-spacing)] rounded-xl border bg-card py-[var(--card-spacing)] text-card-foreground shadow-sm [--card-spacing:1.5rem]">
+  <div phx-r data-slot="card" data-variant="default" data-size="default" class="group/card flex flex-col gap-[var(--card-spacing)] rounded-xl bg-card py-[var(--card-spacing)] text-card-foreground [--card-spacing:1.5rem] border shadow-sm [--card-bar-y:0px] [--card-panel-y:0px]">
   
-  <div phx-r data-slot="card-header" class="@container/card-header grid auto-rows-min grid-rows-[auto_auto] items-start gap-2 px-[var(--card-spacing)] has-data-[slot=card-action]:grid-cols-[1fr_auto] [.border-b]:pb-[var(--card-spacing)]">
+  <div phx-r data-slot="card-header" class="@container/card-header grid auto-rows-min grid-rows-[auto_auto] items-start gap-2 px-[var(--card-spacing)] py-[var(--card-bar-y)] has-data-[slot=card-action]:grid-cols-[1fr_auto] [.border-b]:pb-[var(--card-spacing)]">
   
     <div phx-r data-slot="card-title" class="leading-none font-semibold group-data-[size=sm]/card:text-sm">
-  Angalia simu yako
+  
+    Angalia simu yako
+  
 </div>
     <div phx-r data-slot="card-description" class="text-sm text-muted-foreground">
   
@@ -834,42 +864,42 @@
 </div>
   
 </div>
-  <div phx-r data-slot="card-content" class="px-[var(--card-spacing)] grid gap-3">
+  <div phx-r data-slot="card-content" class="px-[var(--card-spacing)] py-[var(--card-panel-y)] grid gap-3">
   
     <div phx-r id="scene-code-root" phx-hook="MojaUI.Components.InputOtp.InputOtp" data-slot="input-otp" data-pattern="digits" data-moja-value="482" data-moja-id="scene-code" class="group/otp relative flex w-fit items-center has-disabled:opacity-50">
   <input type="text" id="scene-code" name="code" value="482" maxlength="6" inputmode="numeric" pattern="[0-9]*" autocomplete="one-time-code" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Msimbo" data-otp-input class="absolute inset-0 z-20 size-full cursor-text text-base opacity-0 disabled:cursor-not-allowed">
   
-  <div id="scene-code-slots" phx-update="ignore" aria-hidden="true" class="flex items-center gap-2">
+  <div id="scene-code-slots" phx-update="ignore" aria-hidden="true" class="flex items-center gap-2 ">
     
       
       <div phx-r data-slot="input-otp-group" class="flex items-center">
   
-        <div phx-r data-slot="input-otp-slot" data-otp-slot="0" data-active="false" data-caret="false" class="group/slot relative flex h-9 w-9 items-center justify-center border-y border-e border-input text-sm shadow-xs transition-all outline-none motion-reduce:transition-none first:rounded-s-md first:border-s last:rounded-e-md dark:bg-input/30 data-[active=true]:z-10 data-[active=true]:border-ring data-[active=true]:ring-[1.5px] data-[active=true]:ring-inset data-[active=true]:ring-ring group-data-[invalid=true]/otp:border-destructive group-data-[invalid=true]/otp:data-[active=true]:border-destructive group-data-[invalid=true]/otp:data-[active=true]:ring-destructive">
+        <div phx-r data-slot="input-otp-slot" data-otp-slot="0" data-active="false" data-caret="false" class="group/slot relative flex h-9 w-9 items-center justify-center border-y border-e border-input text-sm shadow-xs transition-all outline-none motion-reduce:transition-none first:rounded-s-md first:border-s last:rounded-e-md dark:bg-input/30 data-[active=true]:z-10 data-[active=true]:border-ring data-[active=true]:ring-[1.5px] data-[active=true]:ring-inset data-[active=true]:ring-ring group-data-[success=true]/otp:border-success group-data-[invalid=true]/otp:border-destructive group-data-[invalid=true]/otp:data-[active=true]:border-destructive group-data-[invalid=true]/otp:data-[active=true]:ring-destructive">
   <span data-otp-char>4</span>
   <div data-otp-caret class="pointer-events-none absolute inset-0 hidden items-center justify-center group-data-[caret=true]/slot:flex">
     <div class="h-4 w-px bg-foreground"></div>
   </div>
-</div><div phx-r data-slot="input-otp-slot" data-otp-slot="1" data-active="false" data-caret="false" class="group/slot relative flex h-9 w-9 items-center justify-center border-y border-e border-input text-sm shadow-xs transition-all outline-none motion-reduce:transition-none first:rounded-s-md first:border-s last:rounded-e-md dark:bg-input/30 data-[active=true]:z-10 data-[active=true]:border-ring data-[active=true]:ring-[1.5px] data-[active=true]:ring-inset data-[active=true]:ring-ring group-data-[invalid=true]/otp:border-destructive group-data-[invalid=true]/otp:data-[active=true]:border-destructive group-data-[invalid=true]/otp:data-[active=true]:ring-destructive">
+</div><div phx-r data-slot="input-otp-slot" data-otp-slot="1" data-active="false" data-caret="false" class="group/slot relative flex h-9 w-9 items-center justify-center border-y border-e border-input text-sm shadow-xs transition-all outline-none motion-reduce:transition-none first:rounded-s-md first:border-s last:rounded-e-md dark:bg-input/30 data-[active=true]:z-10 data-[active=true]:border-ring data-[active=true]:ring-[1.5px] data-[active=true]:ring-inset data-[active=true]:ring-ring group-data-[success=true]/otp:border-success group-data-[invalid=true]/otp:border-destructive group-data-[invalid=true]/otp:data-[active=true]:border-destructive group-data-[invalid=true]/otp:data-[active=true]:ring-destructive">
   <span data-otp-char>8</span>
   <div data-otp-caret class="pointer-events-none absolute inset-0 hidden items-center justify-center group-data-[caret=true]/slot:flex">
     <div class="h-4 w-px bg-foreground"></div>
   </div>
-</div><div phx-r data-slot="input-otp-slot" data-otp-slot="2" data-active="false" data-caret="false" class="group/slot relative flex h-9 w-9 items-center justify-center border-y border-e border-input text-sm shadow-xs transition-all outline-none motion-reduce:transition-none first:rounded-s-md first:border-s last:rounded-e-md dark:bg-input/30 data-[active=true]:z-10 data-[active=true]:border-ring data-[active=true]:ring-[1.5px] data-[active=true]:ring-inset data-[active=true]:ring-ring group-data-[invalid=true]/otp:border-destructive group-data-[invalid=true]/otp:data-[active=true]:border-destructive group-data-[invalid=true]/otp:data-[active=true]:ring-destructive">
+</div><div phx-r data-slot="input-otp-slot" data-otp-slot="2" data-active="false" data-caret="false" class="group/slot relative flex h-9 w-9 items-center justify-center border-y border-e border-input text-sm shadow-xs transition-all outline-none motion-reduce:transition-none first:rounded-s-md first:border-s last:rounded-e-md dark:bg-input/30 data-[active=true]:z-10 data-[active=true]:border-ring data-[active=true]:ring-[1.5px] data-[active=true]:ring-inset data-[active=true]:ring-ring group-data-[success=true]/otp:border-success group-data-[invalid=true]/otp:border-destructive group-data-[invalid=true]/otp:data-[active=true]:border-destructive group-data-[invalid=true]/otp:data-[active=true]:ring-destructive">
   <span data-otp-char>2</span>
   <div data-otp-caret class="pointer-events-none absolute inset-0 hidden items-center justify-center group-data-[caret=true]/slot:flex">
     <div class="h-4 w-px bg-foreground"></div>
   </div>
-</div><div phx-r data-slot="input-otp-slot" data-otp-slot="3" data-active="false" data-caret="false" class="group/slot relative flex h-9 w-9 items-center justify-center border-y border-e border-input text-sm shadow-xs transition-all outline-none motion-reduce:transition-none first:rounded-s-md first:border-s last:rounded-e-md dark:bg-input/30 data-[active=true]:z-10 data-[active=true]:border-ring data-[active=true]:ring-[1.5px] data-[active=true]:ring-inset data-[active=true]:ring-ring group-data-[invalid=true]/otp:border-destructive group-data-[invalid=true]/otp:data-[active=true]:border-destructive group-data-[invalid=true]/otp:data-[active=true]:ring-destructive">
+</div><div phx-r data-slot="input-otp-slot" data-otp-slot="3" data-active="false" data-caret="false" class="group/slot relative flex h-9 w-9 items-center justify-center border-y border-e border-input text-sm shadow-xs transition-all outline-none motion-reduce:transition-none first:rounded-s-md first:border-s last:rounded-e-md dark:bg-input/30 data-[active=true]:z-10 data-[active=true]:border-ring data-[active=true]:ring-[1.5px] data-[active=true]:ring-inset data-[active=true]:ring-ring group-data-[success=true]/otp:border-success group-data-[invalid=true]/otp:border-destructive group-data-[invalid=true]/otp:data-[active=true]:border-destructive group-data-[invalid=true]/otp:data-[active=true]:ring-destructive">
   <span data-otp-char></span>
   <div data-otp-caret class="pointer-events-none absolute inset-0 hidden items-center justify-center group-data-[caret=true]/slot:flex">
     <div class="h-4 w-px bg-foreground"></div>
   </div>
-</div><div phx-r data-slot="input-otp-slot" data-otp-slot="4" data-active="false" data-caret="false" class="group/slot relative flex h-9 w-9 items-center justify-center border-y border-e border-input text-sm shadow-xs transition-all outline-none motion-reduce:transition-none first:rounded-s-md first:border-s last:rounded-e-md dark:bg-input/30 data-[active=true]:z-10 data-[active=true]:border-ring data-[active=true]:ring-[1.5px] data-[active=true]:ring-inset data-[active=true]:ring-ring group-data-[invalid=true]/otp:border-destructive group-data-[invalid=true]/otp:data-[active=true]:border-destructive group-data-[invalid=true]/otp:data-[active=true]:ring-destructive">
+</div><div phx-r data-slot="input-otp-slot" data-otp-slot="4" data-active="false" data-caret="false" class="group/slot relative flex h-9 w-9 items-center justify-center border-y border-e border-input text-sm shadow-xs transition-all outline-none motion-reduce:transition-none first:rounded-s-md first:border-s last:rounded-e-md dark:bg-input/30 data-[active=true]:z-10 data-[active=true]:border-ring data-[active=true]:ring-[1.5px] data-[active=true]:ring-inset data-[active=true]:ring-ring group-data-[success=true]/otp:border-success group-data-[invalid=true]/otp:border-destructive group-data-[invalid=true]/otp:data-[active=true]:border-destructive group-data-[invalid=true]/otp:data-[active=true]:ring-destructive">
   <span data-otp-char></span>
   <div data-otp-caret class="pointer-events-none absolute inset-0 hidden items-center justify-center group-data-[caret=true]/slot:flex">
     <div class="h-4 w-px bg-foreground"></div>
   </div>
-</div><div phx-r data-slot="input-otp-slot" data-otp-slot="5" data-active="false" data-caret="false" class="group/slot relative flex h-9 w-9 items-center justify-center border-y border-e border-input text-sm shadow-xs transition-all outline-none motion-reduce:transition-none first:rounded-s-md first:border-s last:rounded-e-md dark:bg-input/30 data-[active=true]:z-10 data-[active=true]:border-ring data-[active=true]:ring-[1.5px] data-[active=true]:ring-inset data-[active=true]:ring-ring group-data-[invalid=true]/otp:border-destructive group-data-[invalid=true]/otp:data-[active=true]:border-destructive group-data-[invalid=true]/otp:data-[active=true]:ring-destructive">
+</div><div phx-r data-slot="input-otp-slot" data-otp-slot="5" data-active="false" data-caret="false" class="group/slot relative flex h-9 w-9 items-center justify-center border-y border-e border-input text-sm shadow-xs transition-all outline-none motion-reduce:transition-none first:rounded-s-md first:border-s last:rounded-e-md dark:bg-input/30 data-[active=true]:z-10 data-[active=true]:border-ring data-[active=true]:ring-[1.5px] data-[active=true]:ring-inset data-[active=true]:ring-ring group-data-[success=true]/otp:border-success group-data-[invalid=true]/otp:border-destructive group-data-[invalid=true]/otp:data-[active=true]:border-destructive group-data-[invalid=true]/otp:data-[active=true]:ring-destructive">
   <span data-otp-char></span>
   <div data-otp-caret class="pointer-events-none absolute inset-0 hidden items-center justify-center group-data-[caret=true]/slot:flex">
     <div class="h-4 w-px bg-foreground"></div>
@@ -879,6 +909,8 @@
 </div>
     
   </div>
+  
+  
 </div>
 
     <p phx-r class="text-sm text-muted-foreground">
@@ -907,27 +939,28 @@
   Duka linafunguliwa saa moja baadaye.
 </div>
   
+  
 </div>
-  <div phx-r data-slot="card" data-size="default" class="group/card flex flex-col gap-[var(--card-spacing)] rounded-xl border bg-card py-[var(--card-spacing)] text-card-foreground shadow-sm [--card-spacing:1.5rem]">
+  <div phx-r data-slot="card" data-variant="default" data-size="default" class="group/card flex flex-col gap-[var(--card-spacing)] rounded-xl bg-card py-[var(--card-spacing)] text-card-foreground [--card-spacing:1.5rem] border shadow-sm [--card-bar-y:0px] [--card-panel-y:0px]">
   
-  <div phx-r data-slot="card-content" class="px-[var(--card-spacing)] flex flex-wrap items-center gap-2">
+  <div phx-r data-slot="card-content" class="px-[var(--card-spacing)] py-[var(--card-panel-y)] flex flex-wrap items-center gap-2">
   
-    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 bg-primary text-primary-foreground hover:bg-primary/90 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5" data-slot="button" data-variant="default" data-size="sm">
+    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) bg-primary text-primary-foreground hover:bg-primary/90 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5" data-slot="button" data-variant="default" data-size="sm">
   Lipa
 </button>
-    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 bg-secondary text-secondary-foreground hover:bg-secondary/80 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5" data-slot="button" data-variant="secondary" data-size="sm">
+    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) bg-secondary text-secondary-foreground hover:bg-secondary/80 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5" data-slot="button" data-variant="secondary" data-size="sm">
   Baadaye
 </button>
-    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5" data-slot="button" data-variant="outline" data-size="sm">
+    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5" data-slot="button" data-variant="outline" data-size="sm">
   Maelezo zaidi
 </button>
-    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 bg-destructive text-white hover:bg-destructive/90 dark:bg-destructive/60 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5" data-slot="button" data-variant="destructive" data-size="sm">
+    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) bg-destructive text-white hover:bg-destructive/90 dark:bg-destructive/60 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5" data-slot="button" data-variant="destructive" data-size="sm">
   Futa
 </button>
-    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5" data-slot="button" data-variant="ghost" data-size="sm">
+    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5" data-slot="button" data-variant="ghost" data-size="sm">
   Ruka
 </button>
-    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 text-primary underline-offset-4 hover:underline h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5" data-slot="button" data-variant="link" data-size="sm">
+    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) text-primary underline-offset-4 [--press:1] hover:underline h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5" data-slot="button" data-variant="link" data-size="sm">
   Msaada
 </button>
     <span phx-r class="inline-flex w-fit shrink-0 items-center justify-center gap-1 overflow-hidden rounded-sm border border-transparent px-2 py-0.5 text-xs font-medium whitespace-nowrap transition-[color,box-shadow] aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;&gt;svg]:pointer-events-none [&amp;&gt;svg]:size-3 bg-primary text-primary-foreground [a&amp;]:hover:bg-primary/90" data-slot="badge" data-variant="default">
@@ -948,5 +981,5 @@
 </div>
 </div>
 </main></div>
-  <script type="application/json" id="moja-static">{"code":true,"vsn":"1.2.18","search":false,"base":"/mojaui","backends":["Elixir.MojaUIDocs.Gettext","Elixir.MojaUI.Host.Gettext"],"files":{"search-en.json":"assets/search-en-2c5267afae.json","search-sw.json":"assets/search-sw-196a16af7e.json"},"page":{"id":"phx-page-0","session":["m","locale","sw"],"title":"Onyesho","parts":[],"paths":[["/theme-preview/cards",["m","scene","cards"]]],"own":true,"view":["a","Elixir.MojaUIDocsWeb.ThemePreviewLive"]},"locale":"sw","bar":false,"recorded":[],"shared":[]}</script></body>
+  <script type="application/json" id="moja-static">{"code":true,"vsn":"1.2.18","search":false,"base":"/mojaui","backends":["Elixir.MojaUIDocs.Gettext","Elixir.MojaUI.Host.Gettext"],"files":{"search-en.json":"assets/search-en-2137d6d754.json","search-sw.json":"assets/search-sw-8713a57953.json"},"page":{"id":"phx-page-0","session":["m","locale","sw"],"title":"Onyesho","parts":[],"paths":[["/theme-preview/cards",["m","scene","cards"]]],"own":true,"view":["a","Elixir.MojaUIDocsWeb.ThemePreviewLive"]},"locale":"sw","bar":false,"recorded":[],"shared":[]}</script></body>
 </html>

@@ -4,7 +4,8 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex">
-    <title>Ukurasa haupatikani · MojaUI</title><script>
+    <link rel="icon" type="image/svg+xml" href="/mojaui/sw/favicon.svg">
+    <title>Ukurasa haupatikani · mojaui</title><script>
   const theme = location.pathname.match(/^(.*\/themes\/)([^/]+)\/?$/);
   if (theme) {
     const query = new URLSearchParams(location.search);
@@ -39,9 +40,10 @@
     if (/Mac|iPhone|iPad/.test(navigator.platform)) root.setAttribute("data-mac", "");
     // The left navigation: back to where the reader left it, with the
     // current page in view.
-    window.mojaDocsNav = () => {
+    window.mojaDocsNav = (first) => {
       const nav = document.getElementById("docs-nav");
       if (!nav || !nav.clientHeight) return;
+      if (first) nav.mojaPlaced = true;
       try { nav.scrollTop = Number(sessionStorage.getItem("moja-docs:nav")) || 0; } catch (_) {}
       const link = nav.querySelector("[aria-current]");
       if (!link) return;
@@ -52,15 +54,16 @@
     };
   })();
 </script>
-    <link rel="stylesheet" href="/mojaui/assets/css/app-a5cb30b121.css">
+    <link rel="stylesheet" href="/mojaui/assets/css/app-09168ab491.css">
   </head>
   <body class="flex min-h-svh flex-col bg-background text-foreground antialiased">
     <header class="mx-auto flex h-14 w-full max-w-[90rem] items-center px-4 lg:px-6">
       <a href="/mojaui/sw/" class="inline-flex h-9 items-center gap-2 rounded-md px-1 font-semibold lg:px-2">
-        <span class="inline-flex size-6 items-center justify-center rounded-sm bg-primary text-xs text-primary-foreground">
-          M
-        </span>
-        <span>MojaUI</span>
+        <svg phx-r viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" class="size-5 shrink-0">
+  <path d="M3 7.35Q3 6.4 3.8 5.95C5.8 4.95 7.8 5.05 9.8 6.3C11.2 7.2 12.8 7.2 14.2 6.3C16.2 5.05 18.2 4.95 20.2 5.95Q21 6.4 21 7.35V9.65Q21 10.6 20.2 10.15C18.2 9.15 16.2 9.25 14.2 10.5C12.8 11.4 11.2 11.4 9.8 10.5C7.8 9.25 5.8 9.15 3.8 10.15Q3 10.6 3 9.65Z"></path>
+  <path opacity="0.45" d="M7.5 14.65Q7.5 13.7 8.3 14.25C10.3 15.55 13.7 15.55 15.7 14.25Q16.5 13.7 16.5 14.65V16.95Q16.5 17.9 15.7 18.45C13.7 19.75 10.3 19.75 8.3 18.45Q7.5 17.9 7.5 16.95Z"></path>
+</svg>
+<span phx-r class="tracking-tight">moja<span class="text-muted-foreground">ui</span></span>
       </a>
     </header>
     <main class="mx-auto flex w-full max-w-160 flex-1 flex-col items-center justify-center px-4 pb-32 text-center">
@@ -68,10 +71,10 @@
       <h1 class="mt-3 text-3xl font-semibold tracking-tight">Ukurasa haupatikani</h1>
       <p class="mt-3 text-balance text-muted-foreground">Hakuna ukurasa kwenye anwani hii. Huenda umehamishwa, au kiungo si sahihi.</p>
       <div class="mt-8 flex flex-wrap justify-center gap-2">
-        <a phx-r href="/mojaui/sw/components/" class="inline-flex shrink-0 items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 bg-primary text-primary-foreground hover:bg-primary/90 h-9 px-4 py-2 has-[&gt;svg]:px-3" data-slot="button" data-size="default" data-variant="default">
+        <a phx-r href="/mojaui/sw/components/" class="inline-flex shrink-0 items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) bg-primary text-primary-foreground hover:bg-primary/90 h-9 px-4 py-2 has-[&gt;svg]:px-3" data-size="default" data-slot="button" data-variant="default">
   Tazama vijenzi
 </a>
-        <a phx-r href="/mojaui/sw/docs/installation/" class="inline-flex shrink-0 items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50 h-9 px-4 py-2 has-[&gt;svg]:px-3" data-slot="button" data-size="default" data-variant="outline">
+        <a phx-r href="/mojaui/sw/docs/installation/" class="inline-flex shrink-0 items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50 h-9 px-4 py-2 has-[&gt;svg]:px-3" data-size="default" data-slot="button" data-variant="outline">
   
           Soma nyaraka
         

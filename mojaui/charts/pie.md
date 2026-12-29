@@ -13,7 +13,7 @@ defmodule MyAppWeb.ChartPieBasic do
   def render(assigns) do
     names = [
       "Phone",
-      "WhatsApp",
+      "Chat",
       "Web chat",
       "SMS",
       "Other"
@@ -79,7 +79,7 @@ defmodule MyAppWeb.ChartPieInteractive do
   import MyAppWeb.Components.UI.Chart
   import MyAppWeb.Components.UI.NativeSelect
 
-  @keys ~w(phone whatsapp web sms other)
+  @keys ~w(phone chat web sms other)
 
   @impl true
   def mount(socket), do: {:ok, assign(socket, channel: "phone")}
@@ -92,7 +92,7 @@ defmodule MyAppWeb.ChartPieInteractive do
   def render(assigns) do
     channels = [
       {"phone", "Phone", 312},
-      {"whatsapp", "WhatsApp", 268},
+      {"chat", "Chat", 268},
       {"web", "Web chat", 174},
       {"sms", "SMS", 96},
       {"other", "Other", 50}
@@ -187,7 +187,7 @@ defmodule MyAppWeb.ChartPieLabels do
   def render(assigns) do
     names = [
       "Phone",
-      "WhatsApp",
+      "Chat",
       "Web chat",
       "SMS",
       "Other"
@@ -257,7 +257,7 @@ defmodule MyAppWeb.ChartPieLegend do
   def render(assigns) do
     names = [
       "Phone",
-      "WhatsApp",
+      "Chat",
       "Web chat",
       "SMS",
       "Other"
@@ -327,7 +327,7 @@ defmodule MyAppWeb.ChartPieNames do
   def render(assigns) do
     names = [
       "Phone",
-      "WhatsApp",
+      "Chat",
       "Web chat",
       "SMS",
       "Other"
@@ -384,6 +384,83 @@ defmodule MyAppWeb.ChartPieNames do
 end
 ```
 
+## Pie with patterns
+
+```elixir
+defmodule MyAppWeb.ChartPiePatterns do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Card
+  import MyAppWeb.Components.UI.Chart
+
+  @impl true
+  def render(assigns) do
+    names = [
+      "Phone",
+      "Chat",
+      "Web chat",
+      "SMS",
+      "Other"
+    ]
+
+    values = [312, 268, 174, 96, 50]
+
+    assigns =
+      assign(assigns,
+        headers: ["Channel", "Calls"],
+        rows: Enum.zip_with([names, values], & &1),
+        options: %{
+          tooltip: %{trigger: "item"},
+          legend: %{bottom: 0, itemGap: 8},
+          series: [
+            %{
+              name: "Calls",
+              type: "pie",
+              radius: "74%",
+              center: ["50%", "42%"],
+              padAngle: 2,
+              label: %{show: false},
+              # A pattern for each slice, so a print without colour can be read too.
+              data:
+                Enum.zip_with([names, values, ~w(solid hatched dots lines checks)], fn [
+                                                                                         name,
+                                                                                         value,
+                                                                                         fill
+                                                                                       ] ->
+                  %{name: name, value: value, fill: fill}
+                end)
+            }
+          ]
+        }
+      )
+
+    ~H"""
+    <div id={@id} class="w-full max-w-xl p-6">
+      <.card>
+        <.card_header>
+          <.card_title>{title()}</.card_title>
+          <.card_description>{description()}</.card_description>
+        </.card_header>
+        <.card_content>
+          <.chart
+            id={"#{@id}-chart"}
+            class="h-64"
+            label={description()}
+            headers={@headers}
+            rows={@rows}
+            options={@options}
+          />
+        </.card_content>
+        <.card_footer class="text-sm">
+          The phone brings 35% of the calls.
+        </.card_footer>
+      </.card>
+    </div>
+    """
+  end
+end
+```
+
 ## Pie without lines between
 
 ```elixir
@@ -397,7 +474,7 @@ defmodule MyAppWeb.ChartPiePlain do
   def render(assigns) do
     names = [
       "Phone",
-      "WhatsApp",
+      "Chat",
       "Web chat",
       "SMS",
       "Other"
@@ -465,7 +542,7 @@ defmodule MyAppWeb.ChartPieRose do
   def render(assigns) do
     names = [
       "Phone",
-      "WhatsApp",
+      "Chat",
       "Web chat",
       "SMS",
       "Other"
@@ -536,7 +613,7 @@ defmodule MyAppWeb.ChartPieStacked do
   def render(assigns) do
     names = [
       "Phone",
-      "WhatsApp",
+      "Chat",
       "Web chat",
       "SMS",
       "Other"
@@ -599,7 +676,7 @@ defmodule MyAppWeb.ChartPieStacked do
           />
         </.card_content>
         <.card_footer class="text-sm">
-          WhatsApp grew the most, from 190 to 268.
+          Chat grew the most, from 190 to 268.
         </.card_footer>
       </.card>
     </div>

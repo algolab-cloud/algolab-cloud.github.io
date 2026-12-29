@@ -1,6 +1,6 @@
 # Button
 
-A button, or a link that looks like one, in six variants and eight sizes, with a loading state.
+A button, or a link that looks like one, in six variants and eight sizes, with a loading state and labels that report back.
 
 ```elixir
 defmodule MyAppWeb.ButtonDemo do
@@ -35,6 +35,8 @@ mix moja_ui.add button
 ```
 
 `variant` and `size` pick the look; `loading` shows a spinner.
+
+Use `state` when a person waits for an answer, such as after Save: the label says what is going on and how it ended. Set it back to `idle` after about two seconds. For work that takes longer or can be left alone, use a toast.
 
 ## Accessibility
 
@@ -291,6 +293,73 @@ defmodule MyAppWeb.ButtonLoading do
 end
 ```
 
+### A button that reports back
+
+state changes the label in place, and the button keeps its width.
+
+```elixir
+defmodule MyAppWeb.ButtonStates do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Button
+  import MyAppWeb.Components.UI.Icon
+
+  @impl true
+  def mount(socket), do: {:ok, assign(socket, save: "idle", send: "idle")}
+
+  # The "work" is a timer: what the button says follows the server.
+  @impl true
+  def update(%{step: {button, state}} = assigns, socket) do
+    if state != "idle", do: next(assigns.id, button, "idle", 1800)
+    {:ok, assign(socket, button, state)}
+  end
+
+  def update(assigns, socket), do: {:ok, assign(socket, assigns)}
+
+  @impl true
+  def handle_event("save", _params, socket) do
+    next(socket.assigns.id, :save, "success", 1400)
+    {:noreply, assign(socket, save: "loading")}
+  end
+
+  def handle_event("send", _params, socket) do
+    next(socket.assigns.id, :send, "error", 1400)
+    {:noreply, assign(socket, send: "loading")}
+  end
+
+  defp next(id, button, state, after_ms),
+    do: send_update_after(__MODULE__, [id: id, step: {button, state}], after_ms)
+
+  @impl true
+  def render(assigns) do
+    ~H"""
+    <div id={@id} class="flex flex-wrap items-center gap-4 p-6">
+      <.button
+        id="button-state-save"
+        state={@save}
+        loading_label="Saving"
+        phx-click="save"
+        phx-target={@myself}
+      >
+        Save changes
+      </.button>
+      <.button
+        id="button-state-send"
+        variant="outline"
+        state={@send}
+        loading_label="Sending"
+        error_label="Not sent"
+        phx-click="send"
+        phx-target={@myself}
+      >
+        <.icon name="send" />Send receipt
+      </.button>
+    </div>
+    """
+  end
+end
+```
+
 ### Button group
 
 Related actions joined into one control.
@@ -372,6 +441,33 @@ defmodule MyAppWeb.ButtonVariants do
 end
 ```
 
+### Movement under the pointer
+
+An arrow that leads on, and one that leads back. Rest the pointer on them, or use Tab.
+
+```elixir
+defmodule MyAppWeb.ButtonHover do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Button
+  import MyAppWeb.Components.UI.Icon
+
+  @impl true
+  def render(assigns) do
+    ~H"""
+    <div id={@id} class="flex flex-wrap items-center justify-center gap-3 p-6">
+      <.button variant="outline" hover="nudge-back">
+        <.icon name="arrow-left" class="rtl:-scale-x-100" />Back
+      </.button>
+      <.button hover="nudge">
+        Next step<.icon name="arrow-right" class="rtl:-scale-x-100" />
+      </.button>
+    </div>
+    """
+  end
+end
+```
+
 ### Right to left
 
 Icons stay on the leading side and arrows flip.
@@ -414,6 +510,22 @@ link has no `disabled` state of its own. `loading` disables the button, sets
 `aria-busy="true"` and puts a spinner and the word "Loading" (for screen
 readers) before the content.
 
+For work the server does, `state` lets the button report back. The label changes
+in place, from yours to "Loading", then "Done" or "Failed", and the button keeps
+the width of its longest label. The server sets the state, and sets it back to
+`idle` when the answer has been read:
+
+    <.button state={@save} loading_label="Saving" phx-click="save">Save changes</.button>
+
+A press makes the button a little smaller while it is held. `--motion: 0` in the
+theme, or a person's own setting for less motion, turns both movements off.
+
+`hover="nudge"` moves the last icon a little along the line while the pointer or the
+keyboard focus is on the button, for an arrow that leads on. `nudge-back` moves the
+first one back. Both turn round in right-to-left text:
+
+    <.button hover="nudge">Next<.icon name="arrow-right" class="rtl:-scale-x-100" /></.button>
+
 An icon size (`icon`, `icon-xs`, `icon-sm`, `icon-lg`) has no visible text, so
 `label` is required there: it becomes the `aria-label`. Rendering without it
 raises an `ArgumentError`.
@@ -430,10 +542,15 @@ raises an `ArgumentError`.
 | `type` | `"button" \| "submit" \| "reset"` | `"button"` | The `type` of the `<button>`. Ignored when the button renders a link. |
 | `variant` | `"default" \| "destructive" \| "outline" \| "secondary" \| "ghost" \| "link"` | `"default"` |  |
 | `size` | `"default" \| "xs" \| "sm" \| "lg" \| "icon" \| "icon-xs" \| "icon-sm" \| "icon-lg"` | `"default"` | `icon`, `icon-xs`, `icon-sm` and `icon-lg` are squares and need `label`. |
+| `hover` | `"none" \| "nudge" \| "nudge-back"` | `"none"` | Under the pointer the last icon moves a little on, or the first one a little back. |
 | `navigate` | `string` | `nil` | Renders a link that navigates (a new LiveView). |
 | `patch` | `string` | `nil` | Renders a link that patches the current LiveView. |
 | `href` | `string` | `nil` | Renders a plain link. |
 | `loading` | `boolean` | `false` | Disables the button, sets `aria-busy` and shows a spinner and a hidden "Loading" before the content. |
+| `state` | `nil \| "idle" \| "loading" \| "success" \| "error"` | `nil` | For a button that reports back: the label changes in place, and the width stays that of the longest one. `loading` also disables the button. The server owns it. |
+| `loading_label` | `string` | `nil` | Shown in the state `loading`. Defaults to "Loading". |
+| `success_label` | `string` | `nil` | Shown in the state `success`. Defaults to "Done". |
+| `error_label` | `string` | `nil` | Shown in the state `error`. Defaults to "Failed". |
 | `disabled` | `boolean` | `false` | A link has no `href` and `aria-disabled="true"` while disabled. |
 | `label` | `string` | `nil` | The accessible name (`aria-label`). Required for the icon sizes. |
 | `class` | `any` | `nil` |  |

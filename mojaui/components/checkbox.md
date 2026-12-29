@@ -424,6 +424,48 @@ defmodule MyAppWeb.CheckboxWithField do
 end
 ```
 
+### Sizes, signs and tones
+
+Three sizes, a tick or a cross, and a colour that says what the choice does.
+
+```elixir
+defmodule MyAppWeb.CheckboxSizes do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Checkbox
+  import MyAppWeb.Components.UI.Label
+
+  @impl true
+  def render(assigns) do
+    ~H"""
+    <div id={@id} class="grid w-full max-w-sm gap-4">
+      <div class="flex items-center gap-2">
+        <.checkbox id={"#{@id}-small"} name="small" size="sm" checked />
+        <.label for={"#{@id}-small"} class="text-xs">Small</.label>
+      </div>
+      <div class="flex items-center gap-2">
+        <.checkbox id={"#{@id}-done"} name="done" tone="success" checked />
+        <.label for={"#{@id}-done"}>Order delivered</.label>
+      </div>
+      <div class="flex items-center gap-2.5">
+        <.checkbox
+          id={"#{@id}-delete"}
+          name="delete"
+          size="lg"
+          tone="destructive"
+          mark="x"
+          checked
+        />
+        <.label for={"#{@id}-delete"} class="text-base">
+          Delete the draft
+        </.label>
+      </div>
+    </div>
+    """
+  end
+end
+```
+
 ### Right to left
 
 The box leads from the right.
@@ -462,6 +504,11 @@ help. The tick is a Lucide `check` icon that CSS shows when the input is
 
 The box is shadcn's: `size-4 rounded-xs border shadow-xs`, with
 `bg-primary` and a tick when checked.
+
+`size` is `sm` (14 px), `default` (16 px) or `lg` (20 px). `mark` is the sign inside, a
+`check` or an `x`; it is drawn as a line when the box is checked. `tone` is the colour
+when checked: `primary`, `success` for something done, or `destructive` for something
+that will be deleted.
 
 Pass `field={@form[:terms]}` and the id, name and state come from the form
 field. A boolean field sends `"false"` from a hidden input first, so an
@@ -510,6 +557,9 @@ A checkbox with no visible text next to it needs a name: a `<.label for={id}>`,
 | `checked` | `any` | `nil` | The state. When `nil`, it is read from `value`, or from the field's list for a group. |
 | `indeterminate` | `boolean` | `false` | Shows a dash and is described as "Partly selected". Needs an `id`. The server owns it. |
 | `hidden_input` | `boolean` | `nil` | Whether to send `"false"` from a hidden input when unchecked. By default it is sent for a single boolean box with a name, and not for a group. |
+| `size` | `"default" \| "sm" \| "lg"` | `"default"` | 16 px, 14 px or 20 px. |
+| `mark` | `"check" \| "x"` | `"check"` | The sign in a checked box. |
+| `tone` | `"primary" \| "success" \| "destructive"` | `"primary"` | The colour of a checked box. |
 | `disabled` | `boolean` | `false` |  |
 | `class` | `any` | `nil` | Merged after the base classes, on the `input`. |
 | `rest` | `global` | `—` | Spread on the `input`: `aria-*` (such as `aria-label`), `phx-*`. |

@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html phx-r lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="csrf-token" content="page">
+    <link rel="icon" type="image/svg+xml" href="/mojaui/favicon.svg">
+    <title phx-r data-default="mojaui" data-suffix=" · mojaui">Small, for a glance · mojaui</title>
+
+    <script>
+      (() => {
+        const root = document.documentElement;
+        const apply = (theme) => {
+          root.classList.toggle("dark", theme === "dark");
+          root.setAttribute("data-theme", theme);
+          root.style.colorScheme = theme;
+        };
+        let theme =
+          root.getAttribute("data-theme-forced") || new URLSearchParams(location.search).get("theme");
+        // Inside a page of the site (a frame), the site's switch is followed.
+        if (!theme) {
+          window.addEventListener("storage", (e) => {
+            if (e.key === "moja-docs:theme" && (e.newValue === "dark" || e.newValue === "light")) apply(e.newValue);
+          });
+        }
+        if (theme !== "dark" && theme !== "light") {
+          try { theme = localStorage.getItem("moja-docs:theme"); } catch (_) { theme = null; }
+        }
+        if (theme !== "dark" && theme !== "light") {
+          theme = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        }
+        apply(theme);
+      })();
+      // window.__mojaPushes counts the LiveView events this page pushes to the
+      // server (the "event" messages on the socket), for no-echo checks. A slow
+      // WebSocket makes Phoenix go on over long polling, which posts one message
+      // a line.
+      (() => {
+        window.__mojaPushes = 0;
+        const count = (raw) => {
+          try {
+            const msg = JSON.parse(raw);
+            if (Array.isArray(msg) && msg[3] === "event") window.__mojaPushes += 1;
+          } catch (_) {}
+        };
+        const send = WebSocket.prototype.send;
+        WebSocket.prototype.send = function (data) {
+          if (typeof data === "string") count(data);
+          return send.call(this, data);
+        };
+        const post = XMLHttpRequest.prototype.send;
+        XMLHttpRequest.prototype.send = function (body) {
+          if (typeof body === "string") body.split("\n").forEach(count);
+          return post.call(this, body);
+        };
+      })();
+    </script>
+    <link phx-track-static rel="stylesheet" href="/mojaui/assets/css/app-09168ab491.css">
+
+    
+    <script defer src="/mojaui/assets/js/static-659e4a9e54.js" data-echarts="/mojaui/assets/js/echarts-c7f1db78b2.js"></script>
+  <script>
+  try {
+    const theme = JSON.parse(localStorage.getItem("moja-docs:site-theme"));
+    if (theme) {
+      const style = document.createElement("style");
+      style.id = "site-theme";
+      style.textContent = theme.css;
+      document.head.append(style);
+    }
+  } catch (_) {}
+</script>
+</head>
+  <body class="min-h-svh bg-background text-foreground antialiased">
+    <div id="phx-page-0" data-phx-main data-phx-session="page" data-phx-static=""><main id="example-root" class="p-6">
+  <div phx-r id="example" class="w-full">
+  <div phx-r id="gantt-compact" phx-hook="MojaUI.Components.Gantt.Gantt" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;data-moving&quot;,&quot;data-still&quot;]}]]" data-slot="gantt" data-from="2026-01-01" data-day="2" data-total="546" data-snap="7" data-today="188" data-text="{&quot;date&quot;:&quot;{month} {day}, {year}&quot;,&quot;same&quot;:&quot;{label} put down as it was.&quot;,&quot;progress&quot;:&quot;{n}% done&quot;,&quot;month&quot;:&quot;{month} {year}&quot;,&quot;between&quot;:&quot;{from} to {to}&quot;,&quot;gone&quot;:&quot;{label} is no longer in the schedule.&quot;,&quot;months&quot;:[&quot;Jan&quot;,&quot;Feb&quot;,&quot;Mar&quot;,&quot;Apr&quot;,&quot;May&quot;,&quot;Jun&quot;,&quot;Jul&quot;,&quot;Aug&quot;,&quot;Sep&quot;,&quot;Oct&quot;,&quot;Nov&quot;,&quot;Dec&quot;],&quot;saved&quot;:&quot;{label} saved. {change}.&quot;,&quot;refused&quot;:&quot;{label} was not changed.&quot;,&quot;canceled&quot;:&quot;{label} is back as it was.&quot;,&quot;lifted&quot;:&quot;{label} picked up. {change}.&quot;,&quot;moved&quot;:&quot;{change}&quot;,&quot;long_months&quot;:[&quot;January&quot;,&quot;February&quot;,&quot;March&quot;,&quot;April&quot;,&quot;May&quot;,&quot;June&quot;,&quot;July&quot;,&quot;August&quot;,&quot;September&quot;,&quot;October&quot;,&quot;November&quot;,&quot;December&quot;]}" data-shortcuts class="group/gantt @container relative flex w-full min-w-0 flex-col overflow-hidden rounded-lg border bg-(--gantt-surface) text-sm text-card-foreground [--gantt-surface:var(--card)]">
+  <div phx-r data-slot="gantt-controls" class="flex shrink-0 flex-wrap items-center gap-x-2 gap-y-1 border-b px-2 py-2 text-xs">
+  <div class="flex min-w-0 flex-wrap items-center gap-1 max-sm:contents">
+    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 gap-1.5 rounded-md has-[&gt;svg]:px-2.5 h-7 px-2.5 text-[0.8125rem] pointer-coarse:h-9 @max-lg:hidden" data-slot="button" data-variant="ghost" data-size="sm" id="gantt-compact-today" data-gantt-today>
+  
+      Today
+    
+</button>
+    
+    
+    <div class="flex items-center @max-lg:hidden">
+      <button phx-r type="button" aria-label="Previous" class="inline-flex shrink-0 items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-7 pointer-coarse:size-9 aria-disabled:opacity-50" data-slot="button" data-variant="ghost" data-size="icon-sm" id="gantt-compact-previous" data-hint="Previous" data-gantt-page="-1">
+  
+        <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 rtl:-scale-x-100" aria-hidden="true">
+  
+  <path phx-r d="m15 18-6-6 6-6"></path>
+
+</svg>
+      
+</button><button phx-r type="button" aria-label="Next" class="inline-flex shrink-0 items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-7 pointer-coarse:size-9 aria-disabled:opacity-50" data-slot="button" data-variant="ghost" data-size="icon-sm" id="gantt-compact-next" data-hint="Next" data-gantt-page="1">
+  
+        <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 rtl:-scale-x-100" aria-hidden="true">
+  
+  <path phx-r d="m9 18 6-6-6-6"></path>
+
+</svg>
+      
+</button>
+    </div>
+    <p id="gantt-compact-title" data-slot="gantt-title" phx-update="ignore" class="ms-3 py-1 text-sm font-semibold @max-lg:ms-2">
+      January 2026 to June 2027
+    </p>
+    <p id="gantt-compact-shown" role="status" phx-update="ignore" class="sr-only"></p>
+  </div>
+  
+  <div id="gantt-compact-hint" popover="manual" phx-update="ignore" aria-hidden="true" class="fixed inset-auto m-0 max-w-72 rounded-md border-0 bg-foreground px-3 py-1.5 text-xs text-background open:animate-enter">
+  </div>
+</div>
+  
+  <div id="gantt-compact-scroll" data-gantt-scroll class="relative min-h-0 overflow-auto overscroll-x-contain">
+    <div role="grid" aria-label="This year" aria-readonly="true" style="--names:11rem;--day:2px;--span:calc(546*var(--day))" class="min-w-full w-[calc(var(--gantt-names)+var(--span))] [--gantt-names:var(--names)] @max-lg:w-full">
+      <div role="rowgroup" class="sticky top-0 z-30 @max-lg:hidden">
+        <div role="row" class="flex h-14 bg-(--gantt-surface)">
+          <div class="sticky start-0 z-10 flex w-(--gantt-names) shrink-0 items-end border-e border-b bg-(--gantt-surface) pb-1.5 text-xs font-medium text-muted-foreground">
+            <div role="columnheader" class="min-w-0 flex-1 truncate ps-3 pe-2">
+              Task
+            </div>
+            
+          </div>
+          <div role="columnheader" class="relative w-(--span) shrink-0 border-b">
+            <span class="sr-only">
+              Time line, Jan 1, 2026 to Jun 30, 2027
+            </span>
+            <div aria-hidden="true" class="text-xs whitespace-nowrap select-none">
+              <div style="--at:0;--days:365" data-first class="absolute top-0 start-[calc(var(--at)*var(--day))] h-7 w-[calc(var(--days)*var(--day))] not-data-first:border-s">
+                <span data-gantt-part="365" class="sticky start-(--gantt-names) inline-block max-w-full truncate px-2 pt-1.5 font-medium data-cut:invisible">
+                  2026
+                </span>
+              </div><div style="--at:365;--days:181" class="absolute top-0 start-[calc(var(--at)*var(--day))] h-7 w-[calc(var(--days)*var(--day))] not-data-first:border-s">
+                <span data-gantt-part="546" class="sticky start-(--gantt-names) inline-block max-w-full truncate px-2 pt-1.5 font-medium data-cut:invisible">
+                  2027
+                </span>
+              </div>
+              <div style="--at:0;--days:90" data-first class="absolute top-7 start-[calc(var(--at)*var(--day))] h-7 w-[calc(var(--days)*var(--day))] overflow-hidden not-data-first:border-s pt-1 text-muted-foreground data-now:font-semibold data-now:text-foreground px-2">
+                Q1
+              </div><div style="--at:90;--days:91" class="absolute top-7 start-[calc(var(--at)*var(--day))] h-7 w-[calc(var(--days)*var(--day))] overflow-hidden not-data-first:border-s pt-1 text-muted-foreground data-now:font-semibold data-now:text-foreground px-2">
+                Q2
+              </div><div style="--at:181;--days:92" data-now class="absolute top-7 start-[calc(var(--at)*var(--day))] h-7 w-[calc(var(--days)*var(--day))] overflow-hidden not-data-first:border-s pt-1 text-muted-foreground data-now:font-semibold data-now:text-foreground px-2">
+                Q3
+              </div><div style="--at:273;--days:92" class="absolute top-7 start-[calc(var(--at)*var(--day))] h-7 w-[calc(var(--days)*var(--day))] overflow-hidden not-data-first:border-s pt-1 text-muted-foreground data-now:font-semibold data-now:text-foreground px-2">
+                Q4
+              </div><div style="--at:365;--days:90" class="absolute top-7 start-[calc(var(--at)*var(--day))] h-7 w-[calc(var(--days)*var(--day))] overflow-hidden not-data-first:border-s pt-1 text-muted-foreground data-now:font-semibold data-now:text-foreground px-2">
+                Q1
+              </div><div style="--at:455;--days:91" class="absolute top-7 start-[calc(var(--at)*var(--day))] h-7 w-[calc(var(--days)*var(--day))] overflow-hidden not-data-first:border-s pt-1 text-muted-foreground data-now:font-semibold data-now:text-foreground px-2">
+                Q2
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div role="rowgroup" data-gantt-body class="relative">
+        <div aria-hidden="true" class="pointer-events-none absolute inset-y-0 start-(--gantt-names) w-(--span) @max-lg:hidden">
+          
+          <div style="--at:90;--days:91" class="absolute inset-y-0 start-[calc(var(--at)*var(--day))] border-s"></div><div style="--at:181;--days:92" class="absolute inset-y-0 start-[calc(var(--at)*var(--day))] border-s"></div><div style="--at:273;--days:92" class="absolute inset-y-0 start-[calc(var(--at)*var(--day))] border-s"></div><div style="--at:365;--days:90" class="absolute inset-y-0 start-[calc(var(--at)*var(--day))] border-s"></div><div style="--at:455;--days:91" class="absolute inset-y-0 start-[calc(var(--at)*var(--day))] border-s"></div>
+          <div data-gantt-now style="--at:188" class="absolute inset-y-0 start-[calc((var(--at)+0.5)*var(--day)-1px)] w-px bg-destructive before:absolute before:-start-[3px] before:top-0 before:size-2 before:rounded-full before:bg-destructive"></div>
+          <svg width="1092" height="160" class="absolute top-0 start-0 h-full overflow-hidden rtl:-scale-x-100">
+            
+          </svg>
+        </div>
+        <div phx-r id="gantt-compact-row-t1" role="row" tabindex="0" data-gantt-row="t1" style="--row:32px" class="group/row relative flex h-(--row) outline-hidden hover:bg-foreground/3 [&amp;[hidden]]:hidden @max-lg:h-auto @max-lg:min-h-12">
+  <div data-gantt-names class="sticky start-0 z-20 flex w-(--gantt-names) shrink-0 items-center border-e border-b bg-(--gantt-surface) group-last/row:border-b-0 group-hover/row:bg-[color-mix(in_oklab,var(--foreground)_3%,var(--gantt-surface))] group-aria-selected/row:bg-accent group-focus-visible/row:outline-2 group-focus-visible/row:-outline-offset-2 group-focus-visible/row:outline-ring @max-lg:w-full @max-lg:flex-wrap @max-lg:content-center @max-lg:border-e-0 @max-lg:py-2">
+    <div role="rowheader" data-gantt-name style="--level:0" class="flex min-w-0 flex-1 items-center gap-1.5 pe-2 ps-[calc(--spacing(3)+var(--level)*--spacing(4))] @max-lg:ps-[calc(--spacing(2)+var(--level)*--spacing(2))] @max-lg:basis-full">
+      
+      
+      <span class="min-w-0 flex-1 truncate " title="New website">
+        New website
+      </span>
+      
+    </div>
+    
+    <div role="gridcell" style="--level:0;--toggle:0" class="hidden basis-full ps-[calc(--spacing(2)+var(--level)*--spacing(2)+var(--toggle)*--spacing(6))] pe-3 text-xs text-muted-foreground @max-lg:grid @max-lg:gap-1">
+      
+      <div class="grid gap-1 [--tone:var(--chart-1)]">
+        <span>
+          
+          Jan 12 – Apr 17, 100% done
+        </span>
+        <span aria-hidden="true" class="h-1 overflow-hidden rounded-full bg-[color-mix(in_oklab,var(--tone)_22%,var(--gantt-surface))]">
+          <span class="block h-full bg-(--tone)" style="width:100%"></span>
+        </span>
+      </div>
+      
+    </div>
+  </div>
+  <div role="gridcell" class="relative w-(--span) shrink-0 overflow-x-clip border-b group-last/row:border-b-0 @max-lg:hidden">
+    
+    <span phx-r class="sr-only">Jan 12, 2026 to Apr 17, 2026, 96 days, 100% done.</span>
+
+<div phx-r id="gantt-compact-bar-t1" data-gantt-bar="t1" data-label="New website" data-at="11" data-days="96" data-start="2026-01-12" data-end="2026-04-17" data-progress="100" data-y="16" data-lane="32" data-tip="gantt-compact-bar-t1-tip" style="--at:11;--days:96;--progress:100%;top:7px;height:18px" class="group/bar absolute start-[calc(var(--at)*var(--day))] z-10 w-[max(calc(var(--days)*var(--day)),6px)] transition-[inset-inline-start,width] duration-(--motion-base) ease-enter group-data-still/gantt:transition-none data-held:z-20 data-held:transition-none rounded-xs [--tone:var(--chart-1)]">
+  
+  
+  <span class="absolute inset-x-px inset-y-0 overflow-hidden group-data-held/bar:shadow-md rounded-xs border border-(--tone) bg-[color-mix(in_oklab,var(--tone)_35%,var(--gantt-surface))]">
+    <span class="absolute inset-y-0 start-0 w-(--progress) bg-(--tone)"></span>
+  </span>
+  
+  <span data-gantt-beside class="pointer-events-none absolute top-1/2 -translate-y-1/2 text-xs whitespace-nowrap data-flip:start-auto data-flip:ms-0 start-full ms-4 data-flip:end-full data-flip:me-4">
+    New website
+  </span>
+  
+  
+</div>
+<div phx-r id="gantt-compact-bar-t1-tip" data-gantt-tip popover="manual" role="tooltip" class="fixed inset-auto m-0 w-max max-w-72 cursor-default rounded-md border bg-popover p-3 text-xs text-popover-foreground shadow-md transition-opacity duration-(--motion-fast) ease-enter starting:opacity-0">
+  <p phx-r class="text-sm font-medium">New website</p>
+<p phx-r class="mt-1 tabular-nums">Jan 12, 2026 to Apr 17, 2026</p>
+<p phx-r class="mt-1 text-muted-foreground">96 days, 100% done</p>
+
+</div>
+  </div>
+</div><div phx-r id="gantt-compact-row-t2" role="row" tabindex="-1" data-gantt-row="t2" style="--row:32px" class="group/row relative flex h-(--row) outline-hidden hover:bg-foreground/3 [&amp;[hidden]]:hidden @max-lg:h-auto @max-lg:min-h-12">
+  <div data-gantt-names class="sticky start-0 z-20 flex w-(--gantt-names) shrink-0 items-center border-e border-b bg-(--gantt-surface) group-last/row:border-b-0 group-hover/row:bg-[color-mix(in_oklab,var(--foreground)_3%,var(--gantt-surface))] group-aria-selected/row:bg-accent group-focus-visible/row:outline-2 group-focus-visible/row:-outline-offset-2 group-focus-visible/row:outline-ring @max-lg:w-full @max-lg:flex-wrap @max-lg:content-center @max-lg:border-e-0 @max-lg:py-2">
+    <div role="rowheader" data-gantt-name style="--level:0" class="flex min-w-0 flex-1 items-center gap-1.5 pe-2 ps-[calc(--spacing(3)+var(--level)*--spacing(4))] @max-lg:ps-[calc(--spacing(2)+var(--level)*--spacing(2))] @max-lg:basis-full">
+      
+      
+      <span class="min-w-0 flex-1 truncate " title="Second shop">
+        Second shop
+      </span>
+      
+    </div>
+    
+    <div role="gridcell" style="--level:0;--toggle:0" class="hidden basis-full ps-[calc(--spacing(2)+var(--level)*--spacing(2)+var(--toggle)*--spacing(6))] pe-3 text-xs text-muted-foreground @max-lg:grid @max-lg:gap-1">
+      
+      <div class="grid gap-1 [--tone:var(--chart-3)]">
+        <span>
+          
+          Mar 2 – Aug 28, 60% done
+        </span>
+        <span aria-hidden="true" class="h-1 overflow-hidden rounded-full bg-[color-mix(in_oklab,var(--tone)_22%,var(--gantt-surface))]">
+          <span class="block h-full bg-(--tone)" style="width:60%"></span>
+        </span>
+      </div>
+      
+    </div>
+  </div>
+  <div role="gridcell" class="relative w-(--span) shrink-0 overflow-x-clip border-b group-last/row:border-b-0 @max-lg:hidden">
+    
+    <span phx-r class="sr-only">Mar 2, 2026 to Aug 28, 2026, 180 days, 60% done.</span>
+
+<div phx-r id="gantt-compact-bar-t2" data-gantt-bar="t2" data-label="Second shop" data-at="60" data-days="180" data-start="2026-03-02" data-end="2026-08-28" data-progress="60" data-y="16" data-lane="32" data-tip="gantt-compact-bar-t2-tip" style="--at:60;--days:180;--progress:60%;top:7px;height:18px" class="group/bar absolute start-[calc(var(--at)*var(--day))] z-10 w-[max(calc(var(--days)*var(--day)),6px)] transition-[inset-inline-start,width] duration-(--motion-base) ease-enter group-data-still/gantt:transition-none data-held:z-20 data-held:transition-none rounded-xs [--tone:var(--chart-3)]">
+  
+  
+  <span class="absolute inset-x-px inset-y-0 overflow-hidden group-data-held/bar:shadow-md rounded-xs border border-(--tone) bg-[color-mix(in_oklab,var(--tone)_35%,var(--gantt-surface))]">
+    <span class="absolute inset-y-0 start-0 w-(--progress) bg-(--tone)"></span>
+  </span>
+  
+  <span data-gantt-beside class="pointer-events-none absolute top-1/2 -translate-y-1/2 text-xs whitespace-nowrap data-flip:start-auto data-flip:ms-0 start-full ms-4 data-flip:end-full data-flip:me-4">
+    Second shop
+  </span>
+  
+  
+</div>
+<div phx-r id="gantt-compact-bar-t2-tip" data-gantt-tip popover="manual" role="tooltip" class="fixed inset-auto m-0 w-max max-w-72 cursor-default rounded-md border bg-popover p-3 text-xs text-popover-foreground shadow-md transition-opacity duration-(--motion-fast) ease-enter starting:opacity-0">
+  <p phx-r class="text-sm font-medium">Second shop</p>
+<p phx-r class="mt-1 tabular-nums">Mar 2, 2026 to Aug 28, 2026</p>
+<p phx-r class="mt-1 text-muted-foreground">180 days, 60% done</p>
+
+</div>
+  </div>
+</div><div phx-r id="gantt-compact-row-t3" role="row" tabindex="-1" data-gantt-row="t3" style="--row:32px" class="group/row relative flex h-(--row) outline-hidden hover:bg-foreground/3 [&amp;[hidden]]:hidden @max-lg:h-auto @max-lg:min-h-12">
+  <div data-gantt-names class="sticky start-0 z-20 flex w-(--gantt-names) shrink-0 items-center border-e border-b bg-(--gantt-surface) group-last/row:border-b-0 group-hover/row:bg-[color-mix(in_oklab,var(--foreground)_3%,var(--gantt-surface))] group-aria-selected/row:bg-accent group-focus-visible/row:outline-2 group-focus-visible/row:-outline-offset-2 group-focus-visible/row:outline-ring @max-lg:w-full @max-lg:flex-wrap @max-lg:content-center @max-lg:border-e-0 @max-lg:py-2">
+    <div role="rowheader" data-gantt-name style="--level:0" class="flex min-w-0 flex-1 items-center gap-1.5 pe-2 ps-[calc(--spacing(3)+var(--level)*--spacing(4))] @max-lg:ps-[calc(--spacing(2)+var(--level)*--spacing(2))] @max-lg:basis-full">
+      
+      
+      <span class="min-w-0 flex-1 truncate " title="Delivery by bicycle">
+        Delivery by bicycle
+      </span>
+      
+    </div>
+    
+    <div role="gridcell" style="--level:0;--toggle:0" class="hidden basis-full ps-[calc(--spacing(2)+var(--level)*--spacing(2)+var(--toggle)*--spacing(6))] pe-3 text-xs text-muted-foreground @max-lg:grid @max-lg:gap-1">
+      
+      <div class="grid gap-1 [--tone:var(--chart-2)]">
+        <span>
+          
+          Jun 1 – Sep 25, 25% done
+        </span>
+        <span aria-hidden="true" class="h-1 overflow-hidden rounded-full bg-[color-mix(in_oklab,var(--tone)_22%,var(--gantt-surface))]">
+          <span class="block h-full bg-(--tone)" style="width:25%"></span>
+        </span>
+      </div>
+      
+    </div>
+  </div>
+  <div role="gridcell" class="relative w-(--span) shrink-0 overflow-x-clip border-b group-last/row:border-b-0 @max-lg:hidden">
+    
+    <span phx-r class="sr-only">Jun 1, 2026 to Sep 25, 2026, 117 days, 25% done.</span>
+
+<div phx-r id="gantt-compact-bar-t3" data-gantt-bar="t3" data-label="Delivery by bicycle" data-at="151" data-days="117" data-start="2026-06-01" data-end="2026-09-25" data-progress="25" data-y="16" data-lane="32" data-tip="gantt-compact-bar-t3-tip" style="--at:151;--days:117;--progress:25%;top:7px;height:18px" class="group/bar absolute start-[calc(var(--at)*var(--day))] z-10 w-[max(calc(var(--days)*var(--day)),6px)] transition-[inset-inline-start,width] duration-(--motion-base) ease-enter group-data-still/gantt:transition-none data-held:z-20 data-held:transition-none rounded-xs [--tone:var(--chart-2)]">
+  
+  
+  <span class="absolute inset-x-px inset-y-0 overflow-hidden group-data-held/bar:shadow-md rounded-xs border border-(--tone) bg-[color-mix(in_oklab,var(--tone)_35%,var(--gantt-surface))]">
+    <span class="absolute inset-y-0 start-0 w-(--progress) bg-(--tone)"></span>
+  </span>
+  
+  <span data-gantt-beside class="pointer-events-none absolute top-1/2 -translate-y-1/2 text-xs whitespace-nowrap data-flip:start-auto data-flip:ms-0 start-full ms-4 data-flip:end-full data-flip:me-4">
+    Delivery by bicycle
+  </span>
+  
+  
+</div>
+<div phx-r id="gantt-compact-bar-t3-tip" data-gantt-tip popover="manual" role="tooltip" class="fixed inset-auto m-0 w-max max-w-72 cursor-default rounded-md border bg-popover p-3 text-xs text-popover-foreground shadow-md transition-opacity duration-(--motion-fast) ease-enter starting:opacity-0">
+  <p phx-r class="text-sm font-medium">Delivery by bicycle</p>
+<p phx-r class="mt-1 tabular-nums">Jun 1, 2026 to Sep 25, 2026</p>
+<p phx-r class="mt-1 text-muted-foreground">117 days, 25% done</p>
+
+</div>
+  </div>
+</div><div phx-r id="gantt-compact-row-t4" role="row" tabindex="-1" data-gantt-row="t4" style="--row:32px" class="group/row relative flex h-(--row) outline-hidden hover:bg-foreground/3 [&amp;[hidden]]:hidden @max-lg:h-auto @max-lg:min-h-12">
+  <div data-gantt-names class="sticky start-0 z-20 flex w-(--gantt-names) shrink-0 items-center border-e border-b bg-(--gantt-surface) group-last/row:border-b-0 group-hover/row:bg-[color-mix(in_oklab,var(--foreground)_3%,var(--gantt-surface))] group-aria-selected/row:bg-accent group-focus-visible/row:outline-2 group-focus-visible/row:-outline-offset-2 group-focus-visible/row:outline-ring @max-lg:w-full @max-lg:flex-wrap @max-lg:content-center @max-lg:border-e-0 @max-lg:py-2">
+    <div role="rowheader" data-gantt-name style="--level:0" class="flex min-w-0 flex-1 items-center gap-1.5 pe-2 ps-[calc(--spacing(3)+var(--level)*--spacing(4))] @max-lg:ps-[calc(--spacing(2)+var(--level)*--spacing(2))] @max-lg:basis-full">
+      
+      
+      <span class="min-w-0 flex-1 truncate " title="Staff training">
+        Staff training
+      </span>
+      
+    </div>
+    
+    <div role="gridcell" style="--level:0;--toggle:0" class="hidden basis-full ps-[calc(--spacing(2)+var(--level)*--spacing(2)+var(--toggle)*--spacing(6))] pe-3 text-xs text-muted-foreground @max-lg:grid @max-lg:gap-1">
+      
+      <div class="grid gap-1 [--tone:var(--chart-5)]">
+        <span>
+          
+          Aug 3 – Nov 13
+        </span>
+        
+      </div>
+      
+    </div>
+  </div>
+  <div role="gridcell" class="relative w-(--span) shrink-0 overflow-x-clip border-b group-last/row:border-b-0 @max-lg:hidden">
+    
+    <span phx-r class="sr-only">Aug 3, 2026 to Nov 13, 2026, 103 days.</span>
+
+<div phx-r id="gantt-compact-bar-t4" data-gantt-bar="t4" data-label="Staff training" data-at="214" data-days="103" data-start="2026-08-03" data-end="2026-11-13" data-y="16" data-lane="32" data-tip="gantt-compact-bar-t4-tip" style="--at:214;--days:103;--progress:0%;top:7px;height:18px" class="group/bar absolute start-[calc(var(--at)*var(--day))] z-10 w-[max(calc(var(--days)*var(--day)),6px)] transition-[inset-inline-start,width] duration-(--motion-base) ease-enter group-data-still/gantt:transition-none data-held:z-20 data-held:transition-none rounded-xs [--tone:var(--chart-5)]">
+  
+  
+  <span class="absolute inset-x-px inset-y-0 overflow-hidden group-data-held/bar:shadow-md rounded-xs border border-(--tone) bg-[color-mix(in_oklab,var(--tone)_35%,var(--gantt-surface))]">
+    
+  </span>
+  
+  <span data-gantt-beside class="pointer-events-none absolute top-1/2 -translate-y-1/2 text-xs whitespace-nowrap data-flip:start-auto data-flip:ms-0 start-full ms-4 data-flip:end-full data-flip:me-4">
+    Staff training
+  </span>
+  
+  
+</div>
+<div phx-r id="gantt-compact-bar-t4-tip" data-gantt-tip popover="manual" role="tooltip" class="fixed inset-auto m-0 w-max max-w-72 cursor-default rounded-md border bg-popover p-3 text-xs text-popover-foreground shadow-md transition-opacity duration-(--motion-fast) ease-enter starting:opacity-0">
+  <p phx-r class="text-sm font-medium">Staff training</p>
+<p phx-r class="mt-1 tabular-nums">Aug 3, 2026 to Nov 13, 2026</p>
+<p phx-r class="mt-1 text-muted-foreground">103 days</p>
+
+</div>
+  </div>
+</div><div phx-r id="gantt-compact-row-t5" role="row" tabindex="-1" data-gantt-row="t5" style="--row:32px" class="group/row relative flex h-(--row) outline-hidden hover:bg-foreground/3 [&amp;[hidden]]:hidden @max-lg:h-auto @max-lg:min-h-12">
+  <div data-gantt-names class="sticky start-0 z-20 flex w-(--gantt-names) shrink-0 items-center border-e border-b bg-(--gantt-surface) group-last/row:border-b-0 group-hover/row:bg-[color-mix(in_oklab,var(--foreground)_3%,var(--gantt-surface))] group-aria-selected/row:bg-accent group-focus-visible/row:outline-2 group-focus-visible/row:-outline-offset-2 group-focus-visible/row:outline-ring @max-lg:w-full @max-lg:flex-wrap @max-lg:content-center @max-lg:border-e-0 @max-lg:py-2">
+    <div role="rowheader" data-gantt-name style="--level:0" class="flex min-w-0 flex-1 items-center gap-1.5 pe-2 ps-[calc(--spacing(3)+var(--level)*--spacing(4))] @max-lg:ps-[calc(--spacing(2)+var(--level)*--spacing(2))] @max-lg:basis-full">
+      
+      
+      <span class="min-w-0 flex-1 truncate " title="Solar roof">
+        Solar roof
+      </span>
+      
+    </div>
+    
+    <div role="gridcell" style="--level:0;--toggle:0" class="hidden basis-full ps-[calc(--spacing(2)+var(--level)*--spacing(2)+var(--toggle)*--spacing(6))] pe-3 text-xs text-muted-foreground @max-lg:grid @max-lg:gap-1">
+      
+      <div class="grid gap-1 [--tone:var(--chart-4)]">
+        <span>
+          
+          Oct 5 – Dec 18
+        </span>
+        
+      </div>
+      
+    </div>
+  </div>
+  <div role="gridcell" class="relative w-(--span) shrink-0 overflow-x-clip border-b group-last/row:border-b-0 @max-lg:hidden">
+    
+    <span phx-r class="sr-only">Oct 5, 2026 to Dec 18, 2026, 75 days, not certain.</span>
+
+<div phx-r id="gantt-compact-bar-t5" data-gantt-bar="t5" data-label="Solar roof" data-at="277" data-days="75" data-start="2026-10-05" data-end="2026-12-18" data-y="16" data-lane="32" data-tip="gantt-compact-bar-t5-tip" style="--at:277;--days:75;--progress:0%;top:7px;height:18px" class="group/bar absolute start-[calc(var(--at)*var(--day))] z-10 w-[max(calc(var(--days)*var(--day)),6px)] transition-[inset-inline-start,width] duration-(--motion-base) ease-enter group-data-still/gantt:transition-none data-held:z-20 data-held:transition-none rounded-xs [--tone:var(--chart-4)]">
+  
+  
+  <span class="absolute inset-x-px inset-y-0 overflow-hidden group-data-held/bar:shadow-md rounded-xs border border-dashed border-(--tone) bg-[repeating-linear-gradient(-45deg_in_srgb,color-mix(in_oklab,var(--tone)_30%,var(--gantt-surface))_0_4px,var(--gantt-surface)_4px_9px)]">
+    
+  </span>
+  
+  <span data-gantt-beside class="pointer-events-none absolute top-1/2 -translate-y-1/2 text-xs whitespace-nowrap data-flip:start-auto data-flip:ms-0 start-full ms-4 data-flip:end-full data-flip:me-4">
+    Solar roof
+  </span>
+  
+  
+</div>
+<div phx-r id="gantt-compact-bar-t5-tip" data-gantt-tip popover="manual" role="tooltip" class="fixed inset-auto m-0 w-max max-w-72 cursor-default rounded-md border bg-popover p-3 text-xs text-popover-foreground shadow-md transition-opacity duration-(--motion-fast) ease-enter starting:opacity-0">
+  <p phx-r class="text-sm font-medium">Solar roof</p>
+<p phx-r class="mt-1 tabular-nums">Oct 5, 2026 to Dec 18, 2026</p>
+<p phx-r class="mt-1 text-muted-foreground">75 days, not certain</p>
+
+</div>
+  </div>
+</div>
+      </div>
+    </div>
+  </div>
+  
+  
+  
+</div>
+
+</div>
+</main>
+<section phx-r id="toaster" role="region" aria-label="Notifications" aria-live="polite" aria-relevant="additions text" aria-atomic="false" phx-hook="MojaUI.Components.Sonner.Sonner" data-slot="toaster" data-position="bottom-end" data-y="bottom" data-duration="4000" data-visible="3" class="pointer-events-none fixed z-50 w-[356px] max-w-[calc(100vw-2rem)] bottom-4 end-4 sm:bottom-6 sm:end-6">
+  <ol id="toaster-list" phx-update="ignore" data-slot="toaster-list" class="flex flex-col gap-[14px] ">
+  </ol>
+  <div id="toaster-flash" hidden>
+    
+  </div>
+  <template data-part="toast">
+    <li data-slot="toast" data-state="opening" tabindex="0" class="pointer-events-auto relative flex w-full items-center gap-1.5 rounded-lg border bg-popover p-4 text-[13px] text-popover-foreground shadow-lg transition-[opacity,translate,scale] duration-(--motion-base) ease-enter motion-reduce:transition-none data-[state=opening]:translate-y-4 data-[state=opening]:opacity-0 in-data-[y=top]:data-[state=opening]:-translate-y-4 data-[state=closed]:scale-97 data-[state=closed]:opacity-0">
+      <span data-part="icon" class="flex shrink-0 items-center" hidden></span>
+      <div class="flex min-w-0 flex-1 flex-col gap-0.5">
+        <div data-slot="toast-title" class="font-medium leading-normal"></div>
+        <div data-slot="toast-description" class="leading-snug text-muted-foreground" hidden>
+        </div>
+      </div>
+      <button type="button" data-slot="toast-action" class="inline-flex items-center justify-center font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) bg-secondary text-secondary-foreground hover:bg-secondary/80 h-6 gap-1 rounded-sm px-2 text-xs has-[&gt;svg]:px-1.5 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-3 ms-auto shrink-0" hidden></button>
+      <button type="button" data-slot="toast-close" aria-label="Close" class="inline-flex size-6 shrink-0 items-center justify-center rounded-sm text-muted-foreground opacity-70 transition-opacity hover:bg-accent hover:text-accent-foreground hover:opacity-100 motion-reduce:transition-none">
+        <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0" aria-hidden="true">
+  
+  <path phx-r d="M18 6 6 18"></path>
+  <path phx-r d="m6 6 12 12"></path>
+
+</svg>
+      </button>
+    </li>
+  </template>
+  <template data-icon="success"><svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 size-4.5 stroke-popover fill-success" aria-hidden="true">
+  
+  <circle phx-r cx="12" cy="12" r="10"></circle>
+  <path phx-r d="m16 9-5.5 5.5L8 12"></path>
+
+</svg></template>
+  <template data-icon="info"><svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 size-4.5 stroke-popover fill-info" aria-hidden="true">
+  
+  <circle phx-r cx="12" cy="12" r="10"></circle>
+  <path phx-r d="M12 16v-4"></path>
+  <path phx-r d="M12 8h.01"></path>
+
+</svg></template>
+  <template data-icon="warning"><svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 size-4.5 stroke-popover fill-warning" aria-hidden="true">
+  
+  <path phx-r d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"></path>
+  <path phx-r d="M12 9v4"></path>
+  <path phx-r d="M12 17h.01"></path>
+
+</svg></template>
+  <template data-icon="error"><svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 size-4.5 stroke-popover fill-destructive" aria-hidden="true">
+  
+  <circle phx-r cx="12" cy="12" r="10"></circle>
+  <path phx-r d="m15 9-6 6"></path>
+  <path phx-r d="m9 9 6 6"></path>
+
+</svg></template>
+  <template data-icon="loading">
+    <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 animate-spin motion-reduce:animate-none" aria-hidden="true">
+  
+  <path phx-r d="M21 12a9 9 0 1 1-6.219-8.56"></path>
+
+</svg>
+  </template>
+</section>
+
+
+</div>
+  <script type="application/json" id="moja-static">{"code":false,"vsn":"1.2.18","search":false,"base":"/mojaui","backends":["Elixir.MojaUIDocs.Gettext","Elixir.MojaUI.Host.Gettext"],"files":{"search-en.json":"assets/search-en-2137d6d754.json","search-sw.json":"assets/search-sw-8713a57953.json"},"page":{"id":"phx-page-0","session":["m","locale","en"],"title":"Small, for a glance","parts":[],"paths":[["/examples/gantt/compact",["m","component","gantt","example","compact"]]],"own":false,"view":["a","Elixir.MojaUIDocs.Static.Page"]},"locale":"en","bar":false,"recorded":[],"shared":["/mojaui/assets/js/site-b033bcab8b.js"]}</script></body>
+</html>

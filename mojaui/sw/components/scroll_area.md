@@ -125,6 +125,49 @@ defmodule MyAppWeb.ScrollAreaChat do
 end
 ```
 
+### Kivuli palipo na zaidi
+
+Kivuli kinaondoka mwisho wa maudhui. Upau unaweza kufichwa hapo.
+
+```elixir
+defmodule MyAppWeb.ScrollAreaEdges do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.ScrollArea
+
+  @impl true
+  def render(assigns) do
+    ~H"""
+    <div id={@id} class="grid w-full max-w-md gap-6">
+      <.scroll_area
+        id={"#{@id}-rows"}
+        edges="shadow"
+        class="h-48 rounded-md border"
+        label="Orders"
+      >
+        <ul class="divide-y px-4 text-sm">
+          <li :for={n <- 1040..1056} class="py-2">
+            {gettext("Order %{number}", number: n)}
+          </li>
+        </ul>
+      </.scroll_area>
+      <.scroll_area
+        id={"#{@id}-row"}
+        orientation="horizontal"
+        edges="shadow"
+        scrollbar="none"
+        label="Villages"
+      >
+        <ul class="flex w-max gap-6 px-2 py-3 text-sm">
+          <li :for={n <- 1..16}>{gettext("Village %{n}", n: n)}</li>
+        </ul>
+      </.scroll_area>
+    </div>
+    """
+  end
+end
+```
+
 ### Kulia kwenda kushoto
 
 Upau wa kusogeza unahamia kushoto.
@@ -182,6 +225,10 @@ Lipe eneo ukubwa (`h-72`, `max-h-96`, `w-96`); linasogeza maudhui yakiwa makubwa
 
 Eneo linaweza kupewa kitovu (`tabindex="0"`) na lina jina (`role="region"` pamoja na `aria-label`), kwa hiyo mtu anayetumia kibodi anaweza kulisogeza kwa vitufe vya mishale (na eneo la wima pia kwa `Page Up`, `Page Down`, `Home` na `End`), na msomaji wa skrini hutaja ni nini. `label` kwa kawaida ni "Eneo linaloweza kusogezwa" lililotafsiriwa; weka jina mahususi zaidi ukurasa ukiwa na maeneo kadhaa.
 
+`edges="shadow"` huchora kivuli laini ukingoni wakati kuna zaidi ya kuona, na hukiondoa mwisho. Ni CSS tu. Kinakaa juu ya rangi ya ukurasa; kwenye uso mwingine utaje: `class="[--scroll-surface:var(--card)]"`. Kitu kisichopitisha mwanga hukifunika, kwa hiyo kinafaa maandishi na mistari, si ukuta wa picha.
+
+`scrollbar="none"` huficha upau, na eneo bado husogea kwa kila njia. Itumie pamoja na `edges="shadow"`. `auto` ni upau wa kivinjari chenyewe.
+
 ## Marejeo ya API
 
 ### `<.scroll_area>`
@@ -189,6 +236,8 @@ Eneo linaweza kupewa kitovu (`tabindex="0"`) na lina jina (`role="region"` pamoj
 | Sifa | Aina | Chaguo-msingi | Maelezo |
 | --- | --- | --- | --- |
 | `orientation` | `"vertical" \| "horizontal" \| "both"` | `"vertical"` | mhimili unaosogeza: `vertical`, `horizontal` au `both`. |
+| `edges` | `"none" \| "shadow"` | `"none"` | `shadow` huchora kivuli laini ukingoni wakati kuna zaidi ya kuona. Kawaida ni `none`. |
+| `scrollbar` | `"thin" \| "none" \| "auto"` | `"thin"` | `thin` (kawaida), `none` huficha upau, `auto` ni wa kivinjari chenyewe. |
 | `label` | `string` | `nil` | jina la eneo kwa teknolojia saidizi (`aria-label`). Kwa kawaida ni "Eneo linaloweza kusogezwa" lililotafsiriwa. |
 | `class` | `any` | `nil` | madarasa ya ziada, yanaunganishwa mwisho. Lipe eneo ukubwa hapa. |
 | `rest` | `global` | `—` | sifa nyingine, huwekwa kwenye kipengele cha eneo. |

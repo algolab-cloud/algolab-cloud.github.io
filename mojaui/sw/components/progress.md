@@ -136,6 +136,42 @@ defmodule MyAppWeb.ProgressIndeterminate do
 end
 ```
 
+### Ukubwa na rangi
+
+Vimo vitatu, rangi nne, na upau unaojaa unapoonekana mara ya kwanza.
+
+```elixir
+defmodule MyAppWeb.ProgressTones do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Progress
+
+  @impl true
+  def render(assigns) do
+    ~H"""
+    <div id={@id} class="grid w-full max-w-sm gap-5">
+      <.progress
+        value={82}
+        size="sm"
+        animate
+        label="Storage used"
+        tone="neutral"
+      />
+      <.progress value={64} animate label="Uploading photos" />
+      <.progress value={100} animate tone="success" label="Finished" />
+      <.progress
+        value={38}
+        size="lg"
+        animate
+        tone="destructive"
+        label="Upload stopped"
+      />
+    </div>
+    """
+  end
+end
+```
+
 ### Kulia kwenda kushoto
 
 Upau unajaa kutoka kulia.
@@ -170,7 +206,7 @@ Maandishi ya HTML tu, hakuna JavaScript. Ni `role="progressbar"` yenye `aria-val
 
 `label` inahitajika, kwa sababu upau hauna maandishi yake: inakuwa `aria-label`. Kuchora bila hiyo kunatoa `ArgumentError`. Maneno yale yale yakionekana karibu na upau, yarudie kwenye `label`.
 
-`value` ni nambari kutoka `0` hadi `max` (thamani kubwa zaidi inaonyesha upau mzima, ndogo zaidi inaonyesha upau mtupu, na `aria-valuenow` inabanwa vivyo hivyo). Ukiweka `value={nil}` kazi imeanza lakini urefu wake haujulikani: upau ni *usiojulikana muda*, `aria-valuenow` inaachwa, kama ARIA inavyotaka, na kiashiria kinapumua. Mwendo unasimama chini ya `prefers-reduced-motion`, na kiashiria kinabaki kama kipande tuli.
+`value` ni nambari kutoka `0` hadi `max` (thamani kubwa zaidi inaonyesha upau mzima, ndogo zaidi inaonyesha upau mtupu, na `aria-valuenow` inabanwa vivyo hivyo). Ukiweka `value={nil}` kazi imeanza lakini urefu wake haujulikani: upau ni *usiojulikana muda*, `aria-valuenow` inaachwa, kama ARIA inavyotaka, na kiashiria kinasafiri kwenye njia. Mwendo unasimama chini ya `prefers-reduced-motion`, na kiashiria kinabaki kama kipande tuli.
 
 Kiashiria kina upana wa thamani, kuanzia ukingo wa mwanzo, kwa hiyo kinajaa kutoka kulia katika `dir="rtl"`. shadcn husogeza kiashiria cha upana kamili kwa `translateX`; upana unaleta mwonekano ule ule bila kanuni ya `rtl:`.
 
@@ -183,6 +219,9 @@ Kiashiria kina upana wa thamani, kuanzia ukingo wa mwanzo, kwa hiyo kinajaa kuto
 | `value` | `any` | `0` | nambari kutoka 0 hadi `max`, au `nil` kwa upau usiojulikana muda. |
 | `max` | `any` | `100` | thamani ambayo upau unakuwa mzima. Juu ya 0. |
 | `label` | `string` | `nil` | jina la upau kwa teknolojia saidizi (`aria-label`). Inahitajika: upau hauna maandishi yake. |
+| `size` | `"sm" \| "default" \| "lg"` | `"default"` | kimo: `sm`, `default` au `lg`. |
+| `tone` | `"primary" \| "neutral" \| "success" \| "destructive"` | `"primary"` | rangi: `primary`, `neutral`, `success` au `destructive`. |
+| `animate` | `boolean` | `false` | upau unajaa kutoka mwanzo unapoonekana mara ya kwanza. |
 | `class` | `any` | `nil` | madarasa ya ziada. Yanaunganishwa na ya kijenzi, na yako yanashinda. |
 | `rest` | `global` | `—` | sifa nyingine zinazopelekwa kwenye njia: `id`, `aria-describedby`, `aria-valuetext`. |
 

@@ -195,6 +195,38 @@ defmodule MyAppWeb.SkeletonList do
 end
 ```
 
+### Mwanga unaopita
+
+Wimbi na kizuizi tuli, kando ya mpigo wa kawaida.
+
+```elixir
+defmodule MyAppWeb.SkeletonWave do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Skeleton
+
+  @impl true
+  def render(assigns) do
+    ~H"""
+    <div
+      id={@id}
+      class="grid w-full max-w-sm gap-6"
+      role="status"
+      aria-label="Loading"
+    >
+      <div :for={kind <- ~w(pulse wave none)} class="flex items-center gap-4">
+        <.skeleton animation={kind} class="size-12 shrink-0 rounded-full" />
+        <div class="grid flex-1 gap-2">
+          <.skeleton animation={kind} class="h-4 w-full" />
+          <.skeleton animation={kind} class="h-4 w-3/4" />
+        </div>
+      </div>
+    </div>
+    """
+  end
+end
+```
+
 ### Kulia kwenda kushoto
 
 Maumbo yanaakisi maudhui yanayoyawakilisha.
@@ -246,6 +278,7 @@ Ni `bg-accent` yenye `animate-pulse` na `rounded-md`. Mdundo unasimama chini ya 
 | Sifa | Aina | Chaguo-msingi | Maelezo |
 | --- | --- | --- | --- |
 | `class` | `any` | `nil` | madarasa ya ziada, yanayoipa ukubwa: `h-4 w-48`, `size-12 rounded-full`. Yanaunganishwa na ya kijenzi, na yako yanashinda. |
+| `animation` | `"pulse" \| "wave" \| "none"` | `"pulse"` | `pulse`, `wave` (mwanga unapita) au `none`. |
 | `rest` | `global` | `—` | sifa nyingine zinazopelekwa kwenye kipengele. |
 
 ## Kibodi

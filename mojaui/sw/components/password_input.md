@@ -208,6 +208,63 @@ defmodule MyAppWeb.PasswordInputDisabled do
 end
 ```
 
+### Masharti
+
+Seva inasema yapi yametimizwa, na tiki inachorwa kwa kila moja.
+
+```elixir
+defmodule MyAppWeb.PasswordInputRequirements do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Field
+  import MyAppWeb.Components.UI.PasswordInput
+
+  @impl true
+  def mount(socket) do
+    {:ok, assign(socket, :form, to_form(%{"password" => ""}, as: "join"))}
+  end
+
+  @impl true
+  def handle_event("check", %{"join" => params}, socket) do
+    {:noreply, assign(socket, :form, to_form(params, as: "join"))}
+  end
+
+  # A stand-in for the host's own rules.
+  defp requirements(form) do
+    password = to_string(form[:password].value)
+
+    [
+      %{
+        text: "At least 8 characters",
+        met: String.length(password) >= 8
+      },
+      %{text: "A small letter", met: password =~ ~r/\p{Ll}/u},
+      %{text: "A capital letter", met: password =~ ~r/\p{Lu}/u},
+      %{text: "A number", met: password =~ ~r/\d/}
+    ]
+  end
+
+  @impl true
+  def render(assigns) do
+    ~H"""
+    <div id={@id} class="w-full max-w-sm">
+      <.form for={@form} id={"#{@id}-form"} phx-change="check" phx-target={@myself}>
+        <.field :let={c} field={@form[:password]} label="New password">
+          <.password_input
+            {c}
+            autocomplete="new-password"
+            meter="line"
+            strength={Enum.count(requirements(@form), & &1.met)}
+            requirements={requirements(@form)}
+          />
+        </.field>
+      </.form>
+    </div>
+    """
+  end
+end
+```
+
 ## Kuhusu
 
 HTML pamoja na hook yetu (`.PasswordInput`) iliyo ndani ya faili ya kijenzi, bila UI SDK. Hakuna mtindo wa APG kwa hiki. Umbo ni la `input`: `h-9`, `rounded-md`, mpaka wa 1 px. `size="sm"` inatoa `h-8`.
@@ -220,6 +277,8 @@ HTML pamoja na hook yetu (`.PasswordInput`) iliyo ndani ya faili ya kijenzi, bil
 
 `autocomplete` ni `current-password` usipotoa nyingine.
 
+`variant` ni mwonekano wa umbo: `outline` (mpaka, wa kawaida), `filled` (usuli wa kijivu) au `underline` (mstari mmoja chini). `size` ni `sm`, `default` au `lg`. Majina ni yale yale kwenye `input`, `textarea`, `native_select`, `number_input`, `password_input` na `phone_input`, kwa hiyo sehemu za fomu moja zinaweza kufanana.
+
 ### Kuonyesha nenosiri
 
 Kitufe cha mwisho hubadilisha sehemu kati ya kuficha na kuonyesha. Ni kitufe cha kuwasha na kuzima kiitwacho "Onyesha nenosiri", kikibaki kimebonyezwa nenosiri linapoonekana. Sehemu hufichwa tena fomu inapotumwa.
@@ -227,6 +286,12 @@ Kitufe cha mwisho hubadilisha sehemu kati ya kuficha na kuonyesha. Ni kitufe cha
 ### Nguvu
 
 Seva huhukumu nenosiri na kupitisha `strength`: `0` (hakuna cha kusema), `1` dhaifu, `2` wastani, `3` nzuri au `4` imara. `nil`, ambayo ni chaguo-msingi, haichori mstari. Kiwango huandikwa kwa maneno kando ya mstari, husomwa kinapobadilika na ni sehemu ya maelezo ya sehemu ya kuandika.
+
+`meter` inachora kiwango kama `bars` nne au kama `line` moja inayokua hatua kwa hatua.
+
+### Masharti
+
+`requirements` inaorodhesha kile ambacho nenosiri linapaswa kuwa nacho, na kama kila kimoja kimetimizwa, kama seva ilivyoona: `%{text: "Angalau herufi 8", met: true}`. Lililotimizwa linapata tiki, ambayo inachorwa linapotimizwa. Kila moja linasomwa kama "Limetimizwa" au "Halijatimizwa", na idadi ya yaliyotimizwa inasomwa inapobadilika.
 
 ### Caps Lock
 
@@ -247,7 +312,10 @@ Tahadhari huonekana chini ya sehemu inapokuwa na mkazo na Caps Lock imewashwa.
 | `value` | `any` | `—` | nenosiri ambalo seva inalo. Ukiweka `field`, linatoka kwenye uga. |
 | `field` | `Phoenix.HTML.FormField` | `—` | uga wa fomu, kama `@form[:password]`. Unatoa id, jina, thamani na `aria-invalid`. |
 | `strength` | `nil \| 0 \| 1 \| 2 \| 3 \| 4` | `nil` | kiwango ambacho seva inatoa, `0` hadi `4`. `nil` haichori mstari wa nguvu. |
-| `size` | `"default" \| "sm"` | `"default"` | `default` ni `h-9` (px 36), `sm` ni `h-8`. |
+| `variant` | `"outline" \| "filled" \| "underline"` | `"outline"` | mwonekano wa umbo: `outline` ina mpaka, `filled` ina usuli wa kijivu na `underline` ina mstari mmoja chini. Majina ni yale yale kwenye kila sehemu ya maandishi. |
+| `meter` | `"bars" \| "line"` | `"bars"` | jinsi `strength` inavyochorwa: `bars` (nne) au `line` (mstari mmoja unaokua). |
+| `requirements` | `list` | `[]` | kile ambacho nenosiri linapaswa kuwa nacho: `%{text: "…", met: true}` kwa kila kimoja. |
+| `size` | `"default" \| "sm" \| "lg"` | `"default"` | `default` ni `h-9` (px 36), `sm` ni `h-8` na `lg` ni `h-10`. |
 | `disabled` | `boolean` | `false` | huzima sehemu na kitufe. |
 | `class` | `any` | `nil` | huunganishwa na madarasa ya kisanduku, kwa hiyo yako yanashinda. |
 | `rest` | `global` | `—` | sifa nyingine zinazopelekwa kwenye `input`: `placeholder`, `autocomplete`, `aria-*`, `phx-*`. |

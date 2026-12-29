@@ -5,14 +5,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="page">
     <link rel="icon" type="image/svg+xml" href="/mojaui/favicon.svg">
-    <title phx-r data-default="MojaUI" data-suffix=" · MojaUI">Password Input · MojaUI</title>
+    <title phx-r data-default="mojaui" data-suffix=" · mojaui">Password Input · mojaui</title>
     <meta phx-r name="description" content="A password field with show and hide, a Caps Lock notice and an optional strength line whose level the server gives.">
 <link phx-r rel="canonical" href="https://algolab-cloud.github.io/mojaui/components/password_input/">
 <link phx-r rel="alternate" hreflang="en" href="https://algolab-cloud.github.io/mojaui/components/password_input/"><link phx-r rel="alternate" hreflang="sw" href="https://algolab-cloud.github.io/mojaui/sw/components/password_input/">
 <link phx-r rel="alternate" type="text/markdown" href="/mojaui/components/password_input.md">
 <meta phx-r property="og:type" content="website">
-<meta phx-r property="og:site_name" content="MojaUI">
-<meta phx-r property="og:title" content="Password Input · MojaUI">
+<meta phx-r property="og:site_name" content="mojaui">
+<meta phx-r property="og:title" content="Password Input · mojaui">
 <meta phx-r property="og:description" content="A password field with show and hide, a Caps Lock notice and an optional strength line whose level the server gives.">
 <meta phx-r property="og:url" content="https://algolab-cloud.github.io/mojaui/components/password_input/">
 <meta phx-r property="og:image" content="https://algolab-cloud.github.io/mojaui/images/social.png">
@@ -45,9 +45,10 @@
     if (/Mac|iPhone|iPad/.test(navigator.platform)) root.setAttribute("data-mac", "");
     // The left navigation: back to where the reader left it, with the
     // current page in view.
-    window.mojaDocsNav = () => {
+    window.mojaDocsNav = (first) => {
       const nav = document.getElementById("docs-nav");
       if (!nav || !nav.clientHeight) return;
+      if (first) nav.mojaPlaced = true;
       try { nav.scrollTop = Number(sessionStorage.getItem("moja-docs:nav")) || 0; } catch (_) {}
       const link = nav.querySelector("[aria-current]");
       if (!link) return;
@@ -59,9 +60,9 @@
   })();
 </script>
     <link rel="preload" as="font" type="font/woff2" href="/mojaui/fonts/inter-latin.woff2" crossorigin>
-    <link phx-track-static rel="stylesheet" href="/mojaui/assets/css/app-a5cb30b121.css">
+    <link phx-track-static rel="stylesheet" href="/mojaui/assets/css/app-09168ab491.css">
     
-    <script defer src="/mojaui/assets/js/static-ba62dbf39f.js" data-echarts="/mojaui/assets/js/echarts-da44d01710.js"></script><script defer src="/mojaui/assets/js/site-efaeda9e3b.js"></script><script defer src="/mojaui/assets/js/page-417-56d3903b53.js"></script><script defer src="/mojaui/assets/js/page-202-f84593d66c.js"></script><script defer src="/mojaui/assets/js/page-202-en-be465a954e.js"></script>
+    <script defer src="/mojaui/assets/js/static-659e4a9e54.js" data-echarts="/mojaui/assets/js/echarts-c7f1db78b2.js"></script><script defer src="/mojaui/assets/js/site-b033bcab8b.js"></script><script defer src="/mojaui/assets/js/page-534-38cd14af01.js"></script><script defer src="/mojaui/assets/js/page-289-534d482e61.js"></script><script defer src="/mojaui/assets/js/page-289-en-be465a954e.js"></script>
   <script>
   try {
     const theme = JSON.parse(localStorage.getItem("moja-docs:site-theme"));
@@ -87,7 +88,7 @@
   <ui-drawer phx-r data-moja-el id="site-menu-sheet" side="start" pending-announcement="Loading" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;role&quot;,&quot;aria-*&quot;,&quot;data-*&quot;,&quot;tabindex&quot;,&quot;popover&quot;,&quot;open&quot;,&quot;inert&quot;,&quot;hidden&quot;,&quot;style&quot;]}]]">
     
     <ui-drawer-trigger phx-r id="site-menu-trigger" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;role&quot;,&quot;aria-*&quot;,&quot;data-*&quot;,&quot;tabindex&quot;,&quot;popover&quot;,&quot;open&quot;,&quot;inert&quot;,&quot;hidden&quot;,&quot;style&quot;]}]]">
-  <button type="button" id="site-menu-trigger-button" class="inline-flex shrink-0 items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-9 -ms-2" aria-label="Menu" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;role&quot;,&quot;aria-*&quot;,&quot;data-*&quot;,&quot;tabindex&quot;,&quot;popover&quot;,&quot;open&quot;,&quot;inert&quot;,&quot;hidden&quot;,&quot;style&quot;]}]]">
+  <button type="button" id="site-menu-trigger-button" class="inline-flex shrink-0 items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-9 -ms-2" aria-label="Menu" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;role&quot;,&quot;aria-*&quot;,&quot;data-*&quot;,&quot;tabindex&quot;,&quot;popover&quot;,&quot;open&quot;,&quot;inert&quot;,&quot;hidden&quot;,&quot;style&quot;]}]]">
     
       <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="shrink-0 size-5">
   
@@ -176,6 +177,8 @@
       </li><li>
         <a phx-r href="/mojaui/components/alert_dialog/" data-phx-link-state="push">Alert Dialog</a>
       </li><li>
+        <a phx-r href="/mojaui/components/animated_number/" data-phx-link-state="push">Animated Number</a>
+      </li><li>
         <a phx-r href="/mojaui/components/aspect_ratio/" data-phx-link-state="push">Aspect Ratio</a>
       </li><li>
         <a phx-r href="/mojaui/components/attachment/" data-phx-link-state="push">Attachment</a>
@@ -202,6 +205,10 @@
       </li><li>
         <a phx-r href="/mojaui/components/carousel/" data-phx-link-state="push">Carousel</a>
       </li><li>
+        <a phx-r href="/mojaui/components/cascader/" data-phx-link-state="push">Cascader</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/cell_chart/" data-phx-link-state="push">Cell Chart</a>
+      </li><li>
         <a phx-r href="/mojaui/components/chart/" data-phx-link-state="push">Chart</a>
       </li><li>
         <a phx-r href="/mojaui/components/checkbox/" data-phx-link-state="push">Checkbox</a>
@@ -210,11 +217,15 @@
       </li><li>
         <a phx-r href="/mojaui/components/collapsible/" data-phx-link-state="push">Collapsible</a>
       </li><li>
+        <a phx-r href="/mojaui/components/color_picker/" data-phx-link-state="push">Color Picker</a>
+      </li><li>
         <a phx-r href="/mojaui/components/combobox/" data-phx-link-state="push">Combobox</a>
       </li><li>
         <a phx-r href="/mojaui/components/command/" data-phx-link-state="push">Command</a>
       </li><li>
         <a phx-r href="/mojaui/components/context_menu/" data-phx-link-state="push">Context Menu</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/copy_button/" data-phx-link-state="push">Copy Button</a>
       </li><li>
         <a phx-r href="/mojaui/components/data_list/" data-phx-link-state="push">Data List</a>
       </li><li>
@@ -236,9 +247,15 @@
       </li><li>
         <a phx-r href="/mojaui/components/empty/" data-phx-link-state="push">Empty</a>
       </li><li>
+        <a phx-r href="/mojaui/components/event_calendar/" data-phx-link-state="push">Event Calendar</a>
+      </li><li>
         <a phx-r href="/mojaui/components/field/" data-phx-link-state="push">Field</a>
       </li><li>
+        <a phx-r href="/mojaui/components/file_type/" data-phx-link-state="push">File Type</a>
+      </li><li>
         <a phx-r href="/mojaui/components/file_upload/" data-phx-link-state="push">File Upload</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/filter_builder/" data-phx-link-state="push">Filter Builder</a>
       </li><li>
         <a phx-r href="/mojaui/components/filter_chip/" data-phx-link-state="push">Filter Chip</a>
       </li><li>
@@ -246,9 +263,15 @@
       </li><li>
         <a phx-r href="/mojaui/components/funnel_chart/" data-phx-link-state="push">Funnel Chart</a>
       </li><li>
+        <a phx-r href="/mojaui/components/gantt/" data-phx-link-state="push">Gantt</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/hold_button/" data-phx-link-state="push">Hold Button</a>
+      </li><li>
         <a phx-r href="/mojaui/components/hover_card/" data-phx-link-state="push">Hover Card</a>
       </li><li>
         <a phx-r href="/mojaui/components/icon/" data-phx-link-state="push">Icon</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/icon_tile/" data-phx-link-state="push">Icon Tile</a>
       </li><li>
         <a phx-r href="/mojaui/components/input/" data-phx-link-state="push">Input</a>
       </li><li>
@@ -257,6 +280,8 @@
         <a phx-r href="/mojaui/components/input_otp/" data-phx-link-state="push">Input OTP</a>
       </li><li>
         <a phx-r href="/mojaui/components/item/" data-phx-link-state="push">Item</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/kanban/" data-phx-link-state="push">Kanban</a>
       </li><li>
         <a phx-r href="/mojaui/components/kbd/" data-phx-link-state="push">Kbd</a>
       </li><li>
@@ -302,6 +327,8 @@
       </li><li>
         <a phx-r href="/mojaui/components/scroll_area/" data-phx-link-state="push">Scroll Area</a>
       </li><li>
+        <a phx-r href="/mojaui/components/scroll_spy/" data-phx-link-state="push">Scroll Spy</a>
+      </li><li>
         <a phx-r href="/mojaui/components/segmented/" data-phx-link-state="push">Segmented</a>
       </li><li>
         <a phx-r href="/mojaui/components/select/" data-phx-link-state="push">Select</a>
@@ -312,17 +339,25 @@
       </li><li>
         <a phx-r href="/mojaui/components/sidebar/" data-phx-link-state="push">Sidebar</a>
       </li><li>
+        <a phx-r href="/mojaui/components/signature_pad/" data-phx-link-state="push">Signature Pad</a>
+      </li><li>
         <a phx-r href="/mojaui/components/skeleton/" data-phx-link-state="push">Skeleton</a>
       </li><li>
         <a phx-r href="/mojaui/components/slider/" data-phx-link-state="push">Slider</a>
       </li><li>
         <a phx-r href="/mojaui/components/sonner/" data-phx-link-state="push">Sonner</a>
       </li><li>
+        <a phx-r href="/mojaui/components/sortable/" data-phx-link-state="push">Sortable</a>
+      </li><li>
         <a phx-r href="/mojaui/components/spinner/" data-phx-link-state="push">Spinner</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/spreadsheet/" data-phx-link-state="push">Spreadsheet</a>
       </li><li>
         <a phx-r href="/mojaui/components/stat/" data-phx-link-state="push">Stat</a>
       </li><li>
         <a phx-r href="/mojaui/components/stepper/" data-phx-link-state="push">Stepper</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/swap/" data-phx-link-state="push">Swap</a>
       </li><li>
         <a phx-r href="/mojaui/components/switch/" data-phx-link-state="push">Switch</a>
       </li><li>
@@ -508,11 +543,11 @@
           Language
         </span>
         <nav phx-r aria-labelledby="menu-language" class="ms-auto flex gap-1">
-          <a phx-r href="/mojaui/components/password_input/" aria-current="true" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 bg-secondary text-secondary-foreground hover:bg-secondary/80 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5" hreflang="en" lang="en" data-slot="button" data-size="sm" data-variant="secondary">
+          <a phx-r href="/mojaui/components/password_input/" aria-current="true" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) bg-secondary text-secondary-foreground hover:bg-secondary/80 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5" hreflang="en" lang="en" data-size="sm" data-slot="button" data-variant="secondary">
   
             English
           
-</a><a phx-r href="/mojaui/sw/components/password_input/" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5" hreflang="sw" lang="sw" data-slot="button" data-size="sm" data-variant="ghost">
+</a><a phx-r href="/mojaui/sw/components/password_input/" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5" hreflang="sw" lang="sw" data-size="sm" data-slot="button" data-variant="ghost">
   
             Kiswahili
           
@@ -540,11 +575,11 @@
 </div>
 </div>
       <a phx-r href="/mojaui/" data-phx-link-state="push" id="brand" class="inline-flex h-9 items-center gap-2 rounded-md px-1 font-semibold lg:px-2">
-        <svg phx-r viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" class="size-5 shrink-0 text-foreground">
-          <path d="M3 7.35Q3 6.4 3.8 5.95C5.8 4.95 7.8 5.05 9.8 6.3C11.2 7.2 12.8 7.2 14.2 6.3C16.2 5.05 18.2 4.95 20.2 5.95Q21 6.4 21 7.35V9.65Q21 10.6 20.2 10.15C18.2 9.15 16.2 9.25 14.2 10.5C12.8 11.4 11.2 11.4 9.8 10.5C7.8 9.25 5.8 9.15 3.8 10.15Q3 10.6 3 9.65Z"></path>
-          <path opacity="0.45" d="M7.5 14.65Q7.5 13.7 8.3 14.25C10.3 15.55 13.7 15.55 15.7 14.25Q16.5 13.7 16.5 14.65V16.95Q16.5 17.9 15.7 18.45C13.7 19.75 10.3 19.75 8.3 18.45Q7.5 17.9 7.5 16.95Z"></path>
-        </svg>
-        <span phx-r class="tracking-tight">moja<span class="text-muted-foreground">ui</span></span>
+        <svg phx-r viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" class="size-5 shrink-0">
+  <path d="M3 7.35Q3 6.4 3.8 5.95C5.8 4.95 7.8 5.05 9.8 6.3C11.2 7.2 12.8 7.2 14.2 6.3C16.2 5.05 18.2 4.95 20.2 5.95Q21 6.4 21 7.35V9.65Q21 10.6 20.2 10.15C18.2 9.15 16.2 9.25 14.2 10.5C12.8 11.4 11.2 11.4 9.8 10.5C7.8 9.25 5.8 9.15 3.8 10.15Q3 10.6 3 9.65Z"></path>
+  <path opacity="0.45" d="M7.5 14.65Q7.5 13.7 8.3 14.25C10.3 15.55 13.7 15.55 15.7 14.25Q16.5 13.7 16.5 14.65V16.95Q16.5 17.9 15.7 18.45C13.7 19.75 10.3 19.75 8.3 18.45Q7.5 17.9 7.5 16.95Z"></path>
+</svg>
+<span phx-r class="tracking-tight">moja<span class="text-muted-foreground">ui</span></span>
       </a>
       <nav aria-label="Main" class="hidden items-center text-sm lg:flex">
         <a phx-r href="/mojaui/docs/installation/" data-phx-link-state="push" class="inline-flex h-8 items-center rounded-md px-2.5 font-medium text-muted-foreground transition-colors hover:text-foreground aria-[current]:text-foreground">
@@ -569,10 +604,10 @@
   <circle phx-r cx="11" cy="11" r="8"></circle>
 
 </svg>
-          <span class="sr-only min-w-0 flex-1 truncate text-start sm:not-sr-only">
+          <span class="sr-only min-w-0 flex-1 text-start sm:not-sr-only sm:truncate">
             Search documentation…
           </span>
-          <kbd phx-r data-slot="kbd" class="pointer-events-none h-5 w-fit min-w-5 items-center justify-center gap-1 rounded-sm px-1 font-sans text-xs font-medium text-muted-foreground select-none [&amp;_svg:not([class*=&#39;size-&#39;])]:size-3 [[data-slot=tooltip-content]_&amp;]:bg-background/20 [[data-slot=tooltip-content]_&amp;]:text-background dark:[[data-slot=tooltip-content]_&amp;]:bg-background/10 hidden bg-background sm:inline-flex" aria-hidden="true">
+          <kbd phx-r data-slot="kbd" class="pointer-events-none h-5 w-fit min-w-5 items-center justify-center gap-1 rounded-xs px-1 font-sans text-xs font-medium text-muted-foreground select-none [&amp;_svg:not([class*=&#39;size-&#39;])]:size-3 [[data-slot=tooltip-content]_&amp;]:bg-background/20 [[data-slot=tooltip-content]_&amp;]:text-background dark:[[data-slot=tooltip-content]_&amp;]:bg-background/10 hidden bg-background sm:inline-flex" aria-hidden="true">
   
             <span phx-r class="hidden [[data-mac]_&]:inline">⌘K</span>
             <span phx-r class="[[data-mac]_&]:hidden">Ctrl K</span>
@@ -580,7 +615,7 @@
 </kbd>
         </button>
         <span aria-hidden="true" class="mx-1 hidden h-4 w-px bg-border sm:block"></span>
-        <a phx-r href="https://github.com/algolab-cloud/mojaui" title="Source code" class="shrink-0 items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-8 hidden sm:inline-flex" data-slot="button" aria-label="Source code" data-size="icon-sm" data-variant="ghost">
+        <a phx-r href="https://github.com/algolab-cloud/mojaui" title="Source code" class="shrink-0 items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-8 hidden sm:inline-flex" aria-label="Source code" data-size="icon-sm" data-slot="button" data-variant="ghost">
   
           <svg phx-r viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" class="size-4">
             <path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"></path>
@@ -595,7 +630,7 @@
     
     <ui-menu-trigger phx-r data-slot="dropdown-menu-trigger" class="inline-flex">
   
-      <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 h-8 rounded-md has-[&gt;svg]:px-2.5 gap-1.5 px-2 uppercase" data-slot="button" data-variant="ghost" data-size="sm">
+      <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 h-8 rounded-md has-[&gt;svg]:px-2.5 gap-1.5 px-2 uppercase" data-slot="button" data-variant="ghost" data-size="sm">
   
         <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="shrink-0 size-4">
   
@@ -608,7 +643,7 @@
 </button>
     
 </ui-menu-trigger>
-    <ui-menu-content phx-r hidden data-slot="dropdown-menu-content" side="bottom" align="end" align-offset="0" side-offset="4" class="z-50 m-0 max-h-(--available-height) min-w-[8rem] origin-(--transform-origin) overflow-x-hidden overflow-y-auto rounded-md border bg-popover p-1 text-popover-foreground shadow-md transition-[opacity,scale] duration-100 data-starting-style:scale-95 data-starting-style:opacity-0 data-ending-style:scale-95 data-ending-style:opacity-0 motion-reduce:transition-none">
+    <ui-menu-content phx-r hidden data-slot="dropdown-menu-content" side="bottom" align="end" align-offset="0" side-offset="4" class="z-50 m-0 max-h-(--available-height) min-w-[8rem] origin-(--transform-origin) overflow-x-hidden overflow-y-auto rounded-md border bg-popover p-1 text-popover-foreground shadow-md transition-[opacity,scale] duration-(--motion-fast) ease-enter data-starting-style:scale-95 data-starting-style:opacity-0 data-ending-style:scale-95 data-ending-style:opacity-0 motion-reduce:transition-none">
   
       <ui-menu-item phx-r as-child class="contents">
   <a phx-r href="/mojaui/components/password_input/" aria-current="true" class="relative flex cursor-default items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-hidden select-none data-highlighted:bg-accent data-highlighted:text-accent-foreground data-disabled:pointer-events-none data-disabled:opacity-50 data-inset:ps-8 data-[variant=destructive]:text-destructive data-[variant=destructive]:data-highlighted:bg-destructive/10 data-[variant=destructive]:data-highlighted:text-destructive dark:data-[variant=destructive]:data-highlighted:bg-destructive/20 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 [&amp;_svg:not([class*=&#39;text-&#39;])]:text-muted-foreground data-[variant=destructive]:*:[svg]:text-destructive!" lang="en" data-slot="dropdown-menu-item" data-variant="default">
@@ -657,7 +692,7 @@
   <span class="sr-only">Toggle theme</span>
 </button>
         <span aria-hidden="true" class="mx-1 hidden h-4 w-px bg-border sm:block"></span>
-        <a phx-r href="/mojaui/themes/" data-phx-link-state="push" title="Theme builder" class="shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 bg-primary text-primary-foreground hover:bg-primary/90 rounded-md has-[&gt;svg]:px-2.5 hidden h-8 gap-1 px-2.5 sm:inline-flex" data-slot="button" data-size="sm" data-variant="default">
+        <a phx-r href="/mojaui/themes/" data-phx-link-state="push" title="Theme builder" class="shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) bg-primary text-primary-foreground hover:bg-primary/90 rounded-md has-[&gt;svg]:px-2.5 hidden h-8 gap-1 px-2.5 sm:inline-flex" data-size="sm" data-slot="button" data-variant="default">
   
           <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 size-3.5" aria-hidden="true">
   
@@ -712,6 +747,8 @@
       </li><li>
         <a phx-r href="/mojaui/components/alert_dialog/" data-phx-link-state="push">Alert Dialog</a>
       </li><li>
+        <a phx-r href="/mojaui/components/animated_number/" data-phx-link-state="push">Animated Number</a>
+      </li><li>
         <a phx-r href="/mojaui/components/aspect_ratio/" data-phx-link-state="push">Aspect Ratio</a>
       </li><li>
         <a phx-r href="/mojaui/components/attachment/" data-phx-link-state="push">Attachment</a>
@@ -738,6 +775,10 @@
       </li><li>
         <a phx-r href="/mojaui/components/carousel/" data-phx-link-state="push">Carousel</a>
       </li><li>
+        <a phx-r href="/mojaui/components/cascader/" data-phx-link-state="push">Cascader</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/cell_chart/" data-phx-link-state="push">Cell Chart</a>
+      </li><li>
         <a phx-r href="/mojaui/components/chart/" data-phx-link-state="push">Chart</a>
       </li><li>
         <a phx-r href="/mojaui/components/checkbox/" data-phx-link-state="push">Checkbox</a>
@@ -746,11 +787,15 @@
       </li><li>
         <a phx-r href="/mojaui/components/collapsible/" data-phx-link-state="push">Collapsible</a>
       </li><li>
+        <a phx-r href="/mojaui/components/color_picker/" data-phx-link-state="push">Color Picker</a>
+      </li><li>
         <a phx-r href="/mojaui/components/combobox/" data-phx-link-state="push">Combobox</a>
       </li><li>
         <a phx-r href="/mojaui/components/command/" data-phx-link-state="push">Command</a>
       </li><li>
         <a phx-r href="/mojaui/components/context_menu/" data-phx-link-state="push">Context Menu</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/copy_button/" data-phx-link-state="push">Copy Button</a>
       </li><li>
         <a phx-r href="/mojaui/components/data_list/" data-phx-link-state="push">Data List</a>
       </li><li>
@@ -772,9 +817,15 @@
       </li><li>
         <a phx-r href="/mojaui/components/empty/" data-phx-link-state="push">Empty</a>
       </li><li>
+        <a phx-r href="/mojaui/components/event_calendar/" data-phx-link-state="push">Event Calendar</a>
+      </li><li>
         <a phx-r href="/mojaui/components/field/" data-phx-link-state="push">Field</a>
       </li><li>
+        <a phx-r href="/mojaui/components/file_type/" data-phx-link-state="push">File Type</a>
+      </li><li>
         <a phx-r href="/mojaui/components/file_upload/" data-phx-link-state="push">File Upload</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/filter_builder/" data-phx-link-state="push">Filter Builder</a>
       </li><li>
         <a phx-r href="/mojaui/components/filter_chip/" data-phx-link-state="push">Filter Chip</a>
       </li><li>
@@ -782,9 +833,15 @@
       </li><li>
         <a phx-r href="/mojaui/components/funnel_chart/" data-phx-link-state="push">Funnel Chart</a>
       </li><li>
+        <a phx-r href="/mojaui/components/gantt/" data-phx-link-state="push">Gantt</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/hold_button/" data-phx-link-state="push">Hold Button</a>
+      </li><li>
         <a phx-r href="/mojaui/components/hover_card/" data-phx-link-state="push">Hover Card</a>
       </li><li>
         <a phx-r href="/mojaui/components/icon/" data-phx-link-state="push">Icon</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/icon_tile/" data-phx-link-state="push">Icon Tile</a>
       </li><li>
         <a phx-r href="/mojaui/components/input/" data-phx-link-state="push">Input</a>
       </li><li>
@@ -793,6 +850,8 @@
         <a phx-r href="/mojaui/components/input_otp/" data-phx-link-state="push">Input OTP</a>
       </li><li>
         <a phx-r href="/mojaui/components/item/" data-phx-link-state="push">Item</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/kanban/" data-phx-link-state="push">Kanban</a>
       </li><li>
         <a phx-r href="/mojaui/components/kbd/" data-phx-link-state="push">Kbd</a>
       </li><li>
@@ -838,6 +897,8 @@
       </li><li>
         <a phx-r href="/mojaui/components/scroll_area/" data-phx-link-state="push">Scroll Area</a>
       </li><li>
+        <a phx-r href="/mojaui/components/scroll_spy/" data-phx-link-state="push">Scroll Spy</a>
+      </li><li>
         <a phx-r href="/mojaui/components/segmented/" data-phx-link-state="push">Segmented</a>
       </li><li>
         <a phx-r href="/mojaui/components/select/" data-phx-link-state="push">Select</a>
@@ -848,17 +909,25 @@
       </li><li>
         <a phx-r href="/mojaui/components/sidebar/" data-phx-link-state="push">Sidebar</a>
       </li><li>
+        <a phx-r href="/mojaui/components/signature_pad/" data-phx-link-state="push">Signature Pad</a>
+      </li><li>
         <a phx-r href="/mojaui/components/skeleton/" data-phx-link-state="push">Skeleton</a>
       </li><li>
         <a phx-r href="/mojaui/components/slider/" data-phx-link-state="push">Slider</a>
       </li><li>
         <a phx-r href="/mojaui/components/sonner/" data-phx-link-state="push">Sonner</a>
       </li><li>
+        <a phx-r href="/mojaui/components/sortable/" data-phx-link-state="push">Sortable</a>
+      </li><li>
         <a phx-r href="/mojaui/components/spinner/" data-phx-link-state="push">Spinner</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/spreadsheet/" data-phx-link-state="push">Spreadsheet</a>
       </li><li>
         <a phx-r href="/mojaui/components/stat/" data-phx-link-state="push">Stat</a>
       </li><li>
         <a phx-r href="/mojaui/components/stepper/" data-phx-link-state="push">Stepper</a>
+      </li><li>
+        <a phx-r href="/mojaui/components/swap/" data-phx-link-state="push">Swap</a>
       </li><li>
         <a phx-r href="/mojaui/components/switch/" data-phx-link-state="push">Switch</a>
       </li><li>
@@ -1039,7 +1108,7 @@
       </nav>
       
       <script>
-        window.mojaDocsNav && window.mojaDocsNav()
+        window.mojaDocsNav && window.mojaDocsNav(true)
       </script>
       </div>
 
@@ -1054,7 +1123,7 @@
         </h1>
         <div class="flex shrink-0 items-center gap-2 pt-0.5">
           <div phx-r id="copy-page" phx-hook="MojaUIDocsWeb.DocComponents.CopyPage" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;data-copied&quot;]}]]" data-markdown="/mojaui/components/password_input.md" data-copied-text="Page copied" data-failed-text="Could not copy the page" class="group/copy hidden items-center rounded-md bg-secondary text-secondary-foreground sm:flex">
-  <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 h-8 gap-1.5 rounded-md has-[&gt;svg]:px-2.5 rounded-e-none px-2.5" data-slot="button" data-variant="ghost" data-size="sm" data-copy-page>
+  <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 h-8 gap-1.5 rounded-md has-[&gt;svg]:px-2.5 rounded-e-none px-2.5" data-slot="button" data-variant="ghost" data-size="sm" data-copy-page>
   
     <span phx-r class="inline-flex">
       <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 group-data-[copied=true]/copy:hidden" aria-hidden="true">
@@ -1079,7 +1148,7 @@
     
     <ui-menu-trigger phx-r data-slot="dropdown-menu-trigger" class="inline-flex">
   
-      <button phx-r type="button" aria-label="More ways to read this page" class="inline-flex shrink-0 items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-8 w-7 rounded-s-none" data-slot="button" data-variant="ghost" data-size="icon-sm">
+      <button phx-r type="button" aria-label="More ways to read this page" class="inline-flex shrink-0 items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-8 w-7 rounded-s-none" data-slot="button" data-variant="ghost" data-size="icon-sm">
   
         <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0" aria-hidden="true">
   
@@ -1090,7 +1159,7 @@
 </button>
     
 </ui-menu-trigger>
-    <ui-menu-content phx-r hidden data-slot="dropdown-menu-content" side="bottom" align="end" align-offset="0" side-offset="4" class="z-50 m-0 max-h-(--available-height) min-w-[8rem] origin-(--transform-origin) overflow-x-hidden overflow-y-auto rounded-md border bg-popover p-1 text-popover-foreground shadow-md transition-[opacity,scale] duration-100 data-starting-style:scale-95 data-starting-style:opacity-0 data-ending-style:scale-95 data-ending-style:opacity-0 motion-reduce:transition-none">
+    <ui-menu-content phx-r hidden data-slot="dropdown-menu-content" side="bottom" align="end" align-offset="0" side-offset="4" class="z-50 m-0 max-h-(--available-height) min-w-[8rem] origin-(--transform-origin) overflow-x-hidden overflow-y-auto rounded-md border bg-popover p-1 text-popover-foreground shadow-md transition-[opacity,scale] duration-(--motion-fast) ease-enter data-starting-style:scale-95 data-starting-style:opacity-0 data-ending-style:scale-95 data-ending-style:opacity-0 motion-reduce:transition-none">
   
       
 <ui-menu-item phx-r data-slot="dropdown-menu-item" data-variant="default" class="relative flex cursor-default items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-hidden select-none data-highlighted:bg-accent data-highlighted:text-accent-foreground data-disabled:pointer-events-none data-disabled:opacity-50 data-inset:ps-8 data-[variant=destructive]:text-destructive data-[variant=destructive]:data-highlighted:bg-destructive/10 data-[variant=destructive]:data-highlighted:text-destructive dark:data-[variant=destructive]:data-highlighted:bg-destructive/20 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 [&amp;_svg:not([class*=&#39;text-&#39;])]:text-muted-foreground data-[variant=destructive]:*:[svg]:text-destructive!" phx-click="[[&quot;dispatch&quot;,{&quot;to&quot;:&quot;#copy-page&quot;,&quot;event&quot;:&quot;moja-docs:copy-page&quot;}]]">
@@ -1128,7 +1197,7 @@
   <span id="copy-page-status" role="status" class="sr-only" phx-update="ignore"></span>
 </div>
 
-          <a phx-r href="/mojaui/components/panel/" data-phx-link-state="push" title="Panel" class="inline-flex shrink-0 items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 bg-secondary text-secondary-foreground hover:bg-secondary/80 size-8" data-slot="button" aria-label="Previous page: Panel" data-size="icon-sm" data-variant="secondary">
+          <a phx-r href="/mojaui/components/panel/" data-phx-link-state="push" title="Panel" class="inline-flex shrink-0 items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) bg-secondary text-secondary-foreground hover:bg-secondary/80 size-8" aria-label="Previous page: Panel" data-size="icon-sm" data-slot="button" data-variant="secondary">
   
             <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 rtl:-scale-x-100" aria-hidden="true">
   
@@ -1138,7 +1207,7 @@
 </svg>
           
 </a>
-          <a phx-r href="/mojaui/components/phone_input/" data-phx-link-state="push" title="Phone Input" class="inline-flex shrink-0 items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 bg-secondary text-secondary-foreground hover:bg-secondary/80 size-8" data-slot="button" aria-label="Next page: Phone Input" data-size="icon-sm" data-variant="secondary">
+          <a phx-r href="/mojaui/components/phone_input/" data-phx-link-state="push" title="Phone Input" class="inline-flex shrink-0 items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) bg-secondary text-secondary-foreground hover:bg-secondary/80 size-8" aria-label="Next page: Phone Input" data-size="icon-sm" data-slot="button" data-variant="secondary">
   
             <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 rtl:-scale-x-100" aria-hidden="true">
   
@@ -1162,7 +1231,7 @@
           <div phx-r class="rounded-xl border " data-example-frame>
   
   <div id="preview-basic" phx-hook="MojaUIDocsWeb.ExampleFrame.Reach" class="flex min-h-72 items-center justify-center-safe max-sm:overflow-x-auto p-4 sm:p-10">
-    <div data-moja-part="6" phx-r id="example-live-basic" class="grid w-full max-w-sm gap-6">
+    <div data-moja-part="7" phx-r id="example-live-basic" class="grid w-full max-w-sm gap-6">
   <div class="grid gap-2">
     <label phx-r for="example-live-basic-current" class="flex items-center gap-2 text-sm leading-none font-medium select-none group-data-[disabled=true]:pointer-events-none group-data-[disabled=true]:opacity-50 peer-disabled:cursor-not-allowed peer-disabled:opacity-50" data-slot="label">
   Password
@@ -1199,6 +1268,7 @@
       Caps Lock is on
     </span>
   </p>
+  
   
 </div>
 
@@ -1240,6 +1310,7 @@
     </span>
   </p>
   
+  
 </div>
 
   </div>
@@ -1247,13 +1318,13 @@
 </div>
   </div>
   <div class="border-t">
-    <div data-moja-part="0" phx-r id="code-basic" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
+    <div data-moja-part="1" phx-r id="code-basic" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
   
   <div id="code-basic-body" aria-hidden="true" inert class="h-28 overflow-hidden">
     
     <figure phx-r id="code-basic-start" phx-hook="MojaUI.Components.CodeBlock.CodeBlock" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;data-copied&quot;,&quot;data-expanded&quot;,&quot;data-more-end&quot;]}]]" data-slot="code-block" data-copied-text="Code copied" data-failed-text="Could not copy" class="group/code-block relative m-0 min-w-0 overflow-hidden text-foreground max-sm:[&amp;&gt;[data-slot=code-block-pre]]:me-12 max-sm:[&amp;&gt;[data-slot=code-block-pre]]:pe-2 rounded-none bg-transparent [&amp;_[data-code-block-copy]]:hidden [&amp;_pre]:overflow-hidden">
   
-  <button phx-r type="button" aria-label="Copy code" class="inline-flex shrink-0 items-center justify-center gap-2 text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-6 rounded-md [&amp;_svg:not([class*=&#39;size-&#39;])]:size-3 absolute end-2 z-10 bg-muted top-3" data-slot="button" data-variant="ghost" data-size="icon-xs" data-code="defmodule MyAppWeb.PasswordInputBasic do
+  <button phx-r type="button" aria-label="Copy code" class="inline-flex shrink-0 items-center justify-center gap-2 text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-6 rounded-sm [&amp;_svg:not([class*=&#39;size-&#39;])]:size-3 absolute end-2 z-10 bg-muted top-3" data-slot="button" data-variant="ghost" data-size="icon-xs" data-code="defmodule MyAppWeb.PasswordInputBasic do
   use MyAppWeb, :live_component
 
   import MyAppWeb.Components.UI.Label" data-code-block-copy>
@@ -1282,7 +1353,7 @@
 
   </div>
   <div id="code-basic-foot" class="flex justify-center absolute inset-0 items-center bg-linear-to-t from-background/90 to-transparent">
-    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="code-basic-toggle" aria-label="View code: Password field" phx-target="2" phx-click="toggle" aria-expanded="false">
+    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="code-basic-toggle" aria-label="View code: Password field" phx-target="2" phx-click="toggle" aria-expanded="false">
   
       View code
     
@@ -1303,17 +1374,17 @@
   
   <ui-tabs phx-r data-moja-el id="install-tabs-tabs" default-value="command" orientation="horizontal" activation="automatic" data-orientation="horizontal" class="group/tabs flex data-[orientation=horizontal]:flex-col mt-4 gap-4" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;role&quot;,&quot;aria-*&quot;,&quot;data-*&quot;,&quot;tabindex&quot;,&quot;popover&quot;,&quot;open&quot;,&quot;inert&quot;,&quot;hidden&quot;,&quot;style&quot;]}]]">
     
-    <ui-tabs-list phx-r id="install-tabs-list" aria-label="Installation" data-variant="line" class="group/tabs-list inline-flex w-fit items-center justify-center rounded-lg text-muted-foreground group-data-[orientation=horizontal]/tabs:h-9 group-data-[orientation=vertical]/tabs:h-fit group-data-[orientation=vertical]/tabs:flex-col data-[variant=line]:rounded-none bg-transparent gap-5 p-0" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;role&quot;,&quot;aria-*&quot;,&quot;data-*&quot;,&quot;tabindex&quot;,&quot;popover&quot;,&quot;open&quot;,&quot;inert&quot;,&quot;hidden&quot;,&quot;style&quot;]}]]">
+    <ui-tabs-list phx-r id="install-tabs-list" data-slide="line" aria-label="Installation" data-variant="line" class="group/tabs-list inline-flex w-fit items-center justify-center rounded-lg text-muted-foreground group-data-[orientation=horizontal]/tabs:h-9 group-data-[orientation=vertical]/tabs:h-fit group-data-[orientation=vertical]/tabs:flex-col data-[variant=line]:rounded-none bg-transparent gap-5 p-0" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;role&quot;,&quot;aria-*&quot;,&quot;data-*&quot;,&quot;tabindex&quot;,&quot;popover&quot;,&quot;open&quot;,&quot;inert&quot;,&quot;hidden&quot;,&quot;style&quot;]}]]">
   
       <ui-tabs-tab phx-r class="contents" id="install-tabs-trigger-command" value="command" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;role&quot;,&quot;aria-*&quot;,&quot;data-*&quot;,&quot;tabindex&quot;,&quot;popover&quot;,&quot;open&quot;,&quot;inert&quot;,&quot;hidden&quot;,&quot;style&quot;]}]]">
-  <button type="button" id="install-tabs-trigger-command-button" class="relative inline-flex h-[calc(100%-1px)] flex-1 items-center justify-center gap-1.5 rounded-md border border-transparent py-1 text-sm font-medium whitespace-nowrap text-foreground/60 transition-all group-data-[orientation=vertical]/tabs:w-full group-data-[orientation=vertical]/tabs:justify-start hover:text-foreground disabled:pointer-events-none disabled:opacity-50 data-disabled:pointer-events-none data-disabled:opacity-50 group-data-[variant=default]/tabs-list:data-selected:shadow-sm group-data-[variant=line]/tabs-list:data-selected:shadow-none dark:text-muted-foreground dark:hover:text-foreground [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 group-data-[variant=line]/tabs-list:bg-transparent group-data-[variant=line]/tabs-list:data-selected:bg-transparent dark:group-data-[variant=line]/tabs-list:data-selected:border-transparent dark:group-data-[variant=line]/tabs-list:data-selected:bg-transparent data-selected:bg-background data-selected:text-foreground dark:data-selected:border-input dark:data-selected:bg-input/30 dark:data-selected:text-foreground after:absolute after:bg-foreground after:opacity-0 after:transition-opacity group-data-[orientation=horizontal]/tabs:after:inset-x-0 group-data-[orientation=horizontal]/tabs:after:bottom-[-5px] group-data-[orientation=horizontal]/tabs:after:h-0.5 group-data-[orientation=vertical]/tabs:after:inset-y-0 group-data-[orientation=vertical]/tabs:after:-end-1 group-data-[orientation=vertical]/tabs:after:w-0.5 group-data-[variant=line]/tabs-list:data-selected:after:opacity-100 px-0" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;role&quot;,&quot;aria-*&quot;,&quot;data-*&quot;,&quot;tabindex&quot;,&quot;popover&quot;,&quot;open&quot;,&quot;inert&quot;,&quot;hidden&quot;,&quot;style&quot;]}]]">
+  <button type="button" id="install-tabs-trigger-command-button" class="relative inline-flex h-[calc(100%-1px)] flex-1 items-center justify-center gap-1.5 rounded-md border border-transparent py-1 text-sm font-medium whitespace-nowrap text-foreground/60 transition-colors duration-(--motion-base) group-data-[orientation=vertical]/tabs:w-full group-data-[orientation=vertical]/tabs:justify-start hover:text-foreground disabled:pointer-events-none disabled:opacity-50 data-disabled:pointer-events-none data-disabled:opacity-50 group-data-[variant=default]/tabs-list:data-selected:shadow-sm group-data-[variant=line]/tabs-list:data-selected:shadow-none dark:text-muted-foreground dark:hover:text-foreground [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 group-data-[variant=line]/tabs-list:bg-transparent group-data-[variant=line]/tabs-list:data-selected:bg-transparent dark:group-data-[variant=line]/tabs-list:data-selected:border-transparent dark:group-data-[variant=line]/tabs-list:data-selected:bg-transparent data-selected:bg-background data-selected:text-foreground dark:data-selected:border-input dark:data-selected:bg-input/30 dark:data-selected:text-foreground after:absolute after:bg-foreground after:opacity-0 after:transition-opacity group-data-[orientation=horizontal]/tabs:after:inset-x-0 group-data-[orientation=horizontal]/tabs:after:bottom-[-5px] group-data-[orientation=horizontal]/tabs:after:h-0.5 group-data-[orientation=vertical]/tabs:after:inset-y-0 group-data-[orientation=vertical]/tabs:after:-end-1 group-data-[orientation=vertical]/tabs:after:w-0.5 group-data-[variant=line]/tabs-list:data-selected:after:opacity-100 px-0" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;role&quot;,&quot;aria-*&quot;,&quot;data-*&quot;,&quot;tabindex&quot;,&quot;popover&quot;,&quot;open&quot;,&quot;inert&quot;,&quot;hidden&quot;,&quot;style&quot;]}]]">
     
         Command
       
   </button>
 </ui-tabs-tab>
       <ui-tabs-tab phx-r class="contents" id="install-tabs-trigger-manual" value="manual" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;role&quot;,&quot;aria-*&quot;,&quot;data-*&quot;,&quot;tabindex&quot;,&quot;popover&quot;,&quot;open&quot;,&quot;inert&quot;,&quot;hidden&quot;,&quot;style&quot;]}]]">
-  <button type="button" id="install-tabs-trigger-manual-button" class="relative inline-flex h-[calc(100%-1px)] flex-1 items-center justify-center gap-1.5 rounded-md border border-transparent py-1 text-sm font-medium whitespace-nowrap text-foreground/60 transition-all group-data-[orientation=vertical]/tabs:w-full group-data-[orientation=vertical]/tabs:justify-start hover:text-foreground disabled:pointer-events-none disabled:opacity-50 data-disabled:pointer-events-none data-disabled:opacity-50 group-data-[variant=default]/tabs-list:data-selected:shadow-sm group-data-[variant=line]/tabs-list:data-selected:shadow-none dark:text-muted-foreground dark:hover:text-foreground [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 group-data-[variant=line]/tabs-list:bg-transparent group-data-[variant=line]/tabs-list:data-selected:bg-transparent dark:group-data-[variant=line]/tabs-list:data-selected:border-transparent dark:group-data-[variant=line]/tabs-list:data-selected:bg-transparent data-selected:bg-background data-selected:text-foreground dark:data-selected:border-input dark:data-selected:bg-input/30 dark:data-selected:text-foreground after:absolute after:bg-foreground after:opacity-0 after:transition-opacity group-data-[orientation=horizontal]/tabs:after:inset-x-0 group-data-[orientation=horizontal]/tabs:after:bottom-[-5px] group-data-[orientation=horizontal]/tabs:after:h-0.5 group-data-[orientation=vertical]/tabs:after:inset-y-0 group-data-[orientation=vertical]/tabs:after:-end-1 group-data-[orientation=vertical]/tabs:after:w-0.5 group-data-[variant=line]/tabs-list:data-selected:after:opacity-100 px-0" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;role&quot;,&quot;aria-*&quot;,&quot;data-*&quot;,&quot;tabindex&quot;,&quot;popover&quot;,&quot;open&quot;,&quot;inert&quot;,&quot;hidden&quot;,&quot;style&quot;]}]]">
+  <button type="button" id="install-tabs-trigger-manual-button" class="relative inline-flex h-[calc(100%-1px)] flex-1 items-center justify-center gap-1.5 rounded-md border border-transparent py-1 text-sm font-medium whitespace-nowrap text-foreground/60 transition-colors duration-(--motion-base) group-data-[orientation=vertical]/tabs:w-full group-data-[orientation=vertical]/tabs:justify-start hover:text-foreground disabled:pointer-events-none disabled:opacity-50 data-disabled:pointer-events-none data-disabled:opacity-50 group-data-[variant=default]/tabs-list:data-selected:shadow-sm group-data-[variant=line]/tabs-list:data-selected:shadow-none dark:text-muted-foreground dark:hover:text-foreground [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 group-data-[variant=line]/tabs-list:bg-transparent group-data-[variant=line]/tabs-list:data-selected:bg-transparent dark:group-data-[variant=line]/tabs-list:data-selected:border-transparent dark:group-data-[variant=line]/tabs-list:data-selected:bg-transparent data-selected:bg-background data-selected:text-foreground dark:data-selected:border-input dark:data-selected:bg-input/30 dark:data-selected:text-foreground after:absolute after:bg-foreground after:opacity-0 after:transition-opacity group-data-[orientation=horizontal]/tabs:after:inset-x-0 group-data-[orientation=horizontal]/tabs:after:bottom-[-5px] group-data-[orientation=horizontal]/tabs:after:h-0.5 group-data-[orientation=vertical]/tabs:after:inset-y-0 group-data-[orientation=vertical]/tabs:after:-end-1 group-data-[orientation=vertical]/tabs:after:w-0.5 group-data-[variant=line]/tabs-list:data-selected:after:opacity-100 px-0" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;role&quot;,&quot;aria-*&quot;,&quot;data-*&quot;,&quot;tabindex&quot;,&quot;popover&quot;,&quot;open&quot;,&quot;inert&quot;,&quot;hidden&quot;,&quot;style&quot;]}]]">
     
         Manual
       
@@ -1326,7 +1397,7 @@
       <div phx-r class="">
   <figure phx-r id="install-command" phx-hook="MojaUI.Components.CodeBlock.CodeBlock" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;data-copied&quot;,&quot;data-expanded&quot;,&quot;data-more-end&quot;]}]]" data-slot="code-block" data-copied-text="Code copied" data-failed-text="Could not copy" class="group/code-block relative m-0 min-w-0 overflow-hidden rounded-lg bg-muted/60 text-foreground max-sm:[&amp;&gt;[data-slot=code-block-pre]]:me-12 max-sm:[&amp;&gt;[data-slot=code-block-pre]]:pe-2">
   
-  <button phx-r type="button" aria-label="Copy code" class="inline-flex shrink-0 items-center justify-center gap-2 text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-6 rounded-md [&amp;_svg:not([class*=&#39;size-&#39;])]:size-3 absolute end-2 z-10 bg-muted top-3" data-slot="button" data-variant="ghost" data-size="icon-xs" data-code="mix moja_ui.add password_input" data-code-block-copy>
+  <button phx-r type="button" aria-label="Copy code" class="inline-flex shrink-0 items-center justify-center gap-2 text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-6 rounded-sm [&amp;_svg:not([class*=&#39;size-&#39;])]:size-3 absolute end-2 z-10 bg-muted top-3" data-slot="button" data-variant="ghost" data-size="icon-xs" data-code="mix moja_ui.add password_input" data-code-block-copy>
   
   <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 group-data-[copied=true]/code-block:hidden" aria-hidden="true">
   
@@ -1375,13 +1446,13 @@
       Copy the source into <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">lib/my_app_web/components/ui/password_input.ex</code>, and put your app&#39;s name in place of <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">MyAppWeb</code>:
     </p>
     <div class="mt-3 [&_[data-source-fold]]:rounded-xl">
-      <div data-moja-part="1" phx-r id="install-source" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
+      <div data-moja-part="2" phx-r id="install-source" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
   
   <div id="install-source-body" aria-hidden="true" inert class="h-28 overflow-hidden">
     
     <figure phx-r id="install-source-start" phx-hook="MojaUI.Components.CodeBlock.CodeBlock" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;data-copied&quot;,&quot;data-expanded&quot;,&quot;data-more-end&quot;]}]]" data-slot="code-block" data-copied-text="Code copied" data-failed-text="Could not copy" class="group/code-block relative m-0 min-w-0 overflow-hidden text-foreground max-sm:[&amp;&gt;[data-slot=code-block-pre]]:me-12 max-sm:[&amp;&gt;[data-slot=code-block-pre]]:pe-2 rounded-none bg-transparent [&amp;_[data-code-block-copy]]:hidden [&amp;_pre]:overflow-hidden">
   
-  <button phx-r type="button" aria-label="Copy code" class="inline-flex shrink-0 items-center justify-center gap-2 text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-6 rounded-md [&amp;_svg:not([class*=&#39;size-&#39;])]:size-3 absolute end-2 z-10 bg-muted top-3" data-slot="button" data-variant="ghost" data-size="icon-xs" data-code="defmodule MyAppWeb.Components.UI.PasswordInput do
+  <button phx-r type="button" aria-label="Copy code" class="inline-flex shrink-0 items-center justify-center gap-2 text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-6 rounded-sm [&amp;_svg:not([class*=&#39;size-&#39;])]:size-3 absolute end-2 z-10 bg-muted top-3" data-slot="button" data-variant="ghost" data-size="icon-xs" data-code="defmodule MyAppWeb.Components.UI.PasswordInput do
   @moduledoc &quot;&quot;&quot;
   A password field with a button to show and hide what is typed, a Caps Lock notice and an optional strength line." data-code-block-copy>
   
@@ -1408,7 +1479,7 @@
 
   </div>
   <div id="install-source-foot" class="flex justify-center absolute inset-0 items-center bg-linear-to-t from-background/90 to-transparent">
-    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="install-source-toggle" aria-label="View code: password_input.ex" phx-target="3" phx-click="toggle" aria-expanded="false">
+    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="install-source-toggle" aria-label="View code: password_input.ex" phx-target="3" phx-click="toggle" aria-expanded="false">
   
       View code
     
@@ -1423,7 +1494,7 @@
     </p>
     <figure phx-r id="install-import" phx-hook="MojaUI.Components.CodeBlock.CodeBlock" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;data-copied&quot;,&quot;data-expanded&quot;,&quot;data-more-end&quot;]}]]" data-slot="code-block" data-copied-text="Code copied" data-failed-text="Could not copy" class="group/code-block relative m-0 min-w-0 overflow-hidden rounded-lg bg-muted/60 text-foreground max-sm:[&amp;&gt;[data-slot=code-block-pre]]:me-12 max-sm:[&amp;&gt;[data-slot=code-block-pre]]:pe-2 mt-3">
   
-  <button phx-r type="button" aria-label="Copy code" class="inline-flex shrink-0 items-center justify-center gap-2 text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-6 rounded-md [&amp;_svg:not([class*=&#39;size-&#39;])]:size-3 absolute end-2 z-10 bg-muted top-3" data-slot="button" data-variant="ghost" data-size="icon-xs" data-code="import MyAppWeb.Components.UI.PasswordInput" data-code-block-copy>
+  <button phx-r type="button" aria-label="Copy code" class="inline-flex shrink-0 items-center justify-center gap-2 text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-6 rounded-sm [&amp;_svg:not([class*=&#39;size-&#39;])]:size-3 absolute end-2 z-10 bg-muted top-3" data-slot="button" data-variant="ghost" data-size="icon-xs" data-code="import MyAppWeb.Components.UI.PasswordInput" data-code-block-copy>
   
   <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 group-data-[copied=true]/code-block:hidden" aria-hidden="true">
   
@@ -1466,7 +1537,7 @@
     
         <figure phx-r id="usage-code-1" phx-hook="MojaUI.Components.CodeBlock.CodeBlock" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;data-copied&quot;,&quot;data-expanded&quot;,&quot;data-more-end&quot;]}]]" data-slot="code-block" data-copied-text="Code copied" data-failed-text="Could not copy" class="group/code-block relative m-0 min-w-0 overflow-hidden rounded-lg bg-muted/60 text-foreground max-sm:[&amp;&gt;[data-slot=code-block-pre]]:me-12 max-sm:[&amp;&gt;[data-slot=code-block-pre]]:pe-2 mt-5">
   
-  <button phx-r type="button" aria-label="Copy code" class="inline-flex shrink-0 items-center justify-center gap-2 text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-6 rounded-md [&amp;_svg:not([class*=&#39;size-&#39;])]:size-3 absolute end-2 z-10 bg-muted top-3" data-slot="button" data-variant="ghost" data-size="icon-xs" data-code="&lt;.label for=&quot;password&quot;&gt;Password&lt;/.label&gt;
+  <button phx-r type="button" aria-label="Copy code" class="inline-flex shrink-0 items-center justify-center gap-2 text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-6 rounded-sm [&amp;_svg:not([class*=&#39;size-&#39;])]:size-3 absolute end-2 z-10 bg-muted top-3" data-slot="button" data-variant="ghost" data-size="icon-xs" data-code="&lt;.label for=&quot;password&quot;&gt;Password&lt;/.label&gt;
 &lt;.password_input id=&quot;password&quot; name=&quot;password&quot; autocomplete=&quot;current-password&quot; /&gt;" data-code-block-copy>
   
   <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 group-data-[copied=true]/code-block:hidden" aria-hidden="true">
@@ -1522,7 +1593,7 @@
           <div phx-r class="rounded-xl border mt-4" data-example-frame>
   
   <div id="preview-strength" phx-hook="MojaUIDocsWeb.ExampleFrame.Reach" class="flex min-h-72 items-center justify-center-safe max-sm:overflow-x-auto p-4 sm:p-10">
-    <div data-moja-part="7" phx-r id="example-live-strength" class="w-full max-w-sm">
+    <div data-moja-part="8" phx-r id="example-live-strength" class="w-full max-w-sm">
   <form phx-r phx-change="check" phx-target="4" id="example-live-strength-form">
   
   
@@ -1534,6 +1605,7 @@
       New password
     
 </label>
+    
     
       <div phx-r id="signup_password-root" phx-hook="MojaUI.Components.PasswordInput.PasswordInput" data-slot="password-input" data-moja-value="" class="group/password w-full min-w-0">
   <div data-slot="password-input-box" class="flex w-full min-w-0 items-center overflow-hidden rounded-md border border-input bg-transparent shadow-xs transition-[color,box-shadow] motion-reduce:transition-none dark:bg-input/30 has-[input:focus-visible]:ring-[1.5px] has-[input:focus-visible]:ring-inset has-[input:focus-visible]:ring-ring has-[input[aria-invalid=true]]:border-destructive has-[input[aria-invalid=true]]:ring-destructive/20 has-[input[aria-invalid=true]:focus-visible]:ring-destructive dark:has-[input[aria-invalid=true]]:ring-destructive/40 has-[input:disabled]:cursor-not-allowed has-[input:disabled]:opacity-50 h-9">
@@ -1568,13 +1640,15 @@
     </span>
   </p>
   <div data-slot="password-strength" data-level="0" class="mt-2 flex items-center gap-3">
+    
     <span aria-hidden="true" class="flex h-1 flex-1 gap-1">
       <span class="h-full flex-1 rounded-full bg-muted"></span><span class="h-full flex-1 rounded-full bg-muted"></span><span class="h-full flex-1 rounded-full bg-muted"></span><span class="h-full flex-1 rounded-full bg-muted"></span>
     </span>
-    <span id="signup_password-strength" aria-live="polite" class="min-w-14 text-end text-xs text-muted-foreground">
+    <span id="signup_password-strength" aria-live="polite" class="min-w-14 text-end text-xs text-muted-foreground ">
       
     </span>
   </div>
+  
 </div>
 
     
@@ -1592,13 +1666,13 @@
 </div>
   </div>
   <div class="border-t">
-    <div data-moja-part="2" phx-r id="code-strength" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
+    <div data-moja-part="3" phx-r id="code-strength" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
   
   <div id="code-strength-body" aria-hidden="true" inert class="h-28 overflow-hidden">
     
     <figure phx-r id="code-strength-start" phx-hook="MojaUI.Components.CodeBlock.CodeBlock" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;data-copied&quot;,&quot;data-expanded&quot;,&quot;data-more-end&quot;]}]]" data-slot="code-block" data-copied-text="Code copied" data-failed-text="Could not copy" class="group/code-block relative m-0 min-w-0 overflow-hidden text-foreground max-sm:[&amp;&gt;[data-slot=code-block-pre]]:me-12 max-sm:[&amp;&gt;[data-slot=code-block-pre]]:pe-2 rounded-none bg-transparent [&amp;_[data-code-block-copy]]:hidden [&amp;_pre]:overflow-hidden">
   
-  <button phx-r type="button" aria-label="Copy code" class="inline-flex shrink-0 items-center justify-center gap-2 text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-6 rounded-md [&amp;_svg:not([class*=&#39;size-&#39;])]:size-3 absolute end-2 z-10 bg-muted top-3" data-slot="button" data-variant="ghost" data-size="icon-xs" data-code="defmodule MyAppWeb.PasswordInputStrength do
+  <button phx-r type="button" aria-label="Copy code" class="inline-flex shrink-0 items-center justify-center gap-2 text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-6 rounded-sm [&amp;_svg:not([class*=&#39;size-&#39;])]:size-3 absolute end-2 z-10 bg-muted top-3" data-slot="button" data-variant="ghost" data-size="icon-xs" data-code="defmodule MyAppWeb.PasswordInputStrength do
   use MyAppWeb, :live_component
 
   import MyAppWeb.Components.UI.Field" data-code-block-copy>
@@ -1627,7 +1701,7 @@
 
   </div>
   <div id="code-strength-foot" class="flex justify-center absolute inset-0 items-center bg-linear-to-t from-background/90 to-transparent">
-    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="code-strength-toggle" aria-label="View code: Strength from the server" phx-target="5" phx-click="toggle" aria-expanded="false">
+    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="code-strength-toggle" aria-label="View code: Strength from the server" phx-target="5" phx-click="toggle" aria-expanded="false">
   
       View code
     
@@ -1645,7 +1719,7 @@
           <div phx-r class="rounded-xl border mt-4" data-example-frame>
   
   <div id="preview-form" phx-hook="MojaUIDocsWeb.ExampleFrame.Reach" class="flex min-h-72 items-center justify-center-safe max-sm:overflow-x-auto p-4 sm:p-10">
-    <div data-moja-part="5" phx-r id="example-live-form" class="w-full max-w-sm">
+    <div data-moja-part="0" phx-r id="example-live-form" class="w-full max-w-sm">
   <form phx-r phx-submit="save" phx-change="validate" phx-target="6" class="grid gap-4" id="example-live-form-form">
   
   
@@ -1657,6 +1731,7 @@
       New password
     
 </label>
+    
     
       <div phx-r id="account_password-root" phx-hook="MojaUI.Components.PasswordInput.PasswordInput" data-slot="password-input" data-moja-value="" class="group/password w-full min-w-0">
   <div data-slot="password-input-box" class="flex w-full min-w-0 items-center overflow-hidden rounded-md border border-input bg-transparent shadow-xs transition-[color,box-shadow] motion-reduce:transition-none dark:bg-input/30 has-[input:focus-visible]:ring-[1.5px] has-[input:focus-visible]:ring-inset has-[input:focus-visible]:ring-ring has-[input[aria-invalid=true]]:border-destructive has-[input[aria-invalid=true]]:ring-destructive/20 has-[input[aria-invalid=true]:focus-visible]:ring-destructive dark:has-[input[aria-invalid=true]]:ring-destructive/40 has-[input:disabled]:cursor-not-allowed has-[input:disabled]:opacity-50 h-9">
@@ -1691,6 +1766,7 @@
     </span>
   </p>
   
+  
 </div>
 
     
@@ -1698,7 +1774,7 @@
     
   
 </div>
-    <button phx-r type="submit" class="inline-flex shrink-0 items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 bg-primary text-primary-foreground hover:bg-primary/90 h-9 px-4 py-2 has-[&gt;svg]:px-3 w-fit" data-slot="button" data-variant="default" data-size="default">
+    <button phx-r type="submit" class="inline-flex shrink-0 items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) bg-primary text-primary-foreground hover:bg-primary/90 h-9 px-4 py-2 has-[&gt;svg]:px-3 w-fit" data-slot="button" data-variant="default" data-size="default">
   Save
 </button>
     
@@ -1707,13 +1783,13 @@
 </div>
   </div>
   <div class="border-t">
-    <div data-moja-part="3" phx-r id="code-form" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
+    <div data-moja-part="4" phx-r id="code-form" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
   
   <div id="code-form-body" aria-hidden="true" inert class="h-28 overflow-hidden">
     
     <figure phx-r id="code-form-start" phx-hook="MojaUI.Components.CodeBlock.CodeBlock" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;data-copied&quot;,&quot;data-expanded&quot;,&quot;data-more-end&quot;]}]]" data-slot="code-block" data-copied-text="Code copied" data-failed-text="Could not copy" class="group/code-block relative m-0 min-w-0 overflow-hidden text-foreground max-sm:[&amp;&gt;[data-slot=code-block-pre]]:me-12 max-sm:[&amp;&gt;[data-slot=code-block-pre]]:pe-2 rounded-none bg-transparent [&amp;_[data-code-block-copy]]:hidden [&amp;_pre]:overflow-hidden">
   
-  <button phx-r type="button" aria-label="Copy code" class="inline-flex shrink-0 items-center justify-center gap-2 text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-6 rounded-md [&amp;_svg:not([class*=&#39;size-&#39;])]:size-3 absolute end-2 z-10 bg-muted top-3" data-slot="button" data-variant="ghost" data-size="icon-xs" data-code="defmodule MyAppWeb.PasswordInputForm do
+  <button phx-r type="button" aria-label="Copy code" class="inline-flex shrink-0 items-center justify-center gap-2 text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-6 rounded-sm [&amp;_svg:not([class*=&#39;size-&#39;])]:size-3 absolute end-2 z-10 bg-muted top-3" data-slot="button" data-variant="ghost" data-size="icon-xs" data-code="defmodule MyAppWeb.PasswordInputForm do
   use MyAppWeb, :live_component
 
   import MyAppWeb.Components.UI.Button" data-code-block-copy>
@@ -1742,7 +1818,7 @@
 
   </div>
   <div id="code-form-foot" class="flex justify-center absolute inset-0 items-center bg-linear-to-t from-background/90 to-transparent">
-    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="code-form-toggle" aria-label="View code: In a form" phx-target="7" phx-click="toggle" aria-expanded="false">
+    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="code-form-toggle" aria-label="View code: In a form" phx-target="7" phx-click="toggle" aria-expanded="false">
   
       View code
     
@@ -1797,18 +1873,19 @@
     </span>
   </p>
   
+  
 </div>
 
 </div>
   </div>
   <div class="border-t">
-    <div data-moja-part="4" phx-r id="code-disabled" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
+    <div data-moja-part="5" phx-r id="code-disabled" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
   
   <div id="code-disabled-body" aria-hidden="true" inert class="h-28 overflow-hidden">
     
     <figure phx-r id="code-disabled-start" phx-hook="MojaUI.Components.CodeBlock.CodeBlock" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;data-copied&quot;,&quot;data-expanded&quot;,&quot;data-more-end&quot;]}]]" data-slot="code-block" data-copied-text="Code copied" data-failed-text="Could not copy" class="group/code-block relative m-0 min-w-0 overflow-hidden text-foreground max-sm:[&amp;&gt;[data-slot=code-block-pre]]:me-12 max-sm:[&amp;&gt;[data-slot=code-block-pre]]:pe-2 rounded-none bg-transparent [&amp;_[data-code-block-copy]]:hidden [&amp;_pre]:overflow-hidden">
   
-  <button phx-r type="button" aria-label="Copy code" class="inline-flex shrink-0 items-center justify-center gap-2 text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-6 rounded-md [&amp;_svg:not([class*=&#39;size-&#39;])]:size-3 absolute end-2 z-10 bg-muted top-3" data-slot="button" data-variant="ghost" data-size="icon-xs" data-code="defmodule MyAppWeb.PasswordInputDisabled do
+  <button phx-r type="button" aria-label="Copy code" class="inline-flex shrink-0 items-center justify-center gap-2 text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-6 rounded-sm [&amp;_svg:not([class*=&#39;size-&#39;])]:size-3 absolute end-2 z-10 bg-muted top-3" data-slot="button" data-variant="ghost" data-size="icon-xs" data-code="defmodule MyAppWeb.PasswordInputDisabled do
   use MyAppWeb, :live_component
 
   import MyAppWeb.Components.UI.Label" data-code-block-copy>
@@ -1837,7 +1914,183 @@
 
   </div>
   <div id="code-disabled-foot" class="flex justify-center absolute inset-0 items-center bg-linear-to-t from-background/90 to-transparent">
-    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="code-disabled-toggle" aria-label="View code: Disabled" phx-target="9" phx-click="toggle" aria-expanded="false">
+    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="code-disabled-toggle" aria-label="View code: Disabled" phx-target="9" phx-click="toggle" aria-expanded="false">
+  
+      View code
+    
+</button>
+  </div>
+</div>
+  </div>
+</div>
+
+        </div><div id="example-requirements" class="scroll-m-20">
+          <h3 class="scroll-m-20 font-semibold tracking-tight text-base">
+  <a phx-r href="#example-requirements" class="underline-offset-4 hover:underline">Requirements</a>
+</h3>
+          <p class="mt-2 leading-7">The server says which are met, and a tick is drawn for each one.</p>
+          <div phx-r class="rounded-xl border mt-4" data-example-frame>
+  
+  <div id="preview-requirements" phx-hook="MojaUIDocsWeb.ExampleFrame.Reach" class="flex min-h-72 items-center justify-center-safe max-sm:overflow-x-auto p-4 sm:p-10">
+    <div data-moja-part="9" phx-r id="example-live-requirements" class="w-full max-w-sm">
+  <form phx-r phx-change="check" phx-target="10" id="example-live-requirements-form">
+  
+  
+  
+    <div phx-r role="group" data-slot="field" data-orientation="vertical" class="group/field flex w-full data-[invalid=true]:text-destructive flex-col gap-2 [&amp;&gt;*]:w-full [&amp;&gt;.sr-only]:w-auto">
+  
+    <label phx-r for="join_password" class="items-center text-sm font-medium select-none group-data-[disabled=true]:pointer-events-none group-data-[disabled=true]:opacity-50 peer-disabled:cursor-not-allowed peer-disabled:opacity-50 group/field-label peer/field-label flex w-fit gap-2 leading-none group-data-[disabled=true]/field:opacity-50 has-[&gt;[data-slot=field]]:w-full has-[&gt;[data-slot=field]]:flex-col has-[&gt;[data-slot=field]]:rounded-md has-[&gt;[data-slot=field]]:border [&amp;&gt;*]:data-[slot=field]:p-4 has-data-[state=checked]:border-primary has-data-[state=checked]:bg-primary/5 dark:has-data-[state=checked]:bg-primary/10" id="join_password-label" data-slot="field-label">
+  
+      New password
+    
+</label>
+    
+    
+      <div phx-r id="join_password-root" phx-hook="MojaUI.Components.PasswordInput.PasswordInput" data-slot="password-input" data-moja-value="" class="group/password w-full min-w-0">
+  <div data-slot="password-input-box" class="flex w-full min-w-0 items-center overflow-hidden rounded-md border border-input bg-transparent shadow-xs transition-[color,box-shadow] motion-reduce:transition-none dark:bg-input/30 has-[input:focus-visible]:ring-[1.5px] has-[input:focus-visible]:ring-inset has-[input:focus-visible]:ring-ring has-[input[aria-invalid=true]]:border-destructive has-[input[aria-invalid=true]]:ring-destructive/20 has-[input[aria-invalid=true]:focus-visible]:ring-destructive dark:has-[input[aria-invalid=true]]:ring-destructive/40 has-[input:disabled]:cursor-not-allowed has-[input:disabled]:opacity-50 h-9">
+    <input type="password" id="join_password" name="join[password]" value="" spellcheck="false" autocapitalize="none" data-password-input class="h-full min-w-0 flex-1 bg-transparent ps-3 pe-1 py-1 text-base outline-none selection:bg-primary selection:text-primary-foreground placeholder:text-muted-foreground disabled:cursor-not-allowed md:text-sm" aria-describedby="join_password-strength join_password-requirements" autocomplete="new-password">
+    <button type="button" aria-controls="join_password" aria-label="Show password" aria-pressed="false" data-password-toggle class="inline-flex h-full w-10 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:text-foreground motion-reduce:transition-none focus-visible:-outline-offset-2 disabled:pointer-events-none">
+      <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 group-data-[visible]/password:hidden" aria-hidden="true">
+  
+  <path phx-r d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"></path>
+  <circle phx-r cx="12" cy="12" r="3"></circle>
+
+</svg>
+      <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 hidden group-data-[visible]/password:block" aria-hidden="true">
+  
+  <path phx-r d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.8 10.8 0 0 1-1.444 2.49"></path>
+  <path phx-r d="M14.084 14.158a3 3 0 0 1-4.242-4.242"></path>
+  <path phx-r d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143"></path>
+  <path phx-r d="m2 2 20 20"></path>
+
+</svg>
+    </button>
+  </div>
+  <p role="status" class="text-xs text-warning">
+    <span hidden data-password-caps class="mt-1.5 flex items-center gap-1.5">
+      <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 size-3.5" aria-hidden="true">
+  
+  <path phx-r d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"></path>
+  <path phx-r d="M12 9v4"></path>
+  <path phx-r d="M12 17h.01"></path>
+
+</svg>
+      Caps Lock is on
+    </span>
+  </p>
+  <div data-slot="password-strength" data-level="0" class="mt-2 flex flex-col gap-1.5">
+    <span aria-hidden="true" class="flex h-1 w-full overflow-hidden rounded-full bg-muted">
+      <span data-slot="password-strength-line" style="width: 0%" class="h-full rounded-full transition-[width,background-color] duration-(--motion-slow) ease-enter bg-muted"></span>
+    </span>
+    
+    <span id="join_password-strength" aria-live="polite" class="min-w-14 text-end text-xs text-muted-foreground min-h-4">
+      
+    </span>
+  </div>
+  <div data-slot="password-requirements" class="mt-2">
+    <ul id="join_password-requirements" role="list" class="grid gap-1.5">
+      <li data-met="false" class="group/requirement flex items-center gap-2 text-xs text-muted-foreground transition-colors data-[met=true]:text-foreground">
+        <span aria-hidden="true" class="relative size-4 shrink-0 rounded-full border border-muted-foreground transition-colors group-data-[met=true]/requirement:border-success group-data-[met=true]/requirement:bg-success">
+          <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 absolute inset-0 m-auto size-3 text-success-foreground opacity-0 [stroke-dasharray:24] [stroke-dashoffset:-24] transition-[stroke-dashoffset,opacity] duration-(--motion-base) ease-enter group-data-[met=true]/requirement:opacity-100 group-data-[met=true]/requirement:[stroke-dashoffset:0]" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+        </span>
+        <span class="sr-only">
+          Not met:
+        </span>
+        <span>At least 8 characters</span>
+      </li><li data-met="false" class="group/requirement flex items-center gap-2 text-xs text-muted-foreground transition-colors data-[met=true]:text-foreground">
+        <span aria-hidden="true" class="relative size-4 shrink-0 rounded-full border border-muted-foreground transition-colors group-data-[met=true]/requirement:border-success group-data-[met=true]/requirement:bg-success">
+          <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 absolute inset-0 m-auto size-3 text-success-foreground opacity-0 [stroke-dasharray:24] [stroke-dashoffset:-24] transition-[stroke-dashoffset,opacity] duration-(--motion-base) ease-enter group-data-[met=true]/requirement:opacity-100 group-data-[met=true]/requirement:[stroke-dashoffset:0]" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+        </span>
+        <span class="sr-only">
+          Not met:
+        </span>
+        <span>A small letter</span>
+      </li><li data-met="false" class="group/requirement flex items-center gap-2 text-xs text-muted-foreground transition-colors data-[met=true]:text-foreground">
+        <span aria-hidden="true" class="relative size-4 shrink-0 rounded-full border border-muted-foreground transition-colors group-data-[met=true]/requirement:border-success group-data-[met=true]/requirement:bg-success">
+          <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 absolute inset-0 m-auto size-3 text-success-foreground opacity-0 [stroke-dasharray:24] [stroke-dashoffset:-24] transition-[stroke-dashoffset,opacity] duration-(--motion-base) ease-enter group-data-[met=true]/requirement:opacity-100 group-data-[met=true]/requirement:[stroke-dashoffset:0]" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+        </span>
+        <span class="sr-only">
+          Not met:
+        </span>
+        <span>A capital letter</span>
+      </li><li data-met="false" class="group/requirement flex items-center gap-2 text-xs text-muted-foreground transition-colors data-[met=true]:text-foreground">
+        <span aria-hidden="true" class="relative size-4 shrink-0 rounded-full border border-muted-foreground transition-colors group-data-[met=true]/requirement:border-success group-data-[met=true]/requirement:bg-success">
+          <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 absolute inset-0 m-auto size-3 text-success-foreground opacity-0 [stroke-dasharray:24] [stroke-dashoffset:-24] transition-[stroke-dashoffset,opacity] duration-(--motion-base) ease-enter group-data-[met=true]/requirement:opacity-100 group-data-[met=true]/requirement:[stroke-dashoffset:0]" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+        </span>
+        <span class="sr-only">
+          Not met:
+        </span>
+        <span>A number</span>
+      </li>
+    </ul>
+    <p role="status" class="sr-only">
+      0 of 4 met
+    </p>
+  </div>
+</div>
+
+    
+    
+    
+  
+</div>
+  
+</form>
+</div>
+  </div>
+  <div class="border-t">
+    <div data-moja-part="6" phx-r id="code-requirements" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
+  
+  <div id="code-requirements-body" aria-hidden="true" inert class="h-28 overflow-hidden">
+    
+    <figure phx-r id="code-requirements-start" phx-hook="MojaUI.Components.CodeBlock.CodeBlock" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;data-copied&quot;,&quot;data-expanded&quot;,&quot;data-more-end&quot;]}]]" data-slot="code-block" data-copied-text="Code copied" data-failed-text="Could not copy" class="group/code-block relative m-0 min-w-0 overflow-hidden text-foreground max-sm:[&amp;&gt;[data-slot=code-block-pre]]:me-12 max-sm:[&amp;&gt;[data-slot=code-block-pre]]:pe-2 rounded-none bg-transparent [&amp;_[data-code-block-copy]]:hidden [&amp;_pre]:overflow-hidden">
+  
+  <button phx-r type="button" aria-label="Copy code" class="inline-flex shrink-0 items-center justify-center gap-2 text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-6 rounded-sm [&amp;_svg:not([class*=&#39;size-&#39;])]:size-3 absolute end-2 z-10 bg-muted top-3" data-slot="button" data-variant="ghost" data-size="icon-xs" data-code="defmodule MyAppWeb.PasswordInputRequirements do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Field" data-code-block-copy>
+  
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 group-data-[copied=true]/code-block:hidden" aria-hidden="true">
+  
+  <rect phx-r width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
+  <path phx-r d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
+
+</svg>
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 hidden group-data-[copied=true]/code-block:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+
+</button>
+  <pre id="code-requirements-start-code" dir="ltr" data-slot="code-block-pre" tabindex="0" style="" class="m-0 overflow-x-auto bg-transparent font-mono outline-none focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring py-4 text-sm leading-6 group-data-more-end/code-block:mask-r-from-[calc(100%-2.5rem)]"><code data-slot="code-block-code" data-line-numbers="true" data-language="elixir" style="--gutter: 2ch; counter-reset: line 0" class="block min-w-full w-max"><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]"><span class="hl-k">defmodule</span><span class=""> </span><span class="hl-n">MyAppWeb.PasswordInputRequirements</span><span class=""> </span><span class="hl-k">do</span>
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]"><span class="">  </span><span class="hl-k">use</span><span class=""> </span><span class="hl-n">MyAppWeb</span><span class="">, </span><span class="hl-n">:live_component</span>
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]">
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]"><span class="">  </span><span class="hl-k">import</span><span class=""> </span><span class="hl-n">MyAppWeb.Components.UI.Field</span>
+</span></code></pre>
+  
+  <span data-slot="code-block-status" role="status" aria-live="polite" class="sr-only" phx-update="ignore" id="code-requirements-start-status"></span>
+</figure>
+
+  </div>
+  <div id="code-requirements-foot" class="flex justify-center absolute inset-0 items-center bg-linear-to-t from-background/90 to-transparent">
+    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="code-requirements-toggle" aria-label="View code: Requirements" phx-target="11" phx-click="toggle" aria-expanded="false">
   
       View code
     
@@ -1864,7 +2117,7 @@
     
         <figure phx-r id="about-text-code-1" phx-hook="MojaUI.Components.CodeBlock.CodeBlock" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;data-copied&quot;,&quot;data-expanded&quot;,&quot;data-more-end&quot;]}]]" data-slot="code-block" data-copied-text="Code copied" data-failed-text="Could not copy" class="group/code-block relative m-0 min-w-0 overflow-hidden rounded-lg bg-muted/60 text-foreground max-sm:[&amp;&gt;[data-slot=code-block-pre]]:me-12 max-sm:[&amp;&gt;[data-slot=code-block-pre]]:pe-2 mt-5">
   
-  <button phx-r type="button" aria-label="Copy code" class="inline-flex shrink-0 items-center justify-center gap-2 text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-6 rounded-md [&amp;_svg:not([class*=&#39;size-&#39;])]:size-3 absolute end-2 z-10 bg-muted top-3" data-slot="button" data-variant="ghost" data-size="icon-xs" data-code="&lt;.field :let={c} field={@form[:password]} label=&quot;Password&quot;&gt;
+  <button phx-r type="button" aria-label="Copy code" class="inline-flex shrink-0 items-center justify-center gap-2 text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-6 rounded-sm [&amp;_svg:not([class*=&#39;size-&#39;])]:size-3 absolute end-2 z-10 bg-muted top-3" data-slot="button" data-variant="ghost" data-size="icon-xs" data-code="&lt;.field :let={c} field={@form[:password]} label=&quot;Password&quot;&gt;
   &lt;.password_input {c} autocomplete=&quot;new-password&quot; strength={@strength} /&gt;
 &lt;/.field&gt;" data-code-block-copy>
   
@@ -1892,6 +2145,10 @@
       
   
     
+        <p class="mt-5 leading-7 first:mt-0"><code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">variant</code> is the look of the box: <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">outline</code> (a border, the default), <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">filled</code> (a grey ground) or <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">underline</code> (one line below). <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">size</code> is <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">sm</code>, <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">default</code> or <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">lg</code>. The names are the same on <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">input</code>, <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">textarea</code>, <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">native_select</code>, <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">number_input</code>, <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">password_input</code> and <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">phone_input</code>, so the fields of one form can match.</p>
+    
+  
+    
         <p class="mt-5 leading-7 first:mt-0"><code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">autocomplete</code> is <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">current-password</code> unless you give another one.</p>
     
   
@@ -1908,7 +2165,51 @@
     
   
     
-        <p class="mt-5 leading-7 first:mt-0">The server judges the password and passes <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">strength</code>: <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">0</code> (nothing to say), <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">1</code> weak, <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">2</code> fair, <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">3</code> good or <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">4</code> strong. <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">nil</code>, the default, draws no line. The level is written in words beside the line, is read out when it changes and is part of the input&#39;s description.</p>
+        <p class="mt-5 leading-7 first:mt-0">The server judges the password and passes <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">strength</code>: <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">0</code> (nothing to say), <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">1</code> weak, <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">2</code> fair, <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">3</code> good or <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">4</code> strong. <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">nil</code>, the default, draws no line. The level is written in words beside the line, is read out when it changes and is part of the input&#39;s description. <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">meter</code> draws it as four <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">bars</code> or as one <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">line</code> that grows from step to step.</p>
+    
+  
+    
+        <h3 id="about-requirements" class="scroll-m-20 text-base font-semibold tracking-tight mt-10 first:mt-0"><a href="#about-requirements" class="underline-offset-4 hover:underline">Requirements</a></h3>
+    
+  
+    
+        <p class="mt-5 leading-7 first:mt-0"><code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">requirements</code> lists what the password must have, each with whether it is met, as the server found it. A met one gets a tick, which is drawn as it is met:</p>
+    
+  
+    
+        <figure phx-r id="about-text-code-10" phx-hook="MojaUI.Components.CodeBlock.CodeBlock" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;data-copied&quot;,&quot;data-expanded&quot;,&quot;data-more-end&quot;]}]]" data-slot="code-block" data-copied-text="Code copied" data-failed-text="Could not copy" class="group/code-block relative m-0 min-w-0 overflow-hidden rounded-lg bg-muted/60 text-foreground max-sm:[&amp;&gt;[data-slot=code-block-pre]]:me-12 max-sm:[&amp;&gt;[data-slot=code-block-pre]]:pe-2 mt-5">
+  
+  <button phx-r type="button" aria-label="Copy code" class="inline-flex shrink-0 items-center justify-center gap-2 text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-6 rounded-sm [&amp;_svg:not([class*=&#39;size-&#39;])]:size-3 absolute end-2 z-10 bg-muted top-3" data-slot="button" data-variant="ghost" data-size="icon-xs" data-code="requirements={[
+  %{text: gettext(&quot;At least 8 characters&quot;), met: String.length(@password) &gt;= 8},
+  %{text: gettext(&quot;A number&quot;), met: @password =~ ~r/\d/}
+]}" data-code-block-copy>
+  
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 group-data-[copied=true]/code-block:hidden" aria-hidden="true">
+  
+  <rect phx-r width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
+  <path phx-r d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
+
+</svg>
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 hidden group-data-[copied=true]/code-block:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+
+</button>
+  <pre id="about-text-code-10-code" dir="ltr" data-slot="code-block-pre" tabindex="0" style="" class="m-0 overflow-x-auto bg-transparent font-mono outline-none focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring py-4 text-sm leading-6 group-data-more-end/code-block:mask-r-from-[calc(100%-2.5rem)]"><code data-slot="code-block-code" data-language="elixir" style="--gutter: 2ch; counter-reset: line 0" class="block min-w-full w-max"><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-4 pe-12"><span class="">requirements={[</span>
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-4 pe-12"><span class="">  %{</span><span class="hl-n">text:</span><span class=""> </span><span class="hl-f">gettext</span><span class="">(</span><span class="hl-s">&quot;At least 8 characters&quot;</span><span class="">), </span><span class="hl-n">met:</span><span class=""> </span><span class="hl-n">String</span><span class="">.</span><span class="hl-f">length</span><span class="">(</span><span class="hl-n">@password</span><span class="">) &gt;= </span><span class="hl-n">8</span><span class="">},</span>
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-4 pe-12"><span class="">  %{</span><span class="hl-n">text:</span><span class=""> </span><span class="hl-f">gettext</span><span class="">(</span><span class="hl-s">&quot;A number&quot;</span><span class="">), </span><span class="hl-n">met:</span><span class=""> </span><span class="hl-n">@password</span><span class=""> =~ </span><span class="hl-s">~r/\d/</span><span class="">}</span>
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-4 pe-12"><span class="">]}</span>
+</span></code></pre>
+  
+  <span data-slot="code-block-status" role="status" aria-live="polite" class="sr-only" phx-update="ignore" id="about-text-code-10-status"></span>
+</figure>
+
+      
+  
+    
+        <p class="mt-5 leading-7 first:mt-0">Each is read as &quot;Met&quot; or &quot;Not met&quot;, and how many are met is read out when it changes.</p>
     
   
     
@@ -2004,15 +2305,42 @@
         nil
       </td>
       <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">The level the server gives, <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">0</code> to <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">4</code>. <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">nil</code> draws no strength line.</p></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-attr="variant">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0"><span phx-r class="wrap-anywhere">variant</span></td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 text-muted-foreground">
+        &quot;outline&quot; | &quot;filled&quot; | &quot;underline&quot;
+      </td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 text-muted-foreground ">
+        &quot;outline&quot;
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">The look of the box: <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">outline</code> has a border, <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">filled</code> a grey ground and <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">underline</code> one line below. The same names on every text field.</p></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-attr="meter">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0"><span phx-r class="wrap-anywhere">meter</span></td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 text-muted-foreground">
+        &quot;bars&quot; | &quot;line&quot;
+      </td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 text-muted-foreground ">
+        &quot;bars&quot;
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">How <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">strength</code> is drawn: four bars, or one line that grows.</p></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-attr="requirements">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0"><span phx-r class="wrap-anywhere">requirements</span></td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 text-muted-foreground">
+        list
+      </td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 text-muted-foreground ">
+        []
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">What the password must have: <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">%{text: &quot;…&quot;, met: true}</code> for each.</p></td>
     </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-attr="size">
       <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0"><span phx-r class="wrap-anywhere">size</span></td>
       <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 text-muted-foreground">
-        &quot;default&quot; | &quot;sm&quot;
+        &quot;default&quot; | &quot;sm&quot; | &quot;lg&quot;
       </td>
       <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 text-muted-foreground ">
         &quot;default&quot;
       </td>
-      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0"><code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">default</code> is <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">h-9</code> (36 px), <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">sm</code> is <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">h-8</code>.</p></td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0"><code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">default</code> is <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">h-9</code> (36 px), <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">sm</code> is <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">h-8</code> and <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">lg</code> is <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">h-10</code>.</p></td>
     </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-attr="disabled">
       <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0"><span phx-r class="wrap-anywhere">disabled</span></td>
       <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 text-muted-foreground">
@@ -2068,7 +2396,7 @@
         <td class="py-2.5 pe-4 align-top leading-7">
   <span phx-r></span>
 
-  <kbd phx-r data-slot="kbd" class="pointer-events-none inline-flex h-5 w-fit min-w-5 items-center justify-center gap-1 rounded-sm bg-muted px-1 font-sans text-xs font-medium text-muted-foreground select-none [&amp;_svg:not([class*=&#39;size-&#39;])]:size-3 [[data-slot=tooltip-content]_&amp;]:bg-background/20 [[data-slot=tooltip-content]_&amp;]:text-background dark:[[data-slot=tooltip-content]_&amp;]:bg-background/10">
+  <kbd phx-r data-slot="kbd" class="pointer-events-none inline-flex h-5 w-fit min-w-5 items-center justify-center gap-1 rounded-xs bg-muted px-1 font-sans text-xs font-medium text-muted-foreground select-none [&amp;_svg:not([class*=&#39;size-&#39;])]:size-3 [[data-slot=tooltip-content]_&amp;]:bg-background/20 [[data-slot=tooltip-content]_&amp;]:text-background dark:[[data-slot=tooltip-content]_&amp;]:bg-background/10">
   Tab
 </kbd>
 
@@ -2079,13 +2407,13 @@
         <td class="py-2.5 pe-4 align-top leading-7">
   <span phx-r></span>
 
-  <kbd phx-r data-slot="kbd" class="pointer-events-none inline-flex h-5 w-fit min-w-5 items-center justify-center gap-1 rounded-sm bg-muted px-1 font-sans text-xs font-medium text-muted-foreground select-none [&amp;_svg:not([class*=&#39;size-&#39;])]:size-3 [[data-slot=tooltip-content]_&amp;]:bg-background/20 [[data-slot=tooltip-content]_&amp;]:text-background dark:[[data-slot=tooltip-content]_&amp;]:bg-background/10">
+  <kbd phx-r data-slot="kbd" class="pointer-events-none inline-flex h-5 w-fit min-w-5 items-center justify-center gap-1 rounded-xs bg-muted px-1 font-sans text-xs font-medium text-muted-foreground select-none [&amp;_svg:not([class*=&#39;size-&#39;])]:size-3 [[data-slot=tooltip-content]_&amp;]:bg-background/20 [[data-slot=tooltip-content]_&amp;]:text-background dark:[[data-slot=tooltip-content]_&amp;]:bg-background/10">
   Enter
 </kbd>
 
   <span phx-r>, </span>
 
-  <kbd phx-r data-slot="kbd" class="pointer-events-none inline-flex h-5 w-fit min-w-5 items-center justify-center gap-1 rounded-sm bg-muted px-1 font-sans text-xs font-medium text-muted-foreground select-none [&amp;_svg:not([class*=&#39;size-&#39;])]:size-3 [[data-slot=tooltip-content]_&amp;]:bg-background/20 [[data-slot=tooltip-content]_&amp;]:text-background dark:[[data-slot=tooltip-content]_&amp;]:bg-background/10">
+  <kbd phx-r data-slot="kbd" class="pointer-events-none inline-flex h-5 w-fit min-w-5 items-center justify-center gap-1 rounded-xs bg-muted px-1 font-sans text-xs font-medium text-muted-foreground select-none [&amp;_svg:not([class*=&#39;size-&#39;])]:size-3 [[data-slot=tooltip-content]_&amp;]:bg-background/20 [[data-slot=tooltip-content]_&amp;]:text-background dark:[[data-slot=tooltip-content]_&amp;]:bg-background/10">
   Space
 </kbd>
 
@@ -2102,7 +2430,7 @@
   </div>
 
     <nav aria-label="Previous and next page" class="mt-16 flex items-center justify-between gap-4">
-      <a phx-r href="/mojaui/components/panel/" data-phx-link-state="push" class="inline-flex items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 bg-secondary text-secondary-foreground hover:bg-secondary/80 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 min-w-0 shrink" data-slot="button" data-size="sm" data-variant="secondary">
+      <a phx-r href="/mojaui/components/panel/" data-phx-link-state="push" class="inline-flex items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) bg-secondary text-secondary-foreground hover:bg-secondary/80 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 min-w-0 shrink" data-size="sm" data-slot="button" data-variant="secondary">
   
         <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 rtl:-scale-x-100" aria-hidden="true">
   
@@ -2113,7 +2441,7 @@
         <span phx-r class="truncate">Panel</span>
       
 </a>
-      <a phx-r href="/mojaui/components/phone_input/" data-phx-link-state="push" class="inline-flex items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 bg-secondary text-secondary-foreground hover:bg-secondary/80 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 ms-auto min-w-0 shrink" data-slot="button" data-size="sm" data-variant="secondary">
+      <a phx-r href="/mojaui/components/phone_input/" data-phx-link-state="push" class="inline-flex items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) bg-secondary text-secondary-foreground hover:bg-secondary/80 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 ms-auto min-w-0 shrink" data-size="sm" data-slot="button" data-variant="secondary">
   
         <span phx-r class="truncate">Phone Input</span>
         <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 rtl:-scale-x-100" aria-hidden="true">
@@ -2151,6 +2479,8 @@
     </li><li>
       <a href="#example-disabled" data-level="3">Disabled</a>
     </li><li>
+      <a href="#example-requirements" data-level="3">Requirements</a>
+    </li><li>
       <a href="#about" data-level="2">About</a>
     </li><li>
       <a href="#api" data-level="2">API Reference</a>
@@ -2169,7 +2499,7 @@
         <p class="mt-1.5 text-xs leading-5 text-muted-foreground">
           Pick colours, fonts and corners live, then copy one command into your Phoenix app.
         </p>
-        <a phx-r href="/mojaui/themes/" data-phx-link-state="push" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 border shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 mt-3 bg-background" data-slot="button" data-size="sm" data-variant="outline">
+        <a phx-r href="/mojaui/themes/" data-phx-link-state="push" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 mt-3 bg-background" data-size="sm" data-slot="button" data-variant="outline">
   
           Open Theme builder
         
@@ -2182,6 +2512,7 @@
     </main>
   </div>
 
+  
   <footer class="border-t py-6">
     <div class="mx-auto flex max-w-[90rem] flex-wrap items-center justify-center gap-x-1.5 gap-y-1 px-4 text-center text-sm text-muted-foreground lg:px-6">
       <span>Built for Phoenix LiveView.</span>
@@ -2202,15 +2533,15 @@
     
   </div>
   <template data-part="toast">
-    <li data-slot="toast" data-state="opening" tabindex="0" class="pointer-events-auto relative flex w-full items-center gap-1.5 rounded-lg border bg-popover p-4 text-[13px] text-popover-foreground shadow-lg transition-[opacity,transform] duration-200 ease-out motion-reduce:transition-none data-[state=opening]:scale-95 data-[state=opening]:opacity-0 data-[state=closed]:scale-95 data-[state=closed]:opacity-0">
+    <li data-slot="toast" data-state="opening" tabindex="0" class="pointer-events-auto relative flex w-full items-center gap-1.5 rounded-lg border bg-popover p-4 text-[13px] text-popover-foreground shadow-lg transition-[opacity,translate,scale] duration-(--motion-base) ease-enter motion-reduce:transition-none data-[state=opening]:translate-y-4 data-[state=opening]:opacity-0 in-data-[y=top]:data-[state=opening]:-translate-y-4 data-[state=closed]:scale-97 data-[state=closed]:opacity-0">
       <span data-part="icon" class="flex shrink-0 items-center" hidden></span>
       <div class="flex min-w-0 flex-1 flex-col gap-0.5">
         <div data-slot="toast-title" class="font-medium leading-normal"></div>
         <div data-slot="toast-description" class="leading-snug text-muted-foreground" hidden>
         </div>
       </div>
-      <button type="button" data-slot="toast-action" class="inline-flex items-center justify-center font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 bg-primary text-primary-foreground hover:bg-primary/90 h-6 gap-1 rounded-md px-2 text-xs has-[&gt;svg]:px-1.5 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-3 ms-auto shrink-0" hidden></button>
-      <button type="button" data-slot="toast-close" aria-label="Close" class="inline-flex size-6 shrink-0 items-center justify-center rounded-md text-muted-foreground opacity-70 transition-opacity hover:bg-accent hover:text-accent-foreground hover:opacity-100 motion-reduce:transition-none">
+      <button type="button" data-slot="toast-action" class="inline-flex items-center justify-center font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) bg-secondary text-secondary-foreground hover:bg-secondary/80 h-6 gap-1 rounded-sm px-2 text-xs has-[&gt;svg]:px-1.5 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-3 ms-auto shrink-0" hidden></button>
+      <button type="button" data-slot="toast-close" aria-label="Close" class="inline-flex size-6 shrink-0 items-center justify-center rounded-sm text-muted-foreground opacity-70 transition-opacity hover:bg-accent hover:text-accent-foreground hover:opacity-100 motion-reduce:transition-none">
         <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0" aria-hidden="true">
   
   <path phx-r d="M18 6 6 18"></path>
@@ -2220,27 +2551,27 @@
       </button>
     </li>
   </template>
-  <template data-icon="success"><svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 text-success" aria-hidden="true">
+  <template data-icon="success"><svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 size-4.5 stroke-popover fill-success" aria-hidden="true">
   
   <circle phx-r cx="12" cy="12" r="10"></circle>
   <path phx-r d="m16 9-5.5 5.5L8 12"></path>
 
 </svg></template>
-  <template data-icon="info"><svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 text-info" aria-hidden="true">
+  <template data-icon="info"><svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 size-4.5 stroke-popover fill-info" aria-hidden="true">
   
   <circle phx-r cx="12" cy="12" r="10"></circle>
   <path phx-r d="M12 16v-4"></path>
   <path phx-r d="M12 8h.01"></path>
 
 </svg></template>
-  <template data-icon="warning"><svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 text-warning" aria-hidden="true">
+  <template data-icon="warning"><svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 size-4.5 stroke-popover fill-warning" aria-hidden="true">
   
   <path phx-r d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"></path>
   <path phx-r d="M12 9v4"></path>
   <path phx-r d="M12 17h.01"></path>
 
 </svg></template>
-  <template data-icon="error"><svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 text-destructive" aria-hidden="true">
+  <template data-icon="error"><svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 size-4.5 stroke-popover fill-destructive" aria-hidden="true">
   
   <circle phx-r cx="12" cy="12" r="10"></circle>
   <path phx-r d="m15 9-6 6"></path>
@@ -2262,7 +2593,7 @@
   
   <ui-dialog phx-r class="contents" data-moja-el id="docs-search-dialog" pending-announcement="Loading" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;role&quot;,&quot;aria-*&quot;,&quot;data-*&quot;,&quot;tabindex&quot;,&quot;popover&quot;,&quot;open&quot;,&quot;inert&quot;,&quot;hidden&quot;,&quot;style&quot;]}]]">
     <ui-dialog-trigger class="contents" id="docs-search-trigger" shortcut="mod+k" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;role&quot;,&quot;aria-*&quot;,&quot;data-*&quot;,&quot;tabindex&quot;,&quot;popover&quot;,&quot;open&quot;,&quot;inert&quot;,&quot;hidden&quot;,&quot;style&quot;]}]]">
-      <button type="button" id="docs-search-trigger-button" class="shrink-0 items-center gap-2 rounded-md text-sm whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50 h-9 px-4 py-2 has-[&gt;svg]:px-3 w-full justify-between font-normal text-muted-foreground hidden" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;role&quot;,&quot;aria-*&quot;,&quot;data-*&quot;,&quot;tabindex&quot;,&quot;popover&quot;,&quot;open&quot;,&quot;inert&quot;,&quot;hidden&quot;,&quot;style&quot;]}]]">
+      <button type="button" id="docs-search-trigger-button" class="shrink-0 items-center gap-2 rounded-md text-sm whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50 h-9 px-4 py-2 has-[&gt;svg]:px-3 w-full justify-between font-normal text-muted-foreground hidden" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;role&quot;,&quot;aria-*&quot;,&quot;data-*&quot;,&quot;tabindex&quot;,&quot;popover&quot;,&quot;open&quot;,&quot;inert&quot;,&quot;hidden&quot;,&quot;style&quot;]}]]">
         <span class="inline-flex min-w-0 items-center gap-2">
           <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 opacity-50" aria-hidden="true">
   
@@ -2277,9 +2608,9 @@
         <ui-dialog-shortcut id="docs-search-trigger-shortcut" class="ms-auto shrink-0 text-xs text-muted-foreground" phx-update="ignore" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;role&quot;,&quot;aria-*&quot;,&quot;data-*&quot;,&quot;tabindex&quot;,&quot;popover&quot;,&quot;open&quot;,&quot;inert&quot;,&quot;hidden&quot;,&quot;style&quot;]}]]"></ui-dialog-shortcut>
       </button>
     </ui-dialog-trigger>
-    <ui-dialog-backdrop phx-r hidden id="docs-search-backdrop" class="fixed inset-0 z-50 bg-black/50 transition-opacity duration-200 data-starting-style:opacity-0 data-ending-style:opacity-0 motion-reduce:transition-none" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;role&quot;,&quot;aria-*&quot;,&quot;data-*&quot;,&quot;tabindex&quot;,&quot;popover&quot;,&quot;open&quot;,&quot;inert&quot;,&quot;hidden&quot;,&quot;style&quot;]}]]">
+    <ui-dialog-backdrop phx-r hidden id="docs-search-backdrop" class="fixed inset-0 z-50 bg-black/50 transition-opacity duration-(--motion-base) ease-enter data-starting-style:opacity-0 data-ending-style:opacity-0 motion-reduce:transition-none" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;role&quot;,&quot;aria-*&quot;,&quot;data-*&quot;,&quot;tabindex&quot;,&quot;popover&quot;,&quot;open&quot;,&quot;inert&quot;,&quot;hidden&quot;,&quot;style&quot;]}]]">
 </ui-dialog-backdrop>
-<ui-dialog-content phx-r hidden id="docs-search-content" class="fixed start-1/2 z-50 grid w-full max-w-[calc(100%-2rem)] -translate-x-1/2 rtl:translate-x-1/2 gap-4 rounded-lg border bg-background shadow-lg duration-200 transition-[opacity,scale] data-starting-style:scale-95 data-starting-style:opacity-0 data-ending-style:scale-95 data-ending-style:opacity-0 motion-reduce:transition-none overflow-hidden p-0 top-[12svh] translate-y-0 sm:max-w-xl" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;role&quot;,&quot;aria-*&quot;,&quot;data-*&quot;,&quot;tabindex&quot;,&quot;popover&quot;,&quot;open&quot;,&quot;inert&quot;,&quot;hidden&quot;,&quot;style&quot;]}]]">
+<ui-dialog-content phx-r hidden id="docs-search-content" class="fixed start-1/2 z-50 grid w-full max-w-[calc(100%-2rem)] -translate-x-1/2 rtl:translate-x-1/2 gap-4 rounded-lg border bg-background shadow-lg duration-(--motion-base) ease-enter transition-[opacity,scale] data-starting-style:scale-95 data-starting-style:opacity-0 data-ending-style:scale-95 data-ending-style:opacity-0 motion-reduce:transition-none overflow-hidden p-0 top-[12svh] translate-y-0 sm:max-w-xl" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;role&quot;,&quot;aria-*&quot;,&quot;data-*&quot;,&quot;tabindex&quot;,&quot;popover&quot;,&quot;open&quot;,&quot;inert&quot;,&quot;hidden&quot;,&quot;style&quot;]}]]">
   
       <ui-dialog-title phx-r id="docs-search-title" class="text-lg leading-none font-semibold sr-only" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;role&quot;,&quot;aria-*&quot;,&quot;data-*&quot;,&quot;tabindex&quot;,&quot;popover&quot;,&quot;open&quot;,&quot;inert&quot;,&quot;hidden&quot;,&quot;style&quot;]}]]">
   Search the documentation
@@ -2317,16 +2648,16 @@
 </ui-command-list>
     <div phx-r class="flex items-center gap-4 border-t bg-muted/50 px-4 py-2.5 text-xs text-muted-foreground max-sm:hidden">
       <span class="inline-flex items-center gap-1.5">
-        <kbd phx-r data-slot="kbd" class="pointer-events-none inline-flex h-5 w-fit min-w-5 items-center justify-center gap-1 rounded-sm px-1 font-sans text-xs font-medium text-muted-foreground select-none [&amp;_svg:not([class*=&#39;size-&#39;])]:size-3 [[data-slot=tooltip-content]_&amp;]:bg-background/20 [[data-slot=tooltip-content]_&amp;]:text-background dark:[[data-slot=tooltip-content]_&amp;]:bg-background/10 border bg-background">
+        <kbd phx-r data-slot="kbd" class="pointer-events-none inline-flex h-5 w-fit min-w-5 items-center justify-center gap-1 rounded-xs px-1 font-sans text-xs font-medium text-muted-foreground select-none [&amp;_svg:not([class*=&#39;size-&#39;])]:size-3 [[data-slot=tooltip-content]_&amp;]:bg-background/20 [[data-slot=tooltip-content]_&amp;]:text-background dark:[[data-slot=tooltip-content]_&amp;]:bg-background/10 border bg-background">
   ↵
 </kbd>
         Open the page
       </span>
       <span class="inline-flex items-center gap-1.5">
-        <kbd phx-r data-slot="kbd" class="pointer-events-none inline-flex h-5 w-fit min-w-5 items-center justify-center gap-1 rounded-sm px-1 font-sans text-xs font-medium text-muted-foreground select-none [&amp;_svg:not([class*=&#39;size-&#39;])]:size-3 [[data-slot=tooltip-content]_&amp;]:bg-background/20 [[data-slot=tooltip-content]_&amp;]:text-background dark:[[data-slot=tooltip-content]_&amp;]:bg-background/10 border bg-background">
+        <kbd phx-r data-slot="kbd" class="pointer-events-none inline-flex h-5 w-fit min-w-5 items-center justify-center gap-1 rounded-xs px-1 font-sans text-xs font-medium text-muted-foreground select-none [&amp;_svg:not([class*=&#39;size-&#39;])]:size-3 [[data-slot=tooltip-content]_&amp;]:bg-background/20 [[data-slot=tooltip-content]_&amp;]:text-background dark:[[data-slot=tooltip-content]_&amp;]:bg-background/10 border bg-background">
   ↑
 </kbd>
-        <kbd phx-r data-slot="kbd" class="pointer-events-none inline-flex h-5 w-fit min-w-5 items-center justify-center gap-1 rounded-sm px-1 font-sans text-xs font-medium text-muted-foreground select-none [&amp;_svg:not([class*=&#39;size-&#39;])]:size-3 [[data-slot=tooltip-content]_&amp;]:bg-background/20 [[data-slot=tooltip-content]_&amp;]:text-background dark:[[data-slot=tooltip-content]_&amp;]:bg-background/10 border bg-background">
+        <kbd phx-r data-slot="kbd" class="pointer-events-none inline-flex h-5 w-fit min-w-5 items-center justify-center gap-1 rounded-xs px-1 font-sans text-xs font-medium text-muted-foreground select-none [&amp;_svg:not([class*=&#39;size-&#39;])]:size-3 [[data-slot=tooltip-content]_&amp;]:bg-background/20 [[data-slot=tooltip-content]_&amp;]:text-background dark:[[data-slot=tooltip-content]_&amp;]:bg-background/10 border bg-background">
   ↓
 </kbd>
         Move
@@ -2343,5 +2674,5 @@
 </div>
 </div>
     
-  <script type="application/json" id="moja-static">{"code":true,"vsn":"1.2.18","search":["phx-page-1",["a","Elixir.MojaUIDocsWeb.SearchLive"]],"base":"/mojaui","backends":["Elixir.MojaUIDocs.Gettext","Elixir.MojaUI.Host.Gettext"],"files":{"search-en.json":"assets/search-en-2c5267afae.json","search-sw.json":"assets/search-sw-196a16af7e.json"},"page":{"id":"phx-page-0","session":["m","locale","en"],"title":"Password Input","parts":[["m",["a","assigns"],["m",["a","code"],"defmodule MyAppWeb.PasswordInputBasic do\n  use MyAppWeb, :live_component\n\n  import MyAppWeb.Components.UI.Label\n  import MyAppWeb.Components.UI.PasswordInput\n\n  @impl true\n  def mount(socket), do: {:ok, assign(socket, :tick, 0)}\n\n  @impl true\n  def render(assigns) do\n    ~H\"\"\"\n    <div id={@id} class=\"grid w-full max-w-sm gap-6\">\n      <div class=\"grid gap-2\">\n        <.label for={\"#{@id}-current\"}>Password<\/.label>\n        <.password_input id={\"#{@id}-current\"} name=\"password\" />\n      <\/div>\n      <div class=\"grid gap-2\">\n        <.label for={\"#{@id}-small\"}>Door code word<\/.label>\n        <.password_input\n          id={\"#{@id}-small\"}\n          name=\"code_word\"\n          size=\"sm\"\n          autocomplete=\"off\"\n          value=\"acacia\"\n        />\n      <\/div>\n      <span class=\"sr-only\" id={\"#{@id}-tick\"}>{@tick}<\/span>\n    <\/div>\n    \"\"\"\n  end\nend\n",["a","file"],"basic.ex",["a","name"],"Password field"],["a","id"],"code-basic",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"defmodule MyAppWeb.Components.UI.PasswordInput do\n  @moduledoc \"\"\"\n  A password field with a button to show and hide what is typed, a Caps Lock notice and an optional strength line.\n\n  Markup plus a colocated hook (`.PasswordInput`), no UI SDK. There is no APG\n  pattern for it. The box is `input`'s: `h-9`, `rounded-md`, a 1 px border.\n  `size=\"sm\"` gives `h-8`.\n\n      <.field :let={c} field={@form[:password]} label=\"Password\">\n        <.password_input {c} autocomplete=\"new-password\" strength={@strength} />\n      <\/.field>\n\n  `autocomplete` is `current-password` unless you give another one.\n\n  ## Showing the password\n\n  The button at the end switches the field between hidden and shown. It is a\n  toggle button named \"Show password\", pressed while the password shows. The\n  field is hidden again when its form is submitted, so a password manager sees a\n  password field.\n\n  ## Strength\n\n  The server judges the password and passes `strength`: `0` (nothing to say),\n  `1` weak, `2` fair, `3` good or `4` strong. `nil`, the default, draws no line.\n  The level is written in words beside the line, is read out when it changes and\n  is part of the input's description.\n\n  ## Caps Lock\n\n  A notice shows under the field while it has the focus and Caps Lock is on.\n\n  ## The server owns the value\n\n  `value` (or the form field's value) is written to the input as for `input`.\n  After a patch the typed password stays; it is replaced only when the server's\n  value has changed since the last patch.\n\n  ## Keyboard\n\n  Pattern: none\n\n  | Key | Action |\n  |---|---|\n  | `Tab` | Moves from the field to the show button |\n  | `Enter`, `Space` | On the button, shows or hides the password |\n  \"\"\"\n  use MojaUI.Component\n  use Gettext, backend: MyAppWeb.Gettext\n\n  import MyAppWeb.Components.UI.Icon, only: [icon: 1]\n\n  @moja_ui_name \"password_input\"\n  @default_size MojaUI.default(:size, \"default\")\n\n  # The box of `input`, with the text-field focus recipe on the wrapper.\n  @styles [\n    base:\n      \"flex w-full min-w-0 items-center overflow-hidden rounded-md border border-input \" <>\n        \"bg-transparent shadow-xs transition-[color,box-shadow] motion-reduce:transition-none \" <>\n        \"dark:bg-input/30 \" <>\n        \"has-[input:focus-visible]:ring-[1.5px] has-[input:focus-visible]:ring-inset \" <>\n        \"has-[input:focus-visible]:ring-ring \" <>\n        \"has-[input[aria-invalid=true]]:border-destructive \" <>\n        \"has-[input[aria-invalid=true]]:ring-destructive/20 \" <>\n        \"has-[input[aria-invalid=true]:focus-visible]:ring-destructive \" <>\n        \"dark:has-[input[aria-invalid=true]]:ring-destructive/40 \" <>\n        \"has-[input:disabled]:cursor-not-allowed has-[input:disabled]:opacity-50\",\n    variants: [\n      size: %{\"default\" => \"h-9\", \"sm\" => \"h-8\"}\n    ],\n    defaults: [size: @default_size]\n  ]\n\n  @field_class \"h-full min-w-0 flex-1 bg-transparent ps-3 pe-1 py-1 text-base outline-none \" <>\n                 \"selection:bg-primary selection:text-primary-foreground \" <>\n                 \"placeholder:text-muted-foreground disabled:cursor-not-allowed md:text-sm\"\n\n  @button_class \"inline-flex h-full w-10 shrink-0 items-center justify-center rounded-md \" <>\n                  \"text-muted-foreground transition-colors hover:text-foreground \" <>\n                  \"motion-reduce:transition-none focus-visible:-outline-offset-2 \" <>\n                  \"disabled:pointer-events-none\"\n\n  attr :id, :string,\n    default: nil,\n    doc:\n      \"The input's id, so a `<label for>` names it. Required unless `field` is given. \" <>\n        \"The hook's element is `\\\"\\#{id}-root\\\"`.\"\n\n  attr :name, :string, doc: \"The name the password is sent under. With `field`, it comes from it.\"\n\n  attr :value, :any, doc: \"The password the server holds. With `field`, from it.\"\n\n  attr :field, Phoenix.HTML.FormField,\n    doc: \"A form field, such as `@form[:password]`. Gives id, name, value and `aria-invalid`.\"\n\n  attr :strength, :integer,\n    default: nil,\n    values: [nil, 0, 1, 2, 3, 4],\n    doc: \"The level the server gives, `0` to `4`. `nil` draws no strength line.\"\n\n  attr :size, :string,\n    default: @default_size,\n    values: ~w(default sm),\n    doc: \"`default` is `h-9` (36 px), `sm` is `h-8`.\"\n\n  attr :disabled, :boolean, default: false\n  attr :class, :any, default: nil, doc: \"Merged into the classes of the box, so the caller wins.\"\n\n  attr :rest, :global,\n    include: ~w(autocomplete autofocus form maxlength minlength pattern placeholder readonly\n                required),\n    doc: \"Spread on the `input`: `placeholder`, `autocomplete`, `aria-*`, `phx-*`.\"\n\n  def password_input(%{field: %Phoenix.HTML.FormField{} = field} = assigns) do\n    errors = if Phoenix.Component.used_input?(field), do: field.errors, else: []\n\n    assigns\n    |> assign(:field, nil)\n    |> assign(:id, assigns.id || field.id)\n    |> assign(:rest, if(errors == [], do: assigns.rest, else: invalid(assigns.rest)))\n    |> assign_new(:name, fn -> field.name end)\n    |> assign_new(:value, fn -> field.value end)\n    |> password_input()\n  end\n\n  def password_input(%{id: nil}) do\n    raise ArgumentError,\n          \"password_input needs an `id` (or a `field`), so a label can name it and the hook has an element\"\n  end\n\n  def password_input(assigns) do\n    strength? = assigns.strength != nil\n    rest = Map.put_new(assigns.rest, :autocomplete, \"current-password\")\n\n    describedby =\n      [rest[:\"aria-describedby\"], strength? && \"#{assigns.id}-strength\"]\n      |> Enum.filter(& &1)\n      |> Enum.join(\" \")\n\n    rest =\n      if describedby == \"\", do: rest, else: Map.put(rest, :\"aria-describedby\", describedby)\n\n    assigns =\n      assigns\n      |> assign_new(:name, fn -> nil end)\n      |> assign_new(:value, fn -> nil end)\n      |> assign(:rest, rest)\n      |> assign(:strength?, strength?)\n      |> assign(:classes, cn([variants(@styles, assigns), assigns.class]))\n      |> assign(:field_class, @field_class)\n      |> assign(:button_class, @button_class)\n\n    ~H\"\"\"\n    <div\n      id={\"#{@id}-root\"}\n      phx-hook=\".PasswordInput\"\n      data-slot=\"password-input\"\n      data-moja-value={to_string(@value)}\n      class=\"group/password w-full min-w-0\"\n    >\n      <div data-slot=\"password-input-box\" class={@classes}>\n        <input\n          type=\"password\"\n          id={@id}\n          name={@name}\n          value={to_string(@value)}\n          disabled={@disabled}\n          spellcheck=\"false\"\n          autocapitalize=\"none\"\n          data-password-input\n          class={@field_class}\n          {@rest}\n        />\n        <button\n          type=\"button\"\n          aria-controls={@id}\n          aria-label={dgettext(\"moja_ui\", \"Show password\")}\n          aria-pressed=\"false\"\n          disabled={@disabled}\n          data-password-toggle\n          class={@button_class}\n        >\n          <.icon name=\"eye\" class=\"group-data-[visible]/password:hidden\" />\n          <.icon name=\"eye-off\" class=\"hidden group-data-[visible]/password:block\" />\n        <\/button>\n      <\/div>\n      <p role=\"status\" class=\"text-xs text-warning\">\n        <span hidden data-password-caps class=\"mt-1.5 flex items-center gap-1.5\">\n          <.icon name=\"triangle-alert\" class=\"size-3.5\" />\n          {dgettext(\"moja_ui\", \"Caps Lock is on\")}\n        <\/span>\n      <\/p>\n      <div\n        :if={@strength?}\n        data-slot=\"password-strength\"\n        data-level={@strength}\n        class=\"mt-2 flex items-center gap-3\"\n      >\n        <span aria-hidden=\"true\" class=\"flex h-1 flex-1 gap-1\">\n          <span\n            :for={step <- 1..4}\n            class={[\"h-full flex-1 rounded-full\", fill(step, @strength)]}\n          />\n        <\/span>\n        <span\n          id={\"#{@id}-strength\"}\n          aria-live=\"polite\"\n          class=\"min-w-14 text-end text-xs text-muted-foreground\"\n        >\n          <%= if @strength > 0 do %>\n            <span class=\"sr-only\">{dgettext(\"moja_ui\", \"Password strength:\")}<\/span>\n            {word(@strength)}\n          <% end %>\n        <\/span>\n      <\/div>\n    <\/div>\n    <script :type={Phoenix.LiveView.ColocatedHook} name=\".PasswordInput\">\n      // Shows and hides the password, keeps what was typed across patches and\n      // says when Caps Lock is on. The server's value is written without an\n      // event, so nothing echoes back.\n      export default {\n        mounted() {\n          this.visible = false;\n          this.caps = false;\n          this.server = this.el.dataset.mojaValue || \"\";\n          this.find();\n\n          // Keep the focus and the caret in the field while the button is pressed.\n          this.el.addEventListener(\"mousedown\", (e) => {\n            if (e.target.closest(\"[data-password-toggle]\")) e.preventDefault();\n          });\n          this.el.addEventListener(\"click\", (e) => {\n            const button = e.target.closest(\"[data-password-toggle]\");\n            if (!button || button.disabled) return;\n            this.visible = !this.visible;\n            this.paint();\n          });\n          for (const type of [\"keydown\", \"keyup\", \"mousedown\"]) {\n            this.el.addEventListener(type, (e) => {\n              if (!e.target.matches(\"[data-password-input]\") || !e.getModifierState) return;\n              this.caps = e.getModifierState(\"CapsLock\");\n              this.paint();\n            });\n          }\n          this.el.addEventListener(\"focusout\", (e) => {\n            if (!e.target.matches(\"[data-password-input]\")) return;\n            this.caps = false;\n            this.paint();\n          });\n          this.onSubmit = (e) => {\n            if (e.target !== this.input.form) return;\n            this.visible = false;\n            this.paint();\n          };\n          document.addEventListener(\"submit\", this.onSubmit, true);\n          this.paint();\n        },\n\n        beforeUpdate() {\n          // A patch resets an unfocused input to the server's rendering.\n          this.kept = this.input.value;\n        },\n\n        updated() {\n          this.find();\n          const server = this.el.dataset.mojaValue || \"\";\n          let value = this.kept ?? this.input.value;\n          if (server !== this.server) {\n            this.server = server;\n            // The server giving back the start of what is being typed is no news.\n            if (server === \"\" || !value.startsWith(server)) value = server;\n          }\n          if (this.input.value !== value) this.input.value = value;\n          this.paint();\n        },\n\n        destroyed() {\n          document.removeEventListener(\"submit\", this.onSubmit, true);\n        },\n\n        find() {\n          this.input = this.el.querySelector(\"[data-password-input]\");\n          this.button = this.el.querySelector(\"[data-password-toggle]\");\n          this.notice = this.el.querySelector(\"[data-password-caps]\");\n        },\n\n        paint() {\n          // LiveView calls the hook only for an element that differs from the\n          // server's rendering, and a typed value is no attribute.\n          this.el.dataset.live = \"\";\n          const type = this.visible ? \"text\" : \"password\";\n          if (this.input.type !== type) this.input.type = type;\n          this.button.setAttribute(\"aria-pressed\", String(this.visible));\n          this.el.toggleAttribute(\"data-visible\", this.visible);\n          this.notice.hidden = !this.caps;\n        },\n      };\n    <\/script>\n    \"\"\"\n  end\n\n  defp invalid(rest), do: Map.put_new(rest, :\"aria-invalid\", \"true\")\n\n  # `warning` is for text and dots, so the low levels are two shades of destructive.\n  defp fill(step, level) when step > level, do: \"bg-muted\"\n  defp fill(_step, 1), do: \"bg-destructive\"\n  defp fill(_step, 2), do: \"bg-destructive/60\"\n  defp fill(_step, 3), do: \"bg-primary\"\n  defp fill(_step, 4), do: \"bg-success\"\n\n  defp word(1), do: dgettext(\"moja_ui\", \"Weak\")\n  defp word(2), do: dgettext(\"moja_ui\", \"Fair\")\n  defp word(3), do: dgettext(\"moja_ui\", \"Good\")\n  defp word(4), do: dgettext(\"moja_ui\", \"Strong\")\nend\n",["a","file"],"password_input.ex",["a","name"],"password_input.ex"],["a","id"],"install-source",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"defmodule MyAppWeb.PasswordInputStrength do\n  use MyAppWeb, :live_component\n\n  import MyAppWeb.Components.UI.Field\n  import MyAppWeb.Components.UI.PasswordInput\n\n  @impl true\n  def mount(socket) do\n    {:ok, assign(socket, tick: 0, form: to_form(%{\"password\" => \"\"}, as: \"signup\"))}\n  end\n\n  @impl true\n  def handle_event(\"check\", %{\"signup\" => params}, socket) do\n    {:noreply, assign(socket, :form, to_form(params, as: \"signup\"))}\n  end\n\n  # A stand-in for the host's own judgement.\n  defp strength(\"\"), do: 0\n\n  defp strength(password) do\n    kinds = Enum.count([~r/\\p{Ll}/u, ~r/\\p{Lu}/u, ~r/\\d/, ~r/[^\\p{L}\\d]/u], &(password =~ &1))\n\n    cond do\n      String.length(password) < 8 -> 1\n      kinds < 2 -> 2\n      String.length(password) < 12 or kinds < 3 -> 3\n      true -> 4\n    end\n  end\n\n  @impl true\n  def render(assigns) do\n    ~H\"\"\"\n    <div id={@id} class=\"w-full max-w-sm\">\n      <.form for={@form} id={\"#{@id}-form\"} phx-change=\"check\" phx-target={@myself}>\n        <.field\n          :let={c}\n          field={@form[:password]}\n          label=\"New password\"\n          description=\"At least 8 characters.\"\n        >\n          <.password_input\n            {c}\n            autocomplete=\"new-password\"\n            strength={strength(to_string(@form[:password].value))}\n          />\n        <\/.field>\n      <\/.form>\n      <span class=\"sr-only\" id={\"#{@id}-tick\"}>{@tick}<\/span>\n    <\/div>\n    \"\"\"\n  end\nend\n",["a","file"],"strength.ex",["a","name"],"Strength from the server"],["a","id"],"code-strength",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"defmodule MyAppWeb.PasswordInputForm do\n  use MyAppWeb, :live_component\n\n  import MyAppWeb.Components.UI.Button\n  import MyAppWeb.Components.UI.Field\n  import MyAppWeb.Components.UI.PasswordInput\n\n  @impl true\n  def mount(socket), do: {:ok, assign(socket, tick: 0, saved: false, form: empty())}\n\n  @impl true\n  def handle_event(\"validate\", %{\"account\" => params}, socket) do\n    {:noreply, assign(socket, saved: false, form: changed_form(params))}\n  end\n\n  def handle_event(\"save\", %{\"account\" => params}, socket) do\n    # A submit counts the field as used, so its error shows.\n    params = Map.reject(params, fn {key, _} -> String.starts_with?(key, \"_unused_\") end)\n\n    case errors(params) do\n      [] -> {:noreply, assign(socket, saved: true, form: empty())}\n      _ -> {:noreply, assign(socket, saved: false, form: changed_form(params))}\n    end\n  end\n\n  defp empty, do: to_form(%{\"password\" => \"\"}, as: \"account\")\n  defp changed_form(params), do: to_form(params, as: \"account\", errors: errors(params))\n\n  defp errors(%{\"password\" => password}) do\n    if String.length(password) < 8,\n      do: [password: {\"should be at least %{count} character(s)\", [count: 8]}],\n      else: []\n  end\n\n  @impl true\n  def render(assigns) do\n    ~H\"\"\"\n    <div id={@id} class=\"w-full max-w-sm\">\n      <.form\n        for={@form}\n        id={\"#{@id}-form\"}\n        phx-change=\"validate\"\n        phx-submit=\"save\"\n        phx-target={@myself}\n        class=\"grid gap-4\"\n      >\n        <.field :let={c} field={@form[:password]} label=\"New password\">\n          <.password_input {c} autocomplete=\"new-password\" />\n        <\/.field>\n        <.button type=\"submit\" class=\"w-fit\">Save<\/.button>\n        <p :if={@saved} id={\"#{@id}-saved\"} role=\"status\" class=\"text-sm font-medium\">\n          Password changed.\n        <\/p>\n      <\/.form>\n    <\/div>\n    \"\"\"\n  end\nend\n",["a","file"],"form.ex",["a","name"],"In a form"],["a","id"],"code-form",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"defmodule MyAppWeb.PasswordInputDisabled do\n  use MyAppWeb, :live_component\n\n  import MyAppWeb.Components.UI.Label\n  import MyAppWeb.Components.UI.PasswordInput\n\n  @impl true\n  def render(assigns) do\n    ~H\"\"\"\n    <div id={@id} class=\"grid w-full max-w-sm gap-2\">\n      <.label for={\"#{@id}-password\"}>Password<\/.label>\n      <.password_input id={\"#{@id}-password\"} name=\"password\" value=\"acacia\" disabled />\n    <\/div>\n    \"\"\"\n  end\nend\n",["a","file"],"disabled.ex",["a","name"],"Disabled"],["a","id"],"code-disabled",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","next_page"],"/components/password_input",["a","query"],["m","locale","en"],["a","this_page"],"/components/password_input"],["a","id"],"example-live-form",["a","module"],["a","Elixir.MojaUI.Examples.PasswordInput.Form"]],["m",["a","assigns"],["m",["a","next_page"],"/components/password_input",["a","query"],["m","locale","en"],["a","this_page"],"/components/password_input"],["a","id"],"example-live-basic",["a","module"],["a","Elixir.MojaUI.Examples.PasswordInput.Basic"]],["m",["a","assigns"],["m",["a","next_page"],"/components/password_input",["a","query"],["m","locale","en"],["a","this_page"],"/components/password_input"],["a","id"],"example-live-strength",["a","module"],["a","Elixir.MojaUI.Examples.PasswordInput.Strength"]]],"paths":[["/components/password_input",["m","name","password_input"]]],"own":false,"view":["a","Elixir.MojaUIDocs.Static.Page"]},"locale":"en","bar":"<aside phx-r id=\"site-theme-bar\" aria-label=\"Theme on trial\" class=\"fixed inset-x-0 bottom-4 z-50 mx-auto flex w-fit max-w-[calc(100vw-2rem)] items-center gap-2 rounded-lg border bg-popover py-1.5 ps-4 pe-1.5 text-sm text-popover-foreground shadow-lg [body:has(#theme-builder)_&]:hidden\">\n  <span class=\"truncate\">You are trying a theme on this site.<\/span>\n  <a phx-r href=\"/mojaui/themes/?preset=\u0001\" class=\"inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5\" data-slot=\"button\" data-size=\"sm\" data-variant=\"ghost\">\n  \n    Change it\n  \n<\/a>\n  <form phx-r action=\"/mojaui/theme/stop\" method=\"post\" onsubmit=\"this.elements.to.value = location.pathname\">\n  \n  <input name=\"_csrf_token\" type=\"hidden\" hidden value=\"MxphIVM4BQwWFA8Sc1QAJSwVAlRlNG4SR76j8lnBdyUdElVdkmumHq1_\">\n  \n  <input phx-r type=\"hidden\" name=\"to\" value=\"/\">\n  <button phx-r type=\"submit\" class=\"inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 bg-primary text-primary-foreground hover:bg-primary/90 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5\" data-slot=\"button\" data-variant=\"default\" data-size=\"sm\">\n  Back to normal\n<\/button>\n\n<\/form>\n<\/aside>","recorded":[["Elixir.MojaUIDocs.Examples","for_component/1",["password_input"],["l",["m",["a","module"],["a","Elixir.MojaUI.Examples.PasswordInput.Basic"],["a","name"],"basic",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.PasswordInput.Disabled"],["a","name"],"disabled",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.PasswordInput.Form"],["a","name"],"form",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.PasswordInput.Strength"],["a","name"],"strength",["a","source"],""]]]],"shared":[]}</script></body>
+  <script type="application/json" id="moja-static">{"code":true,"vsn":"1.2.18","search":["phx-page-1",["a","Elixir.MojaUIDocsWeb.SearchLive"]],"base":"/mojaui","backends":["Elixir.MojaUIDocs.Gettext","Elixir.MojaUI.Host.Gettext"],"files":{"search-en.json":"assets/search-en-2137d6d754.json","search-sw.json":"assets/search-sw-8713a57953.json"},"page":{"id":"phx-page-0","session":["m","locale","en"],"title":"Password Input","parts":[["m",["a","assigns"],["m",["a","next_page"],"/components/password_input",["a","query"],["m","locale","en"],["a","this_page"],"/components/password_input"],["a","id"],"example-live-form",["a","module"],["a","Elixir.MojaUI.Examples.PasswordInput.Form"]],["m",["a","assigns"],["m",["a","code"],"defmodule MyAppWeb.PasswordInputBasic do\n  use MyAppWeb, :live_component\n\n  import MyAppWeb.Components.UI.Label\n  import MyAppWeb.Components.UI.PasswordInput\n\n  @impl true\n  def mount(socket), do: {:ok, assign(socket, :tick, 0)}\n\n  @impl true\n  def render(assigns) do\n    ~H\"\"\"\n    <div id={@id} class=\"grid w-full max-w-sm gap-6\">\n      <div class=\"grid gap-2\">\n        <.label for={\"#{@id}-current\"}>Password<\/.label>\n        <.password_input id={\"#{@id}-current\"} name=\"password\" />\n      <\/div>\n      <div class=\"grid gap-2\">\n        <.label for={\"#{@id}-small\"}>Door code word<\/.label>\n        <.password_input\n          id={\"#{@id}-small\"}\n          name=\"code_word\"\n          size=\"sm\"\n          autocomplete=\"off\"\n          value=\"acacia\"\n        />\n      <\/div>\n      <span class=\"sr-only\" id={\"#{@id}-tick\"}>{@tick}<\/span>\n    <\/div>\n    \"\"\"\n  end\nend\n",["a","file"],"basic.ex",["a","name"],"Password field"],["a","id"],"code-basic",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"defmodule MyAppWeb.Components.UI.PasswordInput do\n  @moduledoc \"\"\"\n  A password field with a button to show and hide what is typed, a Caps Lock notice and an optional strength line.\n\n  Markup plus a colocated hook (`.PasswordInput`), no UI SDK. There is no APG\n  pattern for it. The box is `input`'s: `h-9`, `rounded-md`, a 1 px border.\n  `size=\"sm\"` gives `h-8`.\n\n      <.field :let={c} field={@form[:password]} label=\"Password\">\n        <.password_input {c} autocomplete=\"new-password\" strength={@strength} />\n      <\/.field>\n\n  `variant` is the look of the box: `outline` (a border, the default), `filled` (a\n  grey ground) or `underline` (one line below). `size` is `sm`, `default` or `lg`.\n  The names are the same on `input`, `textarea`, `native_select`, `number_input`,\n  `password_input` and `phone_input`, so the fields of one form can match.\n\n  `autocomplete` is `current-password` unless you give another one.\n\n  ## Showing the password\n\n  The button at the end switches the field between hidden and shown. It is a\n  toggle button named \"Show password\", pressed while the password shows. The\n  field is hidden again when its form is submitted, so a password manager sees a\n  password field.\n\n  ## Strength\n\n  The server judges the password and passes `strength`: `0` (nothing to say),\n  `1` weak, `2` fair, `3` good or `4` strong. `nil`, the default, draws no line.\n  The level is written in words beside the line, is read out when it changes and\n  is part of the input's description. `meter` draws it as four `bars` or as one `line`\n  that grows from step to step.\n\n  ## Requirements\n\n  `requirements` lists what the password must have, each with whether it is met, as\n  the server found it. A met one gets a tick, which is drawn as it is met:\n\n      requirements={[\n        %{text: gettext(\"At least 8 characters\"), met: String.length(@password) >= 8},\n        %{text: gettext(\"A number\"), met: @password =~ ~r/\\\\d/}\n      ]}\n\n  Each is read as \"Met\" or \"Not met\", and how many are met is read out when it changes.\n\n  ## Caps Lock\n\n  A notice shows under the field while it has the focus and Caps Lock is on.\n\n  ## The server owns the value\n\n  `value` (or the form field's value) is written to the input as for `input`.\n  After a patch the typed password stays; it is replaced only when the server's\n  value has changed since the last patch.\n\n  ## Keyboard\n\n  Pattern: none\n\n  | Key | Action |\n  |---|---|\n  | `Tab` | Moves from the field to the show button |\n  | `Enter`, `Space` | On the button, shows or hides the password |\n  \"\"\"\n  use MojaUI.Component\n  use Gettext, backend: MyAppWeb.Gettext\n\n  import MyAppWeb.Components.UI.Icon, only: [icon: 1]\n\n  @moja_ui_name \"password_input\"\n  @default_size MojaUI.default(:size, \"default\")\n\n  # The box of `input`, with the text-field focus recipe on the wrapper.\n  @styles [\n    base:\n      \"flex w-full min-w-0 items-center overflow-hidden rounded-md border border-input \" <>\n        \"bg-transparent shadow-xs transition-[color,box-shadow] motion-reduce:transition-none \" <>\n        \"dark:bg-input/30 \" <>\n        \"has-[input:focus-visible]:ring-[1.5px] has-[input:focus-visible]:ring-inset \" <>\n        \"has-[input:focus-visible]:ring-ring \" <>\n        \"has-[input[aria-invalid=true]]:border-destructive \" <>\n        \"has-[input[aria-invalid=true]]:ring-destructive/20 \" <>\n        \"has-[input[aria-invalid=true]:focus-visible]:ring-destructive \" <>\n        \"dark:has-[input[aria-invalid=true]]:ring-destructive/40 \" <>\n        \"has-[input:disabled]:cursor-not-allowed has-[input:disabled]:opacity-50\",\n    variants: [\n      variant: %{\n        \"outline\" => \"\",\n        \"filled\" => \"border-transparent bg-muted shadow-none dark:bg-input/50\",\n        \"underline\" =>\n          \"rounded-b-none border-x-0 border-t-0 border-muted-foreground shadow-none dark:bg-transparent\"\n      },\n      size: %{\"default\" => \"h-9\", \"sm\" => \"h-8\", \"lg\" => \"h-10\"}\n    ],\n    defaults: [variant: \"outline\", size: @default_size]\n  ]\n\n  @field_class \"h-full min-w-0 flex-1 bg-transparent ps-3 pe-1 py-1 text-base outline-none \" <>\n                 \"selection:bg-primary selection:text-primary-foreground \" <>\n                 \"placeholder:text-muted-foreground disabled:cursor-not-allowed md:text-sm\"\n\n  @button_class \"inline-flex h-full w-10 shrink-0 items-center justify-center rounded-md \" <>\n                  \"text-muted-foreground transition-colors hover:text-foreground \" <>\n                  \"motion-reduce:transition-none focus-visible:-outline-offset-2 \" <>\n                  \"disabled:pointer-events-none\"\n\n  # The tick is drawn from its short end, as on `checkbox`.\n  @tick \"absolute inset-0 m-auto size-3 text-success-foreground opacity-0 \" <>\n          \"[stroke-dasharray:24] [stroke-dashoffset:-24] \" <>\n          \"transition-[stroke-dashoffset,opacity] duration-(--motion-base) ease-enter \" <>\n          \"group-data-[met=true]/requirement:opacity-100 \" <>\n          \"group-data-[met=true]/requirement:[stroke-dashoffset:0]\"\n\n  attr :id, :string,\n    default: nil,\n    doc:\n      \"The input's id, so a `<label for>` names it. Required unless `field` is given. \" <>\n        \"The hook's element is `\\\"\\#{id}-root\\\"`.\"\n\n  attr :name, :string, doc: \"The name the password is sent under. With `field`, it comes from it.\"\n\n  attr :value, :any, doc: \"The password the server holds. With `field`, from it.\"\n\n  attr :field, Phoenix.HTML.FormField,\n    doc: \"A form field, such as `@form[:password]`. Gives id, name, value and `aria-invalid`.\"\n\n  attr :strength, :integer,\n    default: nil,\n    values: [nil, 0, 1, 2, 3, 4],\n    doc: \"The level the server gives, `0` to `4`. `nil` draws no strength line.\"\n\n  attr :variant, :string,\n    default: \"outline\",\n    values: ~w(outline filled underline),\n    doc:\n      \"The look of the box: `outline` has a border, `filled` a grey ground and `underline` \" <>\n        \"one line below. The same names on every text field.\"\n\n  attr :meter, :string,\n    default: \"bars\",\n    values: ~w(bars line),\n    doc: \"How `strength` is drawn: four bars, or one line that grows.\"\n\n  attr :requirements, :list,\n    default: [],\n    doc: \"What the password must have: `%{text: \\\"…\\\", met: true}` for each.\"\n\n  attr :size, :string,\n    default: @default_size,\n    values: ~w(default sm lg),\n    doc: \"`default` is `h-9` (36 px), `sm` is `h-8` and `lg` is `h-10`.\"\n\n  attr :disabled, :boolean, default: false\n  attr :class, :any, default: nil, doc: \"Merged into the classes of the box, so the caller wins.\"\n\n  attr :rest, :global,\n    include: ~w(autocomplete autofocus form maxlength minlength pattern placeholder readonly\n                required),\n    doc: \"Spread on the `input`: `placeholder`, `autocomplete`, `aria-*`, `phx-*`.\"\n\n  def password_input(%{field: %Phoenix.HTML.FormField{} = field} = assigns) do\n    errors = if Phoenix.Component.used_input?(field), do: field.errors, else: []\n\n    assigns\n    |> assign(:field, nil)\n    |> assign(:id, assigns.id || field.id)\n    |> assign(:rest, if(errors == [], do: assigns.rest, else: invalid(assigns.rest)))\n    |> assign_new(:name, fn -> field.name end)\n    |> assign_new(:value, fn -> field.value end)\n    |> password_input()\n  end\n\n  def password_input(%{id: nil}) do\n    raise ArgumentError,\n          \"password_input needs an `id` (or a `field`), so a label can name it and the hook has an element\"\n  end\n\n  def password_input(assigns) do\n    strength? = assigns.strength != nil\n    rest = Map.put_new(assigns.rest, :autocomplete, \"current-password\")\n\n    describedby =\n      [\n        rest[:\"aria-describedby\"],\n        strength? && \"#{assigns.id}-strength\",\n        assigns.requirements != [] && \"#{assigns.id}-requirements\"\n      ]\n      |> Enum.filter(& &1)\n      |> Enum.join(\" \")\n\n    rest =\n      if describedby == \"\", do: rest, else: Map.put(rest, :\"aria-describedby\", describedby)\n\n    assigns =\n      assigns\n      |> assign_new(:name, fn -> nil end)\n      |> assign_new(:value, fn -> nil end)\n      |> assign(:rest, rest)\n      |> assign(:strength?, strength?)\n      |> assign(:classes, cn([variants(@styles, assigns), assigns.class]))\n      |> assign(:met, Enum.count(assigns.requirements, & &1.met))\n      |> assign(:tick, @tick)\n      |> assign(\n        :field_class,\n        cn([\n          @field_class,\n          assigns.size == \"lg\" && \"md:text-base\",\n          assigns.variant == \"underline\" && \"ps-1\"\n        ])\n      )\n      |> assign(:button_class, @button_class)\n\n    ~H\"\"\"\n    <div\n      id={\"#{@id}-root\"}\n      phx-hook=\".PasswordInput\"\n      data-slot=\"password-input\"\n      data-moja-value={to_string(@value)}\n      class=\"group/password w-full min-w-0\"\n    >\n      <div data-slot=\"password-input-box\" class={@classes}>\n        <input\n          type=\"password\"\n          id={@id}\n          name={@name}\n          value={to_string(@value)}\n          disabled={@disabled}\n          spellcheck=\"false\"\n          autocapitalize=\"none\"\n          data-password-input\n          class={@field_class}\n          {@rest}\n        />\n        <button\n          type=\"button\"\n          aria-controls={@id}\n          aria-label={dgettext(\"moja_ui\", \"Show password\")}\n          aria-pressed=\"false\"\n          disabled={@disabled}\n          data-password-toggle\n          class={@button_class}\n        >\n          <.icon name=\"eye\" class=\"group-data-[visible]/password:hidden\" />\n          <.icon name=\"eye-off\" class=\"hidden group-data-[visible]/password:block\" />\n        <\/button>\n      <\/div>\n      <p role=\"status\" class=\"text-xs text-warning\">\n        <span hidden data-password-caps class=\"mt-1.5 flex items-center gap-1.5\">\n          <.icon name=\"triangle-alert\" class=\"size-3.5\" />\n          {dgettext(\"moja_ui\", \"Caps Lock is on\")}\n        <\/span>\n      <\/p>\n      <div\n        :if={@strength?}\n        data-slot=\"password-strength\"\n        data-level={@strength}\n        class={[\"mt-2 flex\", if(@meter == \"line\", do: \"flex-col gap-1.5\", else: \"items-center gap-3\")]}\n      >\n        <span\n          :if={@meter == \"line\"}\n          aria-hidden=\"true\"\n          class=\"flex h-1 w-full overflow-hidden rounded-full bg-muted\"\n        >\n          <span\n            data-slot=\"password-strength-line\"\n            style={\"width: #{@strength * 25}%\"}\n            class={[\n              \"h-full rounded-full transition-[width,background-color] duration-(--motion-slow) ease-enter\",\n              fill(1, @strength)\n            ]}\n          />\n        <\/span>\n        <span :if={@meter == \"bars\"} aria-hidden=\"true\" class=\"flex h-1 flex-1 gap-1\">\n          <span\n            :for={step <- 1..4}\n            class={[\"h-full flex-1 rounded-full\", fill(step, @strength)]}\n          />\n        <\/span>\n        <span\n          id={\"#{@id}-strength\"}\n          aria-live=\"polite\"\n          class={[\"min-w-14 text-end text-xs text-muted-foreground\", @meter == \"line\" && \"min-h-4\"]}\n        >\n          <%= if @strength > 0 do %>\n            <span class=\"sr-only\">{dgettext(\"moja_ui\", \"Password strength:\")}<\/span>\n            {word(@strength)}\n          <% end %>\n        <\/span>\n      <\/div>\n      <div :if={@requirements != []} data-slot=\"password-requirements\" class=\"mt-2\">\n        <ul id={\"#{@id}-requirements\"} role=\"list\" class=\"grid gap-1.5\">\n          <li\n            :for={requirement <- @requirements}\n            data-met={to_string(requirement.met)}\n            class=\"group/requirement flex items-center gap-2 text-xs text-muted-foreground transition-colors data-[met=true]:text-foreground\"\n          >\n            <span\n              aria-hidden=\"true\"\n              class=\"relative size-4 shrink-0 rounded-full border border-muted-foreground transition-colors group-data-[met=true]/requirement:border-success group-data-[met=true]/requirement:bg-success\"\n            >\n              <.icon name=\"check\" class={@tick} />\n            <\/span>\n            <span class=\"sr-only\">\n              {if requirement.met,\n                do: dgettext(\"moja_ui\", \"Met:\"),\n                else: dgettext(\"moja_ui\", \"Not met:\")}\n            <\/span>\n            <span>{requirement.text}<\/span>\n          <\/li>\n        <\/ul>\n        <p role=\"status\" class=\"sr-only\">\n          {dgettext(\"moja_ui\", \"%{count} of %{total} met\", count: @met, total: length(@requirements))}\n        <\/p>\n      <\/div>\n    <\/div>\n    <script :type={Phoenix.LiveView.ColocatedHook} name=\".PasswordInput\">\n      // Shows and hides the password, keeps what was typed across patches and\n      // says when Caps Lock is on. The server's value is written without an\n      // event, so nothing echoes back.\n      export default {\n        mounted() {\n          this.visible = false;\n          this.caps = false;\n          this.server = this.el.dataset.mojaValue || \"\";\n          this.find();\n\n          // Keep the focus and the caret in the field while the button is pressed.\n          this.el.addEventListener(\"mousedown\", (e) => {\n            if (e.target.closest(\"[data-password-toggle]\")) e.preventDefault();\n          });\n          this.el.addEventListener(\"click\", (e) => {\n            const button = e.target.closest(\"[data-password-toggle]\");\n            if (!button || button.disabled) return;\n            this.visible = !this.visible;\n            this.paint();\n          });\n          for (const type of [\"keydown\", \"keyup\", \"mousedown\"]) {\n            this.el.addEventListener(type, (e) => {\n              if (!e.target.matches(\"[data-password-input]\") || !e.getModifierState) return;\n              this.caps = e.getModifierState(\"CapsLock\");\n              this.paint();\n            });\n          }\n          this.el.addEventListener(\"focusout\", (e) => {\n            if (!e.target.matches(\"[data-password-input]\")) return;\n            this.caps = false;\n            this.paint();\n          });\n          this.onSubmit = (e) => {\n            if (e.target !== this.input.form) return;\n            this.visible = false;\n            this.paint();\n          };\n          document.addEventListener(\"submit\", this.onSubmit, true);\n          this.paint();\n        },\n\n        beforeUpdate() {\n          // A patch resets an unfocused input to the server's rendering.\n          this.kept = this.input.value;\n        },\n\n        updated() {\n          this.find();\n          const server = this.el.dataset.mojaValue || \"\";\n          let value = this.kept ?? this.input.value;\n          if (server !== this.server) {\n            this.server = server;\n            // The server giving back the start of what is being typed is no news.\n            if (server === \"\" || !value.startsWith(server)) value = server;\n          }\n          if (this.input.value !== value) this.input.value = value;\n          this.paint();\n        },\n\n        destroyed() {\n          document.removeEventListener(\"submit\", this.onSubmit, true);\n        },\n\n        find() {\n          this.input = this.el.querySelector(\"[data-password-input]\");\n          this.button = this.el.querySelector(\"[data-password-toggle]\");\n          this.notice = this.el.querySelector(\"[data-password-caps]\");\n        },\n\n        paint() {\n          // LiveView calls the hook only for an element that differs from the\n          // server's rendering, and a typed value is no attribute.\n          this.el.dataset.live = \"\";\n          const type = this.visible ? \"text\" : \"password\";\n          if (this.input.type !== type) this.input.type = type;\n          this.button.setAttribute(\"aria-pressed\", String(this.visible));\n          this.el.toggleAttribute(\"data-visible\", this.visible);\n          this.notice.hidden = !this.caps;\n        },\n      };\n    <\/script>\n    \"\"\"\n  end\n\n  defp invalid(rest), do: Map.put_new(rest, :\"aria-invalid\", \"true\")\n\n  # `warning` is for text and dots, so the low levels are two shades of destructive.\n  defp fill(step, level) when step > level, do: \"bg-muted\"\n  defp fill(_step, 1), do: \"bg-destructive\"\n  defp fill(_step, 2), do: \"bg-destructive/60\"\n  defp fill(_step, 3), do: \"bg-primary\"\n  defp fill(_step, 4), do: \"bg-success\"\n\n  defp word(1), do: dgettext(\"moja_ui\", \"Weak\")\n  defp word(2), do: dgettext(\"moja_ui\", \"Fair\")\n  defp word(3), do: dgettext(\"moja_ui\", \"Good\")\n  defp word(4), do: dgettext(\"moja_ui\", \"Strong\")\nend\n",["a","file"],"password_input.ex",["a","name"],"password_input.ex"],["a","id"],"install-source",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"defmodule MyAppWeb.PasswordInputStrength do\n  use MyAppWeb, :live_component\n\n  import MyAppWeb.Components.UI.Field\n  import MyAppWeb.Components.UI.PasswordInput\n\n  @impl true\n  def mount(socket) do\n    {:ok, assign(socket, tick: 0, form: to_form(%{\"password\" => \"\"}, as: \"signup\"))}\n  end\n\n  @impl true\n  def handle_event(\"check\", %{\"signup\" => params}, socket) do\n    {:noreply, assign(socket, :form, to_form(params, as: \"signup\"))}\n  end\n\n  # A stand-in for the host's own judgement.\n  defp strength(\"\"), do: 0\n\n  defp strength(password) do\n    kinds = Enum.count([~r/\\p{Ll}/u, ~r/\\p{Lu}/u, ~r/\\d/, ~r/[^\\p{L}\\d]/u], &(password =~ &1))\n\n    cond do\n      String.length(password) < 8 -> 1\n      kinds < 2 -> 2\n      String.length(password) < 12 or kinds < 3 -> 3\n      true -> 4\n    end\n  end\n\n  @impl true\n  def render(assigns) do\n    ~H\"\"\"\n    <div id={@id} class=\"w-full max-w-sm\">\n      <.form for={@form} id={\"#{@id}-form\"} phx-change=\"check\" phx-target={@myself}>\n        <.field\n          :let={c}\n          field={@form[:password]}\n          label=\"New password\"\n          description=\"At least 8 characters.\"\n        >\n          <.password_input\n            {c}\n            autocomplete=\"new-password\"\n            strength={strength(to_string(@form[:password].value))}\n          />\n        <\/.field>\n      <\/.form>\n      <span class=\"sr-only\" id={\"#{@id}-tick\"}>{@tick}<\/span>\n    <\/div>\n    \"\"\"\n  end\nend\n",["a","file"],"strength.ex",["a","name"],"Strength from the server"],["a","id"],"code-strength",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"defmodule MyAppWeb.PasswordInputForm do\n  use MyAppWeb, :live_component\n\n  import MyAppWeb.Components.UI.Button\n  import MyAppWeb.Components.UI.Field\n  import MyAppWeb.Components.UI.PasswordInput\n\n  @impl true\n  def mount(socket), do: {:ok, assign(socket, tick: 0, saved: false, form: empty())}\n\n  @impl true\n  def handle_event(\"validate\", %{\"account\" => params}, socket) do\n    {:noreply, assign(socket, saved: false, form: changed_form(params))}\n  end\n\n  def handle_event(\"save\", %{\"account\" => params}, socket) do\n    # A submit counts the field as used, so its error shows.\n    params = Map.reject(params, fn {key, _} -> String.starts_with?(key, \"_unused_\") end)\n\n    case errors(params) do\n      [] -> {:noreply, assign(socket, saved: true, form: empty())}\n      _ -> {:noreply, assign(socket, saved: false, form: changed_form(params))}\n    end\n  end\n\n  defp empty, do: to_form(%{\"password\" => \"\"}, as: \"account\")\n  defp changed_form(params), do: to_form(params, as: \"account\", errors: errors(params))\n\n  defp errors(%{\"password\" => password}) do\n    if String.length(password) < 8,\n      do: [password: {\"should be at least %{count} character(s)\", [count: 8]}],\n      else: []\n  end\n\n  @impl true\n  def render(assigns) do\n    ~H\"\"\"\n    <div id={@id} class=\"w-full max-w-sm\">\n      <.form\n        for={@form}\n        id={\"#{@id}-form\"}\n        phx-change=\"validate\"\n        phx-submit=\"save\"\n        phx-target={@myself}\n        class=\"grid gap-4\"\n      >\n        <.field :let={c} field={@form[:password]} label=\"New password\">\n          <.password_input {c} autocomplete=\"new-password\" />\n        <\/.field>\n        <.button type=\"submit\" class=\"w-fit\">Save<\/.button>\n        <p :if={@saved} id={\"#{@id}-saved\"} role=\"status\" class=\"text-sm font-medium\">\n          Password changed.\n        <\/p>\n      <\/.form>\n    <\/div>\n    \"\"\"\n  end\nend\n",["a","file"],"form.ex",["a","name"],"In a form"],["a","id"],"code-form",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"defmodule MyAppWeb.PasswordInputDisabled do\n  use MyAppWeb, :live_component\n\n  import MyAppWeb.Components.UI.Label\n  import MyAppWeb.Components.UI.PasswordInput\n\n  @impl true\n  def render(assigns) do\n    ~H\"\"\"\n    <div id={@id} class=\"grid w-full max-w-sm gap-2\">\n      <.label for={\"#{@id}-password\"}>Password<\/.label>\n      <.password_input id={\"#{@id}-password\"} name=\"password\" value=\"acacia\" disabled />\n    <\/div>\n    \"\"\"\n  end\nend\n",["a","file"],"disabled.ex",["a","name"],"Disabled"],["a","id"],"code-disabled",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"defmodule MyAppWeb.PasswordInputRequirements do\n  use MyAppWeb, :live_component\n\n  import MyAppWeb.Components.UI.Field\n  import MyAppWeb.Components.UI.PasswordInput\n\n  @impl true\n  def mount(socket) do\n    {:ok, assign(socket, :form, to_form(%{\"password\" => \"\"}, as: \"join\"))}\n  end\n\n  @impl true\n  def handle_event(\"check\", %{\"join\" => params}, socket) do\n    {:noreply, assign(socket, :form, to_form(params, as: \"join\"))}\n  end\n\n  # A stand-in for the host's own rules.\n  defp requirements(form) do\n    password = to_string(form[:password].value)\n\n    [\n      %{\n        text: \"At least 8 characters\",\n        met: String.length(password) >= 8\n      },\n      %{text: \"A small letter\", met: password =~ ~r/\\p{Ll}/u},\n      %{text: \"A capital letter\", met: password =~ ~r/\\p{Lu}/u},\n      %{text: \"A number\", met: password =~ ~r/\\d/}\n    ]\n  end\n\n  @impl true\n  def render(assigns) do\n    ~H\"\"\"\n    <div id={@id} class=\"w-full max-w-sm\">\n      <.form for={@form} id={\"#{@id}-form\"} phx-change=\"check\" phx-target={@myself}>\n        <.field :let={c} field={@form[:password]} label=\"New password\">\n          <.password_input\n            {c}\n            autocomplete=\"new-password\"\n            meter=\"line\"\n            strength={Enum.count(requirements(@form), & &1.met)}\n            requirements={requirements(@form)}\n          />\n        <\/.field>\n      <\/.form>\n    <\/div>\n    \"\"\"\n  end\nend\n",["a","file"],"requirements.ex",["a","name"],"Requirements"],["a","id"],"code-requirements",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","next_page"],"/components/password_input",["a","query"],["m","locale","en"],["a","this_page"],"/components/password_input"],["a","id"],"example-live-basic",["a","module"],["a","Elixir.MojaUI.Examples.PasswordInput.Basic"]],["m",["a","assigns"],["m",["a","next_page"],"/components/password_input",["a","query"],["m","locale","en"],["a","this_page"],"/components/password_input"],["a","id"],"example-live-strength",["a","module"],["a","Elixir.MojaUI.Examples.PasswordInput.Strength"]],["m",["a","assigns"],["m",["a","next_page"],"/components/password_input",["a","query"],["m","locale","en"],["a","this_page"],"/components/password_input"],["a","id"],"example-live-requirements",["a","module"],["a","Elixir.MojaUI.Examples.PasswordInput.Requirements"]]],"paths":[["/components/password_input",["m","name","password_input"]]],"own":false,"view":["a","Elixir.MojaUIDocs.Static.Page"]},"locale":"en","bar":"<aside phx-r id=\"site-theme-bar\" aria-label=\"Theme on trial\" class=\"fixed inset-x-0 bottom-4 z-50 mx-auto flex w-fit max-w-[calc(100vw-2rem)] items-center gap-2 rounded-lg border bg-popover py-1.5 ps-4 pe-1.5 text-sm text-popover-foreground shadow-lg [body:has(#theme-builder)_&]:hidden\">\n  <span class=\"truncate\">You are trying a theme on this site.<\/span>\n  <a phx-r href=\"/mojaui/themes/?preset=\u0001\" class=\"inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5\" data-size=\"sm\" data-slot=\"button\" data-variant=\"ghost\">\n  \n    Change it\n  \n<\/a>\n  <form phx-r action=\"/mojaui/theme/stop\" method=\"post\" onsubmit=\"this.elements.to.value = location.pathname\">\n  \n  <input name=\"_csrf_token\" type=\"hidden\" hidden value=\"BSFTATc_HgszLwJtLTErEx4zCQgaNwYiOH4gRhPhqWAYBkSbrA19qU3X\">\n  \n  <input phx-r type=\"hidden\" name=\"to\" value=\"/\">\n  <button phx-r type=\"submit\" class=\"inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) bg-primary text-primary-foreground hover:bg-primary/90 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5\" data-slot=\"button\" data-variant=\"default\" data-size=\"sm\">\n  Back to normal\n<\/button>\n\n<\/form>\n<\/aside>","recorded":[["Elixir.MojaUIDocs.Examples","for_component/1",["password_input"],["l",["m",["a","module"],["a","Elixir.MojaUI.Examples.PasswordInput.Basic"],["a","name"],"basic",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.PasswordInput.Disabled"],["a","name"],"disabled",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.PasswordInput.Form"],["a","name"],"form",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.PasswordInput.Requirements"],["a","name"],"requirements",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.PasswordInput.Strength"],["a","name"],"strength",["a","source"],""]]]],"shared":[]}</script></body>
 </html>

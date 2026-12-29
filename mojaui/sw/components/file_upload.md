@@ -278,6 +278,51 @@ defmodule MyAppWeb.FileUploadRetry do
 end
 ```
 
+### Faili zinazoingia kwa mwendo
+
+Faili iliyochaguliwa inapanda kwenye orodha, na aikoni inainuka faili ikishikiliwa juu ya eneo.
+
+```elixir
+defmodule MyAppWeb.FileUploadAnimated do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.FileUpload
+
+  @impl true
+  def mount(socket) do
+    {:ok,
+     allow_upload(socket, :files,
+       accept: ~w(.png .jpg .jpeg .pdf .txt),
+       max_entries: 3,
+       max_file_size: 2_000_000,
+       auto_upload: true
+     )}
+  end
+
+  @impl true
+  def handle_event("validate", _params, socket), do: {:noreply, socket}
+
+  def handle_event("cancel", %{"ref" => ref}, socket),
+    do: {:noreply, cancel_upload(socket, :files, ref)}
+
+  @impl true
+  def render(assigns) do
+    ~H"""
+    <form id={"#{@id}-form"} class="w-full max-w-md p-6" phx-change="validate" phx-target={@myself}>
+      <.file_upload
+        id={"#{@id}-files"}
+        upload={@uploads.files}
+        on_cancel="cancel"
+        target={@myself}
+        icon="image"
+        animate
+      />
+    </form>
+    """
+  end
+end
+```
+
 ### Kulia kwenda kushoto
 
 Eneo la kudondosha linasomwa kutoka kulia.
@@ -324,6 +369,8 @@ HTML na hook yetu (`.FileUpload`), bila UI SDK. Inaonyesha `allow_upload` ya Liv
 
 Idadi ya faili na zinazokubaliwa zinatoka kwa `allow_upload` (`max_entries`, `accept`, `max_file_size`). Faili kubwa mno, ya aina isiyoruhusiwa au iliyozidi idadi huorodheshwa pamoja na sababu. Faili iliyoshindikana kupakiwa ina kitufe cha kujaribu tena. Kama kivinjari hakina tena faili hiyo, kichagua faili hufunguka. `compact` huonyesha kitufe na orodha tu. Baada ya kuunganishwa upya orodha huwa tupu; kama faili zilikuwa zimeorodheshwa, ujumbe unasema muunganisho ulipotea na zichaguliwe tena.
 
+Ukiweka `animate` faili iliyochaguliwa inapanda kwenye orodha, na aikoni ya eneo inainuka faili ikishikiliwa juu yake. `icon` ni aikoni nyingine ya eneo hilo.
+
 ## Marejeo ya API
 
 ### `<.file_upload>`
@@ -338,6 +385,8 @@ Idadi ya faili na zinazokubaliwa zinatoka kwa `allow_upload` (`max_entries`, `ac
 | `description` | `string` | `nil` | mstari unaoeleza kinachoruhusiwa. |
 | `compact` | `boolean` | `false` | kitufe na orodha, bila eneo la kuangushia. |
 | `preview` | `boolean` | `true` | picha ndogo ya faili ya picha; ikiwa kivinjari hakiwezi kuionyesha, aikoni huonekana badala yake. |
+| `icon` | `string` | `"upload"` | aikoni ya eneo la kudondoshea. |
+| `animate` | `boolean` | `false` | faili iliyochaguliwa inapanda kwenye orodha, na eneo linajibu faili ikishikiliwa juu yake. |
 | `disabled` | `boolean` | `false` | imezimwa. |
 | `errors` | `list` | `[]` | ujumbe wako mwenyewe wa hitilafu. |
 | `error_text` | `any` | `nil` | kitendakazi kinachogeuza hitilafu ya upakiaji kuwa maandishi. |

@@ -136,6 +136,92 @@ defmodule MyAppWeb.TimeChartEmptyDays do
 end
 ```
 
+### Paneli chini ya kielekezi
+
+Nguzo zinakua chati inapoonekana mara ya kwanza. Weka kielekezi juu ya moja kuisoma.
+
+```elixir
+defmodule MyAppWeb.TimeChartHover do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.TimeChart
+
+  @impl true
+  def render(assigns) do
+    ~H"""
+    <div id={@id} class="w-full max-w-xl p-6">
+      <.time_chart
+        id={"#{@id}-chart"}
+        animate
+        values="hover"
+        hover="dim"
+        title="Today's calls by hour"
+        x_label="Hour"
+        every={2}
+        series={[
+          %{name: "Staff", color: "chart-1"},
+          %{name: "Missed", color: "chart-2", hatch: true}
+        ]}
+        data={
+          for {staff, missed, i} <- [
+                {2, 1, 8},
+                {5, 0, 9},
+                {9, 2, 10},
+                {12, 3, 11},
+                {7, 1, 12},
+                {4, 0, 13},
+                {8, 2, 14},
+                {11, 1, 15},
+                {6, 1, 16},
+                {3, 0, 17}
+              ],
+              do: %{label: String.pad_leading("#{i}", 2, "0"), values: [staff, missed]}
+        }
+      />
+    </div>
+    """
+  end
+end
+```
+
+### Jumla juu ya kila nguzo
+
+Kwa chati yenye nguzo chache, jumla inasimama juu ya kila moja.
+
+```elixir
+defmodule MyAppWeb.TimeChartTotals do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.TimeChart
+
+  @impl true
+  def render(assigns) do
+    ~H"""
+    <div id={@id} class="w-full max-w-md p-6">
+      <.time_chart
+        id={"#{@id}-chart"}
+        animate
+        framed
+        values="totals"
+        height={150}
+        max={32}
+        title="New customers this week"
+        x_label="Day"
+        series={[%{name: "Customers", color: "chart-3"}]}
+        data={[
+          %{label: "Mon", values: [12]},
+          %{label: "Tue", values: [18]},
+          %{label: "Wed", values: [9]},
+          %{label: "Thu", values: [22]},
+          %{label: "Fri", values: [27]}
+        ]}
+      />
+    </div>
+    """
+  end
+end
+```
+
 ## Kuhusu
 
 HTML tu, hakuna JavaScript. Kila kipengele cha `data` ni `%{label: "09", values: [3, 2, 1]}`, thamani moja kwa kila mfululizo wa `series`. Mfululizo ni `%{name: "Wafanyakazi", color: "chart-1"}`; `color` ni `"chart-1"` hadi `"chart-5"`, `"primary"`, `"success"` au `"destructive"`, na `hatch: true` huuchora kwa mistari ya mshazari ili utofautiane bila rangi.
@@ -156,6 +242,10 @@ Wazi kwa kawaida; `framed` huchora mpaka. Safu ni nyembamba, kipande cha juu tu 
 
 `x_label` inahitajika (ni jina la safu wima ya kwanza ya jedwali) na kuchora bila hiyo kunatoa `ArgumentError`. Mchoro ni `aria-hidden`: jedwali lililofichwa lina nambari zile zile kwa visoma-skrini, na `title` kama kichwa chake. Maandishi yanayoonekana yanatoka kwa mtumiaji wa kijenzi, kwa hiyo yeye ndiye anayetafsiri.
 
+`animate` hufanya nguzo zikue kutoka kwenye mhimili chati inapoonekana mara ya kwanza; badiliko la baadaye la thamani husogea daima. `values` husema jinsi namba zinavyosomwa: `title` (kidokezo cha kivinjari), `hover`, paneli ndogo kando ya nguzo yenye mstari kwa kila mfululizo na jumla, au `totals`, jumla ikiandikwa juu ya kila nguzo, kwa chati yenye nguzo chache. Zote tatu ni za macho: jedwali lina namba zile zile.
+
+`hover="dim"` hufifisha nguzo nyingine kielekezi kikiwa kwenye moja.
+
 ## Marejeo ya API
 
 ### `<.time_chart>`
@@ -174,6 +264,9 @@ Wazi kwa kawaida; `framed` huchora mpaka. Safu ni nyembamba, kipande cha juu tu 
 | `height` | `integer` | `170` | The plot height in pixels. |
 | `note` | `string` | `nil` | Text beside the heading, such as the unit. |
 | `framed` | `boolean` | `false` | Draw a border around the chart. |
+| `values` | `"title" \| "hover" \| "totals"` | `"title"` | jinsi namba za nguzo zinavyoonekana: `title` (kawaida), `hover` au `totals`. |
+| `animate` | `boolean` | `false` | nguzo hukua chati inapoonekana mara ya kwanza. |
+| `hover` | `"none" \| "dim"` | `"none"` | `none` au `dim`: nguzo nyingine zinafifia kielekezi kikiwa kwenye moja. |
 | `class` | `any` | `nil` |  |
 | `rest` | `global` | `—` |  |
 

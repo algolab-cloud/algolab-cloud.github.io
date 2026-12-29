@@ -168,6 +168,94 @@ defmodule MyAppWeb.StatSparkline do
 end
 ```
 
+### Takwimu za moja kwa moja
+
+Tarakimu zinazunguka hadi thamani mpya, na grafu inajichora.
+
+```elixir
+defmodule MyAppWeb.StatLive do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Button
+  import MyAppWeb.Components.UI.Stat
+
+  @impl true
+  def update(assigns, socket),
+    do: {:ok, socket |> assign(assigns) |> assign_new(:calls, fn -> 128 end)}
+
+  @impl true
+  def handle_event("call", _params, socket),
+    do: {:noreply, update(socket, :calls, &(&1 + 17))}
+
+  @impl true
+  def render(assigns) do
+    ~H"""
+    <div id={@id} class="grid w-full max-w-xl gap-4 p-6">
+      <.stat_band id={"#{@id}-band"} cols={2}>
+        <.stat
+          id={"#{@id}-calls"}
+          animate
+          label="Calls today"
+          value={@calls}
+          delta="12%"
+          delta_dir="up"
+          spark={[12, 18, 15, 22, 30, 28, 34]}
+        />
+        <.stat
+          id={"#{@id}-revenue"}
+          animate
+          label="Revenue"
+          prefix="TZS"
+          value={@calls * 2350}
+          spark={[30, 28, 34, 31, 40, 44, 52]}
+        />
+      </.stat_band>
+      <.button
+        variant="outline"
+        size="sm"
+        class="justify-self-start"
+        phx-click="call"
+        phx-target={@myself}
+      >
+        Add calls
+      </.button>
+    </div>
+    """
+  end
+end
+```
+
+### Mwendo chini ya kielekezi
+
+Namba iliyo chini ya kielekezi inakua kidogo.
+
+```elixir
+defmodule MyAppWeb.StatHover do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Stat
+
+  @impl true
+  def render(assigns) do
+    ~H"""
+    <div id={@id} class="w-full max-w-xl p-6">
+      <.stat_band id={"#{@id}-band"} cols={3} framed>
+        <.stat label="Calls today" value="128" hover="grow" />
+        <.stat label="Missed" value="9" hover="grow" />
+        <.stat
+          label="Answer rate"
+          value="94.2"
+          unit="%"
+          tone="accent"
+          hover="grow"
+        />
+      </.stat_band>
+    </div>
+    """
+  end
+end
+```
+
 ## Kuhusu
 
 HTML tu, hakuna JavaScript. Takwimu ni wazi kwa kawaida: hakuna fremu wala kadi, ni jina, nambari na, ukitoa `spark`, grafu nyembamba kando yake. `stat_band` huweka takwimu kadhaa kwenye safu; `framed` huchora mpaka na mistari myembamba ya kutenganisha.
@@ -186,6 +274,8 @@ Nambari ni za upana sawa (tabular). `prefix` na `unit` huwekwa ndogo kabla na ba
 Badiliko hupakwa rangi kulingana na kama ni habari njema: `delta_dir` husema nambari ilielekea wapi na `delta_good` ni upande gani ni mzuri. Rangi si ishara pekee: mshale huchorwa, na visoma-skrini husikia "Juu 12%" au `delta_label`.
 
 `sparkline` pia ni ya umma. Ni mstari mwembamba (pamoja na eneo hafifu hiari) juu ya nambari, unaoishia kwenye nukta. Hupata rangi yake kutoka `currentColor`. Ni pambo isipokuwa ukitoa `label`, ambayo huifanya picha yenye jina hilo.
+
+`hover="grow"` huacha namba ikue kidogo kielekezi kikiwa juu ya kipimo, au kibodi ikiwa kwenye kiungo chake. Kipimo chenyewe hakisogei.
 
 ## Marejeo ya API
 
@@ -222,6 +312,8 @@ Badiliko hupakwa rangi kulingana na kama ni habari njema: `delta_dir` husema nam
 | `spark` | `list` | `nil` | Numbers for a small graph beside the figure. |
 | `spark_label` | `string` | `nil` | Names the graph for screen readers. |
 | `tone` | `"default" \| "accent" \| "alert" \| "muted"` | `"default"` | `accent` colours the one figure that matters, `alert` marks a problem. |
+| `animate` | `boolean` | `false` | tarakimu zinazunguka thamani inapobadilika, na grafu inajichora. Inahitaji `id`. |
+| `hover` | `"none" \| "grow"` | `"none"` | `none` au `grow`: namba inakua kidogo chini ya kielekezi. |
 | `class` | `any` | `nil` |  |
 | `rest` | `global` | `—` |  |
 

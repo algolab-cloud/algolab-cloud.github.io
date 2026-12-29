@@ -633,6 +633,71 @@ defmodule MyAppWeb.FieldForm do
 end
 ```
 
+### Required, optional and a moving error
+
+A mark beside the label, help above the control, and an error that opens under it.
+
+```elixir
+defmodule MyAppWeb.FieldMarks do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Field
+  import MyAppWeb.Components.UI.Input
+
+  @impl true
+  def update(assigns, socket) do
+    {:ok,
+     socket
+     |> assign(assigns)
+     |> assign_new(:form, fn -> to_form(%{}, as: "person") end)}
+  end
+
+  @impl true
+  def handle_event("check", %{"person" => params}, socket) do
+    errors =
+      if String.trim(params["name"] || "") == "", do: [name: {"can't be blank", []}], else: []
+
+    {:noreply, assign(socket, :form, to_form(params, as: "person", errors: errors))}
+  end
+
+  @impl true
+  def render(assigns) do
+    ~H"""
+    <div id={@id} class="w-full max-w-sm">
+      <.form
+        for={@form}
+        id={"#{@id}-form"}
+        phx-change="check"
+        phx-submit="check"
+        phx-target={@myself}
+        class="grid gap-6"
+      >
+        <.field
+          :let={c}
+          field={@form[:name]}
+          label="Name"
+          description="As it is on your card."
+          description_position="above"
+          mark="required"
+          animate
+        >
+          <.input {c} required />
+        </.field>
+        <.field
+          :let={c}
+          field={@form[:nickname]}
+          label="Nickname"
+          mark="optional"
+        >
+          <.input {c} />
+        </.field>
+      </.form>
+    </div>
+    """
+  end
+end
+```
+
 ### Right to left
 
 Labels and help start on the right.
@@ -681,6 +746,13 @@ the ids that are on the page: `<id>-description` when there is a description,
 `<id>-error` when an error is shown. `aria-invalid` is `"true"` while an error
 is shown, so the control takes its destructive border.
 
+`mark` says beside the label that an answer is `required` (a star, read as "required")
+or `optional` (in words). Mark the rarer of the two in a form. It is only the text: pass
+`required` to the control yourself.
+
+`description_position="above"` puts the description between the label and the control,
+for help that is needed before typing.
+
 ### Errors
 
 With `field`, errors show only after the control has been used
@@ -699,7 +771,9 @@ backend to ask: the message shows in English, with its `%{…}` bindings filled
 in from the options (`%{count}` too), as Gettext would.
 
 The error is a `role="alert"` block, so a screen reader announces it when it
-appears. Several errors show as a list.
+appears. Several errors show as a list. With `animate` the text opens over its height,
+so the fields below move down and do not jump; a browser without `@starting-style`
+shows it at once.
 
 ## API Reference
 
@@ -715,6 +789,9 @@ appears. Several errors show as a list.
 | `description` | `string` | `nil` | Help text under the control. The control's `aria-describedby` names it. |
 | `errors` | `list` | `—` | Replaces the field's errors and is always shown: `{message, options}` pairs (translated from the host's `errors` domain) or already-translated strings. |
 | `orientation` | `"vertical" \| "horizontal"` | `"vertical"` | `horizontal` puts the label and text beside the control. |
+| `description_position` | `"below" \| "above"` | `"below"` | `above` puts the description before the control. For the vertical orientation. |
+| `mark` | `nil \| "required" \| "optional"` | `nil` | Says beside the label that an answer is required or optional. |
+| `animate` | `boolean` | `false` | The error text opens over its height when it appears. |
 | `disabled` | `boolean` | `false` | Dims the label and passes `disabled: true` to the control. |
 | `class` | `any` | `nil` | Merged after the base classes, so the caller wins. |
 | `rest` | `global` | `—` |  |

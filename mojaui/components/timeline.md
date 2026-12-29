@@ -175,6 +175,7 @@ defmodule MyAppWeb.TimelineStream do
           at={event.at}
           today={@today}
           icon="check"
+          animate={event.id > 2}
           title={gettext("Meter reading %{n}", n: event.id)}
         >
           <button
@@ -282,6 +283,7 @@ and `today` too when that zone's date may differ from UTC's.
 | `time_label` | `string` | `nil` | Replaces the time, such as "just now". |
 | `icon` | `string` | `nil` | A Lucide icon name for the marker. |
 | `title` | `string` | `nil` |  |
+| `animate` | `boolean` | `false` | Rises into place when it is put in the page, for an event that arrives while a person looks. Not for the first ones. |
 | `class` | `any` | `nil` |  |
 | `rest` | `global` | `—` |  |
 

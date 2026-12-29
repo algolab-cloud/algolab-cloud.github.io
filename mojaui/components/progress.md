@@ -136,6 +136,42 @@ defmodule MyAppWeb.ProgressIndeterminate do
 end
 ```
 
+### Sizes and tones
+
+Three heights, four colours, and bars that fill when they first show.
+
+```elixir
+defmodule MyAppWeb.ProgressTones do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Progress
+
+  @impl true
+  def render(assigns) do
+    ~H"""
+    <div id={@id} class="grid w-full max-w-sm gap-5">
+      <.progress
+        value={82}
+        size="sm"
+        animate
+        label="Storage used"
+        tone="neutral"
+      />
+      <.progress value={64} animate label="Uploading photos" />
+      <.progress value={100} animate tone="success" label="Finished" />
+      <.progress
+        value={38}
+        size="lg"
+        animate
+        tone="destructive"
+        label="Upload stopped"
+      />
+    </div>
+    """
+  end
+end
+```
+
 ### Right to left
 
 The bar fills from the right.
@@ -176,7 +212,7 @@ words are visible near the bar, repeat them in `label`.
 smaller one an empty bar, and `aria-valuenow` is clamped the same way). With
 `value={nil}` the task has started but its length is not known: the bar is
 *indeterminate*, `aria-valuenow` is left out, as ARIA asks, and the indicator
-pulses. The pulse stops under `prefers-reduced-motion`, and the indicator stays
+travels. It stops under `prefers-reduced-motion`, and the indicator stays
 as a static segment.
 
 The indicator is as wide as the value, from the start edge, so it fills from
@@ -192,6 +228,9 @@ the right in `dir="rtl"`. shadcn moves a full-width indicator with
 | `value` | `any` | `0` | A number from 0 to `max`, or `nil` for an indeterminate bar. |
 | `max` | `any` | `100` | The value at which the bar is full. Above 0. |
 | `label` | `string` | `nil` | The accessible name (`aria-label`). Required: a bar has no text of its own. |
+| `size` | `"sm" \| "default" \| "lg"` | `"default"` | The height: `sm` is 4 px, `default` 8 px and `lg` 12 px. |
+| `tone` | `"primary" \| "neutral" \| "success" \| "destructive"` | `"primary"` | The colour of the bar and its track. |
+| `animate` | `boolean` | `false` | The bar fills from nothing when it first shows. A later change always moves. |
 | `class` | `any` | `nil` |  |
 | `rest` | `global` | `—` | Spread on the track: `id`, `aria-describedby`, `aria-valuetext`. |
 

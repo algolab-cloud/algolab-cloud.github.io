@@ -302,6 +302,67 @@ defmodule MyAppWeb.PaginationPatch do
 end
 ```
 
+### From a number of pages
+
+The component works out which pages to show. The arrows stay where they are.
+
+```elixir
+defmodule MyAppWeb.PaginationPages do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Pagination
+
+  @impl true
+  def mount(socket), do: {:ok, assign(socket, page: 4, step: 2)}
+
+  @impl true
+  def handle_event("page", %{"page" => page}, socket),
+    do: {:noreply, assign(socket, :page, String.to_integer(page))}
+
+  def handle_event("step", %{"page" => page}, socket),
+    do: {:noreply, assign(socket, :step, String.to_integer(page))}
+
+  defp look("numbers"), do: "numbers"
+  defp look("segmented"), do: "in a tray"
+  defp look("compact"), do: "short"
+  defp look("dots"), do: "dots"
+
+  @impl true
+  def render(assigns) do
+    ~H"""
+    <div id={@id} class="grid w-full justify-items-center gap-6">
+      <.pagination
+        :for={variant <- ["numbers", "segmented", "compact"]}
+        id={"#{@id}-#{variant}"}
+        label={gettext("Pages, %{look}", look: look(variant))}
+      >
+        <.pagination_pages
+          page={@page}
+          count={12}
+          variant={variant}
+          size="sm"
+          on_page="page"
+          target={@myself}
+        />
+      </.pagination>
+      <.pagination
+        id={"#{@id}-dots"}
+        label={gettext("Pages, %{look}", look: look("dots"))}
+      >
+        <.pagination_pages
+          page={@step}
+          count={5}
+          variant="dots"
+          on_page="step"
+          target={@myself}
+        />
+      </.pagination>
+    </div>
+    """
+  end
+end
+```
+
 ### Right to left
 
 Previous sits at the right and the arrows turn round.
@@ -361,8 +422,23 @@ place, loses its `href`, and carries `role="link"` and `aria-disabled="true"`,
 so it is neither focusable nor followed. The words "Previous" and "Next" are
 hidden on a narrow screen; the link keeps its accessible name there.
 
-The ellipsis has the hidden text "More pages". Working out which pages to show
-is the caller's job: this component only draws what it is given.
+The ellipsis has the hidden text "More pages".
+
+### From a number of pages
+
+`pagination_pages` works out which pages to show, and draws all of it:
+
+    <.pagination>
+      <.pagination_pages page={@page} count={@count} path={&("?page=" <> to_string(&1))} />
+    </.pagination>
+
+The row keeps its number of places, so previous and next stay where they are while
+the person goes through the pages. With `on_page` in place of `path` it sends that
+event with `page` (a string), as `data_table` does.
+
+`variant` picks the look: `numbers`; `segmented`, a tray in which the mark of the current
+page slides to the next one; `compact`, "Page 2 of 9" between the two arrows; or
+`dots`, for a handful of pages where the number says little.
 
 ## API Reference
 
@@ -455,6 +531,21 @@ is the caller's job: this component only draws what it is given.
 | --- | --- | --- | --- |
 | `label` | `string` | `nil` | The hidden text. Defaults to the translated "More pages". |
 | `class` | `any` | `nil` |  |
+| `rest` | `global` | `—` |  |
+
+### `<.pagination_pages>`
+
+| Attribute | Type | Default | Description |
+| --- | --- | --- | --- |
+| `page` (Required) | `integer` | `—` | The current page, from 1. |
+| `count` (Required) | `integer` | `—` | How many pages there are. |
+| `path` | `any` | `nil` | A function from a page to a path, which the links patch to. |
+| `on_page` | `any` | `nil` | Event name or `%JS{}`, in place of `path`. Sends `page`. |
+| `target` | `any` | `nil` | `phx-target` for `on_page`. |
+| `variant` | `"numbers" \| "segmented" \| "compact" \| "dots"` | `"numbers"` | The look. `dots` is for a handful of pages. |
+| `siblings` | `integer` | `1` | How many pages to show on each side of the current one. |
+| `size` | `"default" \| "sm"` | `"default"` | 36 or 32 px. |
+| `class` | `any` | `nil` | Merged on the list. |
 | `rest` | `global` | `—` |  |
 
 ## Keyboard

@@ -274,6 +274,51 @@ defmodule MyAppWeb.TagsInputServerValue do
 end
 ```
 
+### Looks
+
+The looks of an input, and tags that move into place.
+
+```elixir
+defmodule MyAppWeb.TagsInputLooks do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Label
+  import MyAppWeb.Components.UI.TagsInput
+
+  @impl true
+  def render(assigns) do
+    ~H"""
+    <div id={@id} class="grid w-full max-w-sm gap-6">
+      <div class="grid gap-2">
+        <.label for={"#{@id}-filled"}>Filled</.label>
+        <.tags_input
+          id={"#{@id}-filled"}
+          name="filled"
+          variant="filled"
+          animate
+          value={[
+            "Water",
+            "Roads",
+            "Schools"
+          ]}
+        />
+      </div>
+      <div class="grid gap-2">
+        <.label for={"#{@id}-underline"}>Underline</.label>
+        <.tags_input
+          id={"#{@id}-underline"}
+          name="underline"
+          variant="underline"
+          animate
+          value={["Water"]}
+        />
+      </div>
+    </div>
+    """
+  end
+end
+```
+
 ## About
 
 Markup plus a colocated hook (`.TagsInput`), no UI SDK. There is no APG
@@ -282,6 +327,10 @@ pattern for it. The box is `input`'s, and grows as tags wrap.
     <.field :let={c} field={@form[:tags]} label="Topics">
       <.tags_input {c} max={5} />
     </.field>
+
+`variant` (`outline`, `filled`, `underline`) and `size` (`sm`, `default`, `lg`) are those of
+`input`. With `animate` a new tag rises into its place, and when one is removed the
+others slide to close the gap.
 
 ### Adding and removing
 
@@ -328,6 +377,9 @@ sends no event.
 | `suggestions` | `list` | `[]` | Words offered as buttons under the field. |
 | `on_search` | `any` | `nil` | An event name or a `%JS{}`, sent while the person types; receives `%{"id" => id, "q" => text}`. |
 | `target` | `any` | `nil` | `phx-target` for `on_search`. |
+| `variant` | `"outline" \| "filled" \| "underline"` | `"outline"` | The look of the box: `outline` has a border, `filled` a grey ground and `underline` one line below. The same names on every text field. |
+| `size` | `"default" \| "sm" \| "lg"` | `"default"` | The least height of the box: 36 px, 32 px or 40 px. |
+| `animate` | `boolean` | `false` | A new tag rises into its place, and the others slide when one is removed. |
 | `disabled` | `boolean` | `false` |  |
 | `class` | `any` | `nil` | Merged into the classes of the box, so the caller wins. |
 | `rest` | `global` | `—` | Spread on the text field: `placeholder`, `maxlength` (of one tag), `aria-*`. |

@@ -1,1 +1,0 @@
-MojaRT.texts("sw","docs",[["","Undo","Tendua"]]),MojaRT.texts("sw","examples",[["","Archive message","Hifadhi ujumbe kwenye kumbukumbu"],["","Archived: %{count}","Vilivyohifadhiwa: %{count}"],["","Message archived","Ujumbe umehifadhiwa kwenye kumbukumbu"],["","Undo","Tendua"],["","Undone: %{count}","Vilivyotenduliwa: %{count}"]]);

@@ -1,1 +1,0 @@
-MojaRT.texts("sw","docs",[["","Team","Timu"]]),MojaRT.texts("sw","examples",[["","Billing","Malipo"],["","Profile","Wasifu"],["","Section: %{name}","Sehemu: %{name}"],["","Settings","Mipangilio"],["","Team","Timu"]]),MojaRT.texts("sw","moja_ui",[["","Settings","Mipangilio"]]),MojaRT.texts("sw","pages",[["","Billing","Malipo"],["","Profile","Wasifu"],["","Team","Timu"]]);

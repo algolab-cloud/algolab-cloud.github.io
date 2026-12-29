@@ -1,1 +1,0 @@
-MojaRT.texts("sw","docs",[["","min","dak"]]),MojaRT.texts("sw","examples",[["","Budget","Bajeti"],["","min","dak."]]),MojaRT.texts("sw","moja_ui",[["","Highest value","Thamani kubwa zaidi"],["","Lowest value","Thamani ndogo zaidi"],["","Value %{number} of %{count}","Thamani ya %{number} kati ya %{count}"]]),MojaRT.texts("sw","pages",[["","Budget","Bajeti"]]);

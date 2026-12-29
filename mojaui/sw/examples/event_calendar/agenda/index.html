@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html phx-r lang="sw">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="csrf-token" content="page">
+    <link rel="icon" type="image/svg+xml" href="/mojaui/sw/favicon.svg">
+    <title phx-r data-default="mojaui" data-suffix=" · mojaui">Orodha ya siku · mojaui</title>
+
+    <script>
+      (() => {
+        const root = document.documentElement;
+        const apply = (theme) => {
+          root.classList.toggle("dark", theme === "dark");
+          root.setAttribute("data-theme", theme);
+          root.style.colorScheme = theme;
+        };
+        let theme =
+          root.getAttribute("data-theme-forced") || new URLSearchParams(location.search).get("theme");
+        // Inside a page of the site (a frame), the site's switch is followed.
+        if (!theme) {
+          window.addEventListener("storage", (e) => {
+            if (e.key === "moja-docs:theme" && (e.newValue === "dark" || e.newValue === "light")) apply(e.newValue);
+          });
+        }
+        if (theme !== "dark" && theme !== "light") {
+          try { theme = localStorage.getItem("moja-docs:theme"); } catch (_) { theme = null; }
+        }
+        if (theme !== "dark" && theme !== "light") {
+          theme = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        }
+        apply(theme);
+      })();
+      // window.__mojaPushes counts the LiveView events this page pushes to the
+      // server (the "event" messages on the socket), for no-echo checks. A slow
+      // WebSocket makes Phoenix go on over long polling, which posts one message
+      // a line.
+      (() => {
+        window.__mojaPushes = 0;
+        const count = (raw) => {
+          try {
+            const msg = JSON.parse(raw);
+            if (Array.isArray(msg) && msg[3] === "event") window.__mojaPushes += 1;
+          } catch (_) {}
+        };
+        const send = WebSocket.prototype.send;
+        WebSocket.prototype.send = function (data) {
+          if (typeof data === "string") count(data);
+          return send.call(this, data);
+        };
+        const post = XMLHttpRequest.prototype.send;
+        XMLHttpRequest.prototype.send = function (body) {
+          if (typeof body === "string") body.split("\n").forEach(count);
+          return post.call(this, body);
+        };
+      })();
+    </script>
+    <link phx-track-static rel="stylesheet" href="/mojaui/assets/css/app-09168ab491.css">
+
+    
+    <script defer src="/mojaui/assets/js/static-659e4a9e54.js" data-echarts="/mojaui/assets/js/echarts-c7f1db78b2.js"></script><script defer src="/mojaui/assets/js/site-b033bcab8b.js"></script><script defer src="/mojaui/assets/js/site-sw-51d025bbd7.js"></script><script defer src="/mojaui/assets/js/page-191-05a2d6434b.js"></script><script defer src="/mojaui/assets/js/page-191-sw-18d0a42a62.js"></script>
+  <script>
+  try {
+    const theme = JSON.parse(localStorage.getItem("moja-docs:site-theme"));
+    if (theme) {
+      const style = document.createElement("style");
+      style.id = "site-theme";
+      style.textContent = theme.css;
+      document.head.append(style);
+    }
+  } catch (_) {}
+</script>
+</head>
+  <body class="min-h-svh bg-background text-foreground antialiased">
+    <div id="phx-page-0" data-phx-main data-phx-session="page" data-phx-static=""><main id="example-root" class="p-6">
+  <div data-moja-part="0" phx-r id="example" class="w-full">
+  <section phx-r id="diary-agenda" phx-hook="MojaUI.Components.EventCalendar.EventCalendar" aria-label="Shajara" data-slot="event-calendar" data-view="agenda" data-now="2027-03-10T10:20:00" data-step="15" data-slot-minutes="30" data-shortcuts data-on-go="[[&quot;push&quot;,{&quot;target&quot;:1,&quot;event&quot;:&quot;show&quot;}]]" data-text="{&quot;more&quot;:&quot;+{count} zaidi&quot;,&quot;taken&quot;:&quot;Muda huu umechukuliwa&quot;,&quot;whole&quot;:&quot;Siku nzima&quot;,&quot;refused&quot;:&quot;{label} haikuhamishwa.&quot;,&quot;moved&quot;:&quot;{label} imehamia {when}.&quot;,&quot;am&quot;:&quot;AM&quot;,&quot;more_on&quot;:&quot;{count} zaidi, {day}&quot;,&quot;pm&quot;:&quot;PM&quot;,&quot;stretched&quot;:&quot;{label} sasa ni {when}.&quot;}" class="relative flex h-160 min-w-0 flex-col overflow-hidden rounded-lg border bg-card text-xs text-card-foreground">
+  <div phx-r data-slot="event-calendar-bar" class="flex shrink-0 flex-wrap items-center gap-x-2 gap-y-1 border-b px-2 py-2 text-xs">
+  <div class="flex min-w-0 flex-wrap items-center gap-1 max-sm:contents">
+    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 gap-1.5 rounded-md has-[&gt;svg]:px-2.5 h-7 px-2.5 text-[0.8125rem] pointer-coarse:h-9" data-slot="button" data-variant="ghost" data-size="sm" id="diary-agenda-today" phx-target="1" phx-click="show" phx-value-date="2027-03-10" phx-value-view="agenda">
+  
+      Leo
+    
+</button>
+    <button phx-r type="button" data-slot="button" id="diary-agenda-view" class="inline-flex shrink-0 items-center justify-center font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 rounded-md has-[&gt;svg]:px-2.5 h-7 px-2.5 text-[0.8125rem] pointer-coarse:h-9 gap-1" popovertarget="diary-agenda-views" aria-haspopup="menu">
+  <span class="sr-only">Mwonekano:</span>
+  Ajenda
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 size-4 opacity-60" aria-hidden="true">
+  
+  <path phx-r d="m6 9 6 6 6-6"></path>
+
+</svg>
+</button>
+<div phx-r id="diary-agenda-views" popover data-popup="start" role="menu" aria-labelledby="diary-agenda-views-title" class="fixed inset-auto m-0 max-h-[calc(100dvh-1rem)] max-w-[calc(100vw-1rem)] overflow-y-auto rounded-md border bg-popover text-popover-foreground shadow-md open:animate-enter min-w-44 p-1">
+  <p id="diary-agenda-views-title" role="presentation" class="px-2 py-1.5 text-muted-foreground">
+    Chagua mwonekano
+  </p>
+  <button type="button" role="menuitemradio" id="diary-agenda-view-agenda" tabindex="-1" aria-checked="true" aria-keyshortcuts="A" data-key="a" class="flex h-7 w-full cursor-default items-center gap-4 rounded-sm px-2 text-start text-sm outline-hidden select-none hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground aria-checked:font-medium pointer-coarse:h-9" phx-target="1" phx-click="show" phx-value-date="2027-03-10" phx-value-view="agenda">
+    Ajenda
+    <kbd aria-hidden="true" class="ms-auto inline-flex size-5 items-center justify-center rounded-xs border bg-card font-sans text-xs font-normal text-muted-foreground">
+      A
+    </kbd>
+  </button><button type="button" role="menuitemradio" id="diary-agenda-view-month" tabindex="-1" aria-checked="false" aria-keyshortcuts="M" data-key="m" class="flex h-7 w-full cursor-default items-center gap-4 rounded-sm px-2 text-start text-sm outline-hidden select-none hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground aria-checked:font-medium pointer-coarse:h-9" phx-target="1" phx-click="show" phx-value-date="2027-03-10" phx-value-view="month">
+    Mwezi
+    <kbd aria-hidden="true" class="ms-auto inline-flex size-5 items-center justify-center rounded-xs border bg-card font-sans text-xs font-normal text-muted-foreground">
+      M
+    </kbd>
+  </button>
+</div>
+    <div class="flex items-center">
+      <button phx-r type="button" aria-label="Iliyotangulia" class="inline-flex shrink-0 items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-7 pointer-coarse:size-9" data-slot="button" data-variant="ghost" data-size="icon-sm" id="diary-agenda-previous" phx-target="1" phx-click="show" phx-value-date="2027-02-24" phx-value-view="agenda" data-hint="Iliyotangulia">
+  
+        <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 rtl:-scale-x-100" aria-hidden="true">
+  
+  <path phx-r d="m15 18-6-6 6-6"></path>
+
+</svg>
+      
+</button>
+      <button phx-r type="button" aria-label="Inayofuata" class="inline-flex shrink-0 items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-7 pointer-coarse:size-9" data-slot="button" data-variant="ghost" data-size="icon-sm" id="diary-agenda-next" phx-target="1" phx-click="show" phx-value-date="2027-03-24" phx-value-view="agenda" data-hint="Inayofuata">
+  
+        <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 rtl:-scale-x-100" aria-hidden="true">
+  
+  <path phx-r d="m9 18 6-6-6-6"></path>
+
+</svg>
+      
+</button>
+    </div>
+    <p id="diary-agenda-title" data-slot="event-calendar-title" aria-live="polite" class="py-1 text-sm font-semibold ms-3">
+      <button type="button" id="diary-agenda-go" class="-mx-1.5 -my-1 rounded-sm px-1.5 py-1 text-start transition-colors duration-(--motion-fast) hover:bg-accent aria-expanded:bg-accent pointer-coarse:min-h-9" popovertarget="diary-agenda-dates" aria-haspopup="dialog" aria-describedby="diary-agenda-go-help" data-hint="Nenda kwenye tarehe">10 Mac hadi 23 Mac 2027</button>
+      
+    </p>
+    <span phx-r id="diary-agenda-go-help" hidden>Nenda kwenye tarehe</span>
+<div phx-r id="diary-agenda-dates" popover data-popup="start" data-go role="dialog" aria-label="Nenda kwenye tarehe" class="fixed inset-auto m-0 max-h-[calc(100dvh-1rem)] max-w-[calc(100vw-1rem)] overflow-y-auto rounded-md border bg-popover text-popover-foreground shadow-md open:animate-enter w-auto">
+  <div phx-r id="diary-agenda-date-11mko1" data-moja-id="diary-agenda-date" class="" data-moja-root="ignore" phx-update="ignore" data-moja-value="2027-03-10" data-moja-open="false" data-moja-items="" data-moja-max="2077-12-31" data-moja-min="1977-01-01">
+  
+  <ui-calendar phx-r id="diary-agenda-date-calendar" data-slot="calendar" default-value="2027-03-10" default-month="2027-03" min="1977-01-01" max="2077-12-31" show-outside-days="true" week-starts-on="1" locale="sw" today="2027-03-10" data-moja-names="{&quot;short&quot;:[&quot;Jan&quot;,&quot;Feb&quot;,&quot;Mac&quot;,&quot;Apr&quot;,&quot;Mei&quot;,&quot;Jun&quot;,&quot;Jul&quot;,&quot;Ago&quot;,&quot;Sep&quot;,&quot;Okt&quot;,&quot;Nov&quot;,&quot;Des&quot;],&quot;week&quot;:&quot;Wiki ya {number}&quot;,&quot;months&quot;:[&quot;Januari&quot;,&quot;Februari&quot;,&quot;Machi&quot;,&quot;Aprili&quot;,&quot;Mei&quot;,&quot;Juni&quot;,&quot;Julai&quot;,&quot;Agosti&quot;,&quot;Septemba&quot;,&quot;Oktoba&quot;,&quot;Novemba&quot;,&quot;Desemba&quot;],&quot;weekdays&quot;:[&quot;Jpi&quot;,&quot;Jtt&quot;,&quot;Jnn&quot;,&quot;Jtn&quot;,&quot;Alh&quot;,&quot;Iju&quot;,&quot;Jmo&quot;]}" class="group/calendar block w-fit bg-background p-3 [--cell-size:--spacing(8)] [[data-slot=card-content]_&amp;]:bg-transparent [[data-slot=popover-content]_&amp;]:bg-transparent" data-moja-el>
+  <div class="relative" style="--weeks:5">
+    <div class="absolute inset-x-0 top-0 flex w-full items-center justify-between gap-1 pointer-events-none *:pointer-events-auto">
+      <ui-calendar-previous>
+        <button type="button" id="diary-agenda-date-previous" aria-label="Mwezi uliopita" class="inline-flex shrink-0 items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-(--cell-size) p-0 select-none aria-disabled:opacity-50">
+          <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 size-4 rtl:rotate-180" aria-hidden="true">
+  
+  <path phx-r d="m15 18-6-6 6-6"></path>
+
+</svg>
+        </button>
+      </ui-calendar-previous>
+      <ui-calendar-next>
+        <button type="button" id="diary-agenda-date-next" aria-label="Mwezi ujao" class="inline-flex shrink-0 items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-(--cell-size) p-0 select-none aria-disabled:opacity-50">
+          <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 size-4 rtl:rotate-180" aria-hidden="true">
+  
+  <path phx-r d="m9 18 6-6-6-6"></path>
+
+</svg>
+        </button>
+      </ui-calendar-next>
+    </div>
+    <div class="flex flex-col gap-4 sm:flex-row">
+      <div class="flex w-full flex-col gap-4 " style="">
+        <div class="flex h-(--cell-size) w-full items-center justify-center px-(--cell-size)">
+          <ui-calendar-heading id="diary-agenda-date-heading" class="sr-only">
+            <span data-moja-heading>Machi 2027</span>
+          </ui-calendar-heading>
+          
+          
+          <div class="flex items-center justify-center gap-1.5 text-sm font-medium">
+            <div class="relative rounded-md border border-input shadow-xs has-focus-visible:ring-2 has-focus-visible:ring-ring">
+              <select id="diary-agenda-date-month" aria-label="Mwezi" data-moja-caption="month" data-moja-offset="0" class="absolute inset-0 size-full cursor-pointer appearance-none bg-popover text-popover-foreground opacity-0">
+                <option value="1">Januari</option><option value="2">Februari</option><option value="3">Machi</option><option value="4">Aprili</option><option value="5">Mei</option><option value="6">Juni</option><option value="7">Julai</option><option value="8">Agosti</option><option value="9">Septemba</option><option value="10">Oktoba</option><option value="11">Novemba</option><option value="12">Desemba</option>
+              </select>
+              <span aria-hidden="true" class="flex h-8 items-center gap-1 rounded-md ps-2 pe-1 text-sm select-none [&amp;&gt;svg]:size-3.5 [&amp;&gt;svg]:text-muted-foreground">
+                <span data-moja-caption-text="month" data-moja-offset="0"></span>
+                <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0" aria-hidden="true">
+  
+  <path phx-r d="m6 9 6 6 6-6"></path>
+
+</svg>
+              </span>
+            </div>
+            <div class="relative rounded-md border border-input shadow-xs has-focus-visible:ring-2 has-focus-visible:ring-ring">
+              <select id="diary-agenda-date-year" aria-label="Mwaka" data-moja-caption="year" data-moja-offset="0" class="absolute inset-0 size-full cursor-pointer appearance-none bg-popover text-popover-foreground opacity-0"></select>
+              <span aria-hidden="true" class="flex h-8 items-center gap-1 rounded-md ps-2 pe-1 text-sm select-none [&amp;&gt;svg]:size-3.5 [&amp;&gt;svg]:text-muted-foreground">
+                <span data-moja-caption-text="year" data-moja-offset="0"></span>
+                <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0" aria-hidden="true">
+  
+  <path phx-r d="m6 9 6 6 6-6"></path>
+
+</svg>
+              </span>
+            </div>
+          </div>
+        </div>
+        <ui-calendar-grid id="diary-agenda-date-grid" class="flex w-full flex-col in-[ui-calendar:not(:defined)]:w-[calc(var(--cell-size)*7)] in-[ui-calendar:not(:defined)]:h-[calc(1.2rem+(var(--cell-size)+--spacing(2))*var(--weeks))]">
+          <ui-calendar-weekdays>
+            <template>
+              <ui-calendar-weekday class="flex flex-1 items-center justify-center rounded-md text-[0.8rem] font-normal text-muted-foreground select-none">
+                <span data-moja-weekday></span>
+              </ui-calendar-weekday>
+            </template>
+            <div class="flex"></div>
+          </ui-calendar-weekdays>
+          <ui-calendar-weeks class="flex flex-col [&amp;&gt;ui-calendar-week]:mt-2 [&amp;&gt;ui-calendar-week]:flex [&amp;&gt;ui-calendar-week]:w-full [&amp;_[role=gridcell]:not(ui-calendar-day)]:flex-1">
+            <template>
+              <ui-calendar-day class="relative flex aspect-square w-full min-w-(--cell-size) flex-1 cursor-default items-center justify-center rounded-md p-0 text-center text-sm leading-none font-normal select-none transition-colors hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 data-today:not-data-selected:bg-accent data-today:not-data-selected:text-accent-foreground data-outside:not-data-selected:text-muted-foreground data-unavailable:text-muted-foreground data-unavailable:line-through data-unavailable:opacity-50 data-disabled:pointer-events-none data-disabled:text-muted-foreground data-disabled:opacity-50 data-selected:bg-primary data-selected:text-primary-foreground data-selected:hover:bg-primary data-selected:hover:text-primary-foreground"></ui-calendar-day>
+            </template>
+          </ui-calendar-weeks>
+        </ui-calendar-grid>
+      </div>
+    </div>
+  </div>
+</ui-calendar>
+
+</div>
+</div>
+  </div>
+  
+</div>
+  
+  
+  <div phx-r id="diary-agenda-agenda" data-slot="event-calendar-agenda" tabindex="0" role="group" aria-labelledby="diary-agenda-title" class="min-h-0 flex-1 animate-enter overflow-y-auto text-sm transition-opacity duration-(--motion-base) [scrollbar-width:thin] ">
+  
+  
+  <div id="diary-agenda-agenda-2027-03-10">
+    <p id="diary-agenda-agenda-2027-03-10-name" aria-current="date" class="sticky top-0 z-10 flex items-baseline justify-between gap-4 border-b bg-[color-mix(in_oklab,var(--muted)_60%,var(--card))] px-4 py-2 text-xs">
+      <span class="font-semibold text-primary">
+        Jumatano
+      </span>
+      <span class="font-medium text-muted-foreground tabular-nums">10 Machi 2027</span>
+    </p>
+    <ul role="list" aria-labelledby="diary-agenda-agenda-2027-03-10-name">
+      <li class="border-b">
+        <div id="diary-agenda-event-fair-2027-03-10" class="group/event relative min-w-0 overflow-hidden text-start text-foreground flex min-h-10 w-full items-center gap-3 px-4 py-2.5 max-sm:flex-wrap max-sm:gap-y-0.5" style="--tone: var(--chart-3)" data-slot="event-calendar-event" phx-target="1" data-all-day data-end="2027-03-11" data-event="fair" data-label="Maonyesho ya kilimo" data-start="2027-03-09" phx-value-item="fair">
+  
+          <span phx-r class="w-40 shrink-0 truncate text-muted-foreground tabular-nums max-sm:w-full max-sm:text-xs">
+            Siku nzima
+          </span>
+          
+            
+    <span phx-r aria-hidden="true" class="shrink-0 rounded-full size-2 bg-chart-3"></span>
+
+            <span phx-r class="min-w-0 flex-1">
+      <span phx-r class="font-medium">Maonyesho ya kilimo</span>
+      <span phx-r class="block text-xs text-muted-foreground">Uwanja wa maonyesho</span>
+    </span>
+          
+        
+  <span phx-r class="sr-only">, 9 Mac hadi 11 Mac 2027, Shambani</span>
+  
+</div>
+      </li><li class="border-b">
+        <div id="diary-agenda-event-standup-2027-03-10" class="group/event relative min-w-0 overflow-hidden text-start text-foreground flex min-h-10 w-full items-center gap-3 px-4 py-2.5 max-sm:flex-wrap max-sm:gap-y-0.5" style="--tone: var(--chart-1)" data-slot="event-calendar-event" phx-target="1" data-end="2027-03-10T09:00:00" data-event="standup" data-label="Mkutano wa asubuhi" data-start="2027-03-10T08:30:00" phx-value-item="standup">
+  
+          <span phx-r class="w-40 shrink-0 truncate text-muted-foreground tabular-nums max-sm:w-full max-sm:text-xs">
+            08:30 – 09:00
+          </span>
+          
+            
+    <span phx-r aria-hidden="true" class="shrink-0 rounded-full size-2 bg-chart-1"></span>
+
+            <span phx-r class="min-w-0 flex-1">
+      <span phx-r class="font-medium">Mkutano wa asubuhi</span>
+      
+    </span>
+          
+        
+  <span phx-r class="sr-only">, Jumatano 10 Machi, 08:30 – 09:00, Ofisi</span>
+  
+</div>
+      </li><li class="border-b">
+        <div id="diary-agenda-event-visit-2027-03-10" class="group/event relative min-w-0 overflow-hidden text-start text-foreground flex min-h-10 w-full items-center gap-3 px-4 py-2.5 max-sm:flex-wrap max-sm:gap-y-0.5" style="--tone: var(--chart-3)" data-slot="event-calendar-event" phx-target="1" data-end="2027-03-10T12:00:00" data-event="visit" data-label="Tembelea shamba la kaskazini" data-start="2027-03-10T09:30:00" phx-value-item="visit">
+  
+          <span phx-r class="w-40 shrink-0 truncate text-muted-foreground tabular-nums max-sm:w-full max-sm:text-xs">
+            09:30 – 12:00
+          </span>
+          
+            
+    <span phx-r aria-hidden="true" class="shrink-0 rounded-full size-2 bg-chart-3"></span>
+
+            <span phx-r class="min-w-0 flex-1">
+      <span phx-r class="font-medium">Tembelea shamba la kaskazini</span>
+      <span phx-r class="block text-xs text-muted-foreground">Saa mbili kwa barabara</span>
+    </span>
+          
+        
+  <span phx-r class="sr-only">, Jumatano 10 Machi, 09:30 – 12:00, Shambani</span>
+  
+</div>
+      </li><li class="border-b">
+        <div id="diary-agenda-event-call-2027-03-10" class="group/event relative min-w-0 overflow-hidden text-start text-foreground flex min-h-10 w-full items-center gap-3 px-4 py-2.5 max-sm:flex-wrap max-sm:gap-y-0.5" style="--tone: var(--chart-1)" data-slot="event-calendar-event" phx-target="1" data-end="2027-03-10T11:00:00" data-event="call" data-label="Pigia benki" data-start="2027-03-10T10:00:00" phx-value-item="call">
+  
+          <span phx-r class="w-40 shrink-0 truncate text-muted-foreground tabular-nums max-sm:w-full max-sm:text-xs">
+            10:00 – 11:00
+          </span>
+          
+            
+    <span phx-r aria-hidden="true" class="shrink-0 rounded-full size-2 bg-chart-1"></span>
+
+            <span phx-r class="min-w-0 flex-1">
+      <span phx-r class="font-medium">Pigia benki</span>
+      
+    </span>
+          
+        
+  <span phx-r class="sr-only">, Jumatano 10 Machi, 10:00 – 11:00, Ofisi</span>
+  
+</div>
+      </li><li class="border-b">
+        <div id="diary-agenda-event-stock-2027-03-10" class="group/event relative min-w-0 overflow-hidden text-start text-foreground flex min-h-10 w-full items-center gap-3 px-4 py-2.5 max-sm:flex-wrap max-sm:gap-y-0.5" style="--tone: var(--chart-1)" data-slot="event-calendar-event" phx-target="1" data-end="2027-03-10T13:00:00" data-event="stock" data-label="Hesabu bidhaa" data-start="2027-03-10T10:30:00" phx-value-item="stock">
+  
+          <span phx-r class="w-40 shrink-0 truncate text-muted-foreground tabular-nums max-sm:w-full max-sm:text-xs">
+            10:30 – 13:00
+          </span>
+          
+            
+    <span phx-r aria-hidden="true" class="shrink-0 rounded-full size-2 bg-chart-1"></span>
+
+            <span phx-r class="min-w-0 flex-1">
+      <span phx-r class="font-medium">Hesabu bidhaa</span>
+      
+    </span>
+          
+        
+  <span phx-r class="sr-only">, Jumatano 10 Machi, 10:30 – 13:00, Ofisi</span>
+  
+</div>
+      </li>
+    </ul>
+  </div><div id="diary-agenda-agenda-2027-03-11">
+    <p id="diary-agenda-agenda-2027-03-11-name" class="sticky top-0 z-10 flex items-baseline justify-between gap-4 border-b bg-[color-mix(in_oklab,var(--muted)_60%,var(--card))] px-4 py-2 text-xs">
+      <span class="font-semibold ">
+        Alhamisi
+      </span>
+      <span class="font-medium text-muted-foreground tabular-nums">11 Machi 2027</span>
+    </p>
+    <ul role="list" aria-labelledby="diary-agenda-agenda-2027-03-11-name">
+      <li class="border-b">
+        <div id="diary-agenda-event-fair-2027-03-11" class="group/event relative min-w-0 overflow-hidden text-start text-foreground flex min-h-10 w-full items-center gap-3 px-4 py-2.5 max-sm:flex-wrap max-sm:gap-y-0.5" style="--tone: var(--chart-3)" data-slot="event-calendar-event" phx-target="1" data-all-day data-end="2027-03-11" data-event="fair" data-label="Maonyesho ya kilimo" data-start="2027-03-09" phx-value-item="fair">
+  
+          <span phx-r class="w-40 shrink-0 truncate text-muted-foreground tabular-nums max-sm:w-full max-sm:text-xs">
+            Siku nzima
+          </span>
+          
+            
+    <span phx-r aria-hidden="true" class="shrink-0 rounded-full size-2 bg-chart-3"></span>
+
+            <span phx-r class="min-w-0 flex-1">
+      <span phx-r class="font-medium">Maonyesho ya kilimo</span>
+      <span phx-r class="block text-xs text-muted-foreground">Uwanja wa maonyesho</span>
+    </span>
+          
+        
+  <span phx-r class="sr-only">, 9 Mac hadi 11 Mac 2027, Shambani</span>
+  
+</div>
+      </li>
+    </ul>
+  </div><div id="diary-agenda-agenda-2027-03-12">
+    <p id="diary-agenda-agenda-2027-03-12-name" class="sticky top-0 z-10 flex items-baseline justify-between gap-4 border-b bg-[color-mix(in_oklab,var(--muted)_60%,var(--card))] px-4 py-2 text-xs">
+      <span class="font-semibold ">
+        Ijumaa
+      </span>
+      <span class="font-medium text-muted-foreground tabular-nums">12 Machi 2027</span>
+    </p>
+    <ul role="list" aria-labelledby="diary-agenda-agenda-2027-03-12-name">
+      <li class="border-b">
+        <div id="diary-agenda-event-leave-2027-03-12" class="group/event relative min-w-0 overflow-hidden text-start text-foreground flex min-h-10 w-full items-center gap-3 px-4 py-2.5 max-sm:flex-wrap max-sm:gap-y-0.5" style="--tone: var(--chart-2)" data-slot="event-calendar-event" phx-target="1" data-all-day data-end="2027-03-16" data-event="leave" data-label="Mmoja wetu yuko likizo" data-start="2027-03-12" phx-value-item="leave">
+  
+          <span phx-r class="w-40 shrink-0 truncate text-muted-foreground tabular-nums max-sm:w-full max-sm:text-xs">
+            Siku nzima
+          </span>
+          
+            
+    <span phx-r aria-hidden="true" class="shrink-0 rounded-full size-2 bg-chart-2"></span>
+
+            <span phx-r class="min-w-0 flex-1">
+      <span phx-r class="font-medium">Mmoja wetu yuko likizo</span>
+      
+    </span>
+          
+        
+  <span phx-r class="sr-only">, 12 Mac hadi 16 Mac 2027, Hayupo</span>
+  
+</div>
+      </li><li class="border-b">
+        <div id="diary-agenda-event-training-2027-03-12" class="group/event relative min-w-0 overflow-hidden text-start text-foreground flex min-h-10 w-full items-center gap-3 px-4 py-2.5 max-sm:flex-wrap max-sm:gap-y-0.5" style="--tone: var(--chart-3)" data-slot="event-calendar-event" phx-target="1" data-end="2027-03-12T12:00:00" data-event="training" data-label="Mafunzo" data-start="2027-03-12T09:00:00" phx-value-item="training">
+  
+          <span phx-r class="w-40 shrink-0 truncate text-muted-foreground tabular-nums max-sm:w-full max-sm:text-xs">
+            09:00 – 12:00
+          </span>
+          
+            
+    <span phx-r aria-hidden="true" class="shrink-0 rounded-full size-2 bg-chart-3"></span>
+
+            <span phx-r class="min-w-0 flex-1">
+      <span phx-r class="font-medium">Mafunzo</span>
+      
+    </span>
+          
+        
+  <span phx-r class="sr-only">, Ijumaa 12 Machi, 09:00 – 12:00, Shambani</span>
+  
+</div>
+      </li>
+    </ul>
+  </div><div id="diary-agenda-agenda-2027-03-13">
+    <p id="diary-agenda-agenda-2027-03-13-name" class="sticky top-0 z-10 flex items-baseline justify-between gap-4 border-b bg-[color-mix(in_oklab,var(--muted)_60%,var(--card))] px-4 py-2 text-xs">
+      <span class="font-semibold ">
+        Jumamosi
+      </span>
+      <span class="font-medium text-muted-foreground tabular-nums">13 Machi 2027</span>
+    </p>
+    <ul role="list" aria-labelledby="diary-agenda-agenda-2027-03-13-name">
+      <li class="border-b">
+        <div id="diary-agenda-event-leave-2027-03-13" class="group/event relative min-w-0 overflow-hidden text-start text-foreground flex min-h-10 w-full items-center gap-3 px-4 py-2.5 max-sm:flex-wrap max-sm:gap-y-0.5" style="--tone: var(--chart-2)" data-slot="event-calendar-event" phx-target="1" data-all-day data-end="2027-03-16" data-event="leave" data-label="Mmoja wetu yuko likizo" data-start="2027-03-12" phx-value-item="leave">
+  
+          <span phx-r class="w-40 shrink-0 truncate text-muted-foreground tabular-nums max-sm:w-full max-sm:text-xs">
+            Siku nzima
+          </span>
+          
+            
+    <span phx-r aria-hidden="true" class="shrink-0 rounded-full size-2 bg-chart-2"></span>
+
+            <span phx-r class="min-w-0 flex-1">
+      <span phx-r class="font-medium">Mmoja wetu yuko likizo</span>
+      
+    </span>
+          
+        
+  <span phx-r class="sr-only">, 12 Mac hadi 16 Mac 2027, Hayupo</span>
+  
+</div>
+      </li>
+    </ul>
+  </div><div id="diary-agenda-agenda-2027-03-14">
+    <p id="diary-agenda-agenda-2027-03-14-name" class="sticky top-0 z-10 flex items-baseline justify-between gap-4 border-b bg-[color-mix(in_oklab,var(--muted)_60%,var(--card))] px-4 py-2 text-xs">
+      <span class="font-semibold ">
+        Jumapili
+      </span>
+      <span class="font-medium text-muted-foreground tabular-nums">14 Machi 2027</span>
+    </p>
+    <ul role="list" aria-labelledby="diary-agenda-agenda-2027-03-14-name">
+      <li class="border-b">
+        <div id="diary-agenda-event-leave-2027-03-14" class="group/event relative min-w-0 overflow-hidden text-start text-foreground flex min-h-10 w-full items-center gap-3 px-4 py-2.5 max-sm:flex-wrap max-sm:gap-y-0.5" style="--tone: var(--chart-2)" data-slot="event-calendar-event" phx-target="1" data-all-day data-end="2027-03-16" data-event="leave" data-label="Mmoja wetu yuko likizo" data-start="2027-03-12" phx-value-item="leave">
+  
+          <span phx-r class="w-40 shrink-0 truncate text-muted-foreground tabular-nums max-sm:w-full max-sm:text-xs">
+            Siku nzima
+          </span>
+          
+            
+    <span phx-r aria-hidden="true" class="shrink-0 rounded-full size-2 bg-chart-2"></span>
+
+            <span phx-r class="min-w-0 flex-1">
+      <span phx-r class="font-medium">Mmoja wetu yuko likizo</span>
+      
+    </span>
+          
+        
+  <span phx-r class="sr-only">, 12 Mac hadi 16 Mac 2027, Hayupo</span>
+  
+</div>
+      </li>
+    </ul>
+  </div><div id="diary-agenda-agenda-2027-03-15">
+    <p id="diary-agenda-agenda-2027-03-15-name" class="sticky top-0 z-10 flex items-baseline justify-between gap-4 border-b bg-[color-mix(in_oklab,var(--muted)_60%,var(--card))] px-4 py-2 text-xs">
+      <span class="font-semibold ">
+        Jumatatu
+      </span>
+      <span class="font-medium text-muted-foreground tabular-nums">15 Machi 2027</span>
+    </p>
+    <ul role="list" aria-labelledby="diary-agenda-agenda-2027-03-15-name">
+      <li class="border-b">
+        <div id="diary-agenda-event-leave-2027-03-15" class="group/event relative min-w-0 overflow-hidden text-start text-foreground flex min-h-10 w-full items-center gap-3 px-4 py-2.5 max-sm:flex-wrap max-sm:gap-y-0.5" style="--tone: var(--chart-2)" data-slot="event-calendar-event" phx-target="1" data-all-day data-end="2027-03-16" data-event="leave" data-label="Mmoja wetu yuko likizo" data-start="2027-03-12" phx-value-item="leave">
+  
+          <span phx-r class="w-40 shrink-0 truncate text-muted-foreground tabular-nums max-sm:w-full max-sm:text-xs">
+            Siku nzima
+          </span>
+          
+            
+    <span phx-r aria-hidden="true" class="shrink-0 rounded-full size-2 bg-chart-2"></span>
+
+            <span phx-r class="min-w-0 flex-1">
+      <span phx-r class="font-medium">Mmoja wetu yuko likizo</span>
+      
+    </span>
+          
+        
+  <span phx-r class="sr-only">, 12 Mac hadi 16 Mac 2027, Hayupo</span>
+  
+</div>
+      </li>
+    </ul>
+  </div><div id="diary-agenda-agenda-2027-03-16">
+    <p id="diary-agenda-agenda-2027-03-16-name" class="sticky top-0 z-10 flex items-baseline justify-between gap-4 border-b bg-[color-mix(in_oklab,var(--muted)_60%,var(--card))] px-4 py-2 text-xs">
+      <span class="font-semibold ">
+        Jumanne
+      </span>
+      <span class="font-medium text-muted-foreground tabular-nums">16 Machi 2027</span>
+    </p>
+    <ul role="list" aria-labelledby="diary-agenda-agenda-2027-03-16-name">
+      <li class="border-b">
+        <div id="diary-agenda-event-leave-2027-03-16" class="group/event relative min-w-0 overflow-hidden text-start text-foreground flex min-h-10 w-full items-center gap-3 px-4 py-2.5 max-sm:flex-wrap max-sm:gap-y-0.5" style="--tone: var(--chart-2)" data-slot="event-calendar-event" phx-target="1" data-all-day data-end="2027-03-16" data-event="leave" data-label="Mmoja wetu yuko likizo" data-start="2027-03-12" phx-value-item="leave">
+  
+          <span phx-r class="w-40 shrink-0 truncate text-muted-foreground tabular-nums max-sm:w-full max-sm:text-xs">
+            Siku nzima
+          </span>
+          
+            
+    <span phx-r aria-hidden="true" class="shrink-0 rounded-full size-2 bg-chart-2"></span>
+
+            <span phx-r class="min-w-0 flex-1">
+      <span phx-r class="font-medium">Mmoja wetu yuko likizo</span>
+      
+    </span>
+          
+        
+  <span phx-r class="sr-only">, 12 Mac hadi 16 Mac 2027, Hayupo</span>
+  
+</div>
+      </li>
+    </ul>
+  </div><div id="diary-agenda-agenda-2027-03-23">
+    <p id="diary-agenda-agenda-2027-03-23-name" class="sticky top-0 z-10 flex items-baseline justify-between gap-4 border-b bg-[color-mix(in_oklab,var(--muted)_60%,var(--card))] px-4 py-2 text-xs">
+      <span class="font-semibold ">
+        Jumanne
+      </span>
+      <span class="font-medium text-muted-foreground tabular-nums">23 Machi 2027</span>
+    </p>
+    <ul role="list" aria-labelledby="diary-agenda-agenda-2027-03-23-name">
+      <li class="border-b">
+        <div id="diary-agenda-event-delivery-2027-03-23" class="group/event relative min-w-0 overflow-hidden text-start text-foreground flex min-h-10 w-full items-center gap-3 px-4 py-2.5 max-sm:flex-wrap max-sm:gap-y-0.5" style="--tone: var(--chart-3)" data-slot="event-calendar-event" phx-target="1" data-end="2027-03-23T08:00:00" data-event="delivery" data-label="Usafirishaji wa mbegu" data-start="2027-03-23T07:00:00" phx-value-item="delivery">
+  
+          <span phx-r class="w-40 shrink-0 truncate text-muted-foreground tabular-nums max-sm:w-full max-sm:text-xs">
+            07:00 – 08:00
+          </span>
+          
+            
+    <span phx-r aria-hidden="true" class="shrink-0 rounded-full size-2 bg-chart-3"></span>
+
+            <span phx-r class="min-w-0 flex-1">
+      <span phx-r class="font-medium">Usafirishaji wa mbegu</span>
+      
+    </span>
+          
+        
+  <span phx-r class="sr-only">, Jumanne 23 Machi, 07:00 – 08:00, Shambani</span>
+  
+</div>
+      </li>
+    </ul>
+  </div>
+</div>
+  <div data-slot="event-calendar-footer" class="flex shrink-0 flex-wrap items-center gap-x-4 gap-y-2 border-t px-4 py-3 text-muted-foreground">
+    <ul class="flex flex-wrap gap-x-4 gap-y-2">
+      <li class="flex items-center gap-1.5">
+        <span aria-hidden="true" class="size-2 rounded-full bg-chart-1"></span>Ofisi
+      </li><li class="flex items-center gap-1.5">
+        <span aria-hidden="true" class="size-2 rounded-full bg-chart-3"></span>Shambani
+      </li><li class="flex items-center gap-1.5">
+        <span aria-hidden="true" class="size-2 rounded-full bg-chart-2"></span>Hayupo
+      </li>
+    </ul>
+    
+  </div>
+  
+  <p id="diary-agenda-status" role="status" phx-update="ignore" class="sr-only"></p>
+  <p id="diary-agenda-loading" role="status" class="sr-only">
+    
+  </p>
+  <div id="diary-agenda-hint" popover="manual" phx-update="ignore" aria-hidden="true" class="fixed inset-auto m-0 max-w-72 rounded-md border-0 bg-foreground px-3 py-1.5 text-xs text-background open:animate-enter">
+  </div>
+  
+  <div id="diary-agenda-layer" popover="manual" phx-update="ignore" class="pointer-events-none fixed inset-0 m-0 size-full max-h-none max-w-none list-none overflow-visible border-0 bg-transparent p-0 text-xs text-foreground duration-(--motion-base) ease-enter">
+  </div>
+</section>
+
+</div>
+</main>
+<section phx-r id="toaster" role="region" aria-label="Arifa" aria-live="polite" aria-relevant="additions text" aria-atomic="false" phx-hook="MojaUI.Components.Sonner.Sonner" data-slot="toaster" data-position="bottom-end" data-y="bottom" data-duration="4000" data-visible="3" class="pointer-events-none fixed z-50 w-[356px] max-w-[calc(100vw-2rem)] bottom-4 end-4 sm:bottom-6 sm:end-6">
+  <ol id="toaster-list" phx-update="ignore" data-slot="toaster-list" class="flex flex-col gap-[14px] ">
+  </ol>
+  <div id="toaster-flash" hidden>
+    
+  </div>
+  <template data-part="toast">
+    <li data-slot="toast" data-state="opening" tabindex="0" class="pointer-events-auto relative flex w-full items-center gap-1.5 rounded-lg border bg-popover p-4 text-[13px] text-popover-foreground shadow-lg transition-[opacity,translate,scale] duration-(--motion-base) ease-enter motion-reduce:transition-none data-[state=opening]:translate-y-4 data-[state=opening]:opacity-0 in-data-[y=top]:data-[state=opening]:-translate-y-4 data-[state=closed]:scale-97 data-[state=closed]:opacity-0">
+      <span data-part="icon" class="flex shrink-0 items-center" hidden></span>
+      <div class="flex min-w-0 flex-1 flex-col gap-0.5">
+        <div data-slot="toast-title" class="font-medium leading-normal"></div>
+        <div data-slot="toast-description" class="leading-snug text-muted-foreground" hidden>
+        </div>
+      </div>
+      <button type="button" data-slot="toast-action" class="inline-flex items-center justify-center font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) bg-secondary text-secondary-foreground hover:bg-secondary/80 h-6 gap-1 rounded-sm px-2 text-xs has-[&gt;svg]:px-1.5 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-3 ms-auto shrink-0" hidden></button>
+      <button type="button" data-slot="toast-close" aria-label="Funga" class="inline-flex size-6 shrink-0 items-center justify-center rounded-sm text-muted-foreground opacity-70 transition-opacity hover:bg-accent hover:text-accent-foreground hover:opacity-100 motion-reduce:transition-none">
+        <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0" aria-hidden="true">
+  
+  <path phx-r d="M18 6 6 18"></path>
+  <path phx-r d="m6 6 12 12"></path>
+
+</svg>
+      </button>
+    </li>
+  </template>
+  <template data-icon="success"><svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 size-4.5 stroke-popover fill-success" aria-hidden="true">
+  
+  <circle phx-r cx="12" cy="12" r="10"></circle>
+  <path phx-r d="m16 9-5.5 5.5L8 12"></path>
+
+</svg></template>
+  <template data-icon="info"><svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 size-4.5 stroke-popover fill-info" aria-hidden="true">
+  
+  <circle phx-r cx="12" cy="12" r="10"></circle>
+  <path phx-r d="M12 16v-4"></path>
+  <path phx-r d="M12 8h.01"></path>
+
+</svg></template>
+  <template data-icon="warning"><svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 size-4.5 stroke-popover fill-warning" aria-hidden="true">
+  
+  <path phx-r d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"></path>
+  <path phx-r d="M12 9v4"></path>
+  <path phx-r d="M12 17h.01"></path>
+
+</svg></template>
+  <template data-icon="error"><svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 size-4.5 stroke-popover fill-destructive" aria-hidden="true">
+  
+  <circle phx-r cx="12" cy="12" r="10"></circle>
+  <path phx-r d="m15 9-6 6"></path>
+  <path phx-r d="m9 9 6 6"></path>
+
+</svg></template>
+  <template data-icon="loading">
+    <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 animate-spin motion-reduce:animate-none" aria-hidden="true">
+  
+  <path phx-r d="M21 12a9 9 0 1 1-6.219-8.56"></path>
+
+</svg>
+  </template>
+</section>
+
+
+</div>
+  <script type="application/json" id="moja-static">{"code":true,"vsn":"1.2.18","search":false,"base":"/mojaui","backends":["Elixir.MojaUIDocs.Gettext","Elixir.MojaUI.Host.Gettext"],"files":{"search-en.json":"assets/search-en-2137d6d754.json","search-sw.json":"assets/search-sw-8713a57953.json"},"page":{"id":"phx-page-0","session":["m","locale","sw"],"title":"Orodha ya siku","parts":[["m",["a","assigns"],["m",["a","next_page"],"/examples/event_calendar/work_hours",["a","query"],["m","locale","sw"],["a","this_page"],"/examples/event_calendar/agenda"],["a","id"],"example",["a","module"],["a","Elixir.MojaUI.Examples.EventCalendar.Agenda"]]],"paths":[["/examples/event_calendar/agenda",["m","component","event_calendar","example","agenda"]]],"own":false,"view":["a","Elixir.MojaUIDocs.Static.Page"]},"locale":"sw","bar":false,"recorded":[["Elixir.MojaUIDocs.Examples","for_component/1",["event_calendar"],["l",["m",["a","module"],["a","Elixir.MojaUI.Examples.EventCalendar.Basic"],["a","name"],"basic",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.EventCalendar.Add"],["a","name"],"add",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.EventCalendar.Agenda"],["a","name"],"agenda",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.EventCalendar.Appointments"],["a","name"],"appointments",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.EventCalendar.Choose"],["a","name"],"choose",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.EventCalendar.Dots"],["a","name"],"dots",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.EventCalendar.Lanes"],["a","name"],"lanes",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.EventCalendar.LanesWeek"],["a","name"],"lanes_week",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.EventCalendar.Live"],["a","name"],"live",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.EventCalendar.Loading"],["a","name"],"loading",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.EventCalendar.Move"],["a","name"],"move",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.EventCalendar.Projects"],["a","name"],"projects",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.EventCalendar.Refused"],["a","name"],"refused",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.EventCalendar.Repeating"],["a","name"],"repeating",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.EventCalendar.Rooms"],["a","name"],"rooms",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.EventCalendar.Rtl"],["a","name"],"rtl",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.EventCalendar.Team"],["a","name"],"team",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.EventCalendar.TimeZone"],["a","name"],"time_zone",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.EventCalendar.Week"],["a","name"],"week",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.EventCalendar.WorkHours"],["a","name"],"work_hours",["a","source"],""]]]],"shared":[]}</script></body>
+</html>

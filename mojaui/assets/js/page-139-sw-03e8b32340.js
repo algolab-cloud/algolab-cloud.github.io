@@ -1,1 +1,0 @@
-MojaRT.texts("sw","examples",[["","Activity","Shughuli"],["","Loading","Inapakia"],["","Show","Onyesha"],["","Side panel","Paneli ya pembeni"],["","Status bar","Upau wa hali"],["","View","Tazama"]]),MojaRT.texts("sw","moja_ui",[["","Loading","Inapakia"]]);

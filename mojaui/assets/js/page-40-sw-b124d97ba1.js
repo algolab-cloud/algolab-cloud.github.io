@@ -1,0 +1,1 @@
+MojaRT.texts("sw","examples",[["","Photos with dots","Picha zenye nukta"]]),MojaRT.texts("sw","moja_ui",[["","%{index} of %{total}","%{index} kati ya %{total}"],["","Choose a slide","Chagua slaidi"],["","Go to slide %{index}","Nenda kwenye slaidi %{index}"]]);

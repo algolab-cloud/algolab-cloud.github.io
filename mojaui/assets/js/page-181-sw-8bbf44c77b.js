@@ -1,0 +1,1 @@
+MojaRT.texts("sw","docs",[["","Name","Jina"]]),MojaRT.texts("sw","examples",[["","Loading","Inapakia"],["","Name","Jina"],["","Newest first","Mpya kwanza"],["","Oldest first","Za zamani kwanza"],["","Sort","Panga"],["","Sort by","Panga kwa"]]),MojaRT.texts("sw","moja_ui",[["","Loading","Inapakia"],["","Name","Jina"]]),MojaRT.texts("sw","pages",[["","Name","Jina"]]);

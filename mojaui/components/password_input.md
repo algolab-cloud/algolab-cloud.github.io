@@ -208,6 +208,63 @@ defmodule MyAppWeb.PasswordInputDisabled do
 end
 ```
 
+### Requirements
+
+The server says which are met, and a tick is drawn for each one.
+
+```elixir
+defmodule MyAppWeb.PasswordInputRequirements do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Field
+  import MyAppWeb.Components.UI.PasswordInput
+
+  @impl true
+  def mount(socket) do
+    {:ok, assign(socket, :form, to_form(%{"password" => ""}, as: "join"))}
+  end
+
+  @impl true
+  def handle_event("check", %{"join" => params}, socket) do
+    {:noreply, assign(socket, :form, to_form(params, as: "join"))}
+  end
+
+  # A stand-in for the host's own rules.
+  defp requirements(form) do
+    password = to_string(form[:password].value)
+
+    [
+      %{
+        text: "At least 8 characters",
+        met: String.length(password) >= 8
+      },
+      %{text: "A small letter", met: password =~ ~r/\p{Ll}/u},
+      %{text: "A capital letter", met: password =~ ~r/\p{Lu}/u},
+      %{text: "A number", met: password =~ ~r/\d/}
+    ]
+  end
+
+  @impl true
+  def render(assigns) do
+    ~H"""
+    <div id={@id} class="w-full max-w-sm">
+      <.form for={@form} id={"#{@id}-form"} phx-change="check" phx-target={@myself}>
+        <.field :let={c} field={@form[:password]} label="New password">
+          <.password_input
+            {c}
+            autocomplete="new-password"
+            meter="line"
+            strength={Enum.count(requirements(@form), & &1.met)}
+            requirements={requirements(@form)}
+          />
+        </.field>
+      </.form>
+    </div>
+    """
+  end
+end
+```
+
 ## About
 
 Markup plus a colocated hook (`.PasswordInput`), no UI SDK. There is no APG
@@ -217,6 +274,11 @@ pattern for it. The box is `input`'s: `h-9`, `rounded-md`, a 1 px border.
     <.field :let={c} field={@form[:password]} label="Password">
       <.password_input {c} autocomplete="new-password" strength={@strength} />
     </.field>
+
+`variant` is the look of the box: `outline` (a border, the default), `filled` (a
+grey ground) or `underline` (one line below). `size` is `sm`, `default` or `lg`.
+The names are the same on `input`, `textarea`, `native_select`, `number_input`,
+`password_input` and `phone_input`, so the fields of one form can match.
 
 `autocomplete` is `current-password` unless you give another one.
 
@@ -232,7 +294,20 @@ password field.
 The server judges the password and passes `strength`: `0` (nothing to say),
 `1` weak, `2` fair, `3` good or `4` strong. `nil`, the default, draws no line.
 The level is written in words beside the line, is read out when it changes and
-is part of the input's description.
+is part of the input's description. `meter` draws it as four `bars` or as one `line`
+that grows from step to step.
+
+### Requirements
+
+`requirements` lists what the password must have, each with whether it is met, as
+the server found it. A met one gets a tick, which is drawn as it is met:
+
+    requirements={[
+      %{text: gettext("At least 8 characters"), met: String.length(@password) >= 8},
+      %{text: gettext("A number"), met: @password =~ ~r/\d/}
+    ]}
+
+Each is read as "Met" or "Not met", and how many are met is read out when it changes.
 
 ### Caps Lock
 
@@ -255,7 +330,10 @@ value has changed since the last patch.
 | `value` | `any` | `—` | The password the server holds. With `field`, from it. |
 | `field` | `Phoenix.HTML.FormField` | `—` | A form field, such as `@form[:password]`. Gives id, name, value and `aria-invalid`. |
 | `strength` | `nil \| 0 \| 1 \| 2 \| 3 \| 4` | `nil` | The level the server gives, `0` to `4`. `nil` draws no strength line. |
-| `size` | `"default" \| "sm"` | `"default"` | `default` is `h-9` (36 px), `sm` is `h-8`. |
+| `variant` | `"outline" \| "filled" \| "underline"` | `"outline"` | The look of the box: `outline` has a border, `filled` a grey ground and `underline` one line below. The same names on every text field. |
+| `meter` | `"bars" \| "line"` | `"bars"` | How `strength` is drawn: four bars, or one line that grows. |
+| `requirements` | `list` | `[]` | What the password must have: `%{text: "…", met: true}` for each. |
+| `size` | `"default" \| "sm" \| "lg"` | `"default"` | `default` is `h-9` (36 px), `sm` is `h-8` and `lg` is `h-10`. |
 | `disabled` | `boolean` | `false` |  |
 | `class` | `any` | `nil` | Merged into the classes of the box, so the caller wins. |
 | `rest` | `global` | `—` | Spread on the `input`: `placeholder`, `autocomplete`, `aria-*`, `phx-*`. |

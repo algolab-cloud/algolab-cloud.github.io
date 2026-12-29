@@ -1,1 +1,0 @@
-MojaRT.texts("sw","examples",[["","Loading","Inapakia"]]),MojaRT.texts("sw","moja_ui",[["","Could not load. Check the connection and try again.","Imeshindwa kupakia. Angalia mtandao kisha ujaribu tena."],["","Loading","Inapakia"],["","Try again","Jaribu tena"]]);

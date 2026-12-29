@@ -1,6 +1,6 @@
 # Badge
 
-Lebo ndogo katika aina sita, inayokuwa kiungo ukiweka navigate, patch au href.
+Lebo ndogo katika aina kumi, inayokuwa kiungo ukiweka navigate, patch au href.
 
 ```elixir
 defmodule MyAppWeb.BadgeVariants do
@@ -132,7 +132,7 @@ end
 
 ### Rangi za hali
 
-Rangi za mandhari za mafanikio, onyo na taarifa kupitia class.
+Rangi hafifu yenye ikoni ya rangi, kwa hali ya kitu.
 
 ```elixir
 defmodule MyAppWeb.BadgeCustomColors do
@@ -144,18 +144,67 @@ defmodule MyAppWeb.BadgeCustomColors do
   def render(assigns) do
     ~H"""
     <div id={@id} class="flex flex-wrap items-center gap-3 p-6">
-      <.badge variant="outline" class="border-success/30 bg-success/10">
-        <.icon name="circle-check" class="text-success" />Paid
+      <.badge variant="success">
+        <.icon name="circle-check" />Paid
       </.badge>
-      <.badge variant="outline" class="border-warning/40 bg-warning/10">
-        <.icon name="circle-alert" class="text-warning" />Due soon
+      <.badge variant="warning">
+        <.icon name="circle-alert" />Due soon
       </.badge>
-      <.badge variant="outline" class="border-info/30 bg-info/10">
-        <.icon name="info" class="text-info" />In review
+      <.badge variant="info">
+        <.icon name="info" />In review
       </.badge>
-      <.badge variant="outline" class="border-destructive/30 bg-destructive/10">
-        <.icon name="triangle-alert" class="text-destructive" />Overdue
+      <.badge variant="destructive-soft">
+        <.icon name="triangle-alert" />Overdue
       </.badge>
+    </div>
+    """
+  end
+end
+```
+
+### Yenye nukta
+
+Nukta yenye rangi ya hali; inayopiga ni ya kitu kinachoendelea sasa.
+
+```elixir
+defmodule MyAppWeb.BadgeDot do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Badge
+
+  @impl true
+  def render(assigns) do
+    ~H"""
+    <div id={@id} class="flex flex-wrap gap-2">
+      <.badge variant="success" dot="pulse">Online</.badge>
+      <.badge variant="warning" dot="still">Waiting</.badge>
+      <.badge variant="destructive-soft" dot="still">Offline</.badge>
+      <.badge variant="outline" dot="still">Draft</.badge>
+    </div>
+    """
+  end
+end
+```
+
+### Mwendo chini ya kielekezi
+
+Beji ambayo ni kiungo inakua kidogo.
+
+```elixir
+defmodule MyAppWeb.BadgeHover do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Badge
+
+  @impl true
+  def render(assigns) do
+    ~H"""
+    <div id={@id} class="flex flex-wrap items-center justify-center gap-3 p-6">
+      <.badge href="#all" variant="outline" hover="grow">All</.badge>
+      <.badge href="#late" variant="destructive-soft" hover="grow">
+        Late
+      </.badge>
+      <.badge href="#paid" variant="success" hover="grow">Paid</.badge>
     </div>
     """
   end
@@ -197,9 +246,11 @@ HTML tu, hakuna JavaScript. Inatoa `<span>`, au kiungo ukiweka `navigate`, `patc
 <.badge navigate="/payments?filter=late">Zilizochelewa</.badge>
 ```
 
-Beji haina rangi zake kwa hali za bidhaa. Neno kama "imelipwa" au "inasubiri" ni `variant` ya kawaida lenye maandishi yako, ili maktaba ibaki bila msamiati wa bidhaa yoyote. Beji iliyo kiungo inapata kitovu cha kibodi na muhtasari wa kitovu wa mandhari; aikoni ndani yake ni `size-3`.
+`success`, `warning`, `info` na `destructive-soft` ni rangi hafifu yenye ikoni ya rangi, na maandishi yana rangi ya ukurasa, kwa hiyo yanasomeka kwenye mwanga na giza. Zinataja hali ya kitu, si kitu chenyewe: wewe ndiye unayesema hali yako ipi ni `success`. Beji iliyo kiungo inapata kitovu cha kibodi na muhtasari wa kitovu wa mandhari; aikoni ndani yake ni `size-3`.
 
 Maandishi yako kwenye mstari wenye urefu sawa na herufi (`text-xs`, px 16), bila sanduku la kukata lililo bana kuliko hilo, kwa hiyo mikia ya herufi kama g, j, p, q na y haikatwi kamwe.
+
+`hover="grow"` huacha beji ambayo ni kiungo ikue kidogo chini ya kielekezi na kwa kitovu cha kibodi. Beji ambayo ni lebo tu haibonyezwi, kwa hiyo huko inatoa kosa.
 
 ## Marejeo ya API
 
@@ -207,7 +258,9 @@ Maandishi yako kwenye mstari wenye urefu sawa na herufi (`text-xs`, px 16), bila
 
 | Sifa | Aina | Chaguo-msingi | Maelezo |
 | --- | --- | --- | --- |
-| `variant` | `"default" \| "secondary" \| "destructive" \| "outline" \| "ghost" \| "link"` | `"default"` | mwonekano: `default`, `secondary`, `destructive`, `outline`, `ghost` au `link`. |
+| `variant` | `"default" \| "secondary" \| "destructive" \| "outline" \| "ghost" \| "link" \| "success" \| "warning" \| "info" \| "destructive-soft"` | `"default"` | mwonekano: `default`, `secondary`, `destructive`, `outline`, `ghost`, `link`, au rangi hafifu za hali: `success`, `warning`, `info` na `destructive-soft`. |
+| `dot` | `"none" \| "still" \| "pulse"` | `"none"` | nukta kabla ya maandishi: `none`, `still` au `pulse` (inayopiga). |
+| `hover` | `"none" \| "grow"` | `"none"` | `none` au `grow`: beji ambayo ni kiungo inakua kidogo. |
 | `navigate` | `string` | `nil` | unatoa kiungo kinachohamia LiveView mpya. |
 | `patch` | `string` | `nil` | unatoa kiungo kinachosasisha LiveView ya sasa. |
 | `href` | `string` | `nil` | unatoa kiungo cha kawaida. |

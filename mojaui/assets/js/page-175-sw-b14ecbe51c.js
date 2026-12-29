@@ -1,1 +1,0 @@
-MojaRT.texts("sw","examples",[["","Clear","Futa"],["","Fill with 123456","Jaza 123456"],["","Value on the server:","Thamani kwenye seva:"],["","Verification code","Msimbo wa uthibitisho"]]),MojaRT.texts("sw","moja_ui",[["","Verification code","Msimbo wa uthibitisho"],["","or","au"]]);

@@ -1,0 +1,857 @@
+<!DOCTYPE html>
+<html phx-r lang="sw">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="csrf-token" content="page">
+    <link rel="icon" type="image/svg+xml" href="/mojaui/sw/favicon.svg">
+    <title phx-r data-default="mojaui" data-suffix=" · mojaui">Iliyopangwa na halisi · mojaui</title>
+
+    <script>
+      (() => {
+        const root = document.documentElement;
+        const apply = (theme) => {
+          root.classList.toggle("dark", theme === "dark");
+          root.setAttribute("data-theme", theme);
+          root.style.colorScheme = theme;
+        };
+        let theme =
+          root.getAttribute("data-theme-forced") || new URLSearchParams(location.search).get("theme");
+        // Inside a page of the site (a frame), the site's switch is followed.
+        if (!theme) {
+          window.addEventListener("storage", (e) => {
+            if (e.key === "moja-docs:theme" && (e.newValue === "dark" || e.newValue === "light")) apply(e.newValue);
+          });
+        }
+        if (theme !== "dark" && theme !== "light") {
+          try { theme = localStorage.getItem("moja-docs:theme"); } catch (_) { theme = null; }
+        }
+        if (theme !== "dark" && theme !== "light") {
+          theme = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        }
+        apply(theme);
+      })();
+      // window.__mojaPushes counts the LiveView events this page pushes to the
+      // server (the "event" messages on the socket), for no-echo checks. A slow
+      // WebSocket makes Phoenix go on over long polling, which posts one message
+      // a line.
+      (() => {
+        window.__mojaPushes = 0;
+        const count = (raw) => {
+          try {
+            const msg = JSON.parse(raw);
+            if (Array.isArray(msg) && msg[3] === "event") window.__mojaPushes += 1;
+          } catch (_) {}
+        };
+        const send = WebSocket.prototype.send;
+        WebSocket.prototype.send = function (data) {
+          if (typeof data === "string") count(data);
+          return send.call(this, data);
+        };
+        const post = XMLHttpRequest.prototype.send;
+        XMLHttpRequest.prototype.send = function (body) {
+          if (typeof body === "string") body.split("\n").forEach(count);
+          return post.call(this, body);
+        };
+      })();
+    </script>
+    <link phx-track-static rel="stylesheet" href="/mojaui/assets/css/app-09168ab491.css">
+
+    
+    <script defer src="/mojaui/assets/js/static-659e4a9e54.js" data-echarts="/mojaui/assets/js/echarts-c7f1db78b2.js"></script>
+  <script>
+  try {
+    const theme = JSON.parse(localStorage.getItem("moja-docs:site-theme"));
+    if (theme) {
+      const style = document.createElement("style");
+      style.id = "site-theme";
+      style.textContent = theme.css;
+      document.head.append(style);
+    }
+  } catch (_) {}
+</script>
+</head>
+  <body class="min-h-svh bg-background text-foreground antialiased">
+    <div id="phx-page-0" data-phx-main data-phx-session="page" data-phx-static=""><main id="example-root" class="p-6">
+  <div phx-r id="example" class="w-full">
+  <div phx-r id="gantt-construction" phx-hook="MojaUI.Components.Gantt.Gantt" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;data-moving&quot;,&quot;data-still&quot;]}]]" data-slot="gantt" data-from="2026-05-01" data-day="5" data-total="245" data-snap="7" data-today="110" data-text="{&quot;date&quot;:&quot;{day} {month} {year}&quot;,&quot;same&quot;:&quot;{label} imewekwa kama ilivyokuwa.&quot;,&quot;progress&quot;:&quot;{n}% imekamilika&quot;,&quot;month&quot;:&quot;{month} {year}&quot;,&quot;between&quot;:&quot;{from} hadi {to}&quot;,&quot;gone&quot;:&quot;{label} haipo tena kwenye ratiba.&quot;,&quot;months&quot;:[&quot;Jan&quot;,&quot;Feb&quot;,&quot;Mac&quot;,&quot;Apr&quot;,&quot;Mei&quot;,&quot;Jun&quot;,&quot;Jul&quot;,&quot;Ago&quot;,&quot;Sep&quot;,&quot;Okt&quot;,&quot;Nov&quot;,&quot;Des&quot;],&quot;saved&quot;:&quot;{label} imehifadhiwa. {change}.&quot;,&quot;refused&quot;:&quot;{label} haikubadilishwa.&quot;,&quot;canceled&quot;:&quot;{label} imerudi kama ilivyokuwa.&quot;,&quot;lifted&quot;:&quot;{label} imeshikwa. {change}.&quot;,&quot;moved&quot;:&quot;{change}&quot;,&quot;long_months&quot;:[&quot;Januari&quot;,&quot;Februari&quot;,&quot;Machi&quot;,&quot;Aprili&quot;,&quot;Mei&quot;,&quot;Juni&quot;,&quot;Julai&quot;,&quot;Agosti&quot;,&quot;Septemba&quot;,&quot;Oktoba&quot;,&quot;Novemba&quot;,&quot;Desemba&quot;]}" data-shortcuts class="group/gantt @container relative flex w-full min-w-0 flex-col overflow-hidden rounded-lg border bg-(--gantt-surface) text-sm text-card-foreground [--gantt-surface:var(--card)] max-h-[30rem]">
+  <div phx-r data-slot="gantt-controls" class="flex shrink-0 flex-wrap items-center gap-x-2 gap-y-1 border-b px-2 py-2 text-xs">
+  <div class="flex min-w-0 flex-wrap items-center gap-1 max-sm:contents">
+    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 gap-1.5 rounded-md has-[&gt;svg]:px-2.5 h-7 px-2.5 text-[0.8125rem] pointer-coarse:h-9 @max-lg:hidden" data-slot="button" data-variant="ghost" data-size="sm" id="gantt-construction-today" data-gantt-today>
+  
+      Leo
+    
+</button>
+    
+    
+    <div class="flex items-center @max-lg:hidden">
+      <button phx-r type="button" aria-label="Iliyotangulia" class="inline-flex shrink-0 items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-7 pointer-coarse:size-9 aria-disabled:opacity-50" data-slot="button" data-variant="ghost" data-size="icon-sm" id="gantt-construction-previous" data-hint="Iliyotangulia" data-gantt-page="-1">
+  
+        <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 rtl:-scale-x-100" aria-hidden="true">
+  
+  <path phx-r d="m15 18-6-6 6-6"></path>
+
+</svg>
+      
+</button><button phx-r type="button" aria-label="Inayofuata" class="inline-flex shrink-0 items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-7 pointer-coarse:size-9 aria-disabled:opacity-50" data-slot="button" data-variant="ghost" data-size="icon-sm" id="gantt-construction-next" data-hint="Inayofuata" data-gantt-page="1">
+  
+        <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 rtl:-scale-x-100" aria-hidden="true">
+  
+  <path phx-r d="m9 18 6-6-6-6"></path>
+
+</svg>
+      
+</button>
+    </div>
+    <p id="gantt-construction-title" data-slot="gantt-title" phx-update="ignore" class="ms-3 py-1 text-sm font-semibold @max-lg:ms-2">
+      Mei hadi Desemba 2026
+    </p>
+    <p id="gantt-construction-shown" role="status" phx-update="ignore" class="sr-only"></p>
+  </div>
+  
+  <div id="gantt-construction-hint" popover="manual" phx-update="ignore" aria-hidden="true" class="fixed inset-auto m-0 max-w-72 rounded-md border-0 bg-foreground px-3 py-1.5 text-xs text-background open:animate-enter">
+  </div>
+</div>
+  
+  <div id="gantt-construction-scroll" data-gantt-scroll class="relative min-h-0 overflow-auto overscroll-x-contain">
+    <div role="treegrid" aria-label="Jiko la shule" aria-readonly="true" style="--names:calc(14rem + 5rem + 4rem);--day:5px;--span:calc(245*var(--day))" class="min-w-full w-[calc(var(--gantt-names)+var(--span))] [--gantt-names:var(--names)] @max-lg:w-full">
+      <div role="rowgroup" class="sticky top-0 z-30 @max-lg:hidden">
+        <div role="row" class="flex h-14 bg-(--gantt-surface)">
+          <div class="sticky start-0 z-10 flex w-(--gantt-names) shrink-0 items-end border-e border-b bg-(--gantt-surface) pb-1.5 text-xs font-medium text-muted-foreground">
+            <div role="columnheader" class="min-w-0 flex-1 truncate ps-3 pe-2">
+              Kazi
+            </div>
+            <div role="columnheader" style="width:5rem" class="shrink-0 truncate px-2 @max-lg:hidden">
+              Nani
+            </div><div role="columnheader" style="width:4rem" class="shrink-0 truncate px-2 @max-lg:hidden text-end">
+              Tayari
+            </div>
+          </div>
+          <div role="columnheader" class="relative w-(--span) shrink-0 border-b">
+            <span class="sr-only">
+              Mstari wa muda, 1 Mei 2026 hadi 31 Des 2026
+            </span>
+            <div aria-hidden="true" class="text-xs whitespace-nowrap select-none">
+              <div style="--at:0;--days:245" data-first class="absolute top-0 start-[calc(var(--at)*var(--day))] h-7 w-[calc(var(--days)*var(--day))] not-data-first:border-s">
+                <span data-gantt-part="245" class="sticky start-(--gantt-names) inline-block max-w-full truncate px-2 pt-1.5 font-medium data-cut:invisible">
+                  2026
+                </span>
+              </div>
+              <div style="--at:0;--days:31" data-first class="absolute top-7 start-[calc(var(--at)*var(--day))] h-7 w-[calc(var(--days)*var(--day))] overflow-hidden not-data-first:border-s pt-1 text-muted-foreground data-now:font-semibold data-now:text-foreground px-2">
+                Mei
+              </div><div style="--at:31;--days:30" class="absolute top-7 start-[calc(var(--at)*var(--day))] h-7 w-[calc(var(--days)*var(--day))] overflow-hidden not-data-first:border-s pt-1 text-muted-foreground data-now:font-semibold data-now:text-foreground px-2">
+                Jun
+              </div><div style="--at:61;--days:31" class="absolute top-7 start-[calc(var(--at)*var(--day))] h-7 w-[calc(var(--days)*var(--day))] overflow-hidden not-data-first:border-s pt-1 text-muted-foreground data-now:font-semibold data-now:text-foreground px-2">
+                Jul
+              </div><div style="--at:92;--days:31" data-now class="absolute top-7 start-[calc(var(--at)*var(--day))] h-7 w-[calc(var(--days)*var(--day))] overflow-hidden not-data-first:border-s pt-1 text-muted-foreground data-now:font-semibold data-now:text-foreground px-2">
+                Ago
+              </div><div style="--at:123;--days:30" class="absolute top-7 start-[calc(var(--at)*var(--day))] h-7 w-[calc(var(--days)*var(--day))] overflow-hidden not-data-first:border-s pt-1 text-muted-foreground data-now:font-semibold data-now:text-foreground px-2">
+                Sep
+              </div><div style="--at:153;--days:31" class="absolute top-7 start-[calc(var(--at)*var(--day))] h-7 w-[calc(var(--days)*var(--day))] overflow-hidden not-data-first:border-s pt-1 text-muted-foreground data-now:font-semibold data-now:text-foreground px-2">
+                Okt
+              </div><div style="--at:184;--days:30" class="absolute top-7 start-[calc(var(--at)*var(--day))] h-7 w-[calc(var(--days)*var(--day))] overflow-hidden not-data-first:border-s pt-1 text-muted-foreground data-now:font-semibold data-now:text-foreground px-2">
+                Nov
+              </div><div style="--at:214;--days:31" class="absolute top-7 start-[calc(var(--at)*var(--day))] h-7 w-[calc(var(--days)*var(--day))] overflow-hidden not-data-first:border-s pt-1 text-muted-foreground data-now:font-semibold data-now:text-foreground px-2">
+                Des
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div role="rowgroup" data-gantt-body class="relative">
+        <div aria-hidden="true" class="pointer-events-none absolute inset-y-0 start-(--gantt-names) w-(--span) @max-lg:hidden">
+          
+          <div style="--at:31;--days:30" class="absolute inset-y-0 start-[calc(var(--at)*var(--day))] border-s"></div><div style="--at:61;--days:31" class="absolute inset-y-0 start-[calc(var(--at)*var(--day))] border-s"></div><div style="--at:92;--days:31" class="absolute inset-y-0 start-[calc(var(--at)*var(--day))] border-s"></div><div style="--at:123;--days:30" class="absolute inset-y-0 start-[calc(var(--at)*var(--day))] border-s"></div><div style="--at:153;--days:31" class="absolute inset-y-0 start-[calc(var(--at)*var(--day))] border-s"></div><div style="--at:184;--days:30" class="absolute inset-y-0 start-[calc(var(--at)*var(--day))] border-s"></div><div style="--at:214;--days:31" class="absolute inset-y-0 start-[calc(var(--at)*var(--day))] border-s"></div>
+          <div data-gantt-now style="--at:110" class="absolute inset-y-0 start-[calc((var(--at)+0.5)*var(--day)-1px)] w-px bg-destructive before:absolute before:-start-[3px] before:top-0 before:size-2 before:rounded-full before:bg-destructive"></div>
+          <svg width="1225" height="480" class="absolute top-0 start-0 h-full overflow-hidden rtl:-scale-x-100">
+            <g phx-r data-gantt-link data-from="clear" data-to="footing" style="" class="group/link text-muted-foreground data-conflict:text-destructive">
+  <path d="M110,68L111.5,68Q113,68 113,72L113,112Q113,116 116,116L119,116" fill="none" stroke="currentColor" stroke-width="1.5" class="group-data-conflict/link:[stroke-dasharray:4_3]"></path>
+  <path d="M119,116l-6,-3.5v7z" fill="currentColor"></path>
+</g><g phx-r data-gantt-link data-from="footing" data-to="walls" style="" class="group/link text-muted-foreground data-conflict:text-destructive">
+  <path d="M355,116L356.5,116Q358,116 358,120L358,208Q358,212 361,212L364,212" fill="none" stroke="currentColor" stroke-width="1.5" class="group-data-conflict/link:[stroke-dasharray:4_3]"></path>
+  <path d="M364,212l-6,-3.5v7z" fill="currentColor"></path>
+</g><g phx-r data-gantt-link data-from="walls" data-to="roof" style="" class="group/link text-muted-foreground data-conflict:text-destructive">
+  <path d="M670,212L671.5,212Q673,212 673,216L673,256Q673,260 676,260L679,260" fill="none" stroke="currentColor" stroke-width="1.5" class="group-data-conflict/link:[stroke-dasharray:4_3]"></path>
+  <path d="M679,260l-6,-3.5v7z" fill="currentColor"></path>
+</g><g phx-r data-gantt-link data-from="roof" data-to="dry" style="" class="group/link text-muted-foreground data-conflict:text-destructive">
+  <path d="M810,260L814,260Q818,260 818,264L818,280Q818,284 814,284L809.5,284Q805.5,284 805.5,288L805.5,304Q805.5,308 809,308L812.5,308" fill="none" stroke="currentColor" stroke-width="1.5" class="group-data-conflict/link:[stroke-dasharray:4_3]"></path>
+  <path d="M812.5,308l-6,-3.5v7z" fill="currentColor"></path>
+</g><g phx-r data-gantt-link data-from="dry" data-to="pipes" style="" class="group/link text-muted-foreground data-conflict:text-destructive">
+  <path d="M831.5,308L835.5,308Q839.5,308 839.5,312L839.5,376Q839.5,380 835.5,380L821,380Q817,380 817,384L817,400Q817,404 820.5,404L824,404" fill="none" stroke="currentColor" stroke-width="1.5" class="group-data-conflict/link:[stroke-dasharray:4_3]"></path>
+  <path d="M824,404l-6,-3.5v7z" fill="currentColor"></path>
+</g><g phx-r data-gantt-link data-from="pipes" data-to="floors" style="" class="group/link text-muted-foreground data-conflict:text-destructive">
+  <path d="M1020,404L1021.5,404Q1023,404 1023,408L1023,448Q1023,452 1026,452L1029,452" fill="none" stroke="currentColor" stroke-width="1.5" class="group-data-conflict/link:[stroke-dasharray:4_3]"></path>
+  <path d="M1029,452l-6,-3.5v7z" fill="currentColor"></path>
+</g>
+          </svg>
+        </div>
+        <div phx-r id="gantt-construction-row-ground" role="row" tabindex="0" data-gantt-row="ground" aria-level="1" aria-posinset="1" aria-setsize="3" aria-expanded="true" style="--row:48px" class="group/row relative flex h-(--row) outline-hidden hover:bg-foreground/3 [&amp;[hidden]]:hidden @max-lg:h-auto @max-lg:min-h-12">
+  <div data-gantt-names class="sticky start-0 z-20 flex w-(--gantt-names) shrink-0 items-center border-e border-b bg-(--gantt-surface) group-last/row:border-b-0 group-hover/row:bg-[color-mix(in_oklab,var(--foreground)_3%,var(--gantt-surface))] group-aria-selected/row:bg-accent group-focus-visible/row:outline-2 group-focus-visible/row:-outline-offset-2 group-focus-visible/row:outline-ring @max-lg:w-full @max-lg:flex-wrap @max-lg:content-center @max-lg:border-e-0 @max-lg:py-2">
+    <div role="rowheader" data-gantt-name style="--level:0" class="flex min-w-0 flex-1 items-center gap-1.5 pe-2 ps-[calc(--spacing(3)+var(--level)*--spacing(4))] @max-lg:ps-[calc(--spacing(2)+var(--level)*--spacing(2))] @max-lg:basis-full">
+      <span data-gantt-toggle aria-hidden="true" class="-ms-1.5 flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-sm text-muted-foreground hover:text-foreground">
+        <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 transition-transform duration-(--motion-fast) group-aria-expanded/row:rotate-90 rtl:-scale-x-100 rtl:group-aria-expanded/row:-rotate-90" aria-hidden="true">
+  
+  <path phx-r d="m9 18 6-6-6-6"></path>
+
+</svg>
+      </span>
+      
+      <span class="min-w-0 flex-1 truncate font-medium" title="Ardhi">
+        Ardhi
+      </span>
+      <span title="Siku 14 baada ya ilivyopangwa" class="flex shrink-0">
+        <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 text-warning" aria-hidden="true">
+  
+  <path phx-r d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"></path>
+  <path phx-r d="M12 9v4"></path>
+  <path phx-r d="M12 17h.01"></path>
+
+</svg>
+      </span>
+    </div>
+    <div role="gridcell" style="width:5rem" class="shrink-0 truncate px-2 text-muted-foreground tabular-nums @max-lg:hidden">
+      
+    </div><div role="gridcell" style="width:4rem" class="shrink-0 truncate px-2 text-muted-foreground tabular-nums @max-lg:hidden text-end">
+      
+      100%
+    
+    </div>
+    <div role="gridcell" style="--level:0;--toggle:1" class="hidden basis-full ps-[calc(--spacing(2)+var(--level)*--spacing(2)+var(--toggle)*--spacing(6))] pe-3 text-xs text-muted-foreground @max-lg:grid @max-lg:gap-1">
+      
+      <div class="grid gap-1 [--tone:var(--primary)]">
+        <span>
+          
+          4 Mei – 10 Jul, 100% imekamilika
+        </span>
+        <span aria-hidden="true" class="h-1 overflow-hidden rounded-full bg-[color-mix(in_oklab,var(--tone)_22%,var(--gantt-surface))]">
+          <span class="block h-full bg-(--tone)" style="width:100%"></span>
+        </span>
+      </div>
+      <span class="text-warning">Siku 14 baada ya ilivyopangwa</span>
+    </div>
+  </div>
+  <div role="gridcell" class="relative w-(--span) shrink-0 overflow-x-clip border-b group-last/row:border-b-0 @max-lg:hidden">
+    
+    <span phx-r class="sr-only">4 Mei 2026 hadi 10 Jul 2026, Siku 68, 100% imekamilika, ilipangwa 4 Mei 2026 hadi 26 Jun 2026, Siku 14 baada ya ilivyopangwa.</span>
+<span phx-r aria-hidden="true" data-gantt-planned style="--at:3;--days:54;top:37px" class="absolute start-[calc(var(--at)*var(--day)+1px)] h-[5px] w-[max(calc(var(--days)*var(--day)-2px),5px)] rounded-full bg-muted-foreground/70"></span>
+<div phx-r id="gantt-construction-bar-ground" data-gantt-bar="ground" data-label="Ardhi" data-at="3" data-days="68" data-start="2026-05-04" data-end="2026-07-10" data-progress="100" data-y="20" data-lane="48" data-summary data-tip="gantt-construction-bar-ground-tip" style="--at:3;--days:68;--progress:100%;top:6px;height:28px" class="group/bar absolute start-[calc(var(--at)*var(--day))] z-10 w-[max(calc(var(--days)*var(--day)),6px)] transition-[inset-inline-start,width] duration-(--motion-base) ease-enter group-data-still/gantt:transition-none data-held:z-20 data-held:transition-none rounded-sm [--tone:var(--primary)]">
+  
+  <span class="absolute inset-x-0 top-1/2 h-2.5 -translate-y-1/2 bg-[color-mix(in_oklab,var(--foreground)_45%,var(--gantt-surface))] [clip-path:polygon(0_0,100%_0,100%_100%,calc(100%-5px)_55%,5px_55%,0_100%)]">
+    <span class="block h-full w-(--progress) bg-foreground"></span>
+  </span>
+  
+  
+  
+  
+  
+</div>
+<div phx-r id="gantt-construction-bar-ground-tip" data-gantt-tip popover="manual" role="tooltip" class="fixed inset-auto m-0 w-max max-w-72 cursor-default rounded-md border bg-popover p-3 text-xs text-popover-foreground shadow-md transition-opacity duration-(--motion-fast) ease-enter starting:opacity-0">
+  <p phx-r class="text-sm font-medium">Ardhi</p>
+<p phx-r class="mt-1 tabular-nums">4 Mei 2026 hadi 10 Jul 2026</p>
+<p phx-r class="mt-1 text-muted-foreground">Siku 68, 100% imekamilika, ilipangwa 4 Mei 2026 hadi 26 Jun 2026</p>
+<p phx-r class="mt-1 font-medium text-warning">Siku 14 baada ya ilivyopangwa</p>
+</div>
+  </div>
+</div><div phx-r id="gantt-construction-row-clear" role="row" tabindex="-1" data-gantt-row="clear" aria-level="2" aria-posinset="1" aria-setsize="2" style="--row:48px" class="group/row relative flex h-(--row) outline-hidden hover:bg-foreground/3 [&amp;[hidden]]:hidden @max-lg:h-auto @max-lg:min-h-12">
+  <div data-gantt-names class="sticky start-0 z-20 flex w-(--gantt-names) shrink-0 items-center border-e border-b bg-(--gantt-surface) group-last/row:border-b-0 group-hover/row:bg-[color-mix(in_oklab,var(--foreground)_3%,var(--gantt-surface))] group-aria-selected/row:bg-accent group-focus-visible/row:outline-2 group-focus-visible/row:-outline-offset-2 group-focus-visible/row:outline-ring @max-lg:w-full @max-lg:flex-wrap @max-lg:content-center @max-lg:border-e-0 @max-lg:py-2">
+    <div role="rowheader" data-gantt-name style="--level:1" class="flex min-w-0 flex-1 items-center gap-1.5 pe-2 ps-[calc(--spacing(3)+var(--level)*--spacing(4))] @max-lg:ps-[calc(--spacing(2)+var(--level)*--spacing(2))] @max-lg:basis-full">
+      
+      <span aria-hidden="true" class="-ms-1.5 w-6 shrink-0"></span>
+      <span class="min-w-0 flex-1 truncate " title="Safisha eneo">
+        Safisha eneo
+      </span>
+      
+    </div>
+    <div role="gridcell" style="width:5rem" class="shrink-0 truncate px-2 text-muted-foreground tabular-nums @max-lg:hidden">
+      Timu A
+    </div><div role="gridcell" style="width:4rem" class="shrink-0 truncate px-2 text-muted-foreground tabular-nums @max-lg:hidden text-end">
+      
+      100%
+    
+    </div>
+    <div role="gridcell" style="--level:1;--toggle:1" class="hidden basis-full ps-[calc(--spacing(2)+var(--level)*--spacing(2)+var(--toggle)*--spacing(6))] pe-3 text-xs text-muted-foreground @max-lg:grid @max-lg:gap-1">
+      
+      <div class="grid gap-1 [--tone:var(--chart-1)]">
+        <span>
+          
+          4 Mei – 22 Mei, 100% imekamilika
+        </span>
+        <span aria-hidden="true" class="h-1 overflow-hidden rounded-full bg-[color-mix(in_oklab,var(--tone)_22%,var(--gantt-surface))]">
+          <span class="block h-full bg-(--tone)" style="width:100%"></span>
+        </span>
+      </div>
+      
+    </div>
+  </div>
+  <div role="gridcell" class="relative w-(--span) shrink-0 overflow-x-clip border-b group-last/row:border-b-0 @max-lg:hidden">
+    
+    <span phx-r class="sr-only">4 Mei 2026 hadi 22 Mei 2026, Siku 19, 100% imekamilika, ilipangwa 4 Mei 2026 hadi 22 Mei 2026.</span>
+<span phx-r aria-hidden="true" data-gantt-planned style="--at:3;--days:19;top:37px" class="absolute start-[calc(var(--at)*var(--day)+1px)] h-[5px] w-[max(calc(var(--days)*var(--day)-2px),5px)] rounded-full bg-muted-foreground/70"></span>
+<div phx-r id="gantt-construction-bar-clear" data-gantt-bar="clear" data-label="Safisha eneo" data-at="3" data-days="19" data-start="2026-05-04" data-end="2026-05-22" data-progress="100" data-y="20" data-lane="48" data-tip="gantt-construction-bar-clear-tip" style="--at:3;--days:19;--progress:100%;top:6px;height:28px" class="group/bar absolute start-[calc(var(--at)*var(--day))] z-10 w-[max(calc(var(--days)*var(--day)),6px)] transition-[inset-inline-start,width] duration-(--motion-base) ease-enter group-data-still/gantt:transition-none data-held:z-20 data-held:transition-none rounded-sm [--tone:var(--chart-1)]">
+  
+  
+  <span class="absolute inset-x-px inset-y-0 overflow-hidden group-data-held/bar:shadow-md rounded-sm border border-(--tone) bg-[color-mix(in_oklab,var(--tone)_14%,var(--gantt-surface))]">
+    <span class="absolute inset-y-0 start-0 w-(--progress) bg-[color-mix(in_oklab,var(--tone)_34%,transparent)]"></span>
+  </span>
+  
+  <span data-gantt-beside class="pointer-events-none absolute top-1/2 -translate-y-1/2 text-xs whitespace-nowrap data-flip:start-auto data-flip:ms-0 start-full ms-4 data-flip:end-full data-flip:me-4">
+    Safisha eneo
+  </span>
+  
+  
+</div>
+<div phx-r id="gantt-construction-bar-clear-tip" data-gantt-tip popover="manual" role="tooltip" class="fixed inset-auto m-0 w-max max-w-72 cursor-default rounded-md border bg-popover p-3 text-xs text-popover-foreground shadow-md transition-opacity duration-(--motion-fast) ease-enter starting:opacity-0">
+  <p phx-r class="text-sm font-medium">Safisha eneo</p>
+<p phx-r class="mt-1 tabular-nums">4 Mei 2026 hadi 22 Mei 2026</p>
+<p phx-r class="mt-1 text-muted-foreground">Siku 19, 100% imekamilika, ilipangwa 4 Mei 2026 hadi 22 Mei 2026</p>
+
+</div>
+  </div>
+</div><div phx-r id="gantt-construction-row-footing" role="row" tabindex="-1" data-gantt-row="footing" aria-level="2" aria-posinset="2" aria-setsize="2" style="--row:48px" class="group/row relative flex h-(--row) outline-hidden hover:bg-foreground/3 [&amp;[hidden]]:hidden @max-lg:h-auto @max-lg:min-h-12">
+  <div data-gantt-names class="sticky start-0 z-20 flex w-(--gantt-names) shrink-0 items-center border-e border-b bg-(--gantt-surface) group-last/row:border-b-0 group-hover/row:bg-[color-mix(in_oklab,var(--foreground)_3%,var(--gantt-surface))] group-aria-selected/row:bg-accent group-focus-visible/row:outline-2 group-focus-visible/row:-outline-offset-2 group-focus-visible/row:outline-ring @max-lg:w-full @max-lg:flex-wrap @max-lg:content-center @max-lg:border-e-0 @max-lg:py-2">
+    <div role="rowheader" data-gantt-name style="--level:1" class="flex min-w-0 flex-1 items-center gap-1.5 pe-2 ps-[calc(--spacing(3)+var(--level)*--spacing(4))] @max-lg:ps-[calc(--spacing(2)+var(--level)*--spacing(2))] @max-lg:basis-full">
+      
+      <span aria-hidden="true" class="-ms-1.5 w-6 shrink-0"></span>
+      <span class="min-w-0 flex-1 truncate " title="Misingi">
+        Misingi
+      </span>
+      <span title="Siku 14 baada ya ilivyopangwa" class="flex shrink-0">
+        <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 text-warning" aria-hidden="true">
+  
+  <path phx-r d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"></path>
+  <path phx-r d="M12 9v4"></path>
+  <path phx-r d="M12 17h.01"></path>
+
+</svg>
+      </span>
+    </div>
+    <div role="gridcell" style="width:5rem" class="shrink-0 truncate px-2 text-muted-foreground tabular-nums @max-lg:hidden">
+      Timu A
+    </div><div role="gridcell" style="width:4rem" class="shrink-0 truncate px-2 text-muted-foreground tabular-nums @max-lg:hidden text-end">
+      
+      100%
+    
+    </div>
+    <div role="gridcell" style="--level:1;--toggle:1" class="hidden basis-full ps-[calc(--spacing(2)+var(--level)*--spacing(2)+var(--toggle)*--spacing(6))] pe-3 text-xs text-muted-foreground @max-lg:grid @max-lg:gap-1">
+      
+      <div class="grid gap-1 [--tone:var(--chart-1)]">
+        <span>
+          
+          25 Mei – 10 Jul, 100% imekamilika
+        </span>
+        <span aria-hidden="true" class="h-1 overflow-hidden rounded-full bg-[color-mix(in_oklab,var(--tone)_22%,var(--gantt-surface))]">
+          <span class="block h-full bg-(--tone)" style="width:100%"></span>
+        </span>
+      </div>
+      <span class="text-warning">Siku 14 baada ya ilivyopangwa</span>
+    </div>
+  </div>
+  <div role="gridcell" class="relative w-(--span) shrink-0 overflow-x-clip border-b group-last/row:border-b-0 @max-lg:hidden">
+    
+    <span phx-r class="sr-only">25 Mei 2026 hadi 10 Jul 2026, Siku 47, 100% imekamilika, baada ya Safisha eneo, ilipangwa 25 Mei 2026 hadi 26 Jun 2026, Siku 14 baada ya ilivyopangwa.</span>
+<span phx-r aria-hidden="true" data-gantt-planned style="--at:24;--days:33;top:37px" class="absolute start-[calc(var(--at)*var(--day)+1px)] h-[5px] w-[max(calc(var(--days)*var(--day)-2px),5px)] rounded-full bg-muted-foreground/70"></span>
+<div phx-r id="gantt-construction-bar-footing" data-gantt-bar="footing" data-label="Misingi" data-at="24" data-days="47" data-start="2026-05-25" data-end="2026-07-10" data-progress="100" data-y="20" data-lane="48" data-tip="gantt-construction-bar-footing-tip" style="--at:24;--days:47;--progress:100%;top:6px;height:28px" class="group/bar absolute start-[calc(var(--at)*var(--day))] z-10 w-[max(calc(var(--days)*var(--day)),6px)] transition-[inset-inline-start,width] duration-(--motion-base) ease-enter group-data-still/gantt:transition-none data-held:z-20 data-held:transition-none rounded-sm [--tone:var(--chart-1)]">
+  
+  
+  <span class="absolute inset-x-px inset-y-0 overflow-hidden group-data-held/bar:shadow-md rounded-sm border border-(--tone) bg-[color-mix(in_oklab,var(--tone)_14%,var(--gantt-surface))]">
+    <span class="absolute inset-y-0 start-0 w-(--progress) bg-[color-mix(in_oklab,var(--tone)_34%,transparent)]"></span>
+  </span>
+  <span class="absolute inset-x-px inset-y-0 flex items-center overflow-hidden px-2 text-xs font-medium">
+    <span class="min-w-0 truncate">
+      Misingi
+    </span>
+  </span>
+  
+  
+  
+</div>
+<div phx-r id="gantt-construction-bar-footing-tip" data-gantt-tip popover="manual" role="tooltip" class="fixed inset-auto m-0 w-max max-w-72 cursor-default rounded-md border bg-popover p-3 text-xs text-popover-foreground shadow-md transition-opacity duration-(--motion-fast) ease-enter starting:opacity-0">
+  <p phx-r class="text-sm font-medium">Misingi</p>
+<p phx-r class="mt-1 tabular-nums">25 Mei 2026 hadi 10 Jul 2026</p>
+<p phx-r class="mt-1 text-muted-foreground">Siku 47, 100% imekamilika, baada ya Safisha eneo, ilipangwa 25 Mei 2026 hadi 26 Jun 2026</p>
+<p phx-r class="mt-1 font-medium text-warning">Siku 14 baada ya ilivyopangwa</p>
+</div>
+  </div>
+</div><div phx-r id="gantt-construction-row-shell" role="row" tabindex="-1" data-gantt-row="shell" aria-level="1" aria-posinset="2" aria-setsize="3" aria-expanded="true" style="--row:48px" class="group/row relative flex h-(--row) outline-hidden hover:bg-foreground/3 [&amp;[hidden]]:hidden @max-lg:h-auto @max-lg:min-h-12">
+  <div data-gantt-names class="sticky start-0 z-20 flex w-(--gantt-names) shrink-0 items-center border-e border-b bg-(--gantt-surface) group-last/row:border-b-0 group-hover/row:bg-[color-mix(in_oklab,var(--foreground)_3%,var(--gantt-surface))] group-aria-selected/row:bg-accent group-focus-visible/row:outline-2 group-focus-visible/row:-outline-offset-2 group-focus-visible/row:outline-ring @max-lg:w-full @max-lg:flex-wrap @max-lg:content-center @max-lg:border-e-0 @max-lg:py-2">
+    <div role="rowheader" data-gantt-name style="--level:0" class="flex min-w-0 flex-1 items-center gap-1.5 pe-2 ps-[calc(--spacing(3)+var(--level)*--spacing(4))] @max-lg:ps-[calc(--spacing(2)+var(--level)*--spacing(2))] @max-lg:basis-full">
+      <span data-gantt-toggle aria-hidden="true" class="-ms-1.5 flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-sm text-muted-foreground hover:text-foreground">
+        <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 transition-transform duration-(--motion-fast) group-aria-expanded/row:rotate-90 rtl:-scale-x-100 rtl:group-aria-expanded/row:-rotate-90" aria-hidden="true">
+  
+  <path phx-r d="m9 18 6-6-6-6"></path>
+
+</svg>
+      </span>
+      
+      <span class="min-w-0 flex-1 truncate font-medium" title="Jengo">
+        Jengo
+      </span>
+      <span title="Siku 3 baada ya ilivyopangwa" class="flex shrink-0">
+        <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 text-warning" aria-hidden="true">
+  
+  <path phx-r d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"></path>
+  <path phx-r d="M12 9v4"></path>
+  <path phx-r d="M12 17h.01"></path>
+
+</svg>
+      </span>
+    </div>
+    <div role="gridcell" style="width:5rem" class="shrink-0 truncate px-2 text-muted-foreground tabular-nums @max-lg:hidden">
+      
+    </div><div role="gridcell" style="width:4rem" class="shrink-0 truncate px-2 text-muted-foreground tabular-nums @max-lg:hidden text-end">
+      
+      49%
+    
+    </div>
+    <div role="gridcell" style="--level:0;--toggle:1" class="hidden basis-full ps-[calc(--spacing(2)+var(--level)*--spacing(2)+var(--toggle)*--spacing(6))] pe-3 text-xs text-muted-foreground @max-lg:grid @max-lg:gap-1">
+      
+      <div class="grid gap-1 [--tone:var(--primary)]">
+        <span>
+          
+          13 Jul – 12 Okt, 49% imekamilika
+        </span>
+        <span aria-hidden="true" class="h-1 overflow-hidden rounded-full bg-[color-mix(in_oklab,var(--tone)_22%,var(--gantt-surface))]">
+          <span class="block h-full bg-(--tone)" style="width:49%"></span>
+        </span>
+      </div>
+      <span class="text-warning">Siku 3 baada ya ilivyopangwa</span>
+    </div>
+  </div>
+  <div role="gridcell" class="relative w-(--span) shrink-0 overflow-x-clip border-b group-last/row:border-b-0 @max-lg:hidden">
+    
+    <span phx-r class="sr-only">13 Jul 2026 hadi 12 Okt 2026, Siku 92, 49% imekamilika, ilipangwa 29 Jun 2026 hadi 9 Okt 2026, Siku 3 baada ya ilivyopangwa.</span>
+<span phx-r aria-hidden="true" data-gantt-planned style="--at:59;--days:103;top:37px" class="absolute start-[calc(var(--at)*var(--day)+1px)] h-[5px] w-[max(calc(var(--days)*var(--day)-2px),5px)] rounded-full bg-muted-foreground/70"></span>
+<div phx-r id="gantt-construction-bar-shell" data-gantt-bar="shell" data-label="Jengo" data-at="73" data-days="92" data-start="2026-07-13" data-end="2026-10-12" data-progress="49" data-y="20" data-lane="48" data-summary data-tip="gantt-construction-bar-shell-tip" style="--at:73;--days:92;--progress:49%;top:6px;height:28px" class="group/bar absolute start-[calc(var(--at)*var(--day))] z-10 w-[max(calc(var(--days)*var(--day)),6px)] transition-[inset-inline-start,width] duration-(--motion-base) ease-enter group-data-still/gantt:transition-none data-held:z-20 data-held:transition-none rounded-sm [--tone:var(--primary)]">
+  
+  <span class="absolute inset-x-0 top-1/2 h-2.5 -translate-y-1/2 bg-[color-mix(in_oklab,var(--foreground)_45%,var(--gantt-surface))] [clip-path:polygon(0_0,100%_0,100%_100%,calc(100%-5px)_55%,5px_55%,0_100%)]">
+    <span class="block h-full w-(--progress) bg-foreground"></span>
+  </span>
+  
+  
+  
+  
+  
+</div>
+<div phx-r id="gantt-construction-bar-shell-tip" data-gantt-tip popover="manual" role="tooltip" class="fixed inset-auto m-0 w-max max-w-72 cursor-default rounded-md border bg-popover p-3 text-xs text-popover-foreground shadow-md transition-opacity duration-(--motion-fast) ease-enter starting:opacity-0">
+  <p phx-r class="text-sm font-medium">Jengo</p>
+<p phx-r class="mt-1 tabular-nums">13 Jul 2026 hadi 12 Okt 2026</p>
+<p phx-r class="mt-1 text-muted-foreground">Siku 92, 49% imekamilika, ilipangwa 29 Jun 2026 hadi 9 Okt 2026</p>
+<p phx-r class="mt-1 font-medium text-warning">Siku 3 baada ya ilivyopangwa</p>
+</div>
+  </div>
+</div><div phx-r id="gantt-construction-row-walls" role="row" tabindex="-1" data-gantt-row="walls" aria-level="2" aria-posinset="1" aria-setsize="3" style="--row:48px" class="group/row relative flex h-(--row) outline-hidden hover:bg-foreground/3 [&amp;[hidden]]:hidden @max-lg:h-auto @max-lg:min-h-12">
+  <div data-gantt-names class="sticky start-0 z-20 flex w-(--gantt-names) shrink-0 items-center border-e border-b bg-(--gantt-surface) group-last/row:border-b-0 group-hover/row:bg-[color-mix(in_oklab,var(--foreground)_3%,var(--gantt-surface))] group-aria-selected/row:bg-accent group-focus-visible/row:outline-2 group-focus-visible/row:-outline-offset-2 group-focus-visible/row:outline-ring @max-lg:w-full @max-lg:flex-wrap @max-lg:content-center @max-lg:border-e-0 @max-lg:py-2">
+    <div role="rowheader" data-gantt-name style="--level:1" class="flex min-w-0 flex-1 items-center gap-1.5 pe-2 ps-[calc(--spacing(3)+var(--level)*--spacing(4))] @max-lg:ps-[calc(--spacing(2)+var(--level)*--spacing(2))] @max-lg:basis-full">
+      
+      <span aria-hidden="true" class="-ms-1.5 w-6 shrink-0"></span>
+      <span class="min-w-0 flex-1 truncate " title="Kuta">
+        Kuta
+      </span>
+      <span title="Siku 14 baada ya ilivyopangwa" class="flex shrink-0">
+        <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 text-warning" aria-hidden="true">
+  
+  <path phx-r d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"></path>
+  <path phx-r d="M12 9v4"></path>
+  <path phx-r d="M12 17h.01"></path>
+
+</svg>
+      </span>
+    </div>
+    <div role="gridcell" style="width:5rem" class="shrink-0 truncate px-2 text-muted-foreground tabular-nums @max-lg:hidden">
+      Timu B
+    </div><div role="gridcell" style="width:4rem" class="shrink-0 truncate px-2 text-muted-foreground tabular-nums @max-lg:hidden text-end">
+      
+      70%
+    
+    </div>
+    <div role="gridcell" style="--level:1;--toggle:1" class="hidden basis-full ps-[calc(--spacing(2)+var(--level)*--spacing(2)+var(--toggle)*--spacing(6))] pe-3 text-xs text-muted-foreground @max-lg:grid @max-lg:gap-1">
+      
+      <div class="grid gap-1 [--tone:var(--chart-2)]">
+        <span>
+          
+          13 Jul – 11 Sep, 70% imekamilika
+        </span>
+        <span aria-hidden="true" class="h-1 overflow-hidden rounded-full bg-[color-mix(in_oklab,var(--tone)_22%,var(--gantt-surface))]">
+          <span class="block h-full bg-(--tone)" style="width:70%"></span>
+        </span>
+      </div>
+      <span class="text-warning">Siku 14 baada ya ilivyopangwa</span>
+    </div>
+  </div>
+  <div role="gridcell" class="relative w-(--span) shrink-0 overflow-x-clip border-b group-last/row:border-b-0 @max-lg:hidden">
+    
+    <span phx-r class="sr-only">13 Jul 2026 hadi 11 Sep 2026, Siku 61, 70% imekamilika, baada ya Misingi, ilipangwa 29 Jun 2026 hadi 28 Ago 2026, Siku 14 baada ya ilivyopangwa.</span>
+<span phx-r aria-hidden="true" data-gantt-planned style="--at:59;--days:61;top:37px" class="absolute start-[calc(var(--at)*var(--day)+1px)] h-[5px] w-[max(calc(var(--days)*var(--day)-2px),5px)] rounded-full bg-muted-foreground/70"></span>
+<div phx-r id="gantt-construction-bar-walls" data-gantt-bar="walls" data-label="Kuta" data-at="73" data-days="61" data-start="2026-07-13" data-end="2026-09-11" data-progress="70" data-y="20" data-lane="48" data-tip="gantt-construction-bar-walls-tip" style="--at:73;--days:61;--progress:70%;top:6px;height:28px" class="group/bar absolute start-[calc(var(--at)*var(--day))] z-10 w-[max(calc(var(--days)*var(--day)),6px)] transition-[inset-inline-start,width] duration-(--motion-base) ease-enter group-data-still/gantt:transition-none data-held:z-20 data-held:transition-none rounded-sm [--tone:var(--chart-2)]">
+  
+  
+  <span class="absolute inset-x-px inset-y-0 overflow-hidden group-data-held/bar:shadow-md rounded-sm border border-(--tone) bg-[color-mix(in_oklab,var(--tone)_14%,var(--gantt-surface))]">
+    <span class="absolute inset-y-0 start-0 w-(--progress) bg-[color-mix(in_oklab,var(--tone)_34%,transparent)]"></span>
+  </span>
+  <span class="absolute inset-x-px inset-y-0 flex items-center overflow-hidden px-2 text-xs font-medium">
+    <span class="min-w-0 truncate">
+      Kuta
+    </span>
+  </span>
+  
+  
+  
+</div>
+<div phx-r id="gantt-construction-bar-walls-tip" data-gantt-tip popover="manual" role="tooltip" class="fixed inset-auto m-0 w-max max-w-72 cursor-default rounded-md border bg-popover p-3 text-xs text-popover-foreground shadow-md transition-opacity duration-(--motion-fast) ease-enter starting:opacity-0">
+  <p phx-r class="text-sm font-medium">Kuta</p>
+<p phx-r class="mt-1 tabular-nums">13 Jul 2026 hadi 11 Sep 2026</p>
+<p phx-r class="mt-1 text-muted-foreground">Siku 61, 70% imekamilika, baada ya Misingi, ilipangwa 29 Jun 2026 hadi 28 Ago 2026</p>
+<p phx-r class="mt-1 font-medium text-warning">Siku 14 baada ya ilivyopangwa</p>
+</div>
+  </div>
+</div><div phx-r id="gantt-construction-row-roof" role="row" tabindex="-1" data-gantt-row="roof" aria-level="2" aria-posinset="2" aria-setsize="3" style="--row:48px" class="group/row relative flex h-(--row) outline-hidden hover:bg-foreground/3 [&amp;[hidden]]:hidden @max-lg:h-auto @max-lg:min-h-12">
+  <div data-gantt-names class="sticky start-0 z-20 flex w-(--gantt-names) shrink-0 items-center border-e border-b bg-(--gantt-surface) group-last/row:border-b-0 group-hover/row:bg-[color-mix(in_oklab,var(--foreground)_3%,var(--gantt-surface))] group-aria-selected/row:bg-accent group-focus-visible/row:outline-2 group-focus-visible/row:-outline-offset-2 group-focus-visible/row:outline-ring @max-lg:w-full @max-lg:flex-wrap @max-lg:content-center @max-lg:border-e-0 @max-lg:py-2">
+    <div role="rowheader" data-gantt-name style="--level:1" class="flex min-w-0 flex-1 items-center gap-1.5 pe-2 ps-[calc(--spacing(3)+var(--level)*--spacing(4))] @max-lg:ps-[calc(--spacing(2)+var(--level)*--spacing(2))] @max-lg:basis-full">
+      
+      <span aria-hidden="true" class="-ms-1.5 w-6 shrink-0"></span>
+      <span class="min-w-0 flex-1 truncate " title="Paa">
+        Paa
+      </span>
+      
+    </div>
+    <div role="gridcell" style="width:5rem" class="shrink-0 truncate px-2 text-muted-foreground tabular-nums @max-lg:hidden">
+      Timu B
+    </div><div role="gridcell" style="width:4rem" class="shrink-0 truncate px-2 text-muted-foreground tabular-nums @max-lg:hidden text-end">
+      
+      0%
+    
+    </div>
+    <div role="gridcell" style="--level:1;--toggle:1" class="hidden basis-full ps-[calc(--spacing(2)+var(--level)*--spacing(2)+var(--toggle)*--spacing(6))] pe-3 text-xs text-muted-foreground @max-lg:grid @max-lg:gap-1">
+      
+      <div class="grid gap-1 [--tone:var(--chart-2)]">
+        <span>
+          
+          14 Sep – 9 Okt, 0% imekamilika
+        </span>
+        <span aria-hidden="true" class="h-1 overflow-hidden rounded-full bg-[color-mix(in_oklab,var(--tone)_22%,var(--gantt-surface))]">
+          <span class="block h-full bg-(--tone)" style="width:0%"></span>
+        </span>
+      </div>
+      
+    </div>
+  </div>
+  <div role="gridcell" class="relative w-(--span) shrink-0 overflow-x-clip border-b group-last/row:border-b-0 @max-lg:hidden">
+    
+    <span phx-r class="sr-only">14 Sep 2026 hadi 9 Okt 2026, Siku 26, 0% imekamilika, baada ya Kuta, ilipangwa 31 Ago 2026 hadi 9 Okt 2026.</span>
+<span phx-r aria-hidden="true" data-gantt-planned style="--at:122;--days:40;top:37px" class="absolute start-[calc(var(--at)*var(--day)+1px)] h-[5px] w-[max(calc(var(--days)*var(--day)-2px),5px)] rounded-full bg-muted-foreground/70"></span>
+<div phx-r id="gantt-construction-bar-roof" data-gantt-bar="roof" data-label="Paa" data-at="136" data-days="26" data-start="2026-09-14" data-end="2026-10-09" data-progress="0" data-y="20" data-lane="48" data-tip="gantt-construction-bar-roof-tip" style="--at:136;--days:26;--progress:0%;top:6px;height:28px" class="group/bar absolute start-[calc(var(--at)*var(--day))] z-10 w-[max(calc(var(--days)*var(--day)),6px)] transition-[inset-inline-start,width] duration-(--motion-base) ease-enter group-data-still/gantt:transition-none data-held:z-20 data-held:transition-none rounded-sm [--tone:var(--chart-2)]">
+  
+  
+  <span class="absolute inset-x-px inset-y-0 overflow-hidden group-data-held/bar:shadow-md rounded-sm border border-(--tone) bg-[color-mix(in_oklab,var(--tone)_14%,var(--gantt-surface))]">
+    <span class="absolute inset-y-0 start-0 w-(--progress) bg-[color-mix(in_oklab,var(--tone)_34%,transparent)]"></span>
+  </span>
+  <span class="absolute inset-x-px inset-y-0 flex items-center overflow-hidden px-2 text-xs font-medium">
+    <span class="min-w-0 truncate">
+      Paa
+    </span>
+  </span>
+  
+  
+  
+</div>
+<div phx-r id="gantt-construction-bar-roof-tip" data-gantt-tip popover="manual" role="tooltip" class="fixed inset-auto m-0 w-max max-w-72 cursor-default rounded-md border bg-popover p-3 text-xs text-popover-foreground shadow-md transition-opacity duration-(--motion-fast) ease-enter starting:opacity-0">
+  <p phx-r class="text-sm font-medium">Paa</p>
+<p phx-r class="mt-1 tabular-nums">14 Sep 2026 hadi 9 Okt 2026</p>
+<p phx-r class="mt-1 text-muted-foreground">Siku 26, 0% imekamilika, baada ya Kuta, ilipangwa 31 Ago 2026 hadi 9 Okt 2026</p>
+
+</div>
+  </div>
+</div><div phx-r id="gantt-construction-row-dry" role="row" tabindex="-1" data-gantt-row="dry" aria-level="2" aria-posinset="3" aria-setsize="3" style="--row:48px" class="group/row relative flex h-(--row) outline-hidden hover:bg-foreground/3 [&amp;[hidden]]:hidden @max-lg:h-auto @max-lg:min-h-12">
+  <div data-gantt-names class="sticky start-0 z-20 flex w-(--gantt-names) shrink-0 items-center border-e border-b bg-(--gantt-surface) group-last/row:border-b-0 group-hover/row:bg-[color-mix(in_oklab,var(--foreground)_3%,var(--gantt-surface))] group-aria-selected/row:bg-accent group-focus-visible/row:outline-2 group-focus-visible/row:-outline-offset-2 group-focus-visible/row:outline-ring @max-lg:w-full @max-lg:flex-wrap @max-lg:content-center @max-lg:border-e-0 @max-lg:py-2">
+    <div role="rowheader" data-gantt-name style="--level:1" class="flex min-w-0 flex-1 items-center gap-1.5 pe-2 ps-[calc(--spacing(3)+var(--level)*--spacing(4))] @max-lg:ps-[calc(--spacing(2)+var(--level)*--spacing(2))] @max-lg:basis-full">
+      
+      <span aria-hidden="true" class="-ms-1.5 w-6 shrink-0"></span>
+      <span class="min-w-0 flex-1 truncate " title="Paa limefungwa">
+        Paa limefungwa
+      </span>
+      
+    </div>
+    <div role="gridcell" style="width:5rem" class="shrink-0 truncate px-2 text-muted-foreground tabular-nums @max-lg:hidden">
+      
+    </div><div role="gridcell" style="width:4rem" class="shrink-0 truncate px-2 text-muted-foreground tabular-nums @max-lg:hidden text-end">
+      
+      
+    
+    </div>
+    <div role="gridcell" style="--level:1;--toggle:1" class="hidden basis-full ps-[calc(--spacing(2)+var(--level)*--spacing(2)+var(--toggle)*--spacing(6))] pe-3 text-xs text-muted-foreground @max-lg:grid @max-lg:gap-1">
+      
+      <div class="grid gap-1 [--tone:var(--chart-2)]">
+        <span>
+          
+          12 Okt
+        </span>
+        
+      </div>
+      
+    </div>
+  </div>
+  <div role="gridcell" class="relative w-(--span) shrink-0 overflow-x-clip border-b group-last/row:border-b-0 @max-lg:hidden">
+    
+    <span phx-r class="sr-only">12 Okt 2026, hatua muhimu, baada ya Paa.</span>
+
+<div phx-r id="gantt-construction-bar-dry" data-gantt-bar="dry" data-label="Paa limefungwa" data-at="164" data-days="1" data-start="2026-10-12" data-end="2026-10-12" data-y="20" data-lane="48" data-milestone data-tip="gantt-construction-bar-dry-tip" style="--at:164;--days:1;--progress:0%;top:6px;height:28px" class="group/bar absolute start-[calc(var(--at)*var(--day))] z-10 w-[max(calc(var(--days)*var(--day)),6px)] transition-[inset-inline-start,width] duration-(--motion-base) ease-enter group-data-still/gantt:transition-none data-held:z-20 data-held:transition-none rounded-sm [--tone:var(--chart-2)]">
+  <span class="absolute start-1/2 top-1/2 size-3.5 -translate-x-1/2 -translate-y-1/2 rotate-45 rtl:translate-x-1/2 group-data-held/bar:shadow-md bg-(--tone)"></span>
+  
+  
+  
+  <span data-gantt-beside class="pointer-events-none absolute top-1/2 -translate-y-1/2 text-xs whitespace-nowrap data-flip:start-auto data-flip:ms-0 start-1/2 ms-6 data-flip:end-1/2 data-flip:me-6">
+    Paa limefungwa
+  </span>
+  
+  
+</div>
+<div phx-r id="gantt-construction-bar-dry-tip" data-gantt-tip popover="manual" role="tooltip" class="fixed inset-auto m-0 w-max max-w-72 cursor-default rounded-md border bg-popover p-3 text-xs text-popover-foreground shadow-md transition-opacity duration-(--motion-fast) ease-enter starting:opacity-0">
+  <p phx-r class="text-sm font-medium">Paa limefungwa</p>
+<p phx-r class="mt-1 tabular-nums">12 Okt 2026</p>
+<p phx-r class="mt-1 text-muted-foreground">hatua muhimu, baada ya Paa</p>
+
+</div>
+  </div>
+</div><div phx-r id="gantt-construction-row-inside" role="row" tabindex="-1" data-gantt-row="inside" aria-level="1" aria-posinset="3" aria-setsize="3" aria-expanded="true" style="--row:48px" class="group/row relative flex h-(--row) outline-hidden hover:bg-foreground/3 [&amp;[hidden]]:hidden @max-lg:h-auto @max-lg:min-h-12">
+  <div data-gantt-names class="sticky start-0 z-20 flex w-(--gantt-names) shrink-0 items-center border-e border-b bg-(--gantt-surface) group-last/row:border-b-0 group-hover/row:bg-[color-mix(in_oklab,var(--foreground)_3%,var(--gantt-surface))] group-aria-selected/row:bg-accent group-focus-visible/row:outline-2 group-focus-visible/row:-outline-offset-2 group-focus-visible/row:outline-ring @max-lg:w-full @max-lg:flex-wrap @max-lg:content-center @max-lg:border-e-0 @max-lg:py-2">
+    <div role="rowheader" data-gantt-name style="--level:0" class="flex min-w-0 flex-1 items-center gap-1.5 pe-2 ps-[calc(--spacing(3)+var(--level)*--spacing(4))] @max-lg:ps-[calc(--spacing(2)+var(--level)*--spacing(2))] @max-lg:basis-full">
+      <span data-gantt-toggle aria-hidden="true" class="-ms-1.5 flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-sm text-muted-foreground hover:text-foreground">
+        <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 transition-transform duration-(--motion-fast) group-aria-expanded/row:rotate-90 rtl:-scale-x-100 rtl:group-aria-expanded/row:-rotate-90" aria-hidden="true">
+  
+  <path phx-r d="m9 18 6-6-6-6"></path>
+
+</svg>
+      </span>
+      
+      <span class="min-w-0 flex-1 truncate font-medium" title="Ndani">
+        Ndani
+      </span>
+      
+    </div>
+    <div role="gridcell" style="width:5rem" class="shrink-0 truncate px-2 text-muted-foreground tabular-nums @max-lg:hidden">
+      
+    </div><div role="gridcell" style="width:4rem" class="shrink-0 truncate px-2 text-muted-foreground tabular-nums @max-lg:hidden text-end">
+      
+      
+    
+    </div>
+    <div role="gridcell" style="--level:0;--toggle:1" class="hidden basis-full ps-[calc(--spacing(2)+var(--level)*--spacing(2)+var(--toggle)*--spacing(6))] pe-3 text-xs text-muted-foreground @max-lg:grid @max-lg:gap-1">
+      
+      <div class="grid gap-1 [--tone:var(--primary)]">
+        <span>
+          
+          13 Okt – 18 Des
+        </span>
+        
+      </div>
+      
+    </div>
+  </div>
+  <div role="gridcell" class="relative w-(--span) shrink-0 overflow-x-clip border-b group-last/row:border-b-0 @max-lg:hidden">
+    
+    <span phx-r class="sr-only">13 Okt 2026 hadi 18 Des 2026, Siku 67, ilipangwa 12 Okt 2026 hadi 18 Des 2026.</span>
+<span phx-r aria-hidden="true" data-gantt-planned style="--at:164;--days:68;top:37px" class="absolute start-[calc(var(--at)*var(--day)+1px)] h-[5px] w-[max(calc(var(--days)*var(--day)-2px),5px)] rounded-full bg-muted-foreground/70"></span>
+<div phx-r id="gantt-construction-bar-inside" data-gantt-bar="inside" data-label="Ndani" data-at="165" data-days="67" data-start="2026-10-13" data-end="2026-12-18" data-y="20" data-lane="48" data-summary data-tip="gantt-construction-bar-inside-tip" style="--at:165;--days:67;--progress:0%;top:6px;height:28px" class="group/bar absolute start-[calc(var(--at)*var(--day))] z-10 w-[max(calc(var(--days)*var(--day)),6px)] transition-[inset-inline-start,width] duration-(--motion-base) ease-enter group-data-still/gantt:transition-none data-held:z-20 data-held:transition-none rounded-sm [--tone:var(--primary)]">
+  
+  <span class="absolute inset-x-0 top-1/2 h-2.5 -translate-y-1/2 bg-[color-mix(in_oklab,var(--foreground)_45%,var(--gantt-surface))] [clip-path:polygon(0_0,100%_0,100%_100%,calc(100%-5px)_55%,5px_55%,0_100%)]">
+    <span class="block h-full w-(--progress) bg-foreground"></span>
+  </span>
+  
+  
+  
+  
+  
+</div>
+<div phx-r id="gantt-construction-bar-inside-tip" data-gantt-tip popover="manual" role="tooltip" class="fixed inset-auto m-0 w-max max-w-72 cursor-default rounded-md border bg-popover p-3 text-xs text-popover-foreground shadow-md transition-opacity duration-(--motion-fast) ease-enter starting:opacity-0">
+  <p phx-r class="text-sm font-medium">Ndani</p>
+<p phx-r class="mt-1 tabular-nums">13 Okt 2026 hadi 18 Des 2026</p>
+<p phx-r class="mt-1 text-muted-foreground">Siku 67, ilipangwa 12 Okt 2026 hadi 18 Des 2026</p>
+
+</div>
+  </div>
+</div><div phx-r id="gantt-construction-row-pipes" role="row" tabindex="-1" data-gantt-row="pipes" aria-level="2" aria-posinset="1" aria-setsize="2" style="--row:48px" class="group/row relative flex h-(--row) outline-hidden hover:bg-foreground/3 [&amp;[hidden]]:hidden @max-lg:h-auto @max-lg:min-h-12">
+  <div data-gantt-names class="sticky start-0 z-20 flex w-(--gantt-names) shrink-0 items-center border-e border-b bg-(--gantt-surface) group-last/row:border-b-0 group-hover/row:bg-[color-mix(in_oklab,var(--foreground)_3%,var(--gantt-surface))] group-aria-selected/row:bg-accent group-focus-visible/row:outline-2 group-focus-visible/row:-outline-offset-2 group-focus-visible/row:outline-ring @max-lg:w-full @max-lg:flex-wrap @max-lg:content-center @max-lg:border-e-0 @max-lg:py-2">
+    <div role="rowheader" data-gantt-name style="--level:1" class="flex min-w-0 flex-1 items-center gap-1.5 pe-2 ps-[calc(--spacing(3)+var(--level)*--spacing(4))] @max-lg:ps-[calc(--spacing(2)+var(--level)*--spacing(2))] @max-lg:basis-full">
+      
+      <span aria-hidden="true" class="-ms-1.5 w-6 shrink-0"></span>
+      <span class="min-w-0 flex-1 truncate " title="Maji na umeme">
+        Maji na umeme
+      </span>
+      
+    </div>
+    <div role="gridcell" style="width:5rem" class="shrink-0 truncate px-2 text-muted-foreground tabular-nums @max-lg:hidden">
+      Timu C
+    </div><div role="gridcell" style="width:4rem" class="shrink-0 truncate px-2 text-muted-foreground tabular-nums @max-lg:hidden text-end">
+      
+      
+    
+    </div>
+    <div role="gridcell" style="--level:1;--toggle:1" class="hidden basis-full ps-[calc(--spacing(2)+var(--level)*--spacing(2)+var(--toggle)*--spacing(6))] pe-3 text-xs text-muted-foreground @max-lg:grid @max-lg:gap-1">
+      
+      <div class="grid gap-1 [--tone:var(--chart-3)]">
+        <span>
+          
+          13 Okt – 20 Nov
+        </span>
+        
+      </div>
+      
+    </div>
+  </div>
+  <div role="gridcell" class="relative w-(--span) shrink-0 overflow-x-clip border-b group-last/row:border-b-0 @max-lg:hidden">
+    
+    <span phx-r class="sr-only">13 Okt 2026 hadi 20 Nov 2026, Siku 39, baada ya Paa limefungwa, ilipangwa 12 Okt 2026 hadi 20 Nov 2026.</span>
+<span phx-r aria-hidden="true" data-gantt-planned style="--at:164;--days:40;top:37px" class="absolute start-[calc(var(--at)*var(--day)+1px)] h-[5px] w-[max(calc(var(--days)*var(--day)-2px),5px)] rounded-full bg-muted-foreground/70"></span>
+<div phx-r id="gantt-construction-bar-pipes" data-gantt-bar="pipes" data-label="Maji na umeme" data-at="165" data-days="39" data-start="2026-10-13" data-end="2026-11-20" data-y="20" data-lane="48" data-tip="gantt-construction-bar-pipes-tip" style="--at:165;--days:39;--progress:0%;top:6px;height:28px" class="group/bar absolute start-[calc(var(--at)*var(--day))] z-10 w-[max(calc(var(--days)*var(--day)),6px)] transition-[inset-inline-start,width] duration-(--motion-base) ease-enter group-data-still/gantt:transition-none data-held:z-20 data-held:transition-none rounded-sm [--tone:var(--chart-3)]">
+  
+  
+  <span class="absolute inset-x-px inset-y-0 overflow-hidden group-data-held/bar:shadow-md rounded-sm border border-(--tone) bg-[color-mix(in_oklab,var(--tone)_14%,var(--gantt-surface))]">
+    
+  </span>
+  <span class="absolute inset-x-px inset-y-0 flex items-center overflow-hidden px-2 text-xs font-medium">
+    <span class="min-w-0 truncate">
+      Maji na umeme
+    </span>
+  </span>
+  
+  
+  
+</div>
+<div phx-r id="gantt-construction-bar-pipes-tip" data-gantt-tip popover="manual" role="tooltip" class="fixed inset-auto m-0 w-max max-w-72 cursor-default rounded-md border bg-popover p-3 text-xs text-popover-foreground shadow-md transition-opacity duration-(--motion-fast) ease-enter starting:opacity-0">
+  <p phx-r class="text-sm font-medium">Maji na umeme</p>
+<p phx-r class="mt-1 tabular-nums">13 Okt 2026 hadi 20 Nov 2026</p>
+<p phx-r class="mt-1 text-muted-foreground">Siku 39, baada ya Paa limefungwa, ilipangwa 12 Okt 2026 hadi 20 Nov 2026</p>
+
+</div>
+  </div>
+</div><div phx-r id="gantt-construction-row-floors" role="row" tabindex="-1" data-gantt-row="floors" aria-level="2" aria-posinset="2" aria-setsize="2" style="--row:48px" class="group/row relative flex h-(--row) outline-hidden hover:bg-foreground/3 [&amp;[hidden]]:hidden @max-lg:h-auto @max-lg:min-h-12">
+  <div data-gantt-names class="sticky start-0 z-20 flex w-(--gantt-names) shrink-0 items-center border-e border-b bg-(--gantt-surface) group-last/row:border-b-0 group-hover/row:bg-[color-mix(in_oklab,var(--foreground)_3%,var(--gantt-surface))] group-aria-selected/row:bg-accent group-focus-visible/row:outline-2 group-focus-visible/row:-outline-offset-2 group-focus-visible/row:outline-ring @max-lg:w-full @max-lg:flex-wrap @max-lg:content-center @max-lg:border-e-0 @max-lg:py-2">
+    <div role="rowheader" data-gantt-name style="--level:1" class="flex min-w-0 flex-1 items-center gap-1.5 pe-2 ps-[calc(--spacing(3)+var(--level)*--spacing(4))] @max-lg:ps-[calc(--spacing(2)+var(--level)*--spacing(2))] @max-lg:basis-full">
+      
+      <span aria-hidden="true" class="-ms-1.5 w-6 shrink-0"></span>
+      <span class="min-w-0 flex-1 truncate " title="Sakafu na rangi">
+        Sakafu na rangi
+      </span>
+      
+    </div>
+    <div role="gridcell" style="width:5rem" class="shrink-0 truncate px-2 text-muted-foreground tabular-nums @max-lg:hidden">
+      Timu C
+    </div><div role="gridcell" style="width:4rem" class="shrink-0 truncate px-2 text-muted-foreground tabular-nums @max-lg:hidden text-end">
+      
+      
+    
+    </div>
+    <div role="gridcell" style="--level:1;--toggle:1" class="hidden basis-full ps-[calc(--spacing(2)+var(--level)*--spacing(2)+var(--toggle)*--spacing(6))] pe-3 text-xs text-muted-foreground @max-lg:grid @max-lg:gap-1">
+      
+      <div class="grid gap-1 [--tone:var(--chart-3)]">
+        <span>
+          
+          23 Nov – 18 Des
+        </span>
+        
+      </div>
+      
+    </div>
+  </div>
+  <div role="gridcell" class="relative w-(--span) shrink-0 overflow-x-clip border-b group-last/row:border-b-0 @max-lg:hidden">
+    
+    <span phx-r class="sr-only">23 Nov 2026 hadi 18 Des 2026, Siku 26, haina uhakika, baada ya Maji na umeme, ilipangwa 23 Nov 2026 hadi 18 Des 2026.</span>
+<span phx-r aria-hidden="true" data-gantt-planned style="--at:206;--days:26;top:37px" class="absolute start-[calc(var(--at)*var(--day)+1px)] h-[5px] w-[max(calc(var(--days)*var(--day)-2px),5px)] rounded-full bg-muted-foreground/70"></span>
+<div phx-r id="gantt-construction-bar-floors" data-gantt-bar="floors" data-label="Sakafu na rangi" data-at="206" data-days="26" data-start="2026-11-23" data-end="2026-12-18" data-y="20" data-lane="48" data-tip="gantt-construction-bar-floors-tip" style="--at:206;--days:26;--progress:0%;top:6px;height:28px" class="group/bar absolute start-[calc(var(--at)*var(--day))] z-10 w-[max(calc(var(--days)*var(--day)),6px)] transition-[inset-inline-start,width] duration-(--motion-base) ease-enter group-data-still/gantt:transition-none data-held:z-20 data-held:transition-none rounded-sm [--tone:var(--chart-3)]">
+  
+  
+  <span class="absolute inset-x-px inset-y-0 overflow-hidden group-data-held/bar:shadow-md rounded-sm border border-dashed border-(--tone) bg-[repeating-linear-gradient(-45deg_in_srgb,color-mix(in_oklab,var(--tone)_30%,var(--gantt-surface))_0_4px,var(--gantt-surface)_4px_9px)]">
+    
+  </span>
+  <span class="absolute inset-x-px inset-y-0 flex items-center overflow-hidden px-2 text-xs font-medium">
+    <span class="min-w-0 truncate">
+      Sakafu na rangi
+    </span>
+  </span>
+  
+  
+  
+</div>
+<div phx-r id="gantt-construction-bar-floors-tip" data-gantt-tip popover="manual" role="tooltip" class="fixed inset-auto m-0 w-max max-w-72 cursor-default rounded-md border bg-popover p-3 text-xs text-popover-foreground shadow-md transition-opacity duration-(--motion-fast) ease-enter starting:opacity-0">
+  <p phx-r class="text-sm font-medium">Sakafu na rangi</p>
+<p phx-r class="mt-1 tabular-nums">23 Nov 2026 hadi 18 Des 2026</p>
+<p phx-r class="mt-1 text-muted-foreground">Siku 26, haina uhakika, baada ya Maji na umeme, ilipangwa 23 Nov 2026 hadi 18 Des 2026</p>
+
+</div>
+  </div>
+</div>
+      </div>
+    </div>
+  </div>
+  
+  
+  
+</div>
+
+</div>
+</main>
+<section phx-r id="toaster" role="region" aria-label="Arifa" aria-live="polite" aria-relevant="additions text" aria-atomic="false" phx-hook="MojaUI.Components.Sonner.Sonner" data-slot="toaster" data-position="bottom-end" data-y="bottom" data-duration="4000" data-visible="3" class="pointer-events-none fixed z-50 w-[356px] max-w-[calc(100vw-2rem)] bottom-4 end-4 sm:bottom-6 sm:end-6">
+  <ol id="toaster-list" phx-update="ignore" data-slot="toaster-list" class="flex flex-col gap-[14px] ">
+  </ol>
+  <div id="toaster-flash" hidden>
+    
+  </div>
+  <template data-part="toast">
+    <li data-slot="toast" data-state="opening" tabindex="0" class="pointer-events-auto relative flex w-full items-center gap-1.5 rounded-lg border bg-popover p-4 text-[13px] text-popover-foreground shadow-lg transition-[opacity,translate,scale] duration-(--motion-base) ease-enter motion-reduce:transition-none data-[state=opening]:translate-y-4 data-[state=opening]:opacity-0 in-data-[y=top]:data-[state=opening]:-translate-y-4 data-[state=closed]:scale-97 data-[state=closed]:opacity-0">
+      <span data-part="icon" class="flex shrink-0 items-center" hidden></span>
+      <div class="flex min-w-0 flex-1 flex-col gap-0.5">
+        <div data-slot="toast-title" class="font-medium leading-normal"></div>
+        <div data-slot="toast-description" class="leading-snug text-muted-foreground" hidden>
+        </div>
+      </div>
+      <button type="button" data-slot="toast-action" class="inline-flex items-center justify-center font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) bg-secondary text-secondary-foreground hover:bg-secondary/80 h-6 gap-1 rounded-sm px-2 text-xs has-[&gt;svg]:px-1.5 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-3 ms-auto shrink-0" hidden></button>
+      <button type="button" data-slot="toast-close" aria-label="Funga" class="inline-flex size-6 shrink-0 items-center justify-center rounded-sm text-muted-foreground opacity-70 transition-opacity hover:bg-accent hover:text-accent-foreground hover:opacity-100 motion-reduce:transition-none">
+        <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0" aria-hidden="true">
+  
+  <path phx-r d="M18 6 6 18"></path>
+  <path phx-r d="m6 6 12 12"></path>
+
+</svg>
+      </button>
+    </li>
+  </template>
+  <template data-icon="success"><svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 size-4.5 stroke-popover fill-success" aria-hidden="true">
+  
+  <circle phx-r cx="12" cy="12" r="10"></circle>
+  <path phx-r d="m16 9-5.5 5.5L8 12"></path>
+
+</svg></template>
+  <template data-icon="info"><svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 size-4.5 stroke-popover fill-info" aria-hidden="true">
+  
+  <circle phx-r cx="12" cy="12" r="10"></circle>
+  <path phx-r d="M12 16v-4"></path>
+  <path phx-r d="M12 8h.01"></path>
+
+</svg></template>
+  <template data-icon="warning"><svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 size-4.5 stroke-popover fill-warning" aria-hidden="true">
+  
+  <path phx-r d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"></path>
+  <path phx-r d="M12 9v4"></path>
+  <path phx-r d="M12 17h.01"></path>
+
+</svg></template>
+  <template data-icon="error"><svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 size-4.5 stroke-popover fill-destructive" aria-hidden="true">
+  
+  <circle phx-r cx="12" cy="12" r="10"></circle>
+  <path phx-r d="m15 9-6 6"></path>
+  <path phx-r d="m9 9 6 6"></path>
+
+</svg></template>
+  <template data-icon="loading">
+    <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 animate-spin motion-reduce:animate-none" aria-hidden="true">
+  
+  <path phx-r d="M21 12a9 9 0 1 1-6.219-8.56"></path>
+
+</svg>
+  </template>
+</section>
+
+
+</div>
+  <script type="application/json" id="moja-static">{"code":false,"vsn":"1.2.18","search":false,"base":"/mojaui","backends":["Elixir.MojaUIDocs.Gettext","Elixir.MojaUI.Host.Gettext"],"files":{"search-en.json":"assets/search-en-2137d6d754.json","search-sw.json":"assets/search-sw-8713a57953.json"},"page":{"id":"phx-page-0","session":["m","locale","sw"],"title":"Iliyopangwa na halisi","parts":[],"paths":[["/examples/gantt/construction",["m","component","gantt","example","construction"]]],"own":false,"view":["a","Elixir.MojaUIDocs.Static.Page"]},"locale":"sw","bar":false,"recorded":[],"shared":["/mojaui/assets/js/site-b033bcab8b.js","/mojaui/assets/js/site-sw-51d025bbd7.js"]}</script></body>
+</html>

@@ -71,6 +71,235 @@ Kichwa ni `div`. Kikiwa ni kichwa cha ukurasa, ongeza `role="heading"` na `aria-
 
 ## Mifano
 
+### Nyuso
+
+Yenye kivuli, yenye mstari tu, yenye rangi hafifu, na kama fremu.
+
+```elixir
+defmodule MyAppWeb.CardVariants do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Card
+
+  defp surfaces do
+    [
+      {"default", "Shadow"},
+      {"outline", "Line"},
+      {"muted", "Quiet"},
+      {"frame", "Frame"}
+    ]
+  end
+
+  def render(assigns) do
+    ~H"""
+    <div id={@id} class="grid w-full max-w-3xl gap-6 p-6 sm:grid-cols-2">
+      <.card :for={{variant, title} <- surfaces()} variant={variant}>
+        <.card_header>
+          <.card_title>{title}</.card_title>
+          <.card_description>
+            Outstanding on the main account
+          </.card_description>
+        </.card_header>
+        <.card_content>
+          <p class="text-2xl font-semibold tabular-nums">{"TZS 1,240,000"}</p>
+        </.card_content>
+      </.card>
+    </div>
+    """
+  end
+end
+```
+
+### Paneli ndani ya fremu
+
+Kila card_content ni paneli yake juu ya sinia tulivu.
+
+```elixir
+defmodule MyAppWeb.CardFrame do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Badge
+  import MyAppWeb.Components.UI.Button
+  import MyAppWeb.Components.UI.Card
+  import MyAppWeb.Components.UI.Icon
+  import MyAppWeb.Components.UI.IconTile
+
+  def render(assigns) do
+    ~H"""
+    <div id={@id} class="flex w-full justify-center p-6">
+      <.card variant="frame" class="w-full max-w-md">
+        <.card_header class="flex items-center justify-between">
+          <.card_title>Ways to pay</.card_title>
+          <.card_action>
+            <.button variant="outline" size="sm">
+              <.icon name="plus" />Add
+            </.button>
+          </.card_action>
+        </.card_header>
+        <.card_content class="flex items-center gap-3 text-sm">
+          <.icon_tile><.icon name="phone" /></.icon_tile>
+          <div class="min-w-0 flex-1">
+            <p class="font-medium">Mobile money</p>
+            <p class="text-muted-foreground">{"•••• 4821"}</p>
+          </div>
+          <.badge variant="success">Default</.badge>
+        </.card_content>
+        <.card_content class="flex items-center gap-3 text-sm">
+          <.icon_tile><.icon name="credit-card" /></.icon_tile>
+          <div class="min-w-0 flex-1">
+            <p class="font-medium">Bank card</p>
+            <p class="text-muted-foreground">{"•••• 0934"}</p>
+          </div>
+          <.badge variant="warning">Expires soon</.badge>
+        </.card_content>
+        <.card_footer class="text-sm text-muted-foreground">
+          Payments are taken on the first of the month.
+        </.card_footer>
+      </.card>
+    </div>
+    """
+  end
+end
+```
+
+### Mpango na matumizi
+
+Takwimu dhidi ya kikomo chake, kisha inaundwa na nini.
+
+```elixir
+defmodule MyAppWeb.CardUsage do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Button
+  import MyAppWeb.Components.UI.Card
+  import MyAppWeb.Components.UI.Progress
+
+  def render(assigns) do
+    ~H"""
+    <div id={@id} class="flex w-full justify-center p-6">
+      <.card variant="frame" class="w-full max-w-md">
+        <.card_header class="flex items-center justify-between">
+          <.card_title>Three days left this month</.card_title>
+          <.card_action>
+            <.button variant="outline" size="sm">Change plan</.button>
+          </.card_action>
+        </.card_header>
+        <.card_content class="grid gap-4">
+          <div class="grid gap-2">
+            <div class="flex items-baseline justify-between gap-4">
+              <span class="text-sm text-muted-foreground">Messages sent</span>
+              <span class="font-semibold tabular-nums">{"9,040 / 10,000"}</span>
+            </div>
+            <.progress value={90.4} label="Messages sent" />
+          </div>
+          <dl class="grid gap-2 border-t pt-4 text-sm">
+            <div class="flex justify-between gap-4">
+              <dt class="text-muted-foreground">Reminders</dt>
+              <dd class="tabular-nums">{"5,210"}</dd>
+            </div>
+            <div class="flex justify-between gap-4">
+              <dt class="text-muted-foreground">Receipts</dt>
+              <dd class="tabular-nums">{"2,730"}</dd>
+            </div>
+            <div class="flex justify-between gap-4">
+              <dt class="text-muted-foreground">Replies</dt>
+              <dd class="tabular-nums">{"1,100"}</dd>
+            </div>
+          </dl>
+        </.card_content>
+      </.card>
+    </div>
+    """
+  end
+end
+```
+
+### Kigae, maandishi na kiungo
+
+Safu ya kadi, kila moja inaelekeza mahali.
+
+```elixir
+defmodule MyAppWeb.CardFeature do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Card
+  import MyAppWeb.Components.UI.Icon
+  import MyAppWeb.Components.UI.IconTile
+
+  defp features do
+    [
+      {"send", "Reminders",
+       "A message goes out before an invoice is due."},
+      {"chart-column", "Reports",
+       "See what came in, by week and by month."},
+      {"users", "Team",
+       "Each person sees only what they need."}
+    ]
+  end
+
+  def render(assigns) do
+    ~H"""
+    <div id={@id} class="grid w-full max-w-3xl gap-4 p-6 sm:grid-cols-3">
+      <.card :for={{icon, title, text} <- features()} variant="outline" size="sm">
+        <.card_content class="flex h-full flex-col items-start gap-3 text-sm">
+          <.icon_tile variant="soft"><.icon name={icon} /></.icon_tile>
+          <p class="font-medium">{title}</p>
+          <p class="text-muted-foreground">{text}</p>
+          <a
+            href="#"
+            aria-label={gettext("Read more: %{title}", title: title)}
+            class="mt-auto inline-flex items-center gap-1 font-medium text-primary underline-offset-4 hover:underline"
+          >
+            Read more
+            <.icon name="chevron-right" class="size-3.5 rtl:-scale-x-100" />
+          </a>
+        </.card_content>
+      </.card>
+    </div>
+    """
+  end
+end
+```
+
+### Rundo la kadi
+
+Kingo mbili nyuma ya kadi zinaonyesha kuna nyingine zinafuata.
+
+```elixir
+defmodule MyAppWeb.CardDeck do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Button
+  import MyAppWeb.Components.UI.Card
+
+  def render(assigns) do
+    ~H"""
+    <div id={@id} class="flex w-full justify-center p-6 pb-10">
+      <div class="relative w-full max-w-sm">
+        <div aria-hidden="true" class="absolute inset-x-6 -bottom-4 h-12 rounded-xl border bg-card">
+        </div>
+        <div aria-hidden="true" class="absolute inset-x-3 -bottom-2 h-12 rounded-xl border bg-card">
+        </div>
+        <.card class="relative">
+          <.card_header>
+            <.card_title>Approve a payment</.card_title>
+            <.card_description>1 of 3 waiting for you</.card_description>
+          </.card_header>
+          <.card_content>
+            <p class="text-2xl font-semibold tabular-nums">{"TZS 350,000"}</p>
+          </.card_content>
+          <.card_footer class="gap-2">
+            <.button>Approve</.button>
+            <.button variant="outline">Later</.button>
+          </.card_footer>
+        </.card>
+      </div>
+    </div>
+    """
+  end
+end
+```
+
 ### Na kitendo
 
 card_action hukaa mwishoni mwa kichwa.
@@ -257,6 +486,108 @@ defmodule MyAppWeb.CardPlain do
 end
 ```
 
+### Kadi ambayo ni kiungo
+
+Kiungo cha kichwa kinafunika kadi, na kitufe kinabaki juu yake.
+
+```elixir
+defmodule MyAppWeb.CardLink do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Card
+  import MyAppWeb.Components.UI.Button
+
+  @impl true
+  def render(assigns) do
+    ~H"""
+    <div id={@id} class="grid w-full max-w-2xl gap-4 sm:grid-cols-2">
+      <.card :for={n <- [1042, 1043]} interactive size="sm">
+        <.card_header>
+          <.card_title href={"#order-#{n}"}>
+            {gettext("Order %{number}", number: n)}
+          </.card_title>
+          <.card_description>Order placed and paid.</.card_description>
+          <.card_action>
+            <.button size="sm" variant="outline">Track</.button>
+          </.card_action>
+        </.card_header>
+      </.card>
+    </div>
+    """
+  end
+end
+```
+
+### Kadi inayojitokeza
+
+Mstari wa rangi kwa ile ya kutazamwa. Maneno yanasema kwa nini.
+
+```elixir
+defmodule MyAppWeb.CardTones do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Card
+
+  @impl true
+  def render(assigns) do
+    ~H"""
+    <div id={@id} class="grid w-full max-w-3xl gap-4 sm:grid-cols-3">
+      <.card
+        :for={
+          {tone, title, text} <- [
+            {"primary", "Monthly", "Our suggestion"},
+            {"success", "Payment", "Paid"},
+            {"destructive", "Upload stopped", "Try again"}
+          ]
+        }
+        tone={tone}
+        size="sm"
+        animate
+      >
+        <.card_header>
+          <.card_title>{title}</.card_title>
+          <.card_description>{text}</.card_description>
+        </.card_header>
+      </.card>
+    </div>
+    """
+  end
+end
+```
+
+### Mwendo chini ya kielekezi
+
+Ya kwanza inapanda kidogo, na mwanga unafuata kielekezi kwenye ya pili. Kibodi inafanya vivyo hivyo.
+
+```elixir
+defmodule MyAppWeb.CardHover do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Card
+  import MyAppWeb.Components.UI.Icon
+  import MyAppWeb.Components.UI.IconTile
+
+  @impl true
+  def render(assigns) do
+    ~H"""
+    <div id={@id} class="grid w-full max-w-2xl gap-4 p-4 sm:grid-cols-2">
+      <.card :for={hover <- ["lift", "light"]} id={"card-#{hover}"} hover={hover} size="sm">
+        <.card_header>
+          <.card_title href={"#card-#{hover}"}>
+            Order placed and paid.
+          </.card_title>
+          <.card_description>Added to the main account</.card_description>
+          <.card_action>
+            <.icon_tile hover="tilt" variant="soft"><.icon name="package" /></.icon_tile>
+          </.card_action>
+        </.card_header>
+      </.card>
+    </div>
+    """
+  end
+end
+```
+
 ### Kulia kwenda kushoto
 
 Kitendo cha kichwa kinahamia kushoto.
@@ -289,7 +620,7 @@ end
 
 ## Kuhusu
 
-HTML tu, hakuna JavaScript. Sehemu saba, kama shadcn/ui new-york v4: `card/1`, `card_header/1`, `card_title/1`, `card_description/1`, `card_action/1`, `card_content/1` na `card_footer/1`. Tumia unazohitaji.
+HTML tu, hakuna JavaScript, isipokuwa kwa `hover="light"`. Sehemu saba, kama shadcn/ui new-york v4: `card/1`, `card_header/1`, `card_title/1`, `card_description/1`, `card_action/1`, `card_content/1` na `card_footer/1`. Tumia unazohitaji.
 
 ```heex
 <.card class="w-96">
@@ -306,9 +637,30 @@ HTML tu, hakuna JavaScript. Sehemu saba, kama shadcn/ui new-york v4: `card/1`, `
 </.card>
 ```
 
-`card_action` iko mwishoni mwa kichwa, kando ya jina na maelezo. Kadi ina `rounded-xl`, mpaka na `shadow-sm`; kigezo kimoja, `--card-spacing`, ndicho nafasi ya juu, chini, kati na kando ya sehemu: 1.5rem, au 1rem kwa `size="sm"`. Weka yako kwa `class="[--card-spacing:1.25rem]"`. Sehemu unayoongeza mwenyewe hujipanga kwa `px-(--card-spacing)`.
+`variant` hubadilisha uso: `outline` haina kivuli, `muted` ni rangi tulivu bila mstari, na `frame` ni sinia tulivu ambalo kila `card_content` ni paneli iliyoinuka, na kichwa na sehemu ya chini vikiwa juu ya sinia. `card_content` yenye `class="p-0"` huacha orodha au jedwali kujaza paneli yake.
+
+`card_action` iko mwishoni mwa kichwa, kando ya jina na maelezo. Kadi ina `rounded-xl`, mpaka na `shadow-sm`; kigezo kimoja, `--card-spacing`, ndicho nafasi ya juu, chini, kati na kando ya sehemu: 1.5rem, au 1rem kwa `size="sm"` (1rem na 0.75rem ndani ya `frame`). Weka yako kwa `class="[--card-spacing:1.25rem]"`. Sehemu unayoongeza mwenyewe hujipanga kwa `px-(--card-spacing)`.
 
 Kichwa cha kadi ni `div`, kama kwenye shadcn. Pale ngazi ya kichwa inapohitajika kwa ukurasa, ipe: `<.card_title role="heading" aria-level="2">`.
+
+`tone` huchora mstari wa rangi kwenye kadi inayojitokeza, kama mpango unaoupendekeza: `primary`, `success` au `destructive`. Sema sababu kwa maneno pia. `animate` huifanya kadi iingie inapoonekana mara ya kwanza.
+
+`hover` huifanya kadi isogee chini ya kielekezi, na vivyo hivyo kibodi ikiwa ndani yake: `lift` huiinua kidogo, na `light` huacha mwanga laini ufuate kielekezi. `light` ina script ndogo na inahitaji `id`. Kadi yenye `overflow-hidden` isiinuke: kata picha iliyo ndani yake.
+
+### Kadi ambayo ni kiungo
+
+Ipe `card_title` `navigate`, `patch` au `href` na kiungo chake hufunika kadi nzima. Ukiwa na `interactive` kadi hujibu kielekezi: mstari na kivuli chake huongezeka kidogo. Hubaki mahali pake.
+
+```heex
+<.card interactive>
+  <.card_header>
+    <.card_title navigate="/orders/1042">Oda 1042</.card_title>
+    <.card_action><.button size="sm">Fuatilia</.button></.card_action>
+  </.card_header>
+</.card>
+```
+
+Vitufe vilivyo ndani ya `card_action` na `card_footer` hubaki juu ya kiungo hicho. Kidhibiti kilicho mahali pengine kwenye kadi kinahitaji `class="relative z-10"`.
 
 ## Marejeo ya API
 
@@ -316,6 +668,12 @@ Kichwa cha kadi ni `div`, kama kwenye shadcn. Pale ngazi ya kichwa inapohitajika
 
 | Sifa | Aina | Chaguo-msingi | Maelezo |
 | --- | --- | --- | --- |
+| `variant` | `"default" \| "outline" \| "muted" \| "frame"` | `"default"` | uso: `default`, `outline`, `muted` au `frame`. `frame`: sinia tulivu lenye kila `card_content` kama paneli iliyoinuka. Kwenye `card` tu. |
+| `tone` | `"none" \| "primary" \| "success" \| "destructive"` | `"none"` | mstari wa rangi kwa kadi inayojitokeza: `none`, `primary`, `success` au `destructive`. Kwenye `card` tu. |
+| `interactive` | `boolean` | `false` | mstari na kivuli hujibu kielekezi. Kwa kadi ambayo kichwa chake ni kiungo. Kwenye `card` tu. |
+| `hover` | `"none" \| "lift" \| "light"` | `"none"` | mwendo chini ya kielekezi na kitovu cha kibodi: `none`, `lift` au `light`. `light` inahitaji `id`. Kwenye `card` tu. |
+| `id` | `string` | `nil` | inahitajika na `hover="light"`. Kwenye `card` tu. |
+| `animate` | `boolean` | `false` | kadi huingia inapoonekana mara ya kwanza. Kwenye `card` tu. |
 | `size` | `"default" \| "sm"` | `"default"` | `sm` ina nafasi ndogo na kichwa kidogo, kwa ukurasa wenye kadi nyingi. Kwenye `card` tu. |
 | `class` | `any` | `nil` | madarasa ya ziada. Yanaunganishwa na ya kijenzi, na yako yanashinda. Inatumika kwenye kila sehemu. |
 | `rest` | `global` | `—` | sifa nyingine zinazopelekwa kwenye kipengele cha sehemu hiyo. Inatumika kwenye kila sehemu. |
@@ -339,6 +697,9 @@ Kichwa cha kadi ni `div`, kama kwenye shadcn. Pale ngazi ya kichwa inapohitajika
 
 | Sifa | Aina | Chaguo-msingi | Maelezo |
 | --- | --- | --- | --- |
+| `navigate` | `string` | `nil` | kichwa ni kiungo kinachohamia LiveView mpya. Kwenye `card_title` tu. |
+| `patch` | `string` | `nil` | kichwa ni kiungo kinachosasisha LiveView ya sasa. Kwenye `card_title` tu. |
+| `href` | `string` | `nil` | kichwa ni kiungo cha kawaida. Kwenye `card_title` tu. |
 | `class` | `any` | `nil` | madarasa ya ziada. Yanaunganishwa na ya kijenzi, na yako yanashinda. Inatumika kwenye kila sehemu. |
 | `rest` | `global` | `—` | sifa nyingine zinazopelekwa kwenye kipengele cha sehemu hiyo. Inatumika kwenye kila sehemu. |
 

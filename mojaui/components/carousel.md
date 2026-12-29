@@ -378,6 +378,81 @@ defmodule MyAppWeb.CarouselServerIndex do
 end
 ```
 
+### Dots
+
+A dot for each slide. Press one to go to its slide.
+
+```elixir
+defmodule MyAppWeb.CarouselDots do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Carousel
+
+  @impl true
+  def mount(socket), do: {:ok, assign(socket, :tick, 0)}
+
+  @impl true
+  def render(assigns) do
+    ~H"""
+    <div id={@id} data-tick={@tick} class="w-full max-w-xs p-6">
+      <.carousel id="carousel-dots" label="Photos with dots">
+        <.carousel_content>
+          <.carousel_item :for={n <- 1..5}>
+            <div class="flex aspect-video items-center justify-center rounded-xl border bg-card text-card-foreground shadow-sm">
+              <span class="text-4xl font-semibold">{n}</span>
+            </div>
+          </.carousel_item>
+        </.carousel_content>
+        <.carousel_dots count={5} />
+      </.carousel>
+    </div>
+    """
+  end
+end
+```
+
+### Small pictures
+
+The slide in view stands out, and the small pictures go to the others.
+
+```elixir
+defmodule MyAppWeb.CarouselThumbnails do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Carousel
+
+  @impl true
+  def render(assigns) do
+    ~H"""
+    <div id={@id} class="w-full max-w-md p-6">
+      <.carousel
+        id="carousel-thumbnails"
+        label="Photos with small pictures"
+        align="center"
+        effect="scale"
+        class="[--per-view:1.5]"
+      >
+        <.carousel_content>
+          <.carousel_item :for={n <- 1..5}>
+            <div class="flex aspect-video items-center justify-center rounded-xl border bg-card text-card-foreground shadow-sm">
+              <span class="text-4xl font-semibold">{n}</span>
+            </div>
+          </.carousel_item>
+        </.carousel_content>
+        <.carousel_thumbnails>
+          <.carousel_thumbnail :for={n <- 1..5} index={n - 1} hover="grow" class="size-10">
+            <span class="flex size-full items-center justify-center bg-card text-sm font-medium">
+              {n}
+            </span>
+          </.carousel_thumbnail>
+        </.carousel_thumbnails>
+      </.carousel>
+    </div>
+    """
+  end
+end
+```
+
 ### Right to left
 
 Slides run from right to left.
@@ -436,6 +511,27 @@ event back.
 - `loop` goes round: after the last slide comes the first. It needs two slides
   more than are in view; with fewer, the buttons scroll back instead.
 
+### Where you are
+
+`carousel_dots` draws a dot (or a `line`) for each slide and marks the one in view;
+a press goes to that slide. `carousel_thumbnails` holds small pictures that do the same:
+
+    <.carousel_dots count={length(@photos)} />
+
+    <.carousel_thumbnails>
+      <.carousel_thumbnail :for={{photo, i} <- Enum.with_index(@photos)} index={i}>
+        <img src={photo.small} alt="" />
+      </.carousel_thumbnail>
+    </.carousel_thumbnails>
+
+Both go inside the carousel, after `carousel_content`. With several slides in view the
+last ones never come first, so give `count` the places the row can stop at: 5 slides
+with 3 in view stop at 3.
+
+`effect` sets the slide in view apart from its neighbours, for a row where they
+show: `dim` makes them lighter, `scale` smaller too. It goes well with
+`align="center"`.
+
 ### Moving by itself
 
 `autoplay` is the time each slide stays, in milliseconds. It waits while the
@@ -481,6 +577,7 @@ one slide, except in a text field.
 | `value` | `integer` | `nil` | The slide to show, from 0. Changing it moves the carousel, and sends no event back. |
 | `per_view` | `1 \| 2 \| 3 \| 4 \| 5 \| 6` | `1` | How many slides are in view. A `basis-…` class on a `carousel_item` wins. |
 | `align` | `"start" \| "center"` | `"start"` | Where a slide rests: at the start, or in the middle. |
+| `effect` | `"none" \| "dim" \| "scale"` | `"none"` | How the neighbours of the slide in view look: lighter, or smaller too. |
 | `loop` | `boolean` | `false` | After the last slide comes the first. |
 | `autoplay` | `integer` | `nil` | Moves on by itself after so many milliseconds. Put a `carousel_play` inside. |
 | `on_change` | `any` | `nil` | An event name or a `%JS{}`, sent when the slide in view changes: `%{"id" => id, "value" => index}`. |
@@ -531,6 +628,42 @@ one slide, except in a text field.
 | `class` | `any` | `nil` |  |
 | `rest` | `global` | `—` |  |
 
+### `<.carousel_dots>`
+
+| Attribute | Type | Default | Description |
+| --- | --- | --- | --- |
+| `count` (Required) | `integer` | `—` | How many dots: the places the row can stop at. |
+| `variant` | `"dot" \| "line"` | `"dot"` | A `dot` that grows wide for the slide in view, or a `line` of one width. |
+| `label` | `string` | `nil` | The name of the group. Defaults to "Choose a slide" in the page's language. |
+| `class` | `any` | `nil` |  |
+| `rest` | `global` | `—` |  |
+
+### `<.carousel_thumbnails>`
+
+| Attribute | Type | Default | Description |
+| --- | --- | --- | --- |
+| `label` | `string` | `nil` | The name of the group. Defaults to "Choose a slide" in the page's language. |
+| `class` | `any` | `nil` |  |
+| `rest` | `global` | `—` |  |
+
+| Slot | Attributes | Description |
+| --- | --- | --- |
+| `inner_block` (Required) |  |  |
+
+### `<.carousel_thumbnail>`
+
+| Attribute | Type | Default | Description |
+| --- | --- | --- | --- |
+| `index` (Required) | `integer` | `—` | The slide it goes to, counted from 0. |
+| `label` | `string` | `nil` | The accessible name. Defaults to "Go to slide 1" in the page's language. |
+| `hover` | `"none" \| "grow"` | `"none"` | `grow`: the picture grows a little under the pointer and with the keyboard focus. |
+| `class` | `any` | `nil` |  |
+| `rest` | `global` | `—` |  |
+
+| Slot | Attributes | Description |
+| --- | --- | --- |
+| `inner_block` (Required) |  | A picture with an empty `alt`. |
+
 ### `<.carousel_play>`
 
 | Attribute | Type | Default | Description |
@@ -547,7 +680,7 @@ Pattern: Carousel
 | Key | Action |
 | --- | --- |
 | `Tab` | Moves between the slides' row and the buttons |
-| `Enter` | Activates the focused button: previous, next, or play and stop |
-| `Space` | Activates the focused button: previous, next, or play and stop |
+| `Enter` | Activates the focused button: previous, next, a dot, a small picture, or play and stop |
+| `Space` | Activates the focused button: previous, next, a dot, a small picture, or play and stop |
 | `ArrowRight` | Shows the next slide (the previous one in `dir="rtl"`); vertical: `ArrowDown` |
 | `ArrowLeft` | Shows the previous slide (the next one in `dir="rtl"`); vertical: `ArrowUp` |

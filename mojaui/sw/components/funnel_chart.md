@@ -175,6 +175,7 @@ Namba haikatwi kamwe. Seva hukokotoa upana ambao hatua zinahitaji kwa thamani na
 | `layers` | `integer` | `3` | How many nested shapes make one stage. |
 | `gap` | `integer` | `4` | Pixels between stages. |
 | `label` | `string` | `nil` | The chart's name. Defaults to "Funnel chart". |
+| `animate` | `boolean` | `false` | The funnel is drawn from its first stage when it first shows. |
 | `class` | `any` | `nil` | Classes for the drawing, such as its height. |
 | `rest` | `global` | `—` |  |
 

@@ -1,6 +1,6 @@
 # Alert
 
-Ujumbe mfupi unaojitokeza kwenye ukurasa, wenye kichwa, maelezo na aikoni ya hiari, katika aina mbili.
+Ujumbe mfupi unaojitokeza kwenye ukurasa, wenye kichwa, maelezo na aikoni ya hiari, katika aina tano.
 
 ```elixir
 defmodule MyAppWeb.AlertBasic do
@@ -135,7 +135,7 @@ end
 
 ### Rangi za mafanikio na onyo
 
-Rangi za mandhari za mafanikio, onyo na taarifa huipa tahadhari rangi kupitia class.
+Rangi hafifu yenye ikoni ya rangi; maandishi hubaki na rangi ya ukurasa.
 
 ```elixir
 defmodule MyAppWeb.AlertCustomColors do
@@ -147,25 +147,25 @@ defmodule MyAppWeb.AlertCustomColors do
   def render(assigns) do
     ~H"""
     <div id={@id} class="grid w-full max-w-xl gap-4 p-6">
-      <.alert class="border-success/40 bg-success/10">
+      <.alert variant="success">
         <:icon><.icon name="circle-check" /></:icon>
         <.alert_title class="line-clamp-none">
           Payment received
         </.alert_title>
-        <.alert_description class="text-foreground">
+        <.alert_description>
           TZS 45,000 is now on your account.
         </.alert_description>
       </.alert>
-      <.alert class="border-warning/50 bg-warning/10 [&>svg]:text-warning">
+      <.alert variant="warning">
         <:icon><.icon name="triangle-alert" /></:icon>
         <.alert_title class="line-clamp-none">
           Your trial ends in three days
         </.alert_title>
-        <.alert_description class="text-foreground">
+        <.alert_description>
           Add a way to pay to keep your numbers.
         </.alert_description>
       </.alert>
-      <.alert class="border-info/40 bg-info/10 [&>svg]:text-info">
+      <.alert variant="info">
         <:icon><.icon name="info" /></:icon>
         <.alert_title class="line-clamp-none">
           Scheduled maintenance on Sunday
@@ -202,6 +202,34 @@ defmodule MyAppWeb.AlertNotice do
       </.alert>
       <.alert variant="destructive">
         <.alert_title>The file could not be uploaded.</.alert_title>
+      </.alert>
+    </div>
+    """
+  end
+end
+```
+
+### Inaweza kufungwa
+
+Alama ya msalaba inafifisha tangazo.
+
+```elixir
+defmodule MyAppWeb.AlertDismissible do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Alert
+  import MyAppWeb.Components.UI.Icon
+
+  @impl true
+  def render(assigns) do
+    ~H"""
+    <div id={@id} class="w-full max-w-lg">
+      <.alert id={"#{@id}-alert"} variant="info" dismissible animate>
+        <:icon><.icon name="info" /></:icon>
+        <.alert_title>Prices change on Monday</.alert_title>
+        <.alert_description>
+          Orders you place today keep the old price.
+        </.alert_description>
       </.alert>
     </div>
     """
@@ -252,9 +280,11 @@ HTML tu, hakuna JavaScript. Sehemu tatu, kama shadcn/ui new-york v4: `alert/1`, 
 </.alert>
 ```
 
+`success`, `warning` na `info` ni rangi hafifu yenye ikoni ya rangi; maandishi hubaki na rangi ya ukurasa.
+
 Slot ya `icon` ni ya hiari. Ikiwepo, aikoni ina safu yake (`size-4`, rangi ileile ya maandishi); isipokuwepo, maandishi yanatumia upana wote.
 
-Jukumu linaonyesha ujumbe una sauti gani. Alert ya `default` ni `role="status"`: eneo la tangazo la upole, linasomwa linapotokea bila kukatiza. Alert ya `destructive` ni `role="alert"`: linasomwa mara moja. Weka `role` kuchagua jingine. Alert iliyopo ukurasa unapopakiwa haitangazwi kwa vyovyote; eneo la tangazo hutangaza kinachoongezwa, kwa hiyo onyesha matokeo kwa `:if={@saved}`.
+Jukumu linaonyesha ujumbe una sauti gani. Kila alert isipokuwa `destructive` ni `role="status"`: eneo la tangazo la upole, linasomwa linapotokea bila kukatiza. Alert ya `destructive` ni `role="alert"`: linasomwa mara moja. Weka `role` kuchagua jingine. Alert iliyopo ukurasa unapopakiwa haitangazwi kwa vyovyote; eneo la tangazo hutangaza kinachoongezwa, kwa hiyo onyesha matokeo kwa `:if={@saved}`.
 
 Kijenzi hiki kimoja pia ni taarifa fupi ya ndani chini ya kichwa cha ukurasa (imehifadhiwa, imeshindikana, tahadhari): kichwa peke yake au maelezo peke yake yanatosha.
 
@@ -264,8 +294,13 @@ Kijenzi hiki kimoja pia ni taarifa fupi ya ndani chini ya kichwa cha ukurasa (im
 
 | Sifa | Aina | Chaguo-msingi | Maelezo |
 | --- | --- | --- | --- |
-| `variant` | `"default" \| "destructive"` | `"default"` | mwonekano: `default` au `destructive`. |
-| `role` | `string` | `nil` | `status` kwa `default`, `alert` kwa `destructive`, isipokuwa uweke jingine. |
+| `variant` | `"default" \| "destructive" \| "success" \| "warning" \| "info"` | `"default"` | mwonekano: `default`, `destructive`, `success`, `warning` au `info`. |
+| `role` | `string` | `nil` | `alert` kwa `destructive`, `status` kwa nyingine, isipokuwa uweke jingine. |
+| `id` | `string` | `nil` | Required with `dismissible`. |
+| `dismissible` | `boolean` | `false` | kitufe cha kufunga. Kinahitaji `id`. |
+| `on_dismiss` | `any` | `nil` | Event name or `%JS{}`, sent when it is dismissed. Remove the alert on the server then. |
+| `target` | `any` | `nil` | `phx-target` for `on_dismiss`. |
+| `animate` | `boolean` | `false` | linafifia na kupanda mahali pake linapoonekana mara ya kwanza. |
 | `class` | `any` | `nil` | madarasa ya ziada. Yanaunganishwa na ya kijenzi, na yako yanashinda. |
 | `rest` | `global` | `—` | sifa nyingine zinazopelekwa kwenye kipengele cha nje. |
 

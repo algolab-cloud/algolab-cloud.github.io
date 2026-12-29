@@ -391,6 +391,108 @@ defmodule MyAppWeb.TableCaption do
 end
 ```
 
+### Low rows under a heading that stays
+
+Low, shaded rows that scroll under their heading.
+
+```elixir
+defmodule MyAppWeb.TableLooks do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Table
+
+  @impl true
+  def render(assigns) do
+    ~H"""
+    <div id={@id} class="w-full max-w-lg overflow-hidden rounded-md border">
+      <.table
+        size="sm"
+        striped
+        sticky
+        lines="none"
+        container_class="max-h-56"
+        label="Orders"
+      >
+        <.table_header>
+          <.table_row class="hover:bg-transparent">
+            <.table_head class="ps-4">Order number</.table_head>
+            <.table_head class="pe-4 text-end">Amount</.table_head>
+          </.table_row>
+        </.table_header>
+        <.table_body>
+          <.table_row :for={n <- 1..14}>
+            <.table_cell class="ps-4">{"A-#{1040 + n}"}</.table_cell>
+            <.table_cell class="pe-4 text-end tabular-nums">
+              {rem(n * 37, 90) + 10}{",000"}
+            </.table_cell>
+          </.table_row>
+        </.table_body>
+      </.table>
+    </div>
+    """
+  end
+end
+```
+
+### A row that comes in
+
+Only a row that is added while you look comes in. The first ones are simply there.
+
+```elixir
+defmodule MyAppWeb.TableEnter do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Table
+  import MyAppWeb.Components.UI.Button
+
+  @impl true
+  def mount(socket) do
+    {:ok,
+     socket
+     |> assign(:next, 3)
+     |> stream_configure(:calls, dom_id: &"enter-call-#{&1.id}")
+     |> stream(:calls, [%{id: 2, minutes: 7, new: false}, %{id: 1, minutes: 4, new: false}])}
+  end
+
+  @impl true
+  def handle_event("add", _params, socket) do
+    n = socket.assigns.next
+    call = %{id: n, minutes: rem(n * 3, 11) + 1, new: true}
+    {:noreply, socket |> assign(:next, n + 1) |> stream_insert(:calls, call, at: 0)}
+  end
+
+  @impl true
+  def render(assigns) do
+    ~H"""
+    <div id={@id} class="grid w-full max-w-md gap-3">
+      <.button
+        id={"#{@id}-add"}
+        variant="outline"
+        size="sm"
+        class="justify-self-start"
+        phx-click="add"
+        phx-target={@myself}
+      >Add a call</.button>
+      <.table label="Calls">
+        <.table_header>
+          <.table_row>
+            <.table_head>Call</.table_head>
+            <.table_head class="text-end">Minutes</.table_head>
+          </.table_row>
+        </.table_header>
+        <.table_body id={"#{@id}-rows"} phx-update="stream">
+          <.table_row :for={{dom_id, call} <- @streams.calls} id={dom_id} enter={call.new}>
+            <.table_cell>{gettext("Call %{n}", n: call.id)}</.table_cell>
+            <.table_cell class="text-end tabular-nums">{call.minutes}</.table_cell>
+          </.table_row>
+        </.table_body>
+      </.table>
+    </div>
+    """
+  end
+end
+```
+
 ### Right to left
 
 Columns start at the right.
@@ -457,6 +559,20 @@ Numbers line up when you add the `tabular-nums` class to their cells (and
 `aria-selected`, because a table row is not selectable by itself. Name the
 selection with a checkbox in the row.
 
+### Looks
+
+`size` is the height of the rows (`sm`, `default`, `lg`), `striped` shades every second
+one, and `lines` draws them between the `cells` too, or not at all (`none`). `sticky`
+keeps the heading in view while the rows scroll under it; give the container a
+height, and name the surface when it is not the page's:
+
+    <.table size="sm" striped sticky container_class="max-h-96">…</.table>
+    <.table sticky class="[--table-surface:var(--card)]" container_class="max-h-96">…</.table>
+
+`enter` on a `table_row` lets that row come in when it is added. Set it only on a row that
+arrives while the person is looking, such as one that `stream_insert/3` puts in,
+and not on the rows the page starts with.
+
 ## API Reference
 
 ### `<.table>`
@@ -464,6 +580,11 @@ selection with a checkbox in the row.
 | Attribute | Type | Default | Description |
 | --- | --- | --- | --- |
 | `label` | `string` | `nil` | Names the scrolling container and makes it focusable, so the arrow keys scroll a table that is wider than the screen. Give it when no cell holds a link or a control. |
+| `size` | `"sm" \| "default" \| "lg"` | `"default"` | The height of the rows. |
+| `striped` | `boolean` | `false` | Shades every second row. |
+| `lines` | `"rows" \| "cells" \| "none"` | `"rows"` | The lines between rows, between rows and columns, or none. |
+| `sticky` | `boolean` | `false` | The heading stays while the rows scroll. Needs a height in `container_class`. |
+| `container_class` | `any` | `nil` | Merged on the scrolling container, for instance `max-h-96` to scroll down in it too. |
 | `class` | `any` | `nil` | Merged after the base classes, on the `<table>`. |
 | `rest` | `global` | `—` | Spread on the `<table>`. |
 
@@ -508,6 +629,7 @@ selection with a checkbox in the row.
 
 | Attribute | Type | Default | Description |
 | --- | --- | --- | --- |
+| `enter` | `boolean` | `false` | The row comes in when it is added. For a row that arrives later, as from a stream. |
 | `class` | `any` | `nil` |  |
 | `rest` | `global` | `—` | Spread on the `<tr>`: `data-state`, `id`, `phx-*`. |
 

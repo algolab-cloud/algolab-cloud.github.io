@@ -413,6 +413,44 @@ defmodule MyAppWeb.AccordionTick do
 end
 ```
 
+### Separate boxes
+
+Each item is a box of its own, and a plus turns to a cross.
+
+```elixir
+defmodule MyAppWeb.AccordionSeparate do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Accordion
+
+  @impl true
+  def render(assigns) do
+    ~H"""
+    <div id={@id} class="w-full max-w-lg p-6">
+      <.accordion :let={a} id="accordion-separate" value="billing" variant="separate">
+        <.accordion_item {a} value="billing">
+          <.accordion_trigger icon="plus">
+            How does billing work?
+          </.accordion_trigger>
+          <.accordion_content>
+            You are billed on the first of each month for the seats you used.
+          </.accordion_content>
+        </.accordion_item>
+        <.accordion_item {a} value="security">
+          <.accordion_trigger icon="plus">
+            Is my data safe?
+          </.accordion_trigger>
+          <.accordion_content>
+            Data is encrypted on the way and at rest, and backed up every night.
+          </.accordion_content>
+        </.accordion_item>
+      </.accordion>
+    </div>
+    """
+  end
+end
+```
+
 ## About
 
 Markup only, no JavaScript. Every item is a native `<details>`, so the browser
@@ -463,12 +501,13 @@ independently in `single` mode.
 | `id` (Required) | `string` | `—` | Prefixes the ids of the items and, with a token, names the group (the `name` of every `<details>`). |
 | `type` | `"single" \| "multiple"` | `"single"` | `single` keeps one item open at a time; `multiple` lets any number be open. |
 | `value` | `any` | `nil` | The item the server opens (a string or atom), or a list of them for `multiple`. A change replaces the items whose state changed. |
+| `variant` | `"line" \| "separate"` | `"line"` | `line` puts a line between the items; `separate` makes each a box of its own. |
 | `class` | `any` | `nil` |  |
 | `rest` | `global` | `—` |  |
 
 | Slot | Attributes | Description |
 | --- | --- | --- |
-| `inner_block` (Required) |  | The items. `:let` gives `%{name:, group:, open_values:}`: spread it on each item. |
+| `inner_block` (Required) |  | The items. `:let` gives `%{name:, group:, open_values:, variant:}`: spread it on each item. |
 
 ### `<.accordion_item>`
 
@@ -479,6 +518,7 @@ independently in `single` mode.
 | `name` | `string` | `nil` | The `<details name>` group, from the accordion's `:let`. |
 | `group` | `string` | `nil` | The accordion's id and token, from the accordion's `:let`. |
 | `open_values` | `list` | `[]` | The values the server opens, from the accordion's `:let`. |
+| `variant` | `"line" \| "separate"` | `"line"` | From the accordion's `:let`. |
 | `id` | `string` | `nil` | Defaults to the accordion's id, the token and the `value`. Give one only outside an accordion. |
 | `class` | `any` | `nil` |  |
 | `rest` | `global` | `—` |  |
@@ -493,10 +533,11 @@ independently in `single` mode.
 | --- | --- | --- | --- |
 | `class` | `any` | `nil` |  |
 | `rest` | `global` | `—` |  |
+| `icon` | `"chevron" \| "plus" \| "none"` | `"chevron"` | The mark at the end: a `chevron` that turns over, a `plus` that turns to a cross, or none. |
 
 | Slot | Attributes | Description |
 | --- | --- | --- |
-| `inner_block` (Required) |  | The heading text. A Lucide `chevron-down` follows it. |
+| `inner_block` (Required) |  | The heading text. The mark follows it. |
 
 ### `<.accordion_content>`
 

@@ -202,6 +202,49 @@ defmodule MyAppWeb.TooltipDisabledButton do
 end
 ```
 
+### Ukubwa na rangi zake
+
+Kidogo, kimoja chenye rangi za menyu, na kirefu zaidi bila mshale.
+
+```elixir
+defmodule MyAppWeb.TooltipLooks do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Tooltip
+  import MyAppWeb.Components.UI.Button
+
+  @impl true
+  def render(assigns) do
+    ~H"""
+    <div id={@id} class="flex flex-wrap items-center justify-center gap-4 p-16">
+      <.tooltip id="tooltip-looks-small">
+        <.tooltip_trigger>
+          <.button variant="outline">Small</.button>
+        </.tooltip_trigger>
+        <.tooltip_content size="sm">Add to library</.tooltip_content>
+      </.tooltip>
+      <.tooltip id="tooltip-looks-popover">
+        <.tooltip_trigger>
+          <.button variant="outline">Quiet</.button>
+        </.tooltip_trigger>
+        <.tooltip_content variant="popover">
+          Add to library
+        </.tooltip_content>
+      </.tooltip>
+      <.tooltip id="tooltip-looks-large">
+        <.tooltip_trigger>
+          <.button variant="outline">Long</.button>
+        </.tooltip_trigger>
+        <.tooltip_content variant="popover" size="lg" arrow={false}>
+          Orders you place today keep the old price.
+        </.tooltip_content>
+      </.tooltip>
+    </div>
+    """
+  end
+end
+```
+
 ### Kulia kwenda kushoto
 
 Maneno yanasomwa kutoka kulia.
@@ -248,6 +291,12 @@ Kiambatanishi kina `phx-update="ignore"`, kwa hiyo sasisho la ukurasa halifuti a
 
 Kidokezo hakiwezi kupokea kitovu, na hakionyeshi chochote kwenye skrini ya kugusa (kugusa kunabonyeza kichochezi tu). Usiweke nakala pekee ya taarifa anayoihitaji mtumiaji wa kugusa ndani ya kidokezo: kinapokea maandishi matupu tu, bila viungo wala vitufe. Tumia popover kwa chochote kinachohitaji mwingiliano.
 
+`variant="popover"` ni kiputo tulivu chenye rangi za menyu na mstari kukizunguka, kwa kidokezo kirefu zaidi. `size` ni `sm`, `default` au `lg`, inayokunja mistari kwenye 20rem. Ukiweka `arrow={false}` kiputo hakina mshale na hukaa karibu zaidi:
+
+```heex
+<.tooltip_content variant="popover" size="lg" arrow={false}>…</.tooltip_content>
+```
+
 ## Marejeo ya API
 
 ### `<.tooltip>`
@@ -282,6 +331,9 @@ Kidokezo hakiwezi kupokea kitovu, na hakionyeshi chochote kwenye skrini ya kugus
 | `side` | `"top" \| "right" \| "bottom" \| "left"` | `"top"` | Mahali kiputo kinapofunguka. Kinahamia upande wa pili pasipo nafasi, na mshale unafuata. |
 | `align` | `"start" \| "center" \| "end"` | `"center"` | jinsi inavyojipanga kwenye ukingo huo: `start`, `center` (kawaida) au `end`. |
 | `align_offset` | `integer` | `0` | huisogeza kando ya ukingo huo, kwa px. |
+| `variant` | `"default" \| "popover"` | `"default"` | `default`, au `popover`: rangi za menyu, na mstari kukizunguka. |
+| `size` | `"sm" \| "default" \| "lg"` | `"default"` | Nafasi na maandishi: `sm`, `default` au `lg`, ambayo ni ya sentensi. |
+| `arrow` | `boolean` | `true` | Mshale unaoelekeza kwenye kichochezi. Kawaida upo. |
 | `side_offset` | `integer` | `0` | Pikseli kati ya ncha ya mshale na kichochezi, kama `sideOffset` ya shadcn. |
 | `class` | `any` | `nil` | Madarasa ya ziada. Yanaunganishwa na ya kijenzi, na yako yanashinda. |
 | `rest` | `global` | `—` | Sifa nyingine zinazopelekwa kwenye kiputo. |

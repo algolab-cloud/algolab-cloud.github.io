@@ -406,6 +406,64 @@ defmodule MyAppWeb.InputOtpServerValue do
 end
 ```
 
+### Visanduku tofauti, imekubaliwa na imekataliwa
+
+Seva inajibu msimbo uliokamilika: tiki ukiwa sahihi, mtikisiko usipokuwa sahihi. Hapa 1234 ni sahihi.
+
+```elixir
+defmodule MyAppWeb.InputOtpStates do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.InputOtp
+  import MyAppWeb.Components.UI.Label
+
+  @impl true
+  def update(assigns, socket) do
+    {:ok, socket |> assign(assigns) |> assign_new(:result, fn -> nil end)}
+  end
+
+  @impl true
+  def handle_event("check", %{"value" => "1234"}, socket),
+    do: {:noreply, assign(socket, :result, :accepted)}
+
+  def handle_event("check", _params, socket),
+    do: {:noreply, assign(socket, :result, :refused)}
+
+  @impl true
+  def render(assigns) do
+    ~H"""
+    <div id={@id} class="grid w-full max-w-sm gap-6">
+      <div class="grid gap-2">
+        <.label for={"#{@id}-code"}>Verification code</.label>
+        <.input_otp
+          id={"#{@id}-code"}
+          name="code"
+          length={4}
+          variant="separate"
+          size="lg"
+          animate
+          invalid={@result == :refused}
+          success={@result == :accepted}
+          on_complete="check"
+          target={@myself}
+        />
+        <p
+          id={"#{@id}-result"}
+          role="alert"
+          class="text-sm text-destructive empty:hidden"
+          phx-no-format
+        >{if @result == :refused, do: "That code is not right."}</p>
+      </div>
+      <div class="grid gap-2">
+        <.label for={"#{@id}-pin"}>PIN</.label>
+        <.input_otp id={"#{@id}-pin"} name="pin" length={4} size="sm" value="12" mask />
+      </div>
+    </div>
+    """
+  end
+end
+```
+
 ### Kulia kwenda kushoto
 
 Misimbo husomwa kushoto kwenda kulia hata kwenye ukurasa wa kulia kwenda kushoto, kwa hiyo uga wenyewe ubaki hivyo.
@@ -454,6 +512,10 @@ HTML pamoja na hook yetu (`.InputOtp`) iliyo ndani ya faili ya kijenzi, bila UI 
 
 `on_complete` ni jina la tukio au `%JS{}`, hutumwa pale kuandika, kubandika au kujaza kiotomatiki kwa mtu kunapojaza kisanduku cha mwisho. Hupokea `%{"id" => id, "value" => msimbo}`. Thamani ambayo seva imeweka haitumi tukio hili.
 
+`variant` ni `joined` (safu moja ya visanduku vinavyoshiriki mistari) au `separate` (kisanduku cha peke yake kwa kila herufi). `size` ni `sm`, `default` au `lg`. `mask` inachora nukta kwenye visanduku, kwa PIN inayoandikwa mahali ambapo wengine wanaona skrini; sehemu yenyewe inabaki ya maandishi, kwa hiyo kisoma-skrini bado kinasoma kinachoandikwa.
+
+`success` inasema kwamba msimbo ulikuwa sahihi: visanduku vinapata rangi ya mafanikio, tiki inafuata na "Msimbo umekubaliwa" inasomwa. Weka `false` hadi hapo, ili mahali pa ujumbe pawepo. Ukiweka `animate` kila herufi inapanda kwenye kisanduku chake, na safu inatikisika mara moja seva inapoukataa msimbo.
+
 ### Seva ndiyo inayomiliki thamani
 
 `value` (au thamani ya uga wa fomu) hufika kwenye ukurasa kupitia `data-moja-value` na huandikwa kwenye sehemu ya kuandika bila tukio, kwa hiyo hakuna mrudisho. Baada ya kiraka msimbo ambao mtu ameandika hubaki; hubadilishwa tu pale thamani ya seva inapobadilika tangu kiraka cha mwisho. Ndani ya fomu, `phx-change` hupokea msimbo ulioandikwa kama kwa sehemu yoyote ya maandishi.
@@ -475,6 +537,11 @@ Kishale bandia hupepesa kupitia Web Animations API, si kwa CSS, kwa hiyo kijenzi
 | `length` | `integer` | `6` | idadi ya visanduku. |
 | `groups` | `list` | `nil` | visanduku kwa kila kundi, kama `[3, 3]`. Kitenganishi huchorwa kati ya makundi. Jumla ni `length`. |
 | `pattern` | `"digits" \| "alphanumeric"` | `"digits"` | `digits` (kibodi ya namba) au `alphanumeric` (herufi na tarakimu). |
+| `variant` | `"joined" \| "separate"` | `"joined"` | `joined` (visanduku vinavyoshiriki mistari) au `separate` (kisanduku kwa kila herufi). |
+| `size` | `"default" \| "sm" \| "lg"` | `"default"` | visanduku vya px 36 (`default`), px 32 (`sm`) au px 40 (`lg`). |
+| `mask` | `boolean` | `false` | inachora nukta badala ya kila herufi. |
+| `success` | `boolean` | `nil` | msimbo umekubaliwa: rangi ya mafanikio, tiki na ujumbe. `false` hadi hapo. |
+| `animate` | `boolean` | `false` | herufi zinapanda kwenye visanduku vyake, na safu inatikisika msimbo unapokataliwa. |
 | `label` | `string` | `nil` | jina linalosomwa na visoma skrini, halionyeshwi. Liache ikiwa `<.label for>` au `<.field>` tayari inaipa jina. |
 | `disabled` | `boolean` | `false` | huzima sehemu ya kuandika. |
 | `invalid` | `boolean` | `false` | Draws the slots as invalid. With `field`, it follows the field's errors. |
@@ -500,6 +567,8 @@ Kishale bandia hupepesa kupitia Web Animations API, si kwa CSS, kwa hiyo kijenzi
 | --- | --- | --- | --- |
 | `index` (Inahitajika) | `integer` | `—` | mahali pake katika msimbo, kuanzia 0. |
 | `char` | `string` | `nil` | herufi ambayo seva huchora ndani yake. |
+| `variant` | `"joined" \| "separate"` | `"joined"` | `joined` au `separate`. |
+| `size` | `"default" \| "sm" \| "lg"` | `"default"` | `default`, `sm` au `lg`. |
 | `class` | `any` | `nil` | madarasa ya ziada, yanaunganishwa mwisho. |
 | `rest` | `global` | `—` | sifa nyingine, huwekwa kwenye kipengele. |
 

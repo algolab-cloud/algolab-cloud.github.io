@@ -509,6 +509,127 @@ defmodule MyAppWeb.AvatarDropdown do
 end
 ```
 
+### Status
+
+A dot with a word for a screen reader. The light says that it is live.
+
+```elixir
+defmodule MyAppWeb.AvatarStatus do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Avatar
+
+  @impl true
+  def render(assigns) do
+    ~H"""
+    <div id={@id} class="flex items-center gap-6 p-2">
+      <.avatar size="lg" status="online" pulse>
+        <.avatar_fallback>{"AJ"}</.avatar_fallback>
+      </.avatar>
+      <.avatar size="lg" status="away">
+        <.avatar_fallback>{"BM"}</.avatar_fallback>
+      </.avatar>
+      <.avatar status="busy">
+        <.avatar_fallback>{"NK"}</.avatar_fallback>
+      </.avatar>
+      <.avatar size="sm" status="offline">
+        <.avatar_fallback>{"P"}</.avatar_fallback>
+      </.avatar>
+    </div>
+    """
+  end
+end
+```
+
+### Shapes, rings and overlap
+
+Square for a team, a ring for the person whose turn it is, and four ways to overlap.
+
+```elixir
+defmodule MyAppWeb.AvatarLooks do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Avatar
+
+  defp people do
+    [
+      {"Amina Juma", 215},
+      {"Baraka Mushi", 160},
+      {"Neema Kileo", 25}
+    ]
+  end
+
+  # A small drawing made here, so the example needs no network.
+  defp picture(hue) do
+    svg =
+      ~s|<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">| <>
+        ~s|<rect width="64" height="64" fill="hsl(#{hue} 25% 60%)"/>| <>
+        ~s|<circle cx="32" cy="25" r="11" fill="hsl(#{hue} 30% 90%)"/>| <>
+        ~s|<path d="M10 64c2-14 12-22 22-22s20 8 22 22z" fill="hsl(#{hue} 30% 90%)"/></svg>|
+
+    "data:image/svg+xml," <> URI.encode(svg, &URI.char_unreserved?/1)
+  end
+
+  @impl true
+  def render(assigns) do
+    ~H"""
+    <div id={@id} class="grid justify-items-center gap-6 p-2">
+      <div class="flex items-center gap-6">
+        <.avatar size="lg" shape="square">
+          <.avatar_fallback>{"T1"}</.avatar_fallback>
+        </.avatar>
+        <.avatar size="lg" shape="square" status="online">
+          <.avatar_fallback>{"T2"}</.avatar_fallback>
+        </.avatar>
+        <.avatar size="lg" ring="primary">
+          <.avatar_fallback>{"AJ"}</.avatar_fallback>
+        </.avatar>
+        <.avatar size="lg" ring="success">
+          <.avatar_fallback>{"BM"}</.avatar_fallback>
+        </.avatar>
+      </div>
+      <div class="flex flex-wrap items-center justify-center gap-6">
+        <.avatar_group :for={spacing <- ["tight", "default", "loose", "none"]} spacing={spacing}>
+          <.avatar :for={{name, hue} <- people()}>
+            <.avatar_image src={picture(hue)} alt={name} />
+          </.avatar>
+        </.avatar_group>
+      </div>
+    </div>
+    """
+  end
+end
+```
+
+### Movement under the pointer
+
+The group opens, so each person is seen whole. The last picture grows.
+
+```elixir
+defmodule MyAppWeb.AvatarHover do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Avatar
+
+  @impl true
+  def render(assigns) do
+    ~H"""
+    <div id={@id} class="flex flex-wrap items-center justify-center gap-6 p-6">
+      <.avatar_group hover="spread" class="me-8">
+        <.avatar :for={initials <- ["AJ", "BM", "CK", "DS"]}>
+          <.avatar_fallback>{initials}</.avatar_fallback>
+        </.avatar>
+        <.avatar_group_count>+3</.avatar_group_count>
+      </.avatar_group>
+      <.avatar size="lg" hover="grow">
+        <.avatar_fallback>{"AJ"}</.avatar_fallback>
+      </.avatar>
+    </div>
+    """
+  end
+end
+```
+
 ### Right to left
 
 The group overlaps from the right.
@@ -570,6 +691,30 @@ v4's (`size-8` by default, `sm` is `size-6`, `lg` is `size-10`).
       <.avatar_group_count>+3</.avatar_group_count>
     </.avatar_group>
 
+### Shape, ring and status
+
+`shape="square"` has the corners of a control, for a team or an organisation.
+`ring` draws a coloured ring with a gap around it, for the person whose turn it
+is. `status` puts a dot on the corner, with its word for a screen reader ("Online",
+or your own `status_label`), and `pulse` lets a light leave the dot, for
+something live:
+
+    <.avatar status="online" pulse ring="primary">…</.avatar>
+
+A colour alone says little: where the status matters, write the word beside the
+avatar too. The ring reaches 4 px outside the avatar: leave it that room in a parent
+that clips. In a group, `spacing` sets how far the avatars overlap. `tight` is for
+pictures: it covers part of the initials, which read best with `loose` or `none`.
+
+### Movement under the pointer
+
+`hover="grow"` lets an avatar grow a little. `<.avatar_group hover="spread">` moves the
+avatars apart, so each is seen whole. An avatar or a group inside a link or a button
+follows that one, also with the keyboard. Nothing around it moves, so a group that spreads
+goes over what stands after it: leave it that room, for example with `class="me-8"`.
+
+    <.avatar_group hover="spread">…</.avatar_group>
+
 ### The fallback
 
 The fallback sits under the image, and the image is drawn over it. With no
@@ -596,6 +741,12 @@ fallback's initials are read after it, so keep the initials short.
 | Attribute | Type | Default | Description |
 | --- | --- | --- | --- |
 | `size` | `"default" \| "sm" \| "lg"` | `"default"` | `sm` is `size-6`, `default` is `size-8` and `lg` is `size-10`. |
+| `shape` | `"circle" \| "square"` | `"circle"` | `square` has the corners of a control, for a team or an organisation. |
+| `ring` | `"none" \| "neutral" \| "primary" \| "success" \| "destructive"` | `"none"` | A coloured ring around the avatar, with a gap. |
+| `status` | `nil \| "online" \| "away" \| "busy" \| "offline"` | `nil` | A dot on the corner, with its word for a screen reader. |
+| `status_label` | `string` | `nil` | The hidden word of `status`. Defaults to the translated "Online", "Away" and so on. |
+| `pulse` | `boolean` | `false` | The dot of `status` sends out a light, for something live. |
+| `hover` | `"none" \| "grow"` | `"none"` | `grow`: the avatar grows a little under the pointer. |
 | `class` | `any` | `nil` |  |
 | `rest` | `global` | `—` |  |
 
@@ -627,6 +778,8 @@ fallback's initials are read after it, so keep the initials short.
 
 | Attribute | Type | Default | Description |
 | --- | --- | --- | --- |
+| `spacing` | `"tight" \| "default" \| "loose" \| "none"` | `"default"` | How far the avatars overlap. `tight` is for pictures, and `none` sets them side by side. |
+| `hover` | `"none" \| "spread"` | `"none"` | `spread`: the avatars move apart under the pointer. Leave room after the group. |
 | `class` | `any` | `nil` |  |
 | `rest` | `global` | `—` |  |
 

@@ -1,0 +1,1 @@
+MojaRT.texts("sw","docs",[["","Note","Maelezo"]]),MojaRT.texts("sw","examples",[["","%{count} people are waiting.","Watu %{count} wanasubiri."],["","%{s} s","Sek %{s}"],["","Caller %{n}","Mpigaji %{n}"],["","Calls waiting","Simu zinazosubiri"],["","Note","Dokezo"],["","Queue","Foleni"],["","off","imezimwa"]]);

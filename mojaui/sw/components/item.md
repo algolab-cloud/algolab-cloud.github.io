@@ -535,6 +535,46 @@ defmodule MyAppWeb.ItemDropdown do
 end
 ```
 
+### Mwendo chini ya kielekezi
+
+Mstari wa kwanza unapanda kidogo. Kwenye wa pili, mshale unasogea na ikoni inageuka.
+
+```elixir
+defmodule MyAppWeb.ItemHover do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Item
+  import MyAppWeb.Components.UI.Icon
+  import MyAppWeb.Components.UI.IconTile
+
+  @impl true
+  def render(assigns) do
+    ~H"""
+    <div id={@id} class="flex w-full max-w-lg flex-col gap-4 p-6">
+      <.item variant="outline" href="#lift" hover="lift">
+        <.item_content>
+          <.item_title>A plain link</.item_title>
+          <.item_description>The whole row is the link.</.item_description>
+        </.item_content>
+      </.item>
+      <.item variant="outline" href="#nudge" hover="nudge">
+        <.item_media>
+          <.icon_tile hover="tilt"><.icon name="bell" /></.icon_tile>
+        </.item_media>
+        <.item_content>
+          <.item_title>Another link</.item_title>
+          <.item_description>The whole row is the link.</.item_description>
+        </.item_content>
+        <.item_actions>
+          <.icon name="chevron-right" class="rtl:-scale-x-100" />
+        </.item_actions>
+      </.item>
+    </div>
+    """
+  end
+end
+```
+
 ### Kulia kwenda kushoto
 
 Picha inaanzia kulia na vitendo vinaishia kushoto.
@@ -588,6 +628,8 @@ Maandishi ya HTML tu, hakuna JavaScript. `item` ya shadcn/ui new-york v4 na sehe
 
 `navigate`, `patch` au `href` vinaifanya item nzima kuwa kiungo, kama kwenye `Phoenix.Component.link/1`: madarasa yale yale kwenye `<a>`, inayofifia kielekezi kikipita (`hover:bg-accent/50`). Item ya kiungo isiwe na kiungo kingine au kitufe ndani yake. shadcn hufanya hivi kwa `asChild`.
 
+`hover="lift"` huinua mstari kidogo, na `hover="nudge"` husogeza mshale ulio mwisho wake.
+
 ### Orodha
 
 `item_group` ni chombo cha kawaida. shadcn inaipa `role="list"`, lakini orodha inaweza kuwa na `listitem` tu, na item ni `div` au kiungo, ambacho axe huripoti kama orodha iliyovunjika. Ili kutangaza orodha, weka `role="list"` kwenye kikundi na ufunike kila item kwa kipengele chenye `role="listitem"` (usiweke jukumu hilo kwenye item ya kiungo: lingebadilisha kiungo).
@@ -600,6 +642,7 @@ Maandishi ya HTML tu, hakuna JavaScript. `item` ya shadcn/ui new-york v4 na sehe
 | --- | --- | --- | --- |
 | `variant` | `"default" \| "outline" \| "muted"` | `"default"` | `default`, `outline` au `muted`. |
 | `size` | `"default" \| "sm"` | `"default"` | `default` (`p-4`) au `sm` (`px-4 py-3`). |
+| `hover` | `"none" \| "lift" \| "nudge"` | `"none"` | mwendo chini ya kielekezi: `none`, `lift` (mstari unapanda kidogo) au `nudge` (mshale wa mwisho unasogea). |
 | `navigate` | `string` | `nil` | inafanya item kuwa kiungo kinachohamia LiveView mpya. |
 | `patch` | `string` | `nil` | inafanya item kuwa kiungo kinachosasisha LiveView ya sasa. |
 | `href` | `string` | `nil` | inafanya item kuwa kiungo cha kawaida. |

@@ -324,6 +324,45 @@ defmodule MyAppWeb.SliderDisabled do
 end
 ```
 
+### Alama, kiputo, ukubwa na rangi
+
+Alama zenye maandishi chini yake, namba kwenye mpini, ukubwa tatu na rangi nne.
+
+```elixir
+defmodule MyAppWeb.SliderMarks do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Label
+  import MyAppWeb.Components.UI.Slider
+
+  @impl true
+  def render(assigns) do
+    ~H"""
+    <div id={@id} class="grid w-full max-w-sm gap-8 px-4">
+      <div class="grid gap-3">
+        <.label for={"#{@id}-battery"}>Battery limit</.label>
+        <.slider
+          id={"#{@id}-battery"}
+          name="battery"
+          value={75}
+          step={25}
+          size="lg"
+          tone="success"
+          bubble="always"
+          suffix="%"
+          marks={[{0, "0%"}, {25, nil}, {50, "50%"}, {75, nil}, {100, "100%"}]}
+        />
+      </div>
+      <div class="grid gap-3">
+        <.label for={"#{@id}-volume"}>Volume</.label>
+        <.slider id={"#{@id}-volume"} name="volume" value={30} size="sm" bubble="active" />
+      </div>
+    </div>
+    """
+  end
+end
+```
+
 ### Kulia kwenda kushoto
 
 Thamani ndogo zaidi iko kulia, na kuburuta hufuata kielekezi.
@@ -393,6 +432,12 @@ Hook ndogo iliyowekwa pamoja (`phx-hook=".Slider"`) husogeza vishikio na sehemu 
 
 `orientation="vertical"` husimamisha kitelezi, thamani ndogo zaidi ikiwa chini. Hujaza urefu wa kisanduku chake na huwa na angalau 11rem; `class` huweka urefu mwingine (`h-60 min-h-0`).
 
+### Ukubwa, rangi, alama na thamani
+
+`size` ni `sm`, `default` au `lg`, na `tone` ni rangi ya sehemu iliyojazwa. `marks` inachora mstari mdogo kwenye kila namba unayotoa, na maandishi chini yake ukitoa `{namba, maandishi}`; alama hazishiki kishikio, `step` ndiyo inayofanya hivyo. `bubble` inaonyesha namba kwenye kishikio: `active` kishikio kikiwa na kitovu, `always` wakati wote, na `suffix` baada yake (`"%"`), ambayo kisoma-skrini pia kinaisoma.
+
+Ukiweka mojawapo ya hizi kitelezi kinachorwa kama chenye vishikio kadhaa, na hook, kwa hiyo kinahitaji `id`.
+
 ### Sehemu iliyojazwa
 
 Hii inahusu kitelezi cha mlalo chenye kishikio kimoja; vingine hurekebisha sehemu iliyojazwa vyenyewe.
@@ -417,6 +462,11 @@ Kitelezi kinahitaji jina: `<.label for={id}>`, `<.field>`, au `aria-label` kweny
 | `orientation` | `"horizontal" \| "vertical"` | `"horizontal"` | `horizontal` (kawaida) au `vertical`. |
 | `min_distance` | `any` | `0` | umbali mdogo zaidi kati ya vishikio viwili jirani (kawaida 0). Tumia kizidishio cha `step`. |
 | `labels` | `list` | `nil` | majina ya vishikio, kidogo kwanza. |
+| `size` | `"sm" \| "default" \| "lg"` | `"default"` | kishikio cha px 12 (`sm`), px 16 (`default`) au px 24 (`lg`), na njia inayolingana. |
+| `tone` | `"primary" \| "neutral" \| "success" \| "destructive"` | `"primary"` | rangi ya sehemu iliyojazwa: `primary`, `neutral`, `success` au `destructive`. |
+| `marks` | `list` | `[]` | namba za kuwekewa alama kwenye njia, au `{namba, maandishi}`. |
+| `bubble` | `"none" \| "active" \| "always"` | `"none"` | inaonyesha namba kwenye kishikio: `none`, `active` (kikiwa na kitovu) au `always`. |
+| `suffix` | `string` | `nil` | inaandikwa baada ya namba, kama `%`. |
 | `disabled` | `boolean` | `false` | inazima kitelezi. |
 | `class` | `any` | `nil` | madarasa ya ziada. Yanaunganishwa baada ya madarasa ya msingi, kwa hiyo yako yanashinda. |
 | `rest` | `global` | `—` | sifa nyingine zinazopelekwa kwenye `input`: `aria-label`, `aria-valuetext`, `aria-*` nyingine, `phx-*`. |

@@ -251,6 +251,67 @@ defmodule MyAppWeb.TextareaDisabled do
 end
 ```
 
+### Mionekano
+
+Mionekano ya sehemu ya kuandika, kihesabu, na kile ambacho mtu anaweza kuburuta.
+
+```elixir
+defmodule MyAppWeb.TextareaLooks do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Label
+  import MyAppWeb.Components.UI.Textarea
+
+  @impl true
+  def update(assigns, socket) do
+    {:ok, socket |> assign(assigns) |> assign_new(:note, fn -> "" end)}
+  end
+
+  @impl true
+  def handle_event("type", params, socket) do
+    {:noreply, assign(socket, :note, params["note"] || socket.assigns.note)}
+  end
+
+  @impl true
+  def render(assigns) do
+    ~H"""
+    <form
+      id={@id}
+      class="grid w-full max-w-sm gap-6"
+      phx-change="type"
+      phx-target={@myself}
+      phx-submit="type"
+    >
+      <div class="grid gap-2">
+        <.label for={"#{@id}-filled"}>Filled</.label>
+        <.textarea
+          id={"#{@id}-filled"}
+          name="note"
+          value={@note}
+          variant="filled"
+          resize="none"
+          maxlength="80"
+          counter
+          class="max-h-40"
+        />
+      </div>
+      <div class="grid gap-2">
+        <.label for={"#{@id}-underline"}>Underline</.label>
+        <.textarea
+          id={"#{@id}-underline"}
+          name="more"
+          size="sm"
+          variant="underline"
+          resize="vertical"
+          placeholder="Write a note."
+        />
+      </div>
+    </form>
+    """
+  end
+end
+```
+
 ### Kulia kwenda kushoto
 
 Uandishi unaanzia kulia.
@@ -290,7 +351,11 @@ Ukiweka `field={@form[:bio]}`, id, jina na thamani vinatoka kwenye uga wa fomu. 
 
 Sehemu ya kuandika peke yake inahitaji jina kwa teknolojia saidizi: `<.label for={id}>`, au `aria-label` kwenye sifa.
 
-Kihesabu cha herufi kinahitaji seva: kivinjari kinaiambia kilichoandikwa kupitia `phx-change`, nayo inachora hesabu. Tazama mfano wa "Pamoja na kihesabu", ambao pia unaweka `maxlength` ili kivinjari kisimame kuandika kwenye kikomo.
+`variant` ni mwonekano wa umbo: `outline` (mpaka, wa kawaida), `filled` (usuli wa kijivu) au `underline` (mstari mmoja chini). `size` ni `sm`, `default` au `lg`. Majina ni yale yale kwenye `input`, `textarea`, `native_select`, `number_input`, `password_input` na `phone_input`, kwa hiyo sehemu za fomu moja zinaweza kufanana.
+
+`counter` inaonyesha herufi ngapi zimetumika, chini ya umbo, kama "12 / 200" ukiweka `maxlength` na kama "12" bila hiyo. Seva ndiyo inayohesabu, kwa hiyo fomu inahitaji `phx-change`. Kuanzia sehemu tisa ya kumi za kikomo namba inakuwa nzito na iliyokolea zaidi. Maneno "herufi 12 kati ya 200" ni sehemu ya maelezo ya sehemu ya kuandika ikiwa ina `id`.
+
+`resize` ni kile ambacho mtu anaweza kuburuta: `auto` inakiachia kivinjari, `vertical` ni urefu tu, `none` ni hakuna. Umbo linakua pamoja na maandishi yake hadi `max-h-*` unayoweka kwenye `class`.
 
 Kitovu cha kibodi: uga wa maandishi unabaki na `outline-none` na unachora duara la ndani la 1.5 px kwa rangi kamili ya `--ring`, kama `input`, badala ya duara la shadcn la 3 px lenye uwazi wa nusu, ambalo halifikii utofautishaji wa 3:1 ambao WCAG inataka kwa kiashiria cha kitovu.
 
@@ -304,6 +369,10 @@ Kitovu cha kibodi: uga wa maandishi unabaki na `outline-none` na unachora duara 
 | `name` | `string` | `—` | jina ambalo kivinjari kinatuma. Ukiweka `field`, linatoka kwenye uga. |
 | `value` | `any` | `—` | maandishi ya sasa. Ukiweka `field`, inatoka kwenye uga. |
 | `field` | `Phoenix.HTML.FormField` | `—` | uga wa fomu, kama `@form[:bio]`. Unatoa id, jina, thamani na `aria-invalid`. |
+| `variant` | `"outline" \| "filled" \| "underline"` | `"outline"` | mwonekano wa umbo: `outline` ina mpaka, `filled` ina usuli wa kijivu na `underline` ina mstari mmoja chini. Majina ni yale yale kwenye kila sehemu ya maandishi. |
+| `size` | `"default" \| "sm" \| "lg"` | `"default"` | urefu wa chini kabisa na nafasi ya ndani: `default`, `sm` au `lg`. |
+| `resize` | `"auto" \| "vertical" \| "none"` | `"auto"` | kile ambacho mtu anaweza kuburuta: `auto` (kama kivinjari), `vertical` (urefu tu) au `none`. |
+| `counter` | `boolean` | `false` | inaonyesha idadi ya herufi chini ya umbo, pamoja na `maxlength` ikiwepo. |
 | `disabled` | `boolean` | `false` | inazima sehemu ya kuandika. |
 | `class` | `any` | `nil` | madarasa ya ziada. Yanaunganishwa baada ya madarasa ya msingi, kwa hiyo yako yanashinda. |
 | `rest` | `global` | `—` | sifa nyingine zinazopelekwa kwenye `textarea`: `rows`, `maxlength`, `placeholder`, `aria-*` (kama `aria-describedby`), `phx-*`. |

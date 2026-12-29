@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html phx-r lang="sw">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="csrf-token" content="page">
+    <link rel="icon" type="image/svg+xml" href="/mojaui/sw/favicon.svg">
+    <title phx-r data-default="mojaui" data-suffix=" · mojaui">Uwanja wa majaribio · mojaui</title>
+
+    <script>
+      (() => {
+        const root = document.documentElement;
+        const apply = (theme) => {
+          root.classList.toggle("dark", theme === "dark");
+          root.setAttribute("data-theme", theme);
+          root.style.colorScheme = theme;
+        };
+        let theme =
+          root.getAttribute("data-theme-forced") || new URLSearchParams(location.search).get("theme");
+        // Inside a page of the site (a frame), the site's switch is followed.
+        if (!theme) {
+          window.addEventListener("storage", (e) => {
+            if (e.key === "moja-docs:theme" && (e.newValue === "dark" || e.newValue === "light")) apply(e.newValue);
+          });
+        }
+        if (theme !== "dark" && theme !== "light") {
+          try { theme = localStorage.getItem("moja-docs:theme"); } catch (_) { theme = null; }
+        }
+        if (theme !== "dark" && theme !== "light") {
+          theme = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        }
+        apply(theme);
+      })();
+      // window.__mojaPushes counts the LiveView events this page pushes to the
+      // server (the "event" messages on the socket), for no-echo checks. A slow
+      // WebSocket makes Phoenix go on over long polling, which posts one message
+      // a line.
+      (() => {
+        window.__mojaPushes = 0;
+        const count = (raw) => {
+          try {
+            const msg = JSON.parse(raw);
+            if (Array.isArray(msg) && msg[3] === "event") window.__mojaPushes += 1;
+          } catch (_) {}
+        };
+        const send = WebSocket.prototype.send;
+        WebSocket.prototype.send = function (data) {
+          if (typeof data === "string") count(data);
+          return send.call(this, data);
+        };
+        const post = XMLHttpRequest.prototype.send;
+        XMLHttpRequest.prototype.send = function (body) {
+          if (typeof body === "string") body.split("\n").forEach(count);
+          return post.call(this, body);
+        };
+      })();
+    </script>
+    <link phx-track-static rel="stylesheet" href="/mojaui/assets/css/app-09168ab491.css">
+
+    
+    <script defer src="/mojaui/assets/js/static-659e4a9e54.js" data-echarts="/mojaui/assets/js/echarts-c7f1db78b2.js"></script><script defer src="/mojaui/assets/js/site-b033bcab8b.js"></script><script defer src="/mojaui/assets/js/site-sw-51d025bbd7.js"></script><script defer src="/mojaui/assets/js/page-67-9995550ae7.js"></script><script defer src="/mojaui/assets/js/page-67-sw-5e135b4c70.js"></script>
+  <script>
+  try {
+    const theme = JSON.parse(localStorage.getItem("moja-docs:site-theme"));
+    if (theme) {
+      const style = document.createElement("style");
+      style.id = "site-theme";
+      style.textContent = theme.css;
+      document.head.append(style);
+    }
+  } catch (_) {}
+</script>
+</head>
+  <body class="min-h-svh bg-background text-foreground antialiased">
+    <div id="phx-page-0" data-phx-main data-phx-session="page" data-phx-static=""><main id="example-root" class="p-6">
+  <div data-moja-part="0" phx-r id="example" class="w-full p-6">
+  <div phx-r data-slot="card" data-variant="default" data-size="default" class="group/card flex flex-col rounded-xl bg-card text-card-foreground [--card-spacing:1.5rem] border shadow-sm [--card-bar-y:0px] [--card-panel-y:0px] gap-0 overflow-hidden py-0">
+  
+    <div phx-r class="flex flex-wrap items-center justify-between gap-4 border-b px-6 py-4">
+      <div phx-r data-slot="card-header" class="@container/card-header grid auto-rows-min grid-rows-[auto_auto] items-start gap-2 py-[var(--card-bar-y)] has-data-[slot=card-action]:grid-cols-[1fr_auto] [.border-b]:pb-[var(--card-spacing)] flex-1 basis-64 px-0">
+  
+        <div phx-r data-slot="card-title" class="leading-none font-semibold group-data-[size=sm]/card:text-sm">
+  
+    Uwanja wa majaribio
+  
+</div>
+        <div phx-r data-slot="card-description" class="text-sm text-muted-foreground">
+  Kila mwonekano ni jina. Chagua, tazama chati, kisha chukua mstari.
+</div>
+      
+</div>
+      
+<div phx-r role="group" aria-label="Aina ya chati" data-slot="segmented-tabs" data-slide="default" class="inline-flex h-9 w-fit max-w-full items-center gap-0.5 overflow-x-auto rounded-lg bg-muted p-[3px] text-muted-foreground" id="example-kind">
+  <button type="button" aria-pressed="true" data-value="area" phx-click="kind" value="area" phx-target="1" class="inline-flex h-[calc(100%-1px)] items-center justify-center rounded-md border border-transparent px-3 text-sm font-medium whitespace-nowrap transition-colors duration-(--motion-base) ease-enter hover:text-foreground bg-background text-foreground shadow-sm dark:border-input dark:bg-input/30">
+    Eneo
+  </button><button type="button" aria-pressed="false" data-value="bar" phx-click="kind" value="bar" phx-target="1" class="inline-flex h-[calc(100%-1px)] items-center justify-center rounded-md border border-transparent px-3 text-sm font-medium whitespace-nowrap transition-colors duration-(--motion-base) ease-enter hover:text-foreground">
+    Paa
+  </button><button type="button" aria-pressed="false" data-value="line" phx-click="kind" value="line" phx-target="1" class="inline-flex h-[calc(100%-1px)] items-center justify-center rounded-md border border-transparent px-3 text-sm font-medium whitespace-nowrap transition-colors duration-(--motion-base) ease-enter hover:text-foreground">
+    Mstari
+  </button><button type="button" aria-pressed="false" data-value="pie" phx-click="kind" value="pie" phx-target="1" class="inline-flex h-[calc(100%-1px)] items-center justify-center rounded-md border border-transparent px-3 text-sm font-medium whitespace-nowrap transition-colors duration-(--motion-base) ease-enter hover:text-foreground">
+    Pai
+  </button><button type="button" aria-pressed="false" data-value="radar" phx-click="kind" value="radar" phx-target="1" class="inline-flex h-[calc(100%-1px)] items-center justify-center rounded-md border border-transparent px-3 text-sm font-medium whitespace-nowrap transition-colors duration-(--motion-base) ease-enter hover:text-foreground">
+    Rada
+  </button>
+</div>
+    </div>
+    <div phx-r class="grid md:grid-cols-[minmax(0,1fr)_20rem] lg:grid-cols-[minmax(0,1fr)_22rem]">
+      <div class="flex min-w-0 flex-col justify-between gap-6 p-6">
+        <div phx-r id="example-chart-0" data-slot="chart" class="relative w-full h-80 md:h-100">
+  <div aria-hidden="true" data-slot="chart-background" class="pointer-events-none absolute inset-0 text-foreground/12 [mask-image:radial-gradient(closest-side,black_55%,transparent)] [background-image:radial-gradient(currentColor_1px,transparent_1.5px)] [background-size:16px_16px]">
+  </div>
+  
+  
+  <div role="img" aria-label="Simu zilizopokelewa, Januari hadi Juni" class="relative h-full w-full transition-opacity duration-(--motion-base) ">
+    <div id="example-chart-0-canvas" phx-hook="MojaUI.Components.Chart.Chart" phx-update="ignore" data-options="{&quot;series&quot;:[{&quot;data&quot;:[290,345,258,350,335,354],&quot;name&quot;:&quot;Wafanyakazi&quot;,&quot;type&quot;:&quot;line&quot;,&quot;smooth&quot;:true,&quot;areaStyle&quot;:{},&quot;lineStyle&quot;:{&quot;width&quot;:2}},{&quot;data&quot;:[130,165,210,240,305,348],&quot;name&quot;:&quot;Msaidizi&quot;,&quot;type&quot;:&quot;line&quot;,&quot;smooth&quot;:true,&quot;areaStyle&quot;:{},&quot;lineStyle&quot;:{&quot;width&quot;:2}},{&quot;data&quot;:[84,72,96,118,104,131],&quot;name&quot;:&quot;Washirika&quot;,&quot;type&quot;:&quot;line&quot;,&quot;smooth&quot;:true,&quot;areaStyle&quot;:{},&quot;lineStyle&quot;:{&quot;width&quot;:2}}],&quot;tooltip&quot;:{&quot;trigger&quot;:&quot;axis&quot;,&quot;axisPointer&quot;:{&quot;type&quot;:&quot;line&quot;}},&quot;xAxis&quot;:{&quot;data&quot;:[&quot;Jan&quot;,&quot;Feb&quot;,&quot;Mac&quot;,&quot;Apr&quot;,&quot;Mei&quot;,&quot;Jun&quot;],&quot;type&quot;:&quot;category&quot;,&quot;boundaryGap&quot;:false,&quot;axisLine&quot;:{&quot;show&quot;:false}},&quot;yAxis&quot;:{&quot;type&quot;:&quot;value&quot;,&quot;splitNumber&quot;:3}}" data-look="{&quot;trace&quot;:false,&quot;group&quot;:null,&quot;loading&quot;:false,&quot;dots&quot;:&quot;none&quot;,&quot;reveal&quot;:&quot;start&quot;,&quot;highlight&quot;:false,&quot;tooltip&quot;:&quot;glass&quot;,&quot;legend&quot;:&quot;bottom&quot;,&quot;fill&quot;:&quot;gradient&quot;,&quot;stroke&quot;:&quot;solid&quot;,&quot;glow&quot;:false,&quot;brush&quot;:false,&quot;legendShape&quot;:&quot;dot&quot;}" data-renderer="svg" data-missing="Chati haikuweza kuchorwa kwa sababu maktaba ya chati haijapakiwa." class="h-full w-full">
+    </div>
+  </div>
+  <div class="sr-only" data-slot="chart-table">
+    <table>
+      <caption>Simu zilizopokelewa, Januari hadi Juni</caption>
+      <thead>
+        <tr>
+          <th scope="col">Mwezi</th><th scope="col">Wafanyakazi</th><th scope="col">Msaidizi</th><th scope="col">Washirika</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">Jan</th>
+          <td>290</td><td>130</td><td>84</td>
+        </tr><tr>
+          <th scope="row">Feb</th>
+          <td>345</td><td>165</td><td>72</td>
+        </tr><tr>
+          <th scope="row">Mac</th>
+          <td>258</td><td>210</td><td>96</td>
+        </tr><tr>
+          <th scope="row">Apr</th>
+          <td>350</td><td>240</td><td>118</td>
+        </tr><tr>
+          <th scope="row">Mei</th>
+          <td>335</td><td>305</td><td>104</td>
+        </tr><tr>
+          <th scope="row">Jun</th>
+          <td>354</td><td>348</td><td>131</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+        <figure phx-r id="example-code" phx-hook="MojaUI.Components.CodeBlock.CodeBlock" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;data-copied&quot;,&quot;data-expanded&quot;,&quot;data-more-end&quot;]}]]" data-slot="code-block" data-copied-text="Msimbo umenakiliwa" data-failed-text="Haikuweza kunakili" class="group/code-block relative m-0 min-w-0 overflow-hidden rounded-lg bg-muted/60 text-foreground">
+  
+  <button phx-r type="button" aria-label="Nakili mstari" class="inline-flex shrink-0 items-center justify-center gap-2 text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-6 rounded-sm [&amp;_svg:not([class*=&#39;size-&#39;])]:size-3 absolute end-2 z-10 bg-muted top-1.5" data-slot="button" data-variant="ghost" data-size="icon-xs" data-code="&lt;.chart id=&quot;calls&quot; label=&quot;Calls&quot; options={@options} fill=&quot;gradient&quot; legend=&quot;bottom&quot; tooltip=&quot;glass&quot; background=&quot;dots&quot; reveal=&quot;start&quot; /&gt;" data-code-block-copy>
+  
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 group-data-[copied=true]/code-block:hidden" aria-hidden="true">
+  
+  <rect phx-r width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
+  <path phx-r d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
+
+</svg>
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 hidden group-data-[copied=true]/code-block:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+
+</button>
+  <pre id="example-code-code" dir="ltr" data-slot="code-block-pre" tabindex="0" style="" class="m-0 overflow-x-auto bg-transparent font-mono outline-none focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring py-2.5 text-xs leading-5 group-data-more-end/code-block:mask-r-from-[calc(100%-2.5rem)]"><code data-slot="code-block-code" style="--gutter: 2ch; counter-reset: line 0" class="block min-w-full whitespace-pre-wrap [overflow-wrap:anywhere]"><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-4 pe-12"><span class="">&lt;.chart id=&quot;calls&quot; label=&quot;Calls&quot; options={@options} fill=&quot;gradient&quot; legend=&quot;bottom&quot; tooltip=&quot;glass&quot; background=&quot;dots&quot; reveal=&quot;start&quot; /&gt;</span>
+</span></code></pre>
+  
+  <span data-slot="code-block-status" role="status" aria-live="polite" class="sr-only" phx-update="ignore" id="example-code-status"></span>
+</figure>
+
+      </div>
+      <form id="example-look" phx-change="look" phx-submit="look" phx-target="1" class="grid content-start gap-3 border-t p-6 md:border-s md:border-t-0">
+        <div class="grid grid-cols-[6.5rem_minmax(0,1fr)] items-center gap-3">
+          <label phx-r for="example-fill" class="flex items-center gap-2 font-medium select-none group-data-[disabled=true]:pointer-events-none group-data-[disabled=true]:opacity-50 peer-disabled:cursor-not-allowed peer-disabled:opacity-50 text-xs" data-slot="label">
+  Ujazo
+</label>
+          <div phx-r data-slot="native-select-wrapper" class="group/native-select relative has-[select:disabled]:opacity-50 w-full">
+  <select id="example-fill" name="fill" data-slot="native-select" data-size="sm" class="h-9 w-full min-w-0 appearance-none rounded-md border border-input bg-transparent px-3 py-2 pe-9 text-sm shadow-xs transition-[color,box-shadow] selection:bg-primary selection:text-primary-foreground placeholder:text-muted-foreground disabled:pointer-events-none disabled:cursor-not-allowed data-[size=sm]:h-8 data-[size=sm]:py-1 dark:bg-input/30 dark:hover:bg-input/50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40">
+    
+    <option value="solid">Kamili</option><option selected value="gradient">Mwinuko wa rangi</option><option value="fade">Kufifia</option><option value="duotone">Rangi mbili</option><option value="outline">Ya mstari</option><option value="dots">Nukta</option><option value="lines">Mistari</option><option value="hatched">Milia</option><option value="checks">Miraba</option><option value="blocks">Vizuizi</option>
+    
+  </select>
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 pointer-events-none absolute end-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground opacity-50 select-none" aria-hidden="true" data-slot="native-select-icon">
+  
+  <path phx-r d="m6 9 6 6 6-6"></path>
+
+</svg>
+</div>
+        </div><div class="grid grid-cols-[6.5rem_minmax(0,1fr)] items-center gap-3">
+          <label phx-r for="example-stroke" class="flex items-center gap-2 font-medium select-none group-data-[disabled=true]:pointer-events-none group-data-[disabled=true]:opacity-50 peer-disabled:cursor-not-allowed peer-disabled:opacity-50 text-xs" data-slot="label">
+  Mstari
+</label>
+          <div phx-r data-slot="native-select-wrapper" class="group/native-select relative has-[select:disabled]:opacity-50 w-full">
+  <select id="example-stroke" name="stroke" data-slot="native-select" data-size="sm" class="h-9 w-full min-w-0 appearance-none rounded-md border border-input bg-transparent px-3 py-2 pe-9 text-sm shadow-xs transition-[color,box-shadow] selection:bg-primary selection:text-primary-foreground placeholder:text-muted-foreground disabled:pointer-events-none disabled:cursor-not-allowed data-[size=sm]:h-8 data-[size=sm]:py-1 dark:bg-input/30 dark:hover:bg-input/50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40">
+    
+    <option selected value="solid">Kamili</option><option value="dashed">Vistari</option><option value="flowing">Inayotiririka</option>
+    
+  </select>
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 pointer-events-none absolute end-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground opacity-50 select-none" aria-hidden="true" data-slot="native-select-icon">
+  
+  <path phx-r d="m6 9 6 6 6-6"></path>
+
+</svg>
+</div>
+        </div><div class="grid grid-cols-[6.5rem_minmax(0,1fr)] items-center gap-3">
+          <label phx-r for="example-dots" class="flex items-center gap-2 font-medium select-none group-data-[disabled=true]:pointer-events-none group-data-[disabled=true]:opacity-50 peer-disabled:cursor-not-allowed peer-disabled:opacity-50 text-xs" data-slot="label">
+  Nukta
+</label>
+          <div phx-r data-slot="native-select-wrapper" class="group/native-select relative has-[select:disabled]:opacity-50 w-full">
+  <select id="example-dots" name="dots" data-slot="native-select" data-size="sm" class="h-9 w-full min-w-0 appearance-none rounded-md border border-input bg-transparent px-3 py-2 pe-9 text-sm shadow-xs transition-[color,box-shadow] selection:bg-primary selection:text-primary-foreground placeholder:text-muted-foreground disabled:pointer-events-none disabled:cursor-not-allowed data-[size=sm]:h-8 data-[size=sm]:py-1 dark:bg-input/30 dark:hover:bg-input/50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40">
+    
+    <option selected value="none">Hakuna</option><option value="dot">Nukta</option><option value="ring">Pete</option><option value="square">Mraba</option><option value="diamond">Almasi</option><option value="halo">Duara la mwanga</option>
+    
+  </select>
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 pointer-events-none absolute end-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground opacity-50 select-none" aria-hidden="true" data-slot="native-select-icon">
+  
+  <path phx-r d="m6 9 6 6 6-6"></path>
+
+</svg>
+</div>
+        </div><div class="grid grid-cols-[6.5rem_minmax(0,1fr)] items-center gap-3">
+          <label phx-r for="example-legend" class="flex items-center gap-2 font-medium select-none group-data-[disabled=true]:pointer-events-none group-data-[disabled=true]:opacity-50 peer-disabled:cursor-not-allowed peer-disabled:opacity-50 text-xs" data-slot="label">
+  Ufunguo
+</label>
+          <div phx-r data-slot="native-select-wrapper" class="group/native-select relative has-[select:disabled]:opacity-50 w-full">
+  <select id="example-legend" name="legend" data-slot="native-select" data-size="sm" class="h-9 w-full min-w-0 appearance-none rounded-md border border-input bg-transparent px-3 py-2 pe-9 text-sm shadow-xs transition-[color,box-shadow] selection:bg-primary selection:text-primary-foreground placeholder:text-muted-foreground disabled:pointer-events-none disabled:cursor-not-allowed data-[size=sm]:h-8 data-[size=sm]:py-1 dark:bg-input/30 dark:hover:bg-input/50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40">
+    
+    <option selected value="bottom">Chini</option><option value="top">Juu</option><option value="start">Mwanzoni</option><option value="end">Mwishoni</option><option value="none">Hakuna</option>
+    
+  </select>
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 pointer-events-none absolute end-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground opacity-50 select-none" aria-hidden="true" data-slot="native-select-icon">
+  
+  <path phx-r d="m6 9 6 6 6-6"></path>
+
+</svg>
+</div>
+        </div><div class="grid grid-cols-[6.5rem_minmax(0,1fr)] items-center gap-3">
+          <label phx-r for="example-legend_shape" class="flex items-center gap-2 font-medium select-none group-data-[disabled=true]:pointer-events-none group-data-[disabled=true]:opacity-50 peer-disabled:cursor-not-allowed peer-disabled:opacity-50 text-xs" data-slot="label">
+  Alama za ufunguo
+</label>
+          <div phx-r data-slot="native-select-wrapper" class="group/native-select relative has-[select:disabled]:opacity-50 w-full">
+  <select id="example-legend_shape" name="legend_shape" data-slot="native-select" data-size="sm" class="h-9 w-full min-w-0 appearance-none rounded-md border border-input bg-transparent px-3 py-2 pe-9 text-sm shadow-xs transition-[color,box-shadow] selection:bg-primary selection:text-primary-foreground placeholder:text-muted-foreground disabled:pointer-events-none disabled:cursor-not-allowed data-[size=sm]:h-8 data-[size=sm]:py-1 dark:bg-input/30 dark:hover:bg-input/50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40">
+    
+    <option selected value="dot">Nukta</option><option value="square">Mraba</option><option value="bar">Paa</option><option value="ring">Pete</option>
+    
+  </select>
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 pointer-events-none absolute end-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground opacity-50 select-none" aria-hidden="true" data-slot="native-select-icon">
+  
+  <path phx-r d="m6 9 6 6 6-6"></path>
+
+</svg>
+</div>
+        </div><div class="grid grid-cols-[6.5rem_minmax(0,1fr)] items-center gap-3">
+          <label phx-r for="example-tooltip" class="flex items-center gap-2 font-medium select-none group-data-[disabled=true]:pointer-events-none group-data-[disabled=true]:opacity-50 peer-disabled:cursor-not-allowed peer-disabled:opacity-50 text-xs" data-slot="label">
+  Kidokezo
+</label>
+          <div phx-r data-slot="native-select-wrapper" class="group/native-select relative has-[select:disabled]:opacity-50 w-full">
+  <select id="example-tooltip" name="tooltip" data-slot="native-select" data-size="sm" class="h-9 w-full min-w-0 appearance-none rounded-md border border-input bg-transparent px-3 py-2 pe-9 text-sm shadow-xs transition-[color,box-shadow] selection:bg-primary selection:text-primary-foreground placeholder:text-muted-foreground disabled:pointer-events-none disabled:cursor-not-allowed data-[size=sm]:h-8 data-[size=sm]:py-1 dark:bg-input/30 dark:hover:bg-input/50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40">
+    
+    <option value="card">Kadi</option><option selected value="glass">Kioo chenye ukungu</option><option value="inverse">Rangi kinyume</option><option value="none">Hakuna</option>
+    
+  </select>
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 pointer-events-none absolute end-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground opacity-50 select-none" aria-hidden="true" data-slot="native-select-icon">
+  
+  <path phx-r d="m6 9 6 6 6-6"></path>
+
+</svg>
+</div>
+        </div><div class="grid grid-cols-[6.5rem_minmax(0,1fr)] items-center gap-3">
+          <label phx-r for="example-background" class="flex items-center gap-2 font-medium select-none group-data-[disabled=true]:pointer-events-none group-data-[disabled=true]:opacity-50 peer-disabled:cursor-not-allowed peer-disabled:opacity-50 text-xs" data-slot="label">
+  Mandharinyuma
+</label>
+          <div phx-r data-slot="native-select-wrapper" class="group/native-select relative has-[select:disabled]:opacity-50 w-full">
+  <select id="example-background" name="background" data-slot="native-select" data-size="sm" class="h-9 w-full min-w-0 appearance-none rounded-md border border-input bg-transparent px-3 py-2 pe-9 text-sm shadow-xs transition-[color,box-shadow] selection:bg-primary selection:text-primary-foreground placeholder:text-muted-foreground disabled:pointer-events-none disabled:cursor-not-allowed data-[size=sm]:h-8 data-[size=sm]:py-1 dark:bg-input/30 dark:hover:bg-input/50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40">
+    
+    <option value="none">Hakuna</option><option selected value="dots">Nukta</option><option value="grid">Gridi</option><option value="lines">Mistari</option><option value="checks">Miraba</option>
+    
+  </select>
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 pointer-events-none absolute end-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground opacity-50 select-none" aria-hidden="true" data-slot="native-select-icon">
+  
+  <path phx-r d="m6 9 6 6 6-6"></path>
+
+</svg>
+</div>
+        </div><div class="grid grid-cols-[6.5rem_minmax(0,1fr)] items-center gap-3">
+          <label phx-r for="example-reveal" class="flex items-center gap-2 font-medium select-none group-data-[disabled=true]:pointer-events-none group-data-[disabled=true]:opacity-50 peer-disabled:cursor-not-allowed peer-disabled:opacity-50 text-xs" data-slot="label">
+  Kuingia
+</label>
+          <div phx-r data-slot="native-select-wrapper" class="group/native-select relative has-[select:disabled]:opacity-50 w-full">
+  <select id="example-reveal" name="reveal" data-slot="native-select" data-size="sm" class="h-9 w-full min-w-0 appearance-none rounded-md border border-input bg-transparent px-3 py-2 pe-9 text-sm shadow-xs transition-[color,box-shadow] selection:bg-primary selection:text-primary-foreground placeholder:text-muted-foreground disabled:pointer-events-none disabled:cursor-not-allowed data-[size=sm]:h-8 data-[size=sm]:py-1 dark:bg-input/30 dark:hover:bg-input/50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40">
+    
+    <option value="none">Hakuna</option><option selected value="start">Kutoka mwanzoni</option><option value="end">Kutoka mwishoni</option><option value="center">Kutoka katikati</option><option value="edges">Kutoka kingo zote</option><option value="up">Kutoka chini</option><option value="sweep">Kama mkono wa saa</option>
+    
+  </select>
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 pointer-events-none absolute end-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground opacity-50 select-none" aria-hidden="true" data-slot="native-select-icon">
+  
+  <path phx-r d="m6 9 6 6 6-6"></path>
+
+</svg>
+</div>
+        </div>
+        <div class="grid h-8 grid-cols-[6.5rem_minmax(0,1fr)] items-center gap-3">
+          <label phx-r for="example-glow" class="flex items-center gap-2 font-medium select-none group-data-[disabled=true]:pointer-events-none group-data-[disabled=true]:opacity-50 peer-disabled:cursor-not-allowed peer-disabled:opacity-50 text-xs" data-slot="label">
+  Mng&#39;ao
+</label>
+          <span phx-r data-slot="switch-wrapper" class="relative inline-flex shrink-0 group-data-[orientation=horizontal]/field:order-first">
+  <input type="hidden" name="glow" value="false">
+  <input type="checkbox" role="switch" id="example-glow" name="glow" value="true" data-slot="switch" data-size="sm" class="peer inline-flex shrink-0 appearance-none items-center rounded-full border border-transparent bg-muted-foreground/80 shadow-xs transition-[color,background-color,border-color,box-shadow] disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 checked:bg-primary dark:bg-muted-foreground/65 dark:checked:bg-primary dark:aria-invalid:ring-destructive/40 h-3.5 w-6">
+  <span data-slot="switch-thumb" class="pointer-events-none absolute flex items-center justify-center top-1/2 -translate-y-1/2 rounded-full bg-background ring-0 transition-[translate,width] duration-(--motion-base) ease-enter dark:bg-foreground dark:peer-checked:bg-primary-foreground start-px size-3 peer-checked:translate-x-[calc(100%-2px)] rtl:peer-checked:-translate-x-[calc(100%-2px)] peer-enabled:peer-active:w-4 peer-enabled:peer-checked:peer-active:translate-x-[calc(50%-2px)] rtl:peer-enabled:peer-checked:peer-active:-translate-x-[calc(50%-2px)]">
+    
+    
+  </span>
+</span>
+        </div><div class="grid h-8 grid-cols-[6.5rem_minmax(0,1fr)] items-center gap-3">
+          <label phx-r for="example-highlight" class="flex items-center gap-2 font-medium select-none group-data-[disabled=true]:pointer-events-none group-data-[disabled=true]:opacity-50 peer-disabled:cursor-not-allowed peer-disabled:opacity-50 text-xs" data-slot="label">
+  Fifisha nyingine
+</label>
+          <span phx-r data-slot="switch-wrapper" class="relative inline-flex shrink-0 group-data-[orientation=horizontal]/field:order-first">
+  <input type="hidden" name="highlight" value="false">
+  <input type="checkbox" role="switch" id="example-highlight" name="highlight" value="true" data-slot="switch" data-size="sm" class="peer inline-flex shrink-0 appearance-none items-center rounded-full border border-transparent bg-muted-foreground/80 shadow-xs transition-[color,background-color,border-color,box-shadow] disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 checked:bg-primary dark:bg-muted-foreground/65 dark:checked:bg-primary dark:aria-invalid:ring-destructive/40 h-3.5 w-6">
+  <span data-slot="switch-thumb" class="pointer-events-none absolute flex items-center justify-center top-1/2 -translate-y-1/2 rounded-full bg-background ring-0 transition-[translate,width] duration-(--motion-base) ease-enter dark:bg-foreground dark:peer-checked:bg-primary-foreground start-px size-3 peer-checked:translate-x-[calc(100%-2px)] rtl:peer-checked:-translate-x-[calc(100%-2px)] peer-enabled:peer-active:w-4 peer-enabled:peer-checked:peer-active:translate-x-[calc(50%-2px)] rtl:peer-enabled:peer-checked:peer-active:-translate-x-[calc(50%-2px)]">
+    
+    
+  </span>
+</span>
+        </div>
+        <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 mt-1" data-slot="button" data-variant="outline" data-size="sm" id="example-again" phx-target="1" phx-click="again">
+  
+          Cheza tena
+        
+</button>
+      </form>
+    </div>
+  
+</div>
+</div>
+</main>
+<section phx-r id="toaster" role="region" aria-label="Arifa" aria-live="polite" aria-relevant="additions text" aria-atomic="false" phx-hook="MojaUI.Components.Sonner.Sonner" data-slot="toaster" data-position="bottom-end" data-y="bottom" data-duration="4000" data-visible="3" class="pointer-events-none fixed z-50 w-[356px] max-w-[calc(100vw-2rem)] bottom-4 end-4 sm:bottom-6 sm:end-6">
+  <ol id="toaster-list" phx-update="ignore" data-slot="toaster-list" class="flex flex-col gap-[14px] ">
+  </ol>
+  <div id="toaster-flash" hidden>
+    
+  </div>
+  <template data-part="toast">
+    <li data-slot="toast" data-state="opening" tabindex="0" class="pointer-events-auto relative flex w-full items-center gap-1.5 rounded-lg border bg-popover p-4 text-[13px] text-popover-foreground shadow-lg transition-[opacity,translate,scale] duration-(--motion-base) ease-enter motion-reduce:transition-none data-[state=opening]:translate-y-4 data-[state=opening]:opacity-0 in-data-[y=top]:data-[state=opening]:-translate-y-4 data-[state=closed]:scale-97 data-[state=closed]:opacity-0">
+      <span data-part="icon" class="flex shrink-0 items-center" hidden></span>
+      <div class="flex min-w-0 flex-1 flex-col gap-0.5">
+        <div data-slot="toast-title" class="font-medium leading-normal"></div>
+        <div data-slot="toast-description" class="leading-snug text-muted-foreground" hidden>
+        </div>
+      </div>
+      <button type="button" data-slot="toast-action" class="inline-flex items-center justify-center font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) bg-secondary text-secondary-foreground hover:bg-secondary/80 h-6 gap-1 rounded-sm px-2 text-xs has-[&gt;svg]:px-1.5 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-3 ms-auto shrink-0" hidden></button>
+      <button type="button" data-slot="toast-close" aria-label="Funga" class="inline-flex size-6 shrink-0 items-center justify-center rounded-sm text-muted-foreground opacity-70 transition-opacity hover:bg-accent hover:text-accent-foreground hover:opacity-100 motion-reduce:transition-none">
+        <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0" aria-hidden="true">
+  
+  <path phx-r d="M18 6 6 18"></path>
+  <path phx-r d="m6 6 12 12"></path>
+
+</svg>
+      </button>
+    </li>
+  </template>
+  <template data-icon="success"><svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 size-4.5 stroke-popover fill-success" aria-hidden="true">
+  
+  <circle phx-r cx="12" cy="12" r="10"></circle>
+  <path phx-r d="m16 9-5.5 5.5L8 12"></path>
+
+</svg></template>
+  <template data-icon="info"><svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 size-4.5 stroke-popover fill-info" aria-hidden="true">
+  
+  <circle phx-r cx="12" cy="12" r="10"></circle>
+  <path phx-r d="M12 16v-4"></path>
+  <path phx-r d="M12 8h.01"></path>
+
+</svg></template>
+  <template data-icon="warning"><svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 size-4.5 stroke-popover fill-warning" aria-hidden="true">
+  
+  <path phx-r d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"></path>
+  <path phx-r d="M12 9v4"></path>
+  <path phx-r d="M12 17h.01"></path>
+
+</svg></template>
+  <template data-icon="error"><svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 size-4.5 stroke-popover fill-destructive" aria-hidden="true">
+  
+  <circle phx-r cx="12" cy="12" r="10"></circle>
+  <path phx-r d="m15 9-6 6"></path>
+  <path phx-r d="m9 9 6 6"></path>
+
+</svg></template>
+  <template data-icon="loading">
+    <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 animate-spin motion-reduce:animate-none" aria-hidden="true">
+  
+  <path phx-r d="M21 12a9 9 0 1 1-6.219-8.56"></path>
+
+</svg>
+  </template>
+</section>
+
+
+</div>
+  <script type="application/json" id="moja-static">{"code":true,"vsn":"1.2.18","search":false,"base":"/mojaui","backends":["Elixir.MojaUIDocs.Gettext","Elixir.MojaUI.Host.Gettext"],"files":{"search-en.json":"assets/search-en-2137d6d754.json","search-sw.json":"assets/search-sw-8713a57953.json"},"page":{"id":"phx-page-0","session":["m","locale","sw"],"title":"Uwanja wa majaribio","parts":[["m",["a","assigns"],["m",["a","next_page"],"/examples/chart/tooltip_text",["a","query"],["m","locale","sw"],["a","this_page"],"/examples/chart/playground"],["a","id"],"example",["a","module"],["a","Elixir.MojaUI.Examples.Chart.Playground"]]],"paths":[["/examples/chart/playground",["m","component","chart","example","playground"]]],"own":false,"view":["a","Elixir.MojaUIDocs.Static.Page"]},"locale":"sw","bar":false,"recorded":[["Elixir.MojaUIDocs.Examples","for_component/1",["chart"],["l",["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.AreaAxes"],["a","name"],"area_axes",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.AreaBasic"],["a","name"],"area_basic",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.AreaBrush"],["a","name"],"area_brush",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.AreaFade"],["a","name"],"area_fade",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.AreaGap"],["a","name"],"area_gap",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.AreaGlow"],["a","name"],"area_glow",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.AreaGoal"],["a","name"],"area_goal",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.AreaGradient"],["a","name"],"area_gradient",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.AreaInteractive"],["a","name"],"area_interactive",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.AreaLegend"],["a","name"],"area_legend",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.AreaLinear"],["a","name"],"area_linear",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.AreaOutline"],["a","name"],"area_outline",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.AreaPatterns"],["a","name"],"area_patterns",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.AreaPending"],["a","name"],"area_pending",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.AreaPercent"],["a","name"],"area_percent",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.AreaStacked"],["a","name"],"area_stacked",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.AreaStep"],["a","name"],"area_step",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.Background"],["a","name"],"background",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.Bar"],["a","name"],"bar",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.BarActive"],["a","name"],"bar_active",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.BarBlocks"],["a","name"],"bar_blocks",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.BarBrush"],["a","name"],"bar_brush",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.BarDuotone"],["a","name"],"bar_duotone",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.BarGlow"],["a","name"],"bar_glow",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.BarGradient"],["a","name"],"bar_gradient",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.BarHatched"],["a","name"],"bar_hatched",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.BarHighest"],["a","name"],"bar_highest",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.BarHorizontal"],["a","name"],"bar_horizontal",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.BarInteractive"],["a","name"],"bar_interactive",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.BarLabels"],["a","name"],"bar_labels",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.BarLabelsInside"],["a","name"],"bar_labels_inside",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.BarMixed"],["a","name"],"bar_mixed",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.BarMultiple"],["a","name"],"bar_multiple",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.BarNegative"],["a","name"],"bar_negative",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.BarOutline"],["a","name"],"bar_outline",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.BarPending"],["a","name"],"bar_pending",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.BarStacked"],["a","name"],"bar_stacked",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.BarTrack"],["a","name"],"bar_track",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.BarVertical"],["a","name"],"bar_vertical",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.ComposedAverage"],["a","name"],"composed_average",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.ComposedGoal"],["a","name"],"composed_goal",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.ComposedLastYear"],["a","name"],"composed_last_year",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.Donut"],["a","name"],"donut",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.DonutActive"],["a","name"],"donut_active",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.DonutHalf"],["a","name"],"donut_half",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.DonutRounded"],["a","name"],"donut_rounded",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.DonutSweep"],["a","name"],"donut_sweep",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.DonutText"],["a","name"],"donut_text",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.Group"],["a","name"],"group",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.HeatmapHours"],["a","name"],"heatmap_hours",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.HeatmapSteps"],["a","name"],"heatmap_steps",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.HeatmapValues"],["a","name"],"heatmap_values",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.HeatmapYear"],["a","name"],"heatmap_year",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.Legend"],["a","name"],"legend",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.LineAverage"],["a","name"],"line_average",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.LineAxes"],["a","name"],"line_axes",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.LineBasic"],["a","name"],"line_basic",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.LineDotColors"],["a","name"],"line_dot_colors",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.LineDots"],["a","name"],"line_dots",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.LineFlowing"],["a","name"],"line_flowing",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.LineForecast"],["a","name"],"line_forecast",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.LineGlow"],["a","name"],"line_glow",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.LineHighlight"],["a","name"],"line_highlight",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.LineInteractive"],["a","name"],"line_interactive",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.LineLabels"],["a","name"],"line_labels",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.LineLinear"],["a","name"],"line_linear",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.LineMultiple"],["a","name"],"line_multiple",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.LinePending"],["a","name"],"line_pending",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.LineShapes"],["a","name"],"line_shapes",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.LineStep"],["a","name"],"line_step",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.LineTrace"],["a","name"],"line_trace",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.Live"],["a","name"],"live",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.Loading"],["a","name"],"loading",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.PieBasic"],["a","name"],"pie_basic",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.PieInteractive"],["a","name"],"pie_interactive",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.PieLabels"],["a","name"],"pie_labels",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.PieLegend"],["a","name"],"pie_legend",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.PieNames"],["a","name"],"pie_names",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.PiePatterns"],["a","name"],"pie_patterns",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.PiePlain"],["a","name"],"pie_plain",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.PieRose"],["a","name"],"pie_rose",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.PieStacked"],["a","name"],"pie_stacked",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.Playground"],["a","name"],"playground",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.RadarBasic"],["a","name"],"radar_basic",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.RadarCircle"],["a","name"],"radar_circle",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.RadarCircleFilled"],["a","name"],"radar_circle_filled",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.RadarCirclePlain"],["a","name"],"radar_circle_plain",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.RadarDots"],["a","name"],"radar_dots",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.RadarFilled"],["a","name"],"radar_filled",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.RadarGlow"],["a","name"],"radar_glow",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.RadarLegend"],["a","name"],"radar_legend",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.RadarLines"],["a","name"],"radar_lines",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.RadarMultiple"],["a","name"],"radar_multiple",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.RadarNumbers"],["a","name"],"radar_numbers",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.RadarPatterns"],["a","name"],"radar_patterns",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.RadarPlain"],["a","name"],"radar_plain",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.RadarScale"],["a","name"],"radar_scale",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.RadialBar"],["a","name"],"radial_bar",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.RadialDial"],["a","name"],"radial_dial",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.RadialGauge"],["a","name"],"radial_gauge",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.RadialGlow"],["a","name"],"radial_glow",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.RadialGradient"],["a","name"],"radial_gradient",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.RadialGrid"],["a","name"],"radial_grid",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.RadialHalf"],["a","name"],"radial_half",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.RadialLabels"],["a","name"],"radial_labels",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.RadialStacked"],["a","name"],"radial_stacked",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.Reveal"],["a","name"],"reveal",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.SankeyBudget"],["a","name"],"sankey_budget",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.SankeyColumns"],["a","name"],"sankey_columns",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.SankeyOrders"],["a","name"],"sankey_orders",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.Select"],["a","name"],"select",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.TooltipBasic"],["a","name"],"tooltip_basic",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.TooltipCrosshair"],["a","name"],"tooltip_crosshair",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.TooltipFormatted"],["a","name"],"tooltip_formatted",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.TooltipGlass"],["a","name"],"tooltip_glass",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.TooltipInverse"],["a","name"],"tooltip_inverse",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.TooltipItem"],["a","name"],"tooltip_item",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.TooltipLine"],["a","name"],"tooltip_line",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.TooltipPercent"],["a","name"],"tooltip_percent",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.TooltipPlain"],["a","name"],"tooltip_plain",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.TooltipPlainBox"],["a","name"],"tooltip_plain_box",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.TooltipText"],["a","name"],"tooltip_text",["a","source"],""]]]],"shared":[]}</script></body>
+</html>

@@ -172,6 +172,61 @@ defmodule MyAppWeb.SeparatorSemantic do
 end
 ```
 
+### Mistari
+
+Mstari wa kawaida, vistari, nukta, na mstari unaofifia pande zote mbili.
+
+```elixir
+defmodule MyAppWeb.SeparatorLines do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Separator
+
+  @impl true
+  def render(assigns) do
+    ~H"""
+    <div id={@id} class="grid w-full max-w-sm gap-6">
+      <.separator />
+      <.separator variant="dashed" />
+      <.separator variant="dotted" />
+      <.separator variant="fade" />
+      <div class="flex h-6 items-center justify-center gap-6 text-sm">
+        <span>Home</span>
+        <.separator orientation="vertical" variant="dashed" />
+        <span>Reports</span>
+        <.separator orientation="vertical" variant="fade" />
+        <span>Sales</span>
+      </div>
+    </div>
+    """
+  end
+end
+```
+
+### Yenye maneno kwenye mstari
+
+Maneno kati ya chaguo mbili, au mwanzoni mwa sehemu mpya ya orodha.
+
+```elixir
+defmodule MyAppWeb.SeparatorLabel do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Separator
+
+  @impl true
+  def render(assigns) do
+    ~H"""
+    <div id={@id} class="grid w-full max-w-sm gap-6">
+      <.separator>or</.separator>
+      <.separator align="start">Today</.separator>
+      <.separator align="end" variant="dashed">Total</.separator>
+      <.separator variant="fade">Next step</.separator>
+    </div>
+    """
+  end
+end
+```
+
 ### Kulia kwenda kushoto
 
 Mstari hauhitaji mabadiliko.
@@ -213,6 +268,15 @@ HTML tu, hakuna JavaScript. Kitenganishi ni pambo kwa kawaida (`role="none"`): n
 
 Kitenganishi cha mlalo ni `h-px w-full`; cha wima ni `w-px` na `h-full`, kwa hiyo kinahitaji mzazi mwenye urefu (safu ya flex yenye `h-5`, kwa mfano).
 
+`variant` hubadilisha mstari: `dashed`, `dotted`, au `fade`, unaofifia pande zote mbili. Kikiwa na maudhui, ni mstari wenye maneno ndani yake, mahali unapochagua kwa `align`:
+
+```heex
+<.separator>au</.separator>
+<.separator align="start" variant="dashed">Zamani</.separator>
+```
+
+Maneno ni maandishi ya kawaida na husomwa; mistari iliyo kando yake tu ndiyo pambo. Kitenganishi chenye maneno ni cha mlalo tu.
+
 ## Marejeo ya API
 
 ### `<.separator>`
@@ -220,9 +284,15 @@ Kitenganishi cha mlalo ni `h-px w-full`; cha wima ni `w-px` na `h-full`, kwa hiy
 | Sifa | Aina | Chaguo-msingi | Maelezo |
 | --- | --- | --- | --- |
 | `orientation` | `"horizontal" \| "vertical"` | `"horizontal"` | `horizontal` (kawaida) au `vertical`. |
+| `variant` | `"solid" \| "dashed" \| "dotted" \| "fade"` | `"solid"` | mstari: `solid` (kawaida), `dashed`, `dotted` au `fade`, unaofifia pande zote mbili. |
+| `align` | `"start" \| "center" \| "end"` | `"center"` | mahali pa maneno: `start`, `center` (kawaida) au `end`. |
 | `decorative` | `boolean` | `true` | pambo tu: `role="none"` (kawaida). Ukiweka `false` kinakuwa `role="separator"` chenye `aria-orientation`. |
 | `class` | `any` | `nil` | madarasa ya ziada. Yanaunganishwa na ya kijenzi, na yako yanashinda. |
 | `rest` | `global` | `—` | sifa nyingine zinazopelekwa kwenye kipengele. |
+
+| Nafasi | Sifa | Maelezo |
+| --- | --- | --- |
+| `inner_block` |  | maneno ndani ya mstari, kama "au". Kwa mlalo tu. |
 
 ## Kibodi
 

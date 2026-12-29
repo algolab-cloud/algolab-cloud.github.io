@@ -323,7 +323,7 @@ defmodule MyAppWeb.ChartDonutText do
   def render(assigns) do
     names = [
       "Phone",
-      "WhatsApp",
+      "Chat",
       "Web chat",
       "SMS",
       "Other"
@@ -810,12 +810,51 @@ Everything in `options` is data, never markup. ECharts puts a tooltip's
 `formatter` into the page as HTML, so the hook escapes it: only `<br/>` (or a
 line break) is kept. A `link` must be `http`, `https`, `mailto` or `tel`.
 
+### Looks to choose from
+
+Each is a name, so the server can choose it and a user can store it. Set it on
+the chart for every series, or in one series of `options` for that one alone
+(`%{type: "bar", data: […], fill: "hatched"}`):
+
+  * `fill`: what bars, areas, slices and radar shapes are filled with. `solid`,
+    `gradient` (fades towards the baseline), `fade` (the other way round),
+    `duotone`, `outline`, `dots`, `lines`, `hatched`, `checks`, `blocks` (a bar
+    cut into blocks; the top one ends where the value is) or `none` (an area without a fill).
+  * `stroke`: `solid`, `dashed` or `flowing`, whose dashes run for four seconds
+    when the chart is drawn, and again under the pointer.
+  * `glow`: `true` for a soft light in the colour of the series.
+  * `dots`: the points of a line. `none`, `dot`, `ring`, `square`, `diamond`,
+    `halo` (a dot in a wide faint ring).
+  * `pending: 2`, in a series only: its last two values are not final. A line is
+    dashed there, a bar hatched. The tooltip and the legend show it as one series.
+    A line in a stack is not dashed: ECharts stacks whole series only.
+
+And for the chart as a whole: `reveal` (how the finished drawing comes into view),
+`highlight` (the series under the pointer stays, the others step back),
+`trace` (what comes after the pointer steps back),
+`legend` and `legend_shape`, `tooltip`, `background`, `brush` (a strip below to
+zoom with), `group` (charts whose tooltips move together) and `loading`.
+
+A pattern also tells series apart without colour: give each its own `fill`.
+
+A `heatmap` series gets its scale from one colour, light to full (`color` in the
+series, or `--chart-1`), and a `sankey` series colours its first column and
+leaves the rest grey, so a flow can be followed back to where it came from.
+
+### Events
+
+`on_select` sends an event when a bar, point, slice, cell or node is pressed, with
+`%{"id" => …, "series" => …, "name" => …, "value" => …, "index" => …}`. A chart
+has no keys, so offer the same choice somewhere else too: a table, a select.
+
 `nil` in a series is a missing value: ECharts leaves a gap. Numbers made by
 `"compact"` and `"percent"` follow the page's `lang`.
 
 A new `options` value from the server (a LiveView patch) moves the chart
 to the new values with animation; the first draw is immediate, so a stack never
-shows a false value while it grows. Animation is off under `prefers-reduced-motion`. The chart
+shows a false value while it grows. `reveal` uncovers that finished drawing, so it
+never shows a false value either. Animation is off under `prefers-reduced-motion`
+and follows `--motion`. The chart
 fills its container and follows its size; give the container a height with
 `class`.
 
@@ -870,6 +909,22 @@ is the accessible form.
 | `headers` | `list` | `nil` | Column headings of the hidden table. |
 | `rows` | `list` | `nil` | Rows of the hidden table, each a list of cells. |
 | `renderer` | `"svg" \| "canvas"` | `"svg"` | Which ECharts renderer to ask for. The host must have registered it. |
+| `fill` | `nil \| "solid" \| "gradient" \| "fade" \| "duotone" \| "outline" \| "dots" \| "lines" \| "hatched" \| "checks" \| "blocks" \| "none"` | `nil` | What the bars, areas and slices are filled with. A series can name its own. |
+| `stroke` | `nil \| "solid" \| "dashed" \| "flowing"` | `nil` | The kind of line. A series can name its own. |
+| `glow` | `boolean` | `false` | A soft light around the marks, in their colour. |
+| `dots` | `nil \| "none" \| "dot" \| "ring" \| "square" \| "diamond" \| "halo"` | `nil` | The points of a line. A series can name its own. |
+| `reveal` | `"none" \| "start" \| "end" \| "center" \| "edges" \| "up" \| "sweep"` | `"none"` | How the drawing comes into view the first time it is seen: from an edge, from the middle, from both edges, from the bottom, or around like a clock hand. |
+| `highlight` | `boolean` | `false` | The series under the pointer stays, the others step back. |
+| `trace` | `boolean` | `false` | What comes after the pointer steps back, for a chart with axes. |
+| `legend` | `"auto" \| "none" \| "top" \| "bottom" \| "start" \| "end"` | `"auto"` | Where the legend is. `auto` shows one for two series or more, where `options` puts it. |
+| `legend_shape` | `"dot" \| "square" \| "bar" \| "ring"` | `"dot"` | The mark before each name in the legend. |
+| `tooltip` | `"card" \| "glass" \| "inverse" \| "none"` | `"card"` | The look of the tooltip: a card, frosted glass, dark on light (inverse), or none. |
+| `background` | `"none" \| "dots" \| "grid" \| "lines" \| "checks"` | `"none"` | A faint pattern behind the drawing. |
+| `brush` | `boolean` | `false` | A strip below the chart, to zoom in on a part. The host registers `DataZoomComponent`. |
+| `group` | `string` | `nil` | Charts with the same group show their tooltips together. |
+| `loading` | `boolean` | `false` | The numbers are on their way: a waiting picture in place of the chart. |
+| `on_select` | `string` | `nil` | An event sent when a mark is pressed, with its series, name, value and index. |
+| `target` | `any` | `nil` | The `phx-target` of `on_select`. |
 | `class` | `any` | `nil` | Give the chart its height, for example `h-72`. |
 | `rest` | `global` | `—` |  |
 

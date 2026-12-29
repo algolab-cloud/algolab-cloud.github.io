@@ -248,6 +248,52 @@ defmodule MyAppWeb.KbdInputGroup do
 end
 ```
 
+### Sizes and surfaces
+
+Three sizes, a line, and a key that stands up. Hold K on your keyboard and the last one sinks.
+
+```elixir
+defmodule MyAppWeb.KbdLooks do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Kbd
+
+  @impl true
+  def mount(socket), do: {:ok, assign(socket, :held, false)}
+
+  # A key that is held down repeats, so only a change is worth an answer.
+  @impl true
+  def handle_event("down", %{"key" => key}, socket) when key in ["k", "K"],
+    do: {:noreply, assign(socket, :held, true)}
+
+  def handle_event("up", %{"key" => key}, socket) when key in ["k", "K"],
+    do: {:noreply, assign(socket, :held, false)}
+
+  def handle_event(_event, _params, socket), do: {:noreply, socket}
+
+  @impl true
+  def render(assigns) do
+    ~H"""
+    <div
+      id={@id}
+      class="grid justify-items-center gap-5"
+      phx-window-keydown="down"
+      phx-window-keyup="up"
+      phx-target={@myself}
+    >
+      <div :for={variant <- ["default", "outline", "raised"]} class="flex items-center gap-3">
+        <.kbd :for={size <- ["sm", "default", "lg"]} variant={variant} size={size}>{"Esc"}</.kbd>
+      </div>
+      <p class="flex items-center gap-2 text-sm">
+        Hold
+        <.kbd id={"#{@id}-key"} variant="raised" size="lg" pressed={@held}>{"K"}</.kbd>
+      </p>
+    </div>
+    """
+  end
+end
+```
+
 ### Right to left
 
 Key names stay as printed while the sentence runs right to left.
@@ -290,12 +336,24 @@ icon that shadcn's keys have.
 A `kbd_group` is itself a `<kbd>`, so the combination reads as one input, as
 HTML describes it.
 
+`size` is `sm`, `default` or `lg`. `variant` is the surface: `outline` has a line,
+and `raised` looks like a key you can press. `pressed` shows the key held
+down, for a hint that answers what the person types: the server sets it, and a
+`raised` key sinks.
+
+    <.kbd variant="raised" pressed={@key == "k"}>K</.kbd>
+
+`pressed` is only a look. It says nothing to a screen reader, who pressed the key.
+
 ## API Reference
 
 ### `<.kbd>`
 
 | Attribute | Type | Default | Description |
 | --- | --- | --- | --- |
+| `variant` | `"default" \| "outline" \| "raised"` | `"default"` | The surface: a quiet fill, a line, or a key that stands up. |
+| `size` | `"sm" \| "default" \| "lg"` | `"default"` | The height: 18, 20 or 28 px. |
+| `pressed` | `boolean` | `false` | Shows the key held down. Only a look. |
 | `label` | `string` | `nil` | Text for a screen reader, in place of an icon. Hidden from sight. Give it when the key shows only an icon. |
 | `class` | `any` | `nil` |  |
 | `rest` | `global` | `—` |  |

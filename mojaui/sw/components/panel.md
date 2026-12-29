@@ -147,6 +147,35 @@ defmodule MyAppWeb.PanelFrame do
 end
 ```
 
+### Taarifa kwa safu wima
+
+Kila jina liko juu ya thamani yake, kwa safu wima zinazotosha.
+
+```elixir
+defmodule MyAppWeb.PanelColumns do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Panel
+
+  @impl true
+  def render(assigns) do
+    ~H"""
+    <div id={@id} class="w-full max-w-xl p-6">
+      <.panel id="panel-columns">
+        <:header title="December estimate" />
+        <.facts layout="columns">
+          <:row label="Plan">{"TZS 350,000"}</:row>
+          <:row label="Total">{"TZS 413,142"}</:row>
+          <:row label="Today">{"TZS 12,400"}</:row>
+          <:row label="Calls">{"128"}</:row>
+        </.facts>
+      </.panel>
+    </div>
+    """
+  end
+end
+```
+
 ## Kuhusu
 
 Maandishi ya HTML tu. `panel/1` ni sehemu; `band/1` ni jina lenye mstari; `facts/1` ni orodha ya majina na thamani; `frame/1` na sehemu zake ni ganda la kijivu linaloshika masanduku.
@@ -160,6 +189,8 @@ Maandishi ya HTML tu. `panel/1` ni sehemu; `band/1` ni jina lenye mstari; `facts
 ```
 
 `framed` (kawaida `true`) huchora sanduku: mpaka, rangi ya kadi na pembe za `rounded-xl`. Kwa `framed={false}` sehemu ni wazi: hakuna sanduku, ni mistari tu chini ya kichwa na juu ya sehemu ya chini, ili ukurasa uwe na kadi chache. Inafanya kazi vivyo hivyo ndani ya `frame_panel` au kwenye ukurasa wazi. Kichwa ni `h2`; `heading` huweka kiwango kingine.
+
+`<.facts layout="columns">` huweka kila jina juu ya thamani yake, kwa safu wima zinazotosha: kwa rekodi yenye thamani nyingi fupi.
 
 ## Marejeo ya API
 
@@ -192,6 +223,7 @@ Maandishi ya HTML tu. `panel/1` ni sehemu; `band/1` ni jina lenye mstari; `facts
 
 | Sifa | Aina | Chaguo-msingi | Maelezo |
 | --- | --- | --- | --- |
+| `layout` | `"rows" \| "columns"` | `"rows"` | `rows` (jina mwanzoni, thamani mwishoni) au `columns` (jina juu ya thamani, kwa safu wima zinazotosha). |
 | `class` | `any` | `nil` | madarasa ya ziada. |
 | `rest` | `global` | `—` | sifa nyingine. |
 

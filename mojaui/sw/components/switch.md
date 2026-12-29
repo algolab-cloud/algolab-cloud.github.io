@@ -295,6 +295,39 @@ defmodule MyAppWeb.SwitchWithField do
 end
 ```
 
+### Aikoni na ukubwa mkubwa
+
+Aikoni kwenye kitufe inaonyesha kuwashwa na kuzimwa bila kutegemea rangi.
+
+```elixir
+defmodule MyAppWeb.SwitchIcons do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Label
+  import MyAppWeb.Components.UI.Switch
+
+  @impl true
+  def render(assigns) do
+    ~H"""
+    <div id={@id} class="grid gap-4">
+      <div class="flex items-center gap-3">
+        <.switch id={"#{@id}-a"} name="a" size="lg" on_icon="check" off_icon="x" checked />
+        <.label for={"#{@id}-a"}>Send receipts</.label>
+      </div>
+      <div class="flex items-center gap-3">
+        <.switch id={"#{@id}-b"} name="b" size="lg" on_icon="check" off_icon="x" />
+        <.label for={"#{@id}-b"}>Weekly summary</.label>
+      </div>
+      <div class="flex items-center gap-3">
+        <.switch id={"#{@id}-c"} name="c" on_icon="check" off_icon="x" checked />
+        <.label for={"#{@id}-c"}>Low stock alerts</.label>
+      </div>
+    </div>
+    """
+  end
+end
+```
+
 ### Kulia kwenda kushoto
 
 Kitufe kinasogea kushoto kikiwashwa.
@@ -347,7 +380,9 @@ Swichi isiyo na maandishi yanayoonekana karibu nayo inahitaji jina: `<.label for
 | `value` | `any` | `—` | thamani ya fomu: `true` au `"true"` inaiwasha swichi. Ukiweka `field`, inatoka kwenye uga. |
 | `field` | `Phoenix.HTML.FormField` | `—` | uga wa fomu, kama `@form[:notifications]`. Unatoa id, jina, hali na `aria-invalid`. |
 | `checked` | `any` | `nil` | hali. Ikiwa `nil`, inasomwa kutoka `value`. |
-| `size` | `"default" \| "sm"` | `"default"` | `default` au `sm`. |
+| `size` | `"default" \| "sm" \| "lg"` | `"default"` | `sm`, `default` au `lg`. |
+| `on_icon` | `string` | `nil` | An icon on the thumb when on, such as `check`. For `default` and `lg`. |
+| `off_icon` | `string` | `nil` | An icon on the thumb when off, such as `x`. |
 | `hidden_input` | `boolean` | `true` | tuma `"false"` kutoka kwa input iliyofichwa swichi ikiwa imezimwa, kama Phoenix inavyofanya. |
 | `disabled` | `boolean` | `false` | inazima swichi. |
 | `class` | `any` | `nil` | madarasa ya ziada. Yanaunganishwa baada ya madarasa ya msingi, kwenye `input`. |

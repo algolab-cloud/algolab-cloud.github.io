@@ -324,6 +324,45 @@ defmodule MyAppWeb.SliderDisabled do
 end
 ```
 
+### Marks, bubble, sizes and tones
+
+Marks with a text under them, the number at the handle, three sizes and four colours.
+
+```elixir
+defmodule MyAppWeb.SliderMarks do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Label
+  import MyAppWeb.Components.UI.Slider
+
+  @impl true
+  def render(assigns) do
+    ~H"""
+    <div id={@id} class="grid w-full max-w-sm gap-8 px-4">
+      <div class="grid gap-3">
+        <.label for={"#{@id}-battery"}>Battery limit</.label>
+        <.slider
+          id={"#{@id}-battery"}
+          name="battery"
+          value={75}
+          step={25}
+          size="lg"
+          tone="success"
+          bubble="always"
+          suffix="%"
+          marks={[{0, "0%"}, {25, nil}, {50, "50%"}, {75, nil}, {100, "100%"}]}
+        />
+      </div>
+      <div class="grid gap-3">
+        <.label for={"#{@id}-volume"}>Volume</.label>
+        <.slider id={"#{@id}-volume"} name="volume" value={30} size="sm" bubble="active" />
+      </div>
+    </div>
+    """
+  end
+end
+```
+
 ### Right to left
 
 The lowest value is on the right, and a drag follows the pointer.
@@ -403,9 +442,20 @@ and "Highest value" when there are two. `labels` gives names of your own.
 bottom. It fills the height of its box and is at least 11rem tall; `class` sets
 another height (`h-60 min-h-0`).
 
+### Size, colour, marks and the value
+
+`size` is `sm`, `default` or `lg`, `tone` the colour of the filled part. `marks` draws
+a small line at each number you give, with a text under it when you pass
+`{number, text}`; the marks do not hold the handle, `step` does. `bubble` shows the
+number at the handle: `active` while the handle has the focus, `always` all the time,
+with `suffix` after it (`"%"`), which a screen reader hears too.
+
+With any of these a slider is drawn like one with several handles, by the hook, so it
+needs an `id`.
+
 ### The filled part
 
-This is about the slider with one handle that lies flat; the others keep their
+This is about the plain slider with one handle that lies flat; the others keep their
 filled part right by themselves.
 
 Firefox draws the filled part of the track itself, and keeps it under the thumb
@@ -435,6 +485,11 @@ attributes.
 | `orientation` | `"horizontal" \| "vertical"` | `"horizontal"` |  |
 | `min_distance` | `any` | `0` | The least that two neighbouring handles stay apart. Use a multiple of `step`. |
 | `labels` | `list` | `nil` | Names of the handles, lowest first, instead of "Lowest value" and "Highest value". |
+| `size` | `"sm" \| "default" \| "lg"` | `"default"` | The handle: 12 px, 16 px or 24 px, and a track to match. |
+| `tone` | `"primary" \| "neutral" \| "success" \| "destructive"` | `"primary"` | The colour of the filled part and the handle's line. |
+| `marks` | `list` | `[]` | Numbers to mark on the track, or `{number, text}` to write a text at the mark. |
+| `bubble` | `"none" \| "active" \| "always"` | `"none"` | Shows the number at the handle: while it has the focus, or always. |
+| `suffix` | `string` | `nil` | Written after the number in the bubble, such as `%`. |
 | `disabled` | `boolean` | `false` |  |
 | `class` | `any` | `nil` | Merged after the base classes, so the caller wins. |
 | `rest` | `global` | `—` | Spread on the `input`: `aria-label`, `aria-valuetext`, other `aria-*`, `phx-*`. With several handles the `aria-*` go to the group. |

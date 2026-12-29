@@ -312,6 +312,53 @@ defmodule MyAppWeb.HoverCardPosition do
 end
 ```
 
+### Ukubwa
+
+Ndogo kwa mstari mmoja au miwili, kubwa kwa wasifu.
+
+```elixir
+defmodule MyAppWeb.HoverCardSizes do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.HoverCard
+
+  @impl true
+  def render(assigns) do
+    ~H"""
+    <div id={@id} class="flex flex-wrap items-center gap-8 text-sm">
+      <.hover_card
+        :for={
+          {size, name} <- [
+            {"sm", "Small"},
+            {"default", "Medium"},
+            {"lg", "Large"}
+          ]
+        }
+        id={"hover-card-size-#{size}"}
+        delay={100}
+      >
+        <.hover_card_trigger>
+          <a
+            id={"hover-card-size-#{size}-link"}
+            href="#amani"
+            class="font-medium underline underline-offset-4"
+          >
+            {name}
+          </a>
+        </.hover_card_trigger>
+        <.hover_card_content size={size}>
+          <p class="font-semibold">{"@amani"}</p>
+          <p class="text-muted-foreground">
+            Amani Mushi designs forms and writes about them.
+          </p>
+        </.hover_card_content>
+      </.hover_card>
+    </div>
+    """
+  end
+end
+```
+
 ### Kulia kwenda kushoto
 
 Ndani ya sehemu ya kulia kwenda kushoto, kadi na maandishi yake hufuata mwelekeo wa kusoma.
@@ -366,6 +413,8 @@ Kifuniko kina `phx-update="ignore"`, kwa hiyo sasisho halifuti kamwe kile UI SDK
 
 Kadi ya kuelea huongeza muhtasari tu. Skrini za kugusa hazina kuelea, na kisoma skrini huenda kisiifungue kamwe, kwa hiyo kila kilicho ndani yake kiwe pia kwenye ukurasa ambao kiungo kinaelekea. Tumia kidirisha (popover) kwa maudhui ambayo mtu lazima ayafikie.
 
+`size` kwenye maudhui ni upana na nafasi yake: `sm` kwa mstari mmoja au miwili, `default`, au `lg` kwa wasifu wenye picha.
+
 ## Marejeo ya API
 
 ### `<.hover_card>`
@@ -404,6 +453,7 @@ Kadi ya kuelea huongeza muhtasari tu. Skrini za kugusa hazina kuelea, na kisoma 
 | `align` | `"start" \| "center" \| "end"` | `"start"` | jinsi inavyojipanga na kiungo kwenye ukingo huo. `start` na `end` hufuata `dir`. |
 | `side_offset` | `integer` | `4` | pikseli kati ya kiungo na kadi. |
 | `align_offset` | `integer` | `0` | huisogeza kando ya ukingo huo, kwa px. |
+| `size` | `"sm" \| "default" \| "lg"` | `"default"` | upana na nafasi ya ndani: `sm` (13rem), `default` (16rem) au `lg` (20rem). |
 | `class` | `any` | `nil` | madarasa ya ziada. Yanaunganishwa na ya kadi, na yako yanashinda (`w-80`). |
 | `rest` | `global` | `—` | sifa nyingine. |
 

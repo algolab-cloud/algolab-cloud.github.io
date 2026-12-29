@@ -1,0 +1,1 @@
+MojaRT.texts("sw","examples",[["","Back","Rudi nyuma"],["","Next","Inayofuata"],["","Packing the order","Kufunga oda"],["","short","fupi"]]),MojaRT.texts("sw","moja_ui",[["","Back","Rudi nyuma"],["","Next","Inayofuata"]]);

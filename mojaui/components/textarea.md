@@ -251,6 +251,67 @@ defmodule MyAppWeb.TextareaDisabled do
 end
 ```
 
+### Looks
+
+The looks of an input, a counter, and what a person can drag.
+
+```elixir
+defmodule MyAppWeb.TextareaLooks do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Label
+  import MyAppWeb.Components.UI.Textarea
+
+  @impl true
+  def update(assigns, socket) do
+    {:ok, socket |> assign(assigns) |> assign_new(:note, fn -> "" end)}
+  end
+
+  @impl true
+  def handle_event("type", params, socket) do
+    {:noreply, assign(socket, :note, params["note"] || socket.assigns.note)}
+  end
+
+  @impl true
+  def render(assigns) do
+    ~H"""
+    <form
+      id={@id}
+      class="grid w-full max-w-sm gap-6"
+      phx-change="type"
+      phx-target={@myself}
+      phx-submit="type"
+    >
+      <div class="grid gap-2">
+        <.label for={"#{@id}-filled"}>Filled</.label>
+        <.textarea
+          id={"#{@id}-filled"}
+          name="note"
+          value={@note}
+          variant="filled"
+          resize="none"
+          maxlength="80"
+          counter
+          class="max-h-40"
+        />
+      </div>
+      <div class="grid gap-2">
+        <.label for={"#{@id}-underline"}>Underline</.label>
+        <.textarea
+          id={"#{@id}-underline"}
+          name="more"
+          size="sm"
+          variant="underline"
+          resize="vertical"
+          placeholder="Write a note."
+        />
+      </div>
+    </form>
+    """
+  end
+end
+```
+
 ### Right to left
 
 Writing starts at the right.
@@ -297,9 +358,21 @@ the description and the error text are wired for you:
 A bare textarea needs a name for assistive technology: a `<.label for={id}>`, or
 `aria-label` in the attributes.
 
-A character counter needs the server: the browser tells it what was typed
-through `phx-change`, and it renders the count. See the "With a counter"
-example, which also sets `maxlength` so the browser stops typing at the limit.
+`variant` is the look of the box: `outline` (a border, the default), `filled` (a
+grey ground) or `underline` (one line below). `size` is `sm`, `default` or `lg`.
+The names are the same on `input`, `textarea`, `native_select`, `number_input`,
+`password_input` and `phone_input`, so the fields of one form can match. On a textarea
+`size` changes the least height and the space inside.
+
+`counter` shows how many characters are used, under the box, as "12 / 200" with a
+`maxlength` and as "12" without. The server counts, so the form needs a
+`phx-change`. From nine tenths of the limit the number turns darker and heavier.
+The words "12 of 200 characters" are part of the textarea's description when it has
+an `id`.
+
+`resize` is what a person can drag: `auto` leaves it to the browser, `vertical` only
+the height, `none` nothing. The box grows with its text up to the `max-h-*` you
+give in `class`.
 
 Focus: a text field keeps `outline-none` and draws an inset 1.5 px ring in the
 full-strength `--ring` colour, as `input` does, instead of shadcn's half-opacity
@@ -315,6 +388,10 @@ full-strength `--ring` colour, as `input` does, instead of shadcn's half-opacity
 | `name` | `string` | `—` | The name the browser sends. With `field`, it comes from the field. |
 | `value` | `any` | `—` | The current text. With `field`, it comes from the field. |
 | `field` | `Phoenix.HTML.FormField` | `—` | A form field, such as `@form[:bio]`. Gives id, name, value and `aria-invalid`. |
+| `variant` | `"outline" \| "filled" \| "underline"` | `"outline"` | The look of the box: `outline` has a border, `filled` a grey ground and `underline` one line below. The same names on every text field. |
+| `size` | `"default" \| "sm" \| "lg"` | `"default"` | The least height and the space inside. |
+| `resize` | `"auto" \| "vertical" \| "none"` | `"auto"` | What a person can drag: as the browser has it, the height only, or nothing. |
+| `counter` | `boolean` | `false` | Shows the number of characters under the box, and the `maxlength` when there is one. |
 | `disabled` | `boolean` | `false` |  |
 | `class` | `any` | `nil` | Merged after the base classes, so the caller wins. |
 | `rest` | `global` | `—` | Spread on the `textarea`: `rows`, `maxlength`, `placeholder`, `aria-*` (such as `aria-describedby`), `phx-*`. |

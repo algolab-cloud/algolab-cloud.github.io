@@ -249,7 +249,7 @@ defmodule MyAppWeb.ChartLineDotColors do
   def render(assigns) do
     names = [
       "Phone",
-      "WhatsApp",
+      "Chat",
       "Web chat",
       "SMS",
       "Other"
@@ -387,6 +387,93 @@ defmodule MyAppWeb.ChartLineDots do
 end
 ```
 
+## Mstari wa vistari vinavyotiririka
+
+```elixir
+defmodule MyAppWeb.ChartLineFlowing do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Card
+  import MyAppWeb.Components.UI.Chart
+
+  @impl true
+  def render(assigns) do
+    months = [
+      "Jan",
+      "Feb",
+      "Mar",
+      "Apr",
+      "May",
+      "Jun"
+    ]
+
+    this_year = [420, 510, 468, 590, 640, 702]
+    last_year = [380, 402, 431, 448, 470, 512]
+
+    assigns =
+      assign(assigns,
+        headers: [
+          "Month",
+          "This year",
+          "Last year"
+        ],
+        rows: Enum.zip_with([months, this_year, last_year], & &1),
+        options: %{
+          tooltip: %{trigger: "axis"},
+          grid: %{left: 16, right: 16, top: 12, bottom: 32},
+          legend: %{bottom: 0},
+          xAxis: %{type: "category", data: months, boundaryGap: false, axisLine: %{show: false}},
+          yAxis: %{type: "value", splitNumber: 3, axisLabel: %{show: false}},
+          series: [
+            %{
+              name: "This year",
+              type: "line",
+              data: this_year,
+              stroke: "flowing",
+              smooth: true,
+              symbol: "none",
+              lineStyle: %{width: 2.5}
+            },
+            %{
+              name: "Last year",
+              type: "line",
+              data: last_year,
+              color: "var(--muted-foreground)",
+              smooth: true,
+              symbol: "none",
+              lineStyle: %{width: 1.5}
+            }
+          ]
+        }
+      )
+
+    ~H"""
+    <div id={@id} class="w-full max-w-xl p-6">
+      <.card>
+        <.card_header>
+          <.card_title>{title()}</.card_title>
+          <.card_description>{description()}</.card_description>
+        </.card_header>
+        <.card_content>
+          <.chart
+            id={"#{@id}-chart"}
+            class="h-56"
+            label={description()}
+            headers={@headers}
+            rows={@rows}
+            options={@options}
+          />
+        </.card_content>
+        <.card_footer class="text-sm">
+          The dashes run for four seconds, and again under the pointer.
+        </.card_footer>
+      </.card>
+    </div>
+    """
+  end
+end
+```
+
 ## Mstari wenye makadirio
 
 ```elixir
@@ -466,6 +553,172 @@ defmodule MyAppWeb.ChartLineForecast do
         </.card_content>
         <.card_footer class="text-sm">
           About 790 calls expected in August.
+        </.card_footer>
+      </.card>
+    </div>
+    """
+  end
+end
+```
+
+## Mstari wenye mng'ao
+
+```elixir
+defmodule MyAppWeb.ChartLineGlow do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Card
+  import MyAppWeb.Components.UI.Chart
+
+  @impl true
+  def render(assigns) do
+    months = [
+      "Jan",
+      "Feb",
+      "Mar",
+      "Apr",
+      "May",
+      "Jun"
+    ]
+
+    answered = [420, 510, 468, 590, 640, 702]
+    missed = [196, 242, 218, 171, 158, 122]
+
+    assigns =
+      assign(assigns,
+        headers: [
+          "Month",
+          "Answered",
+          "Missed"
+        ],
+        rows: Enum.zip_with([months, answered, missed], & &1),
+        options: %{
+          tooltip: %{trigger: "axis"},
+          grid: %{left: 16, right: 16, top: 12, bottom: 32},
+          legend: %{bottom: 0},
+          xAxis: %{type: "category", data: months, boundaryGap: false, axisLine: %{show: false}},
+          yAxis: %{type: "value", splitNumber: 3, axisLabel: %{show: false}},
+          series: [
+            %{
+              name: "Answered",
+              type: "line",
+              data: answered,
+              smooth: true,
+              symbol: "none",
+              lineStyle: %{width: 2.5}
+            },
+            %{
+              name: "Missed",
+              type: "line",
+              data: missed,
+              smooth: true,
+              symbol: "none",
+              lineStyle: %{width: 2.5}
+            }
+          ]
+        }
+      )
+
+    ~H"""
+    <div id={@id} class="w-full max-w-xl p-6">
+      <.card>
+        <.card_header>
+          <.card_title>{title()}</.card_title>
+          <.card_description>{description()}</.card_description>
+        </.card_header>
+        <.card_content>
+          <.chart
+            id={"#{@id}-chart"}
+            class="h-56"
+            glow
+            label={description()}
+            headers={@headers}
+            rows={@rows}
+            options={@options}
+          />
+        </.card_content>
+        <.card_footer class="text-sm">
+          122 missed calls in June, the fewest this year.
+        </.card_footer>
+      </.card>
+    </div>
+    """
+  end
+end
+```
+
+## Mstari unaojitokeza mbele
+
+```elixir
+defmodule MyAppWeb.ChartLineHighlight do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Card
+  import MyAppWeb.Components.UI.Chart
+
+  @impl true
+  def render(assigns) do
+    months = [
+      "Jan",
+      "Feb",
+      "Mar",
+      "Apr",
+      "May",
+      "Jun"
+    ]
+
+    series = [
+      {"Phone", [312, 330, 298, 340, 352, 361]},
+      {"Chat", [180, 205, 214, 236, 251, 268]},
+      {"Web chat", [96, 118, 125, 140, 161, 174]},
+      {"SMS", [58, 52, 60, 49, 44, 40]}
+    ]
+
+    assigns =
+      assign(assigns,
+        headers: ["Month" | Enum.map(series, &elem(&1, 0))],
+        rows: Enum.zip_with([months | Enum.map(series, &elem(&1, 1))], & &1),
+        options: %{
+          tooltip: %{trigger: "axis"},
+          grid: %{left: 16, right: 16, top: 12, bottom: 52},
+          legend: %{bottom: 0, itemGap: 12},
+          xAxis: %{type: "category", data: months, boundaryGap: false, axisLine: %{show: false}},
+          yAxis: %{type: "value", splitNumber: 3, axisLabel: %{show: false}},
+          series:
+            Enum.map(series, fn {name, calls} ->
+              %{
+                name: name,
+                type: "line",
+                data: calls,
+                smooth: true,
+                symbol: "none",
+                lineStyle: %{width: 2.5},
+                triggerLineEvent: true
+              }
+            end)
+        }
+      )
+
+    ~H"""
+    <div id={@id} class="w-full max-w-xl p-6">
+      <.card>
+        <.card_header>
+          <.card_title>{title()}</.card_title>
+          <.card_description>{description()}</.card_description>
+        </.card_header>
+        <.card_content>
+          <.chart
+            id={"#{@id}-chart"}
+            class="h-64"
+            highlight
+            label={description()}
+            headers={@headers}
+            rows={@rows}
+            options={@options}
+          />
+        </.card_content>
+        <.card_footer class="text-sm">
+          Point at a line or at its name: the others step back.
         </.card_footer>
       </.card>
     </div>
@@ -833,6 +1086,157 @@ defmodule MyAppWeb.ChartLineMultiple do
 end
 ```
 
+## Mstari wenye takwimu ambazo si za mwisho
+
+```elixir
+defmodule MyAppWeb.ChartLinePending do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Card
+  import MyAppWeb.Components.UI.Chart
+
+  @impl true
+  def render(assigns) do
+    months = [
+      "Jan",
+      "Feb",
+      "Mar",
+      "Apr",
+      "May",
+      "Jun",
+      "Jul",
+      "Aug"
+    ]
+
+    answered = [420, 510, 468, 590, 640, 702, 731, 745]
+
+    assigns =
+      assign(assigns,
+        headers: ["Month", "Answered"],
+        rows: Enum.zip_with([months, answered], & &1),
+        options: %{
+          tooltip: %{trigger: "axis"},
+          grid: %{left: 20, right: 20, top: 12, bottom: 6},
+          xAxis: %{type: "category", data: months, boundaryGap: false, axisLine: %{show: false}},
+          yAxis: %{type: "value", splitNumber: 3, axisLabel: %{show: false}},
+          series: [
+            %{
+              name: "Answered",
+              type: "line",
+              data: answered,
+              pending: 2,
+              dots: "ring",
+              lineStyle: %{width: 2}
+            }
+          ]
+        }
+      )
+
+    ~H"""
+    <div id={@id} class="w-full max-w-xl p-6">
+      <.card>
+        <.card_header>
+          <.card_title>{title()}</.card_title>
+          <.card_description>{description()}</.card_description>
+        </.card_header>
+        <.card_content>
+          <.chart
+            id={"#{@id}-chart"}
+            class="h-56"
+            label={description()}
+            headers={@headers}
+            rows={@rows}
+            options={@options}
+          />
+        </.card_content>
+        <.card_footer class="text-sm">
+          The last two months are still being counted.
+        </.card_footer>
+      </.card>
+    </div>
+    """
+  end
+end
+```
+
+## Mstari wenye umbo kwa kila mfululizo
+
+```elixir
+defmodule MyAppWeb.ChartLineShapes do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Card
+  import MyAppWeb.Components.UI.Chart
+
+  @impl true
+  def render(assigns) do
+    months = [
+      "Jan",
+      "Feb",
+      "Mar",
+      "Apr",
+      "May",
+      "Jun"
+    ]
+
+    series = [
+      {"Phone", "dot", [312, 330, 298, 340, 352, 361]},
+      {"Chat", "ring", [180, 205, 214, 236, 251, 268]},
+      {"Web chat", "square", [96, 118, 125, 140, 161, 174]},
+      {"SMS", "diamond", [58, 52, 60, 49, 44, 40]}
+    ]
+
+    assigns =
+      assign(assigns,
+        headers: ["Month" | Enum.map(series, &elem(&1, 0))],
+        rows: Enum.zip_with([months | Enum.map(series, &elem(&1, 2))], & &1),
+        options: %{
+          tooltip: %{trigger: "axis"},
+          grid: %{left: 20, right: 20, top: 12, bottom: 52},
+          legend: %{bottom: 0, icon: nil, itemWidth: 18, itemGap: 12},
+          xAxis: %{type: "category", data: months, boundaryGap: false, axisLine: %{show: false}},
+          yAxis: %{type: "value", splitNumber: 3, axisLabel: %{show: false}},
+          series:
+            Enum.map(series, fn {name, dots, calls} ->
+              %{
+                name: name,
+                type: "line",
+                data: calls,
+                dots: dots,
+                symbolSize: 8,
+                lineStyle: %{width: 2}
+              }
+            end)
+        }
+      )
+
+    ~H"""
+    <div id={@id} class="w-full max-w-xl p-6">
+      <.card>
+        <.card_header>
+          <.card_title>{title()}</.card_title>
+          <.card_description>{description()}</.card_description>
+        </.card_header>
+        <.card_content>
+          <.chart
+            id={"#{@id}-chart"}
+            class="h-64"
+            label={description()}
+            headers={@headers}
+            rows={@rows}
+            options={@options}
+          />
+        </.card_content>
+        <.card_footer class="text-sm">
+          A dot, a ring, a square or a diamond: nobody has to tell four colours apart.
+        </.card_footer>
+      </.card>
+    </div>
+    """
+  end
+end
+```
+
 ## Mstari wa ngazi
 
 ```elixir
@@ -896,6 +1300,92 @@ defmodule MyAppWeb.ChartLineStep do
         </.card_content>
         <.card_footer class="text-sm">
           702 calls in June, 10% more than in May.
+        </.card_footer>
+      </.card>
+    </div>
+    """
+  end
+end
+```
+
+## Mstari unaofuata kiashiria
+
+```elixir
+defmodule MyAppWeb.ChartLineTrace do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Card
+  import MyAppWeb.Components.UI.Chart
+
+  @impl true
+  def render(assigns) do
+    months = [
+      "Jan",
+      "Feb",
+      "Mar",
+      "Apr",
+      "May",
+      "Jun"
+    ]
+
+    answered = [420, 510, 468, 590, 640, 702]
+    missed = [196, 242, 218, 171, 158, 122]
+
+    assigns =
+      assign(assigns,
+        headers: [
+          "Month",
+          "Answered",
+          "Missed"
+        ],
+        rows: Enum.zip_with([months, answered, missed], & &1),
+        options: %{
+          tooltip: %{trigger: "axis"},
+          grid: %{left: 16, right: 16, top: 12, bottom: 32},
+          legend: %{bottom: 0},
+          xAxis: %{type: "category", data: months, boundaryGap: false, axisLine: %{show: false}},
+          yAxis: %{type: "value", splitNumber: 3, axisLabel: %{show: false}},
+          series: [
+            %{
+              name: "Answered",
+              type: "line",
+              data: answered,
+              smooth: true,
+              symbol: "none",
+              lineStyle: %{width: 2.5}
+            },
+            %{
+              name: "Missed",
+              type: "line",
+              data: missed,
+              smooth: true,
+              symbol: "none",
+              lineStyle: %{width: 2.5}
+            }
+          ]
+        }
+      )
+
+    ~H"""
+    <div id={@id} class="w-full max-w-xl p-6">
+      <.card>
+        <.card_header>
+          <.card_title>{title()}</.card_title>
+          <.card_description>{description()}</.card_description>
+        </.card_header>
+        <.card_content>
+          <.chart
+            id={"#{@id}-chart"}
+            class="h-56"
+            trace
+            label={description()}
+            headers={@headers}
+            rows={@rows}
+            options={@options}
+          />
+        </.card_content>
+        <.card_footer class="text-sm">
+          Point at a month: what comes after it steps back.
         </.card_footer>
       </.card>
     </div>

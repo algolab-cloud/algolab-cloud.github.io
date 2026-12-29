@@ -125,6 +125,49 @@ defmodule MyAppWeb.ScrollAreaChat do
 end
 ```
 
+### A shade where there is more
+
+The shade goes at the end of the content. The bar can be hidden then.
+
+```elixir
+defmodule MyAppWeb.ScrollAreaEdges do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.ScrollArea
+
+  @impl true
+  def render(assigns) do
+    ~H"""
+    <div id={@id} class="grid w-full max-w-md gap-6">
+      <.scroll_area
+        id={"#{@id}-rows"}
+        edges="shadow"
+        class="h-48 rounded-md border"
+        label="Orders"
+      >
+        <ul class="divide-y px-4 text-sm">
+          <li :for={n <- 1040..1056} class="py-2">
+            {gettext("Order %{number}", number: n)}
+          </li>
+        </ul>
+      </.scroll_area>
+      <.scroll_area
+        id={"#{@id}-row"}
+        orientation="horizontal"
+        edges="shadow"
+        scrollbar="none"
+        label="Villages"
+      >
+        <ul class="flex w-max gap-6 px-2 py-3 text-sm">
+          <li :for={n <- 1..16}>{gettext("Village %{n}", n: n)}</li>
+        </ul>
+      </.scroll_area>
+    </div>
+    """
+  end
+end
+```
+
 ### Right to left
 
 The scroll bar moves to the left.
@@ -184,6 +227,15 @@ Give the region a size (`h-72`, `max-h-96`, `w-96`); it scrolls when its
 content is larger. `orientation` picks the axis: `vertical` (the default),
 `horizontal` or `both`.
 
+`edges="shadow"` draws a soft shade on an edge while there is more to see past
+it, and takes it away at the end. It is CSS only. It lies on the colour of the page;
+on another surface name that one: `class="[--scroll-surface:var(--card)]"`. An
+opaque child covers it, so it is for text and rows, not for a wall of pictures.
+
+`scrollbar="none"` hides the bar, and the region still scrolls in every way. Use it
+with `edges="shadow"`, so that something says there is more. `auto` is the
+browser's own bar.
+
 The region is focusable (`tabindex="0"`) and named (`role="region"` with an
 `aria-label`), so a person who uses a keyboard can scroll it with the arrow
 keys (and a vertical one with `Page Up`, `Page Down`, `Home` and `End`), and a screen reader says what
@@ -197,6 +249,8 @@ specific name when the page has several.
 | Attribute | Type | Default | Description |
 | --- | --- | --- | --- |
 | `orientation` | `"vertical" \| "horizontal" \| "both"` | `"vertical"` | The axis that scrolls. |
+| `edges` | `"none" \| "shadow"` | `"none"` | `shadow`: a soft shade on an edge while there is more to see past it. |
+| `scrollbar` | `"thin" \| "none" \| "auto"` | `"thin"` | `none` hides the bar, and the region still scrolls. `auto` is the browser's own. |
 | `label` | `string` | `nil` | The region's accessible name (`aria-label`). Defaults to the translated "Scrollable region". |
 | `class` | `any` | `nil` | Give the region a size here. |
 | `rest` | `global` | `—` |  |

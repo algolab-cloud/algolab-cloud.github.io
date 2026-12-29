@@ -295,6 +295,39 @@ defmodule MyAppWeb.SwitchWithField do
 end
 ```
 
+### Icons and the large size
+
+An icon on the thumb says on and off without colour.
+
+```elixir
+defmodule MyAppWeb.SwitchIcons do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Label
+  import MyAppWeb.Components.UI.Switch
+
+  @impl true
+  def render(assigns) do
+    ~H"""
+    <div id={@id} class="grid gap-4">
+      <div class="flex items-center gap-3">
+        <.switch id={"#{@id}-a"} name="a" size="lg" on_icon="check" off_icon="x" checked />
+        <.label for={"#{@id}-a"}>Send receipts</.label>
+      </div>
+      <div class="flex items-center gap-3">
+        <.switch id={"#{@id}-b"} name="b" size="lg" on_icon="check" off_icon="x" />
+        <.label for={"#{@id}-b"}>Weekly summary</.label>
+      </div>
+      <div class="flex items-center gap-3">
+        <.switch id={"#{@id}-c"} name="c" on_icon="check" off_icon="x" checked />
+        <.label for={"#{@id}-c"}>Low stock alerts</.label>
+      </div>
+    </div>
+    """
+  end
+end
+```
+
 ### Right to left
 
 The knob moves towards the left when on.
@@ -355,7 +388,9 @@ A switch with no visible text next to it needs a name: a `<.label for={id}>`,
 | `value` | `any` | `—` | The form's value: `true` or `"true"` turns the switch on. With `field`, it comes from the field. |
 | `field` | `Phoenix.HTML.FormField` | `—` | A form field, such as `@form[:notifications]`. Gives id, name, state and `aria-invalid`. |
 | `checked` | `any` | `nil` | The state. When `nil`, it is read from `value`. |
-| `size` | `"default" \| "sm"` | `"default"` |  |
+| `size` | `"default" \| "sm" \| "lg"` | `"default"` |  |
+| `on_icon` | `string` | `nil` | An icon on the thumb when on, such as `check`. For `default` and `lg`. |
+| `off_icon` | `string` | `nil` | An icon on the thumb when off, such as `x`. |
 | `hidden_input` | `boolean` | `true` | Send `"false"` from a hidden input when the switch is off, as Phoenix does. |
 | `disabled` | `boolean` | `false` |  |
 | `class` | `any` | `nil` | Merged after the base classes, on the `input`. |

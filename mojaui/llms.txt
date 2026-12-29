@@ -1,4 +1,4 @@
-# MojaUI
+# mojaui
 
 > Components for Phoenix LiveView in the look of shadcn/ui. Copy them into your app and make them your own.
 
@@ -6,42 +6,47 @@ Pre-alpha. Names may still change.
 
 ## Sections
 
-- [Introduction](https://algolab-cloud.github.io/mojaui/docs/introduction.md): MojaUI is a set of components for Phoenix LiveView, in the look of shadcn/ui. You copy the components you want into your own app, and from then on they are your code. A small package stays behind them for the parts that must be easy to upgrade.
+- [Introduction](https://algolab-cloud.github.io/mojaui/docs/introduction.md): mojaui is a set of components for Phoenix LiveView, in the look of shadcn/ui. You copy the components you want into your own app, and from then on they are your code. A small package stays behind them for the parts that must be easy to upgrade.
 - [Components](https://algolab-cloud.github.io/mojaui/components.md)
 - [AI chat](https://algolab-cloud.github.io/mojaui/docs/ai-chat.md)
 - [Installation](https://algolab-cloud.github.io/mojaui/docs/installation.md): From an empty folder to a first screen, and the same for an app you already have.
 - [Theming](https://algolab-cloud.github.io/mojaui/docs/theming.md): Colours, corners, space, shadows and fonts are CSS variables in one file, `assets/css/moja_ui.css`. Change a value there and every component follows. The names are those of shadcn/ui, so a palette made for it fits here.
-- [Commands](https://algolab-cloud.github.io/mojaui/docs/cli.md): MojaUI has seven Mix tasks. Run them from the root of your app, or from the web app of an umbrella. `mix help moja_ui.add` prints the full text of one.
+- [Commands](https://algolab-cloud.github.io/mojaui/docs/cli.md): mojaui has seven Mix tasks. Run them from the root of your app, or from the web app of an umbrella. `mix help moja_ui.add` prints the full text of one.
 - [Blocks](https://algolab-cloud.github.io/mojaui/docs/blocks.md): A block is a finished section of a screen, built from components: a sign-in form, a sidebar with its page, a dashboard. You add it like a component, and it is just as much your code.
 - [The registry](https://algolab-cloud.github.io/mojaui/docs/registry.md): The registry is the list that `mix moja_ui.add` reads: a folder with the components, their texts, and one `registry.json` that describes them. You can make one of your own, to share components between the apps of your company.
-- [AI tools](https://algolab-cloud.github.io/mojaui/docs/ai.md): Coding assistants do well with MojaUI for a simple reason: the components are in your repository, where the tool can read them. A few lines make it better still.
+- [AI tools](https://algolab-cloud.github.io/mojaui/docs/ai.md): Coding assistants do well with mojaui for a simple reason: the components are in your repository, where the tool can read them. A few lines make it better still.
 - [Changelog](https://algolab-cloud.github.io/mojaui/docs/changelog.md): What has changed, in short. Nothing is released yet, so all of this is work towards the first version.
 
 ## Components
 
 - [Accordion](https://algolab-cloud.github.io/mojaui/components/accordion.md): A stack of headings that each open and close a section of content, one at a time or several, on native details elements.
-- [Alert](https://algolab-cloud.github.io/mojaui/components/alert.md): A short message that stands out from the page, with a title, a description and an optional icon, in two variants.
+- [Alert](https://algolab-cloud.github.io/mojaui/components/alert.md): A short message that stands out from the page, with a title, a description and an optional icon, in five variants.
 - [Alert Dialog](https://algolab-cloud.github.io/mojaui/components/alert_dialog.md): A question over the page that must be answered before the person goes on, such as confirming a deletion.
+- [Animated Number](https://algolab-cloud.github.io/mojaui/components/animated_number.md): A number whose digits roll to their new value when the server changes it.
 - [Aspect Ratio](https://algolab-cloud.github.io/mojaui/components/aspect_ratio.md): A box that keeps a width-to-height ratio, such as 16/9, for an image or a video.
 - [Attachment](https://algolab-cloud.github.io/mojaui/components/attachment.md): A file, image or link attached to a message or a form, with its size, orientation and state: idle, uploading, processing, error or done.
 - [Audio Player](https://algolab-cloud.github.io/mojaui/components/audio_player.md): A sound player with play and pause, a position slider, the time, speed and download, and a compact row for lists. One plays at a time.
 - [Avatar](https://algolab-cloud.github.io/mojaui/components/avatar.md): A round picture of a person, with initials that show when there is no picture or it fails to load.
-- [Badge](https://algolab-cloud.github.io/mojaui/components/badge.md): A small label in six variants, which becomes a link with navigate, patch or href.
+- [Badge](https://algolab-cloud.github.io/mojaui/components/badge.md): A small label in ten variants, which becomes a link with navigate, patch or href.
 - [Bar List](https://algolab-cloud.github.io/mojaui/components/bar_list.md): A ranked list of horizontal bars with the value and the share of each row, open by default.
 - [Breadcrumb](https://algolab-cloud.github.io/mojaui/components/breadcrumb.md): The path to the current page: links, separators, an ellipsis for hidden levels and the current page.
 - [Bubble](https://algolab-cloud.github.io/mojaui/components/bubble.md): The coloured box a chat message is written on, with variants and reactions.
-- [Button](https://algolab-cloud.github.io/mojaui/components/button.md): A button, or a link that looks like one, in six variants and eight sizes, with a loading state.
+- [Button](https://algolab-cloud.github.io/mojaui/components/button.md): A button, or a link that looks like one, in six variants and eight sizes, with a loading state and labels that report back.
 - [Button Group](https://algolab-cloud.github.io/mojaui/components/button_group.md): Buttons, inputs and text joined into one control, horizontal or vertical, with merged borders and corners.
 - [Calendar](https://algolab-cloud.github.io/mojaui/components/calendar.md): A month grid to choose a date, several dates or a range from.
 - [Card](https://algolab-cloud.github.io/mojaui/components/card.md): A bordered surface with a header, title, description, action, content and footer.
 - [Carousel](https://algolab-cloud.github.io/mojaui/components/carousel.md): Slides that scroll and snap, with previous and next buttons, in a row or a column, that can go round and move by themselves.
+- [Cascader](https://algolab-cloud.github.io/mojaui/components/cascader.md): A choice through several levels, such as a region, a district and a ward, with a way back and a search through all of them.
+- [Cell Chart](https://algolab-cloud.github.io/mojaui/components/cell_chart.md): Very small charts for the cells of a table: a line, a bar with a target, a ring, a change, a score and a heat.
 - [Chart](https://algolab-cloud.github.io/mojaui/components/chart.md): An interactive chart drawn by Apache ECharts and themed with the chart tokens. Optional: the host adds echarts.
 - [Checkbox](https://algolab-cloud.github.io/mojaui/components/checkbox.md): A native checkbox in shadcn's box, with the form field's id, name, state and error state.
 - [Code Block](https://algolab-cloud.github.io/mojaui/components/code_block.md): A block of code with a title and buttons, line numbers, marked and changed lines, a button for the rest, text that streams in, and colours made on the server.
 - [Collapsible](https://algolab-cloud.github.io/mojaui/components/collapsible.md): A section that one trigger shows and hides, on a native details element.
+- [Color Picker](https://algolab-cloud.github.io/mojaui/components/color_picker.md): A field for a colour: an area and sliders to drag, a text field in four formats, swatches and the browser's eyedropper.
 - [Combobox](https://algolab-cloud.github.io/mojaui/components/combobox.md): A searchable list of options, opened from a button or typed into directly, filtered in the browser or searched on the server.
 - [Command](https://algolab-cloud.github.io/mojaui/components/command.md): A search field over a list of commands, filtered while typing; inline or in a dialog as a command palette.
 - [Context Menu](https://algolab-cloud.github.io/mojaui/components/context_menu.md): A menu that opens at the pointer on a right-click or a long press, or from the keyboard, with checkbox items, radio items, sub-menus and shortcuts.
+- [Copy Button](https://algolab-cloud.github.io/mojaui/components/copy_button.md): A button that copies a text, turns its icon into a tick and says that it did.
 - [Data List](https://algolab-cloud.github.io/mojaui/components/data_list.md): A stacked list of records for a narrow screen, with a title, a value, pairs of facts and a footer.
 - [Data Table](https://algolab-cloud.github.io/mojaui/components/data_table.md): A table with sorting, selection, bulk actions and pages, which becomes cards on a narrow screen.
 - [Date Input](https://algolab-cloud.github.io/mojaui/components/date_input.md): A date typed by its parts, day first, with a calendar beside it when wanted.
@@ -52,17 +57,24 @@ Pre-alpha. Names may still change.
 - [Dropdown Menu](https://algolab-cloud.github.io/mojaui/components/dropdown_menu.md): A menu of actions opened from a button, with labels, groups, separators, shortcuts, links and destructive items.
 - [Dropdown Menu Extras](https://algolab-cloud.github.io/mojaui/components/dropdown_menu_extras.md): Checkbox items, radio items and sub-menus for the dropdown menu, with the server able to set what is checked.
 - [Empty](https://algolab-cloud.github.io/mojaui/components/empty.md): What to show when a list or a page has nothing in it yet: an icon, a title, a line of text and an action.
+- [Event Calendar](https://algolab-cloud.github.io/mojaui/components/event_calendar.md): Events in a month, a week, a day, a list or lanes, which a person can choose, move, stretch and draw.
 - [Field](https://algolab-cloud.github.io/mojaui/components/field.md): A form control with its label, description and error text, wired with for, aria-describedby and aria-invalid.
+- [File Type](https://algolab-cloud.github.io/mojaui/components/file_type.md): An icon for a kind of file, found from its name or its MIME type, in the colours of the theme.
 - [File Upload](https://algolab-cloud.github.io/mojaui/components/file_upload.md): A drop area and button for a LiveView upload, listing the files with progress, cancel, retry, sizes, refusals and picture previews.
+- [Filter Builder](https://algolab-cloud.github.io/mojaui/components/filter_builder.md): Filters that a person puts together from a field, an operator and a value, shown as chips and sent as plain data.
 - [Filter Chip](https://algolab-cloud.github.io/mojaui/components/filter_chip.md): A button that shows one filter and its value, and the list of filters in force as removable chips.
 - [Form](https://algolab-cloud.github.io/mojaui/components/form.md): How Phoenix forms, field and the form controls work together, with validation and translations.
 - [Funnel Chart](https://algolab-cloud.github.io/mojaui/components/funnel_chart.md): A funnel of stages that taper into each other, drawn on the server, with a hidden table for screen readers.
+- [Gantt](https://algolab-cloud.github.io/mojaui/components/gantt.md): A plan on a time line: tasks and their parts, progress, milestones, what waits for what, and planned against real dates.
+- [Hold Button](https://algolab-cloud.github.io/mojaui/components/hold_button.md): A button that acts only after it has been held, for something that is hard to undo.
 - [Hover Card](https://algolab-cloud.github.io/mojaui/components/hover_card.md): A preview of what a link leads to, shown on hover and keyboard focus after a short delay.
 - [Icon](https://algolab-cloud.github.io/mojaui/components/icon.md): An inline Lucide icon for the names the library itself uses, or a host icon class such as hero-x-mark.
+- [Icon Tile](https://algolab-cloud.github.io/mojaui/components/icon_tile.md): A small square that gives an icon the same size and surface in rows, cards and empty states.
 - [Input](https://algolab-cloud.github.io/mojaui/components/input.md): A single-line text field in shadcn's box, with the form field's id, name, value and error state.
 - [Input Group](https://algolab-cloud.github.io/mojaui/components/input_group.md): A text field with icons, text or buttons inside its border, built on input, textarea and button.
 - [Input OTP](https://algolab-cloud.github.io/mojaui/components/input_otp.md): A one-time code field: one real input drawn as a row of slots, with groups, paste of a whole code and a completion event.
 - [Item](https://algolab-cloud.github.io/mojaui/components/item.md): A flexible row with media, a title, a description and actions, which can be a link.
+- [Kanban](https://algolab-cloud.github.io/mojaui/components/kanban.md): A board of columns whose cards a person moves within a column and to another one.
 - [Kbd](https://algolab-cloud.github.io/mojaui/components/kbd.md): A key on the keyboard, alone or in a combination, as written in a hint or a menu.
 - [Label](https://algolab-cloud.github.io/mojaui/components/label.md): The text that names a form control, dimmed next to a disabled one.
 - [List State](https://algolab-cloud.github.io/mojaui/components/list_state.md): The three states of a list without rows: nothing to show, failed to load with a retry, and loading.
@@ -85,17 +97,22 @@ Pre-alpha. Names may still change.
 - [Rating](https://algolab-cloud.github.io/mojaui/components/rating.md): A row of stars to give a rating with native radios and a clear button, or to show one in half stars.
 - [Resizable](https://algolab-cloud.github.io/mojaui/components/resizable.md): Panels that the person resizes with a drag or the arrow keys, side by side or stacked.
 - [Scroll Area](https://algolab-cloud.github.io/mojaui/components/scroll_area.md): A region that scrolls its content, keyboard-focusable and named, with a thin scrollbar in the theme colours.
+- [Scroll Spy](https://algolab-cloud.github.io/mojaui/components/scroll_spy.md): A list of links to the sections of a page that marks the one in view, with a mark that slides.
 - [Segmented](https://algolab-cloud.github.io/mojaui/components/segmented.md): Choices on a muted track as links or buttons, a group of range buttons, and a pulsing live dot.
 - [Select](https://algolab-cloud.github.io/mojaui/components/select.md): A button that opens a list of options to choose one from.
 - [Separator](https://algolab-cloud.github.io/mojaui/components/separator.md): A thin horizontal or vertical line that divides content, decorative unless you say it carries meaning.
 - [Sheet](https://algolab-cloud.github.io/mojaui/components/sheet.md): A panel that slides over the page from one of its edges and keeps its content live while it is open.
 - [Sidebar](https://algolab-cloud.github.io/mojaui/components/sidebar.md): An app's side navigation, with groups, counts and the current page, that collapses to an icon rail or off the page, keeps its state in a cookie, and becomes a sheet on phones.
+- [Signature Pad](https://algolab-cloud.github.io/mojaui/components/signature_pad.md): A field that is signed with a finger, a pen or the mouse, or by typing a name, and sent as an SVG path or a PNG.
 - [Skeleton](https://algolab-cloud.github.io/mojaui/components/skeleton.md): A pulsing placeholder that holds the place of content that is still loading.
 - [Slider](https://algolab-cloud.github.io/mojaui/components/slider.md): A slider for one number, or two or more, flat or upright, on native range inputs that a form reads.
 - [Sonner](https://algolab-cloud.github.io/mojaui/components/sonner.md): Toasts: short notices in a corner of the screen from the flash or from push_event, which hide by themselves.
+- [Sortable](https://algolab-cloud.github.io/mojaui/components/sortable.md): Rows, tiles or nested items that a person puts in another order, by pointer, touch or keys.
 - [Spinner](https://algolab-cloud.github.io/mojaui/components/spinner.md): A spinning ring that says something is loading, read out as a status with a translated label.
+- [Spreadsheet](https://algolab-cloud.github.io/mojaui/components/spreadsheet.md): A grid of cells to type, copy, paste, fill and undo in, as in a spreadsheet.
 - [Stat](https://algolab-cloud.github.io/mojaui/components/stat.md): A figure with a label, a change, a note and a small inline graph, open by default and framed on request.
 - [Stepper](https://algolab-cloud.github.io/mojaui/components/stepper.md): The numbered steps of a longer task, across or down, showing what is done, where the person is and what needs attention.
+- [Swap](https://algolab-cloud.github.io/mojaui/components/swap.md): One of several contents in one place, with a small movement when it changes.
 - [Switch](https://algolab-cloud.github.io/mojaui/components/switch.md): A native switch (a checkbox with role switch) in shadcn's box, with the form field's id, name, state and error state.
 - [Table](https://algolab-cloud.github.io/mojaui/components/table.md): A plain table in shadcn's parts: header, body, footer, rows, heads, cells and a caption.
 - [Tabs](https://algolab-cloud.github.io/mojaui/components/tabs.md): Panels of content in one place, shown one at a time by a row of tabs, with panels the server keeps patching; and links in the same shape for tabs that change the URL.
@@ -174,12 +191,12 @@ Pre-alpha. Names may still change.
 
 - [Dark mode](https://algolab-cloud.github.io/mojaui/docs/dark-mode.md): Every component has a dark look. You decide when it applies.
 - [Right to left](https://algolab-cloud.github.io/mojaui/docs/rtl.md): Arabic, Hebrew, Persian and Urdu are read from right to left, and the page is laid out that way too. The components follow the `dir` attribute. You set it once.
-- [Languages](https://algolab-cloud.github.io/mojaui/docs/languages.md): Every word a component says by itself goes through Gettext: "Close", "Loading", "Page 2 of 5", and what only a screen reader hears. MojaUI ships them in English and Kiswahili. Other languages are yours to add.
-- [Forms](https://algolab-cloud.github.io/mojaui/docs/forms.md): A form in MojaUI is a Phoenix form. Phoenix has `<.form>`, `to_form/2`, the params and the validation. MojaUI has the controls, and ties each one to its label, its help text and its error.
+- [Languages](https://algolab-cloud.github.io/mojaui/docs/languages.md): Every word a component says by itself goes through Gettext: "Close", "Loading", "Page 2 of 5", and what only a screen reader hears. mojaui ships them in English and Kiswahili. Other languages are yours to add.
+- [Forms](https://algolab-cloud.github.io/mojaui/docs/forms.md): A form in mojaui is a Phoenix form. Phoenix has `<.form>`, `to_form/2`, the params and the validation. mojaui has the controls, and ties each one to its label, its help text and its error.
 - [Data table](https://algolab-cloud.github.io/mojaui/docs/data-table.md): This guide builds one screen in steps: a plain list of orders, then sorting, pages, filters, a selection with an action, and an address that can be shared. Stop at the step that is enough for you.
 - [Charts](https://algolab-cloud.github.io/mojaui/docs/charts.md): There are two ways. Small charts are drawn by the server in plain HTML. Larger ones, with a tooltip that follows the pointer, are drawn in the browser by Apache ECharts.
 - [JavaScript and hooks](https://algolab-cloud.github.io/mojaui/docs/javascript.md): Most components send no JavaScript at all. This page is about the rest: where the scripts come from, how the server and the browser speak, and how to join in with your own hook.
-- [Testing](https://algolab-cloud.github.io/mojaui/docs/testing.md): Test screens with MojaUI as any LiveView. Two things are different: `form/3` does not see the widgets, and what happens only in the browser needs a browser. The package has helpers for the first.
+- [Testing](https://algolab-cloud.github.io/mojaui/docs/testing.md): Test screens with mojaui as any LiveView. Two things are different: `form/3` does not see the widgets, and what happens only in the browser needs a browser. The package has helpers for the first.
 - [Accessibility](https://algolab-cloud.github.io/mojaui/docs/accessibility.md): The components follow the patterns of the W3C's ARIA Authoring Practices, and their page says which one and lists the keys. That is half of an accessible screen. The other half is yours, and this page says what it is.
 - [Browser support](https://algolab-cloud.github.io/mojaui/docs/browser-support.md)
 - [Updating](https://algolab-cloud.github.io/mojaui/docs/updating.md): There are two things to update: the package, and your copies. They move apart on purpose. The package can be new while a component stays as you like it.
@@ -190,7 +207,11 @@ Pre-alpha. Names may still change.
 - [Area charts](https://algolab-cloud.github.io/mojaui/charts/area.md)
 - [Bar charts](https://algolab-cloud.github.io/mojaui/charts/bar.md)
 - [Line charts](https://algolab-cloud.github.io/mojaui/charts/line.md)
+- [Mixed charts](https://algolab-cloud.github.io/mojaui/charts/composed.md)
 - [Pie charts](https://algolab-cloud.github.io/mojaui/charts/pie.md)
 - [Radar charts](https://algolab-cloud.github.io/mojaui/charts/radar.md)
 - [Radial charts](https://algolab-cloud.github.io/mojaui/charts/radial.md)
+- [Heatmaps](https://algolab-cloud.github.io/mojaui/charts/heatmap.md)
+- [Flow charts](https://algolab-cloud.github.io/mojaui/charts/sankey.md)
+- [Chart looks](https://algolab-cloud.github.io/mojaui/charts/looks.md)
 - [Chart tooltips](https://algolab-cloud.github.io/mojaui/charts/tooltip.md)

@@ -1,6 +1,6 @@
 # Alert
 
-A short message that stands out from the page, with a title, a description and an optional icon, in two variants.
+A short message that stands out from the page, with a title, a description and an optional icon, in five variants.
 
 ```elixir
 defmodule MyAppWeb.AlertBasic do
@@ -135,7 +135,7 @@ end
 
 ### Success and warning colours
 
-The theme's success, warning and info tokens colour an alert through class.
+A light tint with a coloured icon; the text keeps the colour of the page.
 
 ```elixir
 defmodule MyAppWeb.AlertCustomColors do
@@ -147,25 +147,25 @@ defmodule MyAppWeb.AlertCustomColors do
   def render(assigns) do
     ~H"""
     <div id={@id} class="grid w-full max-w-xl gap-4 p-6">
-      <.alert class="border-success/40 bg-success/10">
+      <.alert variant="success">
         <:icon><.icon name="circle-check" /></:icon>
         <.alert_title class="line-clamp-none">
           Payment received
         </.alert_title>
-        <.alert_description class="text-foreground">
+        <.alert_description>
           TZS 45,000 is now on your account.
         </.alert_description>
       </.alert>
-      <.alert class="border-warning/50 bg-warning/10 [&>svg]:text-warning">
+      <.alert variant="warning">
         <:icon><.icon name="triangle-alert" /></:icon>
         <.alert_title class="line-clamp-none">
           Your trial ends in three days
         </.alert_title>
-        <.alert_description class="text-foreground">
+        <.alert_description>
           Add a way to pay to keep your numbers.
         </.alert_description>
       </.alert>
-      <.alert class="border-info/40 bg-info/10 [&>svg]:text-info">
+      <.alert variant="info">
         <:icon><.icon name="info" /></:icon>
         <.alert_title class="line-clamp-none">
           Scheduled maintenance on Sunday
@@ -202,6 +202,34 @@ defmodule MyAppWeb.AlertNotice do
       </.alert>
       <.alert variant="destructive">
         <.alert_title>The file could not be uploaded.</.alert_title>
+      </.alert>
+    </div>
+    """
+  end
+end
+```
+
+### Can be closed
+
+The cross fades the alert away.
+
+```elixir
+defmodule MyAppWeb.AlertDismissible do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Alert
+  import MyAppWeb.Components.UI.Icon
+
+  @impl true
+  def render(assigns) do
+    ~H"""
+    <div id={@id} class="w-full max-w-lg">
+      <.alert id={"#{@id}-alert"} variant="info" dismissible animate>
+        <:icon><.icon name="info" /></:icon>
+        <.alert_title>Prices change on Monday</.alert_title>
+        <.alert_description>
+          Orders you place today keep the old price.
+        </.alert_description>
       </.alert>
     </div>
     """
@@ -251,11 +279,14 @@ Markup only, no JavaScript. Three parts, as in shadcn/ui new-york v4:
       <.alert_description>Check the card details and try again.</.alert_description>
     </.alert>
 
+`success`, `warning` and `info` are a light tint with a coloured icon; the text
+keeps the colour of the page.
+
 The `icon` slot is optional. When it is there the icon takes its own column
 (`size-4`, in the colour of the text); without it the text uses the full width.
 
-The role says how loud the message is. A `default` alert is `role="status"`:
-a polite live region, read when it appears but not interrupting. A
+The role says how loud the message is. Every alert but `destructive` is
+`role="status"`: a polite live region, read when it appears but not interrupting. A
 `destructive` alert is `role="alert"`: assertive, read at once. Pass `role` to
 choose another. An alert that is already on the page when it loads is not
 announced either way; a live region announces what is *added* to it, so show
@@ -270,8 +301,13 @@ This one component is also the inline notice for feedback under a page header
 
 | Attribute | Type | Default | Description |
 | --- | --- | --- | --- |
-| `variant` | `"default" \| "destructive"` | `"default"` |  |
-| `role` | `string` | `nil` | `status` for `default`, `alert` for `destructive`, unless you pass one. |
+| `variant` | `"default" \| "destructive" \| "success" \| "warning" \| "info"` | `"default"` | `success`, `warning` and `info` are light tints with a coloured icon. |
+| `role` | `string` | `nil` | `alert` for `destructive`, `status` for the others, unless you pass one. |
+| `id` | `string` | `nil` | Required with `dismissible`. |
+| `dismissible` | `boolean` | `false` | A close button that fades the alert away in the browser. |
+| `on_dismiss` | `any` | `nil` | Event name or `%JS{}`, sent when it is dismissed. Remove the alert on the server then. |
+| `target` | `any` | `nil` | `phx-target` for `on_dismiss`. |
+| `animate` | `boolean` | `false` | Fades and rises into place when it first shows, for an alert that arrives later. |
 | `class` | `any` | `nil` |  |
 | `rest` | `global` | `—` |  |
 

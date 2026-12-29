@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="page">
     <link rel="icon" type="image/svg+xml" href="/mojaui/favicon.svg">
-    <title phx-r data-default="MojaUI" data-suffix=" · MojaUI">Sort and page in the URL · MojaUI</title>
+    <title phx-r data-default="mojaui" data-suffix=" · mojaui">Sort and page in the URL · mojaui</title>
 
     <script>
       (() => {
@@ -55,10 +55,10 @@
         };
       })();
     </script>
-    <link phx-track-static rel="stylesheet" href="/mojaui/assets/css/app-a5cb30b121.css">
+    <link phx-track-static rel="stylesheet" href="/mojaui/assets/css/app-09168ab491.css">
 
     
-    <script defer src="/mojaui/assets/js/static-ba62dbf39f.js" data-echarts="/mojaui/assets/js/echarts-da44d01710.js"></script><script defer src="/mojaui/assets/js/site-efaeda9e3b.js"></script><script defer src="/mojaui/assets/js/page-100-71fb026a78.js"></script>
+    <script defer src="/mojaui/assets/js/static-659e4a9e54.js" data-echarts="/mojaui/assets/js/echarts-c7f1db78b2.js"></script><script defer src="/mojaui/assets/js/site-b033bcab8b.js"></script><script defer src="/mojaui/assets/js/page-136-523434b8f5.js"></script>
   <script>
   try {
     const theme = JSON.parse(localStorage.getItem("moja-docs:site-theme"));
@@ -74,9 +74,15 @@
   <body class="min-h-svh bg-background text-foreground antialiased">
     <div id="phx-page-0" data-phx-main data-phx-session="page" data-phx-static=""><main id="example-root" class="p-6">
   <div data-moja-part="0" phx-r id="example" class="w-full p-6">
-  <div phx-r id="contacts" data-slot="data-table" class="flex w-full min-w-0 flex-col gap-4">
+  <div phx-r id="contacts" data-slot="data-table" data-variant="default" class="flex w-full min-w-0 flex-col gap-4">
   
-  <div class="overflow-hidden rounded-md border max-sm:overflow-visible max-sm:rounded-none max-sm:border-0">
+  
+  
+  
+  
+  
+  
+  <div style="" class="overflow-hidden border rounded-md max-sm:overflow-visible max-sm:rounded-none max-sm:border-0">
     <div phx-r data-slot="table-container" class="relative w-full overflow-x-auto">
   <table data-slot="table" class="w-full caption-bottom text-sm max-sm:block" id="contacts-table" role="table" aria-label="Contacts">
     
@@ -85,9 +91,13 @@
         <tr phx-r data-slot="table-row" class="border-b transition-colors has-aria-expanded:bg-muted/50 data-[state=selected]:bg-muted hover:bg-transparent max-sm:flex max-sm:flex-wrap max-sm:items-center max-sm:gap-2 max-sm:border-0 max-sm:pb-3" role="row">
   
           
+          
+          
           <th phx-r data-slot="table-head" class="h-10 px-2 text-start align-middle font-medium whitespace-nowrap text-foreground [&amp;:has([role=checkbox])]:pe-0 [&amp;&gt;[role=checkbox]]:translate-y-[2px] sm:first:ps-4 sm:last:pe-4 max-sm:h-auto max-sm:p-0" scope="col" role="columnheader" aria-sort="ascending">
   
-            <a phx-r href="?dir=desc&amp;locale=en&amp;sort=name" data-phx-link="patch" data-phx-link-state="push" id="contacts-sort-name" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 max-sm:border sm:-ms-2.5" data-slot="button" data-size="sm" data-variant="ghost">
+            
+            
+            <a phx-r href="?dir=desc&amp;locale=en&amp;sort=name" data-phx-link="patch" data-phx-link-state="push" id="contacts-sort-name" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 max-sm:border sm:-ms-2.5" data-size="sm" data-slot="button" data-variant="ghost">
   
   
               Name
@@ -101,11 +111,17 @@
 
 </a>
             
+            
+            
           
 </th><th phx-r data-slot="table-head" class="h-10 px-2 align-middle font-medium whitespace-nowrap text-foreground [&amp;:has([role=checkbox])]:pe-0 [&amp;&gt;[role=checkbox]]:translate-y-[2px] sm:first:ps-4 sm:last:pe-4 text-end max-sm:hidden" scope="col" role="columnheader">
   
             
-            <span phx-r>Calls</span>
+            
+            
+            <span phx-r class="">Calls</span>
+            
+            
           
 </th>
           <th phx-r data-slot="table-head" class="h-10 px-2 text-start align-middle font-medium whitespace-nowrap text-foreground [&amp;:has([role=checkbox])]:pe-0 [&amp;&gt;[role=checkbox]]:translate-y-[2px] w-0 pe-4 max-sm:hidden" scope="col" role="columnheader">
@@ -115,9 +131,11 @@
 </th>
         
 </tr>
+        
       
 </thead>
 
+      
       
       
       <tbody phx-r data-slot="table-body" class="[&amp;_tr:last-child]:border-0 max-sm:block max-sm:space-y-3" role="rowgroup">
@@ -126,119 +144,34 @@
         <tr phx-r data-slot="table-row" class="border-b transition-colors hover:bg-muted/50 has-aria-expanded:bg-muted/50 data-[state=selected]:bg-muted max-sm:flex max-sm:flex-wrap max-sm:items-center max-sm:gap-x-3 max-sm:gap-y-2 max-sm:rounded-xl max-sm:border max-sm:p-4 max-sm:[[data-slot=table-body]_&amp;:last-child]:border" id="contacts-row-1" role="row">
   
   
+  
+  
   <td phx-r data-slot="table-cell" class="p-2 align-middle whitespace-nowrap [&amp;:has([role=checkbox])]:pe-0 [&amp;&gt;[role=checkbox]]:translate-y-[2px] sm:first:ps-4 sm:last:pe-4 max-sm:p-0 max-sm:text-start max-sm:whitespace-normal max-sm:order-2 max-sm:flex-1 max-sm:font-medium font-medium" id="contacts-row-1-title" role="cell">
   
     
         
+    
       Amina
     
-    
-  
-</td><td phx-r data-slot="table-cell" class="p-2 align-middle whitespace-nowrap [&amp;:has([role=checkbox])]:pe-0 [&amp;&gt;[role=checkbox]]:translate-y-[2px] sm:first:ps-4 sm:last:pe-4 text-end tabular-nums max-sm:p-0 max-sm:text-start max-sm:whitespace-normal max-sm:order-4 max-sm:flex max-sm:basis-full max-sm:justify-between max-sm:gap-4" role="cell">
-  
-    
-        <span phx-r class="text-muted-foreground sm:hidden">Calls</span>
-        <div phx-r class="min-w-0 max-sm:text-end">3</div>
-      
-  
-</td>
-  <td phx-r data-slot="table-cell" class="p-2 align-middle whitespace-nowrap [&amp;:has([role=checkbox])]:pe-0 [&amp;&gt;[role=checkbox]]:translate-y-[2px] w-0 text-end sm:pe-4 max-sm:order-3 max-sm:w-auto max-sm:p-0" role="cell">
-  
-    
-      <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5" data-slot="button" data-variant="ghost" data-size="sm" aria-label="Edit Amina">
-  
-        Edit
-      
-</button>
-    
-  
-</td>
 
-</tr><tr phx-r data-slot="table-row" class="border-b transition-colors hover:bg-muted/50 has-aria-expanded:bg-muted/50 data-[state=selected]:bg-muted max-sm:flex max-sm:flex-wrap max-sm:items-center max-sm:gap-x-3 max-sm:gap-y-2 max-sm:rounded-xl max-sm:border max-sm:p-4 max-sm:[[data-slot=table-body]_&amp;:last-child]:border" id="contacts-row-2" role="row">
-  
-  
-  <td phx-r data-slot="table-cell" class="p-2 align-middle whitespace-nowrap [&amp;:has([role=checkbox])]:pe-0 [&amp;&gt;[role=checkbox]]:translate-y-[2px] sm:first:ps-4 sm:last:pe-4 max-sm:p-0 max-sm:text-start max-sm:whitespace-normal max-sm:order-2 max-sm:flex-1 max-sm:font-medium font-medium" id="contacts-row-2-title" role="cell">
-  
-    
-        
-      Baraka
-    
     
   
 </td><td phx-r data-slot="table-cell" class="p-2 align-middle whitespace-nowrap [&amp;:has([role=checkbox])]:pe-0 [&amp;&gt;[role=checkbox]]:translate-y-[2px] sm:first:ps-4 sm:last:pe-4 text-end tabular-nums max-sm:p-0 max-sm:text-start max-sm:whitespace-normal max-sm:order-4 max-sm:flex max-sm:basis-full max-sm:justify-between max-sm:gap-4" role="cell">
   
     
-        <span phx-r class="text-muted-foreground sm:hidden">Calls</span>
-        <div phx-r class="min-w-0 max-sm:text-end">6</div>
+        <span phx-r class="text-muted-foreground sm:hidden ">
+          Calls
+        </span>
+        <div phx-r class="min-w-0 max-sm:text-end">
+          3
+        </div>
       
   
 </td>
   <td phx-r data-slot="table-cell" class="p-2 align-middle whitespace-nowrap [&amp;:has([role=checkbox])]:pe-0 [&amp;&gt;[role=checkbox]]:translate-y-[2px] w-0 text-end sm:pe-4 max-sm:order-3 max-sm:w-auto max-sm:p-0" role="cell">
   
     
-      <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5" data-slot="button" data-variant="ghost" data-size="sm" aria-label="Edit Baraka">
-  
-        Edit
-      
-</button>
-    
-  
-</td>
-
-</tr><tr phx-r data-slot="table-row" class="border-b transition-colors hover:bg-muted/50 has-aria-expanded:bg-muted/50 data-[state=selected]:bg-muted max-sm:flex max-sm:flex-wrap max-sm:items-center max-sm:gap-x-3 max-sm:gap-y-2 max-sm:rounded-xl max-sm:border max-sm:p-4 max-sm:[[data-slot=table-body]_&amp;:last-child]:border" id="contacts-row-3" role="row">
-  
-  
-  <td phx-r data-slot="table-cell" class="p-2 align-middle whitespace-nowrap [&amp;:has([role=checkbox])]:pe-0 [&amp;&gt;[role=checkbox]]:translate-y-[2px] sm:first:ps-4 sm:last:pe-4 max-sm:p-0 max-sm:text-start max-sm:whitespace-normal max-sm:order-2 max-sm:flex-1 max-sm:font-medium font-medium" id="contacts-row-3-title" role="cell">
-  
-    
-        
-      Chausiku
-    
-    
-  
-</td><td phx-r data-slot="table-cell" class="p-2 align-middle whitespace-nowrap [&amp;:has([role=checkbox])]:pe-0 [&amp;&gt;[role=checkbox]]:translate-y-[2px] sm:first:ps-4 sm:last:pe-4 text-end tabular-nums max-sm:p-0 max-sm:text-start max-sm:whitespace-normal max-sm:order-4 max-sm:flex max-sm:basis-full max-sm:justify-between max-sm:gap-4" role="cell">
-  
-    
-        <span phx-r class="text-muted-foreground sm:hidden">Calls</span>
-        <div phx-r class="min-w-0 max-sm:text-end">9</div>
-      
-  
-</td>
-  <td phx-r data-slot="table-cell" class="p-2 align-middle whitespace-nowrap [&amp;:has([role=checkbox])]:pe-0 [&amp;&gt;[role=checkbox]]:translate-y-[2px] w-0 text-end sm:pe-4 max-sm:order-3 max-sm:w-auto max-sm:p-0" role="cell">
-  
-    
-      <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5" data-slot="button" data-variant="ghost" data-size="sm" aria-label="Edit Chausiku">
-  
-        Edit
-      
-</button>
-    
-  
-</td>
-
-</tr><tr phx-r data-slot="table-row" class="border-b transition-colors hover:bg-muted/50 has-aria-expanded:bg-muted/50 data-[state=selected]:bg-muted max-sm:flex max-sm:flex-wrap max-sm:items-center max-sm:gap-x-3 max-sm:gap-y-2 max-sm:rounded-xl max-sm:border max-sm:p-4 max-sm:[[data-slot=table-body]_&amp;:last-child]:border" id="contacts-row-4" role="row">
-  
-  
-  <td phx-r data-slot="table-cell" class="p-2 align-middle whitespace-nowrap [&amp;:has([role=checkbox])]:pe-0 [&amp;&gt;[role=checkbox]]:translate-y-[2px] sm:first:ps-4 sm:last:pe-4 max-sm:p-0 max-sm:text-start max-sm:whitespace-normal max-sm:order-2 max-sm:flex-1 max-sm:font-medium font-medium" id="contacts-row-4-title" role="cell">
-  
-    
-        
-      Daudi
-    
-    
-  
-</td><td phx-r data-slot="table-cell" class="p-2 align-middle whitespace-nowrap [&amp;:has([role=checkbox])]:pe-0 [&amp;&gt;[role=checkbox]]:translate-y-[2px] sm:first:ps-4 sm:last:pe-4 text-end tabular-nums max-sm:p-0 max-sm:text-start max-sm:whitespace-normal max-sm:order-4 max-sm:flex max-sm:basis-full max-sm:justify-between max-sm:gap-4" role="cell">
-  
-    
-        <span phx-r class="text-muted-foreground sm:hidden">Calls</span>
-        <div phx-r class="min-w-0 max-sm:text-end">12</div>
-      
-  
-</td>
-  <td phx-r data-slot="table-cell" class="p-2 align-middle whitespace-nowrap [&amp;:has([role=checkbox])]:pe-0 [&amp;&gt;[role=checkbox]]:translate-y-[2px] w-0 text-end sm:pe-4 max-sm:order-3 max-sm:w-auto max-sm:p-0" role="cell">
-  
-    
-      <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5" data-slot="button" data-variant="ghost" data-size="sm" aria-label="Edit Daudi">
+      <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5" data-slot="button" data-variant="ghost" data-size="sm" aria-label="Edit Amina">
   
         Edit
       
@@ -248,9 +181,134 @@
 </td>
 
 </tr>
+<tr phx-r data-slot="table-row" class="border-b transition-colors hover:bg-muted/50 has-aria-expanded:bg-muted/50 data-[state=selected]:bg-muted max-sm:flex max-sm:flex-wrap max-sm:items-center max-sm:gap-x-3 max-sm:gap-y-2 max-sm:rounded-xl max-sm:border max-sm:p-4 max-sm:[[data-slot=table-body]_&amp;:last-child]:border" id="contacts-row-2" role="row">
+  
+  
+  
+  
+  <td phx-r data-slot="table-cell" class="p-2 align-middle whitespace-nowrap [&amp;:has([role=checkbox])]:pe-0 [&amp;&gt;[role=checkbox]]:translate-y-[2px] sm:first:ps-4 sm:last:pe-4 max-sm:p-0 max-sm:text-start max-sm:whitespace-normal max-sm:order-2 max-sm:flex-1 max-sm:font-medium font-medium" id="contacts-row-2-title" role="cell">
+  
+    
+        
+    
+      Baraka
+    
+
+    
+  
+</td><td phx-r data-slot="table-cell" class="p-2 align-middle whitespace-nowrap [&amp;:has([role=checkbox])]:pe-0 [&amp;&gt;[role=checkbox]]:translate-y-[2px] sm:first:ps-4 sm:last:pe-4 text-end tabular-nums max-sm:p-0 max-sm:text-start max-sm:whitespace-normal max-sm:order-4 max-sm:flex max-sm:basis-full max-sm:justify-between max-sm:gap-4" role="cell">
+  
+    
+        <span phx-r class="text-muted-foreground sm:hidden ">
+          Calls
+        </span>
+        <div phx-r class="min-w-0 max-sm:text-end">
+          6
+        </div>
+      
+  
+</td>
+  <td phx-r data-slot="table-cell" class="p-2 align-middle whitespace-nowrap [&amp;:has([role=checkbox])]:pe-0 [&amp;&gt;[role=checkbox]]:translate-y-[2px] w-0 text-end sm:pe-4 max-sm:order-3 max-sm:w-auto max-sm:p-0" role="cell">
+  
+    
+      <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5" data-slot="button" data-variant="ghost" data-size="sm" aria-label="Edit Baraka">
+  
+        Edit
+      
+</button>
+    
+  
+</td>
+
+</tr>
+<tr phx-r data-slot="table-row" class="border-b transition-colors hover:bg-muted/50 has-aria-expanded:bg-muted/50 data-[state=selected]:bg-muted max-sm:flex max-sm:flex-wrap max-sm:items-center max-sm:gap-x-3 max-sm:gap-y-2 max-sm:rounded-xl max-sm:border max-sm:p-4 max-sm:[[data-slot=table-body]_&amp;:last-child]:border" id="contacts-row-3" role="row">
+  
+  
+  
+  
+  <td phx-r data-slot="table-cell" class="p-2 align-middle whitespace-nowrap [&amp;:has([role=checkbox])]:pe-0 [&amp;&gt;[role=checkbox]]:translate-y-[2px] sm:first:ps-4 sm:last:pe-4 max-sm:p-0 max-sm:text-start max-sm:whitespace-normal max-sm:order-2 max-sm:flex-1 max-sm:font-medium font-medium" id="contacts-row-3-title" role="cell">
+  
+    
+        
+    
+      Chausiku
+    
+
+    
+  
+</td><td phx-r data-slot="table-cell" class="p-2 align-middle whitespace-nowrap [&amp;:has([role=checkbox])]:pe-0 [&amp;&gt;[role=checkbox]]:translate-y-[2px] sm:first:ps-4 sm:last:pe-4 text-end tabular-nums max-sm:p-0 max-sm:text-start max-sm:whitespace-normal max-sm:order-4 max-sm:flex max-sm:basis-full max-sm:justify-between max-sm:gap-4" role="cell">
+  
+    
+        <span phx-r class="text-muted-foreground sm:hidden ">
+          Calls
+        </span>
+        <div phx-r class="min-w-0 max-sm:text-end">
+          9
+        </div>
+      
+  
+</td>
+  <td phx-r data-slot="table-cell" class="p-2 align-middle whitespace-nowrap [&amp;:has([role=checkbox])]:pe-0 [&amp;&gt;[role=checkbox]]:translate-y-[2px] w-0 text-end sm:pe-4 max-sm:order-3 max-sm:w-auto max-sm:p-0" role="cell">
+  
+    
+      <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5" data-slot="button" data-variant="ghost" data-size="sm" aria-label="Edit Chausiku">
+  
+        Edit
+      
+</button>
+    
+  
+</td>
+
+</tr>
+<tr phx-r data-slot="table-row" class="border-b transition-colors hover:bg-muted/50 has-aria-expanded:bg-muted/50 data-[state=selected]:bg-muted max-sm:flex max-sm:flex-wrap max-sm:items-center max-sm:gap-x-3 max-sm:gap-y-2 max-sm:rounded-xl max-sm:border max-sm:p-4 max-sm:[[data-slot=table-body]_&amp;:last-child]:border" id="contacts-row-4" role="row">
+  
+  
+  
+  
+  <td phx-r data-slot="table-cell" class="p-2 align-middle whitespace-nowrap [&amp;:has([role=checkbox])]:pe-0 [&amp;&gt;[role=checkbox]]:translate-y-[2px] sm:first:ps-4 sm:last:pe-4 max-sm:p-0 max-sm:text-start max-sm:whitespace-normal max-sm:order-2 max-sm:flex-1 max-sm:font-medium font-medium" id="contacts-row-4-title" role="cell">
+  
+    
+        
+    
+      Daudi
+    
+
+    
+  
+</td><td phx-r data-slot="table-cell" class="p-2 align-middle whitespace-nowrap [&amp;:has([role=checkbox])]:pe-0 [&amp;&gt;[role=checkbox]]:translate-y-[2px] sm:first:ps-4 sm:last:pe-4 text-end tabular-nums max-sm:p-0 max-sm:text-start max-sm:whitespace-normal max-sm:order-4 max-sm:flex max-sm:basis-full max-sm:justify-between max-sm:gap-4" role="cell">
+  
+    
+        <span phx-r class="text-muted-foreground sm:hidden ">
+          Calls
+        </span>
+        <div phx-r class="min-w-0 max-sm:text-end">
+          12
+        </div>
+      
+  
+</td>
+  <td phx-r data-slot="table-cell" class="p-2 align-middle whitespace-nowrap [&amp;:has([role=checkbox])]:pe-0 [&amp;&gt;[role=checkbox]]:translate-y-[2px] w-0 text-end sm:pe-4 max-sm:order-3 max-sm:w-auto max-sm:p-0" role="cell">
+  
+    
+      <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5" data-slot="button" data-variant="ghost" data-size="sm" aria-label="Edit Daudi">
+  
+        Edit
+      
+</button>
+    
+  
+</td>
+
+</tr>
+
         
       
 </tbody>
+      
+      
+      
+      
     
   </table>
 </div>
@@ -258,9 +316,14 @@
 
   
 
-  <div data-slot="data-table-pager" class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+  
+
+  
+
+  <div data-slot="data-table-pager" class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 ">
     <p id="contacts-range" role="status" class="text-sm text-muted-foreground tabular-nums">
       Showing 1–4 of 9
+      
     </p>
     <nav phx-r aria-label="Pages of Contacts" data-slot="pagination" class="flex justify-center mx-0 w-auto">
   
@@ -268,7 +331,7 @@
   
         <li phx-r data-slot="pagination-item" class="">
   
-          <a phx-r role="link" aria-disabled="true" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5" data-slot="button" data-variant="outline" data-size="sm" id="contacts-previous" tabindex="0">
+          <a phx-r role="link" aria-disabled="true" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5" data-slot="button" data-variant="outline" data-size="sm" id="contacts-previous" tabindex="0">
   
   
             Previous
@@ -284,7 +347,7 @@
 </li>
         <li phx-r data-slot="pagination-item" class="">
   
-          <a phx-r href="?dir=asc&amp;locale=en&amp;page=2&amp;sort=name" data-phx-link="patch" data-phx-link-state="push" id="contacts-next" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5" data-slot="button" data-size="sm" data-variant="outline">
+          <a phx-r href="?dir=asc&amp;locale=en&amp;page=2&amp;sort=name" data-phx-link="patch" data-phx-link-state="push" id="contacts-next" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5" data-size="sm" data-slot="button" data-variant="outline">
   
   
             Next
@@ -299,6 +362,7 @@
 </nav>
   </div>
 </div>
+
 </div>
 </main>
 <section phx-r id="toaster" role="region" aria-label="Notifications" aria-live="polite" aria-relevant="additions text" aria-atomic="false" phx-hook="MojaUI.Components.Sonner.Sonner" data-slot="toaster" data-position="bottom-end" data-y="bottom" data-duration="4000" data-visible="3" class="pointer-events-none fixed z-50 w-[356px] max-w-[calc(100vw-2rem)] bottom-4 end-4 sm:bottom-6 sm:end-6">
@@ -308,15 +372,15 @@
     
   </div>
   <template data-part="toast">
-    <li data-slot="toast" data-state="opening" tabindex="0" class="pointer-events-auto relative flex w-full items-center gap-1.5 rounded-lg border bg-popover p-4 text-[13px] text-popover-foreground shadow-lg transition-[opacity,transform] duration-200 ease-out motion-reduce:transition-none data-[state=opening]:scale-95 data-[state=opening]:opacity-0 data-[state=closed]:scale-95 data-[state=closed]:opacity-0">
+    <li data-slot="toast" data-state="opening" tabindex="0" class="pointer-events-auto relative flex w-full items-center gap-1.5 rounded-lg border bg-popover p-4 text-[13px] text-popover-foreground shadow-lg transition-[opacity,translate,scale] duration-(--motion-base) ease-enter motion-reduce:transition-none data-[state=opening]:translate-y-4 data-[state=opening]:opacity-0 in-data-[y=top]:data-[state=opening]:-translate-y-4 data-[state=closed]:scale-97 data-[state=closed]:opacity-0">
       <span data-part="icon" class="flex shrink-0 items-center" hidden></span>
       <div class="flex min-w-0 flex-1 flex-col gap-0.5">
         <div data-slot="toast-title" class="font-medium leading-normal"></div>
         <div data-slot="toast-description" class="leading-snug text-muted-foreground" hidden>
         </div>
       </div>
-      <button type="button" data-slot="toast-action" class="inline-flex items-center justify-center font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 bg-primary text-primary-foreground hover:bg-primary/90 h-6 gap-1 rounded-md px-2 text-xs has-[&gt;svg]:px-1.5 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-3 ms-auto shrink-0" hidden></button>
-      <button type="button" data-slot="toast-close" aria-label="Close" class="inline-flex size-6 shrink-0 items-center justify-center rounded-md text-muted-foreground opacity-70 transition-opacity hover:bg-accent hover:text-accent-foreground hover:opacity-100 motion-reduce:transition-none">
+      <button type="button" data-slot="toast-action" class="inline-flex items-center justify-center font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) bg-secondary text-secondary-foreground hover:bg-secondary/80 h-6 gap-1 rounded-sm px-2 text-xs has-[&gt;svg]:px-1.5 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-3 ms-auto shrink-0" hidden></button>
+      <button type="button" data-slot="toast-close" aria-label="Close" class="inline-flex size-6 shrink-0 items-center justify-center rounded-sm text-muted-foreground opacity-70 transition-opacity hover:bg-accent hover:text-accent-foreground hover:opacity-100 motion-reduce:transition-none">
         <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0" aria-hidden="true">
   
   <path phx-r d="M18 6 6 18"></path>
@@ -326,27 +390,27 @@
       </button>
     </li>
   </template>
-  <template data-icon="success"><svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 text-success" aria-hidden="true">
+  <template data-icon="success"><svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 size-4.5 stroke-popover fill-success" aria-hidden="true">
   
   <circle phx-r cx="12" cy="12" r="10"></circle>
   <path phx-r d="m16 9-5.5 5.5L8 12"></path>
 
 </svg></template>
-  <template data-icon="info"><svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 text-info" aria-hidden="true">
+  <template data-icon="info"><svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 size-4.5 stroke-popover fill-info" aria-hidden="true">
   
   <circle phx-r cx="12" cy="12" r="10"></circle>
   <path phx-r d="M12 16v-4"></path>
   <path phx-r d="M12 8h.01"></path>
 
 </svg></template>
-  <template data-icon="warning"><svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 text-warning" aria-hidden="true">
+  <template data-icon="warning"><svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 size-4.5 stroke-popover fill-warning" aria-hidden="true">
   
   <path phx-r d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"></path>
   <path phx-r d="M12 9v4"></path>
   <path phx-r d="M12 17h.01"></path>
 
 </svg></template>
-  <template data-icon="error"><svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 text-destructive" aria-hidden="true">
+  <template data-icon="error"><svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 size-4.5 stroke-popover fill-destructive" aria-hidden="true">
   
   <circle phx-r cx="12" cy="12" r="10"></circle>
   <path phx-r d="m15 9-6 6"></path>
@@ -364,5 +428,5 @@
 
 
 </div>
-  <script type="application/json" id="moja-static">{"code":true,"vsn":"1.2.18","search":false,"base":"/mojaui","backends":["Elixir.MojaUIDocs.Gettext","Elixir.MojaUI.Host.Gettext"],"files":{"search-en.json":"assets/search-en-2c5267afae.json","search-sw.json":"assets/search-sw-196a16af7e.json"},"page":{"id":"phx-page-0","session":["m","locale","en"],"title":"Sort and page in the URL","parts":[["m",["a","assigns"],["m",["a","next_page"],"/examples/data_table/workspace",["a","query"],["m","locale","en"],["a","this_page"],"/examples/data_table/patch"],["a","id"],"example",["a","module"],["a","Elixir.MojaUI.Examples.DataTable.Patch"]]],"paths":[["/examples/data_table/patch",["m","component","data_table","example","patch"]]],"own":false,"view":["a","Elixir.MojaUIDocs.Static.Page"]},"locale":"en","bar":false,"recorded":[["Elixir.MojaUIDocs.Examples","for_component/1",["data_table"],["l",["m",["a","module"],["a","Elixir.MojaUI.Examples.DataTable.Basic"],["a","name"],"basic",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.DataTable.Filtering"],["a","name"],"filtering",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.DataTable.Formatting"],["a","name"],"formatting",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.DataTable.Open"],["a","name"],"open",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.DataTable.Patch"],["a","name"],"patch",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.DataTable.RowActions"],["a","name"],"row_actions",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.DataTable.Rtl"],["a","name"],"rtl",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.DataTable.States"],["a","name"],"states",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.DataTable.Stream"],["a","name"],"stream",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.DataTable.Visibility"],["a","name"],"visibility",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.DataTable.Workspace"],["a","name"],"workspace",["a","source"],""]]]],"shared":[]}</script></body>
+  <script type="application/json" id="moja-static">{"code":true,"vsn":"1.2.18","search":false,"base":"/mojaui","backends":["Elixir.MojaUIDocs.Gettext","Elixir.MojaUI.Host.Gettext"],"files":{"search-en.json":"assets/search-en-2137d6d754.json","search-sw.json":"assets/search-sw-8713a57953.json"},"page":{"id":"phx-page-0","session":["m","locale","en"],"title":"Sort and page in the URL","parts":[["m",["a","assigns"],["m",["a","next_page"],"/examples/data_table/workspace",["a","query"],["m","locale","en"],["a","this_page"],"/examples/data_table/patch"],["a","id"],"example",["a","module"],["a","Elixir.MojaUI.Examples.DataTable.Patch"]]],"paths":[["/examples/data_table/patch",["m","component","data_table","example","patch"]]],"own":false,"view":["a","Elixir.MojaUIDocs.Static.Page"]},"locale":"en","bar":false,"recorded":[["Elixir.MojaUIDocs.Examples","for_component/1",["data_table"],["l",["m",["a","module"],["a","Elixir.MojaUI.Examples.DataTable.Basic"],["a","name"],"basic",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.DataTable.Campaigns"],["a","name"],"campaigns",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.DataTable.Detail"],["a","name"],"detail",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.DataTable.Edit"],["a","name"],"edit",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.DataTable.Filtering"],["a","name"],"filtering",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.DataTable.Formatting"],["a","name"],"formatting",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.DataTable.Frame"],["a","name"],"frame",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.DataTable.Groups"],["a","name"],"groups",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.DataTable.Late"],["a","name"],"late",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.DataTable.Log"],["a","name"],"log",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.DataTable.Looks"],["a","name"],"looks",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.DataTable.Open"],["a","name"],"open",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.DataTable.Order"],["a","name"],"order",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.DataTable.OrderTree"],["a","name"],"order_tree",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.DataTable.Parcels"],["a","name"],"parcels",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.DataTable.Patch"],["a","name"],"patch",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.DataTable.Plan"],["a","name"],"plan",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.DataTable.Queue"],["a","name"],"queue",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.DataTable.Rights"],["a","name"],"rights",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.DataTable.RowActions"],["a","name"],"row_actions",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.DataTable.Rtl"],["a","name"],"rtl",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.DataTable.Scroll"],["a","name"],"scroll",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.DataTable.States"],["a","name"],"states",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.DataTable.Stream"],["a","name"],"stream",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.DataTable.Totals"],["a","name"],"totals",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.DataTable.Visibility"],["a","name"],"visibility",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.DataTable.Workspace"],["a","name"],"workspace",["a","source"],""]]]],"shared":[]}</script></body>
 </html>

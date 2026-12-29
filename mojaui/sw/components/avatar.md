@@ -509,6 +509,127 @@ defmodule MyAppWeb.AvatarDropdown do
 end
 ```
 
+### Hali
+
+Nukta yenye neno kwa kisoma-skrini. Mwanga unasema kuwa ni ya moja kwa moja.
+
+```elixir
+defmodule MyAppWeb.AvatarStatus do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Avatar
+
+  @impl true
+  def render(assigns) do
+    ~H"""
+    <div id={@id} class="flex items-center gap-6 p-2">
+      <.avatar size="lg" status="online" pulse>
+        <.avatar_fallback>{"AJ"}</.avatar_fallback>
+      </.avatar>
+      <.avatar size="lg" status="away">
+        <.avatar_fallback>{"BM"}</.avatar_fallback>
+      </.avatar>
+      <.avatar status="busy">
+        <.avatar_fallback>{"NK"}</.avatar_fallback>
+      </.avatar>
+      <.avatar size="sm" status="offline">
+        <.avatar_fallback>{"P"}</.avatar_fallback>
+      </.avatar>
+    </div>
+    """
+  end
+end
+```
+
+### Maumbo, pete na kupishana
+
+Mraba kwa timu, pete kwa mtu ambaye ni zamu yake, na njia nne za kupishana.
+
+```elixir
+defmodule MyAppWeb.AvatarLooks do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Avatar
+
+  defp people do
+    [
+      {"Amina Juma", 215},
+      {"Baraka Mushi", 160},
+      {"Neema Kileo", 25}
+    ]
+  end
+
+  # A small drawing made here, so the example needs no network.
+  defp picture(hue) do
+    svg =
+      ~s|<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">| <>
+        ~s|<rect width="64" height="64" fill="hsl(#{hue} 25% 60%)"/>| <>
+        ~s|<circle cx="32" cy="25" r="11" fill="hsl(#{hue} 30% 90%)"/>| <>
+        ~s|<path d="M10 64c2-14 12-22 22-22s20 8 22 22z" fill="hsl(#{hue} 30% 90%)"/></svg>|
+
+    "data:image/svg+xml," <> URI.encode(svg, &URI.char_unreserved?/1)
+  end
+
+  @impl true
+  def render(assigns) do
+    ~H"""
+    <div id={@id} class="grid justify-items-center gap-6 p-2">
+      <div class="flex items-center gap-6">
+        <.avatar size="lg" shape="square">
+          <.avatar_fallback>{"T1"}</.avatar_fallback>
+        </.avatar>
+        <.avatar size="lg" shape="square" status="online">
+          <.avatar_fallback>{"T2"}</.avatar_fallback>
+        </.avatar>
+        <.avatar size="lg" ring="primary">
+          <.avatar_fallback>{"AJ"}</.avatar_fallback>
+        </.avatar>
+        <.avatar size="lg" ring="success">
+          <.avatar_fallback>{"BM"}</.avatar_fallback>
+        </.avatar>
+      </div>
+      <div class="flex flex-wrap items-center justify-center gap-6">
+        <.avatar_group :for={spacing <- ["tight", "default", "loose", "none"]} spacing={spacing}>
+          <.avatar :for={{name, hue} <- people()}>
+            <.avatar_image src={picture(hue)} alt={name} />
+          </.avatar>
+        </.avatar_group>
+      </div>
+    </div>
+    """
+  end
+end
+```
+
+### Mwendo chini ya kielekezi
+
+Kundi linafunguka, kila mtu aonekane mzima. Picha ya mwisho inakua.
+
+```elixir
+defmodule MyAppWeb.AvatarHover do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Avatar
+
+  @impl true
+  def render(assigns) do
+    ~H"""
+    <div id={@id} class="flex flex-wrap items-center justify-center gap-6 p-6">
+      <.avatar_group hover="spread" class="me-8">
+        <.avatar :for={initials <- ["AJ", "BM", "CK", "DS"]}>
+          <.avatar_fallback>{initials}</.avatar_fallback>
+        </.avatar>
+        <.avatar_group_count>+3</.avatar_group_count>
+      </.avatar_group>
+      <.avatar size="lg" hover="grow">
+        <.avatar_fallback>{"AJ"}</.avatar_fallback>
+      </.avatar>
+    </div>
+    """
+  end
+end
+```
+
 ### Kulia kwenda kushoto
 
 Kundi linapishana kuanzia kulia.
@@ -579,6 +700,20 @@ Radix, na shadcn baada yake, hufuatilia hali ya kupakia kwa JavaScript. Kijenzi 
 
 `alt` inahitajika kwenye `avatar_image`: ndilo jina la avatar kwa teknolojia saidizi. Herufi za mbadala zinasomwa baada yake, kwa hiyo ziwe fupi.
 
+### Umbo, pete na hali
+
+`shape="square"` ina pembe za kidhibiti, kwa timu au taasisi. `ring` huchora pete ya rangi yenye nafasi kuizunguka, kwa mtu ambaye ni zamu yake. `status` huweka nukta kwenye kona, pamoja na neno lake kwa kisoma-skrini ("Mtandaoni", au `status_label` yako), na `pulse` hufanya mwanga utoke kwenye nukta, kwa kitu cha moja kwa moja:
+
+```heex
+<.avatar status="online" pulse ring="primary">…</.avatar>
+```
+
+Rangi peke yake husema kidogo: hali ikiwa muhimu, andika neno kando ya avatar pia. Pete hufika 4 px nje ya avatar: iachie nafasi hiyo ndani ya kipengele kinachokata. Kwenye kikundi, `spacing` huamua avatar zinapishana kiasi gani. `tight` ni ya picha: hufunika sehemu ya herufi, ambazo husomeka vizuri kwa `loose` au `none`.
+
+### Mwendo chini ya kielekezi
+
+`hover="grow"` huacha avatar ikue kidogo. `<.avatar_group hover="spread">` hutenganisha avatar, kila moja ionekane nzima. Avatar au kundi lililo ndani ya kiungo au kitufe hufuata hicho, pia kwa kibodi. Hakuna kingine kinachosogea, kwa hiyo kundi linalotanuka hupita juu ya kilicho baada yake: kiachie nafasi, kwa mfano `class="me-8"`.
+
 ## Marejeo ya API
 
 ### `<.avatar>`
@@ -586,6 +721,12 @@ Radix, na shadcn baada yake, hufuatilia hali ya kupakia kwa JavaScript. Kijenzi 
 | Sifa | Aina | Chaguo-msingi | Maelezo |
 | --- | --- | --- | --- |
 | `size` | `"default" \| "sm" \| "lg"` | `"default"` | ukubwa: `default` (`size-8`), `sm` (`size-6`) au `lg` (`size-10`). |
+| `shape` | `"circle" \| "square"` | `"circle"` | `circle` (kawaida), au `square` yenye pembe za kidhibiti, kwa timu au taasisi. |
+| `ring` | `"none" \| "neutral" \| "primary" \| "success" \| "destructive"` | `"none"` | pete ya rangi kuzunguka avatar: `none`, `neutral`, `primary`, `success` au `destructive`. |
+| `status` | `nil \| "online" \| "away" \| "busy" \| "offline"` | `nil` | nukta kwenye kona: `online`, `away`, `busy` au `offline`, pamoja na neno lake kwa kisoma-skrini. |
+| `status_label` | `string` | `nil` | neno lililofichwa la `status`. Kawaida ni "Mtandaoni", "Hayupo kwa sasa" na kadhalika. |
+| `pulse` | `boolean` | `false` | nukta ya `status` hutoa mwanga, kwa kitu cha moja kwa moja. |
+| `hover` | `"none" \| "grow"` | `"none"` | `none` au `grow`: avatar inakua kidogo chini ya kielekezi. |
 | `class` | `any` | `nil` | madarasa ya ziada. Yanaunganishwa na ya kijenzi, na yako yanashinda. |
 | `rest` | `global` | `—` | sifa nyingine zinazopelekwa kwenye kipengele cha nje. |
 
@@ -617,6 +758,8 @@ Radix, na shadcn baada yake, hufuatilia hali ya kupakia kwa JavaScript. Kijenzi 
 
 | Sifa | Aina | Chaguo-msingi | Maelezo |
 | --- | --- | --- | --- |
+| `spacing` | `"tight" \| "default" \| "loose" \| "none"` | `"default"` | avatar zinapishana kiasi gani: `tight`, `default`, `loose`, au `none` kwa zilizo kando kwa kando. |
+| `hover` | `"none" \| "spread"` | `"none"` | `none` au `spread`: avatar zinatengana chini ya kielekezi. Acha nafasi baada ya kundi. |
 | `class` | `any` | `nil` | madarasa ya ziada. |
 | `rest` | `global` | `—` | sifa nyingine. |
 

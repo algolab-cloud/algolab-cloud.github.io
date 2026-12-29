@@ -1,0 +1,1 @@
+MojaRT.texts("sw","examples",[["","Appearance","Mwonekano"],["","Billing","Malipo"],["","Loading","Inapakia"],["","Members","Wanachama"],["","Notifications","Arifa"],["","Profile","Wasifu"],["","Settings","Mipangilio"]]),MojaRT.texts("sw","moja_ui",[["","Loading","Inapakia"],["","Notifications","Arifa"],["","Settings","Mipangilio"]]);

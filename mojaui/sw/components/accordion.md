@@ -413,6 +413,44 @@ defmodule MyAppWeb.AccordionTick do
 end
 ```
 
+### Visanduku tofauti
+
+Kila kipengele ni kisanduku chake, na alama ya jumlisha inageuka kuwa msalaba.
+
+```elixir
+defmodule MyAppWeb.AccordionSeparate do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Accordion
+
+  @impl true
+  def render(assigns) do
+    ~H"""
+    <div id={@id} class="w-full max-w-lg p-6">
+      <.accordion :let={a} id="accordion-separate" value="billing" variant="separate">
+        <.accordion_item {a} value="billing">
+          <.accordion_trigger icon="plus">
+            How does billing work?
+          </.accordion_trigger>
+          <.accordion_content>
+            You are billed on the first of each month for the seats you used.
+          </.accordion_content>
+        </.accordion_item>
+        <.accordion_item {a} value="security">
+          <.accordion_trigger icon="plus">
+            Is my data safe?
+          </.accordion_trigger>
+          <.accordion_content>
+            Data is encrypted on the way and at rest, and backed up every night.
+          </.accordion_content>
+        </.accordion_item>
+      </.accordion>
+    </div>
+    """
+  end
+end
+```
+
 ## Kuhusu
 
 Maandishi ya HTML tu, hakuna JavaScript. Kila kipengee ni `<details>` ya kawaida, kwa hiyo kivinjari chenyewe hufungua, hufunga na (katika hali ya `single`) huacha kipengee kimoja tu wazi kupitia sifa ya `name` inayoshirikiwa na kikundi.
@@ -449,6 +487,7 @@ Kivinjari kisicho na `<details name>` (Firefox kabla ya 130) hufungua vipengee k
 | `id` (Inahitajika) | `string` | `—` | Hutangulia vitambulisho vya vipengee na, pamoja na tokeni, hutaja kikundi (`name` ya kila `<details>`). |
 | `type` | `"single" \| "multiple"` | `"single"` | `single` huacha kipengee kimoja wazi kwa wakati mmoja; `multiple` huruhusu vingi. |
 | `value` | `any` | `nil` | Kipengee ambacho seva inakifungua (maandishi au atomi), au orodha yake kwa `multiple`. Mabadiliko hubadilisha vipengee ambavyo hali yake ilibadilika. |
+| `variant` | `"line" \| "separate"` | `"line"` | `line` (mstari kati ya vipengele) au `separate` (kila kimoja kisanduku chake). |
 | `class` | `any` | `nil` | Madarasa ya ziada, yanaunganishwa mwisho. |
 | `rest` | `global` | `—` | Sifa nyingine, huwekwa kwenye kipengele cha mzizi. |
 
@@ -465,6 +504,7 @@ Kivinjari kisicho na `<details name>` (Firefox kabla ya 130) hufungua vipengee k
 | `name` | `string` | `nil` | Kikundi cha `<details name>`, kutoka `:let` ya accordion. |
 | `group` | `string` | `nil` | Kitambulisho cha accordion na tokeni, kutoka `:let` ya accordion. |
 | `open_values` | `list` | `[]` | Thamani ambazo seva inazifungua, kutoka `:let` ya accordion. |
+| `variant` | `"line" \| "separate"` | `"line"` | From the accordion's `:let`. |
 | `id` | `string` | `nil` | Kwa kawaida ni kitambulisho cha accordion, tokeni na `value`. Weka yako nje ya accordion tu. |
 | `class` | `any` | `nil` | Madarasa ya ziada, yanaunganishwa mwisho. |
 | `rest` | `global` | `—` | Sifa nyingine, huwekwa kwenye `<details>`. |
@@ -479,6 +519,7 @@ Kivinjari kisicho na `<details name>` (Firefox kabla ya 130) hufungua vipengee k
 | --- | --- | --- | --- |
 | `class` | `any` | `nil` | Madarasa ya ziada, yanaunganishwa mwisho. |
 | `rest` | `global` | `—` | Sifa nyingine, huwekwa kwenye `<summary>`. |
+| `icon` | `"chevron" \| "plus" \| "none"` | `"chevron"` | The mark at the end: a `chevron` that turns over, a `plus` that turns to a cross, or none. |
 
 | Nafasi | Sifa | Maelezo |
 | --- | --- | --- |

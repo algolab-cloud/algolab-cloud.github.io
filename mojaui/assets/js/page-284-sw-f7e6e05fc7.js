@@ -1,0 +1,1 @@
+MojaRT.texts("sw","docs",[["","min","dak"]]),MojaRT.texts("sw","examples",[["","Clear","Futa"],["","Decrease","Punguza"],["","Increase","Ongeza"],["","Quantity","Idadi"],["","Set to 7","Weka 7"],["","Value on the server:","Thamani kwenye seva:"],["","min","dak."]]),MojaRT.texts("sw","moja_ui",[["","Clear","Futa"],["","Decrease","Punguza"],["","Increase","Ongeza"]]);

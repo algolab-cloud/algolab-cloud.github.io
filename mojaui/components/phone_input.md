@@ -217,6 +217,51 @@ defmodule MyAppWeb.PhoneInputServerValue do
 end
 ```
 
+### Looks
+
+The looks of an input.
+
+```elixir
+defmodule MyAppWeb.PhoneInputLooks do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Label
+  import MyAppWeb.Components.UI.PhoneInput
+
+  @impl true
+  def render(assigns) do
+    ~H"""
+    <div id={@id} class="grid w-full max-w-sm gap-6">
+      <div class="grid gap-2">
+        <.label for={"#{@id}-outline"}>Outline</.label>
+        <.phone_input
+          id={"#{@id}-outline"}
+          name="outline"
+          variant="outline"
+        />
+      </div>
+      <div class="grid gap-2">
+        <.label for={"#{@id}-filled"}>Filled</.label>
+        <.phone_input
+          id={"#{@id}-filled"}
+          name="filled"
+          variant="filled"
+        />
+      </div>
+      <div class="grid gap-2">
+        <.label for={"#{@id}-underline"}>Underline</.label>
+        <.phone_input
+          id={"#{@id}-underline"}
+          name="underline"
+          variant="underline"
+        />
+      </div>
+    </div>
+    """
+  end
+end
+```
+
 ## About
 
 It is made of a `popover` with a `command` for the country, and a colocated
@@ -226,6 +271,11 @@ hook (`.PhoneInput`) for the number. The box is `input`'s: `h-9`,
     <.field :let={c} field={@form[:phone]} label="Phone number">
       <.phone_input {c} />
     </.field>
+
+`variant` is the look of the box: `outline` (a border, the default), `filled` (a
+grey ground) or `underline` (one line below). `size` is `sm`, `default` or `lg`.
+The names are the same on `input`, `textarea`, `native_select`, `number_input`,
+`password_input` and `phone_input`, so the fields of one form can match.
 
 ### The country
 
@@ -270,7 +320,8 @@ by patches, so what a person typed stays.
 | `value` | `any` | `nil` | The number in E.164 (`"+255712345678"`), or `nil`. |
 | `default_country` | `string` | `"TZ"` | The two letter code chosen while the field is empty, and listed first. |
 | `countries` | `list` | `nil` | The two letter codes to list, in order. All of the component's when left out. |
-| `size` | `"default" \| "sm"` | `"default"` |  |
+| `variant` | `"outline" \| "filled" \| "underline"` | `"outline"` | The look of the box: `outline` has a border, `filled` a grey ground and `underline` one line below. The same names on every text field. |
+| `size` | `"default" \| "sm" \| "lg"` | `"default"` | `default` is `h-9` (36 px), `sm` is `h-8` and `lg` is `h-10`. |
 | `disabled` | `boolean` | `false` |  |
 | `required` | `boolean` | `false` |  |
 | `class` | `any` | `nil` | Merged into the classes of the box. |

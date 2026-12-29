@@ -493,6 +493,39 @@ defmodule MyAppWeb.CalendarServerValue do
 end
 ```
 
+### Round days
+
+The days as circles, for one date and for a range.
+
+```elixir
+defmodule MyAppWeb.CalendarRound do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Calendar
+
+  @impl true
+  def render(assigns) do
+    ~H"""
+    <div id={@id} class="flex flex-wrap items-start gap-6 p-6">
+      <.calendar
+        id="calendar-round"
+        value="2026-10-16"
+        day_shape="round"
+        class="rounded-md border shadow-sm"
+      />
+      <.calendar
+        id="calendar-round-range"
+        mode="range"
+        value={["2026-10-13", "2026-10-22"]}
+        day_shape="round"
+        class="rounded-md border shadow-sm"
+      />
+    </div>
+    """
+  end
+end
+```
+
 ### Right to left
 
 The week runs from right to left.
@@ -530,6 +563,9 @@ classes are shadcn/ui's `calendar`.
 `min`, `max` and `month` take the same forms (`month` as `"2026-10"` too).
 With `on_change`, the server is sent `%{"id" => id, "value" => "2026-10-16"}`
 when the person picks a date.
+
+`day_shape="round"` draws the days as circles; in a range the band between the two ends
+has round ends too.
 
 ### Several dates and ranges
 
@@ -595,6 +631,7 @@ lists, so a phone shows its own wheel.
 | `disabled` | `boolean` | `false` | Nothing can be focused or chosen. |
 | `show_outside_days` | `boolean` | `true` | Shows the days of the months before and after at the edges, as shadcn/ui does. |
 | `fixed_weeks` | `boolean` | `false` | Always six week rows, so the height never changes. |
+| `day_shape` | `"square" \| "round"` | `"square"` | The shape of a day: the corners of a button, or a circle. |
 | `show_week_numbers` | `boolean` | `false` | Writes the ISO 8601 week number before each week. |
 | `caption` | `"label" \| "dropdown"` | `"label"` | `dropdown` lets the person choose the month and the year from two lists. |
 | `week_starts_on` | `nil \| 0 \| 1 \| 2 \| 3 \| 4 \| 5 \| 6` | `nil` | The first day of the week, 0 for Sunday. Defaults to Sunday in English, Monday otherwise. |
@@ -626,6 +663,7 @@ lists, so a phone shows its own wheel.
 | `disabled` | `boolean` | `false` |  |
 | `show_outside_days` | `boolean` | `true` |  |
 | `fixed_weeks` | `boolean` | `false` |  |
+| `day_shape` | `string` | `"square"` |  |
 | `caption` | `string` | `"label"` |  |
 | `week_starts_on` (Required) | `integer` | `—` |  |
 | `locale` (Required) | `string` | `—` |  |

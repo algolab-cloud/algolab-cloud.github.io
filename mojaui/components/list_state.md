@@ -134,6 +134,7 @@ to say what the list holds.
 | `icon` | `string` | `"inbox"` | The name of the `icon/1` in the tile. |
 | `title` | `string` | `nil` | Defaults to the translated "Nothing here yet". |
 | `description` | `string` | `nil` | The line under the title. |
+| `size` | `"default" \| "sm"` | `"default"` | `sm` takes less room, for a list in a card or a column. |
 | `class` | `any` | `nil` |  |
 | `rest` | `global` | `—` |  |
 

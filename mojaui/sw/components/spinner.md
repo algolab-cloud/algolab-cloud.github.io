@@ -203,6 +203,29 @@ defmodule MyAppWeb.SpinnerCustom do
 end
 ```
 
+### Alama nne
+
+Pete, nukta, paa au gridi, kwa ukubwa ule ule na rangi ya maandishi.
+
+```elixir
+defmodule MyAppWeb.SpinnerVariants do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Spinner
+
+  @impl true
+  def render(assigns) do
+    ~H"""
+    <div id={@id} class="grid grid-cols-4 items-center justify-items-center gap-x-10 gap-y-6">
+      <%= for size <- ["default", "lg", "xl"], variant <- ["ring", "dots", "bars", "grid"] do %>
+        <.spinner variant={variant} size={size} />
+      <% end %>
+    </div>
+    """
+  end
+end
+```
+
 ### Kulia kwenda kushoto
 
 Maneno yanafuata kizunguko kutoka kulia.
@@ -239,12 +262,15 @@ HTML tu, hakuna JavaScript. Ni aikoni ya Lucide `loader-circle` yenye `animate-s
 
 Ukubwa ni `sm` (`size-3`), `default` (`size-4`), `lg` (`size-6`) na `xl` (`size-8`). Pete inachukua rangi ya maandishi yanayoizunguka. Chini ya `prefers-reduced-motion` pete inaacha kuzunguka; inabaki kwenye skrini, na jukumu la hali bado linaeleza teknolojia saidizi kinachoendelea.
 
+`variant` huchagua alama nyingine: `dots`, `bars` au `grid`, ambazo sehemu zake hufifia moja baada ya nyingine. Zinachorwa kwenye mraba ule ule wa pete, kwa hiyo `size` yoyote inazifaa. Nazo husimama mtu akiomba mwendo mdogo.
+
 ## Marejeo ya API
 
 ### `<.spinner>`
 
 | Sifa | Aina | Chaguo-msingi | Maelezo |
 | --- | --- | --- | --- |
+| `variant` | `"ring" \| "dots" \| "bars" \| "grid"` | `"ring"` | alama: pete inayozunguka (`ring`, kawaida), au `dots`, `bars` au `grid` zinazofifia kwa zamu. |
 | `size` | `"sm" \| "default" \| "lg" \| "xl"` | `"default"` | ukubwa: `sm`, `default`, `lg` au `xl`. |
 | `label` | `string` | `nil` | jina linalosomwa. Kwa kawaida ni neno lililotafsiriwa la "Inapakia". |
 | `class` | `any` | `nil` | madarasa ya ziada. Yanaunganishwa na ya kijenzi, na yako yanashinda. |

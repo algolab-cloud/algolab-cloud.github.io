@@ -378,6 +378,81 @@ defmodule MyAppWeb.CarouselServerIndex do
 end
 ```
 
+### Nukta
+
+Nukta kwa kila slaidi. Bonyeza moja kwenda kwenye slaidi yake.
+
+```elixir
+defmodule MyAppWeb.CarouselDots do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Carousel
+
+  @impl true
+  def mount(socket), do: {:ok, assign(socket, :tick, 0)}
+
+  @impl true
+  def render(assigns) do
+    ~H"""
+    <div id={@id} data-tick={@tick} class="w-full max-w-xs p-6">
+      <.carousel id="carousel-dots" label="Photos with dots">
+        <.carousel_content>
+          <.carousel_item :for={n <- 1..5}>
+            <div class="flex aspect-video items-center justify-center rounded-xl border bg-card text-card-foreground shadow-sm">
+              <span class="text-4xl font-semibold">{n}</span>
+            </div>
+          </.carousel_item>
+        </.carousel_content>
+        <.carousel_dots count={5} />
+      </.carousel>
+    </div>
+    """
+  end
+end
+```
+
+### Picha ndogo
+
+Slaidi inayoonekana inajitokeza, na picha ndogo zinakupeleka kwenye nyingine.
+
+```elixir
+defmodule MyAppWeb.CarouselThumbnails do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Carousel
+
+  @impl true
+  def render(assigns) do
+    ~H"""
+    <div id={@id} class="w-full max-w-md p-6">
+      <.carousel
+        id="carousel-thumbnails"
+        label="Photos with small pictures"
+        align="center"
+        effect="scale"
+        class="[--per-view:1.5]"
+      >
+        <.carousel_content>
+          <.carousel_item :for={n <- 1..5}>
+            <div class="flex aspect-video items-center justify-center rounded-xl border bg-card text-card-foreground shadow-sm">
+              <span class="text-4xl font-semibold">{n}</span>
+            </div>
+          </.carousel_item>
+        </.carousel_content>
+        <.carousel_thumbnails>
+          <.carousel_thumbnail :for={n <- 1..5} index={n - 1} hover="grow" class="size-10">
+            <span class="flex size-full items-center justify-center bg-card text-sm font-medium">
+              {n}
+            </span>
+          </.carousel_thumbnail>
+        </.carousel_thumbnails>
+      </.carousel>
+    </div>
+    """
+  end
+end
+```
+
 ### Kulia kwenda kushoto
 
 Slaidi zinaenda kutoka kulia kwenda kushoto.
@@ -436,6 +511,24 @@ Safu inayosogea ni mahali pa kitovu (`tabindex="0"`), kwa sababu inaweza kusogea
 
 Pengo kati ya slaidi ni `--carousel-gap` (1rem). Libadilishe kwenye karoseli, si kwenye sehemu zake: `<.carousel class="[--carousel-gap:0.25rem]">`.
 
+### Uko wapi
+
+`carousel_dots` huchora nukta (au mstari, `line`) kwa kila slaidi na kutia alama inayoonekana; kubonyeza huenda kwenye slaidi hiyo. `carousel_thumbnails` hubeba picha ndogo zinazofanya vivyo hivyo:
+
+```heex
+<.carousel_dots count={length(@photos)} />
+
+<.carousel_thumbnails>
+  <.carousel_thumbnail :for={{photo, i} <- Enum.with_index(@photos)} index={i}>
+    <img src={photo.small} alt="" />
+  </.carousel_thumbnail>
+</.carousel_thumbnails>
+```
+
+Zote huwekwa ndani ya karoseli, baada ya `carousel_content`. Slaidi kadhaa zikionekana kwa pamoja, za mwisho haziji mwanzoni kamwe, kwa hiyo ipe `count` idadi ya mahali safu inaweza kusimama: slaidi 5 zenye 3 zinazoonekana husimama mahali 3.
+
+`effect` huitofautisha slaidi inayoonekana na majirani zake: `dim` huwafanya wafifie, `scale` huwafanya wadogo pia. Inafaa pamoja na `align="center"`.
+
 ## Marejeo ya API
 
 ### `<.carousel>`
@@ -448,6 +541,7 @@ Pengo kati ya slaidi ni `--carousel-gap` (1rem). Libadilishe kwenye karoseli, si
 | `value` | `integer` | `nil` | Slaidi ya kuonyesha, kuanzia 0. Ikibadilishwa, karoseli husogea, na hakuna tukio linalorudi. |
 | `per_view` | `1 \| 2 \| 3 \| 4 \| 5 \| 6` | `1` | Slaidi ngapi zionekane kwa pamoja, 1 hadi 6. Kwa skrini nyingine: `class="md:[--per-view:3]"`. |
 | `align` | `"start" \| "center"` | `"start"` | `start` (kawaida), au `center` ili slaidi itulie katikati. |
+| `effect` | `"none" \| "dim" \| "scale"` | `"none"` | Jinsi majirani wa slaidi inayoonekana wanavyoonekana: `none` (kawaida), `dim` au `scale`. |
 | `loop` | `boolean` | `false` | Baada ya slaidi ya mwisho huja ya kwanza. |
 | `autoplay` | `integer` | `nil` | Husogea yenyewe baada ya milisekunde hizo. Husubiri chini ya kipanya, kitovu kikiwa ndani na ukurasa ukiwa umefichwa, na haianzi kwa mtu aliyeomba mwendo mdogo. Weka `carousel_play` ndani. |
 | `on_change` | `any` | `nil` | Jina la tukio au `%JS{}`, hutumwa slaidi inayoonekana ikibadilika: `%{"id" => id, "value" => index}`. `target` ni `phx-target` yake. |
@@ -498,6 +592,42 @@ Pengo kati ya slaidi ni `--carousel-gap` (1rem). Libadilishe kwenye karoseli, si
 | `class` | `any` | `nil` | Madarasa ya ziada. |
 | `rest` | `global` | `—` | Sifa nyingine. |
 
+### `<.carousel_dots>`
+
+| Sifa | Aina | Chaguo-msingi | Maelezo |
+| --- | --- | --- | --- |
+| `count` (Inahitajika) | `integer` | `—` | Nukta ngapi: idadi ya mahali safu inaweza kusimama. |
+| `variant` | `"dot" \| "line"` | `"dot"` | `dot` (kawaida), inayopanuka kwa slaidi inayoonekana, au `line` yenye upana mmoja. |
+| `label` | `string` | `nil` | Jina la kikundi. Kawaida ni "Chagua slaidi" kwa lugha ya ukurasa. |
+| `class` | `any` | `nil` | Madarasa ya ziada. |
+| `rest` | `global` | `—` | Sifa nyingine. |
+
+### `<.carousel_thumbnails>`
+
+| Sifa | Aina | Chaguo-msingi | Maelezo |
+| --- | --- | --- | --- |
+| `label` | `string` | `nil` | Jina la kikundi. Kawaida ni "Chagua slaidi" kwa lugha ya ukurasa. |
+| `class` | `any` | `nil` | Madarasa ya ziada. |
+| `rest` | `global` | `—` | Sifa nyingine. |
+
+| Nafasi | Sifa | Maelezo |
+| --- | --- | --- |
+| `inner_block` (Inahitajika) |  | `carousel_thumbnail` moja kwa kila slaidi. |
+
+### `<.carousel_thumbnail>`
+
+| Sifa | Aina | Chaguo-msingi | Maelezo |
+| --- | --- | --- | --- |
+| `index` (Inahitajika) | `integer` | `—` | Slaidi inayokwenda, kuanzia 0. |
+| `label` | `string` | `nil` | Jina la kitufe. Kawaida ni "Nenda kwenye slaidi 1" kwa lugha ya ukurasa. |
+| `hover` | `"none" \| "grow"` | `"none"` | `none` au `grow`: picha inakua kidogo chini ya kielekezi na kwa kitovu cha kibodi. |
+| `class` | `any` | `nil` | Madarasa ya ziada. |
+| `rest` | `global` | `—` | Sifa nyingine. |
+
+| Nafasi | Sifa | Maelezo |
+| --- | --- | --- |
+| `inner_block` (Inahitajika) |  | Picha yenye `alt` tupu. |
+
 ### `<.carousel_play>`
 
 | Sifa | Aina | Chaguo-msingi | Maelezo |
@@ -514,7 +644,7 @@ Mtindo: Carousel
 | Kitufe | Kitendo |
 | --- | --- |
 | `Tab` | Huhamisha kitovu kati ya safu ya slaidi na vitufe |
-| `Enter` | Huwasha kitufe chenye kitovu: iliyotangulia, inayofuata, au endesha na simamisha |
-| `Space` | Huwasha kitufe chenye kitovu: iliyotangulia, inayofuata, au endesha na simamisha |
+| `Enter` | Huwasha kitufe chenye kitovu: iliyotangulia, inayofuata, nukta, picha ndogo, au endesha na simamisha |
+| `Space` | Huwasha kitufe chenye kitovu: iliyotangulia, inayofuata, nukta, picha ndogo, au endesha na simamisha |
 | `ArrowRight` | Huonyesha slaidi inayofuata (iliyotangulia kwa `dir="rtl"`); wima: `ArrowDown` |
 | `ArrowLeft` | Huonyesha slaidi iliyotangulia (inayofuata kwa `dir="rtl"`); wima: `ArrowUp` |

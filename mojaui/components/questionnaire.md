@@ -872,6 +872,74 @@ defmodule MyAppWeb.QuestionnaireDialog do
 end
 ```
 
+### With a bar
+
+A bar moves with the step, and each question rises into its place.
+
+```elixir
+defmodule MyAppWeb.QuestionnaireBar do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Questionnaire
+
+  @impl true
+  def mount(socket), do: {:ok, assign(socket, form: to_form(%{}, as: "visit"), step: 1)}
+
+  @impl true
+  def handle_event("change", params, socket), do: {:noreply, answer(socket, params)}
+
+  def handle_event("step", %{"step" => step} = params, socket),
+    do: {:noreply, socket |> answer(params) |> assign(:step, String.to_integer(step))}
+
+  defp answer(socket, %{"visit" => answers}),
+    do: assign(socket, :form, to_form(answers, as: "visit"))
+
+  defp answer(socket, _params), do: socket
+
+  @impl true
+  def render(assigns) do
+    ~H"""
+    <div id={@id} class="w-full max-w-md">
+      <.questionnaire
+        id="visit-questions"
+        for={@form}
+        step={@step}
+        progress="bar"
+        animate
+        on_change="change"
+        on_step="step"
+        on_submit="change"
+        target={@myself}
+      >
+        <:question
+          field={:work}
+          title="What do you work on most?"
+          options={[
+            {"Design", "design"},
+            {"Engineering", "engineering"}
+          ]}
+        />
+        <:question
+          field={:tools}
+          type="multiple"
+          title="Which tools do you use today?"
+          options={[
+            {"Spreadsheets", "spreadsheets"},
+            {"Calendar", "calendar"}
+          ]}
+        />
+        <:question
+          field={:notes}
+          type="text"
+          title="Is there anything else we should know?"
+        />
+      </.questionnaire>
+    </div>
+    """
+  end
+end
+```
+
 ## About
 
 Markup plus a colocated hook (`phx-hook=".Questionnaire"`), no UI SDK.
@@ -893,6 +961,9 @@ Markup plus a colocated hook (`phx-hook=".Questionnaire"`), no UI SDK.
       <:question field={:tools} type="multiple" title="Which tools?" options={@tools} />
       <:question field={:notes} type="text" title="Anything else?" />
     </.questionnaire>
+
+`progress="bar"` draws a bar that moves with the step beside its "Question 2 of 5", and
+`animate` lets each question rise into its place as it comes.
 
 ### The answers are form fields
 
@@ -944,6 +1015,8 @@ reads its number, title and description.
 | `on_step` (Required) | `string` | `—` | Event name for Next, Previous and Skip, and for LiveView's form recovery after a reconnect. Receives `step`, the step asked for. |
 | `on_submit` (Required) | `any` | `—` | `phx-submit` of the last step. |
 | `target` | `any` | `nil` | `phx-target` for the three events. |
+| `progress` | `"text" \| "bar"` | `"text"` | How far one is: in words, or in words with a bar. |
+| `animate` | `boolean` | `false` | Each question rises into its place. |
 | `submit_label` | `string` | `nil` | The last step's button. Defaults to the translated word for "Submit". |
 | `class` | `any` | `nil` |  |
 | `rest` | `global` | `—` |  |

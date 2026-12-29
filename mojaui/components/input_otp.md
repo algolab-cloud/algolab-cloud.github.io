@@ -406,6 +406,64 @@ defmodule MyAppWeb.InputOtpServerValue do
 end
 ```
 
+### Separate boxes, accepted and refused
+
+The server answers a full code: a tick when it is right, a shake when it is not. Here 1234 is right.
+
+```elixir
+defmodule MyAppWeb.InputOtpStates do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.InputOtp
+  import MyAppWeb.Components.UI.Label
+
+  @impl true
+  def update(assigns, socket) do
+    {:ok, socket |> assign(assigns) |> assign_new(:result, fn -> nil end)}
+  end
+
+  @impl true
+  def handle_event("check", %{"value" => "1234"}, socket),
+    do: {:noreply, assign(socket, :result, :accepted)}
+
+  def handle_event("check", _params, socket),
+    do: {:noreply, assign(socket, :result, :refused)}
+
+  @impl true
+  def render(assigns) do
+    ~H"""
+    <div id={@id} class="grid w-full max-w-sm gap-6">
+      <div class="grid gap-2">
+        <.label for={"#{@id}-code"}>Verification code</.label>
+        <.input_otp
+          id={"#{@id}-code"}
+          name="code"
+          length={4}
+          variant="separate"
+          size="lg"
+          animate
+          invalid={@result == :refused}
+          success={@result == :accepted}
+          on_complete="check"
+          target={@myself}
+        />
+        <p
+          id={"#{@id}-result"}
+          role="alert"
+          class="text-sm text-destructive empty:hidden"
+          phx-no-format
+        >{if @result == :refused, do: "That code is not right."}</p>
+      </div>
+      <div class="grid gap-2">
+        <.label for={"#{@id}-pin"}>PIN</.label>
+        <.input_otp id={"#{@id}-pin"} name="pin" length={4} size="sm" value="12" mask />
+      </div>
+    </div>
+    """
+  end
+end
+```
+
 ### Right to left
 
 Codes are read left to right even on a right-to-left page, so keep the field itself in that direction.
@@ -455,6 +513,16 @@ hidden from assistive technology, which reads the input.
 separator between the groups: `groups={[3, 3]}` draws `000-000`. The sizes
 must add up to `length`.
 
+`variant` is `joined` (one row of boxes that share their lines) or `separate` (a box of
+its own for each character). `size` is `sm`, `default` or `lg`. `mask` draws dots in
+the slots, for a PIN typed where others can see the screen; the input itself stays a
+text field, so a screen reader still reads what is typed.
+
+`success` says that the code was right: the slots take the success colour, a tick
+follows them and "Code accepted" is read out. Pass `false` until then, so the place
+for the message is there. With `animate` each character rises into its slot, and the
+row shakes once when the server refuses the code.
+
 `pattern` is `"digits"` (the default) or `"alphanumeric"`. A key the pattern
 does not allow is ignored, and a pasted or autofilled code is stripped of
 what it does not allow (`"123 456"` becomes `123456`). A paste of a full code
@@ -494,6 +562,11 @@ asks for reduced motion.
 | `length` | `integer` | `6` | The number of slots. |
 | `groups` | `list` | `nil` | Slots per group, such as `[3, 3]`. A separator is drawn between groups. Adds up to `length`. |
 | `pattern` | `"digits" \| "alphanumeric"` | `"digits"` | `digits` (a numeric keypad) or `alphanumeric` (letters and digits). |
+| `variant` | `"joined" \| "separate"` | `"joined"` | Boxes that share their lines, or a box for each character. |
+| `size` | `"default" \| "sm" \| "lg"` | `"default"` | Slots of 36 px, 32 px or 40 px. |
+| `mask` | `boolean` | `false` | Draws a dot in place of each character. |
+| `success` | `boolean` | `nil` | The code was accepted: success colour, a tick and a message. `false` until then. |
+| `animate` | `boolean` | `false` | Characters rise into their slots, and the row shakes when the code is refused. |
 | `label` | `string` | `nil` | The accessible name, read by screen readers and not shown. Leave it out when a `<.label for>` or `<.field>` already names the input. |
 | `disabled` | `boolean` | `false` |  |
 | `invalid` | `boolean` | `false` | Draws the slots as invalid. With `field`, it follows the field's errors. |
@@ -519,6 +592,8 @@ asks for reduced motion.
 | --- | --- | --- | --- |
 | `index` (Required) | `integer` | `—` | Its place in the code, from 0. |
 | `char` | `string` | `nil` | The character the server renders in it. |
+| `variant` | `"joined" \| "separate"` | `"joined"` |  |
+| `size` | `"default" \| "sm" \| "lg"` | `"default"` |  |
 | `class` | `any` | `nil` |  |
 | `rest` | `global` | `—` |  |
 

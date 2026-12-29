@@ -147,6 +147,35 @@ defmodule MyAppWeb.PanelFrame do
 end
 ```
 
+### Facts in columns
+
+Each label stands above its value, in as many columns as fit.
+
+```elixir
+defmodule MyAppWeb.PanelColumns do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Panel
+
+  @impl true
+  def render(assigns) do
+    ~H"""
+    <div id={@id} class="w-full max-w-xl p-6">
+      <.panel id="panel-columns">
+        <:header title="December estimate" />
+        <.facts layout="columns">
+          <:row label="Plan">{"TZS 350,000"}</:row>
+          <:row label="Total">{"TZS 413,142"}</:row>
+          <:row label="Today">{"TZS 12,400"}</:row>
+          <:row label="Calls">{"128"}</:row>
+        </.facts>
+      </.panel>
+    </div>
+    """
+  end
+end
+```
+
 ## About
 
 Markup only, no JavaScript. `panel/1` is the section; `band/1` is a label with
@@ -163,6 +192,9 @@ a muted shell that holds panels as inset boxes.
       </.facts>
       <:footer>Prices include VAT.</:footer>
     </.panel>
+
+`<.facts layout="columns">` sets each label above its value, in as many columns as fit:
+for a record with many short values.
 
 `framed` (default `true`) draws the box: a border, the card colour and a
 `rounded-xl` corner. With `framed={false}` the panel is open: no box, only a rule
@@ -202,6 +234,7 @@ The title is an `h2`; `heading` sets another level so the page keeps its outline
 
 | Attribute | Type | Default | Description |
 | --- | --- | --- | --- |
+| `layout` | `"rows" \| "columns"` | `"rows"` | `columns` sets each label above its value, in as many columns as fit. |
 | `class` | `any` | `nil` |  |
 | `rest` | `global` | `—` |  |
 

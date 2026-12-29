@@ -130,6 +130,7 @@ Hazina mpaka wake: orodha, kadi au jedwali linalozizunguka ndilo lenye mpaka. Ki
 | `icon` | `string` | `"inbox"` | jina la `icon/1` kwenye kigae. |
 | `title` | `string` | `nil` | kichwa. Kawaida ni "Hakuna kitu hapa bado" iliyotafsiriwa. |
 | `description` | `string` | `nil` | mstari chini ya kichwa. |
+| `size` | `"default" \| "sm"` | `"default"` | `sm` huchukua nafasi ndogo, kwa orodha iliyo ndani ya kadi au safu wima. |
 | `class` | `any` | `nil` | madarasa ya ziada. Yanaunganishwa na ya kijenzi, na yako yanashinda. |
 | `rest` | `global` | `—` | sifa nyingine zinazopelekwa kwenye kipengee cha nje. |
 

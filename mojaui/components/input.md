@@ -496,6 +496,59 @@ defmodule MyAppWeb.InputForm do
 end
 ```
 
+### Looks
+
+A border, a grey ground or one line below, and two other heights.
+
+```elixir
+defmodule MyAppWeb.InputLooks do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Input
+  import MyAppWeb.Components.UI.Label
+
+  @impl true
+  def render(assigns) do
+    ~H"""
+    <div id={@id} class="grid w-full max-w-sm gap-6">
+      <div class="grid gap-2">
+        <.label for={"#{@id}-outline"}>Outline</.label>
+        <.input
+          id={"#{@id}-outline"}
+          variant="outline"
+          placeholder="Your name"
+        />
+      </div>
+      <div class="grid gap-2">
+        <.label for={"#{@id}-filled"}>Filled</.label>
+        <.input
+          id={"#{@id}-filled"}
+          variant="filled"
+          placeholder="Your name"
+        />
+      </div>
+      <div class="grid gap-2">
+        <.label for={"#{@id}-underline"}>Underline</.label>
+        <.input
+          id={"#{@id}-underline"}
+          variant="underline"
+          placeholder="Your name"
+        />
+      </div>
+      <div class="grid gap-2">
+        <.label for={"#{@id}-small"}>Small</.label>
+        <.input id={"#{@id}-small"} size="sm" placeholder="Your name" />
+      </div>
+      <div class="grid gap-2">
+        <.label for={"#{@id}-large"}>Large</.label>
+        <.input id={"#{@id}-large"} size="lg" placeholder="Your name" />
+      </div>
+    </div>
+    """
+  end
+end
+```
+
 ### Right to left
 
 Text starts at the right and the label follows it.
@@ -539,6 +592,11 @@ The box is shadcn's: `h-9 w-full rounded-md border border-input bg-transparent
 px-3 py-1 shadow-xs`, the same box as a select trigger, so the two line up in
 one column. `size="sm"` gives `h-8`.
 
+`variant` is the look of the box: `outline` (a border, the default), `filled` (a
+grey ground) or `underline` (one line below). `size` is `sm`, `default` or `lg`.
+The names are the same on `input`, `textarea`, `native_select`, `number_input`,
+`password_input` and `phone_input`, so the fields of one form can match.
+
 Pass `field={@form[:email]}` and the id, name and value come from the form
 field. When the field has been used and has errors, the input gets
 `aria-invalid="true"` and the destructive border. Inside `<.field>` the label,
@@ -566,7 +624,8 @@ which fails the 3:1 contrast WCAG asks of a focus indicator.
 | `value` | `any` | `—` | The current value. With `field`, it comes from the field. Ignored for `type="file"`. |
 | `field` | `Phoenix.HTML.FormField` | `—` | A form field, such as `@form[:email]`. Gives id, name, value and `aria-invalid`. |
 | `type` | `"text" \| "email" \| "password" \| "number" \| "search" \| "tel" \| "url" \| "date" \| "time" \| "datetime-local" \| "file"` | `"text"` |  |
-| `size` | `"default" \| "sm"` | `"default"` | `default` is `h-9` (36 px), `sm` is `h-8`. |
+| `variant` | `"outline" \| "filled" \| "underline"` | `"outline"` | The look of the box: `outline` has a border, `filled` a grey ground and `underline` one line below. The same names on every text field. |
+| `size` | `"default" \| "sm" \| "lg"` | `"default"` | `default` is `h-9` (36 px), `sm` is `h-8` and `lg` is `h-10`. |
 | `disabled` | `boolean` | `false` |  |
 | `class` | `any` | `nil` | Merged after the base classes, so the caller wins. |
 | `rest` | `global` | `—` | Spread on the `input`: `placeholder`, `autocomplete`, `aria-*` (such as `aria-describedby`), `phx-*`. |

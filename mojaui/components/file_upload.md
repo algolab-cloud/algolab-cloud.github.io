@@ -278,6 +278,51 @@ defmodule MyAppWeb.FileUploadRetry do
 end
 ```
 
+### Files that move in
+
+A chosen file rises into the list, and the icon lifts while a file is held over the area.
+
+```elixir
+defmodule MyAppWeb.FileUploadAnimated do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.FileUpload
+
+  @impl true
+  def mount(socket) do
+    {:ok,
+     allow_upload(socket, :files,
+       accept: ~w(.png .jpg .jpeg .pdf .txt),
+       max_entries: 3,
+       max_file_size: 2_000_000,
+       auto_upload: true
+     )}
+  end
+
+  @impl true
+  def handle_event("validate", _params, socket), do: {:noreply, socket}
+
+  def handle_event("cancel", %{"ref" => ref}, socket),
+    do: {:noreply, cancel_upload(socket, :files, ref)}
+
+  @impl true
+  def render(assigns) do
+    ~H"""
+    <form id={"#{@id}-form"} class="w-full max-w-md p-6" phx-change="validate" phx-target={@myself}>
+      <.file_upload
+        id={"#{@id}-files"}
+        upload={@uploads.files}
+        on_cancel="cancel"
+        target={@myself}
+        icon="image"
+        animate
+      />
+    </form>
+    """
+  end
+end
+```
+
 ### Right to left
 
 The drop area reads from the right.
@@ -336,6 +381,9 @@ again. If the browser no longer has the file, the file chooser opens.
 A picture gets a small preview unless `preview={false}`; one the browser cannot
 show, such as a HEIC photo in most browsers, gets the icon of its kind.
 
+With `animate` a chosen file rises into the list, and the icon of the drop area lifts
+while a file is held over it. `icon` is another icon for that area.
+
 Entries live in the LiveView process. After a reconnect the list is empty; if
 files were listed, a message says the connection was lost and to choose them
 again.
@@ -354,6 +402,8 @@ again.
 | `description` | `string` | `nil` | The line that says what is allowed. Defaults to the size limit, and the count. |
 | `compact` | `boolean` | `false` | A button and the list, with no drop area. |
 | `preview` | `boolean` | `true` | A small preview of a picture. |
+| `icon` | `string` | `"upload"` | The icon of the drop area. |
+| `animate` | `boolean` | `false` | A chosen file rises into the list, and the area answers a file held over it. |
 | `disabled` | `boolean` | `false` |  |
 | `errors` | `list` | `[]` | Messages of your own, such as "Attach the receipt" after a submit. |
 | `error_text` | `any` | `nil` | A function from an upload error to text, for the errors of your own `validator`. `nil` from it keeps the built-in text. |

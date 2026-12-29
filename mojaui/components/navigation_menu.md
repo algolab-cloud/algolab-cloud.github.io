@@ -679,6 +679,56 @@ defmodule MyAppWeb.NavigationMenuServerState do
 end
 ```
 
+### Movement under the pointer
+
+In a panel, links with a title and a text can go up a little, or move their arrow.
+
+```elixir
+defmodule MyAppWeb.NavigationMenuHover do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.NavigationMenu
+  import MyAppWeb.Components.UI.Icon
+
+  @impl true
+  def render(assigns) do
+    ~H"""
+    <div id={@id} class="flex w-full justify-center">
+      <.navigation_menu id="nav-hover" label="Sections">
+        <.navigation_menu_list for="nav-hover">
+          <.navigation_menu_item for="nav-hover" value="orders">
+            <.navigation_menu_trigger for="nav-hover" value="orders">
+              Orders
+            </.navigation_menu_trigger>
+            <.navigation_menu_content for="nav-hover" value="orders">
+              <ul class="grid w-72 gap-2">
+                <li>
+                  <.navigation_menu_link for="nav-hover" href="#lift" hover="lift">
+                    <span class="font-medium">Overview</span>
+                    <span class="text-muted-foreground">
+                      Added to the main account
+                    </span>
+                  </.navigation_menu_link>
+                </li>
+                <li>
+                  <.navigation_menu_link for="nav-hover" href="#nudge" hover="nudge">
+                    <span class="flex items-center gap-1 font-medium">
+                      Help
+                      <.icon name="arrow-right" class="rtl:-scale-x-100" />
+                    </span>
+                  </.navigation_menu_link>
+                </li>
+              </ul>
+            </.navigation_menu_content>
+          </.navigation_menu_item>
+        </.navigation_menu_list>
+      </.navigation_menu>
+    </div>
+    """
+  end
+end
+```
+
 ### Right to left
 
 The list starts at the right and panels follow.
@@ -809,6 +859,12 @@ it gets `aria-current="page"` and the accent style. Set it from the route
 (`current={@live_action == :start}`); it follows a `patch` or a `navigate`
 without the panels closing. Following a link closes the menu.
 
+### Links that move
+
+`hover` on a `navigation_menu_link` is for a link with a title and a text in a panel:
+`lift` raises it a little, and `nudge` moves the arrow that is its last icon. The keyboard
+focus does the same.
+
 ## API Reference
 
 ### `<.navigation_menu>`
@@ -895,6 +951,7 @@ without the panels closing. Following a link closes the menu.
 | `navigate` | `string` | `—` | As on `Phoenix.Component.link/1`. |
 | `patch` | `string` | `—` | As on `Phoenix.Component.link/1`. |
 | `href` | `string` | `—` | As on `Phoenix.Component.link/1`. |
+| `hover` | `"none" \| "lift" \| "nudge"` | `"none"` | Movement under the pointer: the link goes up a little, or its last icon moves on. |
 | `close_on_select` | `boolean` | `nil` | Whether following the link closes the menu. UI SDK's own: yes. |
 | `class` | `any` | `nil` | Merged onto the `<a>`. A top-level link passes `navigation_menu_trigger_style()`. |
 | `rest` | `global` | `—` | Spread on the `<a>`. |

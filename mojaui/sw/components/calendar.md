@@ -493,6 +493,39 @@ defmodule MyAppWeb.CalendarServerValue do
 end
 ```
 
+### Siku za duara
+
+Siku kama miduara, kwa tarehe moja na kwa kipindi.
+
+```elixir
+defmodule MyAppWeb.CalendarRound do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Calendar
+
+  @impl true
+  def render(assigns) do
+    ~H"""
+    <div id={@id} class="flex flex-wrap items-start gap-6 p-6">
+      <.calendar
+        id="calendar-round"
+        value="2026-10-16"
+        day_shape="round"
+        class="rounded-md border shadow-sm"
+      />
+      <.calendar
+        id="calendar-round-range"
+        mode="range"
+        value={["2026-10-13", "2026-10-22"]}
+        day_shape="round"
+        class="rounded-md border shadow-sm"
+      />
+    </div>
+    """
+  end
+end
+```
+
 ### Kulia kwenda kushoto
 
 Wiki inaenda kutoka kulia kwenda kushoto.
@@ -569,6 +602,7 @@ Kwa kisanduku kinachofungua kalenda, tumia `date_picker`.
 | `disabled` | `boolean` | `false` | Hakuna kinachopata kitovu wala kuchaguliwa. |
 | `show_outside_days` | `boolean` | `true` | Huonyesha siku za miezi ya kabla na baada pembeni, kama shadcn/ui. |
 | `fixed_weeks` | `boolean` | `false` | Safu sita za wiki kila mara, ili urefu usibadilike. |
+| `day_shape` | `"square" \| "round"` | `"square"` | Umbo la siku: `square` (pembe za kitufe) au `round` (duara; kwenye kipindi ukanda pia una ncha za duara). |
 | `show_week_numbers` | `boolean` | `false` | Huandika namba ya wiki ya ISO 8601 kabla ya kila wiki. |
 | `caption` | `"label" \| "dropdown"` | `"label"` | `dropdown` humwezesha mtu kuchagua mwezi na mwaka kutoka orodha mbili. |
 | `week_starts_on` | `nil \| 0 \| 1 \| 2 \| 3 \| 4 \| 5 \| 6` | `nil` | Siku ya kwanza ya wiki, 0 ni Jumapili. Chaguo-msingi ni Jumapili kwa Kiingereza, Jumatatu kwa lugha nyingine. |
@@ -600,6 +634,7 @@ Kwa kisanduku kinachofungua kalenda, tumia `date_picker`.
 | `disabled` | `boolean` | `false` | Hakuna kinachopata kitovu wala kuchaguliwa. |
 | `show_outside_days` | `boolean` | `true` | Huonyesha siku za miezi ya kabla na baada pembeni, kama shadcn/ui. |
 | `fixed_weeks` | `boolean` | `false` | Safu sita za wiki kila mara, ili urefu usibadilike. |
+| `day_shape` | `string` | `"square"` | Umbo la siku: `square` (pembe za kitufe) au `round` (duara; kwenye kipindi ukanda pia una ncha za duara). |
 | `caption` | `string` | `"label"` | `dropdown` humwezesha mtu kuchagua mwezi na mwaka kutoka orodha mbili. |
 | `week_starts_on` (Inahitajika) | `integer` | `—` | Siku ya kwanza ya wiki, 0 ni Jumapili. Chaguo-msingi ni Jumapili kwa Kiingereza, Jumatatu kwa lugha nyingine. |
 | `locale` (Inahitajika) | `string` | `—` | Lugha ya majina ya siku yanayosomwa na visoma skrini. Chaguo-msingi ni lugha ya Gettext. |

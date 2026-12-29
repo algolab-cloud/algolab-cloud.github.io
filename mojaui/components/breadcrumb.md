@@ -249,6 +249,81 @@ defmodule MyAppWeb.BreadcrumbLinkComponent do
 end
 ```
 
+### From a list, folded
+
+The middle of a long path folds. Press the dots and it opens in place.
+
+```elixir
+defmodule MyAppWeb.BreadcrumbTrail do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Breadcrumb
+
+  defp items do
+    [
+      %{label: "Home", href: "#home"},
+      %{label: "Reports", href: "#reports"},
+      %{label: "Sales", href: "#sales"},
+      %{label: "Northern region", href: "#north"},
+      %{label: "Orders by month"}
+    ]
+  end
+
+  @impl true
+  def render(assigns) do
+    ~H"""
+    <div id={@id} class="grid gap-6">
+      <.breadcrumb_trail id={"#{@id}-long"} max={3} items={items()} />
+      <.breadcrumb_trail
+        id={"#{@id}-short"}
+        label="Reports"
+        separator="slash"
+        items={Enum.take(items(), 3)}
+      />
+    </div>
+    """
+  end
+end
+```
+
+### Other marks
+
+A slash, a dot or an arrow between the levels.
+
+```elixir
+defmodule MyAppWeb.BreadcrumbSeparators do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Breadcrumb
+
+  @impl true
+  def render(assigns) do
+    ~H"""
+    <div id={@id} class="grid gap-4">
+      <.breadcrumb
+        :for={{variant, n} <- Enum.with_index(["slash", "dot", "arrow"], 1)}
+        label={gettext("Path %{n}", n: n)}
+      >
+        <.breadcrumb_list>
+          <.breadcrumb_item>
+            <.breadcrumb_link href="#home">Home</.breadcrumb_link>
+          </.breadcrumb_item>
+          <.breadcrumb_separator variant={variant} />
+          <.breadcrumb_item>
+            <.breadcrumb_link href="#reports">Reports</.breadcrumb_link>
+          </.breadcrumb_item>
+          <.breadcrumb_separator variant={variant} />
+          <.breadcrumb_item>
+            <.breadcrumb_page>Sales</.breadcrumb_page>
+          </.breadcrumb_item>
+        </.breadcrumb_list>
+      </.breadcrumb>
+    </div>
+    """
+  end
+end
+```
+
 ### Right to left
 
 The path reads from the right and the chevrons flip.
@@ -305,6 +380,24 @@ The `<nav>` is named "Breadcrumb" (`label` changes it). The current page is
 follow. A separator is a list item with `role="presentation"` and
 `aria-hidden="true"`; it draws a Lucide `chevron-right` (flipped in a
 right-to-left page) unless you give it your own content.
+
+`variant` on a separator picks another mark: `slash`, `dot` or `arrow`.
+
+### From a list
+
+`breadcrumb_trail` draws the whole path from a list, and folds the middle of a
+long one. A press on the ellipsis opens the levels that were left out and puts the
+focus on the first of them; no trip to the server:
+
+    <.breadcrumb_trail
+      id="path"
+      max={4}
+      items={[
+        %{label: "Home", navigate: "/"},
+        %{label: "Reports", navigate: "/reports"},
+        %{label: "Sales"}
+      ]}
+    />
 
 `breadcrumb_ellipsis` stands for the levels you left out. It draws a Lucide
 `ellipsis` and a hidden "More". Put it inside a `dropdown_menu` trigger to let
@@ -375,12 +468,26 @@ people reach those levels.
 
 | Attribute | Type | Default | Description |
 | --- | --- | --- | --- |
+| `variant` | `"chevron" \| "slash" \| "dot" \| "arrow"` | `"chevron"` | The mark, when there is no content. |
 | `class` | `any` | `nil` |  |
 | `rest` | `global` | `—` |  |
 
 | Slot | Attributes | Description |
 | --- | --- | --- |
 | `inner_block` |  |  |
+
+### `<.breadcrumb_trail>`
+
+| Attribute | Type | Default | Description |
+| --- | --- | --- | --- |
+| `id` (Required) | `string` | `—` | The ellipsis and the hidden levels are found by it. |
+| `items` (Required) | `list` | `—` | Maps with `label` and `navigate`, `patch` or `href`. The last one is the current page. |
+| `max` | `integer` | `4` | How many levels to show at most, the first one counted. At least 2. |
+| `separator` | `"chevron" \| "slash" \| "dot" \| "arrow"` | `"chevron"` | The mark between two levels. |
+| `label` | `string` | `nil` | The accessible name of the `<nav>`. Defaults to the translated word for "Breadcrumb". |
+| `expand_label` | `string` | `nil` | The name of the ellipsis. Defaults to the translated "Show the full path". |
+| `class` | `any` | `nil` |  |
+| `rest` | `global` | `—` |  |
 
 ### `<.breadcrumb_ellipsis>`
 
@@ -397,4 +504,5 @@ Pattern: Breadcrumb
 | Key | Action |
 | --- | --- |
 | `Tab` | Moves to the next link in the path. The current page is not focusable |
-| `Enter` | Follows the focused link |
+| `Enter` | Follows the focused link. On the ellipsis of a `breadcrumb_trail`, opens the hidden levels |
+| `Space` | On the ellipsis of a `breadcrumb_trail`, opens the hidden levels |

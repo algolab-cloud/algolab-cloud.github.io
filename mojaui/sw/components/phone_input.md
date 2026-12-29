@@ -217,6 +217,51 @@ defmodule MyAppWeb.PhoneInputServerValue do
 end
 ```
 
+### Mionekano
+
+Mionekano ya sehemu ya kuandika.
+
+```elixir
+defmodule MyAppWeb.PhoneInputLooks do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Label
+  import MyAppWeb.Components.UI.PhoneInput
+
+  @impl true
+  def render(assigns) do
+    ~H"""
+    <div id={@id} class="grid w-full max-w-sm gap-6">
+      <div class="grid gap-2">
+        <.label for={"#{@id}-outline"}>Outline</.label>
+        <.phone_input
+          id={"#{@id}-outline"}
+          name="outline"
+          variant="outline"
+        />
+      </div>
+      <div class="grid gap-2">
+        <.label for={"#{@id}-filled"}>Filled</.label>
+        <.phone_input
+          id={"#{@id}-filled"}
+          name="filled"
+          variant="filled"
+        />
+      </div>
+      <div class="grid gap-2">
+        <.label for={"#{@id}-underline"}>Underline</.label>
+        <.phone_input
+          id={"#{@id}-underline"}
+          name="underline"
+          variant="underline"
+        />
+      </div>
+    </div>
+    """
+  end
+end
+```
+
 ## Kuhusu
 
 Kimeundwa kwa `popover` yenye `command` kwa ajili ya nchi, na hook yetu (`.PhoneInput`) kwa ajili ya namba.
@@ -233,6 +278,8 @@ Seva hupokea E.164 (`"+255712345678"`) kupitia `<input hidden>`. Namba inaweza k
 
 `value` hufika kupitia `data-moja-value` bila tukio, na alichoandika mtu hubaki seva inaposasisha ukurasa.
 
+`variant` ni mwonekano wa umbo: `outline` (mpaka, wa kawaida), `filled` (usuli wa kijivu) au `underline` (mstari mmoja chini). `size` ni `sm`, `default` au `lg`. Majina ni yale yale kwenye `input`, `textarea`, `native_select`, `number_input`, `password_input` na `phone_input`, kwa hiyo sehemu za fomu moja zinaweza kufanana.
+
 ## Marejeo ya API
 
 ### `<.phone_input>`
@@ -245,7 +292,8 @@ Seva hupokea E.164 (`"+255712345678"`) kupitia `<input hidden>`. Namba inaweza k
 | `value` | `any` | `nil` | namba kwa mfumo wa E.164, au `nil`. |
 | `default_country` | `string` | `"TZ"` | msimbo wa herufi mbili unaochaguliwa uga ukiwa mtupu. |
 | `countries` | `list` | `nil` | misimbo ya nchi za kuorodhesha, kwa mpangilio. |
-| `size` | `"default" \| "sm"` | `"default"` | `default` au `sm`. |
+| `variant` | `"outline" \| "filled" \| "underline"` | `"outline"` | mwonekano wa umbo: `outline` ina mpaka, `filled` ina usuli wa kijivu na `underline` ina mstari mmoja chini. Majina ni yale yale kwenye kila sehemu ya maandishi. |
+| `size` | `"default" \| "sm" \| "lg"` | `"default"` | `default` ni `h-9` (px 36), `sm` ni `h-8` na `lg` ni `h-10`. |
 | `disabled` | `boolean` | `false` | huzima sehemu na kitufe. |
 | `required` | `boolean` | `false` | namba lazima ijazwe. |
 | `class` | `any` | `nil` | huunganishwa na madarasa ya kisanduku. |

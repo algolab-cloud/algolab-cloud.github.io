@@ -323,7 +323,7 @@ defmodule MyAppWeb.ChartDonutText do
   def render(assigns) do
     names = [
       "Phone",
-      "WhatsApp",
+      "Chat",
       "Web chat",
       "SMS",
       "Other"
@@ -802,6 +802,26 @@ Kila kitu ndani ya `options` ni data, si HTML. ECharts huweka `formatter` ya kid
 
 `options` mpya kutoka kwa seva (kiraka cha LiveView) huisogeza chati hadi thamani mpya kwa uhuishaji; mchoro wa kwanza hutokea papo hapo. Uhuishaji huzimwa chini ya `prefers-reduced-motion`. Chati hujaza kontena yake na kufuata ukubwa wake; ipe kontena urefu kwa `class`.
 
+### Mionekano ya kuchagua
+
+Kila mwonekano ni jina, kwa hiyo seva inaweza kuuchagua na mtumiaji anaweza kuuhifadhi. Uweke kwenye chati kwa mfululizo wote, au ndani ya mfululizo mmoja wa `options` kwa huo peke yake (`%{type: "bar", data: […], fill: "hatched"}`):
+
+- `fill`: kinachojaza pau, maeneo, vipande na maumbo ya rada. `solid`, `gradient` (hufifia kuelekea msingi), `fade` (kinyume chake), `duotone`, `outline`, `dots`, `lines`, `hatched`, `checks`, `blocks` (pau iliyokatwa vipande; cha juu huishia thamani ilipo) au `none` (eneo bila kujazwa, pau yenye ukingo tu).
+- `stroke`: `solid`, `dashed` au `flowing`, ambayo vistari vyake hutembea kwa sekunde nne chati inapochorwa, na tena chini ya kielekezi.
+- `glow`: `true` kwa mwanga laini wenye rangi ya mfululizo.
+- `dots`: nukta za mstari. `none`, `dot`, `ring`, `square`, `diamond`, `halo`.
+- `pending: 2`, ndani ya mfululizo tu: thamani zake mbili za mwisho si za mwisho kabisa. Mstari huwa na vistari hapo, pau huwa na milia. Mstari ulio ndani ya rundo (`stack`) hauwekewi vistari.
+
+Na kwa chati nzima: `reveal` (jinsi mchoro uliokamilika unavyoonekana), `highlight` (mfululizo ulio chini ya kielekezi hubaki, mingine hufifia), `trace` (kinachofuata baada ya kielekezi hufifia), `legend` na `legend_shape`, `tooltip`, `background`, `brush` (ukanda wa kukuza sehemu), `group` (chati ambazo vidokezo vyake huonekana pamoja) na `loading`.
+
+Muundo pia hutofautisha mfululizo bila rangi: upe kila mmoja `fill` yake.
+
+Mfululizo wa `heatmap` hupata kipimo chake kutoka rangi moja, hafifu hadi kamili (`color` ndani ya mfululizo, au `--chart-1`). Mfululizo wa `sankey` hutia rangi safu ya kwanza na kuacha zinazofuata za kijivu, ili mtiririko ufuatwe hadi ulikotoka.
+
+### Matukio
+
+`on_select` hutuma tukio pau, nukta, kipande, kisanduku au nodi inapobonyezwa, likiwa na `%{"id" => …, "series" => …, "name" => …, "value" => …, "index" => …}`. Chati haina vitufe vya kibodi, kwa hiyo toa chaguo hilo hilo mahali pengine pia: jedwali au orodha ya kuchagua.
+
 ### Kuongeza `echarts` kwa mwenyeji
 
 Hook husoma `window.echarts`, kwa hiyo maktaba huunganishwa na JavaScript ya mwenyeji mwenyewe, mara moja, na tu ikiwa anataka chati. Katika `assets/js/app.js`, baada ya `npm install echarts`:
@@ -838,6 +858,22 @@ Hakuna kinachohitaji `unsafe-eval`. Chini ya sera ya usalama wa maudhui isiyo na
 | `headers` | `list` | `nil` | Column headings of the hidden table. |
 | `rows` | `list` | `nil` | Rows of the hidden table, each a list of cells. |
 | `renderer` | `"svg" \| "canvas"` | `"svg"` | Which ECharts renderer to ask for. The host must have registered it. |
+| `fill` | `nil \| "solid" \| "gradient" \| "fade" \| "duotone" \| "outline" \| "dots" \| "lines" \| "hatched" \| "checks" \| "blocks" \| "none"` | `nil` | What the bars, areas and slices are filled with. A series can name its own. |
+| `stroke` | `nil \| "solid" \| "dashed" \| "flowing"` | `nil` | The kind of line. A series can name its own. |
+| `glow` | `boolean` | `false` | A soft light around the marks, in their colour. |
+| `dots` | `nil \| "none" \| "dot" \| "ring" \| "square" \| "diamond" \| "halo"` | `nil` | The points of a line. A series can name its own. |
+| `reveal` | `"none" \| "start" \| "end" \| "center" \| "edges" \| "up" \| "sweep"` | `"none"` | How the drawing comes into view the first time it is seen: from an edge, from the middle, from both edges, from the bottom, or around like a clock hand. |
+| `highlight` | `boolean` | `false` | The series under the pointer stays, the others step back. |
+| `trace` | `boolean` | `false` | What comes after the pointer steps back, for a chart with axes. |
+| `legend` | `"auto" \| "none" \| "top" \| "bottom" \| "start" \| "end"` | `"auto"` | Where the legend is. `auto` shows one for two series or more, where `options` puts it. |
+| `legend_shape` | `"dot" \| "square" \| "bar" \| "ring"` | `"dot"` | The mark before each name in the legend. |
+| `tooltip` | `"card" \| "glass" \| "inverse" \| "none"` | `"card"` | The look of the tooltip: a card, frosted glass, dark on light (inverse), or none. |
+| `background` | `"none" \| "dots" \| "grid" \| "lines" \| "checks"` | `"none"` | A faint pattern behind the drawing. |
+| `brush` | `boolean` | `false` | A strip below the chart, to zoom in on a part. The host registers `DataZoomComponent`. |
+| `group` | `string` | `nil` | Charts with the same group show their tooltips together. |
+| `loading` | `boolean` | `false` | The numbers are on their way: a waiting picture in place of the chart. |
+| `on_select` | `string` | `nil` | An event sent when a mark is pressed, with its series, name, value and index. |
+| `target` | `any` | `nil` | The `phx-target` of `on_select`. |
 | `class` | `any` | `nil` | Give the chart its height, for example `h-72`. |
 | `rest` | `global` | `—` |  |
 

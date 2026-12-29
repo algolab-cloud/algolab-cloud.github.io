@@ -451,6 +451,86 @@ defmodule MyAppWeb.ChartRadarFilled do
 end
 ```
 
+## Radar with a glow
+
+```elixir
+defmodule MyAppWeb.ChartRadarGlow do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Card
+  import MyAppWeb.Components.UI.Chart
+
+  @impl true
+  def render(assigns) do
+    skills = [
+      "Greeting",
+      "Accuracy",
+      "Speed",
+      "Tone",
+      "Follow-up"
+    ]
+
+    assistant = [86, 78, 92, 60, 65]
+    staff = [74, 88, 55, 93, 80]
+
+    assigns =
+      assign(assigns,
+        headers: [
+          "Skill",
+          "Assistant",
+          "Staff"
+        ],
+        rows: Enum.zip_with([skills, assistant, staff], & &1),
+        options: %{
+          tooltip: %{trigger: "item"},
+          legend: %{bottom: 0},
+          radar: %{
+            indicator: Enum.map(skills, &%{name: &1, max: 100}),
+            radius: "58%",
+            center: ["50%", "46%"]
+          },
+          series: [
+            %{
+              type: "radar",
+              data: [
+                %{name: "Assistant", value: assistant},
+                %{name: "Staff", value: staff}
+              ]
+            }
+          ]
+        }
+      )
+
+    ~H"""
+    <div id={@id} class="w-full max-w-xl p-6">
+      <.card>
+        <.card_header>
+          <.card_title>{title()}</.card_title>
+          <.card_description>{description()}</.card_description>
+        </.card_header>
+        <.card_content>
+          <.chart
+            id={"#{@id}-chart"}
+            class="h-72"
+            fill="outline"
+            dots="diamond"
+            glow
+            label={description()}
+            headers={@headers}
+            rows={@rows}
+            options={@options}
+          />
+        </.card_content>
+        <.card_footer class="text-sm">
+          The assistant is faster. Staff have the better tone.
+        </.card_footer>
+      </.card>
+    </div>
+    """
+  end
+end
+```
+
 ## Radar with a legend
 
 ```elixir
@@ -775,6 +855,100 @@ defmodule MyAppWeb.ChartRadarNumbers do
         </.card_content>
         <.card_footer class="text-sm">
           Best at speed, weakest at follow-up.
+        </.card_footer>
+      </.card>
+    </div>
+    """
+  end
+end
+```
+
+## Radar with patterns
+
+```elixir
+defmodule MyAppWeb.ChartRadarPatterns do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Card
+  import MyAppWeb.Components.UI.Chart
+
+  @impl true
+  def render(assigns) do
+    skills = [
+      "Greeting",
+      "Accuracy",
+      "Speed",
+      "Tone",
+      "Follow-up"
+    ]
+
+    assistant = [86, 78, 92, 60, 65]
+    staff = [74, 88, 55, 93, 80]
+
+    assigns =
+      assign(assigns,
+        headers: [
+          "Skill",
+          "Assistant",
+          "Staff"
+        ],
+        rows: Enum.zip_with([skills, assistant, staff], & &1),
+        options: %{
+          tooltip: %{trigger: "item"},
+          legend: %{bottom: 0},
+          radar: %{
+            indicator: Enum.map(skills, &%{name: &1, max: 100}),
+            radius: "58%",
+            center: ["50%", "46%"]
+          },
+          # One series for each shape, so each has a fill of its own.
+          series: [
+            %{
+              type: "radar",
+              fill: "hatched",
+              data: [
+                %{
+                  name: "Assistant",
+                  value: assistant,
+                  itemStyle: %{color: "var(--chart-1)"}
+                }
+              ]
+            },
+            %{
+              type: "radar",
+              fill: "dots",
+              data: [
+                %{
+                  name: "Staff",
+                  value: staff,
+                  itemStyle: %{color: "var(--chart-2)"}
+                }
+              ]
+            }
+          ]
+        }
+      )
+
+    ~H"""
+    <div id={@id} class="w-full max-w-xl p-6">
+      <.card>
+        <.card_header>
+          <.card_title>{title()}</.card_title>
+          <.card_description>{description()}</.card_description>
+        </.card_header>
+        <.card_content>
+          <.chart
+            id={"#{@id}-chart"}
+            class="h-72"
+            dots="none"
+            label={description()}
+            headers={@headers}
+            rows={@rows}
+            options={@options}
+          />
+        </.card_content>
+        <.card_footer class="text-sm">
+          The assistant is faster. Staff have the better tone.
         </.card_footer>
       </.card>
     </div>

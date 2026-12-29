@@ -171,7 +171,7 @@ end
 ## About
 
 Markup only, no JavaScript. shadcn/ui's typography page is a set of class
-strings, not a component, so MojaUI turns each one into a function component
+strings, not a component, so mojaui turns each one into a function component
 of this one module, all named `typography_*`:
 
     <.typography_h1>Release notes</.typography_h1>

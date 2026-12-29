@@ -136,6 +136,92 @@ defmodule MyAppWeb.TimeChartEmptyDays do
 end
 ```
 
+### A panel on hover
+
+The columns grow when the chart first shows. Rest the pointer on one to read it.
+
+```elixir
+defmodule MyAppWeb.TimeChartHover do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.TimeChart
+
+  @impl true
+  def render(assigns) do
+    ~H"""
+    <div id={@id} class="w-full max-w-xl p-6">
+      <.time_chart
+        id={"#{@id}-chart"}
+        animate
+        values="hover"
+        hover="dim"
+        title="Today's calls by hour"
+        x_label="Hour"
+        every={2}
+        series={[
+          %{name: "Staff", color: "chart-1"},
+          %{name: "Missed", color: "chart-2", hatch: true}
+        ]}
+        data={
+          for {staff, missed, i} <- [
+                {2, 1, 8},
+                {5, 0, 9},
+                {9, 2, 10},
+                {12, 3, 11},
+                {7, 1, 12},
+                {4, 0, 13},
+                {8, 2, 14},
+                {11, 1, 15},
+                {6, 1, 16},
+                {3, 0, 17}
+              ],
+              do: %{label: String.pad_leading("#{i}", 2, "0"), values: [staff, missed]}
+        }
+      />
+    </div>
+    """
+  end
+end
+```
+
+### A total on every column
+
+For a chart with few columns, the total stands on each.
+
+```elixir
+defmodule MyAppWeb.TimeChartTotals do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.TimeChart
+
+  @impl true
+  def render(assigns) do
+    ~H"""
+    <div id={@id} class="w-full max-w-md p-6">
+      <.time_chart
+        id={"#{@id}-chart"}
+        animate
+        framed
+        values="totals"
+        height={150}
+        max={32}
+        title="New customers this week"
+        x_label="Day"
+        series={[%{name: "Customers", color: "chart-3"}]}
+        data={[
+          %{label: "Mon", values: [12]},
+          %{label: "Tue", values: [18]},
+          %{label: "Wed", values: [9]},
+          %{label: "Thu", values: [22]},
+          %{label: "Fri", values: [27]}
+        ]}
+      />
+    </div>
+    """
+  end
+end
+```
+
 ## About
 
 Markup only, no JavaScript. Each entry of `data` is
@@ -160,6 +246,15 @@ segment of a stack is rounded (4 px), and segments are separated by a 2 px gap
 of the surface colour. The y axis rounds the largest stack up to four equal
 steps. `cap` draws a dashed limit line with its label. A column shows its
 numbers in a native tooltip when hovered.
+
+`animate` lets the columns grow from the axis when the chart first shows; a later
+change of a value always moves. `values` says how the numbers are read:
+`title` (the browser's own tooltip), `hover`, a small panel over the column with a
+line for each series and the total, or `totals`, the total written on every
+column, for a chart with few of them. All three are for the eye: the table has the
+same numbers.
+
+`hover="dim"` lets the other columns step back while the pointer is on one.
 
 Values are amounts from zero up. `nil` is missing: nothing is drawn and the
 tooltip and the table show a dash. A value below zero cannot be stacked, so it
@@ -189,6 +284,9 @@ readers, with `title` as its caption. Visible text comes from the caller
 | `height` | `integer` | `170` | The plot height in pixels. |
 | `note` | `string` | `nil` | Text beside the heading, such as the unit. |
 | `framed` | `boolean` | `false` | Draw a border around the chart. |
+| `values` | `"title" \| "hover" \| "totals"` | `"title"` | How the numbers of a column show: a native tooltip, a panel on hover, or its total. |
+| `animate` | `boolean` | `false` | The columns grow when the chart first shows. A later change always moves. |
+| `hover` | `"none" \| "dim"` | `"none"` | `dim`: the other columns step back while the pointer is on one. |
 | `class` | `any` | `nil` |  |
 | `rest` | `global` | `—` |  |
 

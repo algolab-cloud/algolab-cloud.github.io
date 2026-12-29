@@ -872,6 +872,74 @@ defmodule MyAppWeb.QuestionnaireDialog do
 end
 ```
 
+### Na upau
+
+Upau unasogea na hatua, na kila swali linapanda mahali pake.
+
+```elixir
+defmodule MyAppWeb.QuestionnaireBar do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Questionnaire
+
+  @impl true
+  def mount(socket), do: {:ok, assign(socket, form: to_form(%{}, as: "visit"), step: 1)}
+
+  @impl true
+  def handle_event("change", params, socket), do: {:noreply, answer(socket, params)}
+
+  def handle_event("step", %{"step" => step} = params, socket),
+    do: {:noreply, socket |> answer(params) |> assign(:step, String.to_integer(step))}
+
+  defp answer(socket, %{"visit" => answers}),
+    do: assign(socket, :form, to_form(answers, as: "visit"))
+
+  defp answer(socket, _params), do: socket
+
+  @impl true
+  def render(assigns) do
+    ~H"""
+    <div id={@id} class="w-full max-w-md">
+      <.questionnaire
+        id="visit-questions"
+        for={@form}
+        step={@step}
+        progress="bar"
+        animate
+        on_change="change"
+        on_step="step"
+        on_submit="change"
+        target={@myself}
+      >
+        <:question
+          field={:work}
+          title="What do you work on most?"
+          options={[
+            {"Design", "design"},
+            {"Engineering", "engineering"}
+          ]}
+        />
+        <:question
+          field={:tools}
+          type="multiple"
+          title="Which tools do you use today?"
+          options={[
+            {"Spreadsheets", "spreadsheets"},
+            {"Calendar", "calendar"}
+          ]}
+        />
+        <:question
+          field={:notes}
+          type="text"
+          title="Is there anything else we should know?"
+        />
+      </.questionnaire>
+    </div>
+    """
+  end
+end
+```
+
 ## Kuhusu
 
 HTML pamoja na hook iliyowekwa pamoja (`phx-hook=".Questionnaire"`),
@@ -934,6 +1002,8 @@ kisome namba, kichwa na maelezo yake.
 | `on_step` (Inahitajika) | `string` | `—` | Jina la tukio la kuendelea, kurudi na kuruka, na la kurejesha fomu baada ya kuunganishwa tena. Hupokea `step`, hatua iliyoombwa. |
 | `on_submit` (Inahitajika) | `any` | `—` | `phx-submit` ya hatua ya mwisho. |
 | `target` | `any` | `nil` | `phx-target` ya matukio hayo matatu. |
+| `progress` | `"text" \| "bar"` | `"text"` | umbali uliofikiwa: `text` (kwa maneno) au `bar` (kwa maneno na upau). |
+| `animate` | `boolean` | `false` | kila swali linapanda mahali pake. |
 | `submit_label` | `string` | `nil` | Kitufe cha hatua ya mwisho. Kawaida ni neno lililotafsiriwa la "Submit". |
 | `class` | `any` | `nil` | Huunganishwa baada ya madarasa ya msingi. |
 | `rest` | `global` | `—` | Huwekwa kwenye `<form>`. |

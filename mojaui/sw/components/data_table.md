@@ -203,11 +203,60 @@ Ongeza `query` pamoja na `on_sort`, `on_page` na `on_select` kwa kupanga, kurasa
 
 ```text
 data_table
+├─ :toolbar
+├─ :filters
+├─ :group
 ├─ :col
+├─ :detail
 ├─ :action
 ├─ :bulk
 └─ :empty
 ```
+
+## Makundi
+
+```heex
+<.data_table id="shops" label="Maduka" rows={@shops} query={@query} group_by={:region} on_group="group">
+  <:col :let={s} label="Duka">{s.name}</:col>
+  <:col :let={s} label="Oda" align="end" subtotal={fn rows -> Enum.sum(Enum.map(rows, & &1.orders)) end}>{s.orders}</:col>
+</.data_table>
+```
+
+`on_group` inamruhusu mtu kufunga kundi. Ukitumia `total` jedwali linaona ukurasa mmoja tu: toa `group_count`, na `subtotal` inayopokea ufunguo wa kundi kama hoja ya pili.
+
+## Safu chini ya safu
+
+```heex
+<.data_table id="plan" label="Mpango" rows={@tasks} query={@query} children={:tasks} on_branch="branch">
+  <:col :let={t} label="Kazi">{t.name}</:col>
+</.data_table>
+```
+
+`rows` ina safu za juu, na kila moja inataja zake chini ya `children`. Uchaguzi unashika safu za mwisho wa matawi tu, si zile za juu yake.
+
+## Kubadilisha ndani ya seli
+
+```heex
+<.data_table id="stock" label="Bidhaa" rows={@goods} query={@query} on_edit="edit" on_save="save" on_discard="discard">
+  <:col :let={g} label="Bidhaa">{g.name}</:col>
+  <:col :let={g} label="Ipo" key="stock" editable="number">{g.stock}</:col>
+</.data_table>
+```
+
+```elixir
+alias MojaUI.TableQuery
+
+def handle_event("group", params, socket),
+  do: {:noreply, update(socket, :query, &TableQuery.toggle_group(&1, params))}
+
+def handle_event("branch", params, socket),
+  do: {:noreply, update(socket, :query, &TableQuery.toggle_branch(&1, params))}
+
+def handle_event("edit", params, socket),
+  do: {:noreply, update(socket, :query, &TableQuery.edit(&1, params, fn _id, column, text -> check(column, text) end))}
+```
+
+`check/2` ni yako na inarudisha `{:ok, value}` au `{:error, message}`. Ipe kipengele cha mwisho kinachokataa: jina la safu wima linatoka kwenye kivinjari. Kwenye "Hifadhi" weka `TableQuery.changes/1`, weka safu mpya, kisha ita `TableQuery.discard/1`.
 
 ## Ufikikaji
 
@@ -218,6 +267,401 @@ Lipe jedwali `label`. Kwenye skrini nyembamba mistari inakuwa kadi.
 `table` ni muundo tu. `data_table` inaongeza kupanga, kuchagua, kurasa na hali.
 
 ## Mifano
+
+### Ndani ya fremu
+
+Safu juu ya paneli iliyoinuka, upau wa zana juu na vitufe vya kurasa chini.
+
+```elixir
+defmodule MyAppWeb.DataTableFrame do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Badge
+  import MyAppWeb.Components.UI.Button
+  import MyAppWeb.Components.UI.DataTable
+  import MyAppWeb.Components.UI.Icon
+  import MyAppWeb.Components.UI.Input
+
+  alias MojaUI.TableQuery
+
+  def mount(socket) do
+    table = TableQuery.new(page_size: 3, sort_keys: ~w(number customer amount))
+    {:ok, assign(socket, table: table, term: "")}
+  end
+
+  def handle_event("search", %{"term" => term}, socket),
+    do: {:noreply, socket |> assign(term: term) |> update(:table, &TableQuery.paginate(&1, 1))}
+
+  def handle_event("sort", params, socket),
+    do: {:noreply, update(socket, :table, &TableQuery.sort(&1, params))}
+
+  def handle_event("page", params, socket),
+    do: {:noreply, update(socket, :table, &TableQuery.paginate(&1, params))}
+
+  defp matching(term) do
+    term = term |> String.trim() |> String.downcase()
+    Enum.filter(orders(), &String.contains?(String.downcase(&1.customer <> &1.number), term))
+  end
+
+  defp orders do
+    [
+      %{id: 1, number: "ORD-104", customer: "Amina Juma", status: "paid", amount: 350_000},
+      %{id: 2, number: "ORD-103", customer: "Baraka Mushi", status: "pending", amount: 120_000},
+      %{id: 3, number: "ORD-102", customer: "Neema Kileo", status: "late", amount: 45_000},
+      %{id: 4, number: "ORD-101", customer: "Juma Salim", status: "paid", amount: 980_500}
+    ]
+  end
+
+  defp status(%{status: "paid"} = assigns),
+    do: ~H|<.badge variant="success">Paid</.badge>|
+
+  defp status(%{status: "pending"} = assigns),
+    do: ~H|<.badge variant="warning">Pending</.badge>|
+
+  defp status(assigns),
+    do: ~H|<.badge variant="destructive-soft">Overdue</.badge>|
+
+  defp money(amount),
+    do: "TZS " <> (amount |> Integer.to_string() |> String.replace(~r/\B(?=(\d{3})+$)/, ","))
+
+  def render(assigns) do
+    ~H"""
+    <div id={@id} class="w-full p-6">
+      <.data_table
+        id="orders-frame"
+        variant="frame"
+        label="Orders"
+        rows={matching(@term)}
+        query={@table}
+        on_sort="sort"
+        on_page="page"
+        target={@myself}
+      >
+        <:toolbar>
+          <p class="me-auto text-sm font-medium">Orders</p>
+          <form
+            id="orders-frame-search"
+            phx-change="search"
+            phx-submit="search"
+            phx-target={@myself}
+          >
+            <.input
+              name="term"
+              value={@term}
+              size="sm"
+              aria-label="Search orders"
+              placeholder="Search orders…"
+              autocomplete="off"
+              phx-debounce="200"
+              class="w-44"
+            />
+          </form>
+          <.button variant="outline" size="sm"><.icon name="plus" />New order</.button>
+        </:toolbar>
+        <:col
+          :let={o}
+          label="Order number"
+          sort_key="number"
+          class="font-medium"
+        >
+          {o.number}
+        </:col>
+        <:col :let={o} label="Customer" sort_key="customer">
+          {o.customer}
+        </:col>
+        <:col :let={o} label="Status"><.status status={o.status} /></:col>
+        <:col :let={o} label="Amount" sort_key="amount" align="end">
+          {money(o.amount)}
+        </:col>
+        <:empty title="No order matches" />
+      </.data_table>
+    </div>
+    """
+  end
+end
+```
+
+### Maelezo chini ya safu
+
+Kitufe kwenye kila safu hufungua mstari chini yake wenye yaliyobaki.
+
+```elixir
+defmodule MyAppWeb.DataTableDetail do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Badge
+  import MyAppWeb.Components.UI.DataTable
+
+  alias MojaUI.TableQuery
+
+  def mount(socket), do: {:ok, assign(socket, table: TableQuery.new(expanded: [1]))}
+
+  def handle_event("expand", params, socket),
+    do: {:noreply, update(socket, :table, &TableQuery.expand(&1, params))}
+
+  defp lines(order) do
+    delivery = 5_000
+
+    [
+      {"Goods", order.amount - delivery},
+      {"Delivery", delivery}
+    ]
+  end
+
+  defp orders do
+    [
+      %{id: 1, number: "ORD-104", customer: "Amina Juma", status: "paid", amount: 350_000},
+      %{id: 2, number: "ORD-103", customer: "Baraka Mushi", status: "pending", amount: 120_000},
+      %{id: 3, number: "ORD-102", customer: "Neema Kileo", status: "late", amount: 45_000},
+      %{id: 4, number: "ORD-101", customer: "Juma Salim", status: "paid", amount: 980_500}
+    ]
+  end
+
+  defp status(%{status: "paid"} = assigns),
+    do: ~H|<.badge variant="success">Paid</.badge>|
+
+  defp status(%{status: "pending"} = assigns),
+    do: ~H|<.badge variant="warning">Pending</.badge>|
+
+  defp status(assigns),
+    do: ~H|<.badge variant="destructive-soft">Overdue</.badge>|
+
+  defp money(amount),
+    do: "TZS " <> (amount |> Integer.to_string() |> String.replace(~r/\B(?=(\d{3})+$)/, ","))
+
+  def render(assigns) do
+    ~H"""
+    <div id={@id} class="w-full p-6">
+      <.data_table
+        id="orders-detail"
+        label="Orders"
+        rows={orders()}
+        query={@table}
+        on_expand="expand"
+        target={@myself}
+      >
+        <:col :let={o} label="Order number" class="font-medium">
+          {o.number}
+        </:col>
+        <:col :let={o} label="Customer">{o.customer}</:col>
+        <:col :let={o} label="Status"><.status status={o.status} /></:col>
+        <:col :let={o} label="Amount" align="end">{money(o.amount)}</:col>
+        <:detail :let={o}>
+          <dl class="grid gap-2 text-sm">
+            <div :for={{text, amount} <- lines(o)} class="flex justify-between gap-4">
+              <dt class="text-muted-foreground">{text}</dt>
+              <dd class="tabular-nums">{money(amount)}</dd>
+            </div>
+          </dl>
+        </:detail>
+      </.data_table>
+    </div>
+    """
+  end
+end
+```
+
+### Jumla
+
+Safu ya mwisho ina jumla ya safu wima.
+
+```elixir
+defmodule MyAppWeb.DataTableTotals do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Badge
+  import MyAppWeb.Components.UI.DataTable
+
+  defp sum, do: orders() |> Enum.map(& &1.amount) |> Enum.sum()
+
+  defp orders do
+    [
+      %{id: 1, number: "ORD-104", customer: "Amina Juma", status: "paid", amount: 350_000},
+      %{id: 2, number: "ORD-103", customer: "Baraka Mushi", status: "pending", amount: 120_000},
+      %{id: 3, number: "ORD-102", customer: "Neema Kileo", status: "late", amount: 45_000},
+      %{id: 4, number: "ORD-101", customer: "Juma Salim", status: "paid", amount: 980_500}
+    ]
+  end
+
+  defp status(%{status: "paid"} = assigns),
+    do: ~H|<.badge variant="success">Paid</.badge>|
+
+  defp status(%{status: "pending"} = assigns),
+    do: ~H|<.badge variant="warning">Pending</.badge>|
+
+  defp status(assigns),
+    do: ~H|<.badge variant="destructive-soft">Overdue</.badge>|
+
+  defp money(amount),
+    do: "TZS " <> (amount |> Integer.to_string() |> String.replace(~r/\B(?=(\d{3})+$)/, ","))
+
+  def render(assigns) do
+    ~H"""
+    <div id={@id} class="w-full p-6">
+      <.data_table id="orders-totals" label="Orders" rows={orders()}>
+        <:col
+          :let={o}
+          label="Order number"
+          class="font-medium"
+          foot="Total"
+        >
+          {o.number}
+        </:col>
+        <:col :let={o} label="Customer">{o.customer}</:col>
+        <:col :let={o} label="Status"><.status status={o.status} /></:col>
+        <:col :let={o} label="Amount" align="end" foot={money(sum())}>
+          {money(o.amount)}
+        </:col>
+      </.data_table>
+    </div>
+    """
+  end
+end
+```
+
+### Fupi, yenye milia na yenye mistari
+
+Safu fupi zenye kivuli, mistari kati ya seli, au bila mistari.
+
+```elixir
+defmodule MyAppWeb.DataTableLooks do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Badge
+  import MyAppWeb.Components.UI.DataTable
+
+  defp orders do
+    [
+      %{id: 1, number: "ORD-104", customer: "Amina Juma", status: "paid", amount: 350_000},
+      %{id: 2, number: "ORD-103", customer: "Baraka Mushi", status: "pending", amount: 120_000},
+      %{id: 3, number: "ORD-102", customer: "Neema Kileo", status: "late", amount: 45_000},
+      %{id: 4, number: "ORD-101", customer: "Juma Salim", status: "paid", amount: 980_500}
+    ]
+  end
+
+  defp status(%{status: "paid"} = assigns),
+    do: ~H|<.badge variant="success">Paid</.badge>|
+
+  defp status(%{status: "pending"} = assigns),
+    do: ~H|<.badge variant="warning">Pending</.badge>|
+
+  defp status(assigns),
+    do: ~H|<.badge variant="destructive-soft">Overdue</.badge>|
+
+  defp money(amount),
+    do: "TZS " <> (amount |> Integer.to_string() |> String.replace(~r/\B(?=(\d{3})+$)/, ","))
+
+  def render(assigns) do
+    ~H"""
+    <div id={@id} class="grid w-full gap-8 p-6">
+      <.data_table
+        id="orders-striped"
+        size="sm"
+        striped
+        lines="none"
+        label="Striped orders"
+        rows={orders()}
+      >
+        <:col :let={o} label="Order number" class="font-medium">
+          {o.number}
+        </:col>
+        <:col :let={o} label="Customer">{o.customer}</:col>
+        <:col :let={o} label="Status"><.status status={o.status} /></:col>
+        <:col :let={o} label="Amount" align="end">{money(o.amount)}</:col>
+      </.data_table>
+      <.data_table
+        id="orders-cells"
+        lines="cells"
+        label="Orders with cell lines"
+        rows={orders()}
+      >
+        <:col :let={o} label="Order number" class="font-medium">
+          {o.number}
+        </:col>
+        <:col :let={o} label="Customer">{o.customer}</:col>
+        <:col :let={o} label="Status"><.status status={o.status} /></:col>
+        <:col :let={o} label="Amount" align="end">{money(o.amount)}</:col>
+      </.data_table>
+    </div>
+    """
+  end
+end
+```
+
+### Kichwa na safu wima zinazobaki
+
+Safu husogea chini ya kichwa, na miezi kando ya jina.
+
+```elixir
+defmodule MyAppWeb.DataTableScroll do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.DataTable
+
+  alias MojaUI.TableQuery
+
+  def mount(socket), do: {:ok, assign(socket, table: TableQuery.new(sort_keys: ~w(name)))}
+
+  def handle_event("sort", params, socket),
+    do: {:noreply, update(socket, :table, &TableQuery.sort(&1, params))}
+
+  defp months do
+    [
+      "January",
+      "February",
+      "March",
+      "April",
+      "May",
+      "June"
+    ]
+  end
+
+  defp branches do
+    names = ~w(Arusha Dodoma Iringa Kigoma Mbeya Morogoro Moshi Mtwara Mwanza Songea Tabora Tanga)
+
+    for {name, n} <- Enum.with_index(names, 1) do
+      %{id: n, name: name, income: for(m <- 1..6, do: 100_000 * n + 35_000 * m)}
+    end
+  end
+
+  defp money(amount),
+    do: "TZS " <> (amount |> Integer.to_string() |> String.replace(~r/\B(?=(\d{3})+$)/, ","))
+
+  def render(assigns) do
+    ~H"""
+    <div id={@id} class="w-full max-w-xl p-6">
+      <.data_table
+        id="branches"
+        scroll_class="max-h-72"
+        label="Income by branch"
+        rows={branches()}
+        query={@table}
+        on_sort="sort"
+        target={@myself}
+      >
+        <:col
+          :let={b}
+          label="Branch"
+          sort_key="name"
+          class="font-medium"
+          pinned
+        >
+          {b.name}
+        </:col>
+        <:col
+          :let={b}
+          :for={{month, index} <- Enum.with_index(months())}
+          label={month}
+          align="end"
+        >
+          {money(Enum.at(b.income, index))}
+        </:col>
+      </.data_table>
+    </div>
+    """
+  end
+end
+```
 
 ### Muundo wa seli
 
@@ -1064,6 +1508,1230 @@ defmodule MyAppWeb.DataTableWorkspace do
 end
 ```
 
+### Makundi yenye jumla ndogo
+
+Safu ziko chini ya kanda yake. Kanda iliyofungwa bado inaonyesha jumla yake, na safu yake hubaki maduka yakisogea.
+
+```elixir
+defmodule MyAppWeb.DataTableGroups do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Button
+  import MyAppWeb.Components.UI.DataTable
+
+  alias MojaUI.TableQuery
+
+  def mount(socket) do
+    query = TableQuery.new(sort_keys: ~w(shop orders income))
+    {:ok, assign(socket, table: query, printed: nil)}
+  end
+
+  def handle_event("group", params, socket),
+    do: {:noreply, update(socket, :table, &TableQuery.toggle_group(&1, params))}
+
+  def handle_event("sort", params, socket),
+    do: {:noreply, update(socket, :table, &TableQuery.sort(&1, params))}
+
+  def handle_event("select", params, socket),
+    do: {:noreply, update(socket, :table, &TableQuery.select(&1, params))}
+
+  def handle_event("print", _params, socket) do
+    count =
+      socket.assigns.table
+      |> TableQuery.keep(Enum.map(shops(), & &1.id))
+      |> TableQuery.selected()
+      |> length()
+
+    {:noreply,
+     socket |> assign(printed: count) |> update(:table, &TableQuery.select(&1, %{"none" => ""}))}
+  end
+
+  defp shops do
+    for {{region, shop, orders, income}, id} <-
+          Enum.with_index(
+            [
+              {"coast", "Kariakoo", 412, 18_400},
+              {"coast", "Tanga", 188, 7_250},
+              {"coast", "Bagamoyo", 96, 3_100},
+              {"north", "Arusha", 301, 14_900},
+              {"north", "Moshi", 154, 6_800},
+              {"lake", "Mwanza", 267, 11_300},
+              {"lake", "Bukoba", 73, 2_450},
+              {"south", "Mbeya", 205, 8_900},
+              {"south", "Songea", 61, 1_980}
+            ],
+            1
+          ),
+        do: %{id: id, region: region, shop: shop, orders: orders, income: income * 1000}
+  end
+
+  defp region("coast"), do: "Coast"
+  defp region("north"), do: "North"
+  defp region("lake"), do: "Lake"
+  defp region("south"), do: "South"
+
+  defp sum(rows, key), do: rows |> Enum.map(&Map.fetch!(&1, key)) |> Enum.sum() |> grouped()
+
+  defp grouped(number),
+    do: number |> Integer.to_string() |> String.replace(~r/\B(?=(\d{3})+$)/, ",")
+
+  def render(assigns) do
+    ~H"""
+    <div id={@id} class="flex w-full flex-col gap-4 p-6">
+      <.data_table
+        id="regions"
+        label="Income by region"
+        rows={shops()}
+        query={@table}
+        group_by={:region}
+        group_sticky
+        scroll_class="max-h-96"
+        on_group="group"
+        on_sort="sort"
+        on_select="select"
+        target={@myself}
+      >
+        <:group :let={g}>{region(g.key)}</:group>
+        <:col
+          :let={s}
+          label="Shop"
+          sort_key="shop"
+          foot="Total"
+        >
+          {s.shop}
+        </:col>
+        <:col
+          :let={s}
+          label="Orders"
+          sort_key="orders"
+          align="end"
+          subtotal={&sum(&1, :orders)}
+          foot={sum(shops(), :orders)}
+        >
+          {s.orders}
+        </:col>
+        <:col
+          :let={s}
+          label="Income in TZS"
+          sort_key="income"
+          align="end"
+          subtotal={&sum(&1, :income)}
+          foot={sum(shops(), :income)}
+        >
+          {grouped(s.income)}
+        </:col>
+        <:bulk>
+          <.button
+            size="sm"
+            variant="outline"
+            phx-click={JS.push("print") |> JS.focus(to: "#regions-select-all")}
+            phx-target={@myself}
+          >
+            Print
+          </.button>
+        </:bulk>
+      </.data_table>
+      <p id="regions-printed" role="status" class="text-sm text-muted-foreground">
+        {if @printed, do: gettext("Shops to print: %{count}", count: @printed)}
+      </p>
+    </div>
+    """
+  end
+end
+```
+
+### Mpango kama mti
+
+Kazi chini ya kazi, kwenye safu wima zilezile. Kuchagua kazi kunachagua zilizo chini yake.
+
+```elixir
+defmodule MyAppWeb.DataTablePlan do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Button
+  import MyAppWeb.Components.UI.CellChart
+  import MyAppWeb.Components.UI.DataTable
+
+  alias MojaUI.TableQuery
+
+  def mount(socket),
+    do: {:ok, assign(socket, table: TableQuery.new(branches: ["build", "walls"]), moved: nil)}
+
+  def handle_event("branch", params, socket),
+    do: {:noreply, update(socket, :table, &TableQuery.toggle_branch(&1, params))}
+
+  def handle_event("select", params, socket),
+    do: {:noreply, update(socket, :table, &TableQuery.select(&1, params))}
+
+  def handle_event("move", _params, socket) do
+    count = length(TableQuery.selected(socket.assigns.table))
+
+    {:noreply,
+     socket |> assign(moved: count) |> update(:table, &TableQuery.select(&1, %{"none" => ""}))}
+  end
+
+  defp tasks do
+    [
+      task(
+        "prepare",
+        "Prepare",
+        "Amina",
+        ~D[2026-02-02],
+        ~D[2026-02-13],
+        100,
+        [
+          task(
+            "measure",
+            "Measure the plot",
+            "Amina",
+            ~D[2026-02-02],
+            ~D[2026-02-04],
+            100
+          ),
+          task(
+            "permit",
+            "Get the permit",
+            "Baraka",
+            ~D[2026-02-05],
+            ~D[2026-02-13],
+            100
+          )
+        ]
+      ),
+      task("build", "Build", "Baraka", ~D[2026-02-16], ~D[2026-04-24], 45, [
+        task(
+          "base",
+          "Lay the base",
+          "Juma",
+          ~D[2026-02-16],
+          ~D[2026-02-27],
+          100
+        ),
+        task("walls", "Walls", "Juma", ~D[2026-03-02], ~D[2026-03-27], 50, [
+          task(
+            "bricks",
+            "Order bricks",
+            "Neema",
+            ~D[2026-03-02],
+            ~D[2026-03-04],
+            100
+          ),
+          task(
+            "lay",
+            "Lay bricks",
+            "Juma",
+            ~D[2026-03-05],
+            ~D[2026-03-27],
+            25
+          )
+        ]),
+        task("roof", "Roof", "Baraka", ~D[2026-03-30], ~D[2026-04-24], 0)
+      ]),
+      task(
+        "open",
+        "Open the shop",
+        "Neema",
+        ~D[2026-05-04],
+        ~D[2026-05-04],
+        0
+      )
+    ]
+  end
+
+  defp task(id, name, who, from, to, done, tasks \\ []),
+    do: %{id: id, name: name, who: who, from: from, to: to, done: done, tasks: tasks}
+
+  def render(assigns) do
+    ~H"""
+    <div id={@id} class="flex w-full flex-col gap-4 p-6">
+      <.data_table
+        id="plan"
+        label="Plan"
+        rows={tasks()}
+        query={@table}
+        children={:tasks}
+        on_branch="branch"
+        on_select="select"
+        target={@myself}
+      >
+        <:col :let={t} label="Task">{t.name}</:col>
+        <:col :let={t} label="Who">{t.who}</:col>
+        <:col :let={t} label="Start">
+          {Calendar.strftime(t.from, "%d/%m")}
+        </:col>
+        <:col :let={t} label="End">{Calendar.strftime(t.to, "%d/%m")}</:col>
+        <:col :let={t} label="Done"><.cell_ring value={t.done} /></:col>
+        <:bulk>
+          <.button
+            size="sm"
+            variant="outline"
+            phx-click={JS.push("move") |> JS.focus(to: "#plan-select-all")}
+            phx-target={@myself}
+          >
+            One week later
+          </.button>
+        </:bulk>
+      </.data_table>
+      <p id="plan-moved" role="status" class="text-sm text-muted-foreground">
+        {if @moved, do: gettext("Tasks moved: %{count}", count: @moved)}
+      </p>
+    </div>
+    """
+  end
+end
+```
+
+### Ankara zilizochelewa hubaki juu
+
+Safu iliyobandikwa ipo kwenye kila ukurasa. Zilizochelewa zimebandikwa tangu mwanzo, na kila safu inaweza kubandikwa au kuachiliwa.
+
+```elixir
+defmodule MyAppWeb.DataTableLate do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Badge
+  import MyAppWeb.Components.UI.Button
+  import MyAppWeb.Components.UI.DataTable
+
+  alias MojaUI.TableQuery
+
+  def mount(socket) do
+    late = for %{id: id, late: true} <- invoices(), into: %{}, do: {id, "top"}
+
+    query =
+      TableQuery.new(
+        page_size: 4,
+        sort_by: "due",
+        sort_keys: ~w(number due amount),
+        pins: late
+      )
+
+    {:ok, assign(socket, table: query)}
+  end
+
+  def handle_event("sort", params, socket),
+    do: {:noreply, update(socket, :table, &TableQuery.sort(&1, params))}
+
+  def handle_event("page", params, socket),
+    do: {:noreply, update(socket, :table, &TableQuery.paginate(&1, params))}
+
+  def handle_event("pin", params, socket),
+    do: {:noreply, update(socket, :table, &TableQuery.pin(&1, params))}
+
+  defp invoices do
+    for {amount, n} <-
+          Enum.with_index([84, 260, 145, 90, 320, 75, 410, 130, 55, 220], 1) do
+      %{
+        id: n,
+        number: "INV-#{200 + n}",
+        due: Date.add(~D[2026-03-02], n * 3),
+        amount: amount * 1000,
+        late: n in [1, 2]
+      }
+    end
+  end
+
+  defp money(amount),
+    do: "TZS " <> (amount |> Integer.to_string() |> String.replace(~r/\B(?=(\d{3})+$)/, ","))
+
+  def render(assigns) do
+    ~H"""
+    <div id={@id} class="w-full p-6">
+      <.data_table
+        id="late"
+        label="Late invoices"
+        rows={invoices()}
+        query={@table}
+        on_sort="sort"
+        on_page="page"
+        target={@myself}
+      >
+        <:col
+          :let={i}
+          label="Invoice"
+          sort_key="number"
+          class="font-medium"
+        >
+          {i.number}
+        </:col>
+        <:col :let={i} label="Status">
+          <.badge variant={if i.late, do: "destructive-soft", else: "secondary"}>
+            {if i.late, do: "Overdue", else: "Pending"}
+          </.badge>
+        </:col>
+        <:col :let={i} label="Due" sort_key="due">
+          {Calendar.strftime(i.due, "%d/%m/%Y")}
+        </:col>
+        <:col :let={i} label="Amount" sort_key="amount" align="end">
+          {money(i.amount)}
+        </:col>
+        <:action :let={i}>
+          <.button
+            id={"late-pin-#{i.id}"}
+            variant="ghost"
+            size="xs"
+            phx-click="pin"
+            phx-target={@myself}
+            phx-value-id={i.id}
+            phx-value-to={if TableQuery.pinned(@table, i.id), do: "none", else: "top"}
+            aria-labelledby={"late-pin-#{i.id} late-row-#{i.id}-title"}
+          >
+            {if TableQuery.pinned(@table, i.id),
+              do: "Unpin",
+              else: "Pin"}
+          </.button>
+        </:action>
+      </.data_table>
+    </div>
+    """
+  end
+end
+```
+
+### Foleni yenye muda uliobaki
+
+Ombi la haraka zaidi kwanza. Chuja chini ya kichwa, na uchague jedwali lionyeshe nini.
+
+```elixir
+defmodule MyAppWeb.DataTableQueue do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Badge
+  import MyAppWeb.Components.UI.DataTable
+
+  alias MojaUI.TableQuery
+
+  def mount(socket) do
+    query =
+      TableQuery.new(
+        sort_by: "left",
+        sort_keys: ~w(subject left),
+        filter_keys: ~w(subject priority)
+      )
+
+    {:ok, assign(socket, tick: 0, table: query)}
+  end
+
+  def handle_event("sort", params, socket),
+    do: {:noreply, update(socket, :table, &TableQuery.sort(&1, params))}
+
+  def handle_event("filter", params, socket),
+    do: {:noreply, update(socket, :table, &TableQuery.filter(&1, params))}
+
+  def handle_event("view", params, socket),
+    do: {:noreply, update(socket, :table, &TableQuery.view(&1, params))}
+
+  # The time left is worked out when the table is drawn, from the moment it is due.
+  defp requests(tick) do
+    for {id, subject, from, priority, seconds} <- [
+          {31, "The invoice shows the wrong month", "Amina Juma", "high",
+           254},
+          {28, "A parcel did not arrive", "Baraka Mushi", "high", -340},
+          {35, "How do I add a second branch?", "Neema Kileo", "low",
+           13_500},
+          {33, "The app closes when I print", "Juma Salim", "normal",
+           2_780},
+          {30, "Change the name on my account", "Eshe Omari", "normal",
+           5_460}
+        ],
+        do: %{id: id, subject: subject, from: from, priority: priority, left: seconds - tick}
+  end
+
+  defp priorities do
+    [
+      {"High", "high"},
+      {"Normal", "normal"},
+      {"Low priority", "low"}
+    ]
+  end
+
+  defp name(priority),
+    do: Enum.find_value(priorities(), &(elem(&1, 1) == priority && elem(&1, 0)))
+
+  attr :seconds, :integer, required: true
+
+  defp time_left(assigns) do
+    ~H"""
+    <span class={[
+      "tabular-nums",
+      @seconds < 0 && "font-medium text-destructive",
+      @seconds in 0..900 && "font-medium text-warning"
+    ]}>
+      <%= if @seconds < 0 do %>
+        {gettext("%{time} late", time: clock(-@seconds))}
+      <% else %>
+        {clock(@seconds)}
+      <% end %>
+    </span>
+    """
+  end
+
+  defp clock(seconds) do
+    [div(seconds, 3600), seconds |> rem(3600) |> div(60), rem(seconds, 60)]
+    |> Enum.map_join(":", &String.pad_leading("#{&1}", 2, "0"))
+  end
+
+  def render(assigns) do
+    ~H"""
+    <div id={@id} class="w-full p-6">
+      <.data_table
+        id="queue"
+        label="Requests"
+        rows={requests(@tick)}
+        query={@table}
+        variant="frame"
+        on_sort="sort"
+        on_filter="filter"
+        on_view="view"
+        target={@myself}
+      >
+        <:toolbar>
+          <h3 class="text-sm font-medium">Requests</h3>
+        </:toolbar>
+        <:col
+          :let={r}
+          label="Subject"
+          sort_key="subject"
+          filter="text"
+          always
+          class="font-medium"
+        >
+          {r.subject}
+        </:col>
+        <:col :let={r} label="From" key="from">{r.from}</:col>
+        <:col
+          :let={r}
+          label="Priority"
+          key="priority"
+          filter={priorities()}
+        >
+          <.badge variant={if r.priority == "high", do: "destructive-soft", else: "secondary"}>
+            {name(r.priority)}
+          </.badge>
+        </:col>
+        <:col :let={r} label="Time left" sort_key="left" align="end">
+          <.time_left seconds={r.left} />
+        </:col>
+        <:empty title="No request matches" />
+      </.data_table>
+    </div>
+    """
+  end
+end
+```
+
+### Hariri papo hapo
+
+Andika kwenye seli na uendelee kwa Tab. Seva hukagua kila thamani; bei chini ya sifuri inakataliwa. Hakuna kinachohifadhiwa kabla ya Hifadhi.
+
+```elixir
+defmodule MyAppWeb.DataTableEdit do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Badge
+  import MyAppWeb.Components.UI.DataTable
+
+  alias MojaUI.TableQuery
+
+  def mount(socket), do: {:ok, assign(socket, tick: 0, table: TableQuery.new(), goods: goods())}
+
+  def handle_event("edit", params, socket),
+    do:
+      {:noreply,
+       update(
+         socket,
+         :table,
+         &TableQuery.edit(&1, params, fn _id, column, text -> check(column, text) end)
+       )}
+
+  def handle_event("discard", _params, socket),
+    do: {:noreply, update(socket, :table, &TableQuery.discard/1)}
+
+  def handle_event("save", _params, socket) do
+    changes = TableQuery.changes(socket.assigns.table)
+
+    goods =
+      for item <- socket.assigns.goods do
+        # only the columns that `check/2` lets through can be here
+        for {column, value} <- Map.get(changes, to_string(item.id), %{}), into: item do
+          {String.to_existing_atom(column), value}
+        end
+      end
+
+    {:noreply, socket |> assign(goods: goods) |> update(:table, &TableQuery.discard/1)}
+  end
+
+  defp check("name", text) do
+    case String.trim(text) do
+      "" -> {:error, "Write a name."}
+      name -> {:ok, name}
+    end
+  end
+
+  defp check(column, text) when column in ~w(stock price) do
+    case text |> String.replace([",", " "], "") |> Integer.parse() do
+      {number, ""} when number >= 0 -> {:ok, number}
+      {_number, ""} -> {:error, "Not below zero."}
+      _ -> {:error, "Write a whole number."}
+    end
+  end
+
+  defp check("shelf", shelf) when shelf in ~w(A B C), do: {:ok, shelf}
+  defp check("sold", text) when text in ~w(true false), do: {:ok, text == "true"}
+  defp check(_column, _text), do: {:error, "This cannot be changed."}
+
+  defp goods do
+    [
+      %{
+        id: 1,
+        name: "Rice, 5 kg",
+        stock: 42,
+        price: 18_000,
+        shelf: "A",
+        sold: true
+      },
+      %{
+        id: 2,
+        name: "Beans, 1 kg",
+        stock: 8,
+        price: 3_500,
+        shelf: "A",
+        sold: true
+      },
+      %{
+        id: 3,
+        name: "Cooking oil, 3 l",
+        stock: 0,
+        price: 16_500,
+        shelf: "B",
+        sold: false
+      },
+      %{
+        id: 4,
+        name: "Tea, 250 g",
+        stock: 65,
+        price: 4_200,
+        shelf: "C",
+        sold: true
+      }
+    ]
+  end
+
+  defp grouped(number),
+    do: number |> Integer.to_string() |> String.replace(~r/\B(?=(\d{3})+$)/, ",")
+
+  def render(assigns) do
+    ~H"""
+    <div id={@id} data-tick={@tick} class="w-full p-6">
+      <.data_table
+        id="stock"
+        label="Stock"
+        rows={@goods}
+        query={@table}
+        on_edit="edit"
+        on_save="save"
+        on_discard="discard"
+        target={@myself}
+      >
+        <:col
+          :let={g}
+          label="Item"
+          key="name"
+          editable="text"
+          class="font-medium"
+        >
+          {g.name}
+        </:col>
+        <:col
+          :let={g}
+          label="In stock"
+          key="stock"
+          editable="number"
+          align="end"
+        >
+          {g.stock}
+        </:col>
+        <:col
+          :let={g}
+          label="Price in TZS"
+          key="price"
+          editable="number"
+          align="end"
+        >
+          {grouped(g.price)}
+        </:col>
+        <:col
+          :let={g}
+          label="Shelf"
+          key="shelf"
+          editable="select"
+          options={~w(A B C)}
+        >
+          {g.shelf}
+        </:col>
+        <:col label="On sale" key="sold" editable="switch"></:col>
+        <:col :let={g} label="Status">
+          <.badge variant={if g.stock == 0, do: "destructive-soft", else: "secondary"}>
+            {if g.stock == 0,
+              do: "Sold out",
+              else: "In stock"}
+          </.badge>
+        </:col>
+      </.data_table>
+    </div>
+    """
+  end
+end
+```
+
+### Haki kwa jukumu
+
+Swichi kwa kila jukumu. Jukumu lisiloona malipo haliwezi kurudisha pesa, na seva inasema hivyo.
+
+```elixir
+defmodule MyAppWeb.DataTableRights do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.DataTable
+
+  alias MojaUI.TableQuery
+
+  @roles ~w(manager cashier viewer)
+
+  def mount(socket) do
+    rights = [
+      %{id: "see_orders", area: "orders", manager: true, cashier: true, viewer: true},
+      %{id: "edit_orders", area: "orders", manager: true, cashier: true, viewer: false},
+      %{id: "see_payments", area: "money", manager: true, cashier: true, viewer: false},
+      %{id: "refund", area: "money", manager: true, cashier: false, viewer: false}
+    ]
+
+    {:ok, assign(socket, table: TableQuery.new(), rights: rights)}
+  end
+
+  def handle_event("edit", params, socket) do
+    %{rights: rights, table: table} = socket.assigns
+    now = &on?(rights, table, &1, &2)
+
+    {:noreply, assign(socket, table: TableQuery.edit(table, params, &check(now, &1, &2, &3)))}
+  end
+
+  def handle_event("discard", _params, socket),
+    do: {:noreply, update(socket, :table, &TableQuery.discard/1)}
+
+  def handle_event("save", _params, socket) do
+    %{rights: rights, table: table} = socket.assigns
+
+    rights =
+      for right <- rights do
+        Map.merge(right, %{
+          manager: on?(rights, table, right.id, "manager"),
+          cashier: on?(rights, table, right.id, "cashier"),
+          viewer: on?(rights, table, right.id, "viewer")
+        })
+      end
+
+    {:noreply, assign(socket, rights: rights, table: TableQuery.discard(table))}
+  end
+
+  defp check(now, "refund", role, "true") when role in @roles do
+    if now.("see_payments", role),
+      do: {:ok, true},
+      else: {:error, "First let this role see payments."}
+  end
+
+  defp check(_now, _right, role, text) when role in @roles and text in ~w(true false),
+    do: {:ok, text == "true"}
+
+  defp check(_now, _right, _role, _text),
+    do: {:error, "This cannot be changed."}
+
+  # What is chosen now: the draft, or what is stored.
+  defp on?(rights, table, id, role) do
+    right = Enum.find(rights, &(&1.id == id))
+    stored = right && Map.fetch!(right, String.to_existing_atom(role))
+    get_in(TableQuery.changes(table), [id, role]) |> then(&if(&1 == nil, do: stored, else: &1))
+  end
+
+  defp name("see_orders"), do: "See orders"
+  defp name("edit_orders"), do: "Change orders"
+  defp name("see_payments"), do: "See payments"
+  defp name("refund"), do: "Give money back"
+
+  defp area("orders"), do: "Orders"
+  defp area("money"), do: "Money"
+
+  def render(assigns) do
+    ~H"""
+    <div id={@id} class="w-full p-6">
+      <.data_table
+        id="rights"
+        label="Rights by role"
+        rows={@rights}
+        query={@table}
+        group_by={:area}
+        on_edit="edit"
+        on_save="save"
+        on_discard="discard"
+        target={@myself}
+      >
+        <:group :let={g}>{area(g.key)}</:group>
+        <:col :let={r} label="Right">{name(r.id)}</:col>
+        <:col
+          label="Manager"
+          key="manager"
+          editable="switch"
+          align="center"
+        >
+        </:col>
+        <:col
+          label="Cashier"
+          key="cashier"
+          editable="switch"
+          align="center"
+        >
+        </:col>
+        <:col label="Viewer" key="viewer" editable="switch" align="center">
+        </:col>
+      </.data_table>
+    </div>
+    """
+  end
+end
+```
+
+### Chati ndogo ndani ya seli
+
+Mstari, pau yenye lengo, badiliko na alama. Buruta ukingo wa kichwa, au chagua safu wima.
+
+```elixir
+defmodule MyAppWeb.DataTableCampaigns do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.CellChart
+  import MyAppWeb.Components.UI.DataTable
+
+  alias MojaUI.TableQuery
+
+  def mount(socket) do
+    query = TableQuery.new(sort_by: "sales", sort_dir: "desc", sort_keys: ~w(name sales change))
+    {:ok, assign(socket, table: query)}
+  end
+
+  def handle_event("sort", params, socket),
+    do: {:noreply, update(socket, :table, &TableQuery.sort(&1, params))}
+
+  def handle_event("view", params, socket),
+    do: {:noreply, update(socket, :table, &TableQuery.view(&1, params))}
+
+  defp campaigns do
+    [
+      %{
+        id: 1,
+        name: "School start",
+        visits: [310, 420, 380, 560, 610, 740, 820],
+        spent: 640,
+        sales: 412,
+        change: 18.4,
+        score: 5
+      },
+      %{
+        id: 2,
+        name: "Rainy season",
+        visits: [520, 480, 510, 430, 390, 350, 330],
+        spent: 910,
+        sales: 268,
+        change: -9.2,
+        score: 3
+      },
+      %{
+        id: 3,
+        name: "New neighbours",
+        visits: [90, 110, nil, 160, 150, 190, 240],
+        spent: 180,
+        sales: 97,
+        change: 31,
+        score: 4
+      },
+      %{
+        id: 4,
+        name: "Weekend offer",
+        visits: [260, 255, 270, 262, 258, 266, 261],
+        spent: 455,
+        sales: 154,
+        change: 0,
+        score: 2
+      }
+    ]
+  end
+
+  def render(assigns) do
+    ~H"""
+    <div id={@id} class="w-full p-6">
+      <.data_table
+        id="campaigns"
+        label="Campaigns"
+        rows={campaigns()}
+        query={@table}
+        resizable
+        on_sort="sort"
+        on_view="view"
+        target={@myself}
+      >
+        <:toolbar>
+          <h3 class="text-sm font-medium">Campaigns</h3>
+        </:toolbar>
+        <:col
+          :let={c}
+          label="Campaign"
+          sort_key="name"
+          always
+          class="font-medium"
+        >
+          {c.name}
+        </:col>
+        <:col :let={c} label="Visits" key="visits">
+          <.cell_line points={c.visits} label="Visits, last 7 days" />
+        </:col>
+        <:col :let={c} label="Budget used" key="spent">
+          <.cell_bar value={c.spent} max={1000} target={700} good="under" />
+        </:col>
+        <:col :let={c} label="Sales" sort_key="sales" align="end">
+          <.cell_heat value={c.sales} max={412} />
+        </:col>
+        <:col :let={c} label="Change" sort_key="change" align="end">
+          <.cell_change value={c.change} />
+        </:col>
+        <:col :let={c} label="Quality" key="score">
+          <.cell_score value={c.score} />
+        </:col>
+      </.data_table>
+    </div>
+    """
+  end
+end
+```
+
+### Safu zaidi ukisogeza
+
+Kumbukumbu ya maombi ndani ya stream. Yanayofuata hupakiwa la mwisho linapoonekana.
+
+```elixir
+defmodule MyAppWeb.DataTableLog do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Badge
+  import MyAppWeb.Components.UI.DataTable
+
+  @page 20
+  @all 70
+
+  # The server keeps only where it is: the rows live in the page.
+  def mount(socket) do
+    {:ok, socket |> assign(last: @page, more: "ready") |> stream(:log, rows(1..@page))}
+  end
+
+  def handle_event("more", _params, %{assigns: %{last: last}} = socket) when last < @all do
+    to = min(last + @page, @all)
+    more = if to == @all, do: "end", else: "ready"
+    {:noreply, socket |> assign(last: to, more: more) |> stream(:log, rows((last + 1)..to))}
+  end
+
+  def handle_event("more", _params, socket), do: {:noreply, socket}
+
+  defp rows(range) do
+    for n <- range do
+      status = Enum.at([200, 200, 201, 200, 404, 200, 200, 500, 200], rem(n, 9))
+
+      %{
+        id: n,
+        time: Time.add(~T[14:30:00], -n * 7),
+        method: if(status == 201, do: "POST", else: "GET"),
+        path: Enum.at(~w(/orders /orders/14 /prices /customers /login), rem(n * 3, 5)),
+        status: status,
+        ms: rem(n * 37, 180) + 12
+      }
+    end
+  end
+
+  defp color(status) when status >= 500, do: "destructive-soft"
+  defp color(status) when status >= 400, do: "warning"
+  defp color(_status), do: "secondary"
+
+  def render(assigns) do
+    ~H"""
+    <div id={@id} class="w-full p-6">
+      <.data_table
+        id="log"
+        label="Requests to the server"
+        rows={@streams.log}
+        size="sm"
+        scroll_class="max-h-80"
+        more={@more}
+        on_more="more"
+        target={@myself}
+      >
+        <:col :let={r} label="Path" mobile="title" class="font-mono text-xs">
+          {r.method} {r.path}
+        </:col>
+        <:col :let={r} label="Time" class="tabular-nums">
+          {Time.to_iso8601(r.time)}
+        </:col>
+        <:col :let={r} label="Status">
+          <.badge variant={color(r.status)}>{r.status}</.badge>
+        </:col>
+        <:col :let={r} label="Milliseconds" align="end">{r.ms}</:col>
+      </.data_table>
+    </div>
+    """
+  end
+end
+```
+
+### Safu elfu kumi
+
+Safu zilizo karibu na zinazoonekana tu ndizo zimo kwenye ukurasa. Sogeza, panga, chagua, au hamisha kifurushi mahali pengine.
+
+```elixir
+defmodule MyAppWeb.DataTableParcels do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Badge
+  import MyAppWeb.Components.UI.Button
+  import MyAppWeb.Components.UI.DataTable
+
+  alias MojaUI.TableQuery
+
+  @count 10_000
+
+  # The server keeps the order of the keys. A row is read when its window is shown, as from
+  # a database.
+  def mount(socket) do
+    query =
+      TableQuery.new(window: 40, sort_keys: ~w(number weight), unsort: true)
+
+    {:ok, assign(socket, table: query, ids: Enum.to_list(1..@count))}
+  end
+
+  def handle_event("window", params, socket),
+    do: {:noreply, update(socket, :table, &TableQuery.window(&1, params))}
+
+  def handle_event("sort", params, socket),
+    do: {:noreply, update(socket, :table, &TableQuery.sort(&1, params))}
+
+  def handle_event("select", params, %{assigns: %{ids: ids}} = socket),
+    do: {:noreply, update(socket, :table, &TableQuery.select(&1, params, ids))}
+
+  def handle_event("order", params, socket),
+    do: {:noreply, update(socket, :ids, &TableQuery.reorder(&1, params, key: fn id -> id end))}
+
+  def handle_event("go", _params, socket),
+    do: {:noreply, update(socket, :table, &TableQuery.window(&1, %{"first" => 4999}))}
+
+  defp page(query, ids) do
+    info = TableQuery.page_info(query, length(ids))
+    value = if query.sort_by == "weight", do: &weight/1, else: & &1
+
+    query
+    |> TableQuery.order(ids, value)
+    |> Enum.slice(info.offset, info.page_size)
+    |> Enum.map(&parcel/1)
+  end
+
+  defp parcel(id) do
+    %{
+      id: id,
+      number: "P-#{String.pad_leading(to_string(id), 5, "0")}",
+      town: Enum.at(~w(Arusha Dodoma Iringa Mbeya Morogoro Moshi Mwanza Tanga), rem(id * 5, 8)),
+      weight: weight(id),
+      sent: rem(id * 7, 5) > 1
+    }
+  end
+
+  defp weight(id), do: rem(id * 7919, 295) / 10 + 0.5
+
+  def render(assigns) do
+    assigns = assign(assigns, :rows, page(assigns.table, assigns.ids))
+
+    ~H"""
+    <div id={@id} class="w-full p-6">
+      <.data_table
+        id="parcels"
+        label="Parcels"
+        rows={@rows}
+        total={length(@ids)}
+        query={@table}
+        scroll_class="h-96"
+        on_window="window"
+        on_order="order"
+        on_sort="sort"
+        on_select="select"
+        target={@myself}
+      >
+        <:toolbar>
+          <.button id="parcels-go" variant="outline" size="sm" phx-click="go" phx-target={@myself}>
+            Go to row 5000
+          </.button>
+        </:toolbar>
+        <:col :let={p} label="Parcel" sort_key="number">
+          <span class="tabular-nums">{p.number}</span>
+        </:col>
+        <:col :let={p} label="Town" width={160}>{p.town}</:col>
+        <:col :let={p} label="Status" width={140}>
+          <.badge variant={if p.sent, do: "outline", else: "secondary"}>
+            {if p.sent, do: "On its way", else: "Waiting"}
+          </.badge>
+        </:col>
+        <:col :let={p} label="Weight" sort_key="weight" align="end">
+          {"#{p.weight} kg"}
+        </:col>
+      </.data_table>
+    </div>
+    """
+  end
+end
+```
+
+### Safu na safu wima kwa mpangilio wako
+
+Buruta kishikio, au bonyeza Space juu yake na utumie vitufe vya mishale. Agizo lililokwisha kufungwa linabaki la kwanza: seva inakataa jingine.
+
+```elixir
+defmodule MyAppWeb.DataTableOrder do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Badge
+  import MyAppWeb.Components.UI.DataTable
+
+  alias MojaUI.TableQuery
+
+  def mount(socket) do
+    query = TableQuery.new(sort_keys: ~w(customer items), unsort: true)
+    {:ok, assign(socket, table: query, orders: orders(), refused: false)}
+  end
+
+  def handle_event("sort", params, socket),
+    do: {:noreply, update(socket, :table, &TableQuery.sort(&1, params))}
+
+  # The "Table view" button and the grips of the headings send the same event.
+  def handle_event("view", params, socket),
+    do: {:noreply, update(socket, :table, &TableQuery.view(&1, params))}
+
+  def handle_event("order", params, socket) do
+    orders = TableQuery.reorder(socket.assigns.orders, params)
+
+    if hd(orders).packed,
+      do: {:noreply, assign(socket, orders: orders, refused: false)},
+      else: {:noreply, assign(socket, refused: true)}
+  end
+
+  defp orders do
+    [
+      %{id: 1, customer: "Amina Juma", town: "Arusha", items: 4, packed: true},
+      %{id: 2, customer: "Baraka Mushi", town: "Moshi", items: 12, packed: false},
+      %{id: 3, customer: "Neema Komba", town: "Dodoma", items: 1, packed: false},
+      %{id: 4, customer: "Juma Said", town: "Tanga", items: 7, packed: false},
+      %{id: 5, customer: "Rehema Ali", town: "Mbeya", items: 3, packed: false}
+    ]
+  end
+
+  def render(assigns) do
+    ~H"""
+    <div id={@id} class="flex w-full flex-col gap-3 p-6">
+      <.data_table
+        id="orders"
+        label="Orders to pack"
+        rows={@orders}
+        query={@table}
+        columns_movable
+        resizable
+        on_order="order"
+        on_view="view"
+        on_sort="sort"
+        target={@myself}
+      >
+        <:col :let={o} label="Customer" sort_key="customer">
+          {o.customer}
+        </:col>
+        <:col :let={o} label="Town" key="town">{o.town}</:col>
+        <:col :let={o} label="Status" key="status">
+          <.badge variant={if o.packed, do: "outline", else: "secondary"}>
+            {if o.packed, do: "Packed", else: "Waiting"}
+          </.badge>
+        </:col>
+        <:col :let={o} label="Items" sort_key="items" align="end">
+          {o.items}
+        </:col>
+      </.data_table>
+      <p id="orders-refused" role="status" class="min-h-5 text-sm text-destructive">
+        {if @refused, do: "The packed order stays first."}
+      </p>
+    </div>
+    """
+  end
+end
+```
+
+### Mti kwa mpangilio mwingine
+
+Kazi inakwenda pamoja na zilizo chini yake, na inabaki chini ya mzazi wake.
+
+```elixir
+defmodule MyAppWeb.DataTableOrderTree do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.DataTable
+
+  alias MojaUI.TableQuery
+
+  def mount(socket),
+    do: {:ok, assign(socket, table: TableQuery.new(branches: ["build"]), tasks: tasks())}
+
+  def handle_event("branch", params, socket),
+    do: {:noreply, update(socket, :table, &TableQuery.toggle_branch(&1, params))}
+
+  def handle_event("order", params, socket),
+    do: {:noreply, update(socket, :tasks, &TableQuery.reorder(&1, params, children: :tasks))}
+
+  defp tasks do
+    [
+      task("prepare", "Prepare", "Amina", [
+        task("measure", "Measure the plot", "Amina"),
+        task("permit", "Get the permit", "Baraka")
+      ]),
+      task("build", "Build", "Baraka", [
+        task("base", "Lay the base", "Juma"),
+        task("walls", "Walls", "Juma"),
+        task("roof", "Roof", "Baraka")
+      ]),
+      task("open", "Open the shop", "Neema")
+    ]
+  end
+
+  defp task(id, name, who, tasks \\ []), do: %{id: id, name: name, who: who, tasks: tasks}
+
+  def render(assigns) do
+    ~H"""
+    <div id={@id} class="w-full p-6">
+      <.data_table
+        id="tasks"
+        label="Plan"
+        rows={@tasks}
+        query={@table}
+        children={:tasks}
+        on_branch="branch"
+        on_order="order"
+        target={@myself}
+      >
+        <:col :let={t} label="Task">{t.name}</:col>
+        <:col :let={t} label="Who">{t.who}</:col>
+      </.data_table>
+    </div>
+    """
+  end
+end
+```
+
 ### Kulia kwenda kushoto
 
 Safu zinaanzia kulia.
@@ -1106,7 +2774,7 @@ end
 
 ## Kuhusu
 
-Maandishi ya HTML tu, hakuna JavaScript. Seva inamiliki mpangilio, ukurasa na uchaguzi katika `MojaUI.TableQuery` moja; vichwa, visanduku na vitufe vya kurasa vinatuma matukio ambayo inayajibu:
+Seva inamiliki mpangilio, ukurasa na uchaguzi katika `MojaUI.TableQuery` moja; vichwa, visanduku na vitufe vya kurasa vinatuma matukio ambayo inayajibu. Hayo hayahitaji JavaScript; kuandika kwenye seli, kuburuta safu au safu wima, kitufe cha "Mwonekano wa jedwali" na kupakia ukisogeza vinaleta hook moja ya jedwali lenyewe:
 
 ```heex
 <.data_table id="invoices" label="Invoices" rows={@invoices} query={@query}
@@ -1155,6 +2823,78 @@ Uchaguzi unaweza kushika safu ambayo haipo tena, iliyofutwa au kuchujwa. Safu zo
 
 Upau huondoka pamoja na uchaguzi, na fokasi pia. Kitendo kinachoondoa uchaguzi kihamishe fokasi, kwa mfano kwenye kisanduku cha kichwa: `JS.push("archive") |> JS.focus(to: "#invoices-select-all")`.
 
+**Maelezo chini ya safu.** `:detail` inaongeza kitufe kwenye kila safu kinachofungua mstari chini yake, kwa yale yasiyotosha kwenye safu wima. Seva inashika kilicho wazi kwenye query ileile, kwa `on_expand`:
+
+```elixir
+def handle_event("expand", params, socket),
+  do: {:noreply, update(socket, :query, &MojaUI.TableQuery.expand(&1, params))}
+```
+
+Maelezo yaliyo wazi tu ndiyo yanachorwa. Safu ya stream haiwezi kuwa nayo.
+
+**Makundi.** `group_by` inaweka safu chini ya safu ya kila kundi, pamoja na idadi yake, na `subtotal` kwenye safu wima inaipa safu hiyo seli, kutoka safu za kundi:
+
+```heex
+<.data_table … group_by={:region} on_group="group">
+  <:group :let={g}>{region_name(g.key)}</:group>
+  <:col :let={s} label="Income" subtotal={&sum_of_income/1}>{s.income}</:col>
+</.data_table>
+```
+
+Jibu `on_group` kwa `MojaUI.TableQuery.toggle_group/2`. Kundi lililofungwa linabaki na safu yake, idadi na jumla. Makundi yanafuata mpangilio yanavyoonekana kwanza kwenye `rows`; kupanga kunapanga safu ndani ya kila kundi. Ukurasa unahesabu safu, zilizo wazi au la, na kundi linaloendelea lina safu yake tena kwenye ukurasa unaofuata. Kisanduku cha kundi kinachagua safu zake zote, hata za ukurasa mwingine. Kwa `group_sticky` na `scroll_class` safu yake inabaki chini ya kichwa. Ukitumia `total` jedwali linaona ukurasa mmoja tu: toa `group_count`, na `subtotal` inayopokea ufunguo wa kundi kama hoja ya pili.
+
+**Safu chini ya safu.** `children` inataja safu zilizo chini ya safu, kwa kina chochote, kwenye safu wima zilezile. `rows` hapo ni zile za juu, na ukurasa unahesabu hizo. Jibu `on_branch` kwa `MojaUI.TableQuery.toggle_branch/2`. Kitufe cha kichwa cha kwanza kinafungua au kinafunga matawi yote. Kupanga kunapanga kila ngazi peke yake. Kichujio kinaangalia safu za juu tu. Ukiwa na `on_select`, safu yenye safu chini yake inazichagua zote, na inakuwa nusu pale baadhi tu zimechaguliwa. Uchaguzi unashika safu za mwisho wa matawi tu.
+
+**Safu zilizobandikwa.** `row_pinned`, function kutoka safu hadi `"top"` au `"bottom"`, inaweka safu juu au chini ya nyingine kwenye kila ukurasa; kwa `scroll_class` zinabaki zikionekana. Kwa chaguo la mtu mwenyewe weka kitufe kwenye `:action` na ukijibu kwa `MojaUI.TableQuery.pin/2`. Vitufe vya kurasa vinahesabu nyingine, na vinasema ngapi zimebandikwa.
+
+**Mtu achague kuona nini.** `on_view` inaongeza kitufe cha "Mwonekano wa jedwali" mwishoni mwa `:toolbar`: safu wima zipi zionekane na kwa mpangilio gani, urefu wa safu, mistari na milia. Safu wima inahitaji `key` (au `sort_key`), na `always` inazuia isifichwe. Jibu kwa `MojaUI.TableQuery.view/2`. Kilichochaguliwa kinatangulia sifa za jedwali, na kimo ndani ya `MojaUI.TableQuery.to_params/1`: jibu kwa `push_patch/2` ili kiwe kwenye anwani. Kwa `resizable` ukingo wa kichwa unaburutwa, na unapokea vitufe vya mishale. `Enter` au kubofya mara mbili kunaifanya safu wima itoshee yaliyomo. Upana unabaki baada ya patch, na kwa `on_view` seva inautunza.
+
+**Vichujio.** `on_filter` inaongeza safu ya sehemu za kuandika chini ya vichwa, kwa kila safu wima yenye `filter`: `"text"`, au orodha ya chaguo. Jibu kwa `MojaUI.TableQuery.filter/2`. Jedwali linachuja safu lililopewa; ukitumia `total` soma `query.filters` kwenye swali la hifadhidata yako. `:filters` ni nafasi juu ya jedwali kwa vichujio vya aina nyingine. Kwenye kitendo cha `:bulk`, kata uchaguzi kwa `MojaUI.TableQuery.matching/3` kabla ya `MojaUI.TableQuery.keep/2`.
+
+**Kuandika kwenye seli.** Safu wima yenye `editable` na `key` inageuza seli zake kuwa sehemu za kuandika: `"text"`, `"number"`, `"select"` yenye `options`, au `"switch"`. Seva hukagua kila thamani na kuishika kama rasimu, au kuikataa kwa ujumbe; maandishi yaliyokataliwa yanabaki.
+
+```heex
+<.data_table … on_edit="edit" on_save="save" on_discard="discard">
+  <:col :let={g} label="In stock" key="stock" editable="number">{g.stock}</:col>
+</.data_table>
+```
+
+`MojaUI.TableQuery.edit/3` inajibu `on_edit`, na inaonyesha jinsi ya kuhifadhi. Safu zinapangwa kwa kilichohifadhiwa, kwa hiyo safu hairuki wakati unaandika. Kitu kikiwa hakijahifadhiwa safu ina mstari mwanzoni mwake, na kwa `on_save` upau unatoa "Hifadhi" na "Acha mabadiliko". "Hifadhi" inasubiri hadi pasiwe na thamani iliyokataliwa. Safu ya stream haiwezi kuhaririwa.
+
+**Safu zaidi ukisogeza.** `more="ready"` inaweka kitufe cha "Pakia zaidi" baada ya safu ya mwisho, kinachojibonyeza kinapoonekana, ndani ya `scroll_class` na kwenye ukurasa. Bila JavaScript bado ni kitufe. Weka `more` kuwa `"loading"` wakati unasubiri, `"end"` pasipo na zaidi na `"error"` ikishindikana; msomaji wa skrini anasikia kila moja.
+
+**Orodha ndefu.** `on_window` ni kwa safu elfu kumi na zaidi, ndani ya `scroll_class`: ukurasa una safu zilizo karibu na zinazoonekana tu, na jedwali linaomba nyingine mtu anaposogeza. Query inashika ni zipi, na nafasi tupu juu na chini yake inafanya upau wa kusogeza uwe wa kweli:
+
+```elixir
+TableQuery.new(window: 40)
+
+def handle_event("window", params, socket),
+  do: {:noreply, update(socket, :query, &MojaUI.TableQuery.window(&1, params))}
+```
+
+```heex
+<.data_table … query={@query} on_window="window" scroll_class="h-96">
+```
+
+Ukiweka safu zote kwenye `rows` jedwali linazipanga, linazichuja na kuzikata. Kwa orodha ya hifadhidata toa safu za dirisha na `total`, kwa `offset` na `page_size` ya `MojaUI.TableQuery.page_info/2`, kama kwa ukurasa. Mistari ya kijivu inasimama mahali ambapo safu bado hazijafika, na hakuna kinachoruka zinapofika. Safu yenye fokasi ikisogezwa mbali, fokasi inakaa kwenye kisanduku cha kusogeza na kurudi safu inaporudi. Msomaji wa skrini anasikia namba ya kila safu na idadi ya zote.
+
+Kila safu iwe ya mstari mmoja, ili zote ziwe na urefu mmoja; jedwali linaupima. Upana wa safu wima ni ule wa safu za kwanza: toa `width` kwa ile yenye maandishi marefu baadaye. Kisanduku cha kichwa kinachagua orodha nzima, kwa hiyo jibu `on_select` kwa `MojaUI.TableQuery.select/3`. Makundi, `children` na `:detail` haviendi na dirisha, na kivinjari hakichori zaidi ya safu 400,000 hivi kwa njia hii.
+
+**Mpangilio mwingine.** `on_order` inaongeza kishikio kwa kila safu. Mtu anaiburuta, au anabonyeza `Space` na kutumia vitufe vya mishale, na kuiachia kunatuma tukio mara moja:
+
+```elixir
+def handle_event("order", params, socket),
+  do: {:noreply, update(socket, :tasks, &MojaUI.TableQuery.reorder(&1, params))}
+```
+
+Toa safu kwa mpangilio huo. Safu inabaki ilipoachwa hadi seva ijibu, na inarudi jibu likiwa bado na mpangilio wa zamani; kwa hiyo kukataa ni kutofanya kitu. `MojaUI.TableQuery.reorder/3` inaeleza kinachotumwa. Safu inahama kati ya safu za kando yake: chini ya mzazi yuleyule kwa `children`, katika kundi lilelile kwa `group_by`, kwenye ukurasa uleule. Safu wima ikiwa imepangwa, safu hazina mpangilio wake na vishikio havionekani; kwa `TableQuery.new(unsort: true)` kubonyeza kichwa mara ya tatu kunaondoa mpangilio huo.
+
+`columns_movable` inaongeza kishikio kwa kila kichwa. Inatuma `on_view`, kama kitufe cha "Mwonekano wa jedwali", kwa hiyo vyote vina mpangilio mmoja na jibu moja. Safu wima yenye `pinned` inabaki ya kwanza.
+
+**Mwonekano.** `variant="frame"` inaweka safu juu ya paneli iliyoinuka ndani ya sinia tulivu, `:toolbar` ikiwa juu na vitufe vya kurasa chini. `size="sm"` inafupisha safu, `striped` inatia kivuli kila safu ya pili, na `lines` inachora mistari kati ya seli pia (`cells`) au haichori kabisa (`none`).
+
+Kwa `scroll_class="max-h-96"` safu husogea chini ya kichwa kinachobaki. Safu wima yenye `pinned` hubaki ikionekana nyingine zikisogea kando. `foot` kwenye safu wima ni seli yake katika safu ya mwisho, kwa jumla; ikokotoe kutoka safu zote na si ukurasa tu.
+
 **Hali nne.** Jedwali linaonyesha safu zake, `loading`, `error` au, bila safu, `:empty`, zikichorwa na `list_state`. Vitufe vya kurasa na upau hufichwa katika hali tatu za mwisho.
 
 **Skrini nyembamba.** Chini ya 640 px kila safu ni kadi: safu wima ya kwanza ni kichwa chake (au ile yenye `mobile="title"`), nyingine kila moja ni mstari wenye jina lake, na `mobile="hidden"` inaondoa safu wima. Vitufe vya kupanga na kisanduku cha "chagua zote" vinabaki juu ya kadi.
@@ -1179,6 +2919,31 @@ Upau huondoka pamoja na uchaguzi, na fokasi pia. Kitendo kinachoondoa uchaguzi k
 | `on_sort` | `any` | `nil` | jina la tukio au `%JS{}`. Inatuma `key`. |
 | `on_page` | `any` | `nil` | jina la tukio au `%JS{}`. Inatuma `page`. |
 | `on_select` | `any` | `nil` | jina la tukio au `%JS{}`. Inatuma `id`, `ids` au `none`. Inaongeza visanduku. |
+| `on_expand` | `any` | `nil` | jina la tukio au `%JS{}` ya kitufe kinachofungua `:detail` ya safu. Inatuma `id`. |
+| `group_by` | `any` | `nil` | ufunguo au function kutoka safu hadi kundi lake. |
+| `on_group` | `any` | `nil` | jina la tukio au `%JS{}` ya kitufe kinachofungua na kufunga kundi. Inatuma `group` au `all`. |
+| `group_count` | `any` | `nil` | function kutoka ufunguo wa kundi hadi idadi ya safu zake, kwa jedwali lenye `total`. |
+| `group_sticky` | `boolean` | `false` | pamoja na `scroll_class`, safu ya kundi inabaki ikionekana safu zake zikisogea. |
+| `children` | `any` | `nil` | ufunguo au function kutoka safu hadi safu zilizo chini yake. |
+| `on_branch` | `any` | `nil` | jina la tukio au `%JS{}` ya kitufe kinachofungua na kufunga safu zilizo chini ya safu. Inatuma `id` au `all`. Bila hiyo zinaonekana daima. |
+| `guides` | `boolean` | `true` | inachora mstari kwenye kila tawi lililo wazi. |
+| `row_pinned` | `any` | `nil` | function kutoka safu hadi `"top"`, `"bottom"` au `nil`. Kawaida ni zilizobandikwa kwenye `query`. |
+| `on_view` | `any` | `nil` | jina la tukio au `%JS{}`. Inaongeza kitufe cha "Mwonekano wa jedwali". |
+| `on_filter` | `any` | `nil` | jina la tukio au `%JS{}` ya safu ya vichujio chini ya vichwa. Inatuma `filter`. |
+| `on_edit` | `any` | `nil` | jina la tukio au `%JS{}` ya safu wima zenye `editable`. Inatuma `id`, `column`, `value` na `was`. |
+| `on_save` | `any` | `nil` | jina la tukio au `%JS{}` ya "Hifadhi" kwenye upau unaoonekana thamani ikiwa haijahifadhiwa. |
+| `on_discard` | `any` | `nil` | jina la tukio au `%JS{}` ya "Acha mabadiliko" kwenye upau huo. |
+| `resizable` | `boolean` | `false` | upana wa safu wima unabadilika kwa kuburuta ukingo wa kichwa chake, au kwa vitufe vya mishale. |
+| `on_window` | `any` | `nil` | jina la tukio au `%JS{}` kwa orodha ndefu: safu zilizo karibu na zinazoonekana tu zimo kwenye ukurasa. Inatuma `first` na `count`. Inahitaji `scroll_class` na `query` yenye `:window`. |
+| `on_order` | `any` | `nil` | jina la tukio au `%JS{}`. Inaongeza kishikio kwa kila safu, kuiweka mahali pengine. Inatuma `item`, `index`, `parent`, `before` na `after`. Jibu kwa `MojaUI.TableQuery.reorder/3`. |
+| `columns_movable` | `boolean` | `false` | inaongeza kishikio kwa kila kichwa, kuiweka safu wima mahali pengine. Inahitaji `on_view`. |
+| `more` | `nil \| "ready" \| "loading" \| "end" \| "error"` | `nil` | safu baada ya ya mwisho: `ready`, `loading`, `end` au `error`. |
+| `on_more` | `any` | `nil` | jina la tukio au `%JS{}` inayoleta safu zaidi. |
+| `variant` | `"default" \| "frame"` | `"default"` | `default` au `frame`: safu juu ya paneli iliyoinuka ndani ya sinia tulivu. |
+| `size` | `"default" \| "sm"` | `"default"` | `sm` ina safu fupi. |
+| `striped` | `boolean` | `false` | inatia kivuli kila safu ya pili. |
+| `lines` | `"rows" \| "cells" \| "none"` | `"rows"` | mistari kati ya safu (`rows`), pia kati ya safu wima (`cells`), au bila (`none`). |
+| `scroll_class` | `any` | `nil` | urefu, kama `max-h-96`: safu husogea ndani yake chini ya kichwa kinachobaki. |
 | `loading` | `boolean` | `false` | inaonyesha safu za muda. |
 | `error` | `any` | `nil` | ujumbe unaoonyeshwa mahali pa safu, au `true` kwa ujumbe wa kawaida uliotafsiriwa. |
 | `on_retry` | `any` | `nil` | jina la tukio au `%JS{}` ya kitufe cha "Jaribu tena" cha `error`. |
@@ -1188,7 +2953,11 @@ Upau huondoka pamoja na uchaguzi, na fokasi pia. Kitendo kinachoondoa uchaguzi k
 
 | Nafasi | Sifa | Maelezo |
 | --- | --- | --- |
-| `col` (Inahitajika) | `label`, `sort_key`, `field`, `align`, `mobile`, `class` | safu wima. `:let` inatoa safu. Sifa zake: `label`, `sort_key`, `field`, `align`, `mobile` na `class`. |
+| `col` (Inahitajika) | `label`, `sort_key`, `field`, `align`, `mobile`, `foot`, `pinned`, `key`, `always`, `subtotal`, `filter`, `editable`, `options`, `width`, `class` | safu wima. `:let` inatoa safu. Sifa zake: `label`, `key`, `sort_key`, `field`, `align`, `mobile`, `foot`, `pinned`, `always`, `subtotal`, `filter`, `editable`, `options`, `width` na `class`. |
+| `group` |  | kichwa cha kundi. `:let` inatoa `%{key:, count:, rows:}`. |
+| `filters` |  | nafasi kati ya `toolbar` na jedwali kwa vichujio vyako mwenyewe. |
+| `toolbar` |  | kilicho juu ya jedwali: kichwa, utafutaji, kitufe. |
+| `detail` |  | mstari unaofunguka chini ya safu. `:let` inatoa safu. Inahitaji `on_expand`. |
 | `action` |  | vidhibiti vya safu, katika safu wima ya mwisho. `:let` inatoa safu. |
 | `bulk` |  | vitendo kwa safu zilizochaguliwa. `:let` inatoa funguo zake. |
 | `empty` | `title`, `description`, `icon` | cha kuonyesha bila safu: `title`, `description`, `icon`, na kitendo ndani yake. |
@@ -1199,7 +2968,19 @@ Mtindo: Table
 
 | Kitufe | Kitendo |
 | --- | --- |
-| `Tab` | Huhama kati ya vitufe vya kupanga, visanduku, kiungo au kitufe cha seli ya kichwa, vidhibiti vya ndani ya seli na vitufe vya kurasa |
+| `Tab` | Huhama kati ya vitufe vya kupanga, visanduku, vitufe vya maelezo, kiungo au kitufe cha seli ya kichwa, vidhibiti vya ndani ya seli na vitufe vya kurasa. Kwenye seli unayoandika, huweka thamani na kufungua inayofuata |
 | `Enter` | Kwenye kiungo au kitufe cha seli ya kichwa, hufungua safu |
 | `Enter`, `Space` | Kwenye kitufe cha kupanga, hupanga kwa safu wima hiyo, kisha hubadilisha mwelekeo |
+| `Enter`, `Space` | Kwenye kitufe cha maelezo, hufungua au hufunga mstari chini ya safu |
 | `Space` | Kwenye kisanduku, huchagua safu au safu zote za ukurasa |
+| `Enter`, `Space` | Kwenye kitufe cha kundi au cha safu yenye safu chini yake, huzifungua au huzifunga |
+| `Enter`, `F2` | Kwenye seli inayoweza kubadilishwa, huifungua kwa kuandika |
+| `Enter` | Unapoandika kwenye seli, huweka thamani na kuifunga |
+| `Escape` | Unapoandika kwenye seli, huacha badiliko; kwenye "Mwonekano wa jedwali", huifunga |
+| `ArrowLeft`, `ArrowRight` | Kwenye ukingo wa kichwa, hupunguza au huongeza upana wa safu wima; kwa `Shift` hatua kubwa zaidi |
+| `Home` | Kwenye ukingo wa kichwa, hufanya safu wima iwe nyembamba kabisa |
+| `Space`, `Enter` | Kwenye kishikio, huchukua safu au safu wima; tena, huiweka chini |
+| `ArrowUp`, `ArrowDown` | Huhamisha safu iliyoshikwa juu au chini |
+| `ArrowLeft`, `ArrowRight` | Huhamisha safu wima iliyoshikwa kando |
+| `Home`, `End` | Huhamisha kilichoshikwa hadi nafasi ya kwanza au ya mwisho |
+| `Escape`, `Tab` | Hurudisha kilichoshikwa mahali pake |

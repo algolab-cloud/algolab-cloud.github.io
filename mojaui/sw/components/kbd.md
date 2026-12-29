@@ -248,6 +248,52 @@ defmodule MyAppWeb.KbdInputGroup do
 end
 ```
 
+### Ukubwa na nyuso
+
+Ukubwa wa aina tatu, mstari, na kitufe kilichoinuka. Shikilia K kwenye kibodi yako na cha mwisho kinazama.
+
+```elixir
+defmodule MyAppWeb.KbdLooks do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Kbd
+
+  @impl true
+  def mount(socket), do: {:ok, assign(socket, :held, false)}
+
+  # A key that is held down repeats, so only a change is worth an answer.
+  @impl true
+  def handle_event("down", %{"key" => key}, socket) when key in ["k", "K"],
+    do: {:noreply, assign(socket, :held, true)}
+
+  def handle_event("up", %{"key" => key}, socket) when key in ["k", "K"],
+    do: {:noreply, assign(socket, :held, false)}
+
+  def handle_event(_event, _params, socket), do: {:noreply, socket}
+
+  @impl true
+  def render(assigns) do
+    ~H"""
+    <div
+      id={@id}
+      class="grid justify-items-center gap-5"
+      phx-window-keydown="down"
+      phx-window-keyup="up"
+      phx-target={@myself}
+    >
+      <div :for={variant <- ["default", "outline", "raised"]} class="flex items-center gap-3">
+        <.kbd :for={size <- ["sm", "default", "lg"]} variant={variant} size={size}>{"Esc"}</.kbd>
+      </div>
+      <p class="flex items-center gap-2 text-sm">
+        Hold
+        <.kbd id={"#{@id}-key"} variant="raised" size="lg" pressed={@held}>{"K"}</.kbd>
+      </p>
+    </div>
+    """
+  end
+end
+```
+
 ### Kulia kwenda kushoto
 
 Majina ya vitufe yanabaki yalivyo huku sentensi ikisomwa kulia kwenda kushoto.
@@ -286,12 +332,23 @@ Kitufe chenye aikoni tu hakina maandishi kwa kisoma-skrini, kwa hiyo kipe `label
 
 `kbd_group` yenyewe ni `<kbd>`, kwa hiyo mchanganyiko unasomeka kama pembejeo moja, kama HTML inavyoeleza.
 
+`size` ni `sm`, `default` au `lg`. `variant` ni uso: `outline` una mstari, na `raised` unaonekana kama kitufe unachoweza kubonyeza. `pressed` huonyesha kitufe kikiwa kimeshikiliwa, kwa kidokezo kinachojibu mtu anachoandika: seva ndiyo inayoiweka, na kitufe cha `raised` huzama.
+
+```heex
+<.kbd variant="raised" pressed={@key == "k"}>K</.kbd>
+```
+
+`pressed` ni mwonekano tu. Haimwambii kisoma-skrini chochote.
+
 ## Marejeo ya API
 
 ### `<.kbd>`
 
 | Sifa | Aina | Chaguo-msingi | Maelezo |
 | --- | --- | --- | --- |
+| `variant` | `"default" \| "outline" \| "raised"` | `"default"` | uso: `default` (tulivu), `outline` (mstari) au `raised` (kitufe kilichoinuka). |
+| `size` | `"sm" \| "default" \| "lg"` | `"default"` | kimo: `sm` (18 px), `default` (20 px) au `lg` (28 px). |
+| `pressed` | `boolean` | `false` | huonyesha kitufe kikiwa kimeshikiliwa. Ni mwonekano tu. |
 | `label` | `string` | `nil` | maandishi kwa kisoma-skrini, badala ya aikoni. Hayaonekani kwa macho. Yaweke kitufe kikionyesha aikoni tu. |
 | `class` | `any` | `nil` | madarasa ya ziada. Yanaunganishwa na ya kijenzi, na yako yanashinda. |
 | `rest` | `global` | `—` | sifa nyingine zinazopelekwa kwenye `kbd`. |

@@ -302,6 +302,67 @@ defmodule MyAppWeb.PaginationPatch do
 end
 ```
 
+### Kutoka kwenye idadi ya kurasa
+
+Kijenzi kinaamua kurasa za kuonyesha. Mishale inabaki mahali pake.
+
+```elixir
+defmodule MyAppWeb.PaginationPages do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Pagination
+
+  @impl true
+  def mount(socket), do: {:ok, assign(socket, page: 4, step: 2)}
+
+  @impl true
+  def handle_event("page", %{"page" => page}, socket),
+    do: {:noreply, assign(socket, :page, String.to_integer(page))}
+
+  def handle_event("step", %{"page" => page}, socket),
+    do: {:noreply, assign(socket, :step, String.to_integer(page))}
+
+  defp look("numbers"), do: "numbers"
+  defp look("segmented"), do: "in a tray"
+  defp look("compact"), do: "short"
+  defp look("dots"), do: "dots"
+
+  @impl true
+  def render(assigns) do
+    ~H"""
+    <div id={@id} class="grid w-full justify-items-center gap-6">
+      <.pagination
+        :for={variant <- ["numbers", "segmented", "compact"]}
+        id={"#{@id}-#{variant}"}
+        label={gettext("Pages, %{look}", look: look(variant))}
+      >
+        <.pagination_pages
+          page={@page}
+          count={12}
+          variant={variant}
+          size="sm"
+          on_page="page"
+          target={@myself}
+        />
+      </.pagination>
+      <.pagination
+        id={"#{@id}-dots"}
+        label={gettext("Pages, %{look}", look: look("dots"))}
+      >
+        <.pagination_pages
+          page={@step}
+          count={5}
+          variant="dots"
+          on_page="step"
+          target={@myself}
+        />
+      </.pagination>
+    </div>
+    """
+  end
+end
+```
+
 ### Kulia kwenda kushoto
 
 Iliyotangulia inakaa kulia na mishale inageuka.
@@ -356,6 +417,20 @@ Maandishi ya HTML tu, hakuna JavaScript. Sehemu ni za shadcn/ui new-york v4, na 
 Kiungo cha kilichotangulia au kinachofuata kisicho na pa kwenda kinakuwa `disabled`: kinabaki mahali pake, kinapoteza `href`, na kina `role="link"` na `aria-disabled="true"`, kwa hiyo hakipati kitovu wala hakifuatwi. Maneno "Iliyotangulia" na "Inayofuata" yanafichwa kwenye skrini nyembamba; kiungo kinabaki na jina lake kwa teknolojia saidizi.
 
 Nukta tatu zina maandishi yaliyofichwa "Kurasa zaidi". Kuamua ni kurasa zipi zionyeshwe ni kazi ya mwito: kijenzi hiki kinachora tu kile unachokipa.
+
+### Kutoka kwenye idadi ya kurasa
+
+`pagination_pages` huamua kurasa za kuonyesha, na huchora yote:
+
+```heex
+<.pagination>
+  <.pagination_pages page={@page} count={@count} path={&("?page=" <> to_string(&1))} />
+</.pagination>
+```
+
+Safu huweka idadi yake ya nafasi, kwa hiyo iliyotangulia na inayofuata hubaki mahali pake. Ukiwa na `on_page` badala ya `path` hutuma tukio hilo lenye `page`, kama `data_table`.
+
+`variant` huchagua mwonekano: `numbers`; `segmented`, sinia ambamo alama ya ukurasa wa sasa huteleza hadi unaofuata; `compact`, "Ukurasa wa 2 kati ya 9" kati ya mishale miwili; au `dots`, kwa kurasa chache.
 
 ## Marejeo ya API
 
@@ -449,6 +524,21 @@ Nukta tatu zina maandishi yaliyofichwa "Kurasa zaidi". Kuamua ni kurasa zipi zio
 | `label` | `string` | `nil` | maandishi yaliyofichwa. Kawaida ni neno lililotafsiriwa la "Kurasa zaidi". |
 | `class` | `any` | `nil` | madarasa ya ziada. |
 | `rest` | `global` | `—` | sifa nyingine zinazopelekwa kwenye `<span>`. |
+
+### `<.pagination_pages>`
+
+| Sifa | Aina | Chaguo-msingi | Maelezo |
+| --- | --- | --- | --- |
+| `page` (Inahitajika) | `integer` | `—` | ukurasa wa sasa, kuanzia 1. |
+| `count` (Inahitajika) | `integer` | `—` | idadi ya kurasa. |
+| `path` | `any` | `nil` | kazi kutoka ukurasa hadi njia, ambayo viungo husasisha LiveView kwenda huko. |
+| `on_page` | `any` | `nil` | jina la tukio au `%JS{}`, badala ya `path`. Hutuma `page`. |
+| `target` | `any` | `nil` | `phx-target` ya `on_page`. |
+| `variant` | `"numbers" \| "segmented" \| "compact" \| "dots"` | `"numbers"` | mwonekano: `numbers`, `segmented`, `compact` au `dots`. |
+| `siblings` | `integer` | `1` | kurasa ngapi zionekane kila upande wa ukurasa wa sasa. |
+| `size` | `"default" \| "sm"` | `"default"` | `default` (36 px) au `sm` (32 px). |
+| `class` | `any` | `nil` | madarasa ya ziada kwenye orodha. |
+| `rest` | `global` | `—` | sifa nyingine zinazopelekwa kwenye orodha. |
 
 ## Kibodi
 

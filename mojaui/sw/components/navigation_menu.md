@@ -679,6 +679,56 @@ defmodule MyAppWeb.NavigationMenuServerState do
 end
 ```
 
+### Mwendo chini ya kielekezi
+
+Kwenye paneli, viungo vyenye kichwa na maandishi vinaweza kupanda kidogo, au kusogeza mshale wao.
+
+```elixir
+defmodule MyAppWeb.NavigationMenuHover do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.NavigationMenu
+  import MyAppWeb.Components.UI.Icon
+
+  @impl true
+  def render(assigns) do
+    ~H"""
+    <div id={@id} class="flex w-full justify-center">
+      <.navigation_menu id="nav-hover" label="Sections">
+        <.navigation_menu_list for="nav-hover">
+          <.navigation_menu_item for="nav-hover" value="orders">
+            <.navigation_menu_trigger for="nav-hover" value="orders">
+              Orders
+            </.navigation_menu_trigger>
+            <.navigation_menu_content for="nav-hover" value="orders">
+              <ul class="grid w-72 gap-2">
+                <li>
+                  <.navigation_menu_link for="nav-hover" href="#lift" hover="lift">
+                    <span class="font-medium">Overview</span>
+                    <span class="text-muted-foreground">
+                      Added to the main account
+                    </span>
+                  </.navigation_menu_link>
+                </li>
+                <li>
+                  <.navigation_menu_link for="nav-hover" href="#nudge" hover="nudge">
+                    <span class="flex items-center gap-1 font-medium">
+                      Help
+                      <.icon name="arrow-right" class="rtl:-scale-x-100" />
+                    </span>
+                  </.navigation_menu_link>
+                </li>
+              </ul>
+            </.navigation_menu_content>
+          </.navigation_menu_item>
+        </.navigation_menu_list>
+      </.navigation_menu>
+    </div>
+    """
+  end
+end
+```
+
 ### Kulia kwenda kushoto
 
 Orodha inaanzia kulia na paneli zinafuata.
@@ -770,6 +820,10 @@ Kwa kawaida kila paneli ni kisanduku chake, kwenye safu ya juu kabisa, kimewekwa
 
 `current` kwenye `navigation_menu_link` huweka alama kwenye kiungo cha ukurasa unaoonyeshwa: kinapata `aria-current="page"` na mtindo wa rangi ya msisitizo. Kiweke kutoka kwenye njia (`current={@live_action == :start}`); kinafuata `patch` au `navigate` bila paneli kufungwa. Kufuata kiungo hufunga menyu.
 
+### Viungo vinavyosogea
+
+`hover` kwenye `navigation_menu_link` ni ya kiungo chenye kichwa na maandishi ndani ya paneli: `lift` hukiinua kidogo, na `nudge` husogeza mshale ambao ni ikoni yake ya mwisho. Kitovu cha kibodi hufanya vivyo hivyo.
+
 ## Marejeo ya API
 
 ### `<.navigation_menu>`
@@ -856,6 +910,7 @@ Kwa kawaida kila paneli ni kisanduku chake, kwenye safu ya juu kabisa, kimewekwa
 | `navigate` | `string` | `—` | kama kwenye `Phoenix.Component.link/1`. |
 | `patch` | `string` | `—` | kama kwenye `Phoenix.Component.link/1`. |
 | `href` | `string` | `—` | kama kwenye `Phoenix.Component.link/1`. |
+| `hover` | `"none" \| "lift" \| "nudge"` | `"none"` | mwendo chini ya kielekezi: `none`, `lift` au `nudge`. |
 | `close_on_select` | `boolean` | `nil` | kama kufuata kiungo kunafunga menyu. Ya UI SDK yenyewe: ndiyo. |
 | `class` | `any` | `nil` | madarasa ya ziada kwenye `<a>`. Kiungo cha ngazi ya juu kinatoa `navigation_menu_trigger_style()`. |
 | `rest` | `global` | `—` | sifa nyingine kwenye `<a>`. |

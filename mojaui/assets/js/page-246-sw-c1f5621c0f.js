@@ -1,1 +1,0 @@
-MojaRT.texts("sw","examples",[["","30 days","Siku 30"],["","7 days","Siku 7"],["","Calls answered","Simu zilizopokelewa"],["","Period","Kipindi"]]),MojaRT.texts("sw","moja_ui",[["","Period","Kipindi"]]),MojaRT.texts("sw","pages",[["","Period","Kipindi"]]);

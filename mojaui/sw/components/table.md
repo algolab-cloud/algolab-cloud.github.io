@@ -391,6 +391,108 @@ defmodule MyAppWeb.TableCaption do
 end
 ```
 
+### Mistari mifupi chini ya kichwa kinachobaki
+
+Mistari mifupi yenye kivuli inayosogea chini ya kichwa chake.
+
+```elixir
+defmodule MyAppWeb.TableLooks do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Table
+
+  @impl true
+  def render(assigns) do
+    ~H"""
+    <div id={@id} class="w-full max-w-lg overflow-hidden rounded-md border">
+      <.table
+        size="sm"
+        striped
+        sticky
+        lines="none"
+        container_class="max-h-56"
+        label="Orders"
+      >
+        <.table_header>
+          <.table_row class="hover:bg-transparent">
+            <.table_head class="ps-4">Order number</.table_head>
+            <.table_head class="pe-4 text-end">Amount</.table_head>
+          </.table_row>
+        </.table_header>
+        <.table_body>
+          <.table_row :for={n <- 1..14}>
+            <.table_cell class="ps-4">{"A-#{1040 + n}"}</.table_cell>
+            <.table_cell class="pe-4 text-end tabular-nums">
+              {rem(n * 37, 90) + 10}{",000"}
+            </.table_cell>
+          </.table_row>
+        </.table_body>
+      </.table>
+    </div>
+    """
+  end
+end
+```
+
+### Mstari unaoingia
+
+Ni mstari unaoongezwa ukiwa unatazama tu unaoingia. Ya kwanza ipo tu.
+
+```elixir
+defmodule MyAppWeb.TableEnter do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Table
+  import MyAppWeb.Components.UI.Button
+
+  @impl true
+  def mount(socket) do
+    {:ok,
+     socket
+     |> assign(:next, 3)
+     |> stream_configure(:calls, dom_id: &"enter-call-#{&1.id}")
+     |> stream(:calls, [%{id: 2, minutes: 7, new: false}, %{id: 1, minutes: 4, new: false}])}
+  end
+
+  @impl true
+  def handle_event("add", _params, socket) do
+    n = socket.assigns.next
+    call = %{id: n, minutes: rem(n * 3, 11) + 1, new: true}
+    {:noreply, socket |> assign(:next, n + 1) |> stream_insert(:calls, call, at: 0)}
+  end
+
+  @impl true
+  def render(assigns) do
+    ~H"""
+    <div id={@id} class="grid w-full max-w-md gap-3">
+      <.button
+        id={"#{@id}-add"}
+        variant="outline"
+        size="sm"
+        class="justify-self-start"
+        phx-click="add"
+        phx-target={@myself}
+      >Add a call</.button>
+      <.table label="Calls">
+        <.table_header>
+          <.table_row>
+            <.table_head>Call</.table_head>
+            <.table_head class="text-end">Minutes</.table_head>
+          </.table_row>
+        </.table_header>
+        <.table_body id={"#{@id}-rows"} phx-update="stream">
+          <.table_row :for={{dom_id, call} <- @streams.calls} id={dom_id} enter={call.new}>
+            <.table_cell>{gettext("Call %{n}", n: call.id)}</.table_cell>
+            <.table_cell class="text-end tabular-nums">{call.minutes}</.table_cell>
+          </.table_row>
+        </.table_body>
+      </.table>
+    </div>
+    """
+  end
+end
+```
+
 ### Kulia kwenda kushoto
 
 Nguzo zinaanzia kulia.
@@ -452,6 +554,15 @@ Maandishi ya HTML tu, hakuna JavaScript. `table/1` inaweka `<table>` ndani ya ko
 
 Namba zinapangika sawa ukiweka darasa la `tabular-nums` kwenye seli zake (na `text-end` ili zikae mwisho wa safu wima). Mstari uliochaguliwa una `data-state="selected"`, unaoupa rangi ya `bg-muted`; mstari hauna `aria-selected`, kwa sababu mstari wa jedwali hauchaguliwi wenyewe. Taja uteuzi kwa kisanduku cha kuteua ndani ya mstari.
 
+`size` ni kimo cha mistari (`sm`, `default`, `lg`), `striped` hutia kivuli kila mstari wa pili, na `lines` huchora mistari kati ya seli pia (`cells`), au haichori kabisa (`none`). `sticky` hubakiza kichwa kikionekana mistari ikisogea chini yake; lipe kontena kimo, na taja uso ikiwa si wa ukurasa:
+
+```heex
+<.table size="sm" striped sticky container_class="max-h-96">…</.table>
+<.table sticky class="[--table-surface:var(--card)]" container_class="max-h-96">…</.table>
+```
+
+`enter` kwenye `table_row` hufanya mstari huo uingie unapoongezwa. Iweke tu kwenye mstari unaofika mtu akiwa anatazama, kama ule unaowekwa na `stream_insert/3`, si kwenye mistari ambayo ukurasa unaanza nayo.
+
 ## Marejeo ya API
 
 ### `<.table>`
@@ -459,6 +570,11 @@ Namba zinapangika sawa ukiweka darasa la `tabular-nums` kwenye seli zake (na `te
 | Sifa | Aina | Chaguo-msingi | Maelezo |
 | --- | --- | --- | --- |
 | `label` | `string` | `nil` | hutaja kontena linalosogea na kulifanya lifikiwe kwa Tab, ili vitufe vya mishale visogeze jedwali lililo pana kuliko skrini. Iweke kama hakuna seli yenye kiungo au kidhibiti. |
+| `size` | `"sm" \| "default" \| "lg"` | `"default"` | kimo cha mistari: `sm`, `default` au `lg`. |
+| `striped` | `boolean` | `false` | hutia kivuli kila mstari wa pili. |
+| `lines` | `"rows" \| "cells" \| "none"` | `"rows"` | mistari kati ya safu (`rows`), na kati ya seli pia (`cells`), au hakuna (`none`). |
+| `sticky` | `boolean` | `false` | kichwa hubaki mistari ikisogea. Inahitaji kimo kwenye `container_class`. |
+| `container_class` | `any` | `nil` | madarasa ya kisanduku kinachosogea, kwa mfano `max-h-96` ili jedwali lisogee chini ndani yake pia. |
 | `class` | `any` | `nil` | madarasa ya ziada, kwenye `<table>`. Yanaunganishwa na ya kijenzi, na yako yanashinda. |
 | `rest` | `global` | `—` | sifa nyingine zinazopelekwa kwenye `<table>`. |
 
@@ -503,6 +619,7 @@ Namba zinapangika sawa ukiweka darasa la `tabular-nums` kwenye seli zake (na `te
 
 | Sifa | Aina | Chaguo-msingi | Maelezo |
 | --- | --- | --- | --- |
+| `enter` | `boolean` | `false` | mstari huingia unapoongezwa. Kwa mstari unaofika baadaye, kama kutoka kwenye mkondo. |
 | `class` | `any` | `nil` | madarasa ya ziada. |
 | `rest` | `global` | `—` | sifa nyingine zinazopelekwa kwenye `<tr>`: `data-state`, `id`, `phx-*`. |
 

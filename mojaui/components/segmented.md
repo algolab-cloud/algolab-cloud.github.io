@@ -192,7 +192,8 @@ path.
 `segmented_tabs/1` with `:patch` on every item is a `<nav>` of links; the chosen
 one has `aria-current="page"`. Without `:patch` it is a group of buttons that send
 `on_change` with `value`, and the chosen one has `aria-pressed="true"`.
-`label` names the nav or the group and is required.
+`label` names the nav or the group and is required. A button that sends more than its
+value takes its own attributes as `:rest`, such as `%{"phx-value-view": "week"}`.
 
     <.segmented_tabs label="Calls" value="all"
       items={[%{value: "all", label: "All", patch: "?v=all"},

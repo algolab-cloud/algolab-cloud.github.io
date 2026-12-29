@@ -1,6 +1,6 @@
 # Button
 
-Kitufe, au kiungo kinachofanana na kitufe, chenye aina sita, ukubwa nane na hali ya kupakia.
+Kitufe, au kiungo kinachofanana na kitufe, chenye aina sita, ukubwa nane, hali ya kupakia na maneno yanayotoa taarifa.
 
 ```elixir
 defmodule MyAppWeb.ButtonDemo do
@@ -35,6 +35,8 @@ mix moja_ui.add button
 ```
 
 `variant` na `size` huchagua mwonekano; `loading` inaonyesha kizunguko.
+
+Tumia `state` mtu anaposubiri jibu, kwa mfano baada ya Hifadhi: maneno husema kinachoendelea na jinsi kilivyoisha. Irudishe `idle` baada ya sekunde mbili hivi. Kwa kazi ndefu zaidi, au isiyohitaji kusubiriwa, tumia toast.
 
 ## Ufikikaji
 
@@ -291,6 +293,73 @@ defmodule MyAppWeb.ButtonLoading do
 end
 ```
 
+### Kitufe kinachotoa taarifa
+
+state hubadilisha maneno papo hapo, na upana wa kitufe haubadiliki.
+
+```elixir
+defmodule MyAppWeb.ButtonStates do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Button
+  import MyAppWeb.Components.UI.Icon
+
+  @impl true
+  def mount(socket), do: {:ok, assign(socket, save: "idle", send: "idle")}
+
+  # The "work" is a timer: what the button says follows the server.
+  @impl true
+  def update(%{step: {button, state}} = assigns, socket) do
+    if state != "idle", do: next(assigns.id, button, "idle", 1800)
+    {:ok, assign(socket, button, state)}
+  end
+
+  def update(assigns, socket), do: {:ok, assign(socket, assigns)}
+
+  @impl true
+  def handle_event("save", _params, socket) do
+    next(socket.assigns.id, :save, "success", 1400)
+    {:noreply, assign(socket, save: "loading")}
+  end
+
+  def handle_event("send", _params, socket) do
+    next(socket.assigns.id, :send, "error", 1400)
+    {:noreply, assign(socket, send: "loading")}
+  end
+
+  defp next(id, button, state, after_ms),
+    do: send_update_after(__MODULE__, [id: id, step: {button, state}], after_ms)
+
+  @impl true
+  def render(assigns) do
+    ~H"""
+    <div id={@id} class="flex flex-wrap items-center gap-4 p-6">
+      <.button
+        id="button-state-save"
+        state={@save}
+        loading_label="Saving"
+        phx-click="save"
+        phx-target={@myself}
+      >
+        Save changes
+      </.button>
+      <.button
+        id="button-state-send"
+        variant="outline"
+        state={@send}
+        loading_label="Sending"
+        error_label="Not sent"
+        phx-click="send"
+        phx-target={@myself}
+      >
+        <.icon name="send" />Send receipt
+      </.button>
+    </div>
+    """
+  end
+end
+```
+
 ### Kundi la vitufe
 
 Vitendo vinavyohusiana vilivyounganishwa kuwa kidhibiti kimoja.
@@ -372,6 +441,33 @@ defmodule MyAppWeb.ButtonVariants do
 end
 ```
 
+### Mwendo chini ya kielekezi
+
+Mshale wa kwenda mbele, na wa kurudi nyuma. Weka kielekezi juu yake, au tumia Tab.
+
+```elixir
+defmodule MyAppWeb.ButtonHover do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Button
+  import MyAppWeb.Components.UI.Icon
+
+  @impl true
+  def render(assigns) do
+    ~H"""
+    <div id={@id} class="flex flex-wrap items-center justify-center gap-3 p-6">
+      <.button variant="outline" hover="nudge-back">
+        <.icon name="arrow-left" class="rtl:-scale-x-100" />Back
+      </.button>
+      <.button hover="nudge">
+        Next step<.icon name="arrow-right" class="rtl:-scale-x-100" />
+      </.button>
+    </div>
+    """
+  end
+end
+```
+
 ### Kulia kwenda kushoto
 
 Ikoni zinabaki upande wa mwanzo na mishale inageuka.
@@ -411,9 +507,19 @@ Maandishi ya HTML tu, hakuna JavaScript. Linatoa `<button>`, au kiungo ukiweka `
 
 Kiungo kilichozimwa hakina `href` na kina `aria-disabled="true"`, kwa sababu kiungo hakina hali ya `disabled`. Ukiweka `loading`, kitufe kinazimwa, kinapata `aria-busy="true"`, na mbele ya maudhui kunaonekana kiashiria cha kuzunguka na neno "Inapakia" (kwa wasomaji wa skrini tu).
 
+Kwa kazi inayofanywa na seva, `state` hukifanya kitufe kitoe taarifa. Maneno hubadilika papo hapo, kutoka yako hadi "Inapakia", kisha "Imekamilika" au "Imeshindwa", na upana wa kitufe hubaki ule wa neno refu zaidi. Seva ndiyo huweka hali, na huirudisha `idle` jibu likishasomwa:
+
+```heex
+<.button state={@save} loading_label="Inahifadhi" phx-click="save">Hifadhi mabadiliko</.button>
+```
+
+Kitufe hupungua kidogo kinapobonyezwa. `--motion: 0` kwenye mandhari, au mpangilio wa mtu wa kupunguza mwendo, huzima miendo yote miwili.
+
 Ukubwa wa aikoni (`icon`, `icon-xs`, `icon-sm`, `icon-lg`) hauna maandishi yanayoonekana, kwa hiyo `label` inahitajika: inakuwa `aria-label`. Ukiisahau, kuonyesha kitufe kunatoa `ArgumentError`.
 
 `button_variants/1` inarudisha madarasa yale yale kama maandishi, ili kijenzi kingine (kiungo cha kurasa, kitendo cha dirisha) kiyatumie.
+
+`hover="nudge"` husogeza ikoni ya mwisho kidogo mbele kielekezi au kitovu cha kibodi kikiwa kwenye kitufe, kwa mshale wa kwenda mbele. `nudge-back` husogeza ya kwanza kurudi nyuma. Zote hugeuka kwenye maandishi ya kulia kwenda kushoto.
 
 ## Marejeo ya API
 
@@ -424,10 +530,15 @@ Ukubwa wa aikoni (`icon`, `icon-xs`, `icon-sm`, `icon-lg`) hauna maandishi yanay
 | `type` | `"button" \| "submit" \| "reset"` | `"button"` | aina ya `<button>`: `button` (kawaida), `submit` au `reset`. Haitumiki kitufe kikiwa kiungo. |
 | `variant` | `"default" \| "destructive" \| "outline" \| "secondary" \| "ghost" \| "link"` | `"default"` | mwonekano: `default`, `destructive`, `outline`, `secondary`, `ghost` au `link`. |
 | `size` | `"default" \| "xs" \| "sm" \| "lg" \| "icon" \| "icon-xs" \| "icon-sm" \| "icon-lg"` | `"default"` | ukubwa: `default`, `xs`, `sm`, `lg`, `icon`, `icon-xs`, `icon-sm` au `icon-lg`. Ukubwa wa `icon` ni miraba na unahitaji `label`. |
+| `hover` | `"none" \| "nudge" \| "nudge-back"` | `"none"` | `none`, `nudge` (ikoni ya mwisho inasogea mbele) au `nudge-back` (ya kwanza inarudi nyuma). |
 | `navigate` | `string` | `nil` | unatoa kiungo kinachohamia LiveView mpya. |
 | `patch` | `string` | `nil` | unatoa kiungo kinachosasisha LiveView ya sasa. |
 | `href` | `string` | `nil` | unatoa kiungo cha kawaida. |
 | `loading` | `boolean` | `false` | inazima kitufe, inaweka `aria-busy`, na inaonyesha kiashiria cha kuzunguka na neno la "Inapakia" lililofichwa mbele ya maudhui. |
+| `state` | `nil \| "idle" \| "loading" \| "success" \| "error"` | `nil` | hali ya kitufe kinachotoa taarifa: `idle`, `loading`, `success` au `error`. Maneno hubadilika papo hapo, na `loading` pia inazima kitufe. Seva ndiyo inayoimiliki. |
+| `loading_label` | `string` | `nil` | maneno ya hali `loading`. Kawaida ni "Inapakia". |
+| `success_label` | `string` | `nil` | maneno ya hali `success`. Kawaida ni "Imekamilika". |
+| `error_label` | `string` | `nil` | maneno ya hali `error`. Kawaida ni "Imeshindwa". |
 | `disabled` | `boolean` | `false` | inazima kitufe. Kiungo kinakosa `href` na kinapata `aria-disabled="true"`. |
 | `label` | `string` | `nil` | jina la kitufe kwa teknolojia saidizi (`aria-label`). Inahitajika kwa ukubwa wa aikoni. |
 | `class` | `any` | `nil` | madarasa ya ziada. Yanaunganishwa na ya kijenzi, na yako yanashinda. |

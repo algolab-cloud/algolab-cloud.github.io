@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="page">
     <link rel="icon" type="image/svg+xml" href="/mojaui/sw/favicon.svg">
-    <title phx-r data-default="MojaUI" data-suffix=" · MojaUI">Inayoelea · MojaUI</title>
+    <title phx-r data-default="mojaui" data-suffix=" · mojaui">Inayoelea · mojaui</title>
 
     <script>
       (() => {
@@ -55,10 +55,10 @@
         };
       })();
     </script>
-    <link phx-track-static rel="stylesheet" href="/mojaui/assets/css/app-a5cb30b121.css">
+    <link phx-track-static rel="stylesheet" href="/mojaui/assets/css/app-09168ab491.css">
 
     
-    <script defer src="/mojaui/assets/js/static-ba62dbf39f.js" data-echarts="/mojaui/assets/js/echarts-da44d01710.js"></script>
+    <script defer src="/mojaui/assets/js/static-659e4a9e54.js" data-echarts="/mojaui/assets/js/echarts-c7f1db78b2.js"></script>
   <script>
   try {
     const theme = JSON.parse(localStorage.getItem("moja-docs:site-theme"));
@@ -77,16 +77,16 @@
   <div phx-r data-slot="sidebar-wrapper" style="--sidebar-width: 16rem; --sidebar-width-icon: 3rem;" class="group/sidebar-wrapper flex w-full has-data-[variant=inset]:bg-sidebar h-full min-h-0">
   
     <div phx-r id="example-bar" phx-hook="MojaUI.Components.Sidebar.Sidebar" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;data-state&quot;,&quot;data-collapsible&quot;,&quot;data-instant&quot;]}]]" class="group peer hidden text-sidebar-foreground md:block" data-state="expanded" data-collapsible="" data-collapsible-mode="icon" data-variant="floating" data-side="start" data-slot="sidebar" data-open="true" data-mobile-id="example-bar-mobile">
-  <div data-slot="sidebar-gap" class="relative w-(--sidebar-width) bg-transparent transition-[width] duration-200 ease-linear group-data-instant:transition-none group-data-[collapsible=offcanvas]:w-0 group-data-[collapsible=icon]:w-[calc(var(--sidebar-width-icon)+(--spacing(4)))]">
+  <div data-slot="sidebar-gap" class="relative w-(--sidebar-width) bg-transparent transition-[width] duration-(--motion-base) ease-enter group-data-instant:transition-none group-data-[collapsible=offcanvas]:w-0 group-data-[collapsible=icon]:w-[calc(var(--sidebar-width-icon)+(--spacing(4)))]">
   </div>
-  <div id="example-bar-container" data-slot="sidebar-container" class="inset-y-0 z-10 hidden w-(--sidebar-width) transition-[inset-inline-start,inset-inline-end,width] duration-200 ease-linear group-data-instant:transition-none md:flex start-0 group-data-[collapsible=offcanvas]:start-[calc(var(--sidebar-width)*-1)] p-2 group-data-[collapsible=icon]:w-[calc(var(--sidebar-width-icon)+(--spacing(4))+2px)] absolute h-full">
+  <div id="example-bar-container" data-slot="sidebar-container" class="inset-y-0 z-10 hidden w-(--sidebar-width) transition-[inset-inline-start,inset-inline-end,width] duration-(--motion-base) ease-enter group-data-instant:transition-none md:flex start-0 group-data-[collapsible=offcanvas]:start-[calc(var(--sidebar-width)*-1)] p-2 group-data-[collapsible=icon]:w-[calc(var(--sidebar-width-icon)+(--spacing(4))+2px)] absolute h-full">
     <div data-sidebar="sidebar" data-slot="sidebar-inner" class="flex h-full w-full flex-col bg-sidebar group-data-[variant=floating]:rounded-lg group-data-[variant=floating]:border group-data-[variant=floating]:border-sidebar-border group-data-[variant=floating]:shadow-sm">
       
       <div phx-r data-slot="sidebar-content" data-sidebar="content" class="flex min-h-0 flex-1 flex-col gap-2 overflow-auto group-data-[collapsible=icon]:overflow-hidden">
   
         <div phx-r data-slot="sidebar-group" data-sidebar="group" class="relative flex w-full min-w-0 flex-col p-2">
   
-          <div phx-r data-slot="sidebar-group-label" data-sidebar="group-label" class="flex h-8 shrink-0 items-center rounded-md px-2 text-xs font-medium text-sidebar-foreground/70 transition-[margin,opacity] duration-200 ease-linear [&amp;&gt;svg]:size-4 [&amp;&gt;svg]:shrink-0 group-data-[collapsible=icon]:-mt-8 group-data-[collapsible=icon]:opacity-0">
+          <div phx-r data-slot="sidebar-group-label" data-sidebar="group-label" class="flex h-8 shrink-0 items-center rounded-md px-2 text-xs font-medium text-sidebar-foreground/70 transition-[margin,opacity] duration-(--motion-base) ease-enter [&amp;&gt;svg]:size-4 [&amp;&gt;svg]:shrink-0 group-data-[collapsible=icon]:-mt-8 group-data-[collapsible=icon]:opacity-0">
   Kazi
 </div>
           <ul phx-r data-slot="sidebar-menu" data-sidebar="menu" class="flex w-full min-w-0 flex-col gap-1">
@@ -94,7 +94,7 @@
             <li phx-r data-slot="sidebar-menu-item" data-sidebar="menu-item" class="group/menu-item relative">
   
               <ui-tooltip-trigger phx-r class="peer/menu-button flex w-full" data-size="default" data-active="true" for="example-layout-dashboard-tooltip" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;role&quot;,&quot;aria-*&quot;,&quot;data-*&quot;,&quot;tabindex&quot;,&quot;popover&quot;,&quot;open&quot;,&quot;inert&quot;,&quot;hidden&quot;,&quot;style&quot;]}]]">
-  <a phx-r href="#menu" id="example-layout-dashboard" aria-current="page" class="peer/menu-button flex w-full items-center gap-2 overflow-hidden rounded-md p-2 text-start transition-[width,height,padding] group-has-data-[sidebar=menu-action]/menu-item:pe-8 group-data-[collapsible=icon]:size-8! active:bg-sidebar-accent active:text-sidebar-accent-foreground disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 data-[active=true]:bg-sidebar-accent data-[active=true]:font-medium data-[active=true]:text-sidebar-accent-foreground data-[state=open]:hover:bg-sidebar-accent data-[state=open]:hover:text-sidebar-accent-foreground [&amp;&gt;span:last-child]:truncate [&amp;&gt;svg]:size-4 [&amp;&gt;svg]:shrink-0 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground h-8 text-sm group-data-[collapsible=icon]:p-2!" data-slot="sidebar-menu-button" data-size="default" data-active="true" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;aria-describedby&quot;,&quot;data-slot&quot;,&quot;data-state&quot;,&quot;data-popup-open&quot;]}]]" data-sidebar="menu-button">
+  <a phx-r href="#menu" id="example-layout-dashboard" aria-current="page" class="peer/menu-button flex w-full items-center gap-2 overflow-hidden rounded-md p-2 text-start transition-[width,height,padding] group-has-data-[sidebar=menu-action]/menu-item:pe-8 group-data-[collapsible=icon]:size-8! active:bg-sidebar-accent active:text-sidebar-accent-foreground disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 data-[active=true]:bg-sidebar-accent data-[active=true]:font-medium data-[active=true]:text-sidebar-accent-foreground data-[state=open]:hover:bg-sidebar-accent data-[state=open]:hover:text-sidebar-accent-foreground [&amp;&gt;span:last-child]:truncate [&amp;&gt;svg]:size-4 [&amp;&gt;svg]:shrink-0 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground h-8 text-sm group-data-[collapsible=icon]:p-2!" data-size="default" data-slot="sidebar-menu-button" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;aria-describedby&quot;,&quot;data-slot&quot;,&quot;data-state&quot;,&quot;data-popup-open&quot;]}]]" data-active="true" data-sidebar="menu-button">
   
                 <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0" aria-hidden="true">
   
@@ -110,11 +110,11 @@
 
 </ui-tooltip-trigger>
 
-<div phx-r id="example-layout-dashboard-tooltip-3tqeo" data-moja-id="example-layout-dashboard-tooltip" class="inline-flex absolute" data-moja-root="ignore" phx-update="ignore" data-moja-value="" data-moja-open="false" data-moja-items="">
+<div phx-r id="example-layout-dashboard-tooltip-p8c31" data-moja-id="example-layout-dashboard-tooltip" class="inline-flex absolute" data-moja-root="ignore" phx-update="ignore" data-moja-value="" data-moja-open="false" data-moja-items="">
   
   <ui-tooltip phx-r data-moja-el id="example-layout-dashboard-tooltip" delay="0" type="description">
     
-  <ui-tooltip-content phx-r hidden side="right" align="center" align-offset="0" side-offset="10" class="z-50 m-0 w-fit origin-(--transform-origin) rounded-md border-0 bg-foreground px-3 py-1.5 text-xs text-balance text-background overflow-visible transition-[opacity,scale] duration-150 ease-out data-starting-style:scale-95 data-starting-style:opacity-0 data-ending-style:scale-95 data-ending-style:opacity-0 data-instant:transition-none motion-reduce:transition-none">
+  <ui-tooltip-content phx-r hidden side="right" align="center" align-offset="0" side-offset="10" class="z-50 m-0 w-fit origin-(--transform-origin) rounded-md border-0 bg-foreground px-3 py-1.5 text-xs text-balance text-background overflow-visible transition-[opacity,scale] duration-(--motion-fast) ease-enter data-starting-style:scale-95 data-starting-style:opacity-0 data-ending-style:scale-95 data-ending-style:opacity-0 data-instant:transition-none motion-reduce:transition-none">
   Muhtasari
   <ui-tooltip-arrow class="z-50 size-2.5 rotate-45 rounded-xs bg-foreground fill-foreground data-[side=top]:top-full data-[side=top]:-translate-y-[calc(50%+2px)] data-[side=bottom]:bottom-full data-[side=bottom]:translate-y-[calc(50%+2px)] data-[side=left]:left-full data-[side=left]:-translate-x-[calc(50%+2px)] data-[side=right]:right-full data-[side=right]:translate-x-[calc(50%+2px)]"></ui-tooltip-arrow>
 </ui-tooltip-content>
@@ -127,7 +127,7 @@
 </li><li phx-r data-slot="sidebar-menu-item" data-sidebar="menu-item" class="group/menu-item relative">
   
               <ui-tooltip-trigger phx-r class="peer/menu-button flex w-full" data-size="default" data-active="false" for="example-phone-tooltip" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;role&quot;,&quot;aria-*&quot;,&quot;data-*&quot;,&quot;tabindex&quot;,&quot;popover&quot;,&quot;open&quot;,&quot;inert&quot;,&quot;hidden&quot;,&quot;style&quot;]}]]">
-  <a phx-r href="#menu" id="example-phone" class="peer/menu-button flex w-full items-center gap-2 overflow-hidden rounded-md p-2 text-start transition-[width,height,padding] group-has-data-[sidebar=menu-action]/menu-item:pe-8 group-data-[collapsible=icon]:size-8! active:bg-sidebar-accent active:text-sidebar-accent-foreground disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 data-[active=true]:bg-sidebar-accent data-[active=true]:font-medium data-[active=true]:text-sidebar-accent-foreground data-[state=open]:hover:bg-sidebar-accent data-[state=open]:hover:text-sidebar-accent-foreground [&amp;&gt;span:last-child]:truncate [&amp;&gt;svg]:size-4 [&amp;&gt;svg]:shrink-0 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground h-8 text-sm group-data-[collapsible=icon]:p-2!" data-slot="sidebar-menu-button" data-size="default" data-active="false" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;aria-describedby&quot;,&quot;data-slot&quot;,&quot;data-state&quot;,&quot;data-popup-open&quot;]}]]" data-sidebar="menu-button">
+  <a phx-r href="#menu" id="example-phone" class="peer/menu-button flex w-full items-center gap-2 overflow-hidden rounded-md p-2 text-start transition-[width,height,padding] group-has-data-[sidebar=menu-action]/menu-item:pe-8 group-data-[collapsible=icon]:size-8! active:bg-sidebar-accent active:text-sidebar-accent-foreground disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 data-[active=true]:bg-sidebar-accent data-[active=true]:font-medium data-[active=true]:text-sidebar-accent-foreground data-[state=open]:hover:bg-sidebar-accent data-[state=open]:hover:text-sidebar-accent-foreground [&amp;&gt;span:last-child]:truncate [&amp;&gt;svg]:size-4 [&amp;&gt;svg]:shrink-0 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground h-8 text-sm group-data-[collapsible=icon]:p-2!" data-size="default" data-slot="sidebar-menu-button" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;aria-describedby&quot;,&quot;data-slot&quot;,&quot;data-state&quot;,&quot;data-popup-open&quot;]}]]" data-active="false" data-sidebar="menu-button">
   
                 <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0" aria-hidden="true">
   
@@ -140,11 +140,11 @@
 
 </ui-tooltip-trigger>
 
-<div phx-r id="example-phone-tooltip-hu7yf" data-moja-id="example-phone-tooltip" class="inline-flex absolute" data-moja-root="ignore" phx-update="ignore" data-moja-value="" data-moja-open="false" data-moja-items="">
+<div phx-r id="example-phone-tooltip-7qv85" data-moja-id="example-phone-tooltip" class="inline-flex absolute" data-moja-root="ignore" phx-update="ignore" data-moja-value="" data-moja-open="false" data-moja-items="">
   
   <ui-tooltip phx-r data-moja-el id="example-phone-tooltip" delay="0" type="description">
     
-  <ui-tooltip-content phx-r hidden side="right" align="center" align-offset="0" side-offset="10" class="z-50 m-0 w-fit origin-(--transform-origin) rounded-md border-0 bg-foreground px-3 py-1.5 text-xs text-balance text-background overflow-visible transition-[opacity,scale] duration-150 ease-out data-starting-style:scale-95 data-starting-style:opacity-0 data-ending-style:scale-95 data-ending-style:opacity-0 data-instant:transition-none motion-reduce:transition-none">
+  <ui-tooltip-content phx-r hidden side="right" align="center" align-offset="0" side-offset="10" class="z-50 m-0 w-fit origin-(--transform-origin) rounded-md border-0 bg-foreground px-3 py-1.5 text-xs text-balance text-background overflow-visible transition-[opacity,scale] duration-(--motion-fast) ease-enter data-starting-style:scale-95 data-starting-style:opacity-0 data-ending-style:scale-95 data-ending-style:opacity-0 data-instant:transition-none motion-reduce:transition-none">
   Simu
   <ui-tooltip-arrow class="z-50 size-2.5 rotate-45 rounded-xs bg-foreground fill-foreground data-[side=top]:top-full data-[side=top]:-translate-y-[calc(50%+2px)] data-[side=bottom]:bottom-full data-[side=bottom]:translate-y-[calc(50%+2px)] data-[side=left]:left-full data-[side=left]:-translate-x-[calc(50%+2px)] data-[side=right]:right-full data-[side=right]:translate-x-[calc(50%+2px)]"></ui-tooltip-arrow>
 </ui-tooltip-content>
@@ -157,7 +157,7 @@
 </li><li phx-r data-slot="sidebar-menu-item" data-sidebar="menu-item" class="group/menu-item relative">
   
               <ui-tooltip-trigger phx-r class="peer/menu-button flex w-full" data-size="default" data-active="false" for="example-list-checks-tooltip" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;role&quot;,&quot;aria-*&quot;,&quot;data-*&quot;,&quot;tabindex&quot;,&quot;popover&quot;,&quot;open&quot;,&quot;inert&quot;,&quot;hidden&quot;,&quot;style&quot;]}]]">
-  <a phx-r href="#menu" id="example-list-checks" class="peer/menu-button flex w-full items-center gap-2 overflow-hidden rounded-md p-2 text-start transition-[width,height,padding] group-has-data-[sidebar=menu-action]/menu-item:pe-8 group-data-[collapsible=icon]:size-8! active:bg-sidebar-accent active:text-sidebar-accent-foreground disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 data-[active=true]:bg-sidebar-accent data-[active=true]:font-medium data-[active=true]:text-sidebar-accent-foreground data-[state=open]:hover:bg-sidebar-accent data-[state=open]:hover:text-sidebar-accent-foreground [&amp;&gt;span:last-child]:truncate [&amp;&gt;svg]:size-4 [&amp;&gt;svg]:shrink-0 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground h-8 text-sm group-data-[collapsible=icon]:p-2!" data-slot="sidebar-menu-button" data-size="default" data-active="false" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;aria-describedby&quot;,&quot;data-slot&quot;,&quot;data-state&quot;,&quot;data-popup-open&quot;]}]]" data-sidebar="menu-button">
+  <a phx-r href="#menu" id="example-list-checks" class="peer/menu-button flex w-full items-center gap-2 overflow-hidden rounded-md p-2 text-start transition-[width,height,padding] group-has-data-[sidebar=menu-action]/menu-item:pe-8 group-data-[collapsible=icon]:size-8! active:bg-sidebar-accent active:text-sidebar-accent-foreground disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 data-[active=true]:bg-sidebar-accent data-[active=true]:font-medium data-[active=true]:text-sidebar-accent-foreground data-[state=open]:hover:bg-sidebar-accent data-[state=open]:hover:text-sidebar-accent-foreground [&amp;&gt;span:last-child]:truncate [&amp;&gt;svg]:size-4 [&amp;&gt;svg]:shrink-0 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground h-8 text-sm group-data-[collapsible=icon]:p-2!" data-size="default" data-slot="sidebar-menu-button" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;aria-describedby&quot;,&quot;data-slot&quot;,&quot;data-state&quot;,&quot;data-popup-open&quot;]}]]" data-active="false" data-sidebar="menu-button">
   
                 <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0" aria-hidden="true">
   
@@ -174,11 +174,11 @@
 
 </ui-tooltip-trigger>
 
-<div phx-r id="example-list-checks-tooltip-22pfqf" data-moja-id="example-list-checks-tooltip" class="inline-flex absolute" data-moja-root="ignore" phx-update="ignore" data-moja-value="" data-moja-open="false" data-moja-items="">
+<div phx-r id="example-list-checks-tooltip-iducd" data-moja-id="example-list-checks-tooltip" class="inline-flex absolute" data-moja-root="ignore" phx-update="ignore" data-moja-value="" data-moja-open="false" data-moja-items="">
   
   <ui-tooltip phx-r data-moja-el id="example-list-checks-tooltip" delay="0" type="description">
     
-  <ui-tooltip-content phx-r hidden side="right" align="center" align-offset="0" side-offset="10" class="z-50 m-0 w-fit origin-(--transform-origin) rounded-md border-0 bg-foreground px-3 py-1.5 text-xs text-balance text-background overflow-visible transition-[opacity,scale] duration-150 ease-out data-starting-style:scale-95 data-starting-style:opacity-0 data-ending-style:scale-95 data-ending-style:opacity-0 data-instant:transition-none motion-reduce:transition-none">
+  <ui-tooltip-content phx-r hidden side="right" align="center" align-offset="0" side-offset="10" class="z-50 m-0 w-fit origin-(--transform-origin) rounded-md border-0 bg-foreground px-3 py-1.5 text-xs text-balance text-background overflow-visible transition-[opacity,scale] duration-(--motion-fast) ease-enter data-starting-style:scale-95 data-starting-style:opacity-0 data-ending-style:scale-95 data-ending-style:opacity-0 data-instant:transition-none motion-reduce:transition-none">
   Kazi
   <ui-tooltip-arrow class="z-50 size-2.5 rotate-45 rounded-xs bg-foreground fill-foreground data-[side=top]:top-full data-[side=top]:-translate-y-[calc(50%+2px)] data-[side=bottom]:bottom-full data-[side=bottom]:translate-y-[calc(50%+2px)] data-[side=left]:left-full data-[side=left]:-translate-x-[calc(50%+2px)] data-[side=right]:right-full data-[side=right]:translate-x-[calc(50%+2px)]"></ui-tooltip-arrow>
 </ui-tooltip-content>
@@ -191,7 +191,7 @@
 </li><li phx-r data-slot="sidebar-menu-item" data-sidebar="menu-item" class="group/menu-item relative">
   
               <ui-tooltip-trigger phx-r class="peer/menu-button flex w-full" data-size="default" data-active="false" for="example-contact-tooltip" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;role&quot;,&quot;aria-*&quot;,&quot;data-*&quot;,&quot;tabindex&quot;,&quot;popover&quot;,&quot;open&quot;,&quot;inert&quot;,&quot;hidden&quot;,&quot;style&quot;]}]]">
-  <a phx-r href="#menu" id="example-contact" class="peer/menu-button flex w-full items-center gap-2 overflow-hidden rounded-md p-2 text-start transition-[width,height,padding] group-has-data-[sidebar=menu-action]/menu-item:pe-8 group-data-[collapsible=icon]:size-8! active:bg-sidebar-accent active:text-sidebar-accent-foreground disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 data-[active=true]:bg-sidebar-accent data-[active=true]:font-medium data-[active=true]:text-sidebar-accent-foreground data-[state=open]:hover:bg-sidebar-accent data-[state=open]:hover:text-sidebar-accent-foreground [&amp;&gt;span:last-child]:truncate [&amp;&gt;svg]:size-4 [&amp;&gt;svg]:shrink-0 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground h-8 text-sm group-data-[collapsible=icon]:p-2!" data-slot="sidebar-menu-button" data-size="default" data-active="false" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;aria-describedby&quot;,&quot;data-slot&quot;,&quot;data-state&quot;,&quot;data-popup-open&quot;]}]]" data-sidebar="menu-button">
+  <a phx-r href="#menu" id="example-contact" class="peer/menu-button flex w-full items-center gap-2 overflow-hidden rounded-md p-2 text-start transition-[width,height,padding] group-has-data-[sidebar=menu-action]/menu-item:pe-8 group-data-[collapsible=icon]:size-8! active:bg-sidebar-accent active:text-sidebar-accent-foreground disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 data-[active=true]:bg-sidebar-accent data-[active=true]:font-medium data-[active=true]:text-sidebar-accent-foreground data-[state=open]:hover:bg-sidebar-accent data-[state=open]:hover:text-sidebar-accent-foreground [&amp;&gt;span:last-child]:truncate [&amp;&gt;svg]:size-4 [&amp;&gt;svg]:shrink-0 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground h-8 text-sm group-data-[collapsible=icon]:p-2!" data-size="default" data-slot="sidebar-menu-button" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;aria-describedby&quot;,&quot;data-slot&quot;,&quot;data-state&quot;,&quot;data-popup-open&quot;]}]]" data-active="false" data-sidebar="menu-button">
   
                 <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0" aria-hidden="true">
   
@@ -208,11 +208,11 @@
 
 </ui-tooltip-trigger>
 
-<div phx-r id="example-contact-tooltip-1ayoyu" data-moja-id="example-contact-tooltip" class="inline-flex absolute" data-moja-root="ignore" phx-update="ignore" data-moja-value="" data-moja-open="false" data-moja-items="">
+<div phx-r id="example-contact-tooltip-11s1z6" data-moja-id="example-contact-tooltip" class="inline-flex absolute" data-moja-root="ignore" phx-update="ignore" data-moja-value="" data-moja-open="false" data-moja-items="">
   
   <ui-tooltip phx-r data-moja-el id="example-contact-tooltip" delay="0" type="description">
     
-  <ui-tooltip-content phx-r hidden side="right" align="center" align-offset="0" side-offset="10" class="z-50 m-0 w-fit origin-(--transform-origin) rounded-md border-0 bg-foreground px-3 py-1.5 text-xs text-balance text-background overflow-visible transition-[opacity,scale] duration-150 ease-out data-starting-style:scale-95 data-starting-style:opacity-0 data-ending-style:scale-95 data-ending-style:opacity-0 data-instant:transition-none motion-reduce:transition-none">
+  <ui-tooltip-content phx-r hidden side="right" align="center" align-offset="0" side-offset="10" class="z-50 m-0 w-fit origin-(--transform-origin) rounded-md border-0 bg-foreground px-3 py-1.5 text-xs text-balance text-background overflow-visible transition-[opacity,scale] duration-(--motion-fast) ease-enter data-starting-style:scale-95 data-starting-style:opacity-0 data-ending-style:scale-95 data-ending-style:opacity-0 data-instant:transition-none motion-reduce:transition-none">
   Wateja
   <ui-tooltip-arrow class="z-50 size-2.5 rotate-45 rounded-xs bg-foreground fill-foreground data-[side=top]:top-full data-[side=top]:-translate-y-[calc(50%+2px)] data-[side=bottom]:bottom-full data-[side=bottom]:translate-y-[calc(50%+2px)] data-[side=left]:left-full data-[side=left]:-translate-x-[calc(50%+2px)] data-[side=right]:right-full data-[side=right]:translate-x-[calc(50%+2px)]"></ui-tooltip-arrow>
 </ui-tooltip-content>
@@ -229,7 +229,7 @@
 </div>
         <div phx-r data-slot="sidebar-group" data-sidebar="group" class="relative flex w-full min-w-0 flex-col p-2">
   
-          <div phx-r data-slot="sidebar-group-label" data-sidebar="group-label" class="flex h-8 shrink-0 items-center rounded-md px-2 text-xs font-medium text-sidebar-foreground/70 transition-[margin,opacity] duration-200 ease-linear [&amp;&gt;svg]:size-4 [&amp;&gt;svg]:shrink-0 group-data-[collapsible=icon]:-mt-8 group-data-[collapsible=icon]:opacity-0">
+          <div phx-r data-slot="sidebar-group-label" data-sidebar="group-label" class="flex h-8 shrink-0 items-center rounded-md px-2 text-xs font-medium text-sidebar-foreground/70 transition-[margin,opacity] duration-(--motion-base) ease-enter [&amp;&gt;svg]:size-4 [&amp;&gt;svg]:shrink-0 group-data-[collapsible=icon]:-mt-8 group-data-[collapsible=icon]:opacity-0">
   Mpangilio
 </div>
           <ul phx-r data-slot="sidebar-menu" data-sidebar="menu" class="flex w-full min-w-0 flex-col gap-1">
@@ -237,7 +237,7 @@
             <li phx-r data-slot="sidebar-menu-item" data-sidebar="menu-item" class="group/menu-item relative">
   
               <ui-tooltip-trigger phx-r class="peer/menu-button flex w-full" data-size="default" data-active="false" for="example-users-tooltip" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;role&quot;,&quot;aria-*&quot;,&quot;data-*&quot;,&quot;tabindex&quot;,&quot;popover&quot;,&quot;open&quot;,&quot;inert&quot;,&quot;hidden&quot;,&quot;style&quot;]}]]">
-  <a phx-r href="#menu" id="example-users" class="peer/menu-button flex w-full items-center gap-2 overflow-hidden rounded-md p-2 text-start transition-[width,height,padding] group-has-data-[sidebar=menu-action]/menu-item:pe-8 group-data-[collapsible=icon]:size-8! active:bg-sidebar-accent active:text-sidebar-accent-foreground disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 data-[active=true]:bg-sidebar-accent data-[active=true]:font-medium data-[active=true]:text-sidebar-accent-foreground data-[state=open]:hover:bg-sidebar-accent data-[state=open]:hover:text-sidebar-accent-foreground [&amp;&gt;span:last-child]:truncate [&amp;&gt;svg]:size-4 [&amp;&gt;svg]:shrink-0 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground h-8 text-sm group-data-[collapsible=icon]:p-2!" data-slot="sidebar-menu-button" data-size="default" data-active="false" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;aria-describedby&quot;,&quot;data-slot&quot;,&quot;data-state&quot;,&quot;data-popup-open&quot;]}]]" data-sidebar="menu-button">
+  <a phx-r href="#menu" id="example-users" class="peer/menu-button flex w-full items-center gap-2 overflow-hidden rounded-md p-2 text-start transition-[width,height,padding] group-has-data-[sidebar=menu-action]/menu-item:pe-8 group-data-[collapsible=icon]:size-8! active:bg-sidebar-accent active:text-sidebar-accent-foreground disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 data-[active=true]:bg-sidebar-accent data-[active=true]:font-medium data-[active=true]:text-sidebar-accent-foreground data-[state=open]:hover:bg-sidebar-accent data-[state=open]:hover:text-sidebar-accent-foreground [&amp;&gt;span:last-child]:truncate [&amp;&gt;svg]:size-4 [&amp;&gt;svg]:shrink-0 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground h-8 text-sm group-data-[collapsible=icon]:p-2!" data-size="default" data-slot="sidebar-menu-button" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;aria-describedby&quot;,&quot;data-slot&quot;,&quot;data-state&quot;,&quot;data-popup-open&quot;]}]]" data-active="false" data-sidebar="menu-button">
   
                 <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0" aria-hidden="true">
   
@@ -253,11 +253,11 @@
 
 </ui-tooltip-trigger>
 
-<div phx-r id="example-users-tooltip-1hahtm" data-moja-id="example-users-tooltip" class="inline-flex absolute" data-moja-root="ignore" phx-update="ignore" data-moja-value="" data-moja-open="false" data-moja-items="">
+<div phx-r id="example-users-tooltip-2719lj" data-moja-id="example-users-tooltip" class="inline-flex absolute" data-moja-root="ignore" phx-update="ignore" data-moja-value="" data-moja-open="false" data-moja-items="">
   
   <ui-tooltip phx-r data-moja-el id="example-users-tooltip" delay="0" type="description">
     
-  <ui-tooltip-content phx-r hidden side="right" align="center" align-offset="0" side-offset="10" class="z-50 m-0 w-fit origin-(--transform-origin) rounded-md border-0 bg-foreground px-3 py-1.5 text-xs text-balance text-background overflow-visible transition-[opacity,scale] duration-150 ease-out data-starting-style:scale-95 data-starting-style:opacity-0 data-ending-style:scale-95 data-ending-style:opacity-0 data-instant:transition-none motion-reduce:transition-none">
+  <ui-tooltip-content phx-r hidden side="right" align="center" align-offset="0" side-offset="10" class="z-50 m-0 w-fit origin-(--transform-origin) rounded-md border-0 bg-foreground px-3 py-1.5 text-xs text-balance text-background overflow-visible transition-[opacity,scale] duration-(--motion-fast) ease-enter data-starting-style:scale-95 data-starting-style:opacity-0 data-ending-style:scale-95 data-ending-style:opacity-0 data-instant:transition-none motion-reduce:transition-none">
   Timu
   <ui-tooltip-arrow class="z-50 size-2.5 rotate-45 rounded-xs bg-foreground fill-foreground data-[side=top]:top-full data-[side=top]:-translate-y-[calc(50%+2px)] data-[side=bottom]:bottom-full data-[side=bottom]:translate-y-[calc(50%+2px)] data-[side=left]:left-full data-[side=left]:-translate-x-[calc(50%+2px)] data-[side=right]:right-full data-[side=right]:translate-x-[calc(50%+2px)]"></ui-tooltip-arrow>
 </ui-tooltip-content>
@@ -270,7 +270,7 @@
 </li><li phx-r data-slot="sidebar-menu-item" data-sidebar="menu-item" class="group/menu-item relative">
   
               <ui-tooltip-trigger phx-r class="peer/menu-button flex w-full" data-size="default" data-active="false" for="example-settings-tooltip" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;role&quot;,&quot;aria-*&quot;,&quot;data-*&quot;,&quot;tabindex&quot;,&quot;popover&quot;,&quot;open&quot;,&quot;inert&quot;,&quot;hidden&quot;,&quot;style&quot;]}]]">
-  <a phx-r href="#menu" id="example-settings" class="peer/menu-button flex w-full items-center gap-2 overflow-hidden rounded-md p-2 text-start transition-[width,height,padding] group-has-data-[sidebar=menu-action]/menu-item:pe-8 group-data-[collapsible=icon]:size-8! active:bg-sidebar-accent active:text-sidebar-accent-foreground disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 data-[active=true]:bg-sidebar-accent data-[active=true]:font-medium data-[active=true]:text-sidebar-accent-foreground data-[state=open]:hover:bg-sidebar-accent data-[state=open]:hover:text-sidebar-accent-foreground [&amp;&gt;span:last-child]:truncate [&amp;&gt;svg]:size-4 [&amp;&gt;svg]:shrink-0 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground h-8 text-sm group-data-[collapsible=icon]:p-2!" data-slot="sidebar-menu-button" data-size="default" data-active="false" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;aria-describedby&quot;,&quot;data-slot&quot;,&quot;data-state&quot;,&quot;data-popup-open&quot;]}]]" data-sidebar="menu-button">
+  <a phx-r href="#menu" id="example-settings" class="peer/menu-button flex w-full items-center gap-2 overflow-hidden rounded-md p-2 text-start transition-[width,height,padding] group-has-data-[sidebar=menu-action]/menu-item:pe-8 group-data-[collapsible=icon]:size-8! active:bg-sidebar-accent active:text-sidebar-accent-foreground disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 data-[active=true]:bg-sidebar-accent data-[active=true]:font-medium data-[active=true]:text-sidebar-accent-foreground data-[state=open]:hover:bg-sidebar-accent data-[state=open]:hover:text-sidebar-accent-foreground [&amp;&gt;span:last-child]:truncate [&amp;&gt;svg]:size-4 [&amp;&gt;svg]:shrink-0 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground h-8 text-sm group-data-[collapsible=icon]:p-2!" data-size="default" data-slot="sidebar-menu-button" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;aria-describedby&quot;,&quot;data-slot&quot;,&quot;data-state&quot;,&quot;data-popup-open&quot;]}]]" data-active="false" data-sidebar="menu-button">
   
                 <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0" aria-hidden="true">
   
@@ -284,11 +284,11 @@
 
 </ui-tooltip-trigger>
 
-<div phx-r id="example-settings-tooltip-1vb6q8" data-moja-id="example-settings-tooltip" class="inline-flex absolute" data-moja-root="ignore" phx-update="ignore" data-moja-value="" data-moja-open="false" data-moja-items="">
+<div phx-r id="example-settings-tooltip-2l10" data-moja-id="example-settings-tooltip" class="inline-flex absolute" data-moja-root="ignore" phx-update="ignore" data-moja-value="" data-moja-open="false" data-moja-items="">
   
   <ui-tooltip phx-r data-moja-el id="example-settings-tooltip" delay="0" type="description">
     
-  <ui-tooltip-content phx-r hidden side="right" align="center" align-offset="0" side-offset="10" class="z-50 m-0 w-fit origin-(--transform-origin) rounded-md border-0 bg-foreground px-3 py-1.5 text-xs text-balance text-background overflow-visible transition-[opacity,scale] duration-150 ease-out data-starting-style:scale-95 data-starting-style:opacity-0 data-ending-style:scale-95 data-ending-style:opacity-0 data-instant:transition-none motion-reduce:transition-none">
+  <ui-tooltip-content phx-r hidden side="right" align="center" align-offset="0" side-offset="10" class="z-50 m-0 w-fit origin-(--transform-origin) rounded-md border-0 bg-foreground px-3 py-1.5 text-xs text-balance text-background overflow-visible transition-[opacity,scale] duration-(--motion-fast) ease-enter data-starting-style:scale-95 data-starting-style:opacity-0 data-ending-style:scale-95 data-ending-style:opacity-0 data-instant:transition-none motion-reduce:transition-none">
   Mipangilio
   <ui-tooltip-arrow class="z-50 size-2.5 rotate-45 rounded-xs bg-foreground fill-foreground data-[side=top]:top-full data-[side=top]:-translate-y-[calc(50%+2px)] data-[side=bottom]:bottom-full data-[side=bottom]:translate-y-[calc(50%+2px)] data-[side=left]:left-full data-[side=left]:-translate-x-[calc(50%+2px)] data-[side=right]:right-full data-[side=right]:translate-x-[calc(50%+2px)]"></ui-tooltip-arrow>
 </ui-tooltip-content>
@@ -336,7 +336,7 @@
   
         <div phx-r data-slot="sidebar-group" data-sidebar="group" class="relative flex w-full min-w-0 flex-col p-2">
   
-          <div phx-r data-slot="sidebar-group-label" data-sidebar="group-label" class="flex h-8 shrink-0 items-center rounded-md px-2 text-xs font-medium text-sidebar-foreground/70 transition-[margin,opacity] duration-200 ease-linear [&amp;&gt;svg]:size-4 [&amp;&gt;svg]:shrink-0 group-data-[collapsible=icon]:-mt-8 group-data-[collapsible=icon]:opacity-0">
+          <div phx-r data-slot="sidebar-group-label" data-sidebar="group-label" class="flex h-8 shrink-0 items-center rounded-md px-2 text-xs font-medium text-sidebar-foreground/70 transition-[margin,opacity] duration-(--motion-base) ease-enter [&amp;&gt;svg]:size-4 [&amp;&gt;svg]:shrink-0 group-data-[collapsible=icon]:-mt-8 group-data-[collapsible=icon]:opacity-0">
   Kazi
 </div>
           <ul phx-r data-slot="sidebar-menu" data-sidebar="menu" class="flex w-full min-w-0 flex-col gap-1">
@@ -344,7 +344,7 @@
             <li phx-r data-slot="sidebar-menu-item" data-sidebar="menu-item" class="group/menu-item relative">
   
               <ui-tooltip-trigger phx-r class="peer/menu-button flex w-full" data-size="default" data-active="true" for="example-layout-dashboard-mobile-tooltip" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;role&quot;,&quot;aria-*&quot;,&quot;data-*&quot;,&quot;tabindex&quot;,&quot;popover&quot;,&quot;open&quot;,&quot;inert&quot;,&quot;hidden&quot;,&quot;style&quot;]}]]">
-  <a phx-r href="#menu" id="example-layout-dashboard-mobile" aria-current="page" class="peer/menu-button flex w-full items-center gap-2 overflow-hidden rounded-md p-2 text-start transition-[width,height,padding] group-has-data-[sidebar=menu-action]/menu-item:pe-8 group-data-[collapsible=icon]:size-8! active:bg-sidebar-accent active:text-sidebar-accent-foreground disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 data-[active=true]:bg-sidebar-accent data-[active=true]:font-medium data-[active=true]:text-sidebar-accent-foreground data-[state=open]:hover:bg-sidebar-accent data-[state=open]:hover:text-sidebar-accent-foreground [&amp;&gt;span:last-child]:truncate [&amp;&gt;svg]:size-4 [&amp;&gt;svg]:shrink-0 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground h-8 text-sm group-data-[collapsible=icon]:p-2!" data-slot="sidebar-menu-button" data-size="default" data-active="true" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;aria-describedby&quot;,&quot;data-slot&quot;,&quot;data-state&quot;,&quot;data-popup-open&quot;]}]]" data-sidebar="menu-button">
+  <a phx-r href="#menu" id="example-layout-dashboard-mobile" aria-current="page" class="peer/menu-button flex w-full items-center gap-2 overflow-hidden rounded-md p-2 text-start transition-[width,height,padding] group-has-data-[sidebar=menu-action]/menu-item:pe-8 group-data-[collapsible=icon]:size-8! active:bg-sidebar-accent active:text-sidebar-accent-foreground disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 data-[active=true]:bg-sidebar-accent data-[active=true]:font-medium data-[active=true]:text-sidebar-accent-foreground data-[state=open]:hover:bg-sidebar-accent data-[state=open]:hover:text-sidebar-accent-foreground [&amp;&gt;span:last-child]:truncate [&amp;&gt;svg]:size-4 [&amp;&gt;svg]:shrink-0 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground h-8 text-sm group-data-[collapsible=icon]:p-2!" data-size="default" data-slot="sidebar-menu-button" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;aria-describedby&quot;,&quot;data-slot&quot;,&quot;data-state&quot;,&quot;data-popup-open&quot;]}]]" data-active="true" data-sidebar="menu-button">
   
                 <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0" aria-hidden="true">
   
@@ -360,11 +360,11 @@
 
 </ui-tooltip-trigger>
 
-<div phx-r id="example-layout-dashboard-mobile-tooltip-3tqeo" data-moja-id="example-layout-dashboard-mobile-tooltip" class="inline-flex absolute" data-moja-root="ignore" phx-update="ignore" data-moja-value="" data-moja-open="false" data-moja-items="">
+<div phx-r id="example-layout-dashboard-mobile-tooltip-p8c31" data-moja-id="example-layout-dashboard-mobile-tooltip" class="inline-flex absolute" data-moja-root="ignore" phx-update="ignore" data-moja-value="" data-moja-open="false" data-moja-items="">
   
   <ui-tooltip phx-r data-moja-el id="example-layout-dashboard-mobile-tooltip" delay="0" type="description">
     
-  <ui-tooltip-content phx-r hidden side="right" align="center" align-offset="0" side-offset="10" class="z-50 m-0 w-fit origin-(--transform-origin) rounded-md border-0 bg-foreground px-3 py-1.5 text-xs text-balance text-background overflow-visible transition-[opacity,scale] duration-150 ease-out data-starting-style:scale-95 data-starting-style:opacity-0 data-ending-style:scale-95 data-ending-style:opacity-0 data-instant:transition-none motion-reduce:transition-none">
+  <ui-tooltip-content phx-r hidden side="right" align="center" align-offset="0" side-offset="10" class="z-50 m-0 w-fit origin-(--transform-origin) rounded-md border-0 bg-foreground px-3 py-1.5 text-xs text-balance text-background overflow-visible transition-[opacity,scale] duration-(--motion-fast) ease-enter data-starting-style:scale-95 data-starting-style:opacity-0 data-ending-style:scale-95 data-ending-style:opacity-0 data-instant:transition-none motion-reduce:transition-none">
   Muhtasari
   <ui-tooltip-arrow class="z-50 size-2.5 rotate-45 rounded-xs bg-foreground fill-foreground data-[side=top]:top-full data-[side=top]:-translate-y-[calc(50%+2px)] data-[side=bottom]:bottom-full data-[side=bottom]:translate-y-[calc(50%+2px)] data-[side=left]:left-full data-[side=left]:-translate-x-[calc(50%+2px)] data-[side=right]:right-full data-[side=right]:translate-x-[calc(50%+2px)]"></ui-tooltip-arrow>
 </ui-tooltip-content>
@@ -377,7 +377,7 @@
 </li><li phx-r data-slot="sidebar-menu-item" data-sidebar="menu-item" class="group/menu-item relative">
   
               <ui-tooltip-trigger phx-r class="peer/menu-button flex w-full" data-size="default" data-active="false" for="example-phone-mobile-tooltip" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;role&quot;,&quot;aria-*&quot;,&quot;data-*&quot;,&quot;tabindex&quot;,&quot;popover&quot;,&quot;open&quot;,&quot;inert&quot;,&quot;hidden&quot;,&quot;style&quot;]}]]">
-  <a phx-r href="#menu" id="example-phone-mobile" class="peer/menu-button flex w-full items-center gap-2 overflow-hidden rounded-md p-2 text-start transition-[width,height,padding] group-has-data-[sidebar=menu-action]/menu-item:pe-8 group-data-[collapsible=icon]:size-8! active:bg-sidebar-accent active:text-sidebar-accent-foreground disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 data-[active=true]:bg-sidebar-accent data-[active=true]:font-medium data-[active=true]:text-sidebar-accent-foreground data-[state=open]:hover:bg-sidebar-accent data-[state=open]:hover:text-sidebar-accent-foreground [&amp;&gt;span:last-child]:truncate [&amp;&gt;svg]:size-4 [&amp;&gt;svg]:shrink-0 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground h-8 text-sm group-data-[collapsible=icon]:p-2!" data-slot="sidebar-menu-button" data-size="default" data-active="false" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;aria-describedby&quot;,&quot;data-slot&quot;,&quot;data-state&quot;,&quot;data-popup-open&quot;]}]]" data-sidebar="menu-button">
+  <a phx-r href="#menu" id="example-phone-mobile" class="peer/menu-button flex w-full items-center gap-2 overflow-hidden rounded-md p-2 text-start transition-[width,height,padding] group-has-data-[sidebar=menu-action]/menu-item:pe-8 group-data-[collapsible=icon]:size-8! active:bg-sidebar-accent active:text-sidebar-accent-foreground disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 data-[active=true]:bg-sidebar-accent data-[active=true]:font-medium data-[active=true]:text-sidebar-accent-foreground data-[state=open]:hover:bg-sidebar-accent data-[state=open]:hover:text-sidebar-accent-foreground [&amp;&gt;span:last-child]:truncate [&amp;&gt;svg]:size-4 [&amp;&gt;svg]:shrink-0 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground h-8 text-sm group-data-[collapsible=icon]:p-2!" data-size="default" data-slot="sidebar-menu-button" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;aria-describedby&quot;,&quot;data-slot&quot;,&quot;data-state&quot;,&quot;data-popup-open&quot;]}]]" data-active="false" data-sidebar="menu-button">
   
                 <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0" aria-hidden="true">
   
@@ -390,11 +390,11 @@
 
 </ui-tooltip-trigger>
 
-<div phx-r id="example-phone-mobile-tooltip-hu7yf" data-moja-id="example-phone-mobile-tooltip" class="inline-flex absolute" data-moja-root="ignore" phx-update="ignore" data-moja-value="" data-moja-open="false" data-moja-items="">
+<div phx-r id="example-phone-mobile-tooltip-7qv85" data-moja-id="example-phone-mobile-tooltip" class="inline-flex absolute" data-moja-root="ignore" phx-update="ignore" data-moja-value="" data-moja-open="false" data-moja-items="">
   
   <ui-tooltip phx-r data-moja-el id="example-phone-mobile-tooltip" delay="0" type="description">
     
-  <ui-tooltip-content phx-r hidden side="right" align="center" align-offset="0" side-offset="10" class="z-50 m-0 w-fit origin-(--transform-origin) rounded-md border-0 bg-foreground px-3 py-1.5 text-xs text-balance text-background overflow-visible transition-[opacity,scale] duration-150 ease-out data-starting-style:scale-95 data-starting-style:opacity-0 data-ending-style:scale-95 data-ending-style:opacity-0 data-instant:transition-none motion-reduce:transition-none">
+  <ui-tooltip-content phx-r hidden side="right" align="center" align-offset="0" side-offset="10" class="z-50 m-0 w-fit origin-(--transform-origin) rounded-md border-0 bg-foreground px-3 py-1.5 text-xs text-balance text-background overflow-visible transition-[opacity,scale] duration-(--motion-fast) ease-enter data-starting-style:scale-95 data-starting-style:opacity-0 data-ending-style:scale-95 data-ending-style:opacity-0 data-instant:transition-none motion-reduce:transition-none">
   Simu
   <ui-tooltip-arrow class="z-50 size-2.5 rotate-45 rounded-xs bg-foreground fill-foreground data-[side=top]:top-full data-[side=top]:-translate-y-[calc(50%+2px)] data-[side=bottom]:bottom-full data-[side=bottom]:translate-y-[calc(50%+2px)] data-[side=left]:left-full data-[side=left]:-translate-x-[calc(50%+2px)] data-[side=right]:right-full data-[side=right]:translate-x-[calc(50%+2px)]"></ui-tooltip-arrow>
 </ui-tooltip-content>
@@ -407,7 +407,7 @@
 </li><li phx-r data-slot="sidebar-menu-item" data-sidebar="menu-item" class="group/menu-item relative">
   
               <ui-tooltip-trigger phx-r class="peer/menu-button flex w-full" data-size="default" data-active="false" for="example-list-checks-mobile-tooltip" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;role&quot;,&quot;aria-*&quot;,&quot;data-*&quot;,&quot;tabindex&quot;,&quot;popover&quot;,&quot;open&quot;,&quot;inert&quot;,&quot;hidden&quot;,&quot;style&quot;]}]]">
-  <a phx-r href="#menu" id="example-list-checks-mobile" class="peer/menu-button flex w-full items-center gap-2 overflow-hidden rounded-md p-2 text-start transition-[width,height,padding] group-has-data-[sidebar=menu-action]/menu-item:pe-8 group-data-[collapsible=icon]:size-8! active:bg-sidebar-accent active:text-sidebar-accent-foreground disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 data-[active=true]:bg-sidebar-accent data-[active=true]:font-medium data-[active=true]:text-sidebar-accent-foreground data-[state=open]:hover:bg-sidebar-accent data-[state=open]:hover:text-sidebar-accent-foreground [&amp;&gt;span:last-child]:truncate [&amp;&gt;svg]:size-4 [&amp;&gt;svg]:shrink-0 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground h-8 text-sm group-data-[collapsible=icon]:p-2!" data-slot="sidebar-menu-button" data-size="default" data-active="false" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;aria-describedby&quot;,&quot;data-slot&quot;,&quot;data-state&quot;,&quot;data-popup-open&quot;]}]]" data-sidebar="menu-button">
+  <a phx-r href="#menu" id="example-list-checks-mobile" class="peer/menu-button flex w-full items-center gap-2 overflow-hidden rounded-md p-2 text-start transition-[width,height,padding] group-has-data-[sidebar=menu-action]/menu-item:pe-8 group-data-[collapsible=icon]:size-8! active:bg-sidebar-accent active:text-sidebar-accent-foreground disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 data-[active=true]:bg-sidebar-accent data-[active=true]:font-medium data-[active=true]:text-sidebar-accent-foreground data-[state=open]:hover:bg-sidebar-accent data-[state=open]:hover:text-sidebar-accent-foreground [&amp;&gt;span:last-child]:truncate [&amp;&gt;svg]:size-4 [&amp;&gt;svg]:shrink-0 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground h-8 text-sm group-data-[collapsible=icon]:p-2!" data-size="default" data-slot="sidebar-menu-button" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;aria-describedby&quot;,&quot;data-slot&quot;,&quot;data-state&quot;,&quot;data-popup-open&quot;]}]]" data-active="false" data-sidebar="menu-button">
   
                 <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0" aria-hidden="true">
   
@@ -424,11 +424,11 @@
 
 </ui-tooltip-trigger>
 
-<div phx-r id="example-list-checks-mobile-tooltip-22pfqf" data-moja-id="example-list-checks-mobile-tooltip" class="inline-flex absolute" data-moja-root="ignore" phx-update="ignore" data-moja-value="" data-moja-open="false" data-moja-items="">
+<div phx-r id="example-list-checks-mobile-tooltip-iducd" data-moja-id="example-list-checks-mobile-tooltip" class="inline-flex absolute" data-moja-root="ignore" phx-update="ignore" data-moja-value="" data-moja-open="false" data-moja-items="">
   
   <ui-tooltip phx-r data-moja-el id="example-list-checks-mobile-tooltip" delay="0" type="description">
     
-  <ui-tooltip-content phx-r hidden side="right" align="center" align-offset="0" side-offset="10" class="z-50 m-0 w-fit origin-(--transform-origin) rounded-md border-0 bg-foreground px-3 py-1.5 text-xs text-balance text-background overflow-visible transition-[opacity,scale] duration-150 ease-out data-starting-style:scale-95 data-starting-style:opacity-0 data-ending-style:scale-95 data-ending-style:opacity-0 data-instant:transition-none motion-reduce:transition-none">
+  <ui-tooltip-content phx-r hidden side="right" align="center" align-offset="0" side-offset="10" class="z-50 m-0 w-fit origin-(--transform-origin) rounded-md border-0 bg-foreground px-3 py-1.5 text-xs text-balance text-background overflow-visible transition-[opacity,scale] duration-(--motion-fast) ease-enter data-starting-style:scale-95 data-starting-style:opacity-0 data-ending-style:scale-95 data-ending-style:opacity-0 data-instant:transition-none motion-reduce:transition-none">
   Kazi
   <ui-tooltip-arrow class="z-50 size-2.5 rotate-45 rounded-xs bg-foreground fill-foreground data-[side=top]:top-full data-[side=top]:-translate-y-[calc(50%+2px)] data-[side=bottom]:bottom-full data-[side=bottom]:translate-y-[calc(50%+2px)] data-[side=left]:left-full data-[side=left]:-translate-x-[calc(50%+2px)] data-[side=right]:right-full data-[side=right]:translate-x-[calc(50%+2px)]"></ui-tooltip-arrow>
 </ui-tooltip-content>
@@ -441,7 +441,7 @@
 </li><li phx-r data-slot="sidebar-menu-item" data-sidebar="menu-item" class="group/menu-item relative">
   
               <ui-tooltip-trigger phx-r class="peer/menu-button flex w-full" data-size="default" data-active="false" for="example-contact-mobile-tooltip" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;role&quot;,&quot;aria-*&quot;,&quot;data-*&quot;,&quot;tabindex&quot;,&quot;popover&quot;,&quot;open&quot;,&quot;inert&quot;,&quot;hidden&quot;,&quot;style&quot;]}]]">
-  <a phx-r href="#menu" id="example-contact-mobile" class="peer/menu-button flex w-full items-center gap-2 overflow-hidden rounded-md p-2 text-start transition-[width,height,padding] group-has-data-[sidebar=menu-action]/menu-item:pe-8 group-data-[collapsible=icon]:size-8! active:bg-sidebar-accent active:text-sidebar-accent-foreground disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 data-[active=true]:bg-sidebar-accent data-[active=true]:font-medium data-[active=true]:text-sidebar-accent-foreground data-[state=open]:hover:bg-sidebar-accent data-[state=open]:hover:text-sidebar-accent-foreground [&amp;&gt;span:last-child]:truncate [&amp;&gt;svg]:size-4 [&amp;&gt;svg]:shrink-0 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground h-8 text-sm group-data-[collapsible=icon]:p-2!" data-slot="sidebar-menu-button" data-size="default" data-active="false" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;aria-describedby&quot;,&quot;data-slot&quot;,&quot;data-state&quot;,&quot;data-popup-open&quot;]}]]" data-sidebar="menu-button">
+  <a phx-r href="#menu" id="example-contact-mobile" class="peer/menu-button flex w-full items-center gap-2 overflow-hidden rounded-md p-2 text-start transition-[width,height,padding] group-has-data-[sidebar=menu-action]/menu-item:pe-8 group-data-[collapsible=icon]:size-8! active:bg-sidebar-accent active:text-sidebar-accent-foreground disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 data-[active=true]:bg-sidebar-accent data-[active=true]:font-medium data-[active=true]:text-sidebar-accent-foreground data-[state=open]:hover:bg-sidebar-accent data-[state=open]:hover:text-sidebar-accent-foreground [&amp;&gt;span:last-child]:truncate [&amp;&gt;svg]:size-4 [&amp;&gt;svg]:shrink-0 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground h-8 text-sm group-data-[collapsible=icon]:p-2!" data-size="default" data-slot="sidebar-menu-button" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;aria-describedby&quot;,&quot;data-slot&quot;,&quot;data-state&quot;,&quot;data-popup-open&quot;]}]]" data-active="false" data-sidebar="menu-button">
   
                 <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0" aria-hidden="true">
   
@@ -458,11 +458,11 @@
 
 </ui-tooltip-trigger>
 
-<div phx-r id="example-contact-mobile-tooltip-1ayoyu" data-moja-id="example-contact-mobile-tooltip" class="inline-flex absolute" data-moja-root="ignore" phx-update="ignore" data-moja-value="" data-moja-open="false" data-moja-items="">
+<div phx-r id="example-contact-mobile-tooltip-11s1z6" data-moja-id="example-contact-mobile-tooltip" class="inline-flex absolute" data-moja-root="ignore" phx-update="ignore" data-moja-value="" data-moja-open="false" data-moja-items="">
   
   <ui-tooltip phx-r data-moja-el id="example-contact-mobile-tooltip" delay="0" type="description">
     
-  <ui-tooltip-content phx-r hidden side="right" align="center" align-offset="0" side-offset="10" class="z-50 m-0 w-fit origin-(--transform-origin) rounded-md border-0 bg-foreground px-3 py-1.5 text-xs text-balance text-background overflow-visible transition-[opacity,scale] duration-150 ease-out data-starting-style:scale-95 data-starting-style:opacity-0 data-ending-style:scale-95 data-ending-style:opacity-0 data-instant:transition-none motion-reduce:transition-none">
+  <ui-tooltip-content phx-r hidden side="right" align="center" align-offset="0" side-offset="10" class="z-50 m-0 w-fit origin-(--transform-origin) rounded-md border-0 bg-foreground px-3 py-1.5 text-xs text-balance text-background overflow-visible transition-[opacity,scale] duration-(--motion-fast) ease-enter data-starting-style:scale-95 data-starting-style:opacity-0 data-ending-style:scale-95 data-ending-style:opacity-0 data-instant:transition-none motion-reduce:transition-none">
   Wateja
   <ui-tooltip-arrow class="z-50 size-2.5 rotate-45 rounded-xs bg-foreground fill-foreground data-[side=top]:top-full data-[side=top]:-translate-y-[calc(50%+2px)] data-[side=bottom]:bottom-full data-[side=bottom]:translate-y-[calc(50%+2px)] data-[side=left]:left-full data-[side=left]:-translate-x-[calc(50%+2px)] data-[side=right]:right-full data-[side=right]:translate-x-[calc(50%+2px)]"></ui-tooltip-arrow>
 </ui-tooltip-content>
@@ -479,7 +479,7 @@
 </div>
         <div phx-r data-slot="sidebar-group" data-sidebar="group" class="relative flex w-full min-w-0 flex-col p-2">
   
-          <div phx-r data-slot="sidebar-group-label" data-sidebar="group-label" class="flex h-8 shrink-0 items-center rounded-md px-2 text-xs font-medium text-sidebar-foreground/70 transition-[margin,opacity] duration-200 ease-linear [&amp;&gt;svg]:size-4 [&amp;&gt;svg]:shrink-0 group-data-[collapsible=icon]:-mt-8 group-data-[collapsible=icon]:opacity-0">
+          <div phx-r data-slot="sidebar-group-label" data-sidebar="group-label" class="flex h-8 shrink-0 items-center rounded-md px-2 text-xs font-medium text-sidebar-foreground/70 transition-[margin,opacity] duration-(--motion-base) ease-enter [&amp;&gt;svg]:size-4 [&amp;&gt;svg]:shrink-0 group-data-[collapsible=icon]:-mt-8 group-data-[collapsible=icon]:opacity-0">
   Mpangilio
 </div>
           <ul phx-r data-slot="sidebar-menu" data-sidebar="menu" class="flex w-full min-w-0 flex-col gap-1">
@@ -487,7 +487,7 @@
             <li phx-r data-slot="sidebar-menu-item" data-sidebar="menu-item" class="group/menu-item relative">
   
               <ui-tooltip-trigger phx-r class="peer/menu-button flex w-full" data-size="default" data-active="false" for="example-users-mobile-tooltip" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;role&quot;,&quot;aria-*&quot;,&quot;data-*&quot;,&quot;tabindex&quot;,&quot;popover&quot;,&quot;open&quot;,&quot;inert&quot;,&quot;hidden&quot;,&quot;style&quot;]}]]">
-  <a phx-r href="#menu" id="example-users-mobile" class="peer/menu-button flex w-full items-center gap-2 overflow-hidden rounded-md p-2 text-start transition-[width,height,padding] group-has-data-[sidebar=menu-action]/menu-item:pe-8 group-data-[collapsible=icon]:size-8! active:bg-sidebar-accent active:text-sidebar-accent-foreground disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 data-[active=true]:bg-sidebar-accent data-[active=true]:font-medium data-[active=true]:text-sidebar-accent-foreground data-[state=open]:hover:bg-sidebar-accent data-[state=open]:hover:text-sidebar-accent-foreground [&amp;&gt;span:last-child]:truncate [&amp;&gt;svg]:size-4 [&amp;&gt;svg]:shrink-0 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground h-8 text-sm group-data-[collapsible=icon]:p-2!" data-slot="sidebar-menu-button" data-size="default" data-active="false" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;aria-describedby&quot;,&quot;data-slot&quot;,&quot;data-state&quot;,&quot;data-popup-open&quot;]}]]" data-sidebar="menu-button">
+  <a phx-r href="#menu" id="example-users-mobile" class="peer/menu-button flex w-full items-center gap-2 overflow-hidden rounded-md p-2 text-start transition-[width,height,padding] group-has-data-[sidebar=menu-action]/menu-item:pe-8 group-data-[collapsible=icon]:size-8! active:bg-sidebar-accent active:text-sidebar-accent-foreground disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 data-[active=true]:bg-sidebar-accent data-[active=true]:font-medium data-[active=true]:text-sidebar-accent-foreground data-[state=open]:hover:bg-sidebar-accent data-[state=open]:hover:text-sidebar-accent-foreground [&amp;&gt;span:last-child]:truncate [&amp;&gt;svg]:size-4 [&amp;&gt;svg]:shrink-0 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground h-8 text-sm group-data-[collapsible=icon]:p-2!" data-size="default" data-slot="sidebar-menu-button" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;aria-describedby&quot;,&quot;data-slot&quot;,&quot;data-state&quot;,&quot;data-popup-open&quot;]}]]" data-active="false" data-sidebar="menu-button">
   
                 <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0" aria-hidden="true">
   
@@ -503,11 +503,11 @@
 
 </ui-tooltip-trigger>
 
-<div phx-r id="example-users-mobile-tooltip-1hahtm" data-moja-id="example-users-mobile-tooltip" class="inline-flex absolute" data-moja-root="ignore" phx-update="ignore" data-moja-value="" data-moja-open="false" data-moja-items="">
+<div phx-r id="example-users-mobile-tooltip-2719lj" data-moja-id="example-users-mobile-tooltip" class="inline-flex absolute" data-moja-root="ignore" phx-update="ignore" data-moja-value="" data-moja-open="false" data-moja-items="">
   
   <ui-tooltip phx-r data-moja-el id="example-users-mobile-tooltip" delay="0" type="description">
     
-  <ui-tooltip-content phx-r hidden side="right" align="center" align-offset="0" side-offset="10" class="z-50 m-0 w-fit origin-(--transform-origin) rounded-md border-0 bg-foreground px-3 py-1.5 text-xs text-balance text-background overflow-visible transition-[opacity,scale] duration-150 ease-out data-starting-style:scale-95 data-starting-style:opacity-0 data-ending-style:scale-95 data-ending-style:opacity-0 data-instant:transition-none motion-reduce:transition-none">
+  <ui-tooltip-content phx-r hidden side="right" align="center" align-offset="0" side-offset="10" class="z-50 m-0 w-fit origin-(--transform-origin) rounded-md border-0 bg-foreground px-3 py-1.5 text-xs text-balance text-background overflow-visible transition-[opacity,scale] duration-(--motion-fast) ease-enter data-starting-style:scale-95 data-starting-style:opacity-0 data-ending-style:scale-95 data-ending-style:opacity-0 data-instant:transition-none motion-reduce:transition-none">
   Timu
   <ui-tooltip-arrow class="z-50 size-2.5 rotate-45 rounded-xs bg-foreground fill-foreground data-[side=top]:top-full data-[side=top]:-translate-y-[calc(50%+2px)] data-[side=bottom]:bottom-full data-[side=bottom]:translate-y-[calc(50%+2px)] data-[side=left]:left-full data-[side=left]:-translate-x-[calc(50%+2px)] data-[side=right]:right-full data-[side=right]:translate-x-[calc(50%+2px)]"></ui-tooltip-arrow>
 </ui-tooltip-content>
@@ -520,7 +520,7 @@
 </li><li phx-r data-slot="sidebar-menu-item" data-sidebar="menu-item" class="group/menu-item relative">
   
               <ui-tooltip-trigger phx-r class="peer/menu-button flex w-full" data-size="default" data-active="false" for="example-settings-mobile-tooltip" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;role&quot;,&quot;aria-*&quot;,&quot;data-*&quot;,&quot;tabindex&quot;,&quot;popover&quot;,&quot;open&quot;,&quot;inert&quot;,&quot;hidden&quot;,&quot;style&quot;]}]]">
-  <a phx-r href="#menu" id="example-settings-mobile" class="peer/menu-button flex w-full items-center gap-2 overflow-hidden rounded-md p-2 text-start transition-[width,height,padding] group-has-data-[sidebar=menu-action]/menu-item:pe-8 group-data-[collapsible=icon]:size-8! active:bg-sidebar-accent active:text-sidebar-accent-foreground disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 data-[active=true]:bg-sidebar-accent data-[active=true]:font-medium data-[active=true]:text-sidebar-accent-foreground data-[state=open]:hover:bg-sidebar-accent data-[state=open]:hover:text-sidebar-accent-foreground [&amp;&gt;span:last-child]:truncate [&amp;&gt;svg]:size-4 [&amp;&gt;svg]:shrink-0 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground h-8 text-sm group-data-[collapsible=icon]:p-2!" data-slot="sidebar-menu-button" data-size="default" data-active="false" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;aria-describedby&quot;,&quot;data-slot&quot;,&quot;data-state&quot;,&quot;data-popup-open&quot;]}]]" data-sidebar="menu-button">
+  <a phx-r href="#menu" id="example-settings-mobile" class="peer/menu-button flex w-full items-center gap-2 overflow-hidden rounded-md p-2 text-start transition-[width,height,padding] group-has-data-[sidebar=menu-action]/menu-item:pe-8 group-data-[collapsible=icon]:size-8! active:bg-sidebar-accent active:text-sidebar-accent-foreground disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 data-[active=true]:bg-sidebar-accent data-[active=true]:font-medium data-[active=true]:text-sidebar-accent-foreground data-[state=open]:hover:bg-sidebar-accent data-[state=open]:hover:text-sidebar-accent-foreground [&amp;&gt;span:last-child]:truncate [&amp;&gt;svg]:size-4 [&amp;&gt;svg]:shrink-0 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground h-8 text-sm group-data-[collapsible=icon]:p-2!" data-size="default" data-slot="sidebar-menu-button" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;aria-describedby&quot;,&quot;data-slot&quot;,&quot;data-state&quot;,&quot;data-popup-open&quot;]}]]" data-active="false" data-sidebar="menu-button">
   
                 <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0" aria-hidden="true">
   
@@ -534,11 +534,11 @@
 
 </ui-tooltip-trigger>
 
-<div phx-r id="example-settings-mobile-tooltip-1vb6q8" data-moja-id="example-settings-mobile-tooltip" class="inline-flex absolute" data-moja-root="ignore" phx-update="ignore" data-moja-value="" data-moja-open="false" data-moja-items="">
+<div phx-r id="example-settings-mobile-tooltip-2l10" data-moja-id="example-settings-mobile-tooltip" class="inline-flex absolute" data-moja-root="ignore" phx-update="ignore" data-moja-value="" data-moja-open="false" data-moja-items="">
   
   <ui-tooltip phx-r data-moja-el id="example-settings-mobile-tooltip" delay="0" type="description">
     
-  <ui-tooltip-content phx-r hidden side="right" align="center" align-offset="0" side-offset="10" class="z-50 m-0 w-fit origin-(--transform-origin) rounded-md border-0 bg-foreground px-3 py-1.5 text-xs text-balance text-background overflow-visible transition-[opacity,scale] duration-150 ease-out data-starting-style:scale-95 data-starting-style:opacity-0 data-ending-style:scale-95 data-ending-style:opacity-0 data-instant:transition-none motion-reduce:transition-none">
+  <ui-tooltip-content phx-r hidden side="right" align="center" align-offset="0" side-offset="10" class="z-50 m-0 w-fit origin-(--transform-origin) rounded-md border-0 bg-foreground px-3 py-1.5 text-xs text-balance text-background overflow-visible transition-[opacity,scale] duration-(--motion-fast) ease-enter data-starting-style:scale-95 data-starting-style:opacity-0 data-ending-style:scale-95 data-ending-style:opacity-0 data-instant:transition-none motion-reduce:transition-none">
   Mipangilio
   <ui-tooltip-arrow class="z-50 size-2.5 rotate-45 rounded-xs bg-foreground fill-foreground data-[side=top]:top-full data-[side=top]:-translate-y-[calc(50%+2px)] data-[side=bottom]:bottom-full data-[side=bottom]:translate-y-[calc(50%+2px)] data-[side=left]:left-full data-[side=left]:-translate-x-[calc(50%+2px)] data-[side=right]:right-full data-[side=right]:translate-x-[calc(50%+2px)]"></ui-tooltip-arrow>
 </ui-tooltip-content>
@@ -569,7 +569,7 @@
     <div class="relative flex w-full flex-1 flex-col bg-background md:peer-data-[variant=inset]:m-2 md:peer-data-[variant=inset]:ms-0 md:peer-data-[variant=inset]:rounded-xl md:peer-data-[variant=inset]:shadow-sm md:peer-data-[variant=inset]:peer-data-[state=collapsed]:ms-2" data-slot="sidebar-inset">
   
       <header phx-r class="flex h-12 items-center gap-2 border-b px-3">
-        <button phx-r type="button" aria-label="Fungua au funga menyu ya pembeni" class="inline-flex shrink-0 items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-7" data-slot="button" data-variant="ghost" data-size="icon" phx-click="[[&quot;dispatch&quot;,{&quot;to&quot;:&quot;#example-bar&quot;,&quot;event&quot;:&quot;moja:toggle&quot;}]]" aria-controls="example-bar" data-sidebar="trigger">
+        <button phx-r type="button" aria-label="Fungua au funga menyu ya pembeni" class="inline-flex shrink-0 items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-7" data-slot="button" data-variant="ghost" data-size="icon" phx-click="[[&quot;dispatch&quot;,{&quot;to&quot;:&quot;#example-bar&quot;,&quot;event&quot;:&quot;moja:toggle&quot;}]]" aria-controls="example-bar" data-sidebar="trigger">
   
   <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 rtl:-scale-x-100" aria-hidden="true">
   
@@ -598,15 +598,15 @@
     
   </div>
   <template data-part="toast">
-    <li data-slot="toast" data-state="opening" tabindex="0" class="pointer-events-auto relative flex w-full items-center gap-1.5 rounded-lg border bg-popover p-4 text-[13px] text-popover-foreground shadow-lg transition-[opacity,transform] duration-200 ease-out motion-reduce:transition-none data-[state=opening]:scale-95 data-[state=opening]:opacity-0 data-[state=closed]:scale-95 data-[state=closed]:opacity-0">
+    <li data-slot="toast" data-state="opening" tabindex="0" class="pointer-events-auto relative flex w-full items-center gap-1.5 rounded-lg border bg-popover p-4 text-[13px] text-popover-foreground shadow-lg transition-[opacity,translate,scale] duration-(--motion-base) ease-enter motion-reduce:transition-none data-[state=opening]:translate-y-4 data-[state=opening]:opacity-0 in-data-[y=top]:data-[state=opening]:-translate-y-4 data-[state=closed]:scale-97 data-[state=closed]:opacity-0">
       <span data-part="icon" class="flex shrink-0 items-center" hidden></span>
       <div class="flex min-w-0 flex-1 flex-col gap-0.5">
         <div data-slot="toast-title" class="font-medium leading-normal"></div>
         <div data-slot="toast-description" class="leading-snug text-muted-foreground" hidden>
         </div>
       </div>
-      <button type="button" data-slot="toast-action" class="inline-flex items-center justify-center font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 bg-primary text-primary-foreground hover:bg-primary/90 h-6 gap-1 rounded-md px-2 text-xs has-[&gt;svg]:px-1.5 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-3 ms-auto shrink-0" hidden></button>
-      <button type="button" data-slot="toast-close" aria-label="Funga" class="inline-flex size-6 shrink-0 items-center justify-center rounded-md text-muted-foreground opacity-70 transition-opacity hover:bg-accent hover:text-accent-foreground hover:opacity-100 motion-reduce:transition-none">
+      <button type="button" data-slot="toast-action" class="inline-flex items-center justify-center font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) bg-secondary text-secondary-foreground hover:bg-secondary/80 h-6 gap-1 rounded-sm px-2 text-xs has-[&gt;svg]:px-1.5 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-3 ms-auto shrink-0" hidden></button>
+      <button type="button" data-slot="toast-close" aria-label="Funga" class="inline-flex size-6 shrink-0 items-center justify-center rounded-sm text-muted-foreground opacity-70 transition-opacity hover:bg-accent hover:text-accent-foreground hover:opacity-100 motion-reduce:transition-none">
         <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0" aria-hidden="true">
   
   <path phx-r d="M18 6 6 18"></path>
@@ -616,27 +616,27 @@
       </button>
     </li>
   </template>
-  <template data-icon="success"><svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 text-success" aria-hidden="true">
+  <template data-icon="success"><svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 size-4.5 stroke-popover fill-success" aria-hidden="true">
   
   <circle phx-r cx="12" cy="12" r="10"></circle>
   <path phx-r d="m16 9-5.5 5.5L8 12"></path>
 
 </svg></template>
-  <template data-icon="info"><svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 text-info" aria-hidden="true">
+  <template data-icon="info"><svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 size-4.5 stroke-popover fill-info" aria-hidden="true">
   
   <circle phx-r cx="12" cy="12" r="10"></circle>
   <path phx-r d="M12 16v-4"></path>
   <path phx-r d="M12 8h.01"></path>
 
 </svg></template>
-  <template data-icon="warning"><svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 text-warning" aria-hidden="true">
+  <template data-icon="warning"><svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 size-4.5 stroke-popover fill-warning" aria-hidden="true">
   
   <path phx-r d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"></path>
   <path phx-r d="M12 9v4"></path>
   <path phx-r d="M12 17h.01"></path>
 
 </svg></template>
-  <template data-icon="error"><svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 text-destructive" aria-hidden="true">
+  <template data-icon="error"><svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 size-4.5 stroke-popover fill-destructive" aria-hidden="true">
   
   <circle phx-r cx="12" cy="12" r="10"></circle>
   <path phx-r d="m15 9-6 6"></path>
@@ -654,5 +654,5 @@
 
 
 </div>
-  <script type="application/json" id="moja-static">{"code":false,"vsn":"1.2.18","search":false,"base":"/mojaui","backends":["Elixir.MojaUIDocs.Gettext","Elixir.MojaUI.Host.Gettext"],"files":{"search-en.json":"assets/search-en-2c5267afae.json","search-sw.json":"assets/search-sw-196a16af7e.json"},"page":{"id":"phx-page-0","session":["m","locale","sw"],"title":"Inayoelea","parts":[],"paths":[["/examples/sidebar/floating",["m","component","sidebar","example","floating"]]],"own":false,"view":["a","Elixir.MojaUIDocs.Static.Page"]},"locale":"sw","bar":false,"recorded":[],"shared":["/mojaui/assets/js/site-efaeda9e3b.js","/mojaui/assets/js/site-sw-b988bf2c1b.js"]}</script></body>
+  <script type="application/json" id="moja-static">{"code":false,"vsn":"1.2.18","search":false,"base":"/mojaui","backends":["Elixir.MojaUIDocs.Gettext","Elixir.MojaUI.Host.Gettext"],"files":{"search-en.json":"assets/search-en-2137d6d754.json","search-sw.json":"assets/search-sw-8713a57953.json"},"page":{"id":"phx-page-0","session":["m","locale","sw"],"title":"Inayoelea","parts":[],"paths":[["/examples/sidebar/floating",["m","component","sidebar","example","floating"]]],"own":false,"view":["a","Elixir.MojaUIDocs.Static.Page"]},"locale":"sw","bar":false,"recorded":[],"shared":["/mojaui/assets/js/site-b033bcab8b.js","/mojaui/assets/js/site-sw-51d025bbd7.js"]}</script></body>
 </html>

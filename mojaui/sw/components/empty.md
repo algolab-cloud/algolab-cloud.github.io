@@ -288,6 +288,85 @@ defmodule MyAppWeb.EmptyNoResults do
 end
 ```
 
+### Ndogo inayoingia
+
+Fremu ya vistari, nafasi ndogo, mchoro wa vigae vitatu, na sehemu zinazoingia moja baada ya nyingine.
+
+```elixir
+defmodule MyAppWeb.EmptyLooks do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Empty
+  import MyAppWeb.Components.UI.Button
+  import MyAppWeb.Components.UI.Icon
+
+  @impl true
+  def render(assigns) do
+    ~H"""
+    <div id={@id} class="grid w-full max-w-2xl gap-4 sm:grid-cols-2">
+      <.empty variant="outline" size="sm" animate>
+        <.empty_header>
+          <.empty_media variant="stack"><.icon name="file-text" class="size-6" /></.empty_media>
+          <.empty_title>No files yet</.empty_title>
+          <.empty_description>
+            Upload a file to share it with the team.
+          </.empty_description>
+        </.empty_header>
+        <.empty_content>
+          <.button variant="outline" size="sm">Upload a file</.button>
+        </.empty_content>
+      </.empty>
+      <.empty variant="muted" size="sm">
+        <.empty_header>
+          <.empty_media variant="icon"><.icon name="bell" class="size-6" /></.empty_media>
+          <.empty_title>No reminders today</.empty_title>
+          <.empty_description>
+            New ones show up here in the morning.
+          </.empty_description>
+        </.empty_header>
+      </.empty>
+    </div>
+    """
+  end
+end
+```
+
+### Mwendo chini ya kielekezi
+
+Vigae vilivyo nyuma ya ikoni vinatanuka kielekezi kikiwa juu ya kisanduku.
+
+```elixir
+defmodule MyAppWeb.EmptyHover do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Empty
+  import MyAppWeb.Components.UI.Button
+  import MyAppWeb.Components.UI.Icon
+
+  @impl true
+  def render(assigns) do
+    ~H"""
+    <div id={@id} class="w-full max-w-sm">
+      <.empty variant="outline" size="sm">
+        <.empty_header>
+          <.empty_media variant="stack" hover="spread">
+            <.icon name="file-text" class="size-6" />
+          </.empty_media>
+          <.empty_title>No files yet</.empty_title>
+          <.empty_description>
+            Upload a file to share it with the team.
+          </.empty_description>
+        </.empty_header>
+        <.empty_content>
+          <.button variant="outline" size="sm">Upload a file</.button>
+        </.empty_content>
+      </.empty>
+    </div>
+    """
+  end
+end
+```
+
 ### Kulia kwenda kushoto
 
 Maudhui ya katikati yanasomwa kutoka kulia.
@@ -342,12 +421,23 @@ Maandishi ya HTML tu, hakuna JavaScript. Sehemu za `empty` za shadcn/ui new-york
 
 `empty_title` ni `div`, kama shadcn, si kichwa cha HTML: ukurasa unaamua kiwango cha kichwa. Kifunike, au weka `role="heading" aria-level="2"` pale kichwa kinapohitajika.
 
+`variant` huipa sehemu fremu: `outline` (vistari, mahali pa kuweka au kuongeza kitu) au `muted` (rangi tulivu). `size="sm"` huchukua nafasi ndogo, kwa kadi au safu wima. Ukiwa na `animate` sehemu zake huingia moja baada ya nyingine inapoonekana mara ya kwanza:
+
+```heex
+<.empty variant="outline" size="sm" animate>…</.empty>
+```
+
+`empty_media variant="stack"` ni mchoro mdogo: aikoni yako kwenye kigae, na vigae viwili zaidi nyuma yake.
+
 ## Marejeo ya API
 
 ### `<.empty>`
 
 | Sifa | Aina | Chaguo-msingi | Maelezo |
 | --- | --- | --- | --- |
+| `variant` | `"default" \| "outline" \| "muted"` | `"default"` | fremu ya `empty`: hakuna (`default`), vistari (`outline`), au rangi tulivu (`muted`). |
+| `size` | `"default" \| "sm"` | `"default"` | `sm` huchukua nafasi ndogo, kwa kadi au safu wima. |
+| `animate` | `boolean` | `false` | sehemu huingia moja baada ya nyingine inapoonekana mara ya kwanza. |
 | `class` | `any` | `nil` | madarasa ya ziada. Yanaunganishwa na ya kijenzi, na yako yanashinda. |
 | `rest` | `global` | `—` | sifa nyingine zinazopelekwa kwenye kipengele. |
 
@@ -370,7 +460,8 @@ Maandishi ya HTML tu, hakuna JavaScript. Sehemu za `empty` za shadcn/ui new-york
 
 | Sifa | Aina | Chaguo-msingi | Maelezo |
 | --- | --- | --- | --- |
-| `variant` | `"default" \| "icon"` | `"default"` | `default` (bila usuli) au `icon` (kigae chenye `bg-muted`). |
+| `variant` | `"default" \| "icon" \| "stack"` | `"default"` | `default` (bila usuli), `icon` (kigae chenye `bg-muted`) au `stack` (vigae vitatu, aikoni ikiwa mbele). |
+| `hover` | `"none" \| "spread"` | `"none"` | `none` au `spread`: vigae vya `stack` vinatanuka kielekezi kikiwa kwenye hali tupu. |
 | `class` | `any` | `nil` | madarasa ya ziada. |
 | `rest` | `global` | `—` | sifa nyingine. |
 

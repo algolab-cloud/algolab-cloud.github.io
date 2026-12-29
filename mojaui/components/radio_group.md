@@ -324,6 +324,47 @@ defmodule MyAppWeb.RadioGroupWithField do
 end
 ```
 
+### Cards
+
+Each item is a card that can be pressed anywhere, with an icon and a line of help.
+
+```elixir
+defmodule MyAppWeb.RadioGroupCards do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.RadioGroup
+
+  @impl true
+  def render(assigns) do
+    ~H"""
+    <div id={@id} class="w-full max-w-md">
+      <.radio_group
+        id={"#{@id}-send"}
+        name="send"
+        value="phone"
+        variant="card"
+        orientation="horizontal"
+        aria-label="Send the receipt by"
+      >
+        <:item
+          value="phone"
+          icon="phone"
+          label="Phone"
+          description="Arrives at once."
+        />
+        <:item
+          value="email"
+          icon="mail"
+          label="Email"
+          description="With the receipt attached."
+        />
+      </.radio_group>
+    </div>
+    """
+  end
+end
+```
+
 ### Right to left
 
 The circles move to the right and arrow keys follow.
@@ -378,6 +419,16 @@ the map a `radio_group_item/1` needs; spread it and add the item's `value` and
       </div>
     </.radio_group>
 
+`variant="card"` draws each item as a card that can be pressed anywhere, with an
+optional `icon` on it, and marks the chosen one with its border and ground. With
+`orientation="horizontal"` the cards share the width and wrap. `size` is `sm`,
+`default` or `lg`.
+
+    <.radio_group id="send" name="send" value="sms" variant="card" aria-label="Send by">
+      <:item value="sms" icon="phone" label="SMS" description="Arrives at once." />
+      <:item value="email" icon="mail" label="Email" description="With the receipt." />
+    </.radio_group>
+
 Pass `field={@form[:plan]}` and the id, name and chosen value come from the form
 field. When the field has been used and has errors, the group and every radio get
 `aria-invalid="true"`. Inside `<.field>`, spread the map on the group, and name
@@ -403,13 +454,15 @@ keys still move between them.
 | `value` | `any` | `—` | The chosen value (compared as a string). With `field`, it comes from the field. |
 | `field` | `Phoenix.HTML.FormField` | `—` | A form field, such as `@form[:plan]`. Gives id, name, value and `aria-invalid`. |
 | `orientation` | `"vertical" \| "horizontal"` | `"vertical"` |  |
+| `variant` | `"default" \| "card"` | `"default"` | `card` draws each `:item` as a card that can be pressed anywhere. |
+| `size` | `"default" \| "sm" \| "lg"` | `"default"` | The radio: 16 px, 14 px or 20 px. On a card also the space inside. |
 | `disabled` | `boolean` | `false` | Disables every radio in the group. |
 | `class` | `any` | `nil` | Merged after the base classes, on the group. |
 | `rest` | `global` | `—` | Spread on the group: `aria-label` or `aria-labelledby` (one is required), `phx-*`. |
 
 | Slot | Attributes | Description |
 | --- | --- | --- |
-| `item` | `value`, `id`, `label`, `description`, `disabled`, `class` | One radio with its label. |
+| `item` | `value`, `id`, `label`, `description`, `icon`, `disabled`, `class` | One radio with its label. |
 | `inner_block` |  | Items with their own markup. `:let` receives the map to spread on each `radio_group_item/1`. |
 
 ### `<.radio_group_item>`
@@ -422,6 +475,7 @@ keys still move between them.
 | `selected` | `any` | `nil` | The group's chosen value. This radio is checked when it equals `value`. |
 | `checked` | `boolean` | `nil` | Overrides the comparison of `selected` with `value`. |
 | `invalid` | `boolean` | `false` | Sets `aria-invalid="true"`. From the group's map. |
+| `size` | `"default" \| "sm" \| "lg"` | `"default"` | 16 px, 14 px or 20 px. From the group's map. |
 | `disabled` | `boolean` | `false` |  |
 | `class` | `any` | `nil` | Merged after the base classes, on the `input`. |
 | `rest` | `global` | `—` | Spread on the `input`: `aria-*` (such as `aria-describedby`), `phx-*`. |

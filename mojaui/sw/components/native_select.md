@@ -272,6 +272,63 @@ defmodule MyAppWeb.NativeSelectWithField do
 end
 ```
 
+### Mionekano
+
+Mionekano ya sehemu ya kuandika.
+
+```elixir
+defmodule MyAppWeb.NativeSelectLooks do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Label
+  import MyAppWeb.Components.UI.NativeSelect
+
+  @impl true
+  def render(assigns) do
+    ~H"""
+    <div id={@id} class="grid w-full max-w-sm gap-6">
+      <div class="grid gap-2">
+        <.label for={"#{@id}-outline"}>Outline</.label>
+        <.native_select
+          id={"#{@id}-outline"}
+          name="outline"
+          variant="outline"
+          options={[
+            {"Cash", "cash"},
+            {"Card", "card"}
+          ]}
+        />
+      </div>
+      <div class="grid gap-2">
+        <.label for={"#{@id}-filled"}>Filled</.label>
+        <.native_select
+          id={"#{@id}-filled"}
+          name="filled"
+          variant="filled"
+          options={[
+            {"Cash", "cash"},
+            {"Card", "card"}
+          ]}
+        />
+      </div>
+      <div class="grid gap-2">
+        <.label for={"#{@id}-underline"}>Underline</.label>
+        <.native_select
+          id={"#{@id}-underline"}
+          name="underline"
+          variant="underline"
+          options={[
+            {"Cash", "cash"},
+            {"Card", "card"}
+          ]}
+        />
+      </div>
+    </div>
+    """
+  end
+end
+```
+
 ### Kulia kwenda kushoto
 
 Mshale unahamia upande wa kushoto.
@@ -310,6 +367,8 @@ Toa chaguo kama `options`, kwa namna ambazo `Phoenix.HTML.Form.options_for_selec
 <.native_select id="fruit" name="fruit" value="banana" options={["Tufaha", "Ndizi"]} />
 ```
 
+`variant` ni mwonekano wa umbo: `outline` (mpaka, wa kawaida), `filled` (usuli wa kijivu) au `underline` (mstari mmoja chini). `size` ni `sm`, `default` au `lg`. Majina ni yale yale kwenye `input`, `textarea`, `native_select`, `number_input`, `password_input` na `phone_input`, kwa hiyo sehemu za fomu moja zinaweza kufanana.
+
 Ukiweka `field={@form[:fruit]}`, id, jina na thamani iliyochaguliwa vinatoka kwenye uga wa fomu. Uga ukiwa umetumika na una makosa, orodha inapata `aria-invalid="true"` na mpaka wa rangi ya hatari. Ndani ya `<.field>` lebo, maelezo na maandishi ya kosa vinaunganishwa kwa ajili yako:
 
 ```heex
@@ -332,7 +391,8 @@ Ukiweka `field={@form[:fruit]}`, id, jina na thamani iliyochaguliwa vinatoka kwe
 | `field` | `Phoenix.HTML.FormField` | `—` | uga wa fomu, kama `@form[:fruit]`. Unatoa id, jina, thamani na `aria-invalid`. |
 | `options` | `list` | `[]` | kama `Phoenix.HTML.Form.options_for_select/2`: maandishi, `{lebo, thamani}`, orodha ya keyword, au `{kundi, chaguo}`. |
 | `prompt` | `string` | `nil` | inaongeza chaguo tupu la kwanza lenye maandishi haya, kama "Chagua tunda". |
-| `size` | `"default" \| "sm"` | `"default"` | `default` ni `h-9` (px 36), `sm` ni `h-8`. |
+| `variant` | `"outline" \| "filled" \| "underline"` | `"outline"` | mwonekano wa umbo: `outline` ina mpaka, `filled` ina usuli wa kijivu na `underline` ina mstari mmoja chini. Majina ni yale yale kwenye kila sehemu ya maandishi. |
+| `size` | `"default" \| "sm" \| "lg"` | `"default"` | `default` ni `h-9` (px 36), `sm` ni `h-8` na `lg` ni `h-10`. |
 | `multiple` | `boolean` | `false` | inaruhusu kuchagua zaidi ya moja. |
 | `disabled` | `boolean` | `false` | inazima orodha. |
 | `class` | `any` | `nil` | madarasa ya ziada. Yanaunganishwa baada ya madarasa ya msingi, kwenye `select`. |

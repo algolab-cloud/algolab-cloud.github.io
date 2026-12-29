@@ -1,1 +1,0 @@
-MojaRT.texts("sw","docs",[["","Send","Tuma"]]),MojaRT.texts("sw","examples",[["","Message","Ujumbe"],["","Send","Tuma"]]),MojaRT.texts("sw","moja_ui",[["","Message","Ujumbe"],["","Send","Tuma"],["","Stop","Simamisha"],["","Write a message\xE2\x80\xA6","Andika ujumbe\xE2\x80\xA6"],["","or","au"]]),MojaRT.texts("sw","pages",[["","Message","Ujumbe"],["","Send","Tuma"]]);

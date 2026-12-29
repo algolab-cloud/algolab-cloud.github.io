@@ -141,6 +141,38 @@ defmodule MyAppWeb.BarListEmpty do
 end
 ```
 
+### Movement under the pointer
+
+The other bars step back while you read one.
+
+```elixir
+defmodule MyAppWeb.BarListHover do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.BarList
+
+  @impl true
+  def render(assigns) do
+    ~H"""
+    <div id={@id} class="w-full max-w-xl p-6">
+      <.bar_list
+        id={"#{@id}-list"}
+        hover="dim"
+        title="Who answered today"
+        note="Calls"
+        items={[
+          %{label: "AI assistant", value: 42, tone: "primary"},
+          %{label: "Neema Mushi", value: 31},
+          %{label: "Juma Salim", value: 18},
+          %{label: "Asha Komba", value: 9}
+        ]}
+      />
+    </div>
+    """
+  end
+end
+```
+
 ### Right to left
 
 Bars grow from the right.
@@ -191,6 +223,9 @@ to `"chart-5"`, or `"primary"`). The share is the value's part of the sum of
 all values above zero. A `nil` value is missing: it shows a dash, not a zero.
 A value below zero keeps its number but has no bar and no share. With no items, `empty` is shown in place of the list.
 
+`hover="dim"` lets the other bars step back while the pointer is on a row. The words stay
+as they are.
+
 `title` is the heading and also the list's accessible name. The bars are
 decorative: the value and the share are in the text beside them.
 
@@ -208,6 +243,8 @@ decorative: the value and the share are in the text beside them.
 | `framed` | `boolean` | `false` | Draw a border around the list. |
 | `empty` | `string` | `nil` | Shown when there are no items. Defaults to "No data". |
 | `class` | `any` | `nil` |  |
+| `animate` | `boolean` | `false` | The bars fill from nothing when the list first shows. A later change always moves. |
+| `hover` | `"none" \| "dim"` | `"none"` | `dim`: the other bars step back while the pointer is on a row. |
 | `rest` | `global` | `—` |  |
 
 ## Keyboard

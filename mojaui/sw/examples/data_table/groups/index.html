@@ -1,0 +1,1140 @@
+<!DOCTYPE html>
+<html phx-r lang="sw">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="csrf-token" content="page">
+    <link rel="icon" type="image/svg+xml" href="/mojaui/sw/favicon.svg">
+    <title phx-r data-default="mojaui" data-suffix=" · mojaui">Makundi yenye jumla ndogo · mojaui</title>
+
+    <script>
+      (() => {
+        const root = document.documentElement;
+        const apply = (theme) => {
+          root.classList.toggle("dark", theme === "dark");
+          root.setAttribute("data-theme", theme);
+          root.style.colorScheme = theme;
+        };
+        let theme =
+          root.getAttribute("data-theme-forced") || new URLSearchParams(location.search).get("theme");
+        // Inside a page of the site (a frame), the site's switch is followed.
+        if (!theme) {
+          window.addEventListener("storage", (e) => {
+            if (e.key === "moja-docs:theme" && (e.newValue === "dark" || e.newValue === "light")) apply(e.newValue);
+          });
+        }
+        if (theme !== "dark" && theme !== "light") {
+          try { theme = localStorage.getItem("moja-docs:theme"); } catch (_) { theme = null; }
+        }
+        if (theme !== "dark" && theme !== "light") {
+          theme = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        }
+        apply(theme);
+      })();
+      // window.__mojaPushes counts the LiveView events this page pushes to the
+      // server (the "event" messages on the socket), for no-echo checks. A slow
+      // WebSocket makes Phoenix go on over long polling, which posts one message
+      // a line.
+      (() => {
+        window.__mojaPushes = 0;
+        const count = (raw) => {
+          try {
+            const msg = JSON.parse(raw);
+            if (Array.isArray(msg) && msg[3] === "event") window.__mojaPushes += 1;
+          } catch (_) {}
+        };
+        const send = WebSocket.prototype.send;
+        WebSocket.prototype.send = function (data) {
+          if (typeof data === "string") count(data);
+          return send.call(this, data);
+        };
+        const post = XMLHttpRequest.prototype.send;
+        XMLHttpRequest.prototype.send = function (body) {
+          if (typeof body === "string") body.split("\n").forEach(count);
+          return post.call(this, body);
+        };
+      })();
+    </script>
+    <link phx-track-static rel="stylesheet" href="/mojaui/assets/css/app-09168ab491.css">
+
+    
+    <script defer src="/mojaui/assets/js/static-659e4a9e54.js" data-echarts="/mojaui/assets/js/echarts-c7f1db78b2.js"></script><script defer src="/mojaui/assets/js/site-b033bcab8b.js"></script><script defer src="/mojaui/assets/js/site-sw-51d025bbd7.js"></script><script defer src="/mojaui/assets/js/page-129-435160a944.js"></script><script defer src="/mojaui/assets/js/page-129-sw-355493e265.js"></script>
+  <script>
+  try {
+    const theme = JSON.parse(localStorage.getItem("moja-docs:site-theme"));
+    if (theme) {
+      const style = document.createElement("style");
+      style.id = "site-theme";
+      style.textContent = theme.css;
+      document.head.append(style);
+    }
+  } catch (_) {}
+</script>
+</head>
+  <body class="min-h-svh bg-background text-foreground antialiased">
+    <div id="phx-page-0" data-phx-main data-phx-session="page" data-phx-static=""><main id="example-root" class="p-6">
+  <div data-moja-part="0" phx-r id="example" class="flex w-full flex-col gap-4 p-6">
+  <div phx-r id="regions" data-slot="data-table" data-variant="default" class="flex w-full min-w-0 flex-col gap-4">
+  <p id="regions-status" role="status" class="sr-only">
+    
+  </p>
+  
+  
+  
+  
+  
+  
+  <div style="" class="overflow-hidden border rounded-md max-sm:overflow-visible max-sm:rounded-none max-sm:border-0">
+    <div phx-r data-slot="table-container" class="relative w-full overflow-x-auto max-h-96 overflow-y-auto max-sm:max-h-none">
+  <table data-slot="table" class="w-full caption-bottom text-sm max-sm:block" id="regions-table" role="table" aria-label="Mapato kwa kanda">
+    
+      <thead phx-r data-slot="table-header" class="[&amp;_tr]:border-b max-sm:block max-sm:[&amp;_tr]:border-0" role="rowgroup">
+  
+        <tr phx-r data-slot="table-row" class="border-b transition-colors has-aria-expanded:bg-muted/50 data-[state=selected]:bg-muted hover:bg-transparent max-sm:flex max-sm:flex-wrap max-sm:items-center max-sm:gap-2 max-sm:border-0 max-sm:pb-3" role="row">
+  
+          
+          <th phx-r data-slot="table-head" class="h-10 px-2 text-start align-middle font-medium whitespace-nowrap text-foreground [&amp;:has([role=checkbox])]:pe-0 [&amp;&gt;[role=checkbox]]:translate-y-[2px] sm:sticky sm:top-0 sm:z-10 sm:after:absolute sm:after:inset-x-0 sm:after:bottom-0 sm:after:h-px sm:after:bg-border sm:bg-background w-10 ps-4 max-sm:flex max-sm:h-8 max-sm:w-full max-sm:items-center max-sm:gap-3" scope="col" role="columnheader">
+  
+            <span phx-r class="flex items-center">
+              <span phx-r data-slot="checkbox-wrapper" class="relative inline-flex size-4 shrink-0 group-data-[orientation=horizontal]/field:order-first">
+  
+  <input type="checkbox" id="regions-select-all" value="true" data-slot="checkbox" class="peer size-4 shrink-0 appearance-none rounded-xs border border-muted-foreground shadow-xs transition-[background-color,border-color,box-shadow] duration-(--motion-fast) disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 checked:border-primary checked:bg-primary data-[indeterminate=true]:border-primary data-[indeterminate=true]:bg-primary dark:bg-input/30 dark:aria-invalid:ring-destructive/40 dark:checked:bg-primary dark:data-[indeterminate=true]:bg-primary" aria-label="Chagua zote kwenye ukurasa huu" phx-target="1" phx-click="select" phx-value-ids="[&quot;1&quot;,&quot;2&quot;,&quot;3&quot;,&quot;4&quot;,&quot;5&quot;,&quot;6&quot;,&quot;7&quot;,&quot;8&quot;,&quot;9&quot;]">
+  
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 pointer-events-none invisible absolute inset-0 m-auto size-3.5 text-primary-foreground opacity-0 [stroke-dasharray:24] [stroke-dashoffset:-24] transition-[stroke-dashoffset,opacity,visibility] duration-(--motion-base) ease-enter peer-checked:visible peer-checked:opacity-100 peer-checked:[stroke-dashoffset:0]" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+  
+</span>
+            </span>
+            <span phx-r aria-hidden="true" class="font-normal sm:hidden">
+              Chagua zote kwenye ukurasa huu
+            </span>
+          
+</th>
+          
+          <th phx-r data-slot="table-head" class="h-10 px-2 text-start align-middle font-medium whitespace-nowrap text-foreground [&amp;:has([role=checkbox])]:pe-0 [&amp;&gt;[role=checkbox]]:translate-y-[2px] sm:first:ps-4 sm:last:pe-4 sm:sticky sm:top-0 sm:z-10 sm:after:absolute sm:after:inset-x-0 sm:after:bottom-0 sm:after:h-px sm:after:bg-border sm:bg-background max-sm:h-auto max-sm:p-0" scope="col" role="columnheader" aria-sort="none">
+  
+            <button phx-r type="button" aria-label="Funga zote" class="inline-flex shrink-0 items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-8 align-middle -ms-2.5 me-1" data-slot="button" data-variant="ghost" data-size="icon-sm" id="regions-open-all" phx-target="1" phx-click="group" phx-value-all="closed">
+  
+              <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0" aria-hidden="true">
+  
+  <path phx-r d="m7 15 5 5 5-5"></path>
+  <path phx-r d="m7 9 5-5 5 5"></path>
+
+</svg>
+            
+</button>
+            
+            <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 max-sm:border sm:-ms-2.5" data-slot="button" data-variant="ghost" data-size="sm" id="regions-sort-shop" phx-target="1" phx-click="sort" phx-value-key="shop">
+  
+  
+              Duka
+            
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 text-muted-foreground" aria-hidden="true">
+  
+  <path phx-r d="m21 16-4 4-4-4"></path>
+  <path phx-r d="M17 20V4"></path>
+  <path phx-r d="m3 8 4-4 4 4"></path>
+  <path phx-r d="M7 4v16"></path>
+
+</svg>
+
+</button>
+            
+            
+            
+          
+</th><th phx-r data-slot="table-head" class="h-10 px-2 align-middle font-medium whitespace-nowrap text-foreground [&amp;:has([role=checkbox])]:pe-0 [&amp;&gt;[role=checkbox]]:translate-y-[2px] sm:first:ps-4 sm:last:pe-4 sm:sticky sm:top-0 sm:z-10 sm:after:absolute sm:after:inset-x-0 sm:after:bottom-0 sm:after:h-px sm:after:bg-border sm:bg-background text-end max-sm:h-auto max-sm:p-0" scope="col" role="columnheader" aria-sort="none">
+  
+            
+            
+            <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 max-sm:border sm:-me-2.5" data-slot="button" data-variant="ghost" data-size="sm" id="regions-sort-orders" phx-target="1" phx-click="sort" phx-value-key="orders">
+  
+  
+              Oda
+            
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 text-muted-foreground" aria-hidden="true">
+  
+  <path phx-r d="m21 16-4 4-4-4"></path>
+  <path phx-r d="M17 20V4"></path>
+  <path phx-r d="m3 8 4-4 4 4"></path>
+  <path phx-r d="M7 4v16"></path>
+
+</svg>
+
+</button>
+            
+            
+            
+          
+</th><th phx-r data-slot="table-head" class="h-10 px-2 align-middle font-medium whitespace-nowrap text-foreground [&amp;:has([role=checkbox])]:pe-0 [&amp;&gt;[role=checkbox]]:translate-y-[2px] sm:first:ps-4 sm:last:pe-4 sm:sticky sm:top-0 sm:z-10 sm:after:absolute sm:after:inset-x-0 sm:after:bottom-0 sm:after:h-px sm:after:bg-border sm:bg-background text-end max-sm:h-auto max-sm:p-0" scope="col" role="columnheader" aria-sort="none">
+  
+            
+            
+            <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 max-sm:border sm:-me-2.5" data-slot="button" data-variant="ghost" data-size="sm" id="regions-sort-income" phx-target="1" phx-click="sort" phx-value-key="income">
+  
+  
+              Mapato kwa TZS
+            
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 text-muted-foreground" aria-hidden="true">
+  
+  <path phx-r d="m21 16-4 4-4-4"></path>
+  <path phx-r d="M17 20V4"></path>
+  <path phx-r d="m3 8 4-4 4 4"></path>
+  <path phx-r d="M7 4v16"></path>
+
+</svg>
+
+</button>
+            
+            
+            
+          
+</th>
+          
+        
+</tr>
+        
+      
+</thead>
+
+      
+      
+      
+      
+      
+      
+<tbody phx-r data-slot="table-body" class="[&amp;_tr:last-child]:border-0 max-sm:block max-sm:space-y-3 [&amp;_tr:last-child]:border-b max-sm:mb-3" id="regions-group-coast" role="rowgroup">
+  
+  <tr phx-r data-slot="table-row" class="border-b transition-colors data-[state=selected]:bg-muted hover:bg-transparent max-sm:flex max-sm:flex-wrap max-sm:items-center max-sm:gap-x-3 max-sm:gap-y-1 max-sm:border-0 max-sm:px-1 max-sm:pt-3 has-aria-expanded:bg-transparent" id="regions-group-coast-head" role="row" data-group>
+  
+  
+  <td phx-r data-slot="table-cell" class="p-2 align-middle whitespace-nowrap [&amp;:has([role=checkbox])]:pe-0 [&amp;&gt;[role=checkbox]]:translate-y-[2px] sm:bg-[color-mix(in_oklab,var(--muted)_60%,var(--background))] sm:sticky sm:z-4 sm:top-10 w-10 sm:ps-4 max-sm:w-auto max-sm:p-0" role="cell">
+  
+    <span phx-r class="flex items-center">
+      <span phx-r data-slot="checkbox-wrapper" class="relative inline-flex size-4 shrink-0 group-data-[orientation=horizontal]/field:order-first">
+  
+  <input type="checkbox" id="regions-group-coast-select" value="true" data-slot="checkbox" class="peer size-4 shrink-0 appearance-none rounded-xs border border-muted-foreground shadow-xs transition-[background-color,border-color,box-shadow] duration-(--motion-fast) disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 checked:border-primary checked:bg-primary data-[indeterminate=true]:border-primary data-[indeterminate=true]:bg-primary dark:bg-input/30 dark:aria-invalid:ring-destructive/40 dark:checked:bg-primary dark:data-[indeterminate=true]:bg-primary" aria-labelledby="regions-group-coast-select regions-group-coast-title" aria-label="Chagua kundi" phx-target="1" phx-click="select" phx-value-ids="[&quot;1&quot;,&quot;2&quot;,&quot;3&quot;]">
+  
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 pointer-events-none invisible absolute inset-0 m-auto size-3.5 text-primary-foreground opacity-0 [stroke-dasharray:24] [stroke-dashoffset:-24] transition-[stroke-dashoffset,opacity,visibility] duration-(--motion-base) ease-enter peer-checked:visible peer-checked:opacity-100 peer-checked:[stroke-dashoffset:0]" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+  
+</span>
+    </span>
+  
+</td>
+  <th phx-r data-slot="table-head" class="align-middle font-medium whitespace-nowrap text-foreground [&amp;:has([role=checkbox])]:pe-0 [&amp;&gt;[role=checkbox]]:translate-y-[2px] h-auto p-2 text-start sm:first:ps-4 max-sm:flex-1 max-sm:p-0 sm:bg-[color-mix(in_oklab,var(--muted)_60%,var(--background))] sm:sticky sm:z-4 sm:top-10" scope="rowgroup" role="rowheader" colspan="1">
+  
+    <span phx-r class="flex items-center gap-1">
+      <button type="button" id="regions-group-coast-toggle" aria-label="Safu za" aria-labelledby="regions-group-coast-toggle regions-group-coast-title" aria-expanded="true" phx-click="group" phx-target="1" phx-value-group="coast" class="-ms-1 relative z-1 inline-flex size-6 shrink-0 items-center justify-center rounded-sm text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground max-sm:size-8">
+        <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 transition-transform duration-(--motion-base) ease-enter rotate-90" aria-hidden="true">
+  
+  <path phx-r d="m9 18 6-6-6-6"></path>
+
+</svg>
+      </button>
+      <span id="regions-group-coast-title" class="min-w-0 truncate">
+        Pwani
+      </span>
+      <span class="ms-1 font-normal text-muted-foreground tabular-nums">
+        <span aria-hidden="true">3</span>
+        <span class="sr-only">
+          Safu 3
+        </span>
+      </span>
+    </span>
+  
+</th>
+  <td phx-r data-slot="table-cell" class="p-2 align-middle whitespace-nowrap [&amp;:has([role=checkbox])]:pe-0 [&amp;&gt;[role=checkbox]]:translate-y-[2px] font-medium sm:last:pe-4 sm:bg-[color-mix(in_oklab,var(--muted)_60%,var(--background))] sm:sticky sm:z-4 sm:top-10 text-end tabular-nums max-sm:flex max-sm:basis-full max-sm:justify-between max-sm:gap-4 max-sm:p-0 max-sm:text-start" role="cell">
+  
+    <span phx-r class="font-normal text-muted-foreground sm:hidden">
+      Oda
+    </span>
+    <span phx-r>696</span>
+  
+</td><td phx-r data-slot="table-cell" class="p-2 align-middle whitespace-nowrap [&amp;:has([role=checkbox])]:pe-0 [&amp;&gt;[role=checkbox]]:translate-y-[2px] font-medium sm:last:pe-4 sm:bg-[color-mix(in_oklab,var(--muted)_60%,var(--background))] sm:sticky sm:z-4 sm:top-10 text-end tabular-nums max-sm:flex max-sm:basis-full max-sm:justify-between max-sm:gap-4 max-sm:p-0 max-sm:text-start" role="cell">
+  
+    <span phx-r class="font-normal text-muted-foreground sm:hidden">
+      Mapato kwa TZS
+    </span>
+    <span phx-r>28,750,000</span>
+  
+</td>
+  
+
+</tr>
+  <tr phx-r data-slot="table-row" class="border-b transition-colors hover:bg-muted/50 has-aria-expanded:bg-muted/50 data-[state=selected]:bg-muted max-sm:flex max-sm:flex-wrap max-sm:items-center max-sm:gap-x-3 max-sm:gap-y-2 max-sm:rounded-xl max-sm:border max-sm:p-4 max-sm:[[data-slot=table-body]_&amp;:last-child]:border" id="regions-row-1" role="row">
+  
+  
+  <td phx-r data-slot="table-cell" class="p-2 align-middle whitespace-nowrap [&amp;:has([role=checkbox])]:pe-0 [&amp;&gt;[role=checkbox]]:translate-y-[2px] w-10 sm:ps-4 max-sm:order-1 max-sm:w-auto max-sm:p-0" role="cell">
+  
+    <span phx-r class="flex items-center">
+      <span phx-r data-slot="checkbox-wrapper" class="relative inline-flex size-4 shrink-0 group-data-[orientation=horizontal]/field:order-first">
+  
+  <input type="checkbox" id="regions-row-1-select" value="true" data-slot="checkbox" class="peer size-4 shrink-0 appearance-none rounded-xs border border-muted-foreground shadow-xs transition-[background-color,border-color,box-shadow] duration-(--motion-fast) disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 checked:border-primary checked:bg-primary data-[indeterminate=true]:border-primary data-[indeterminate=true]:bg-primary dark:bg-input/30 dark:aria-invalid:ring-destructive/40 dark:checked:bg-primary dark:data-[indeterminate=true]:bg-primary" aria-labelledby="regions-row-1-select regions-row-1-title" aria-label="Chagua safu" phx-target="1" phx-click="select" phx-value-id="1">
+  
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 pointer-events-none invisible absolute inset-0 m-auto size-3.5 text-primary-foreground opacity-0 [stroke-dasharray:24] [stroke-dashoffset:-24] transition-[stroke-dashoffset,opacity,visibility] duration-(--motion-base) ease-enter peer-checked:visible peer-checked:opacity-100 peer-checked:[stroke-dashoffset:0]" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+  
+</span>
+    </span>
+  
+</td>
+  
+  <td phx-r data-slot="table-cell" class="p-2 align-middle whitespace-nowrap [&amp;:has([role=checkbox])]:pe-0 [&amp;&gt;[role=checkbox]]:translate-y-[2px] sm:last:pe-4 sm:ps-8 sm:first:ps-10 max-sm:p-0 max-sm:text-start max-sm:whitespace-normal max-sm:order-2 max-sm:flex-1 max-sm:font-medium" id="regions-row-1-title" role="cell">
+  
+    
+        
+    
+      Kariakoo
+    
+
+    
+  
+</td><td phx-r data-slot="table-cell" class="p-2 align-middle whitespace-nowrap [&amp;:has([role=checkbox])]:pe-0 [&amp;&gt;[role=checkbox]]:translate-y-[2px] sm:first:ps-4 sm:last:pe-4 text-end tabular-nums max-sm:p-0 max-sm:text-start max-sm:whitespace-normal max-sm:order-4 max-sm:flex max-sm:basis-full max-sm:justify-between max-sm:gap-4" role="cell">
+  
+    
+        <span phx-r class="text-muted-foreground sm:hidden ">
+          Oda
+        </span>
+        <div phx-r class="min-w-0 max-sm:text-end">
+          
+      412
+    
+        </div>
+      
+  
+</td><td phx-r data-slot="table-cell" class="p-2 align-middle whitespace-nowrap [&amp;:has([role=checkbox])]:pe-0 [&amp;&gt;[role=checkbox]]:translate-y-[2px] sm:first:ps-4 sm:last:pe-4 text-end tabular-nums max-sm:p-0 max-sm:text-start max-sm:whitespace-normal max-sm:order-4 max-sm:flex max-sm:basis-full max-sm:justify-between max-sm:gap-4" role="cell">
+  
+    
+        <span phx-r class="text-muted-foreground sm:hidden ">
+          Mapato kwa TZS
+        </span>
+        <div phx-r class="min-w-0 max-sm:text-end">
+          
+      18,400,000
+    
+        </div>
+      
+  
+</td>
+  
+
+</tr>
+<tr phx-r data-slot="table-row" class="border-b transition-colors hover:bg-muted/50 has-aria-expanded:bg-muted/50 data-[state=selected]:bg-muted max-sm:flex max-sm:flex-wrap max-sm:items-center max-sm:gap-x-3 max-sm:gap-y-2 max-sm:rounded-xl max-sm:border max-sm:p-4 max-sm:[[data-slot=table-body]_&amp;:last-child]:border" id="regions-row-2" role="row">
+  
+  
+  <td phx-r data-slot="table-cell" class="p-2 align-middle whitespace-nowrap [&amp;:has([role=checkbox])]:pe-0 [&amp;&gt;[role=checkbox]]:translate-y-[2px] w-10 sm:ps-4 max-sm:order-1 max-sm:w-auto max-sm:p-0" role="cell">
+  
+    <span phx-r class="flex items-center">
+      <span phx-r data-slot="checkbox-wrapper" class="relative inline-flex size-4 shrink-0 group-data-[orientation=horizontal]/field:order-first">
+  
+  <input type="checkbox" id="regions-row-2-select" value="true" data-slot="checkbox" class="peer size-4 shrink-0 appearance-none rounded-xs border border-muted-foreground shadow-xs transition-[background-color,border-color,box-shadow] duration-(--motion-fast) disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 checked:border-primary checked:bg-primary data-[indeterminate=true]:border-primary data-[indeterminate=true]:bg-primary dark:bg-input/30 dark:aria-invalid:ring-destructive/40 dark:checked:bg-primary dark:data-[indeterminate=true]:bg-primary" aria-labelledby="regions-row-2-select regions-row-2-title" aria-label="Chagua safu" phx-target="1" phx-click="select" phx-value-id="2">
+  
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 pointer-events-none invisible absolute inset-0 m-auto size-3.5 text-primary-foreground opacity-0 [stroke-dasharray:24] [stroke-dashoffset:-24] transition-[stroke-dashoffset,opacity,visibility] duration-(--motion-base) ease-enter peer-checked:visible peer-checked:opacity-100 peer-checked:[stroke-dashoffset:0]" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+  
+</span>
+    </span>
+  
+</td>
+  
+  <td phx-r data-slot="table-cell" class="p-2 align-middle whitespace-nowrap [&amp;:has([role=checkbox])]:pe-0 [&amp;&gt;[role=checkbox]]:translate-y-[2px] sm:last:pe-4 sm:ps-8 sm:first:ps-10 max-sm:p-0 max-sm:text-start max-sm:whitespace-normal max-sm:order-2 max-sm:flex-1 max-sm:font-medium" id="regions-row-2-title" role="cell">
+  
+    
+        
+    
+      Tanga
+    
+
+    
+  
+</td><td phx-r data-slot="table-cell" class="p-2 align-middle whitespace-nowrap [&amp;:has([role=checkbox])]:pe-0 [&amp;&gt;[role=checkbox]]:translate-y-[2px] sm:first:ps-4 sm:last:pe-4 text-end tabular-nums max-sm:p-0 max-sm:text-start max-sm:whitespace-normal max-sm:order-4 max-sm:flex max-sm:basis-full max-sm:justify-between max-sm:gap-4" role="cell">
+  
+    
+        <span phx-r class="text-muted-foreground sm:hidden ">
+          Oda
+        </span>
+        <div phx-r class="min-w-0 max-sm:text-end">
+          
+      188
+    
+        </div>
+      
+  
+</td><td phx-r data-slot="table-cell" class="p-2 align-middle whitespace-nowrap [&amp;:has([role=checkbox])]:pe-0 [&amp;&gt;[role=checkbox]]:translate-y-[2px] sm:first:ps-4 sm:last:pe-4 text-end tabular-nums max-sm:p-0 max-sm:text-start max-sm:whitespace-normal max-sm:order-4 max-sm:flex max-sm:basis-full max-sm:justify-between max-sm:gap-4" role="cell">
+  
+    
+        <span phx-r class="text-muted-foreground sm:hidden ">
+          Mapato kwa TZS
+        </span>
+        <div phx-r class="min-w-0 max-sm:text-end">
+          
+      7,250,000
+    
+        </div>
+      
+  
+</td>
+  
+
+</tr>
+<tr phx-r data-slot="table-row" class="border-b transition-colors hover:bg-muted/50 has-aria-expanded:bg-muted/50 data-[state=selected]:bg-muted max-sm:flex max-sm:flex-wrap max-sm:items-center max-sm:gap-x-3 max-sm:gap-y-2 max-sm:rounded-xl max-sm:border max-sm:p-4 max-sm:[[data-slot=table-body]_&amp;:last-child]:border" id="regions-row-3" role="row">
+  
+  
+  <td phx-r data-slot="table-cell" class="p-2 align-middle whitespace-nowrap [&amp;:has([role=checkbox])]:pe-0 [&amp;&gt;[role=checkbox]]:translate-y-[2px] w-10 sm:ps-4 max-sm:order-1 max-sm:w-auto max-sm:p-0" role="cell">
+  
+    <span phx-r class="flex items-center">
+      <span phx-r data-slot="checkbox-wrapper" class="relative inline-flex size-4 shrink-0 group-data-[orientation=horizontal]/field:order-first">
+  
+  <input type="checkbox" id="regions-row-3-select" value="true" data-slot="checkbox" class="peer size-4 shrink-0 appearance-none rounded-xs border border-muted-foreground shadow-xs transition-[background-color,border-color,box-shadow] duration-(--motion-fast) disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 checked:border-primary checked:bg-primary data-[indeterminate=true]:border-primary data-[indeterminate=true]:bg-primary dark:bg-input/30 dark:aria-invalid:ring-destructive/40 dark:checked:bg-primary dark:data-[indeterminate=true]:bg-primary" aria-labelledby="regions-row-3-select regions-row-3-title" aria-label="Chagua safu" phx-target="1" phx-click="select" phx-value-id="3">
+  
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 pointer-events-none invisible absolute inset-0 m-auto size-3.5 text-primary-foreground opacity-0 [stroke-dasharray:24] [stroke-dashoffset:-24] transition-[stroke-dashoffset,opacity,visibility] duration-(--motion-base) ease-enter peer-checked:visible peer-checked:opacity-100 peer-checked:[stroke-dashoffset:0]" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+  
+</span>
+    </span>
+  
+</td>
+  
+  <td phx-r data-slot="table-cell" class="p-2 align-middle whitespace-nowrap [&amp;:has([role=checkbox])]:pe-0 [&amp;&gt;[role=checkbox]]:translate-y-[2px] sm:last:pe-4 sm:ps-8 sm:first:ps-10 max-sm:p-0 max-sm:text-start max-sm:whitespace-normal max-sm:order-2 max-sm:flex-1 max-sm:font-medium" id="regions-row-3-title" role="cell">
+  
+    
+        
+    
+      Bagamoyo
+    
+
+    
+  
+</td><td phx-r data-slot="table-cell" class="p-2 align-middle whitespace-nowrap [&amp;:has([role=checkbox])]:pe-0 [&amp;&gt;[role=checkbox]]:translate-y-[2px] sm:first:ps-4 sm:last:pe-4 text-end tabular-nums max-sm:p-0 max-sm:text-start max-sm:whitespace-normal max-sm:order-4 max-sm:flex max-sm:basis-full max-sm:justify-between max-sm:gap-4" role="cell">
+  
+    
+        <span phx-r class="text-muted-foreground sm:hidden ">
+          Oda
+        </span>
+        <div phx-r class="min-w-0 max-sm:text-end">
+          
+      96
+    
+        </div>
+      
+  
+</td><td phx-r data-slot="table-cell" class="p-2 align-middle whitespace-nowrap [&amp;:has([role=checkbox])]:pe-0 [&amp;&gt;[role=checkbox]]:translate-y-[2px] sm:first:ps-4 sm:last:pe-4 text-end tabular-nums max-sm:p-0 max-sm:text-start max-sm:whitespace-normal max-sm:order-4 max-sm:flex max-sm:basis-full max-sm:justify-between max-sm:gap-4" role="cell">
+  
+    
+        <span phx-r class="text-muted-foreground sm:hidden ">
+          Mapato kwa TZS
+        </span>
+        <div phx-r class="min-w-0 max-sm:text-end">
+          
+      3,100,000
+    
+        </div>
+      
+  
+</td>
+  
+
+</tr>
+
+
+</tbody>
+
+<tbody phx-r data-slot="table-body" class="[&amp;_tr:last-child]:border-0 max-sm:block max-sm:space-y-3 [&amp;_tr:last-child]:border-b max-sm:mb-3" id="regions-group-north" role="rowgroup">
+  
+  <tr phx-r data-slot="table-row" class="border-b transition-colors data-[state=selected]:bg-muted hover:bg-transparent max-sm:flex max-sm:flex-wrap max-sm:items-center max-sm:gap-x-3 max-sm:gap-y-1 max-sm:border-0 max-sm:px-1 max-sm:pt-3 has-aria-expanded:bg-transparent" id="regions-group-north-head" role="row" data-group>
+  
+  
+  <td phx-r data-slot="table-cell" class="p-2 align-middle whitespace-nowrap [&amp;:has([role=checkbox])]:pe-0 [&amp;&gt;[role=checkbox]]:translate-y-[2px] sm:bg-[color-mix(in_oklab,var(--muted)_60%,var(--background))] sm:sticky sm:z-4 sm:top-10 w-10 sm:ps-4 max-sm:w-auto max-sm:p-0" role="cell">
+  
+    <span phx-r class="flex items-center">
+      <span phx-r data-slot="checkbox-wrapper" class="relative inline-flex size-4 shrink-0 group-data-[orientation=horizontal]/field:order-first">
+  
+  <input type="checkbox" id="regions-group-north-select" value="true" data-slot="checkbox" class="peer size-4 shrink-0 appearance-none rounded-xs border border-muted-foreground shadow-xs transition-[background-color,border-color,box-shadow] duration-(--motion-fast) disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 checked:border-primary checked:bg-primary data-[indeterminate=true]:border-primary data-[indeterminate=true]:bg-primary dark:bg-input/30 dark:aria-invalid:ring-destructive/40 dark:checked:bg-primary dark:data-[indeterminate=true]:bg-primary" aria-labelledby="regions-group-north-select regions-group-north-title" aria-label="Chagua kundi" phx-target="1" phx-click="select" phx-value-ids="[&quot;4&quot;,&quot;5&quot;]">
+  
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 pointer-events-none invisible absolute inset-0 m-auto size-3.5 text-primary-foreground opacity-0 [stroke-dasharray:24] [stroke-dashoffset:-24] transition-[stroke-dashoffset,opacity,visibility] duration-(--motion-base) ease-enter peer-checked:visible peer-checked:opacity-100 peer-checked:[stroke-dashoffset:0]" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+  
+</span>
+    </span>
+  
+</td>
+  <th phx-r data-slot="table-head" class="align-middle font-medium whitespace-nowrap text-foreground [&amp;:has([role=checkbox])]:pe-0 [&amp;&gt;[role=checkbox]]:translate-y-[2px] h-auto p-2 text-start sm:first:ps-4 max-sm:flex-1 max-sm:p-0 sm:bg-[color-mix(in_oklab,var(--muted)_60%,var(--background))] sm:sticky sm:z-4 sm:top-10" scope="rowgroup" role="rowheader" colspan="1">
+  
+    <span phx-r class="flex items-center gap-1">
+      <button type="button" id="regions-group-north-toggle" aria-label="Safu za" aria-labelledby="regions-group-north-toggle regions-group-north-title" aria-expanded="true" phx-click="group" phx-target="1" phx-value-group="north" class="-ms-1 relative z-1 inline-flex size-6 shrink-0 items-center justify-center rounded-sm text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground max-sm:size-8">
+        <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 transition-transform duration-(--motion-base) ease-enter rotate-90" aria-hidden="true">
+  
+  <path phx-r d="m9 18 6-6-6-6"></path>
+
+</svg>
+      </button>
+      <span id="regions-group-north-title" class="min-w-0 truncate">
+        Kaskazini
+      </span>
+      <span class="ms-1 font-normal text-muted-foreground tabular-nums">
+        <span aria-hidden="true">2</span>
+        <span class="sr-only">
+          Safu 2
+        </span>
+      </span>
+    </span>
+  
+</th>
+  <td phx-r data-slot="table-cell" class="p-2 align-middle whitespace-nowrap [&amp;:has([role=checkbox])]:pe-0 [&amp;&gt;[role=checkbox]]:translate-y-[2px] font-medium sm:last:pe-4 sm:bg-[color-mix(in_oklab,var(--muted)_60%,var(--background))] sm:sticky sm:z-4 sm:top-10 text-end tabular-nums max-sm:flex max-sm:basis-full max-sm:justify-between max-sm:gap-4 max-sm:p-0 max-sm:text-start" role="cell">
+  
+    <span phx-r class="font-normal text-muted-foreground sm:hidden">
+      Oda
+    </span>
+    <span phx-r>455</span>
+  
+</td><td phx-r data-slot="table-cell" class="p-2 align-middle whitespace-nowrap [&amp;:has([role=checkbox])]:pe-0 [&amp;&gt;[role=checkbox]]:translate-y-[2px] font-medium sm:last:pe-4 sm:bg-[color-mix(in_oklab,var(--muted)_60%,var(--background))] sm:sticky sm:z-4 sm:top-10 text-end tabular-nums max-sm:flex max-sm:basis-full max-sm:justify-between max-sm:gap-4 max-sm:p-0 max-sm:text-start" role="cell">
+  
+    <span phx-r class="font-normal text-muted-foreground sm:hidden">
+      Mapato kwa TZS
+    </span>
+    <span phx-r>21,700,000</span>
+  
+</td>
+  
+
+</tr>
+  <tr phx-r data-slot="table-row" class="border-b transition-colors hover:bg-muted/50 has-aria-expanded:bg-muted/50 data-[state=selected]:bg-muted max-sm:flex max-sm:flex-wrap max-sm:items-center max-sm:gap-x-3 max-sm:gap-y-2 max-sm:rounded-xl max-sm:border max-sm:p-4 max-sm:[[data-slot=table-body]_&amp;:last-child]:border" id="regions-row-4" role="row">
+  
+  
+  <td phx-r data-slot="table-cell" class="p-2 align-middle whitespace-nowrap [&amp;:has([role=checkbox])]:pe-0 [&amp;&gt;[role=checkbox]]:translate-y-[2px] w-10 sm:ps-4 max-sm:order-1 max-sm:w-auto max-sm:p-0" role="cell">
+  
+    <span phx-r class="flex items-center">
+      <span phx-r data-slot="checkbox-wrapper" class="relative inline-flex size-4 shrink-0 group-data-[orientation=horizontal]/field:order-first">
+  
+  <input type="checkbox" id="regions-row-4-select" value="true" data-slot="checkbox" class="peer size-4 shrink-0 appearance-none rounded-xs border border-muted-foreground shadow-xs transition-[background-color,border-color,box-shadow] duration-(--motion-fast) disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 checked:border-primary checked:bg-primary data-[indeterminate=true]:border-primary data-[indeterminate=true]:bg-primary dark:bg-input/30 dark:aria-invalid:ring-destructive/40 dark:checked:bg-primary dark:data-[indeterminate=true]:bg-primary" aria-labelledby="regions-row-4-select regions-row-4-title" aria-label="Chagua safu" phx-target="1" phx-click="select" phx-value-id="4">
+  
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 pointer-events-none invisible absolute inset-0 m-auto size-3.5 text-primary-foreground opacity-0 [stroke-dasharray:24] [stroke-dashoffset:-24] transition-[stroke-dashoffset,opacity,visibility] duration-(--motion-base) ease-enter peer-checked:visible peer-checked:opacity-100 peer-checked:[stroke-dashoffset:0]" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+  
+</span>
+    </span>
+  
+</td>
+  
+  <td phx-r data-slot="table-cell" class="p-2 align-middle whitespace-nowrap [&amp;:has([role=checkbox])]:pe-0 [&amp;&gt;[role=checkbox]]:translate-y-[2px] sm:last:pe-4 sm:ps-8 sm:first:ps-10 max-sm:p-0 max-sm:text-start max-sm:whitespace-normal max-sm:order-2 max-sm:flex-1 max-sm:font-medium" id="regions-row-4-title" role="cell">
+  
+    
+        
+    
+      Arusha
+    
+
+    
+  
+</td><td phx-r data-slot="table-cell" class="p-2 align-middle whitespace-nowrap [&amp;:has([role=checkbox])]:pe-0 [&amp;&gt;[role=checkbox]]:translate-y-[2px] sm:first:ps-4 sm:last:pe-4 text-end tabular-nums max-sm:p-0 max-sm:text-start max-sm:whitespace-normal max-sm:order-4 max-sm:flex max-sm:basis-full max-sm:justify-between max-sm:gap-4" role="cell">
+  
+    
+        <span phx-r class="text-muted-foreground sm:hidden ">
+          Oda
+        </span>
+        <div phx-r class="min-w-0 max-sm:text-end">
+          
+      301
+    
+        </div>
+      
+  
+</td><td phx-r data-slot="table-cell" class="p-2 align-middle whitespace-nowrap [&amp;:has([role=checkbox])]:pe-0 [&amp;&gt;[role=checkbox]]:translate-y-[2px] sm:first:ps-4 sm:last:pe-4 text-end tabular-nums max-sm:p-0 max-sm:text-start max-sm:whitespace-normal max-sm:order-4 max-sm:flex max-sm:basis-full max-sm:justify-between max-sm:gap-4" role="cell">
+  
+    
+        <span phx-r class="text-muted-foreground sm:hidden ">
+          Mapato kwa TZS
+        </span>
+        <div phx-r class="min-w-0 max-sm:text-end">
+          
+      14,900,000
+    
+        </div>
+      
+  
+</td>
+  
+
+</tr>
+<tr phx-r data-slot="table-row" class="border-b transition-colors hover:bg-muted/50 has-aria-expanded:bg-muted/50 data-[state=selected]:bg-muted max-sm:flex max-sm:flex-wrap max-sm:items-center max-sm:gap-x-3 max-sm:gap-y-2 max-sm:rounded-xl max-sm:border max-sm:p-4 max-sm:[[data-slot=table-body]_&amp;:last-child]:border" id="regions-row-5" role="row">
+  
+  
+  <td phx-r data-slot="table-cell" class="p-2 align-middle whitespace-nowrap [&amp;:has([role=checkbox])]:pe-0 [&amp;&gt;[role=checkbox]]:translate-y-[2px] w-10 sm:ps-4 max-sm:order-1 max-sm:w-auto max-sm:p-0" role="cell">
+  
+    <span phx-r class="flex items-center">
+      <span phx-r data-slot="checkbox-wrapper" class="relative inline-flex size-4 shrink-0 group-data-[orientation=horizontal]/field:order-first">
+  
+  <input type="checkbox" id="regions-row-5-select" value="true" data-slot="checkbox" class="peer size-4 shrink-0 appearance-none rounded-xs border border-muted-foreground shadow-xs transition-[background-color,border-color,box-shadow] duration-(--motion-fast) disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 checked:border-primary checked:bg-primary data-[indeterminate=true]:border-primary data-[indeterminate=true]:bg-primary dark:bg-input/30 dark:aria-invalid:ring-destructive/40 dark:checked:bg-primary dark:data-[indeterminate=true]:bg-primary" aria-labelledby="regions-row-5-select regions-row-5-title" aria-label="Chagua safu" phx-target="1" phx-click="select" phx-value-id="5">
+  
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 pointer-events-none invisible absolute inset-0 m-auto size-3.5 text-primary-foreground opacity-0 [stroke-dasharray:24] [stroke-dashoffset:-24] transition-[stroke-dashoffset,opacity,visibility] duration-(--motion-base) ease-enter peer-checked:visible peer-checked:opacity-100 peer-checked:[stroke-dashoffset:0]" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+  
+</span>
+    </span>
+  
+</td>
+  
+  <td phx-r data-slot="table-cell" class="p-2 align-middle whitespace-nowrap [&amp;:has([role=checkbox])]:pe-0 [&amp;&gt;[role=checkbox]]:translate-y-[2px] sm:last:pe-4 sm:ps-8 sm:first:ps-10 max-sm:p-0 max-sm:text-start max-sm:whitespace-normal max-sm:order-2 max-sm:flex-1 max-sm:font-medium" id="regions-row-5-title" role="cell">
+  
+    
+        
+    
+      Moshi
+    
+
+    
+  
+</td><td phx-r data-slot="table-cell" class="p-2 align-middle whitespace-nowrap [&amp;:has([role=checkbox])]:pe-0 [&amp;&gt;[role=checkbox]]:translate-y-[2px] sm:first:ps-4 sm:last:pe-4 text-end tabular-nums max-sm:p-0 max-sm:text-start max-sm:whitespace-normal max-sm:order-4 max-sm:flex max-sm:basis-full max-sm:justify-between max-sm:gap-4" role="cell">
+  
+    
+        <span phx-r class="text-muted-foreground sm:hidden ">
+          Oda
+        </span>
+        <div phx-r class="min-w-0 max-sm:text-end">
+          
+      154
+    
+        </div>
+      
+  
+</td><td phx-r data-slot="table-cell" class="p-2 align-middle whitespace-nowrap [&amp;:has([role=checkbox])]:pe-0 [&amp;&gt;[role=checkbox]]:translate-y-[2px] sm:first:ps-4 sm:last:pe-4 text-end tabular-nums max-sm:p-0 max-sm:text-start max-sm:whitespace-normal max-sm:order-4 max-sm:flex max-sm:basis-full max-sm:justify-between max-sm:gap-4" role="cell">
+  
+    
+        <span phx-r class="text-muted-foreground sm:hidden ">
+          Mapato kwa TZS
+        </span>
+        <div phx-r class="min-w-0 max-sm:text-end">
+          
+      6,800,000
+    
+        </div>
+      
+  
+</td>
+  
+
+</tr>
+
+
+</tbody>
+
+<tbody phx-r data-slot="table-body" class="[&amp;_tr:last-child]:border-0 max-sm:block max-sm:space-y-3 [&amp;_tr:last-child]:border-b max-sm:mb-3" id="regions-group-lake" role="rowgroup">
+  
+  <tr phx-r data-slot="table-row" class="border-b transition-colors data-[state=selected]:bg-muted hover:bg-transparent max-sm:flex max-sm:flex-wrap max-sm:items-center max-sm:gap-x-3 max-sm:gap-y-1 max-sm:border-0 max-sm:px-1 max-sm:pt-3 has-aria-expanded:bg-transparent" id="regions-group-lake-head" role="row" data-group>
+  
+  
+  <td phx-r data-slot="table-cell" class="p-2 align-middle whitespace-nowrap [&amp;:has([role=checkbox])]:pe-0 [&amp;&gt;[role=checkbox]]:translate-y-[2px] sm:bg-[color-mix(in_oklab,var(--muted)_60%,var(--background))] sm:sticky sm:z-4 sm:top-10 w-10 sm:ps-4 max-sm:w-auto max-sm:p-0" role="cell">
+  
+    <span phx-r class="flex items-center">
+      <span phx-r data-slot="checkbox-wrapper" class="relative inline-flex size-4 shrink-0 group-data-[orientation=horizontal]/field:order-first">
+  
+  <input type="checkbox" id="regions-group-lake-select" value="true" data-slot="checkbox" class="peer size-4 shrink-0 appearance-none rounded-xs border border-muted-foreground shadow-xs transition-[background-color,border-color,box-shadow] duration-(--motion-fast) disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 checked:border-primary checked:bg-primary data-[indeterminate=true]:border-primary data-[indeterminate=true]:bg-primary dark:bg-input/30 dark:aria-invalid:ring-destructive/40 dark:checked:bg-primary dark:data-[indeterminate=true]:bg-primary" aria-labelledby="regions-group-lake-select regions-group-lake-title" aria-label="Chagua kundi" phx-target="1" phx-click="select" phx-value-ids="[&quot;6&quot;,&quot;7&quot;]">
+  
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 pointer-events-none invisible absolute inset-0 m-auto size-3.5 text-primary-foreground opacity-0 [stroke-dasharray:24] [stroke-dashoffset:-24] transition-[stroke-dashoffset,opacity,visibility] duration-(--motion-base) ease-enter peer-checked:visible peer-checked:opacity-100 peer-checked:[stroke-dashoffset:0]" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+  
+</span>
+    </span>
+  
+</td>
+  <th phx-r data-slot="table-head" class="align-middle font-medium whitespace-nowrap text-foreground [&amp;:has([role=checkbox])]:pe-0 [&amp;&gt;[role=checkbox]]:translate-y-[2px] h-auto p-2 text-start sm:first:ps-4 max-sm:flex-1 max-sm:p-0 sm:bg-[color-mix(in_oklab,var(--muted)_60%,var(--background))] sm:sticky sm:z-4 sm:top-10" scope="rowgroup" role="rowheader" colspan="1">
+  
+    <span phx-r class="flex items-center gap-1">
+      <button type="button" id="regions-group-lake-toggle" aria-label="Safu za" aria-labelledby="regions-group-lake-toggle regions-group-lake-title" aria-expanded="true" phx-click="group" phx-target="1" phx-value-group="lake" class="-ms-1 relative z-1 inline-flex size-6 shrink-0 items-center justify-center rounded-sm text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground max-sm:size-8">
+        <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 transition-transform duration-(--motion-base) ease-enter rotate-90" aria-hidden="true">
+  
+  <path phx-r d="m9 18 6-6-6-6"></path>
+
+</svg>
+      </button>
+      <span id="regions-group-lake-title" class="min-w-0 truncate">
+        Ziwa
+      </span>
+      <span class="ms-1 font-normal text-muted-foreground tabular-nums">
+        <span aria-hidden="true">2</span>
+        <span class="sr-only">
+          Safu 2
+        </span>
+      </span>
+    </span>
+  
+</th>
+  <td phx-r data-slot="table-cell" class="p-2 align-middle whitespace-nowrap [&amp;:has([role=checkbox])]:pe-0 [&amp;&gt;[role=checkbox]]:translate-y-[2px] font-medium sm:last:pe-4 sm:bg-[color-mix(in_oklab,var(--muted)_60%,var(--background))] sm:sticky sm:z-4 sm:top-10 text-end tabular-nums max-sm:flex max-sm:basis-full max-sm:justify-between max-sm:gap-4 max-sm:p-0 max-sm:text-start" role="cell">
+  
+    <span phx-r class="font-normal text-muted-foreground sm:hidden">
+      Oda
+    </span>
+    <span phx-r>340</span>
+  
+</td><td phx-r data-slot="table-cell" class="p-2 align-middle whitespace-nowrap [&amp;:has([role=checkbox])]:pe-0 [&amp;&gt;[role=checkbox]]:translate-y-[2px] font-medium sm:last:pe-4 sm:bg-[color-mix(in_oklab,var(--muted)_60%,var(--background))] sm:sticky sm:z-4 sm:top-10 text-end tabular-nums max-sm:flex max-sm:basis-full max-sm:justify-between max-sm:gap-4 max-sm:p-0 max-sm:text-start" role="cell">
+  
+    <span phx-r class="font-normal text-muted-foreground sm:hidden">
+      Mapato kwa TZS
+    </span>
+    <span phx-r>13,750,000</span>
+  
+</td>
+  
+
+</tr>
+  <tr phx-r data-slot="table-row" class="border-b transition-colors hover:bg-muted/50 has-aria-expanded:bg-muted/50 data-[state=selected]:bg-muted max-sm:flex max-sm:flex-wrap max-sm:items-center max-sm:gap-x-3 max-sm:gap-y-2 max-sm:rounded-xl max-sm:border max-sm:p-4 max-sm:[[data-slot=table-body]_&amp;:last-child]:border" id="regions-row-6" role="row">
+  
+  
+  <td phx-r data-slot="table-cell" class="p-2 align-middle whitespace-nowrap [&amp;:has([role=checkbox])]:pe-0 [&amp;&gt;[role=checkbox]]:translate-y-[2px] w-10 sm:ps-4 max-sm:order-1 max-sm:w-auto max-sm:p-0" role="cell">
+  
+    <span phx-r class="flex items-center">
+      <span phx-r data-slot="checkbox-wrapper" class="relative inline-flex size-4 shrink-0 group-data-[orientation=horizontal]/field:order-first">
+  
+  <input type="checkbox" id="regions-row-6-select" value="true" data-slot="checkbox" class="peer size-4 shrink-0 appearance-none rounded-xs border border-muted-foreground shadow-xs transition-[background-color,border-color,box-shadow] duration-(--motion-fast) disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 checked:border-primary checked:bg-primary data-[indeterminate=true]:border-primary data-[indeterminate=true]:bg-primary dark:bg-input/30 dark:aria-invalid:ring-destructive/40 dark:checked:bg-primary dark:data-[indeterminate=true]:bg-primary" aria-labelledby="regions-row-6-select regions-row-6-title" aria-label="Chagua safu" phx-target="1" phx-click="select" phx-value-id="6">
+  
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 pointer-events-none invisible absolute inset-0 m-auto size-3.5 text-primary-foreground opacity-0 [stroke-dasharray:24] [stroke-dashoffset:-24] transition-[stroke-dashoffset,opacity,visibility] duration-(--motion-base) ease-enter peer-checked:visible peer-checked:opacity-100 peer-checked:[stroke-dashoffset:0]" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+  
+</span>
+    </span>
+  
+</td>
+  
+  <td phx-r data-slot="table-cell" class="p-2 align-middle whitespace-nowrap [&amp;:has([role=checkbox])]:pe-0 [&amp;&gt;[role=checkbox]]:translate-y-[2px] sm:last:pe-4 sm:ps-8 sm:first:ps-10 max-sm:p-0 max-sm:text-start max-sm:whitespace-normal max-sm:order-2 max-sm:flex-1 max-sm:font-medium" id="regions-row-6-title" role="cell">
+  
+    
+        
+    
+      Mwanza
+    
+
+    
+  
+</td><td phx-r data-slot="table-cell" class="p-2 align-middle whitespace-nowrap [&amp;:has([role=checkbox])]:pe-0 [&amp;&gt;[role=checkbox]]:translate-y-[2px] sm:first:ps-4 sm:last:pe-4 text-end tabular-nums max-sm:p-0 max-sm:text-start max-sm:whitespace-normal max-sm:order-4 max-sm:flex max-sm:basis-full max-sm:justify-between max-sm:gap-4" role="cell">
+  
+    
+        <span phx-r class="text-muted-foreground sm:hidden ">
+          Oda
+        </span>
+        <div phx-r class="min-w-0 max-sm:text-end">
+          
+      267
+    
+        </div>
+      
+  
+</td><td phx-r data-slot="table-cell" class="p-2 align-middle whitespace-nowrap [&amp;:has([role=checkbox])]:pe-0 [&amp;&gt;[role=checkbox]]:translate-y-[2px] sm:first:ps-4 sm:last:pe-4 text-end tabular-nums max-sm:p-0 max-sm:text-start max-sm:whitespace-normal max-sm:order-4 max-sm:flex max-sm:basis-full max-sm:justify-between max-sm:gap-4" role="cell">
+  
+    
+        <span phx-r class="text-muted-foreground sm:hidden ">
+          Mapato kwa TZS
+        </span>
+        <div phx-r class="min-w-0 max-sm:text-end">
+          
+      11,300,000
+    
+        </div>
+      
+  
+</td>
+  
+
+</tr>
+<tr phx-r data-slot="table-row" class="border-b transition-colors hover:bg-muted/50 has-aria-expanded:bg-muted/50 data-[state=selected]:bg-muted max-sm:flex max-sm:flex-wrap max-sm:items-center max-sm:gap-x-3 max-sm:gap-y-2 max-sm:rounded-xl max-sm:border max-sm:p-4 max-sm:[[data-slot=table-body]_&amp;:last-child]:border" id="regions-row-7" role="row">
+  
+  
+  <td phx-r data-slot="table-cell" class="p-2 align-middle whitespace-nowrap [&amp;:has([role=checkbox])]:pe-0 [&amp;&gt;[role=checkbox]]:translate-y-[2px] w-10 sm:ps-4 max-sm:order-1 max-sm:w-auto max-sm:p-0" role="cell">
+  
+    <span phx-r class="flex items-center">
+      <span phx-r data-slot="checkbox-wrapper" class="relative inline-flex size-4 shrink-0 group-data-[orientation=horizontal]/field:order-first">
+  
+  <input type="checkbox" id="regions-row-7-select" value="true" data-slot="checkbox" class="peer size-4 shrink-0 appearance-none rounded-xs border border-muted-foreground shadow-xs transition-[background-color,border-color,box-shadow] duration-(--motion-fast) disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 checked:border-primary checked:bg-primary data-[indeterminate=true]:border-primary data-[indeterminate=true]:bg-primary dark:bg-input/30 dark:aria-invalid:ring-destructive/40 dark:checked:bg-primary dark:data-[indeterminate=true]:bg-primary" aria-labelledby="regions-row-7-select regions-row-7-title" aria-label="Chagua safu" phx-target="1" phx-click="select" phx-value-id="7">
+  
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 pointer-events-none invisible absolute inset-0 m-auto size-3.5 text-primary-foreground opacity-0 [stroke-dasharray:24] [stroke-dashoffset:-24] transition-[stroke-dashoffset,opacity,visibility] duration-(--motion-base) ease-enter peer-checked:visible peer-checked:opacity-100 peer-checked:[stroke-dashoffset:0]" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+  
+</span>
+    </span>
+  
+</td>
+  
+  <td phx-r data-slot="table-cell" class="p-2 align-middle whitespace-nowrap [&amp;:has([role=checkbox])]:pe-0 [&amp;&gt;[role=checkbox]]:translate-y-[2px] sm:last:pe-4 sm:ps-8 sm:first:ps-10 max-sm:p-0 max-sm:text-start max-sm:whitespace-normal max-sm:order-2 max-sm:flex-1 max-sm:font-medium" id="regions-row-7-title" role="cell">
+  
+    
+        
+    
+      Bukoba
+    
+
+    
+  
+</td><td phx-r data-slot="table-cell" class="p-2 align-middle whitespace-nowrap [&amp;:has([role=checkbox])]:pe-0 [&amp;&gt;[role=checkbox]]:translate-y-[2px] sm:first:ps-4 sm:last:pe-4 text-end tabular-nums max-sm:p-0 max-sm:text-start max-sm:whitespace-normal max-sm:order-4 max-sm:flex max-sm:basis-full max-sm:justify-between max-sm:gap-4" role="cell">
+  
+    
+        <span phx-r class="text-muted-foreground sm:hidden ">
+          Oda
+        </span>
+        <div phx-r class="min-w-0 max-sm:text-end">
+          
+      73
+    
+        </div>
+      
+  
+</td><td phx-r data-slot="table-cell" class="p-2 align-middle whitespace-nowrap [&amp;:has([role=checkbox])]:pe-0 [&amp;&gt;[role=checkbox]]:translate-y-[2px] sm:first:ps-4 sm:last:pe-4 text-end tabular-nums max-sm:p-0 max-sm:text-start max-sm:whitespace-normal max-sm:order-4 max-sm:flex max-sm:basis-full max-sm:justify-between max-sm:gap-4" role="cell">
+  
+    
+        <span phx-r class="text-muted-foreground sm:hidden ">
+          Mapato kwa TZS
+        </span>
+        <div phx-r class="min-w-0 max-sm:text-end">
+          
+      2,450,000
+    
+        </div>
+      
+  
+</td>
+  
+
+</tr>
+
+
+</tbody>
+
+<tbody phx-r data-slot="table-body" class="[&amp;_tr:last-child]:border-0 max-sm:block max-sm:space-y-3" id="regions-group-south" role="rowgroup">
+  
+  <tr phx-r data-slot="table-row" class="border-b transition-colors data-[state=selected]:bg-muted hover:bg-transparent max-sm:flex max-sm:flex-wrap max-sm:items-center max-sm:gap-x-3 max-sm:gap-y-1 max-sm:border-0 max-sm:px-1 max-sm:pt-3 has-aria-expanded:bg-transparent" id="regions-group-south-head" role="row" data-group>
+  
+  
+  <td phx-r data-slot="table-cell" class="p-2 align-middle whitespace-nowrap [&amp;:has([role=checkbox])]:pe-0 [&amp;&gt;[role=checkbox]]:translate-y-[2px] sm:bg-[color-mix(in_oklab,var(--muted)_60%,var(--background))] sm:sticky sm:z-4 sm:top-10 w-10 sm:ps-4 max-sm:w-auto max-sm:p-0" role="cell">
+  
+    <span phx-r class="flex items-center">
+      <span phx-r data-slot="checkbox-wrapper" class="relative inline-flex size-4 shrink-0 group-data-[orientation=horizontal]/field:order-first">
+  
+  <input type="checkbox" id="regions-group-south-select" value="true" data-slot="checkbox" class="peer size-4 shrink-0 appearance-none rounded-xs border border-muted-foreground shadow-xs transition-[background-color,border-color,box-shadow] duration-(--motion-fast) disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 checked:border-primary checked:bg-primary data-[indeterminate=true]:border-primary data-[indeterminate=true]:bg-primary dark:bg-input/30 dark:aria-invalid:ring-destructive/40 dark:checked:bg-primary dark:data-[indeterminate=true]:bg-primary" aria-labelledby="regions-group-south-select regions-group-south-title" aria-label="Chagua kundi" phx-target="1" phx-click="select" phx-value-ids="[&quot;8&quot;,&quot;9&quot;]">
+  
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 pointer-events-none invisible absolute inset-0 m-auto size-3.5 text-primary-foreground opacity-0 [stroke-dasharray:24] [stroke-dashoffset:-24] transition-[stroke-dashoffset,opacity,visibility] duration-(--motion-base) ease-enter peer-checked:visible peer-checked:opacity-100 peer-checked:[stroke-dashoffset:0]" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+  
+</span>
+    </span>
+  
+</td>
+  <th phx-r data-slot="table-head" class="align-middle font-medium whitespace-nowrap text-foreground [&amp;:has([role=checkbox])]:pe-0 [&amp;&gt;[role=checkbox]]:translate-y-[2px] h-auto p-2 text-start sm:first:ps-4 max-sm:flex-1 max-sm:p-0 sm:bg-[color-mix(in_oklab,var(--muted)_60%,var(--background))] sm:sticky sm:z-4 sm:top-10" scope="rowgroup" role="rowheader" colspan="1">
+  
+    <span phx-r class="flex items-center gap-1">
+      <button type="button" id="regions-group-south-toggle" aria-label="Safu za" aria-labelledby="regions-group-south-toggle regions-group-south-title" aria-expanded="true" phx-click="group" phx-target="1" phx-value-group="south" class="-ms-1 relative z-1 inline-flex size-6 shrink-0 items-center justify-center rounded-sm text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground max-sm:size-8">
+        <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 transition-transform duration-(--motion-base) ease-enter rotate-90" aria-hidden="true">
+  
+  <path phx-r d="m9 18 6-6-6-6"></path>
+
+</svg>
+      </button>
+      <span id="regions-group-south-title" class="min-w-0 truncate">
+        Kusini
+      </span>
+      <span class="ms-1 font-normal text-muted-foreground tabular-nums">
+        <span aria-hidden="true">2</span>
+        <span class="sr-only">
+          Safu 2
+        </span>
+      </span>
+    </span>
+  
+</th>
+  <td phx-r data-slot="table-cell" class="p-2 align-middle whitespace-nowrap [&amp;:has([role=checkbox])]:pe-0 [&amp;&gt;[role=checkbox]]:translate-y-[2px] font-medium sm:last:pe-4 sm:bg-[color-mix(in_oklab,var(--muted)_60%,var(--background))] sm:sticky sm:z-4 sm:top-10 text-end tabular-nums max-sm:flex max-sm:basis-full max-sm:justify-between max-sm:gap-4 max-sm:p-0 max-sm:text-start" role="cell">
+  
+    <span phx-r class="font-normal text-muted-foreground sm:hidden">
+      Oda
+    </span>
+    <span phx-r>266</span>
+  
+</td><td phx-r data-slot="table-cell" class="p-2 align-middle whitespace-nowrap [&amp;:has([role=checkbox])]:pe-0 [&amp;&gt;[role=checkbox]]:translate-y-[2px] font-medium sm:last:pe-4 sm:bg-[color-mix(in_oklab,var(--muted)_60%,var(--background))] sm:sticky sm:z-4 sm:top-10 text-end tabular-nums max-sm:flex max-sm:basis-full max-sm:justify-between max-sm:gap-4 max-sm:p-0 max-sm:text-start" role="cell">
+  
+    <span phx-r class="font-normal text-muted-foreground sm:hidden">
+      Mapato kwa TZS
+    </span>
+    <span phx-r>10,880,000</span>
+  
+</td>
+  
+
+</tr>
+  <tr phx-r data-slot="table-row" class="border-b transition-colors hover:bg-muted/50 has-aria-expanded:bg-muted/50 data-[state=selected]:bg-muted max-sm:flex max-sm:flex-wrap max-sm:items-center max-sm:gap-x-3 max-sm:gap-y-2 max-sm:rounded-xl max-sm:border max-sm:p-4 max-sm:[[data-slot=table-body]_&amp;:last-child]:border" id="regions-row-8" role="row">
+  
+  
+  <td phx-r data-slot="table-cell" class="p-2 align-middle whitespace-nowrap [&amp;:has([role=checkbox])]:pe-0 [&amp;&gt;[role=checkbox]]:translate-y-[2px] w-10 sm:ps-4 max-sm:order-1 max-sm:w-auto max-sm:p-0" role="cell">
+  
+    <span phx-r class="flex items-center">
+      <span phx-r data-slot="checkbox-wrapper" class="relative inline-flex size-4 shrink-0 group-data-[orientation=horizontal]/field:order-first">
+  
+  <input type="checkbox" id="regions-row-8-select" value="true" data-slot="checkbox" class="peer size-4 shrink-0 appearance-none rounded-xs border border-muted-foreground shadow-xs transition-[background-color,border-color,box-shadow] duration-(--motion-fast) disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 checked:border-primary checked:bg-primary data-[indeterminate=true]:border-primary data-[indeterminate=true]:bg-primary dark:bg-input/30 dark:aria-invalid:ring-destructive/40 dark:checked:bg-primary dark:data-[indeterminate=true]:bg-primary" aria-labelledby="regions-row-8-select regions-row-8-title" aria-label="Chagua safu" phx-target="1" phx-click="select" phx-value-id="8">
+  
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 pointer-events-none invisible absolute inset-0 m-auto size-3.5 text-primary-foreground opacity-0 [stroke-dasharray:24] [stroke-dashoffset:-24] transition-[stroke-dashoffset,opacity,visibility] duration-(--motion-base) ease-enter peer-checked:visible peer-checked:opacity-100 peer-checked:[stroke-dashoffset:0]" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+  
+</span>
+    </span>
+  
+</td>
+  
+  <td phx-r data-slot="table-cell" class="p-2 align-middle whitespace-nowrap [&amp;:has([role=checkbox])]:pe-0 [&amp;&gt;[role=checkbox]]:translate-y-[2px] sm:last:pe-4 sm:ps-8 sm:first:ps-10 max-sm:p-0 max-sm:text-start max-sm:whitespace-normal max-sm:order-2 max-sm:flex-1 max-sm:font-medium" id="regions-row-8-title" role="cell">
+  
+    
+        
+    
+      Mbeya
+    
+
+    
+  
+</td><td phx-r data-slot="table-cell" class="p-2 align-middle whitespace-nowrap [&amp;:has([role=checkbox])]:pe-0 [&amp;&gt;[role=checkbox]]:translate-y-[2px] sm:first:ps-4 sm:last:pe-4 text-end tabular-nums max-sm:p-0 max-sm:text-start max-sm:whitespace-normal max-sm:order-4 max-sm:flex max-sm:basis-full max-sm:justify-between max-sm:gap-4" role="cell">
+  
+    
+        <span phx-r class="text-muted-foreground sm:hidden ">
+          Oda
+        </span>
+        <div phx-r class="min-w-0 max-sm:text-end">
+          
+      205
+    
+        </div>
+      
+  
+</td><td phx-r data-slot="table-cell" class="p-2 align-middle whitespace-nowrap [&amp;:has([role=checkbox])]:pe-0 [&amp;&gt;[role=checkbox]]:translate-y-[2px] sm:first:ps-4 sm:last:pe-4 text-end tabular-nums max-sm:p-0 max-sm:text-start max-sm:whitespace-normal max-sm:order-4 max-sm:flex max-sm:basis-full max-sm:justify-between max-sm:gap-4" role="cell">
+  
+    
+        <span phx-r class="text-muted-foreground sm:hidden ">
+          Mapato kwa TZS
+        </span>
+        <div phx-r class="min-w-0 max-sm:text-end">
+          
+      8,900,000
+    
+        </div>
+      
+  
+</td>
+  
+
+</tr>
+<tr phx-r data-slot="table-row" class="border-b transition-colors hover:bg-muted/50 has-aria-expanded:bg-muted/50 data-[state=selected]:bg-muted max-sm:flex max-sm:flex-wrap max-sm:items-center max-sm:gap-x-3 max-sm:gap-y-2 max-sm:rounded-xl max-sm:border max-sm:p-4 max-sm:[[data-slot=table-body]_&amp;:last-child]:border" id="regions-row-9" role="row">
+  
+  
+  <td phx-r data-slot="table-cell" class="p-2 align-middle whitespace-nowrap [&amp;:has([role=checkbox])]:pe-0 [&amp;&gt;[role=checkbox]]:translate-y-[2px] w-10 sm:ps-4 max-sm:order-1 max-sm:w-auto max-sm:p-0" role="cell">
+  
+    <span phx-r class="flex items-center">
+      <span phx-r data-slot="checkbox-wrapper" class="relative inline-flex size-4 shrink-0 group-data-[orientation=horizontal]/field:order-first">
+  
+  <input type="checkbox" id="regions-row-9-select" value="true" data-slot="checkbox" class="peer size-4 shrink-0 appearance-none rounded-xs border border-muted-foreground shadow-xs transition-[background-color,border-color,box-shadow] duration-(--motion-fast) disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 checked:border-primary checked:bg-primary data-[indeterminate=true]:border-primary data-[indeterminate=true]:bg-primary dark:bg-input/30 dark:aria-invalid:ring-destructive/40 dark:checked:bg-primary dark:data-[indeterminate=true]:bg-primary" aria-labelledby="regions-row-9-select regions-row-9-title" aria-label="Chagua safu" phx-target="1" phx-click="select" phx-value-id="9">
+  
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 pointer-events-none invisible absolute inset-0 m-auto size-3.5 text-primary-foreground opacity-0 [stroke-dasharray:24] [stroke-dashoffset:-24] transition-[stroke-dashoffset,opacity,visibility] duration-(--motion-base) ease-enter peer-checked:visible peer-checked:opacity-100 peer-checked:[stroke-dashoffset:0]" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+  
+</span>
+    </span>
+  
+</td>
+  
+  <td phx-r data-slot="table-cell" class="p-2 align-middle whitespace-nowrap [&amp;:has([role=checkbox])]:pe-0 [&amp;&gt;[role=checkbox]]:translate-y-[2px] sm:last:pe-4 sm:ps-8 sm:first:ps-10 max-sm:p-0 max-sm:text-start max-sm:whitespace-normal max-sm:order-2 max-sm:flex-1 max-sm:font-medium" id="regions-row-9-title" role="cell">
+  
+    
+        
+    
+      Songea
+    
+
+    
+  
+</td><td phx-r data-slot="table-cell" class="p-2 align-middle whitespace-nowrap [&amp;:has([role=checkbox])]:pe-0 [&amp;&gt;[role=checkbox]]:translate-y-[2px] sm:first:ps-4 sm:last:pe-4 text-end tabular-nums max-sm:p-0 max-sm:text-start max-sm:whitespace-normal max-sm:order-4 max-sm:flex max-sm:basis-full max-sm:justify-between max-sm:gap-4" role="cell">
+  
+    
+        <span phx-r class="text-muted-foreground sm:hidden ">
+          Oda
+        </span>
+        <div phx-r class="min-w-0 max-sm:text-end">
+          
+      61
+    
+        </div>
+      
+  
+</td><td phx-r data-slot="table-cell" class="p-2 align-middle whitespace-nowrap [&amp;:has([role=checkbox])]:pe-0 [&amp;&gt;[role=checkbox]]:translate-y-[2px] sm:first:ps-4 sm:last:pe-4 text-end tabular-nums max-sm:p-0 max-sm:text-start max-sm:whitespace-normal max-sm:order-4 max-sm:flex max-sm:basis-full max-sm:justify-between max-sm:gap-4" role="cell">
+  
+    
+        <span phx-r class="text-muted-foreground sm:hidden ">
+          Mapato kwa TZS
+        </span>
+        <div phx-r class="min-w-0 max-sm:text-end">
+          
+      1,980,000
+    
+        </div>
+      
+  
+</td>
+  
+
+</tr>
+
+
+</tbody>
+
+      
+      <tfoot phx-r data-slot="table-footer" class="border-t bg-muted/50 font-medium [&amp;&gt;tr]:last:border-b-0 max-sm:mt-3 max-sm:block max-sm:rounded-xl max-sm:border" role="rowgroup">
+  
+        <tr phx-r data-slot="table-row" class="border-b transition-colors has-aria-expanded:bg-muted/50 data-[state=selected]:bg-muted hover:bg-transparent max-sm:flex max-sm:flex-col max-sm:gap-2 max-sm:p-4" role="row">
+  
+          <td phx-r data-slot="table-cell" class="p-2 align-middle whitespace-nowrap [&amp;:has([role=checkbox])]:pe-0 [&amp;&gt;[role=checkbox]]:translate-y-[2px] max-sm:hidden" role="cell">
+  
+            
+          
+</td>
+          <td phx-r data-slot="table-cell" class="p-2 align-middle whitespace-nowrap [&amp;:has([role=checkbox])]:pe-0 [&amp;&gt;[role=checkbox]]:translate-y-[2px] sm:first:ps-4 sm:last:pe-4 max-sm:flex max-sm:justify-between max-sm:gap-4 max-sm:p-0 max-sm:text-start" role="cell">
+  
+            
+            <span phx-r>Jumla</span>
+          
+</td><td phx-r data-slot="table-cell" class="p-2 align-middle whitespace-nowrap [&amp;:has([role=checkbox])]:pe-0 [&amp;&gt;[role=checkbox]]:translate-y-[2px] sm:first:ps-4 sm:last:pe-4 text-end tabular-nums max-sm:flex max-sm:justify-between max-sm:gap-4 max-sm:p-0 max-sm:text-start" role="cell">
+  
+            <span phx-r class="font-normal text-muted-foreground sm:hidden">
+              Oda
+            </span>
+            <span phx-r>1,757</span>
+          
+</td><td phx-r data-slot="table-cell" class="p-2 align-middle whitespace-nowrap [&amp;:has([role=checkbox])]:pe-0 [&amp;&gt;[role=checkbox]]:translate-y-[2px] sm:first:ps-4 sm:last:pe-4 text-end tabular-nums max-sm:flex max-sm:justify-between max-sm:gap-4 max-sm:p-0 max-sm:text-start" role="cell">
+  
+            <span phx-r class="font-normal text-muted-foreground sm:hidden">
+              Mapato kwa TZS
+            </span>
+            <span phx-r>75,080,000</span>
+          
+</td>
+          
+        
+</tr>
+      
+</tfoot>
+    
+  </table>
+</div>
+  </div>
+
+  
+
+  
+
+  
+
+  
+</div>
+
+  <p id="regions-printed" role="status" class="text-sm text-muted-foreground">
+    
+  </p>
+</div>
+</main>
+<section phx-r id="toaster" role="region" aria-label="Arifa" aria-live="polite" aria-relevant="additions text" aria-atomic="false" phx-hook="MojaUI.Components.Sonner.Sonner" data-slot="toaster" data-position="bottom-end" data-y="bottom" data-duration="4000" data-visible="3" class="pointer-events-none fixed z-50 w-[356px] max-w-[calc(100vw-2rem)] bottom-4 end-4 sm:bottom-6 sm:end-6">
+  <ol id="toaster-list" phx-update="ignore" data-slot="toaster-list" class="flex flex-col gap-[14px] ">
+  </ol>
+  <div id="toaster-flash" hidden>
+    
+  </div>
+  <template data-part="toast">
+    <li data-slot="toast" data-state="opening" tabindex="0" class="pointer-events-auto relative flex w-full items-center gap-1.5 rounded-lg border bg-popover p-4 text-[13px] text-popover-foreground shadow-lg transition-[opacity,translate,scale] duration-(--motion-base) ease-enter motion-reduce:transition-none data-[state=opening]:translate-y-4 data-[state=opening]:opacity-0 in-data-[y=top]:data-[state=opening]:-translate-y-4 data-[state=closed]:scale-97 data-[state=closed]:opacity-0">
+      <span data-part="icon" class="flex shrink-0 items-center" hidden></span>
+      <div class="flex min-w-0 flex-1 flex-col gap-0.5">
+        <div data-slot="toast-title" class="font-medium leading-normal"></div>
+        <div data-slot="toast-description" class="leading-snug text-muted-foreground" hidden>
+        </div>
+      </div>
+      <button type="button" data-slot="toast-action" class="inline-flex items-center justify-center font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) bg-secondary text-secondary-foreground hover:bg-secondary/80 h-6 gap-1 rounded-sm px-2 text-xs has-[&gt;svg]:px-1.5 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-3 ms-auto shrink-0" hidden></button>
+      <button type="button" data-slot="toast-close" aria-label="Funga" class="inline-flex size-6 shrink-0 items-center justify-center rounded-sm text-muted-foreground opacity-70 transition-opacity hover:bg-accent hover:text-accent-foreground hover:opacity-100 motion-reduce:transition-none">
+        <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0" aria-hidden="true">
+  
+  <path phx-r d="M18 6 6 18"></path>
+  <path phx-r d="m6 6 12 12"></path>
+
+</svg>
+      </button>
+    </li>
+  </template>
+  <template data-icon="success"><svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 size-4.5 stroke-popover fill-success" aria-hidden="true">
+  
+  <circle phx-r cx="12" cy="12" r="10"></circle>
+  <path phx-r d="m16 9-5.5 5.5L8 12"></path>
+
+</svg></template>
+  <template data-icon="info"><svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 size-4.5 stroke-popover fill-info" aria-hidden="true">
+  
+  <circle phx-r cx="12" cy="12" r="10"></circle>
+  <path phx-r d="M12 16v-4"></path>
+  <path phx-r d="M12 8h.01"></path>
+
+</svg></template>
+  <template data-icon="warning"><svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 size-4.5 stroke-popover fill-warning" aria-hidden="true">
+  
+  <path phx-r d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"></path>
+  <path phx-r d="M12 9v4"></path>
+  <path phx-r d="M12 17h.01"></path>
+
+</svg></template>
+  <template data-icon="error"><svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 size-4.5 stroke-popover fill-destructive" aria-hidden="true">
+  
+  <circle phx-r cx="12" cy="12" r="10"></circle>
+  <path phx-r d="m15 9-6 6"></path>
+  <path phx-r d="m9 9 6 6"></path>
+
+</svg></template>
+  <template data-icon="loading">
+    <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 animate-spin motion-reduce:animate-none" aria-hidden="true">
+  
+  <path phx-r d="M21 12a9 9 0 1 1-6.219-8.56"></path>
+
+</svg>
+  </template>
+</section>
+
+
+</div>
+  <script type="application/json" id="moja-static">{"code":true,"vsn":"1.2.18","search":false,"base":"/mojaui","backends":["Elixir.MojaUIDocs.Gettext","Elixir.MojaUI.Host.Gettext"],"files":{"search-en.json":"assets/search-en-2137d6d754.json","search-sw.json":"assets/search-sw-8713a57953.json"},"page":{"id":"phx-page-0","session":["m","locale","sw"],"title":"Makundi yenye jumla ndogo","parts":[["m",["a","assigns"],["m",["a","next_page"],"/examples/data_table/workspace",["a","query"],["m","locale","sw"],["a","this_page"],"/examples/data_table/groups"],["a","id"],"example",["a","module"],["a","Elixir.MojaUI.Examples.DataTable.Groups"]]],"paths":[["/examples/data_table/groups",["m","component","data_table","example","groups"]]],"own":false,"view":["a","Elixir.MojaUIDocs.Static.Page"]},"locale":"sw","bar":false,"recorded":[["Elixir.MojaUIDocs.Examples","for_component/1",["data_table"],["l",["m",["a","module"],["a","Elixir.MojaUI.Examples.DataTable.Basic"],["a","name"],"basic",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.DataTable.Campaigns"],["a","name"],"campaigns",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.DataTable.Detail"],["a","name"],"detail",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.DataTable.Edit"],["a","name"],"edit",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.DataTable.Filtering"],["a","name"],"filtering",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.DataTable.Formatting"],["a","name"],"formatting",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.DataTable.Frame"],["a","name"],"frame",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.DataTable.Groups"],["a","name"],"groups",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.DataTable.Late"],["a","name"],"late",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.DataTable.Log"],["a","name"],"log",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.DataTable.Looks"],["a","name"],"looks",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.DataTable.Open"],["a","name"],"open",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.DataTable.Order"],["a","name"],"order",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.DataTable.OrderTree"],["a","name"],"order_tree",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.DataTable.Parcels"],["a","name"],"parcels",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.DataTable.Patch"],["a","name"],"patch",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.DataTable.Plan"],["a","name"],"plan",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.DataTable.Queue"],["a","name"],"queue",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.DataTable.Rights"],["a","name"],"rights",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.DataTable.RowActions"],["a","name"],"row_actions",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.DataTable.Rtl"],["a","name"],"rtl",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.DataTable.Scroll"],["a","name"],"scroll",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.DataTable.States"],["a","name"],"states",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.DataTable.Stream"],["a","name"],"stream",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.DataTable.Totals"],["a","name"],"totals",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.DataTable.Visibility"],["a","name"],"visibility",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.DataTable.Workspace"],["a","name"],"workspace",["a","source"],""]]]],"shared":[]}</script></body>
+</html>

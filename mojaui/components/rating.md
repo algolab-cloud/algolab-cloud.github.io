@@ -292,6 +292,35 @@ defmodule MyAppWeb.RatingServerValue do
 end
 ```
 
+### Hearts
+
+Another icon in place of the star.
+
+```elixir
+defmodule MyAppWeb.RatingShapes do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Rating
+
+  @impl true
+  def render(assigns) do
+    ~H"""
+    <div id={@id} class="grid gap-1">
+      <span class="text-sm font-medium">How much did you like it?</span>
+      <.rating
+        id={"#{@id}-heart"}
+        name="heart"
+        icon="heart"
+        value={3}
+        clearable
+        label="How much did you like it?"
+      />
+    </div>
+    """
+  end
+end
+```
+
 ## About
 
 Markup plus a colocated hook (`.Rating`), no UI SDK. The stars are native
@@ -338,6 +367,7 @@ A group that gives a rating needs a name: `label`, or `aria-labelledby`.
 | `clearable` | `boolean` | `false` | Adds the button that takes the rating back. |
 | `disabled` | `boolean` | `false` |  |
 | `size` | `"default" \| "sm"` | `"default"` | The stars' size: `default` is 20 px, `sm` is 16 px. |
+| `icon` | `string` | `"star"` | The shape: `star`, or another icon of one closed outline, such as `heart`. |
 | `label` | `string` | `nil` | The accessible name. When giving a rating it may be `aria-labelledby` instead. |
 | `class` | `any` | `nil` | Merged after the base classes, on the root. |
 | `rest` | `global` | `—` | Spread on the root: `aria-*`, `phx-*`. |

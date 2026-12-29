@@ -535,6 +535,46 @@ defmodule MyAppWeb.ItemDropdown do
 end
 ```
 
+### Movement under the pointer
+
+The first row goes up a little. In the second, the arrow moves and the icon turns.
+
+```elixir
+defmodule MyAppWeb.ItemHover do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Item
+  import MyAppWeb.Components.UI.Icon
+  import MyAppWeb.Components.UI.IconTile
+
+  @impl true
+  def render(assigns) do
+    ~H"""
+    <div id={@id} class="flex w-full max-w-lg flex-col gap-4 p-6">
+      <.item variant="outline" href="#lift" hover="lift">
+        <.item_content>
+          <.item_title>A plain link</.item_title>
+          <.item_description>The whole row is the link.</.item_description>
+        </.item_content>
+      </.item>
+      <.item variant="outline" href="#nudge" hover="nudge">
+        <.item_media>
+          <.icon_tile hover="tilt"><.icon name="bell" /></.icon_tile>
+        </.item_media>
+        <.item_content>
+          <.item_title>Another link</.item_title>
+          <.item_description>The whole row is the link.</.item_description>
+        </.item_content>
+        <.item_actions>
+          <.icon name="chevron-right" class="rtl:-scale-x-100" />
+        </.item_actions>
+      </.item>
+    </div>
+    """
+  end
+end
+```
+
 ### Right to left
 
 Media starts at the right and actions end at the left.
@@ -591,6 +631,13 @@ and actions at the end.
 (`hover:bg-accent/50`). A link item should not hold another link or a button.
 shadcn does this with `asChild`.
 
+`hover="lift"` raises the row a little, and `hover="nudge"` moves the arrow at its end:
+
+    <.item navigate="/billing" hover="nudge">
+      <.item_content>…</.item_content>
+      <.item_actions><.icon name="chevron-right" class="rtl:-scale-x-100" /></.item_actions>
+    </.item>
+
 ### Lists
 
 `item_group` is a plain container. shadcn gives it `role="list"`, but a list
@@ -607,6 +654,7 @@ on a link item: it would replace the link).
 | --- | --- | --- | --- |
 | `variant` | `"default" \| "outline" \| "muted"` | `"default"` |  |
 | `size` | `"default" \| "sm"` | `"default"` | `default` is `p-4`; `sm` is `px-4 py-3`. |
+| `hover` | `"none" \| "lift" \| "nudge"` | `"none"` | Movement under the pointer: the row goes up a little, or the arrow at its end moves. |
 | `navigate` | `string` | `nil` | Makes the item a link that navigates (a new LiveView). |
 | `patch` | `string` | `nil` | Makes the item a link that patches the current LiveView. |
 | `href` | `string` | `nil` | Makes the item a plain link. |

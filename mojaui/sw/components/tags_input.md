@@ -274,6 +274,51 @@ defmodule MyAppWeb.TagsInputServerValue do
 end
 ```
 
+### Mionekano
+
+Mionekano ya sehemu ya kuandika, na lebo zinazosogea mahali pake.
+
+```elixir
+defmodule MyAppWeb.TagsInputLooks do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Label
+  import MyAppWeb.Components.UI.TagsInput
+
+  @impl true
+  def render(assigns) do
+    ~H"""
+    <div id={@id} class="grid w-full max-w-sm gap-6">
+      <div class="grid gap-2">
+        <.label for={"#{@id}-filled"}>Filled</.label>
+        <.tags_input
+          id={"#{@id}-filled"}
+          name="filled"
+          variant="filled"
+          animate
+          value={[
+            "Water",
+            "Roads",
+            "Schools"
+          ]}
+        />
+      </div>
+      <div class="grid gap-2">
+        <.label for={"#{@id}-underline"}>Underline</.label>
+        <.tags_input
+          id={"#{@id}-underline"}
+          name="underline"
+          variant="underline"
+          animate
+          value={["Water"]}
+        />
+      </div>
+    </div>
+    """
+  end
+end
+```
+
 ## Kuhusu
 
 HTML pamoja na hook yetu (`.TagsInput`) iliyo ndani ya faili ya kijenzi, bila UI SDK. Hakuna mtindo wa APG kwa hiki. Umbo ni la `input`, na hukua lebo zinapojaa mstari.
@@ -283,6 +328,8 @@ HTML pamoja na hook yetu (`.TagsInput`) iliyo ndani ya faili ya kijenzi, bila UI
   <.tags_input {c} max={5} />
 </.field>
 ```
+
+`variant` (`outline`, `filled`, `underline`) na `size` (`sm`, `default`, `lg`) ni zile za `input`. Ukiweka `animate` lebo mpya inapanda mahali pake, na moja ikiondolewa nyingine zinasogea kuziba pengo.
 
 ### Kuongeza na kuondoa
 
@@ -316,6 +363,9 @@ Orodha ya kawaida chini ya `name[]`, kwa hiyo uga `post[tags]` hufika kama `%{"p
 | `suggestions` | `list` | `[]` | maneno yanayotolewa kama vitufe chini ya sehemu. |
 | `on_search` | `any` | `nil` | jina la tukio au `%JS{}`, hutumwa mtu anapoandika. |
 | `target` | `any` | `nil` | `phx-target` ya `on_search`. |
+| `variant` | `"outline" \| "filled" \| "underline"` | `"outline"` | mwonekano wa umbo: `outline` ina mpaka, `filled` ina usuli wa kijivu na `underline` ina mstari mmoja chini. Majina ni yale yale kwenye kila sehemu ya maandishi. |
+| `size` | `"default" \| "sm" \| "lg"` | `"default"` | urefu wa chini kabisa wa umbo: px 36 (`default`), px 32 (`sm`) au px 40 (`lg`). |
+| `animate` | `boolean` | `false` | lebo mpya inapanda mahali pake, na nyingine zinasogea moja ikiondolewa. |
 | `disabled` | `boolean` | `false` | huzima sehemu, vitufe na thamani inayotumwa. |
 | `class` | `any` | `nil` | huunganishwa na madarasa ya kisanduku, kwa hiyo yako yanashinda. |
 | `rest` | `global` | `—` | sifa zinazopelekwa kwenye sehemu ya kuandika: `placeholder`, `maxlength` (ya lebo moja), `aria-*`. |

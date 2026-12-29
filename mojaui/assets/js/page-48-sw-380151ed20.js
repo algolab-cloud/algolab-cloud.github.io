@@ -1,1 +1,0 @@
-MojaRT.texts("sw","examples",[["","Add a reading","Ongeza kipimo"],["","Reading","Kipimo"],["","Readings","Vipimo"],["","Value","Thamani"]]),MojaRT.texts("sw","moja_ui",[["","The chart could not be drawn because the chart library is not loaded.","Chati haikuweza kuchorwa kwa sababu maktaba ya chati haijapakiwa."],["","Value","Thamani"]]);

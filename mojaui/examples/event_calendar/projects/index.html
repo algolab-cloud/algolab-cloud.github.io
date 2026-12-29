@@ -1,0 +1,1279 @@
+<!DOCTYPE html>
+<html phx-r lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="csrf-token" content="page">
+    <link rel="icon" type="image/svg+xml" href="/mojaui/favicon.svg">
+    <title phx-r data-default="mojaui" data-suffix=" · mojaui">Projects over many days · mojaui</title>
+
+    <script>
+      (() => {
+        const root = document.documentElement;
+        const apply = (theme) => {
+          root.classList.toggle("dark", theme === "dark");
+          root.setAttribute("data-theme", theme);
+          root.style.colorScheme = theme;
+        };
+        let theme =
+          root.getAttribute("data-theme-forced") || new URLSearchParams(location.search).get("theme");
+        // Inside a page of the site (a frame), the site's switch is followed.
+        if (!theme) {
+          window.addEventListener("storage", (e) => {
+            if (e.key === "moja-docs:theme" && (e.newValue === "dark" || e.newValue === "light")) apply(e.newValue);
+          });
+        }
+        if (theme !== "dark" && theme !== "light") {
+          try { theme = localStorage.getItem("moja-docs:theme"); } catch (_) { theme = null; }
+        }
+        if (theme !== "dark" && theme !== "light") {
+          theme = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        }
+        apply(theme);
+      })();
+      // window.__mojaPushes counts the LiveView events this page pushes to the
+      // server (the "event" messages on the socket), for no-echo checks. A slow
+      // WebSocket makes Phoenix go on over long polling, which posts one message
+      // a line.
+      (() => {
+        window.__mojaPushes = 0;
+        const count = (raw) => {
+          try {
+            const msg = JSON.parse(raw);
+            if (Array.isArray(msg) && msg[3] === "event") window.__mojaPushes += 1;
+          } catch (_) {}
+        };
+        const send = WebSocket.prototype.send;
+        WebSocket.prototype.send = function (data) {
+          if (typeof data === "string") count(data);
+          return send.call(this, data);
+        };
+        const post = XMLHttpRequest.prototype.send;
+        XMLHttpRequest.prototype.send = function (body) {
+          if (typeof body === "string") body.split("\n").forEach(count);
+          return post.call(this, body);
+        };
+      })();
+    </script>
+    <link phx-track-static rel="stylesheet" href="/mojaui/assets/css/app-09168ab491.css">
+
+    
+    <script defer src="/mojaui/assets/js/static-659e4a9e54.js" data-echarts="/mojaui/assets/js/echarts-c7f1db78b2.js"></script><script defer src="/mojaui/assets/js/site-b033bcab8b.js"></script><script defer src="/mojaui/assets/js/page-201-a0bd70230e.js"></script>
+  <script>
+  try {
+    const theme = JSON.parse(localStorage.getItem("moja-docs:site-theme"));
+    if (theme) {
+      const style = document.createElement("style");
+      style.id = "site-theme";
+      style.textContent = theme.css;
+      document.head.append(style);
+    }
+  } catch (_) {}
+</script>
+</head>
+  <body class="min-h-svh bg-background text-foreground antialiased">
+    <div id="phx-page-0" data-phx-main data-phx-session="page" data-phx-static=""><main id="example-root" class="p-6">
+  <div data-moja-part="0" phx-r id="example" class="w-full">
+  <section phx-r id="diary-projects" phx-hook="MojaUI.Components.EventCalendar.EventCalendar" aria-label="Projects" data-slot="event-calendar" data-view="month" data-now="2026-12-29T07:42:00" data-step="15" data-slot-minutes="30" data-shortcuts data-on-go="[[&quot;push&quot;,{&quot;target&quot;:1,&quot;event&quot;:&quot;show&quot;}]]" data-on-move="[[&quot;push&quot;,{&quot;target&quot;:1,&quot;event&quot;:&quot;move&quot;}]]" data-text="{&quot;more&quot;:&quot;+{count} more&quot;,&quot;taken&quot;:&quot;This time is taken&quot;,&quot;whole&quot;:&quot;All day&quot;,&quot;refused&quot;:&quot;{label} was not moved.&quot;,&quot;moved&quot;:&quot;{label} moved to {when}.&quot;,&quot;am&quot;:&quot;AM&quot;,&quot;more_on&quot;:&quot;{count} more on {day}&quot;,&quot;pm&quot;:&quot;PM&quot;,&quot;stretched&quot;:&quot;{label} is now {when}.&quot;}" class="relative flex h-160 min-w-0 flex-col overflow-hidden rounded-lg border bg-card text-xs text-card-foreground">
+  <div phx-r data-slot="event-calendar-bar" class="flex shrink-0 flex-wrap items-center gap-x-2 gap-y-1 border-b px-2 py-2 text-xs">
+  <div class="flex min-w-0 flex-wrap items-center gap-1 max-sm:contents">
+    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 gap-1.5 rounded-md has-[&gt;svg]:px-2.5 h-7 px-2.5 text-[0.8125rem] pointer-coarse:h-9" data-slot="button" data-variant="ghost" data-size="sm" id="diary-projects-today" phx-target="1" phx-click="show" phx-value-date="2026-12-29" phx-value-view="month">
+  
+      Today
+    
+</button>
+    
+    <div class="flex items-center">
+      <button phx-r type="button" aria-label="Previous month" class="inline-flex shrink-0 items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-7 pointer-coarse:size-9" data-slot="button" data-variant="ghost" data-size="icon-sm" id="diary-projects-previous" phx-target="1" phx-click="show" phx-value-date="2026-11-01" phx-value-view="month" data-hint="Previous month">
+  
+        <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 rtl:-scale-x-100" aria-hidden="true">
+  
+  <path phx-r d="m15 18-6-6 6-6"></path>
+
+</svg>
+      
+</button>
+      <button phx-r type="button" aria-label="Next month" class="inline-flex shrink-0 items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-7 pointer-coarse:size-9" data-slot="button" data-variant="ghost" data-size="icon-sm" id="diary-projects-next" phx-target="1" phx-click="show" phx-value-date="2027-01-01" phx-value-view="month" data-hint="Next month">
+  
+        <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 rtl:-scale-x-100" aria-hidden="true">
+  
+  <path phx-r d="m9 18 6-6-6-6"></path>
+
+</svg>
+      
+</button>
+    </div>
+    <p id="diary-projects-title" data-slot="event-calendar-title" aria-live="polite" class="py-1 text-sm font-semibold ms-3">
+      <button type="button" id="diary-projects-go" class="-mx-1.5 -my-1 rounded-sm px-1.5 py-1 text-start transition-colors duration-(--motion-fast) hover:bg-accent aria-expanded:bg-accent pointer-coarse:min-h-9" popovertarget="diary-projects-dates" aria-haspopup="dialog" aria-describedby="diary-projects-go-help" data-hint="Go to a date">December 2026</button>
+      
+    </p>
+    <span phx-r id="diary-projects-go-help" hidden>Go to a date</span>
+<div phx-r id="diary-projects-dates" popover data-popup="start" data-go role="dialog" aria-label="Go to a date" class="fixed inset-auto m-0 max-h-[calc(100dvh-1rem)] max-w-[calc(100vw-1rem)] overflow-y-auto rounded-md border bg-popover text-popover-foreground shadow-md open:animate-enter w-auto">
+  <div phx-r id="diary-projects-date-e7zlf" data-moja-id="diary-projects-date" class="" data-moja-root="ignore" phx-update="ignore" data-moja-value="2026-12-29" data-moja-open="false" data-moja-items="" data-moja-max="2076-12-31" data-moja-min="1976-01-01">
+  
+  <ui-calendar phx-r id="diary-projects-date-calendar" data-slot="calendar" default-value="2026-12-29" default-month="2026-12" min="1976-01-01" max="2076-12-31" show-outside-days="true" week-starts-on="1" locale="en" today="2026-12-29" data-moja-names="{&quot;short&quot;:[&quot;Jan&quot;,&quot;Feb&quot;,&quot;Mar&quot;,&quot;Apr&quot;,&quot;May&quot;,&quot;Jun&quot;,&quot;Jul&quot;,&quot;Aug&quot;,&quot;Sep&quot;,&quot;Oct&quot;,&quot;Nov&quot;,&quot;Dec&quot;],&quot;week&quot;:&quot;Week {number}&quot;,&quot;months&quot;:[&quot;January&quot;,&quot;February&quot;,&quot;March&quot;,&quot;April&quot;,&quot;May&quot;,&quot;June&quot;,&quot;July&quot;,&quot;August&quot;,&quot;September&quot;,&quot;October&quot;,&quot;November&quot;,&quot;December&quot;],&quot;weekdays&quot;:[&quot;Su&quot;,&quot;Mo&quot;,&quot;Tu&quot;,&quot;We&quot;,&quot;Th&quot;,&quot;Fr&quot;,&quot;Sa&quot;]}" class="group/calendar block w-fit bg-background p-3 [--cell-size:--spacing(8)] [[data-slot=card-content]_&amp;]:bg-transparent [[data-slot=popover-content]_&amp;]:bg-transparent" data-moja-el>
+  <div class="relative" style="--weeks:5">
+    <div class="absolute inset-x-0 top-0 flex w-full items-center justify-between gap-1 pointer-events-none *:pointer-events-auto">
+      <ui-calendar-previous>
+        <button type="button" id="diary-projects-date-previous" aria-label="Previous month" class="inline-flex shrink-0 items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-(--cell-size) p-0 select-none aria-disabled:opacity-50">
+          <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 size-4 rtl:rotate-180" aria-hidden="true">
+  
+  <path phx-r d="m15 18-6-6 6-6"></path>
+
+</svg>
+        </button>
+      </ui-calendar-previous>
+      <ui-calendar-next>
+        <button type="button" id="diary-projects-date-next" aria-label="Next month" class="inline-flex shrink-0 items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-(--cell-size) p-0 select-none aria-disabled:opacity-50">
+          <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 size-4 rtl:rotate-180" aria-hidden="true">
+  
+  <path phx-r d="m9 18 6-6-6-6"></path>
+
+</svg>
+        </button>
+      </ui-calendar-next>
+    </div>
+    <div class="flex flex-col gap-4 sm:flex-row">
+      <div class="flex w-full flex-col gap-4 " style="">
+        <div class="flex h-(--cell-size) w-full items-center justify-center px-(--cell-size)">
+          <ui-calendar-heading id="diary-projects-date-heading" class="sr-only">
+            <span data-moja-heading>December 2026</span>
+          </ui-calendar-heading>
+          
+          
+          <div class="flex items-center justify-center gap-1.5 text-sm font-medium">
+            <div class="relative rounded-md border border-input shadow-xs has-focus-visible:ring-2 has-focus-visible:ring-ring">
+              <select id="diary-projects-date-month" aria-label="Month" data-moja-caption="month" data-moja-offset="0" class="absolute inset-0 size-full cursor-pointer appearance-none bg-popover text-popover-foreground opacity-0">
+                <option value="1">January</option><option value="2">February</option><option value="3">March</option><option value="4">April</option><option value="5">May</option><option value="6">June</option><option value="7">July</option><option value="8">August</option><option value="9">September</option><option value="10">October</option><option value="11">November</option><option value="12">December</option>
+              </select>
+              <span aria-hidden="true" class="flex h-8 items-center gap-1 rounded-md ps-2 pe-1 text-sm select-none [&amp;&gt;svg]:size-3.5 [&amp;&gt;svg]:text-muted-foreground">
+                <span data-moja-caption-text="month" data-moja-offset="0"></span>
+                <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0" aria-hidden="true">
+  
+  <path phx-r d="m6 9 6 6 6-6"></path>
+
+</svg>
+              </span>
+            </div>
+            <div class="relative rounded-md border border-input shadow-xs has-focus-visible:ring-2 has-focus-visible:ring-ring">
+              <select id="diary-projects-date-year" aria-label="Year" data-moja-caption="year" data-moja-offset="0" class="absolute inset-0 size-full cursor-pointer appearance-none bg-popover text-popover-foreground opacity-0"></select>
+              <span aria-hidden="true" class="flex h-8 items-center gap-1 rounded-md ps-2 pe-1 text-sm select-none [&amp;&gt;svg]:size-3.5 [&amp;&gt;svg]:text-muted-foreground">
+                <span data-moja-caption-text="year" data-moja-offset="0"></span>
+                <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0" aria-hidden="true">
+  
+  <path phx-r d="m6 9 6 6 6-6"></path>
+
+</svg>
+              </span>
+            </div>
+          </div>
+        </div>
+        <ui-calendar-grid id="diary-projects-date-grid" class="flex w-full flex-col in-[ui-calendar:not(:defined)]:w-[calc(var(--cell-size)*7)] in-[ui-calendar:not(:defined)]:h-[calc(1.2rem+(var(--cell-size)+--spacing(2))*var(--weeks))]">
+          <ui-calendar-weekdays>
+            <template>
+              <ui-calendar-weekday class="flex flex-1 items-center justify-center rounded-md text-[0.8rem] font-normal text-muted-foreground select-none">
+                <span data-moja-weekday></span>
+              </ui-calendar-weekday>
+            </template>
+            <div class="flex"></div>
+          </ui-calendar-weekdays>
+          <ui-calendar-weeks class="flex flex-col [&amp;&gt;ui-calendar-week]:mt-2 [&amp;&gt;ui-calendar-week]:flex [&amp;&gt;ui-calendar-week]:w-full [&amp;_[role=gridcell]:not(ui-calendar-day)]:flex-1">
+            <template>
+              <ui-calendar-day class="relative flex aspect-square w-full min-w-(--cell-size) flex-1 cursor-default items-center justify-center rounded-md p-0 text-center text-sm leading-none font-normal select-none transition-colors hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 data-today:not-data-selected:bg-accent data-today:not-data-selected:text-accent-foreground data-outside:not-data-selected:text-muted-foreground data-unavailable:text-muted-foreground data-unavailable:line-through data-unavailable:opacity-50 data-disabled:pointer-events-none data-disabled:text-muted-foreground data-disabled:opacity-50 data-selected:bg-primary data-selected:text-primary-foreground data-selected:hover:bg-primary data-selected:hover:text-primary-foreground"></ui-calendar-day>
+            </template>
+          </ui-calendar-weeks>
+        </ui-calendar-grid>
+      </div>
+    </div>
+  </div>
+</ui-calendar>
+
+</div>
+</div>
+  </div>
+  <div class="ms-auto flex flex-wrap items-center gap-2">
+    
+    <span class="flex flex-wrap items-center gap-2 **:data-[slot=button]:h-7 **:data-[slot=button]:gap-1.5 **:data-[slot=button]:px-2.5 **:data-[slot=button]:text-[0.8125rem] pointer-coarse:**:data-[slot=button]:h-9">
+      
+      <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5" data-slot="button" data-variant="outline" data-size="sm" phx-target="1" phx-click="add" phx-value-days="1">
+  
+        <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0" aria-hidden="true">
+  
+  <path phx-r d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z"></path>
+
+</svg> Goal
+      
+</button>
+      <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) bg-primary text-primary-foreground hover:bg-primary/90 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5" data-slot="button" data-variant="default" data-size="sm" phx-target="1" phx-click="add" phx-value-days="3">
+  
+        <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0" aria-hidden="true">
+  
+  <path phx-r d="M5 12h14"></path>
+  <path phx-r d="M12 5v14"></path>
+
+</svg> New project
+      
+</button>
+    
+    </span>
+  </div>
+</div>
+  <div phx-r id="diary-projects-month" data-slot="event-calendar-month" class="flex min-h-0 flex-1 animate-enter flex-col">
+  <div aria-hidden="true" class="grid shrink-0 border-b font-medium text-muted-foreground" style="grid-template-columns: repeat(7, minmax(0, 1fr))">
+    
+    <span class="truncate px-2 py-1.5 max-sm:px-0 max-sm:text-center">
+      Mon
+    </span><span class="truncate px-2 py-1.5 max-sm:px-0 max-sm:text-center">
+      Tue
+    </span><span class="truncate px-2 py-1.5 max-sm:px-0 max-sm:text-center">
+      Wed
+    </span><span class="truncate px-2 py-1.5 max-sm:px-0 max-sm:text-center">
+      Thu
+    </span><span class="truncate px-2 py-1.5 max-sm:px-0 max-sm:text-center">
+      Fri
+    </span><span class="truncate px-2 py-1.5 max-sm:px-0 max-sm:text-center">
+      Sat
+    </span><span class="truncate px-2 py-1.5 max-sm:px-0 max-sm:text-center">
+      Sun
+    </span>
+  </div>
+  <div id="diary-projects-weeks" data-weeks style="--weeks: 6; --least: calc(var(--spacing) * 15)" class="grid min-h-0 flex-1 grid-rows-[repeat(var(--weeks),minmax(var(--min),1fr))] overflow-y-auto transition-opacity duration-(--motion-base) [--min:var(--least)] [scrollbar-width:thin] max-sm:[--min:calc(var(--spacing)*14)] ">
+    <div data-week class="grid min-h-0 not-last:border-b" style="grid-template-columns: repeat(7, minmax(0, 1fr))">
+      
+      <div id="diary-projects-day-2026-11-30" data-day="2026-11-30" data-column="0" data-name="Monday 30 November" class="group/day relative flex min-w-0 flex-col ">
+        
+        
+        <span aria-hidden="true" class="flex flex-wrap justify-center gap-1 px-1 pt-2 sm:hidden">
+          
+        </span>
+        <div data-foot class="mt-auto flex h-6.5 items-center gap-1 pe-1.5 pb-0.5 ps-1">
+          <button phx-r type="button" id="diary-projects-more-2026-11-30" data-more hidden popovertarget="diary-projects-more" aria-haspopup="dialog" aria-label="0 more on Monday 30 November" class="relative z-10 h-6 min-w-6 truncate rounded-xs px-1.5 text-start text-muted-foreground transition-colors duration-(--motion-fast) hover:bg-accent hover:text-accent-foreground max-sm:hidden">
+  <bdi>+0 more</bdi>
+</button>
+          
+          
+
+<button phx-r type="button" id="diary-projects-cell-2026-11-30-open" aria-label="Monday 30 November" class="ms-auto flex size-6 shrink-0 items-center justify-center relative z-10 hover:underline max-sm:static max-sm:after:absolute max-sm:after:inset-0" phx-target="1" phx-click="show" phx-value-date="2026-11-30" phx-value-view="day">
+  <span class="relative z-1 flex size-5 items-center justify-center rounded-full tabular-nums text-muted-foreground">30</span>
+</button>
+        </div>
+        
+      </div><div id="diary-projects-day-2026-12-01" data-day="2026-12-01" data-column="1" data-name="Tuesday 1 December" class="group/day relative flex min-w-0 flex-col border-s">
+        
+        
+        <span aria-hidden="true" class="flex flex-wrap justify-center gap-1 px-1 pt-2 sm:hidden">
+          
+        </span>
+        <div data-foot class="mt-auto flex h-6.5 items-center gap-1 pe-1.5 pb-0.5 ps-1">
+          <button phx-r type="button" id="diary-projects-more-2026-12-01" data-more hidden popovertarget="diary-projects-more" aria-haspopup="dialog" aria-label="0 more on Tuesday 1 December" class="relative z-10 h-6 min-w-6 truncate rounded-xs px-1.5 text-start text-muted-foreground transition-colors duration-(--motion-fast) hover:bg-accent hover:text-accent-foreground max-sm:hidden">
+  <bdi>+0 more</bdi>
+</button>
+          
+          
+
+<button phx-r type="button" id="diary-projects-cell-2026-12-01-open" aria-label="Tuesday 1 December" class="ms-auto flex size-6 shrink-0 items-center justify-center relative z-10 hover:underline max-sm:static max-sm:after:absolute max-sm:after:inset-0" phx-target="1" phx-click="show" phx-value-date="2026-12-01" phx-value-view="day">
+  <span class="relative z-1 flex size-5 items-center justify-center rounded-full tabular-nums">1</span>
+</button>
+        </div>
+        
+      </div><div id="diary-projects-day-2026-12-02" data-day="2026-12-02" data-column="2" data-name="Wednesday 2 December" class="group/day relative flex min-w-0 flex-col border-s">
+        
+        
+        <span aria-hidden="true" class="flex flex-wrap justify-center gap-1 px-1 pt-2 sm:hidden">
+          
+        </span>
+        <div data-foot class="mt-auto flex h-6.5 items-center gap-1 pe-1.5 pb-0.5 ps-1">
+          <button phx-r type="button" id="diary-projects-more-2026-12-02" data-more hidden popovertarget="diary-projects-more" aria-haspopup="dialog" aria-label="0 more on Wednesday 2 December" class="relative z-10 h-6 min-w-6 truncate rounded-xs px-1.5 text-start text-muted-foreground transition-colors duration-(--motion-fast) hover:bg-accent hover:text-accent-foreground max-sm:hidden">
+  <bdi>+0 more</bdi>
+</button>
+          
+          
+
+<button phx-r type="button" id="diary-projects-cell-2026-12-02-open" aria-label="Wednesday 2 December" class="ms-auto flex size-6 shrink-0 items-center justify-center relative z-10 hover:underline max-sm:static max-sm:after:absolute max-sm:after:inset-0" phx-target="1" phx-click="show" phx-value-date="2026-12-02" phx-value-view="day">
+  <span class="relative z-1 flex size-5 items-center justify-center rounded-full tabular-nums">2</span>
+</button>
+        </div>
+        
+      </div><div id="diary-projects-day-2026-12-03" data-day="2026-12-03" data-column="3" data-name="Thursday 3 December" class="group/day relative flex min-w-0 flex-col border-s">
+        
+        
+        <span aria-hidden="true" class="flex flex-wrap justify-center gap-1 px-1 pt-2 sm:hidden">
+          
+        </span>
+        <div data-foot class="mt-auto flex h-6.5 items-center gap-1 pe-1.5 pb-0.5 ps-1">
+          <button phx-r type="button" id="diary-projects-more-2026-12-03" data-more hidden popovertarget="diary-projects-more" aria-haspopup="dialog" aria-label="0 more on Thursday 3 December" class="relative z-10 h-6 min-w-6 truncate rounded-xs px-1.5 text-start text-muted-foreground transition-colors duration-(--motion-fast) hover:bg-accent hover:text-accent-foreground max-sm:hidden">
+  <bdi>+0 more</bdi>
+</button>
+          
+          
+
+<button phx-r type="button" id="diary-projects-cell-2026-12-03-open" aria-label="Thursday 3 December" class="ms-auto flex size-6 shrink-0 items-center justify-center relative z-10 hover:underline max-sm:static max-sm:after:absolute max-sm:after:inset-0" phx-target="1" phx-click="show" phx-value-date="2026-12-03" phx-value-view="day">
+  <span class="relative z-1 flex size-5 items-center justify-center rounded-full tabular-nums">3</span>
+</button>
+        </div>
+        
+      </div><div id="diary-projects-day-2026-12-04" data-day="2026-12-04" data-column="4" data-name="Friday 4 December" class="group/day relative flex min-w-0 flex-col border-s">
+        
+        
+        <span aria-hidden="true" class="flex flex-wrap justify-center gap-1 px-1 pt-2 sm:hidden">
+          
+        </span>
+        <div data-foot class="mt-auto flex h-6.5 items-center gap-1 pe-1.5 pb-0.5 ps-1">
+          <button phx-r type="button" id="diary-projects-more-2026-12-04" data-more hidden popovertarget="diary-projects-more" aria-haspopup="dialog" aria-label="0 more on Friday 4 December" class="relative z-10 h-6 min-w-6 truncate rounded-xs px-1.5 text-start text-muted-foreground transition-colors duration-(--motion-fast) hover:bg-accent hover:text-accent-foreground max-sm:hidden">
+  <bdi>+0 more</bdi>
+</button>
+          
+          
+
+<button phx-r type="button" id="diary-projects-cell-2026-12-04-open" aria-label="Friday 4 December" class="ms-auto flex size-6 shrink-0 items-center justify-center relative z-10 hover:underline max-sm:static max-sm:after:absolute max-sm:after:inset-0" phx-target="1" phx-click="show" phx-value-date="2026-12-04" phx-value-view="day">
+  <span class="relative z-1 flex size-5 items-center justify-center rounded-full tabular-nums">4</span>
+</button>
+        </div>
+        
+      </div><div id="diary-projects-day-2026-12-05" data-day="2026-12-05" data-column="5" data-name="Saturday 5 December" class="group/day relative flex min-w-0 flex-col border-s">
+        
+        
+        <span aria-hidden="true" class="flex flex-wrap justify-center gap-1 px-1 pt-2 sm:hidden">
+          
+        </span>
+        <div data-foot class="mt-auto flex h-6.5 items-center gap-1 pe-1.5 pb-0.5 ps-1">
+          <button phx-r type="button" id="diary-projects-more-2026-12-05" data-more hidden popovertarget="diary-projects-more" aria-haspopup="dialog" aria-label="0 more on Saturday 5 December" class="relative z-10 h-6 min-w-6 truncate rounded-xs px-1.5 text-start text-muted-foreground transition-colors duration-(--motion-fast) hover:bg-accent hover:text-accent-foreground max-sm:hidden">
+  <bdi>+0 more</bdi>
+</button>
+          
+          
+
+<button phx-r type="button" id="diary-projects-cell-2026-12-05-open" aria-label="Saturday 5 December" class="ms-auto flex size-6 shrink-0 items-center justify-center relative z-10 hover:underline max-sm:static max-sm:after:absolute max-sm:after:inset-0" phx-target="1" phx-click="show" phx-value-date="2026-12-05" phx-value-view="day">
+  <span class="relative z-1 flex size-5 items-center justify-center rounded-full tabular-nums">5</span>
+</button>
+        </div>
+        
+      </div><div id="diary-projects-day-2026-12-06" data-day="2026-12-06" data-column="6" data-name="Sunday 6 December" class="group/day relative flex min-w-0 flex-col border-s">
+        
+        
+        <span aria-hidden="true" class="flex flex-wrap justify-center gap-1 px-1 pt-2 sm:hidden">
+          
+        </span>
+        <div data-foot class="mt-auto flex h-6.5 items-center gap-1 pe-1.5 pb-0.5 ps-1">
+          <button phx-r type="button" id="diary-projects-more-2026-12-06" data-more hidden popovertarget="diary-projects-more" aria-haspopup="dialog" aria-label="0 more on Sunday 6 December" class="relative z-10 h-6 min-w-6 truncate rounded-xs px-1.5 text-start text-muted-foreground transition-colors duration-(--motion-fast) hover:bg-accent hover:text-accent-foreground max-sm:hidden">
+  <bdi>+0 more</bdi>
+</button>
+          
+          
+
+<button phx-r type="button" id="diary-projects-cell-2026-12-06-open" aria-label="Sunday 6 December" class="ms-auto flex size-6 shrink-0 items-center justify-center relative z-10 hover:underline max-sm:static max-sm:after:absolute max-sm:after:inset-0" phx-target="1" phx-click="show" phx-value-date="2026-12-06" phx-value-view="day">
+  <span class="relative z-1 flex size-5 items-center justify-center rounded-full tabular-nums">6</span>
+</button>
+        </div>
+        
+      </div>
+    </div><div data-week class="grid min-h-0 not-last:border-b" style="grid-template-columns: repeat(7, minmax(0, 1fr))">
+      
+      <div id="diary-projects-day-2026-12-07" data-day="2026-12-07" data-column="0" data-name="Monday 7 December" class="group/day relative flex min-w-0 flex-col ">
+        
+        
+        <span aria-hidden="true" class="flex flex-wrap justify-center gap-1 px-1 pt-2 sm:hidden">
+          
+        </span>
+        <div data-foot class="mt-auto flex h-6.5 items-center gap-1 pe-1.5 pb-0.5 ps-1">
+          <button phx-r type="button" id="diary-projects-more-2026-12-07" data-more hidden popovertarget="diary-projects-more" aria-haspopup="dialog" aria-label="0 more on Monday 7 December" class="relative z-10 h-6 min-w-6 truncate rounded-xs px-1.5 text-start text-muted-foreground transition-colors duration-(--motion-fast) hover:bg-accent hover:text-accent-foreground max-sm:hidden">
+  <bdi>+0 more</bdi>
+</button>
+          
+          
+
+<button phx-r type="button" id="diary-projects-cell-2026-12-07-open" aria-label="Monday 7 December" class="ms-auto flex size-6 shrink-0 items-center justify-center relative z-10 hover:underline max-sm:static max-sm:after:absolute max-sm:after:inset-0" phx-target="1" phx-click="show" phx-value-date="2026-12-07" phx-value-view="day">
+  <span class="relative z-1 flex size-5 items-center justify-center rounded-full tabular-nums">7</span>
+</button>
+        </div>
+        
+      </div><div id="diary-projects-day-2026-12-08" data-day="2026-12-08" data-column="1" data-name="Tuesday 8 December" class="group/day relative flex min-w-0 flex-col border-s">
+        
+        
+        <span aria-hidden="true" class="flex flex-wrap justify-center gap-1 px-1 pt-2 sm:hidden">
+          
+        </span>
+        <div data-foot class="mt-auto flex h-6.5 items-center gap-1 pe-1.5 pb-0.5 ps-1">
+          <button phx-r type="button" id="diary-projects-more-2026-12-08" data-more hidden popovertarget="diary-projects-more" aria-haspopup="dialog" aria-label="0 more on Tuesday 8 December" class="relative z-10 h-6 min-w-6 truncate rounded-xs px-1.5 text-start text-muted-foreground transition-colors duration-(--motion-fast) hover:bg-accent hover:text-accent-foreground max-sm:hidden">
+  <bdi>+0 more</bdi>
+</button>
+          
+          
+
+<button phx-r type="button" id="diary-projects-cell-2026-12-08-open" aria-label="Tuesday 8 December" class="ms-auto flex size-6 shrink-0 items-center justify-center relative z-10 hover:underline max-sm:static max-sm:after:absolute max-sm:after:inset-0" phx-target="1" phx-click="show" phx-value-date="2026-12-08" phx-value-view="day">
+  <span class="relative z-1 flex size-5 items-center justify-center rounded-full tabular-nums">8</span>
+</button>
+        </div>
+        
+      </div><div id="diary-projects-day-2026-12-09" data-day="2026-12-09" data-column="2" data-name="Wednesday 9 December" class="group/day relative flex min-w-0 flex-col border-s">
+        
+        
+        <span aria-hidden="true" class="flex flex-wrap justify-center gap-1 px-1 pt-2 sm:hidden">
+          
+        </span>
+        <div data-foot class="mt-auto flex h-6.5 items-center gap-1 pe-1.5 pb-0.5 ps-1">
+          <button phx-r type="button" id="diary-projects-more-2026-12-09" data-more hidden popovertarget="diary-projects-more" aria-haspopup="dialog" aria-label="0 more on Wednesday 9 December" class="relative z-10 h-6 min-w-6 truncate rounded-xs px-1.5 text-start text-muted-foreground transition-colors duration-(--motion-fast) hover:bg-accent hover:text-accent-foreground max-sm:hidden">
+  <bdi>+0 more</bdi>
+</button>
+          
+          
+
+<button phx-r type="button" id="diary-projects-cell-2026-12-09-open" aria-label="Wednesday 9 December" class="ms-auto flex size-6 shrink-0 items-center justify-center relative z-10 hover:underline max-sm:static max-sm:after:absolute max-sm:after:inset-0" phx-target="1" phx-click="show" phx-value-date="2026-12-09" phx-value-view="day">
+  <span class="relative z-1 flex size-5 items-center justify-center rounded-full tabular-nums">9</span>
+</button>
+        </div>
+        
+      </div><div id="diary-projects-day-2026-12-10" data-day="2026-12-10" data-column="3" data-name="Thursday 10 December" class="group/day relative flex min-w-0 flex-col border-s">
+        
+        
+        <span aria-hidden="true" class="flex flex-wrap justify-center gap-1 px-1 pt-2 sm:hidden">
+          
+        </span>
+        <div data-foot class="mt-auto flex h-6.5 items-center gap-1 pe-1.5 pb-0.5 ps-1">
+          <button phx-r type="button" id="diary-projects-more-2026-12-10" data-more hidden popovertarget="diary-projects-more" aria-haspopup="dialog" aria-label="0 more on Thursday 10 December" class="relative z-10 h-6 min-w-6 truncate rounded-xs px-1.5 text-start text-muted-foreground transition-colors duration-(--motion-fast) hover:bg-accent hover:text-accent-foreground max-sm:hidden">
+  <bdi>+0 more</bdi>
+</button>
+          
+          
+
+<button phx-r type="button" id="diary-projects-cell-2026-12-10-open" aria-label="Thursday 10 December" class="ms-auto flex size-6 shrink-0 items-center justify-center relative z-10 hover:underline max-sm:static max-sm:after:absolute max-sm:after:inset-0" phx-target="1" phx-click="show" phx-value-date="2026-12-10" phx-value-view="day">
+  <span class="relative z-1 flex size-5 items-center justify-center rounded-full tabular-nums">10</span>
+</button>
+        </div>
+        
+      </div><div id="diary-projects-day-2026-12-11" data-day="2026-12-11" data-column="4" data-name="Friday 11 December" class="group/day relative flex min-w-0 flex-col border-s">
+        
+        
+        <span aria-hidden="true" class="flex flex-wrap justify-center gap-1 px-1 pt-2 sm:hidden">
+          
+        </span>
+        <div data-foot class="mt-auto flex h-6.5 items-center gap-1 pe-1.5 pb-0.5 ps-1">
+          <button phx-r type="button" id="diary-projects-more-2026-12-11" data-more hidden popovertarget="diary-projects-more" aria-haspopup="dialog" aria-label="0 more on Friday 11 December" class="relative z-10 h-6 min-w-6 truncate rounded-xs px-1.5 text-start text-muted-foreground transition-colors duration-(--motion-fast) hover:bg-accent hover:text-accent-foreground max-sm:hidden">
+  <bdi>+0 more</bdi>
+</button>
+          
+          
+
+<button phx-r type="button" id="diary-projects-cell-2026-12-11-open" aria-label="Friday 11 December" class="ms-auto flex size-6 shrink-0 items-center justify-center relative z-10 hover:underline max-sm:static max-sm:after:absolute max-sm:after:inset-0" phx-target="1" phx-click="show" phx-value-date="2026-12-11" phx-value-view="day">
+  <span class="relative z-1 flex size-5 items-center justify-center rounded-full tabular-nums">11</span>
+</button>
+        </div>
+        
+      </div><div id="diary-projects-day-2026-12-12" data-day="2026-12-12" data-column="5" data-name="Saturday 12 December" class="group/day relative flex min-w-0 flex-col border-s">
+        
+        
+        <span aria-hidden="true" class="flex flex-wrap justify-center gap-1 px-1 pt-2 sm:hidden">
+          
+        </span>
+        <div data-foot class="mt-auto flex h-6.5 items-center gap-1 pe-1.5 pb-0.5 ps-1">
+          <button phx-r type="button" id="diary-projects-more-2026-12-12" data-more hidden popovertarget="diary-projects-more" aria-haspopup="dialog" aria-label="0 more on Saturday 12 December" class="relative z-10 h-6 min-w-6 truncate rounded-xs px-1.5 text-start text-muted-foreground transition-colors duration-(--motion-fast) hover:bg-accent hover:text-accent-foreground max-sm:hidden">
+  <bdi>+0 more</bdi>
+</button>
+          
+          
+
+<button phx-r type="button" id="diary-projects-cell-2026-12-12-open" aria-label="Saturday 12 December" class="ms-auto flex size-6 shrink-0 items-center justify-center relative z-10 hover:underline max-sm:static max-sm:after:absolute max-sm:after:inset-0" phx-target="1" phx-click="show" phx-value-date="2026-12-12" phx-value-view="day">
+  <span class="relative z-1 flex size-5 items-center justify-center rounded-full tabular-nums">12</span>
+</button>
+        </div>
+        
+      </div><div id="diary-projects-day-2026-12-13" data-day="2026-12-13" data-column="6" data-name="Sunday 13 December" class="group/day relative flex min-w-0 flex-col border-s">
+        
+        
+        <span aria-hidden="true" class="flex flex-wrap justify-center gap-1 px-1 pt-2 sm:hidden">
+          
+        </span>
+        <div data-foot class="mt-auto flex h-6.5 items-center gap-1 pe-1.5 pb-0.5 ps-1">
+          <button phx-r type="button" id="diary-projects-more-2026-12-13" data-more hidden popovertarget="diary-projects-more" aria-haspopup="dialog" aria-label="0 more on Sunday 13 December" class="relative z-10 h-6 min-w-6 truncate rounded-xs px-1.5 text-start text-muted-foreground transition-colors duration-(--motion-fast) hover:bg-accent hover:text-accent-foreground max-sm:hidden">
+  <bdi>+0 more</bdi>
+</button>
+          
+          
+
+<button phx-r type="button" id="diary-projects-cell-2026-12-13-open" aria-label="Sunday 13 December" class="ms-auto flex size-6 shrink-0 items-center justify-center relative z-10 hover:underline max-sm:static max-sm:after:absolute max-sm:after:inset-0" phx-target="1" phx-click="show" phx-value-date="2026-12-13" phx-value-view="day">
+  <span class="relative z-1 flex size-5 items-center justify-center rounded-full tabular-nums">13</span>
+</button>
+        </div>
+        
+      </div>
+    </div><div data-week class="grid min-h-0 not-last:border-b" style="grid-template-columns: repeat(7, minmax(0, 1fr))">
+      
+      <div id="diary-projects-day-2026-12-14" data-day="2026-12-14" data-column="0" data-name="Monday 14 December" class="group/day relative flex min-w-0 flex-col ">
+        
+        
+        <span aria-hidden="true" class="flex flex-wrap justify-center gap-1 px-1 pt-2 sm:hidden">
+          
+        </span>
+        <div data-foot class="mt-auto flex h-6.5 items-center gap-1 pe-1.5 pb-0.5 ps-1">
+          <button phx-r type="button" id="diary-projects-more-2026-12-14" data-more hidden popovertarget="diary-projects-more" aria-haspopup="dialog" aria-label="0 more on Monday 14 December" class="relative z-10 h-6 min-w-6 truncate rounded-xs px-1.5 text-start text-muted-foreground transition-colors duration-(--motion-fast) hover:bg-accent hover:text-accent-foreground max-sm:hidden">
+  <bdi>+0 more</bdi>
+</button>
+          
+          
+
+<button phx-r type="button" id="diary-projects-cell-2026-12-14-open" aria-label="Monday 14 December" class="ms-auto flex size-6 shrink-0 items-center justify-center relative z-10 hover:underline max-sm:static max-sm:after:absolute max-sm:after:inset-0" phx-target="1" phx-click="show" phx-value-date="2026-12-14" phx-value-view="day">
+  <span class="relative z-1 flex size-5 items-center justify-center rounded-full tabular-nums">14</span>
+</button>
+        </div>
+        
+      </div><div id="diary-projects-day-2026-12-15" data-day="2026-12-15" data-column="1" data-name="Tuesday 15 December" class="group/day relative flex min-w-0 flex-col border-s">
+        
+        
+        <span aria-hidden="true" class="flex flex-wrap justify-center gap-1 px-1 pt-2 sm:hidden">
+          
+        </span>
+        <div data-foot class="mt-auto flex h-6.5 items-center gap-1 pe-1.5 pb-0.5 ps-1">
+          <button phx-r type="button" id="diary-projects-more-2026-12-15" data-more hidden popovertarget="diary-projects-more" aria-haspopup="dialog" aria-label="0 more on Tuesday 15 December" class="relative z-10 h-6 min-w-6 truncate rounded-xs px-1.5 text-start text-muted-foreground transition-colors duration-(--motion-fast) hover:bg-accent hover:text-accent-foreground max-sm:hidden">
+  <bdi>+0 more</bdi>
+</button>
+          
+          
+
+<button phx-r type="button" id="diary-projects-cell-2026-12-15-open" aria-label="Tuesday 15 December" class="ms-auto flex size-6 shrink-0 items-center justify-center relative z-10 hover:underline max-sm:static max-sm:after:absolute max-sm:after:inset-0" phx-target="1" phx-click="show" phx-value-date="2026-12-15" phx-value-view="day">
+  <span class="relative z-1 flex size-5 items-center justify-center rounded-full tabular-nums">15</span>
+</button>
+        </div>
+        
+      </div><div id="diary-projects-day-2026-12-16" data-day="2026-12-16" data-column="2" data-name="Wednesday 16 December" class="group/day relative flex min-w-0 flex-col border-s">
+        
+        
+        <span aria-hidden="true" class="flex flex-wrap justify-center gap-1 px-1 pt-2 sm:hidden">
+          
+        </span>
+        <div data-foot class="mt-auto flex h-6.5 items-center gap-1 pe-1.5 pb-0.5 ps-1">
+          <button phx-r type="button" id="diary-projects-more-2026-12-16" data-more hidden popovertarget="diary-projects-more" aria-haspopup="dialog" aria-label="0 more on Wednesday 16 December" class="relative z-10 h-6 min-w-6 truncate rounded-xs px-1.5 text-start text-muted-foreground transition-colors duration-(--motion-fast) hover:bg-accent hover:text-accent-foreground max-sm:hidden">
+  <bdi>+0 more</bdi>
+</button>
+          
+          
+
+<button phx-r type="button" id="diary-projects-cell-2026-12-16-open" aria-label="Wednesday 16 December" class="ms-auto flex size-6 shrink-0 items-center justify-center relative z-10 hover:underline max-sm:static max-sm:after:absolute max-sm:after:inset-0" phx-target="1" phx-click="show" phx-value-date="2026-12-16" phx-value-view="day">
+  <span class="relative z-1 flex size-5 items-center justify-center rounded-full tabular-nums">16</span>
+</button>
+        </div>
+        
+      </div><div id="diary-projects-day-2026-12-17" data-day="2026-12-17" data-column="3" data-name="Thursday 17 December" class="group/day relative flex min-w-0 flex-col border-s">
+        
+        
+        <span aria-hidden="true" class="flex flex-wrap justify-center gap-1 px-1 pt-2 sm:hidden">
+          
+        </span>
+        <div data-foot class="mt-auto flex h-6.5 items-center gap-1 pe-1.5 pb-0.5 ps-1">
+          <button phx-r type="button" id="diary-projects-more-2026-12-17" data-more hidden popovertarget="diary-projects-more" aria-haspopup="dialog" aria-label="0 more on Thursday 17 December" class="relative z-10 h-6 min-w-6 truncate rounded-xs px-1.5 text-start text-muted-foreground transition-colors duration-(--motion-fast) hover:bg-accent hover:text-accent-foreground max-sm:hidden">
+  <bdi>+0 more</bdi>
+</button>
+          
+          
+
+<button phx-r type="button" id="diary-projects-cell-2026-12-17-open" aria-label="Thursday 17 December" class="ms-auto flex size-6 shrink-0 items-center justify-center relative z-10 hover:underline max-sm:static max-sm:after:absolute max-sm:after:inset-0" phx-target="1" phx-click="show" phx-value-date="2026-12-17" phx-value-view="day">
+  <span class="relative z-1 flex size-5 items-center justify-center rounded-full tabular-nums">17</span>
+</button>
+        </div>
+        
+      </div><div id="diary-projects-day-2026-12-18" data-day="2026-12-18" data-column="4" data-name="Friday 18 December" class="group/day relative flex min-w-0 flex-col border-s">
+        
+        
+        <span aria-hidden="true" class="flex flex-wrap justify-center gap-1 px-1 pt-2 sm:hidden">
+          
+        </span>
+        <div data-foot class="mt-auto flex h-6.5 items-center gap-1 pe-1.5 pb-0.5 ps-1">
+          <button phx-r type="button" id="diary-projects-more-2026-12-18" data-more hidden popovertarget="diary-projects-more" aria-haspopup="dialog" aria-label="0 more on Friday 18 December" class="relative z-10 h-6 min-w-6 truncate rounded-xs px-1.5 text-start text-muted-foreground transition-colors duration-(--motion-fast) hover:bg-accent hover:text-accent-foreground max-sm:hidden">
+  <bdi>+0 more</bdi>
+</button>
+          
+          
+
+<button phx-r type="button" id="diary-projects-cell-2026-12-18-open" aria-label="Friday 18 December" class="ms-auto flex size-6 shrink-0 items-center justify-center relative z-10 hover:underline max-sm:static max-sm:after:absolute max-sm:after:inset-0" phx-target="1" phx-click="show" phx-value-date="2026-12-18" phx-value-view="day">
+  <span class="relative z-1 flex size-5 items-center justify-center rounded-full tabular-nums">18</span>
+</button>
+        </div>
+        
+      </div><div id="diary-projects-day-2026-12-19" data-day="2026-12-19" data-column="5" data-name="Saturday 19 December" class="group/day relative flex min-w-0 flex-col border-s">
+        
+        
+        <span aria-hidden="true" class="flex flex-wrap justify-center gap-1 px-1 pt-2 sm:hidden">
+          
+        </span>
+        <div data-foot class="mt-auto flex h-6.5 items-center gap-1 pe-1.5 pb-0.5 ps-1">
+          <button phx-r type="button" id="diary-projects-more-2026-12-19" data-more hidden popovertarget="diary-projects-more" aria-haspopup="dialog" aria-label="0 more on Saturday 19 December" class="relative z-10 h-6 min-w-6 truncate rounded-xs px-1.5 text-start text-muted-foreground transition-colors duration-(--motion-fast) hover:bg-accent hover:text-accent-foreground max-sm:hidden">
+  <bdi>+0 more</bdi>
+</button>
+          
+          
+
+<button phx-r type="button" id="diary-projects-cell-2026-12-19-open" aria-label="Saturday 19 December" class="ms-auto flex size-6 shrink-0 items-center justify-center relative z-10 hover:underline max-sm:static max-sm:after:absolute max-sm:after:inset-0" phx-target="1" phx-click="show" phx-value-date="2026-12-19" phx-value-view="day">
+  <span class="relative z-1 flex size-5 items-center justify-center rounded-full tabular-nums">19</span>
+</button>
+        </div>
+        
+      </div><div id="diary-projects-day-2026-12-20" data-day="2026-12-20" data-column="6" data-name="Sunday 20 December" class="group/day relative flex min-w-0 flex-col border-s">
+        
+        
+        <span aria-hidden="true" class="flex flex-wrap justify-center gap-1 px-1 pt-2 sm:hidden">
+          
+        </span>
+        <div data-foot class="mt-auto flex h-6.5 items-center gap-1 pe-1.5 pb-0.5 ps-1">
+          <button phx-r type="button" id="diary-projects-more-2026-12-20" data-more hidden popovertarget="diary-projects-more" aria-haspopup="dialog" aria-label="0 more on Sunday 20 December" class="relative z-10 h-6 min-w-6 truncate rounded-xs px-1.5 text-start text-muted-foreground transition-colors duration-(--motion-fast) hover:bg-accent hover:text-accent-foreground max-sm:hidden">
+  <bdi>+0 more</bdi>
+</button>
+          
+          
+
+<button phx-r type="button" id="diary-projects-cell-2026-12-20-open" aria-label="Sunday 20 December" class="ms-auto flex size-6 shrink-0 items-center justify-center relative z-10 hover:underline max-sm:static max-sm:after:absolute max-sm:after:inset-0" phx-target="1" phx-click="show" phx-value-date="2026-12-20" phx-value-view="day">
+  <span class="relative z-1 flex size-5 items-center justify-center rounded-full tabular-nums">20</span>
+</button>
+        </div>
+        
+      </div>
+    </div><div data-week class="grid min-h-0 not-last:border-b" style="grid-template-columns: repeat(7, minmax(0, 1fr))">
+      
+      <div id="diary-projects-day-2026-12-21" data-day="2026-12-21" data-column="0" data-name="Monday 21 December" class="group/day relative flex min-w-0 flex-col ">
+        
+        
+        <span aria-hidden="true" class="flex flex-wrap justify-center gap-1 px-1 pt-2 sm:hidden">
+          
+        </span>
+        <div data-foot class="mt-auto flex h-6.5 items-center gap-1 pe-1.5 pb-0.5 ps-1">
+          <button phx-r type="button" id="diary-projects-more-2026-12-21" data-more hidden popovertarget="diary-projects-more" aria-haspopup="dialog" aria-label="0 more on Monday 21 December" class="relative z-10 h-6 min-w-6 truncate rounded-xs px-1.5 text-start text-muted-foreground transition-colors duration-(--motion-fast) hover:bg-accent hover:text-accent-foreground max-sm:hidden">
+  <bdi>+0 more</bdi>
+</button>
+          
+          
+
+<button phx-r type="button" id="diary-projects-cell-2026-12-21-open" aria-label="Monday 21 December" class="ms-auto flex size-6 shrink-0 items-center justify-center relative z-10 hover:underline max-sm:static max-sm:after:absolute max-sm:after:inset-0" phx-target="1" phx-click="show" phx-value-date="2026-12-21" phx-value-view="day">
+  <span class="relative z-1 flex size-5 items-center justify-center rounded-full tabular-nums">21</span>
+</button>
+        </div>
+        
+      </div><div id="diary-projects-day-2026-12-22" data-day="2026-12-22" data-column="1" data-name="Tuesday 22 December" class="group/day relative flex min-w-0 flex-col border-s">
+        
+        
+        <span aria-hidden="true" class="flex flex-wrap justify-center gap-1 px-1 pt-2 sm:hidden">
+          
+        </span>
+        <div data-foot class="mt-auto flex h-6.5 items-center gap-1 pe-1.5 pb-0.5 ps-1">
+          <button phx-r type="button" id="diary-projects-more-2026-12-22" data-more hidden popovertarget="diary-projects-more" aria-haspopup="dialog" aria-label="0 more on Tuesday 22 December" class="relative z-10 h-6 min-w-6 truncate rounded-xs px-1.5 text-start text-muted-foreground transition-colors duration-(--motion-fast) hover:bg-accent hover:text-accent-foreground max-sm:hidden">
+  <bdi>+0 more</bdi>
+</button>
+          
+          
+
+<button phx-r type="button" id="diary-projects-cell-2026-12-22-open" aria-label="Tuesday 22 December" class="ms-auto flex size-6 shrink-0 items-center justify-center relative z-10 hover:underline max-sm:static max-sm:after:absolute max-sm:after:inset-0" phx-target="1" phx-click="show" phx-value-date="2026-12-22" phx-value-view="day">
+  <span class="relative z-1 flex size-5 items-center justify-center rounded-full tabular-nums">22</span>
+</button>
+        </div>
+        
+      </div><div id="diary-projects-day-2026-12-23" data-day="2026-12-23" data-column="2" data-name="Wednesday 23 December" class="group/day relative flex min-w-0 flex-col border-s">
+        
+        
+        <span aria-hidden="true" class="flex flex-wrap justify-center gap-1 px-1 pt-2 sm:hidden">
+          
+        </span>
+        <div data-foot class="mt-auto flex h-6.5 items-center gap-1 pe-1.5 pb-0.5 ps-1">
+          <button phx-r type="button" id="diary-projects-more-2026-12-23" data-more hidden popovertarget="diary-projects-more" aria-haspopup="dialog" aria-label="0 more on Wednesday 23 December" class="relative z-10 h-6 min-w-6 truncate rounded-xs px-1.5 text-start text-muted-foreground transition-colors duration-(--motion-fast) hover:bg-accent hover:text-accent-foreground max-sm:hidden">
+  <bdi>+0 more</bdi>
+</button>
+          
+          
+
+<button phx-r type="button" id="diary-projects-cell-2026-12-23-open" aria-label="Wednesday 23 December" class="ms-auto flex size-6 shrink-0 items-center justify-center relative z-10 hover:underline max-sm:static max-sm:after:absolute max-sm:after:inset-0" phx-target="1" phx-click="show" phx-value-date="2026-12-23" phx-value-view="day">
+  <span class="relative z-1 flex size-5 items-center justify-center rounded-full tabular-nums">23</span>
+</button>
+        </div>
+        
+      </div><div id="diary-projects-day-2026-12-24" data-day="2026-12-24" data-column="3" data-name="Thursday 24 December" class="group/day relative flex min-w-0 flex-col border-s">
+        
+        
+        <span aria-hidden="true" class="flex flex-wrap justify-center gap-1 px-1 pt-2 sm:hidden">
+          
+        </span>
+        <div data-foot class="mt-auto flex h-6.5 items-center gap-1 pe-1.5 pb-0.5 ps-1">
+          <button phx-r type="button" id="diary-projects-more-2026-12-24" data-more hidden popovertarget="diary-projects-more" aria-haspopup="dialog" aria-label="0 more on Thursday 24 December" class="relative z-10 h-6 min-w-6 truncate rounded-xs px-1.5 text-start text-muted-foreground transition-colors duration-(--motion-fast) hover:bg-accent hover:text-accent-foreground max-sm:hidden">
+  <bdi>+0 more</bdi>
+</button>
+          
+          
+
+<button phx-r type="button" id="diary-projects-cell-2026-12-24-open" aria-label="Thursday 24 December" class="ms-auto flex size-6 shrink-0 items-center justify-center relative z-10 hover:underline max-sm:static max-sm:after:absolute max-sm:after:inset-0" phx-target="1" phx-click="show" phx-value-date="2026-12-24" phx-value-view="day">
+  <span class="relative z-1 flex size-5 items-center justify-center rounded-full tabular-nums">24</span>
+</button>
+        </div>
+        
+      </div><div id="diary-projects-day-2026-12-25" data-day="2026-12-25" data-column="4" data-name="Friday 25 December" class="group/day relative flex min-w-0 flex-col border-s">
+        
+        
+        <span aria-hidden="true" class="flex flex-wrap justify-center gap-1 px-1 pt-2 sm:hidden">
+          
+        </span>
+        <div data-foot class="mt-auto flex h-6.5 items-center gap-1 pe-1.5 pb-0.5 ps-1">
+          <button phx-r type="button" id="diary-projects-more-2026-12-25" data-more hidden popovertarget="diary-projects-more" aria-haspopup="dialog" aria-label="0 more on Friday 25 December" class="relative z-10 h-6 min-w-6 truncate rounded-xs px-1.5 text-start text-muted-foreground transition-colors duration-(--motion-fast) hover:bg-accent hover:text-accent-foreground max-sm:hidden">
+  <bdi>+0 more</bdi>
+</button>
+          
+          
+
+<button phx-r type="button" id="diary-projects-cell-2026-12-25-open" aria-label="Friday 25 December" class="ms-auto flex size-6 shrink-0 items-center justify-center relative z-10 hover:underline max-sm:static max-sm:after:absolute max-sm:after:inset-0" phx-target="1" phx-click="show" phx-value-date="2026-12-25" phx-value-view="day">
+  <span class="relative z-1 flex size-5 items-center justify-center rounded-full tabular-nums">25</span>
+</button>
+        </div>
+        
+      </div><div id="diary-projects-day-2026-12-26" data-day="2026-12-26" data-column="5" data-name="Saturday 26 December" class="group/day relative flex min-w-0 flex-col border-s">
+        <ul role="list" class="grid auto-rows-[calc(var(--spacing)*6.5)] gap-y-0.5 pt-1.5 max-sm:hidden" aria-label="Saturday 26 December">
+          <li data-line="0" data-first="5" data-last="6" class="relative z-10 min-w-0 px-1" style="grid-row: 1; width: calc(200% + 1 * var(--border-width))">
+            <button id="diary-projects-event-welcome-0" type="button" class="group/event relative min-w-0 overflow-hidden text-start text-foreground cursor-grab select-none flex h-6.5 w-full items-center gap-1.5 px-1.5 border border-(color:--tone)/20 bg-(color:--tone)/15 transition-colors duration-(--motion-fast) hover:bg-(color:--tone)/25 active:bg-(color:--tone)/30 dark:border-(color:--tone)/40 dark:bg-(color:--tone)/25 dark:hover:bg-(color:--tone)/35 rounded-s-xs" style="--tone: var(--chart-3)" aria-describedby="diary-projects-help" data-slot="event-calendar-event" phx-target="1" data-all-day data-end="2026-12-28" data-event="welcome" data-label="Welcome new members" data-movable data-start="2026-12-26" data-stretch="side" data-when="26 Dec to 28 Dec 2026" phx-value-item="welcome">
+  
+  
+    <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-3.5 shrink-0 text-(--tone)" aria-hidden="true">
+  
+  <circle phx-r cx="12" cy="12" r="10"></circle>
+  <path phx-r d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"></path>
+  <path phx-r d="M2 12h20"></path>
+
+</svg>
+  
+  <span phx-r class="truncate font-medium">Welcome new members</span>
+  
+  
+  
+
+  <span phx-r class="sr-only">, 26 Dec to 28 Dec 2026, Planning</span>
+  <span phx-r aria-hidden="true" data-resize="start" class="absolute after:absolute after:rounded-full after:bg-(--tone) after:opacity-0 after:transition-opacity after:duration-(--motion-fast) group-hover/event:after:opacity-70 group-focus-visible/event:after:opacity-70 inset-y-0 start-0 w-2 cursor-ew-resize after:inset-y-1.5 after:start-0.5 after:w-0.5"></span>
+</button>
+          </li>
+        </ul>
+        
+        <span aria-hidden="true" class="flex flex-wrap justify-center gap-1 px-1 pt-2 sm:hidden">
+          <span class="size-1.5 rounded-full bg-chart-3"></span>
+        </span>
+        <div data-foot class="mt-auto flex h-6.5 items-center gap-1 pe-1.5 pb-0.5 ps-1">
+          <button phx-r type="button" id="diary-projects-more-2026-12-26" data-more hidden popovertarget="diary-projects-more" aria-haspopup="dialog" aria-label="0 more on Saturday 26 December" class="relative z-10 h-6 min-w-6 truncate rounded-xs px-1.5 text-start text-muted-foreground transition-colors duration-(--motion-fast) hover:bg-accent hover:text-accent-foreground max-sm:hidden">
+  <bdi>+0 more</bdi>
+</button>
+          
+          
+
+<button phx-r type="button" id="diary-projects-cell-2026-12-26-open" aria-label="Saturday 26 December, 1 event" class="ms-auto flex size-6 shrink-0 items-center justify-center relative z-10 hover:underline max-sm:static max-sm:after:absolute max-sm:after:inset-0" phx-target="1" phx-click="show" phx-value-date="2026-12-26" phx-value-view="day">
+  <span class="relative z-1 flex size-5 items-center justify-center rounded-full tabular-nums">26</span>
+</button>
+        </div>
+        
+      </div><div id="diary-projects-day-2026-12-27" data-day="2026-12-27" data-column="6" data-name="Sunday 27 December" class="group/day relative flex min-w-0 flex-col border-s">
+        
+        
+        <span aria-hidden="true" class="flex flex-wrap justify-center gap-1 px-1 pt-2 sm:hidden">
+          <span class="size-1.5 rounded-full bg-chart-3"></span>
+        </span>
+        <div data-foot class="mt-auto flex h-6.5 items-center gap-1 pe-1.5 pb-0.5 ps-1">
+          <button phx-r type="button" id="diary-projects-more-2026-12-27" data-more hidden popovertarget="diary-projects-more" aria-haspopup="dialog" aria-label="0 more on Sunday 27 December" class="relative z-10 h-6 min-w-6 truncate rounded-xs px-1.5 text-start text-muted-foreground transition-colors duration-(--motion-fast) hover:bg-accent hover:text-accent-foreground max-sm:hidden">
+  <bdi>+0 more</bdi>
+</button>
+          
+          
+
+<button phx-r type="button" id="diary-projects-cell-2026-12-27-open" aria-label="Sunday 27 December, 1 event" class="ms-auto flex size-6 shrink-0 items-center justify-center relative z-10 hover:underline max-sm:static max-sm:after:absolute max-sm:after:inset-0" phx-target="1" phx-click="show" phx-value-date="2026-12-27" phx-value-view="day">
+  <span class="relative z-1 flex size-5 items-center justify-center rounded-full tabular-nums">27</span>
+</button>
+        </div>
+        
+      </div>
+    </div><div data-week class="grid min-h-0 not-last:border-b" style="grid-template-columns: repeat(7, minmax(0, 1fr))">
+      
+      <div id="diary-projects-day-2026-12-28" data-day="2026-12-28" data-column="0" data-name="Monday 28 December" class="group/day relative flex min-w-0 flex-col ">
+        <ul role="list" class="grid auto-rows-[calc(var(--spacing)*6.5)] gap-y-0.5 pt-1.5 max-sm:hidden" aria-label="Monday 28 December">
+          <li data-line="0" data-first="0" data-last="0" class="relative z-10 min-w-0 px-1" style="grid-row: 1; width: calc(100% + 0 * var(--border-width))">
+            <button id="diary-projects-event-welcome-1" type="button" class="group/event relative min-w-0 overflow-hidden text-start text-foreground cursor-grab select-none flex h-6.5 w-full items-center gap-1.5 px-1.5 border border-(color:--tone)/20 bg-(color:--tone)/15 transition-colors duration-(--motion-fast) hover:bg-(color:--tone)/25 active:bg-(color:--tone)/30 dark:border-(color:--tone)/40 dark:bg-(color:--tone)/25 dark:hover:bg-(color:--tone)/35 rounded-e-xs" style="--tone: var(--chart-3)" aria-describedby="diary-projects-help" data-slot="event-calendar-event" phx-target="1" data-all-day data-end="2026-12-28" data-event="welcome" data-label="Welcome new members" data-movable data-start="2026-12-26" data-stretch="side" data-when="26 Dec to 28 Dec 2026" phx-value-item="welcome">
+  
+  
+    <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-3.5 shrink-0 text-(--tone)" aria-hidden="true">
+  
+  <circle phx-r cx="12" cy="12" r="10"></circle>
+  <path phx-r d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"></path>
+  <path phx-r d="M2 12h20"></path>
+
+</svg>
+  
+  <span phx-r class="truncate font-medium">Welcome new members</span>
+  
+  
+  
+
+  <span phx-r class="sr-only">, 26 Dec to 28 Dec 2026, Planning</span>
+  <span phx-r aria-hidden="true" data-resize="end" class="absolute after:absolute after:rounded-full after:bg-(--tone) after:opacity-0 after:transition-opacity after:duration-(--motion-fast) group-hover/event:after:opacity-70 group-focus-visible/event:after:opacity-70 inset-y-0 end-0 w-2 cursor-ew-resize after:inset-y-1.5 after:end-0.5 after:w-0.5"></span>
+</button>
+          </li>
+        </ul>
+        
+        <span aria-hidden="true" class="flex flex-wrap justify-center gap-1 px-1 pt-2 sm:hidden">
+          <span class="size-1.5 rounded-full bg-chart-3"></span>
+        </span>
+        <div data-foot class="mt-auto flex h-6.5 items-center gap-1 pe-1.5 pb-0.5 ps-1">
+          <button phx-r type="button" id="diary-projects-more-2026-12-28" data-more hidden popovertarget="diary-projects-more" aria-haspopup="dialog" aria-label="0 more on Monday 28 December" class="relative z-10 h-6 min-w-6 truncate rounded-xs px-1.5 text-start text-muted-foreground transition-colors duration-(--motion-fast) hover:bg-accent hover:text-accent-foreground max-sm:hidden">
+  <bdi>+0 more</bdi>
+</button>
+          
+          
+
+<button phx-r type="button" id="diary-projects-cell-2026-12-28-open" aria-label="Monday 28 December, 1 event" class="ms-auto flex size-6 shrink-0 items-center justify-center relative z-10 hover:underline max-sm:static max-sm:after:absolute max-sm:after:inset-0" phx-target="1" phx-click="show" phx-value-date="2026-12-28" phx-value-view="day">
+  <span class="relative z-1 flex size-5 items-center justify-center rounded-full tabular-nums">28</span>
+</button>
+        </div>
+        
+      </div><div id="diary-projects-day-2026-12-29" data-day="2026-12-29" data-column="1" data-name="Tuesday 29 December" class="group/day relative flex min-w-0 flex-col border-s bg-primary/3">
+        <ul role="list" class="grid auto-rows-[calc(var(--spacing)*6.5)] gap-y-0.5 pt-1.5 max-sm:hidden" aria-label="Tuesday 29 December">
+          <li data-line="0" data-first="1" data-last="3" class="relative z-10 min-w-0 px-1" style="grid-row: 1; width: calc(300% + 2 * var(--border-width))">
+            <button id="diary-projects-event-drawings-0" type="button" class="group/event relative min-w-0 overflow-hidden text-start text-foreground cursor-grab select-none flex h-6.5 w-full items-center gap-1.5 px-1.5 border border-(color:--tone)/20 bg-(color:--tone)/15 transition-colors duration-(--motion-fast) hover:bg-(color:--tone)/25 active:bg-(color:--tone)/30 dark:border-(color:--tone)/40 dark:bg-(color:--tone)/25 dark:hover:bg-(color:--tone)/35 rounded-s-xs rounded-e-xs" style="--tone: var(--chart-5)" aria-describedby="diary-projects-help" data-slot="event-calendar-event" phx-target="1" data-all-day data-end="2026-12-31" data-event="drawings" data-label="Drawings for the shop" data-movable data-start="2026-12-29" data-stretch="side" data-when="29 Dec to 31 Dec 2026" phx-value-item="drawings">
+  
+  
+    <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-3.5 shrink-0 text-(--tone)" aria-hidden="true">
+  
+  <path phx-r d="M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z"></path>
+  <circle phx-r cx="13.5" cy="6.5" r=".5" fill="currentColor"></circle>
+  <circle phx-r cx="17.5" cy="10.5" r=".5" fill="currentColor"></circle>
+  <circle phx-r cx="6.5" cy="12.5" r=".5" fill="currentColor"></circle>
+  <circle phx-r cx="8.5" cy="7.5" r=".5" fill="currentColor"></circle>
+
+</svg>
+  
+  <span phx-r class="truncate font-medium">Drawings for the shop</span>
+  
+  
+  
+
+  <span phx-r class="sr-only">, 29 Dec to 31 Dec 2026, Design</span>
+  <span phx-r aria-hidden="true" data-resize="start" class="absolute after:absolute after:rounded-full after:bg-(--tone) after:opacity-0 after:transition-opacity after:duration-(--motion-fast) group-hover/event:after:opacity-70 group-focus-visible/event:after:opacity-70 inset-y-0 start-0 w-2 cursor-ew-resize after:inset-y-1.5 after:start-0.5 after:w-0.5"></span><span phx-r aria-hidden="true" data-resize="end" class="absolute after:absolute after:rounded-full after:bg-(--tone) after:opacity-0 after:transition-opacity after:duration-(--motion-fast) group-hover/event:after:opacity-70 group-focus-visible/event:after:opacity-70 inset-y-0 end-0 w-2 cursor-ew-resize after:inset-y-1.5 after:end-0.5 after:w-0.5"></span>
+</button>
+          </li>
+        </ul>
+        
+        <span aria-hidden="true" class="flex flex-wrap justify-center gap-1 px-1 pt-2 sm:hidden">
+          <span class="size-1.5 rounded-full bg-chart-5"></span>
+        </span>
+        <div data-foot class="mt-auto flex h-6.5 items-center gap-1 pe-1.5 pb-0.5 ps-1">
+          <button phx-r type="button" id="diary-projects-more-2026-12-29" data-more hidden popovertarget="diary-projects-more" aria-haspopup="dialog" aria-label="0 more on Tuesday 29 December" class="relative z-10 h-6 min-w-6 truncate rounded-xs px-1.5 text-start text-muted-foreground transition-colors duration-(--motion-fast) hover:bg-accent hover:text-accent-foreground max-sm:hidden">
+  <bdi>+0 more</bdi>
+</button>
+          
+          
+
+<button phx-r type="button" id="diary-projects-cell-2026-12-29-open" aria-label="Tuesday 29 December, 1 event" aria-current="date" class="ms-auto flex size-6 shrink-0 items-center justify-center relative z-10 hover:underline max-sm:static max-sm:after:absolute max-sm:after:inset-0" phx-target="1" phx-click="show" phx-value-date="2026-12-29" phx-value-view="day">
+  <span class="relative z-1 flex size-5 items-center justify-center rounded-full tabular-nums bg-primary text-primary-foreground">29</span>
+</button>
+        </div>
+        <span aria-hidden="true" class="pointer-events-none absolute inset-x-0 -bottom-px z-1 h-0.5 bg-primary/40"></span>
+      </div><div id="diary-projects-day-2026-12-30" data-day="2026-12-30" data-column="2" data-name="Wednesday 30 December" class="group/day relative flex min-w-0 flex-col border-s">
+        <ul role="list" class="grid auto-rows-[calc(var(--spacing)*6.5)] gap-y-0.5 pt-1.5 max-sm:hidden" aria-label="Wednesday 30 December">
+          <li data-line="1" data-first="2" data-last="5" class="relative z-10 min-w-0 px-1" style="grid-row: 2; width: calc(400% + 3 * var(--border-width))">
+            <button id="diary-projects-event-pump-0" type="button" class="group/event relative min-w-0 overflow-hidden text-start text-foreground cursor-grab select-none flex h-6.5 w-full items-center gap-1.5 px-1.5 border border-(color:--tone)/20 bg-(color:--tone)/15 transition-colors duration-(--motion-fast) hover:bg-(color:--tone)/25 active:bg-(color:--tone)/30 dark:border-(color:--tone)/40 dark:bg-(color:--tone)/25 dark:hover:bg-(color:--tone)/35 rounded-s-xs rounded-e-xs" style="--tone: var(--chart-1)" aria-describedby="diary-projects-help" data-slot="event-calendar-event" phx-target="1" data-all-day data-end="2027-01-02" data-event="pump" data-label="New water pump" data-movable data-start="2026-12-30" data-stretch="side" data-when="30 Dec 2026 to 2 Jan 2027" phx-value-item="pump">
+  
+  
+    <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-3.5 shrink-0 text-(--tone)" aria-hidden="true">
+  
+  <path phx-r d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"></path>
+  <path phx-r d="M14 2v5a1 1 0 0 0 1 1h5"></path>
+  <path phx-r d="M10 12.5 8 15l2 2.5"></path>
+  <path phx-r d="m14 12.5 2 2.5-2 2.5"></path>
+
+</svg>
+  
+  <span phx-r class="truncate font-medium">New water pump</span>
+  
+  
+  
+
+  <span phx-r class="sr-only">, 30 Dec 2026 to 2 Jan 2027, Building work</span>
+  <span phx-r aria-hidden="true" data-resize="start" class="absolute after:absolute after:rounded-full after:bg-(--tone) after:opacity-0 after:transition-opacity after:duration-(--motion-fast) group-hover/event:after:opacity-70 group-focus-visible/event:after:opacity-70 inset-y-0 start-0 w-2 cursor-ew-resize after:inset-y-1.5 after:start-0.5 after:w-0.5"></span><span phx-r aria-hidden="true" data-resize="end" class="absolute after:absolute after:rounded-full after:bg-(--tone) after:opacity-0 after:transition-opacity after:duration-(--motion-fast) group-hover/event:after:opacity-70 group-focus-visible/event:after:opacity-70 inset-y-0 end-0 w-2 cursor-ew-resize after:inset-y-1.5 after:end-0.5 after:w-0.5"></span>
+</button>
+          </li>
+        </ul>
+        
+        <span aria-hidden="true" class="flex flex-wrap justify-center gap-1 px-1 pt-2 sm:hidden">
+          <span class="size-1.5 rounded-full bg-chart-5"></span><span class="size-1.5 rounded-full bg-chart-1"></span>
+        </span>
+        <div data-foot class="mt-auto flex h-6.5 items-center gap-1 pe-1.5 pb-0.5 ps-1">
+          <button phx-r type="button" id="diary-projects-more-2026-12-30" data-more hidden popovertarget="diary-projects-more" aria-haspopup="dialog" aria-label="0 more on Wednesday 30 December" class="relative z-10 h-6 min-w-6 truncate rounded-xs px-1.5 text-start text-muted-foreground transition-colors duration-(--motion-fast) hover:bg-accent hover:text-accent-foreground max-sm:hidden">
+  <bdi>+0 more</bdi>
+</button>
+          
+          
+
+<button phx-r type="button" id="diary-projects-cell-2026-12-30-open" aria-label="Wednesday 30 December, 2 events" class="ms-auto flex size-6 shrink-0 items-center justify-center relative z-10 hover:underline max-sm:static max-sm:after:absolute max-sm:after:inset-0" phx-target="1" phx-click="show" phx-value-date="2026-12-30" phx-value-view="day">
+  <span class="relative z-1 flex size-5 items-center justify-center rounded-full tabular-nums">30</span>
+</button>
+        </div>
+        
+      </div><div id="diary-projects-day-2026-12-31" data-day="2026-12-31" data-column="3" data-name="Thursday 31 December" class="group/day relative flex min-w-0 flex-col border-s">
+        <ul role="list" class="grid auto-rows-[calc(var(--spacing)*6.5)] gap-y-0.5 pt-1.5 max-sm:hidden" aria-label="Thursday 31 December">
+          <li data-line="2" data-first="3" data-last="4" hidden class="relative z-10 min-w-0 px-1" style="grid-row: 3; width: calc(200% + 1 * var(--border-width))">
+            <button id="diary-projects-event-radio-0" type="button" class="group/event relative min-w-0 overflow-hidden text-start text-foreground cursor-grab select-none flex h-6.5 w-full items-center gap-1.5 px-1.5 border border-(color:--tone)/20 bg-(color:--tone)/15 transition-colors duration-(--motion-fast) hover:bg-(color:--tone)/25 active:bg-(color:--tone)/30 dark:border-(color:--tone)/40 dark:bg-(color:--tone)/25 dark:hover:bg-(color:--tone)/35 rounded-s-xs rounded-e-xs" style="--tone: var(--chart-2)" aria-describedby="diary-projects-help" data-slot="event-calendar-event" phx-target="1" data-all-day data-end="2027-01-01" data-event="radio" data-label="On the radio" data-movable data-start="2026-12-31" data-stretch="side" data-when="31 Dec 2026 to 1 Jan 2027" phx-value-item="radio">
+  
+  
+    <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-3.5 shrink-0 text-(--tone)" aria-hidden="true">
+  
+  <path phx-r d="M10.268 21a2 2 0 0 0 3.464 0"></path>
+  <path phx-r d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"></path>
+
+</svg>
+  
+  <span phx-r class="truncate font-medium">On the radio</span>
+  
+  
+  
+
+  <span phx-r class="sr-only">, 31 Dec 2026 to 1 Jan 2027, Telling people</span>
+  <span phx-r aria-hidden="true" data-resize="start" class="absolute after:absolute after:rounded-full after:bg-(--tone) after:opacity-0 after:transition-opacity after:duration-(--motion-fast) group-hover/event:after:opacity-70 group-focus-visible/event:after:opacity-70 inset-y-0 start-0 w-2 cursor-ew-resize after:inset-y-1.5 after:start-0.5 after:w-0.5"></span><span phx-r aria-hidden="true" data-resize="end" class="absolute after:absolute after:rounded-full after:bg-(--tone) after:opacity-0 after:transition-opacity after:duration-(--motion-fast) group-hover/event:after:opacity-70 group-focus-visible/event:after:opacity-70 inset-y-0 end-0 w-2 cursor-ew-resize after:inset-y-1.5 after:end-0.5 after:w-0.5"></span>
+</button>
+          </li>
+        </ul>
+        
+        <span aria-hidden="true" class="flex flex-wrap justify-center gap-1 px-1 pt-2 sm:hidden">
+          <span class="size-1.5 rounded-full bg-chart-5"></span><span class="size-1.5 rounded-full bg-chart-1"></span><span class="size-1.5 rounded-full bg-chart-2"></span>
+        </span>
+        <div data-foot class="mt-auto flex h-6.5 items-center gap-1 pe-1.5 pb-0.5 ps-1">
+          <button phx-r type="button" id="diary-projects-more-2026-12-31" data-more popovertarget="diary-projects-more" aria-haspopup="dialog" aria-label="1 more on Thursday 31 December" class="relative z-10 h-6 min-w-6 truncate rounded-xs px-1.5 text-start text-muted-foreground transition-colors duration-(--motion-fast) hover:bg-accent hover:text-accent-foreground max-sm:hidden">
+  <bdi>+1 more</bdi>
+</button>
+          
+          
+
+<button phx-r type="button" id="diary-projects-cell-2026-12-31-open" aria-label="Thursday 31 December, 3 events" class="ms-auto flex size-6 shrink-0 items-center justify-center relative z-10 hover:underline max-sm:static max-sm:after:absolute max-sm:after:inset-0" phx-target="1" phx-click="show" phx-value-date="2026-12-31" phx-value-view="day">
+  <span class="relative z-1 flex size-5 items-center justify-center rounded-full tabular-nums">31</span>
+</button>
+        </div>
+        
+      </div><div id="diary-projects-day-2027-01-01" data-day="2027-01-01" data-column="4" data-name="Friday 1 January" class="group/day relative flex min-w-0 flex-col border-s">
+        
+        
+        <span aria-hidden="true" class="flex flex-wrap justify-center gap-1 px-1 pt-2 sm:hidden">
+          <span class="size-1.5 rounded-full bg-chart-1"></span><span class="size-1.5 rounded-full bg-chart-2"></span>
+        </span>
+        <div data-foot class="mt-auto flex h-6.5 items-center gap-1 pe-1.5 pb-0.5 ps-1">
+          <button phx-r type="button" id="diary-projects-more-2027-01-01" data-more popovertarget="diary-projects-more" aria-haspopup="dialog" aria-label="1 more on Friday 1 January" class="relative z-10 h-6 min-w-6 truncate rounded-xs px-1.5 text-start text-muted-foreground transition-colors duration-(--motion-fast) hover:bg-accent hover:text-accent-foreground max-sm:hidden">
+  <bdi>+1 more</bdi>
+</button>
+          
+          
+
+<button phx-r type="button" id="diary-projects-cell-2027-01-01-open" aria-label="Friday 1 January, 2 events" class="ms-auto flex size-6 shrink-0 items-center justify-center relative z-10 hover:underline max-sm:static max-sm:after:absolute max-sm:after:inset-0" phx-target="1" phx-click="show" phx-value-date="2027-01-01" phx-value-view="day">
+  <span class="relative z-1 flex size-5 items-center justify-center rounded-full tabular-nums text-muted-foreground">1</span>
+</button>
+        </div>
+        
+      </div><div id="diary-projects-day-2027-01-02" data-day="2027-01-02" data-column="5" data-name="Saturday 2 January" class="group/day relative flex min-w-0 flex-col border-s">
+        
+        
+        <span aria-hidden="true" class="flex flex-wrap justify-center gap-1 px-1 pt-2 sm:hidden">
+          <span class="size-1.5 rounded-full bg-chart-1"></span>
+        </span>
+        <div data-foot class="mt-auto flex h-6.5 items-center gap-1 pe-1.5 pb-0.5 ps-1">
+          <button phx-r type="button" id="diary-projects-more-2027-01-02" data-more hidden popovertarget="diary-projects-more" aria-haspopup="dialog" aria-label="0 more on Saturday 2 January" class="relative z-10 h-6 min-w-6 truncate rounded-xs px-1.5 text-start text-muted-foreground transition-colors duration-(--motion-fast) hover:bg-accent hover:text-accent-foreground max-sm:hidden">
+  <bdi>+0 more</bdi>
+</button>
+          
+          
+
+<button phx-r type="button" id="diary-projects-cell-2027-01-02-open" aria-label="Saturday 2 January, 1 event" class="ms-auto flex size-6 shrink-0 items-center justify-center relative z-10 hover:underline max-sm:static max-sm:after:absolute max-sm:after:inset-0" phx-target="1" phx-click="show" phx-value-date="2027-01-02" phx-value-view="day">
+  <span class="relative z-1 flex size-5 items-center justify-center rounded-full tabular-nums text-muted-foreground">2</span>
+</button>
+        </div>
+        
+      </div><div id="diary-projects-day-2027-01-03" data-day="2027-01-03" data-column="6" data-name="Sunday 3 January" class="group/day relative flex min-w-0 flex-col border-s">
+        
+        
+        <span aria-hidden="true" class="flex flex-wrap justify-center gap-1 px-1 pt-2 sm:hidden">
+          
+        </span>
+        <div data-foot class="mt-auto flex h-6.5 items-center gap-1 pe-1.5 pb-0.5 ps-1">
+          <button phx-r type="button" id="diary-projects-more-2027-01-03" data-more hidden popovertarget="diary-projects-more" aria-haspopup="dialog" aria-label="0 more on Sunday 3 January" class="relative z-10 h-6 min-w-6 truncate rounded-xs px-1.5 text-start text-muted-foreground transition-colors duration-(--motion-fast) hover:bg-accent hover:text-accent-foreground max-sm:hidden">
+  <bdi>+0 more</bdi>
+</button>
+          
+          
+
+<button phx-r type="button" id="diary-projects-cell-2027-01-03-open" aria-label="Sunday 3 January" class="ms-auto flex size-6 shrink-0 items-center justify-center relative z-10 hover:underline max-sm:static max-sm:after:absolute max-sm:after:inset-0" phx-target="1" phx-click="show" phx-value-date="2027-01-03" phx-value-view="day">
+  <span class="relative z-1 flex size-5 items-center justify-center rounded-full tabular-nums text-muted-foreground">3</span>
+</button>
+        </div>
+        
+      </div>
+    </div><div data-week class="grid min-h-0 not-last:border-b" style="grid-template-columns: repeat(7, minmax(0, 1fr))">
+      
+      <div id="diary-projects-day-2027-01-04" data-day="2027-01-04" data-column="0" data-name="Monday 4 January" class="group/day relative flex min-w-0 flex-col ">
+        
+        
+        <span aria-hidden="true" class="flex flex-wrap justify-center gap-1 px-1 pt-2 sm:hidden">
+          
+        </span>
+        <div data-foot class="mt-auto flex h-6.5 items-center gap-1 pe-1.5 pb-0.5 ps-1">
+          <button phx-r type="button" id="diary-projects-more-2027-01-04" data-more hidden popovertarget="diary-projects-more" aria-haspopup="dialog" aria-label="0 more on Monday 4 January" class="relative z-10 h-6 min-w-6 truncate rounded-xs px-1.5 text-start text-muted-foreground transition-colors duration-(--motion-fast) hover:bg-accent hover:text-accent-foreground max-sm:hidden">
+  <bdi>+0 more</bdi>
+</button>
+          
+          
+
+<button phx-r type="button" id="diary-projects-cell-2027-01-04-open" aria-label="Monday 4 January" class="ms-auto flex size-6 shrink-0 items-center justify-center relative z-10 hover:underline max-sm:static max-sm:after:absolute max-sm:after:inset-0" phx-target="1" phx-click="show" phx-value-date="2027-01-04" phx-value-view="day">
+  <span class="relative z-1 flex size-5 items-center justify-center rounded-full tabular-nums text-muted-foreground">4</span>
+</button>
+        </div>
+        
+      </div><div id="diary-projects-day-2027-01-05" data-day="2027-01-05" data-column="1" data-name="Tuesday 5 January" class="group/day relative flex min-w-0 flex-col border-s">
+        <ul role="list" class="grid auto-rows-[calc(var(--spacing)*6.5)] gap-y-0.5 pt-1.5 max-sm:hidden" aria-label="Tuesday 5 January">
+          <li data-line="0" data-first="1" data-last="2" class="relative z-10 min-w-0 px-1" style="grid-row: 1; width: calc(200% + 1 * var(--border-width))">
+            <button id="diary-projects-event-sign-0" type="button" class="group/event relative min-w-0 overflow-hidden text-start text-foreground cursor-grab select-none flex h-6.5 w-full items-center gap-1.5 px-1.5 border border-(color:--tone)/20 bg-(color:--tone)/15 transition-colors duration-(--motion-fast) hover:bg-(color:--tone)/25 active:bg-(color:--tone)/30 dark:border-(color:--tone)/40 dark:bg-(color:--tone)/25 dark:hover:bg-(color:--tone)/35 rounded-s-xs rounded-e-xs" style="--tone: var(--chart-5)" aria-describedby="diary-projects-help" data-slot="event-calendar-event" phx-target="1" data-all-day data-end="2027-01-06" data-event="sign" data-label="A new sign" data-movable data-start="2027-01-05" data-stretch="side" data-when="5 Jan to 6 Jan 2027" phx-value-item="sign">
+  
+  
+    <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-3.5 shrink-0 text-(--tone)" aria-hidden="true">
+  
+  <path phx-r d="M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z"></path>
+  <circle phx-r cx="13.5" cy="6.5" r=".5" fill="currentColor"></circle>
+  <circle phx-r cx="17.5" cy="10.5" r=".5" fill="currentColor"></circle>
+  <circle phx-r cx="6.5" cy="12.5" r=".5" fill="currentColor"></circle>
+  <circle phx-r cx="8.5" cy="7.5" r=".5" fill="currentColor"></circle>
+
+</svg>
+  
+  <span phx-r class="truncate font-medium">A new sign</span>
+  
+  
+  
+
+  <span phx-r class="sr-only">, 5 Jan to 6 Jan 2027, Design</span>
+  <span phx-r aria-hidden="true" data-resize="start" class="absolute after:absolute after:rounded-full after:bg-(--tone) after:opacity-0 after:transition-opacity after:duration-(--motion-fast) group-hover/event:after:opacity-70 group-focus-visible/event:after:opacity-70 inset-y-0 start-0 w-2 cursor-ew-resize after:inset-y-1.5 after:start-0.5 after:w-0.5"></span><span phx-r aria-hidden="true" data-resize="end" class="absolute after:absolute after:rounded-full after:bg-(--tone) after:opacity-0 after:transition-opacity after:duration-(--motion-fast) group-hover/event:after:opacity-70 group-focus-visible/event:after:opacity-70 inset-y-0 end-0 w-2 cursor-ew-resize after:inset-y-1.5 after:end-0.5 after:w-0.5"></span>
+</button>
+          </li>
+        </ul>
+        
+        <span aria-hidden="true" class="flex flex-wrap justify-center gap-1 px-1 pt-2 sm:hidden">
+          <span class="size-1.5 rounded-full bg-chart-5"></span>
+        </span>
+        <div data-foot class="mt-auto flex h-6.5 items-center gap-1 pe-1.5 pb-0.5 ps-1">
+          <button phx-r type="button" id="diary-projects-more-2027-01-05" data-more hidden popovertarget="diary-projects-more" aria-haspopup="dialog" aria-label="0 more on Tuesday 5 January" class="relative z-10 h-6 min-w-6 truncate rounded-xs px-1.5 text-start text-muted-foreground transition-colors duration-(--motion-fast) hover:bg-accent hover:text-accent-foreground max-sm:hidden">
+  <bdi>+0 more</bdi>
+</button>
+          
+          
+
+<button phx-r type="button" id="diary-projects-cell-2027-01-05-open" aria-label="Tuesday 5 January, 1 event" class="ms-auto flex size-6 shrink-0 items-center justify-center relative z-10 hover:underline max-sm:static max-sm:after:absolute max-sm:after:inset-0" phx-target="1" phx-click="show" phx-value-date="2027-01-05" phx-value-view="day">
+  <span class="relative z-1 flex size-5 items-center justify-center rounded-full tabular-nums text-muted-foreground">5</span>
+</button>
+        </div>
+        
+      </div><div id="diary-projects-day-2027-01-06" data-day="2027-01-06" data-column="2" data-name="Wednesday 6 January" class="group/day relative flex min-w-0 flex-col border-s">
+        <ul role="list" class="grid auto-rows-[calc(var(--spacing)*6.5)] gap-y-0.5 pt-1.5 max-sm:hidden" aria-label="Wednesday 6 January">
+          <li data-line="1" data-first="2" data-last="5" class="relative z-10 min-w-0 px-1" style="grid-row: 2; width: calc(400% + 3 * var(--border-width))">
+            <button id="diary-projects-event-market-0" type="button" class="group/event relative min-w-0 overflow-hidden text-start text-foreground cursor-grab select-none flex h-6.5 w-full items-center gap-1.5 px-1.5 border border-(color:--tone)/20 bg-(color:--tone)/15 transition-colors duration-(--motion-fast) hover:bg-(color:--tone)/25 active:bg-(color:--tone)/30 dark:border-(color:--tone)/40 dark:bg-(color:--tone)/25 dark:hover:bg-(color:--tone)/35 rounded-s-xs rounded-e-xs" style="--tone: var(--chart-2)" aria-describedby="diary-projects-help" data-slot="event-calendar-event" phx-target="1" data-all-day data-end="2027-01-09" data-event="market" data-label="Market week" data-movable data-start="2027-01-06" data-stretch="side" data-when="6 Jan to 9 Jan 2027" phx-value-item="market">
+  
+  
+    <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-3.5 shrink-0 text-(--tone)" aria-hidden="true">
+  
+  <path phx-r d="M10.268 21a2 2 0 0 0 3.464 0"></path>
+  <path phx-r d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"></path>
+
+</svg>
+  
+  <span phx-r class="truncate font-medium">Market week</span>
+  
+  
+  
+
+  <span phx-r class="sr-only">, 6 Jan to 9 Jan 2027, Telling people</span>
+  <span phx-r aria-hidden="true" data-resize="start" class="absolute after:absolute after:rounded-full after:bg-(--tone) after:opacity-0 after:transition-opacity after:duration-(--motion-fast) group-hover/event:after:opacity-70 group-focus-visible/event:after:opacity-70 inset-y-0 start-0 w-2 cursor-ew-resize after:inset-y-1.5 after:start-0.5 after:w-0.5"></span><span phx-r aria-hidden="true" data-resize="end" class="absolute after:absolute after:rounded-full after:bg-(--tone) after:opacity-0 after:transition-opacity after:duration-(--motion-fast) group-hover/event:after:opacity-70 group-focus-visible/event:after:opacity-70 inset-y-0 end-0 w-2 cursor-ew-resize after:inset-y-1.5 after:end-0.5 after:w-0.5"></span>
+</button>
+          </li>
+        </ul>
+        
+        <span aria-hidden="true" class="flex flex-wrap justify-center gap-1 px-1 pt-2 sm:hidden">
+          <span class="size-1.5 rounded-full bg-chart-5"></span><span class="size-1.5 rounded-full bg-chart-2"></span>
+        </span>
+        <div data-foot class="mt-auto flex h-6.5 items-center gap-1 pe-1.5 pb-0.5 ps-1">
+          <button phx-r type="button" id="diary-projects-more-2027-01-06" data-more hidden popovertarget="diary-projects-more" aria-haspopup="dialog" aria-label="0 more on Wednesday 6 January" class="relative z-10 h-6 min-w-6 truncate rounded-xs px-1.5 text-start text-muted-foreground transition-colors duration-(--motion-fast) hover:bg-accent hover:text-accent-foreground max-sm:hidden">
+  <bdi>+0 more</bdi>
+</button>
+          
+          
+
+<button phx-r type="button" id="diary-projects-cell-2027-01-06-open" aria-label="Wednesday 6 January, 2 events" class="ms-auto flex size-6 shrink-0 items-center justify-center relative z-10 hover:underline max-sm:static max-sm:after:absolute max-sm:after:inset-0" phx-target="1" phx-click="show" phx-value-date="2027-01-06" phx-value-view="day">
+  <span class="relative z-1 flex size-5 items-center justify-center rounded-full tabular-nums text-muted-foreground">6</span>
+</button>
+        </div>
+        
+      </div><div id="diary-projects-day-2027-01-07" data-day="2027-01-07" data-column="3" data-name="Thursday 7 January" class="group/day relative flex min-w-0 flex-col border-s">
+        
+        
+        <span aria-hidden="true" class="flex flex-wrap justify-center gap-1 px-1 pt-2 sm:hidden">
+          <span class="size-1.5 rounded-full bg-chart-2"></span>
+        </span>
+        <div data-foot class="mt-auto flex h-6.5 items-center gap-1 pe-1.5 pb-0.5 ps-1">
+          <button phx-r type="button" id="diary-projects-more-2027-01-07" data-more hidden popovertarget="diary-projects-more" aria-haspopup="dialog" aria-label="0 more on Thursday 7 January" class="relative z-10 h-6 min-w-6 truncate rounded-xs px-1.5 text-start text-muted-foreground transition-colors duration-(--motion-fast) hover:bg-accent hover:text-accent-foreground max-sm:hidden">
+  <bdi>+0 more</bdi>
+</button>
+          
+          
+
+<button phx-r type="button" id="diary-projects-cell-2027-01-07-open" aria-label="Thursday 7 January, 1 event" class="ms-auto flex size-6 shrink-0 items-center justify-center relative z-10 hover:underline max-sm:static max-sm:after:absolute max-sm:after:inset-0" phx-target="1" phx-click="show" phx-value-date="2027-01-07" phx-value-view="day">
+  <span class="relative z-1 flex size-5 items-center justify-center rounded-full tabular-nums text-muted-foreground">7</span>
+</button>
+        </div>
+        
+      </div><div id="diary-projects-day-2027-01-08" data-day="2027-01-08" data-column="4" data-name="Friday 8 January" class="group/day relative flex min-w-0 flex-col border-s">
+        
+        
+        <span aria-hidden="true" class="flex flex-wrap justify-center gap-1 px-1 pt-2 sm:hidden">
+          <span class="size-1.5 rounded-full bg-chart-2"></span>
+        </span>
+        <div data-foot class="mt-auto flex h-6.5 items-center gap-1 pe-1.5 pb-0.5 ps-1">
+          <button phx-r type="button" id="diary-projects-more-2027-01-08" data-more hidden popovertarget="diary-projects-more" aria-haspopup="dialog" aria-label="0 more on Friday 8 January" class="relative z-10 h-6 min-w-6 truncate rounded-xs px-1.5 text-start text-muted-foreground transition-colors duration-(--motion-fast) hover:bg-accent hover:text-accent-foreground max-sm:hidden">
+  <bdi>+0 more</bdi>
+</button>
+          
+          
+
+<button phx-r type="button" id="diary-projects-cell-2027-01-08-open" aria-label="Friday 8 January, 1 event" class="ms-auto flex size-6 shrink-0 items-center justify-center relative z-10 hover:underline max-sm:static max-sm:after:absolute max-sm:after:inset-0" phx-target="1" phx-click="show" phx-value-date="2027-01-08" phx-value-view="day">
+  <span class="relative z-1 flex size-5 items-center justify-center rounded-full tabular-nums text-muted-foreground">8</span>
+</button>
+        </div>
+        
+      </div><div id="diary-projects-day-2027-01-09" data-day="2027-01-09" data-column="5" data-name="Saturday 9 January" class="group/day relative flex min-w-0 flex-col border-s">
+        
+        
+        <span aria-hidden="true" class="flex flex-wrap justify-center gap-1 px-1 pt-2 sm:hidden">
+          <span class="size-1.5 rounded-full bg-chart-2"></span>
+        </span>
+        <div data-foot class="mt-auto flex h-6.5 items-center gap-1 pe-1.5 pb-0.5 ps-1">
+          <button phx-r type="button" id="diary-projects-more-2027-01-09" data-more hidden popovertarget="diary-projects-more" aria-haspopup="dialog" aria-label="0 more on Saturday 9 January" class="relative z-10 h-6 min-w-6 truncate rounded-xs px-1.5 text-start text-muted-foreground transition-colors duration-(--motion-fast) hover:bg-accent hover:text-accent-foreground max-sm:hidden">
+  <bdi>+0 more</bdi>
+</button>
+          
+          
+
+<button phx-r type="button" id="diary-projects-cell-2027-01-09-open" aria-label="Saturday 9 January, 1 event" class="ms-auto flex size-6 shrink-0 items-center justify-center relative z-10 hover:underline max-sm:static max-sm:after:absolute max-sm:after:inset-0" phx-target="1" phx-click="show" phx-value-date="2027-01-09" phx-value-view="day">
+  <span class="relative z-1 flex size-5 items-center justify-center rounded-full tabular-nums text-muted-foreground">9</span>
+</button>
+        </div>
+        
+      </div><div id="diary-projects-day-2027-01-10" data-day="2027-01-10" data-column="6" data-name="Sunday 10 January" class="group/day relative flex min-w-0 flex-col border-s">
+        
+        
+        <span aria-hidden="true" class="flex flex-wrap justify-center gap-1 px-1 pt-2 sm:hidden">
+          
+        </span>
+        <div data-foot class="mt-auto flex h-6.5 items-center gap-1 pe-1.5 pb-0.5 ps-1">
+          <button phx-r type="button" id="diary-projects-more-2027-01-10" data-more hidden popovertarget="diary-projects-more" aria-haspopup="dialog" aria-label="0 more on Sunday 10 January" class="relative z-10 h-6 min-w-6 truncate rounded-xs px-1.5 text-start text-muted-foreground transition-colors duration-(--motion-fast) hover:bg-accent hover:text-accent-foreground max-sm:hidden">
+  <bdi>+0 more</bdi>
+</button>
+          
+          
+
+<button phx-r type="button" id="diary-projects-cell-2027-01-10-open" aria-label="Sunday 10 January" class="ms-auto flex size-6 shrink-0 items-center justify-center relative z-10 hover:underline max-sm:static max-sm:after:absolute max-sm:after:inset-0" phx-target="1" phx-click="show" phx-value-date="2027-01-10" phx-value-view="day">
+  <span class="relative z-1 flex size-5 items-center justify-center rounded-full tabular-nums text-muted-foreground">10</span>
+</button>
+        </div>
+        
+      </div>
+    </div>
+  </div>
+</div>
+  
+  
+  <div data-slot="event-calendar-footer" class="flex shrink-0 flex-wrap items-center gap-x-4 gap-y-2 border-t px-4 py-3 text-muted-foreground">
+    <ul class="flex flex-wrap gap-x-4 gap-y-2">
+      <li class="flex items-center gap-1.5">
+        <span aria-hidden="true" class="size-2 rounded-full bg-chart-5"></span>Design
+      </li><li class="flex items-center gap-1.5">
+        <span aria-hidden="true" class="size-2 rounded-full bg-chart-1"></span>Building work
+      </li><li class="flex items-center gap-1.5">
+        <span aria-hidden="true" class="size-2 rounded-full bg-chart-2"></span>Telling people
+      </li><li class="flex items-center gap-1.5">
+        <span aria-hidden="true" class="size-2 rounded-full bg-chart-3"></span>Planning
+      </li>
+    </ul>
+    
+  </div>
+  <p id="diary-projects-help" hidden>
+    
+      Hold Shift and press the arrow keys to move it.
+    
+    
+      With Alt and Shift they move its end, with Ctrl and Shift its start.
+    
+  </p>
+  <p id="diary-projects-status" role="status" phx-update="ignore" class="sr-only"></p>
+  <p id="diary-projects-loading" role="status" class="sr-only">
+    
+  </p>
+  <div id="diary-projects-hint" popover="manual" phx-update="ignore" aria-hidden="true" class="fixed inset-auto m-0 max-w-72 rounded-md border-0 bg-foreground px-3 py-1.5 text-xs text-background open:animate-enter">
+  </div>
+  <div id="diary-projects-more" popover data-popup="start" role="dialog" tabindex="-1" aria-labelledby="diary-projects-more-title" phx-update="ignore" class="fixed inset-auto m-0 max-h-[calc(100dvh-1rem)] max-w-[calc(100vw-1rem)] overflow-y-auto rounded-md border bg-popover text-popover-foreground shadow-md open:animate-enter w-64 p-2">
+    <p id="diary-projects-more-title" class="px-1 pb-1.5 font-medium"></p>
+    <div role="list" class="grid gap-1"></div>
+  </div>
+  <div id="diary-projects-layer" popover="manual" phx-update="ignore" class="pointer-events-none fixed inset-0 m-0 size-full max-h-none max-w-none list-none overflow-visible border-0 bg-transparent p-0 text-xs text-foreground duration-(--motion-base) ease-enter">
+  </div>
+</section>
+
+</div>
+</main>
+<section phx-r id="toaster" role="region" aria-label="Notifications" aria-live="polite" aria-relevant="additions text" aria-atomic="false" phx-hook="MojaUI.Components.Sonner.Sonner" data-slot="toaster" data-position="bottom-end" data-y="bottom" data-duration="4000" data-visible="3" class="pointer-events-none fixed z-50 w-[356px] max-w-[calc(100vw-2rem)] bottom-4 end-4 sm:bottom-6 sm:end-6">
+  <ol id="toaster-list" phx-update="ignore" data-slot="toaster-list" class="flex flex-col gap-[14px] ">
+  </ol>
+  <div id="toaster-flash" hidden>
+    
+  </div>
+  <template data-part="toast">
+    <li data-slot="toast" data-state="opening" tabindex="0" class="pointer-events-auto relative flex w-full items-center gap-1.5 rounded-lg border bg-popover p-4 text-[13px] text-popover-foreground shadow-lg transition-[opacity,translate,scale] duration-(--motion-base) ease-enter motion-reduce:transition-none data-[state=opening]:translate-y-4 data-[state=opening]:opacity-0 in-data-[y=top]:data-[state=opening]:-translate-y-4 data-[state=closed]:scale-97 data-[state=closed]:opacity-0">
+      <span data-part="icon" class="flex shrink-0 items-center" hidden></span>
+      <div class="flex min-w-0 flex-1 flex-col gap-0.5">
+        <div data-slot="toast-title" class="font-medium leading-normal"></div>
+        <div data-slot="toast-description" class="leading-snug text-muted-foreground" hidden>
+        </div>
+      </div>
+      <button type="button" data-slot="toast-action" class="inline-flex items-center justify-center font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) bg-secondary text-secondary-foreground hover:bg-secondary/80 h-6 gap-1 rounded-sm px-2 text-xs has-[&gt;svg]:px-1.5 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-3 ms-auto shrink-0" hidden></button>
+      <button type="button" data-slot="toast-close" aria-label="Close" class="inline-flex size-6 shrink-0 items-center justify-center rounded-sm text-muted-foreground opacity-70 transition-opacity hover:bg-accent hover:text-accent-foreground hover:opacity-100 motion-reduce:transition-none">
+        <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0" aria-hidden="true">
+  
+  <path phx-r d="M18 6 6 18"></path>
+  <path phx-r d="m6 6 12 12"></path>
+
+</svg>
+      </button>
+    </li>
+  </template>
+  <template data-icon="success"><svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 size-4.5 stroke-popover fill-success" aria-hidden="true">
+  
+  <circle phx-r cx="12" cy="12" r="10"></circle>
+  <path phx-r d="m16 9-5.5 5.5L8 12"></path>
+
+</svg></template>
+  <template data-icon="info"><svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 size-4.5 stroke-popover fill-info" aria-hidden="true">
+  
+  <circle phx-r cx="12" cy="12" r="10"></circle>
+  <path phx-r d="M12 16v-4"></path>
+  <path phx-r d="M12 8h.01"></path>
+
+</svg></template>
+  <template data-icon="warning"><svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 size-4.5 stroke-popover fill-warning" aria-hidden="true">
+  
+  <path phx-r d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"></path>
+  <path phx-r d="M12 9v4"></path>
+  <path phx-r d="M12 17h.01"></path>
+
+</svg></template>
+  <template data-icon="error"><svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 size-4.5 stroke-popover fill-destructive" aria-hidden="true">
+  
+  <circle phx-r cx="12" cy="12" r="10"></circle>
+  <path phx-r d="m15 9-6 6"></path>
+  <path phx-r d="m9 9 6 6"></path>
+
+</svg></template>
+  <template data-icon="loading">
+    <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 animate-spin motion-reduce:animate-none" aria-hidden="true">
+  
+  <path phx-r d="M21 12a9 9 0 1 1-6.219-8.56"></path>
+
+</svg>
+  </template>
+</section>
+
+
+</div>
+  <script type="application/json" id="moja-static">{"code":true,"vsn":"1.2.18","search":false,"base":"/mojaui","backends":["Elixir.MojaUIDocs.Gettext","Elixir.MojaUI.Host.Gettext"],"files":{"search-en.json":"assets/search-en-2137d6d754.json","search-sw.json":"assets/search-sw-8713a57953.json"},"page":{"id":"phx-page-0","session":["m","locale","en"],"title":"Projects over many days","parts":[["m",["a","assigns"],["m",["a","next_page"],"/examples/event_calendar/work_hours",["a","query"],["m","locale","en"],["a","this_page"],"/examples/event_calendar/projects"],["a","id"],"example",["a","module"],["a","Elixir.MojaUI.Examples.EventCalendar.Projects"]]],"paths":[["/examples/event_calendar/projects",["m","component","event_calendar","example","projects"]]],"own":false,"view":["a","Elixir.MojaUIDocs.Static.Page"]},"locale":"en","bar":false,"recorded":[["Elixir.MojaUIDocs.Examples","for_component/1",["event_calendar"],["l",["m",["a","module"],["a","Elixir.MojaUI.Examples.EventCalendar.Basic"],["a","name"],"basic",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.EventCalendar.Add"],["a","name"],"add",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.EventCalendar.Agenda"],["a","name"],"agenda",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.EventCalendar.Appointments"],["a","name"],"appointments",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.EventCalendar.Choose"],["a","name"],"choose",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.EventCalendar.Dots"],["a","name"],"dots",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.EventCalendar.Lanes"],["a","name"],"lanes",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.EventCalendar.LanesWeek"],["a","name"],"lanes_week",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.EventCalendar.Live"],["a","name"],"live",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.EventCalendar.Loading"],["a","name"],"loading",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.EventCalendar.Move"],["a","name"],"move",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.EventCalendar.Projects"],["a","name"],"projects",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.EventCalendar.Refused"],["a","name"],"refused",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.EventCalendar.Repeating"],["a","name"],"repeating",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.EventCalendar.Rooms"],["a","name"],"rooms",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.EventCalendar.Rtl"],["a","name"],"rtl",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.EventCalendar.Team"],["a","name"],"team",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.EventCalendar.TimeZone"],["a","name"],"time_zone",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.EventCalendar.Week"],["a","name"],"week",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.EventCalendar.WorkHours"],["a","name"],"work_hours",["a","source"],""]]]],"shared":[]}</script></body>
+</html>

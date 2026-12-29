@@ -288,6 +288,85 @@ defmodule MyAppWeb.EmptyNoResults do
 end
 ```
 
+### A small one that comes in
+
+A dashed frame, less room, a drawing of three tiles, and parts that come in one after the other.
+
+```elixir
+defmodule MyAppWeb.EmptyLooks do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Empty
+  import MyAppWeb.Components.UI.Button
+  import MyAppWeb.Components.UI.Icon
+
+  @impl true
+  def render(assigns) do
+    ~H"""
+    <div id={@id} class="grid w-full max-w-2xl gap-4 sm:grid-cols-2">
+      <.empty variant="outline" size="sm" animate>
+        <.empty_header>
+          <.empty_media variant="stack"><.icon name="file-text" class="size-6" /></.empty_media>
+          <.empty_title>No files yet</.empty_title>
+          <.empty_description>
+            Upload a file to share it with the team.
+          </.empty_description>
+        </.empty_header>
+        <.empty_content>
+          <.button variant="outline" size="sm">Upload a file</.button>
+        </.empty_content>
+      </.empty>
+      <.empty variant="muted" size="sm">
+        <.empty_header>
+          <.empty_media variant="icon"><.icon name="bell" class="size-6" /></.empty_media>
+          <.empty_title>No reminders today</.empty_title>
+          <.empty_description>
+            New ones show up here in the morning.
+          </.empty_description>
+        </.empty_header>
+      </.empty>
+    </div>
+    """
+  end
+end
+```
+
+### Movement under the pointer
+
+The tiles behind the icon fan out while the pointer is on the box.
+
+```elixir
+defmodule MyAppWeb.EmptyHover do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Empty
+  import MyAppWeb.Components.UI.Button
+  import MyAppWeb.Components.UI.Icon
+
+  @impl true
+  def render(assigns) do
+    ~H"""
+    <div id={@id} class="w-full max-w-sm">
+      <.empty variant="outline" size="sm">
+        <.empty_header>
+          <.empty_media variant="stack" hover="spread">
+            <.icon name="file-text" class="size-6" />
+          </.empty_media>
+          <.empty_title>No files yet</.empty_title>
+          <.empty_description>
+            Upload a file to share it with the team.
+          </.empty_description>
+        </.empty_header>
+        <.empty_content>
+          <.button variant="outline" size="sm">Upload a file</.button>
+        </.empty_content>
+      </.empty>
+    </div>
+    """
+  end
+end
+```
+
 ### Right to left
 
 Centred content reads from the right.
@@ -348,6 +427,16 @@ otherwise, which that rule leaves alone, so pass `class="size-6"` to the icon.
 An icon on its own is decorative (`aria-hidden`), so the title carries the
 meaning.
 
+`variant` gives the area a frame: `outline` (dashed, a place to drop or add
+something) or `muted` (a quiet fill). `size="sm"` takes less room, for a card or a
+column. With `animate` its parts come in one after the other when it first shows, which
+suits a list that has just been emptied:
+
+    <.empty variant="outline" size="sm" animate>…</.empty>
+
+`empty_media variant="stack"` is a small drawing: your icon on a tile, with two
+more tiles fanned out behind it.
+
 `empty_title` is a `div`, as in shadcn, not a heading: the page decides the
 heading level. Wrap it or pass `role="heading" aria-level="2"` where a heading
 is wanted.
@@ -358,6 +447,9 @@ is wanted.
 
 | Attribute | Type | Default | Description |
 | --- | --- | --- | --- |
+| `variant` | `"default" \| "outline" \| "muted"` | `"default"` | The frame: none, a dashed line, or a quiet fill. |
+| `size` | `"default" \| "sm"` | `"default"` | `sm` takes less room, for a card or a column. |
+| `animate` | `boolean` | `false` | The parts come in one after the other when it first shows. |
 | `class` | `any` | `nil` |  |
 | `rest` | `global` | `—` |  |
 
@@ -380,7 +472,8 @@ is wanted.
 
 | Attribute | Type | Default | Description |
 | --- | --- | --- | --- |
-| `variant` | `"default" \| "icon"` | `"default"` |  |
+| `variant` | `"default" \| "icon" \| "stack"` | `"default"` | Nothing around it, an `icon` tile, or a `stack` of three tiles with the icon in front. |
+| `hover` | `"none" \| "spread"` | `"none"` | `spread`: the tiles of a `stack` fan out while the pointer is on the empty state. |
 | `class` | `any` | `nil` |  |
 | `rest` | `global` | `—` |  |
 

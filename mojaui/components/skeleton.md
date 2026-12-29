@@ -195,6 +195,38 @@ defmodule MyAppWeb.SkeletonList do
 end
 ```
 
+### A light that crosses
+
+The wave and the still block, beside the usual pulse.
+
+```elixir
+defmodule MyAppWeb.SkeletonWave do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Skeleton
+
+  @impl true
+  def render(assigns) do
+    ~H"""
+    <div
+      id={@id}
+      class="grid w-full max-w-sm gap-6"
+      role="status"
+      aria-label="Loading"
+    >
+      <div :for={kind <- ~w(pulse wave none)} class="flex items-center gap-4">
+        <.skeleton animation={kind} class="size-12 shrink-0 rounded-full" />
+        <div class="grid flex-1 gap-2">
+          <.skeleton animation={kind} class="h-4 w-full" />
+          <.skeleton animation={kind} class="h-4 w-3/4" />
+        </div>
+      </div>
+    </div>
+    """
+  end
+end
+```
+
 ### Right to left
 
 The shapes mirror the content they stand for.
@@ -236,7 +268,8 @@ it can stand in for a line of text, an avatar or a whole card.
       <.skeleton class="h-4 w-4/5" />
     </div>
 
-It is `bg-accent` with `animate-pulse` and `rounded-md`. The pulse stops under
+It is `bg-accent` with `animate-pulse` and `rounded-md`; `animation="wave"` sends a
+light across instead, and `none` keeps it still. Either movement stops under
 `prefers-reduced-motion`, leaving the block still. A skeleton has no content, so
 a screen reader reads nothing for it: put `aria-busy="true"` on the region that
 is loading, and say so in words where the wait matters (see the `spinner`).
@@ -248,6 +281,7 @@ is loading, and say so in words where the wait matters (see the `spinner`).
 | Attribute | Type | Default | Description |
 | --- | --- | --- | --- |
 | `class` | `any` | `nil` | Gives it a size: `h-4 w-48`, `size-12 rounded-full`. |
+| `animation` | `"pulse" \| "wave" \| "none"` | `"pulse"` | `pulse` fades in and out, `wave` sends a light across, `none` stays still. |
 | `rest` | `global` | `—` |  |
 
 ## Keyboard

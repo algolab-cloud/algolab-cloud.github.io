@@ -203,6 +203,29 @@ defmodule MyAppWeb.SpinnerCustom do
 end
 ```
 
+### Four signs
+
+A ring, dots, bars or a grid, in the same sizes and the colour of the text.
+
+```elixir
+defmodule MyAppWeb.SpinnerVariants do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Spinner
+
+  @impl true
+  def render(assigns) do
+    ~H"""
+    <div id={@id} class="grid grid-cols-4 items-center justify-items-center gap-x-10 gap-y-6">
+      <%= for size <- ["default", "lg", "xl"], variant <- ["ring", "dots", "bars", "grid"] do %>
+        <.spinner variant={variant} size={size} />
+      <% end %>
+    </div>
+    """
+  end
+end
+```
+
 ### Right to left
 
 The words follow the spinner from the right.
@@ -244,12 +267,19 @@ The sizes are `sm` (`size-3`), `default` (`size-4`), `lg` (`size-6`) and `xl`
 `prefers-reduced-motion` the ring stops turning; it stays on screen, and the
 status role still tells assistive technology what is going on.
 
+`variant` picks another sign: `dots`, `bars` or `grid`, whose parts fade one after
+the other. They are drawn in the same square as the ring, so any `size` and any
+place that takes the ring takes them. They too stand still under reduced motion.
+
+    <.spinner variant="dots" size="lg" />
+
 ## API Reference
 
 ### `<.spinner>`
 
 | Attribute | Type | Default | Description |
 | --- | --- | --- | --- |
+| `variant` | `"ring" \| "dots" \| "bars" \| "grid"` | `"ring"` | The sign: a turning `ring`, or `dots`, `bars` or a `grid` that fade in turn. |
 | `size` | `"sm" \| "default" \| "lg" \| "xl"` | `"default"` |  |
 | `label` | `string` | `nil` | The spoken name. Defaults to the translated word for "Loading". |
 | `class` | `any` | `nil` |  |

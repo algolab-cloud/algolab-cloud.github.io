@@ -389,7 +389,7 @@ not repeated here: it already is in `MojaUI.Components.DropdownMenu`.
 
 ### What the server sees
 
-`on_change` takes an event name or a `%JS{}`, as everywhere in MojaUI, and
+`on_change` takes an event name or a `%JS{}`, as everywhere in mojaui, and
 `target` is its `phx-target`.
 
   * A checkbox item sends `%{"id" => menu_id, "item" => value, "checked" => boolean}`.

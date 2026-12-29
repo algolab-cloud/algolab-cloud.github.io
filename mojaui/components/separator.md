@@ -172,6 +172,61 @@ defmodule MyAppWeb.SeparatorSemantic do
 end
 ```
 
+### Lines
+
+A plain line, dashes, dots, and a line that is clear at both ends.
+
+```elixir
+defmodule MyAppWeb.SeparatorLines do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Separator
+
+  @impl true
+  def render(assigns) do
+    ~H"""
+    <div id={@id} class="grid w-full max-w-sm gap-6">
+      <.separator />
+      <.separator variant="dashed" />
+      <.separator variant="dotted" />
+      <.separator variant="fade" />
+      <div class="flex h-6 items-center justify-center gap-6 text-sm">
+        <span>Home</span>
+        <.separator orientation="vertical" variant="dashed" />
+        <span>Reports</span>
+        <.separator orientation="vertical" variant="fade" />
+        <span>Sales</span>
+      </div>
+    </div>
+    """
+  end
+end
+```
+
+### With words in the line
+
+Words between two choices, or at the start of a new part of a list.
+
+```elixir
+defmodule MyAppWeb.SeparatorLabel do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Separator
+
+  @impl true
+  def render(assigns) do
+    ~H"""
+    <div id={@id} class="grid w-full max-w-sm gap-6">
+      <.separator>or</.separator>
+      <.separator align="start">Today</.separator>
+      <.separator align="end" variant="dashed">Total</.separator>
+      <.separator variant="fade">Next step</.separator>
+    </div>
+    """
+  end
+end
+```
+
 ### Right to left
 
 The line needs no change.
@@ -216,6 +271,15 @@ between two groups of a toolbar: it is then `role="separator"` with
 A horizontal separator is `h-px w-full`; a vertical one is `w-px` and
 `h-full`, so it needs a parent with a height (a flex row with `h-5`, say).
 
+`variant` changes the line: `dashed`, `dotted`, or `fade`, which is clear at both
+ends. With content it is a line with words in it, at the `align` you choose:
+
+    <.separator>or</.separator>
+    <.separator align="start" variant="dashed">Earlier</.separator>
+
+The words are ordinary text and are read out; only the lines beside them are
+decoration. A labelled separator is horizontal, and needs no `decorative`.
+
 ## API Reference
 
 ### `<.separator>`
@@ -223,9 +287,15 @@ A horizontal separator is `h-px w-full`; a vertical one is `w-px` and
 | Attribute | Type | Default | Description |
 | --- | --- | --- | --- |
 | `orientation` | `"horizontal" \| "vertical"` | `"horizontal"` |  |
+| `variant` | `"solid" \| "dashed" \| "dotted" \| "fade"` | `"solid"` | The line. `fade` is clear at both ends. |
+| `align` | `"start" \| "center" \| "end"` | `"center"` | Where the words of a labelled separator stand. |
 | `decorative` | `boolean` | `true` | Purely visual: `role="none"`. With `false` it is `role="separator"` and carries `aria-orientation`. |
 | `class` | `any` | `nil` |  |
 | `rest` | `global` | `—` |  |
+
+| Slot | Attributes | Description |
+| --- | --- | --- |
+| `inner_block` |  | Words in the line, such as "or". Horizontal only. |
 
 ## Keyboard
 

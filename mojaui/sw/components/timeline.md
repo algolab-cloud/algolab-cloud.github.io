@@ -175,6 +175,7 @@ defmodule MyAppWeb.TimelineStream do
           at={event.at}
           today={@today}
           icon="check"
+          animate={event.id > 2}
           title={gettext("Meter reading %{n}", n: event.id)}
         >
           <button
@@ -267,6 +268,7 @@ Saa zinaonyeshwa kama zilivyotolewa: toa `at` kwa saa za eneo la msomaji, na `to
 | `time_label` | `string` | `nil` | hubadilisha saa, kama "sasa hivi". |
 | `icon` | `string` | `nil` | jina la aikoni ya Lucide ya alama. |
 | `title` | `string` | `nil` | kichwa cha tukio. |
+| `animate` | `boolean` | `false` | tukio linapanda mahali pake linapowekwa kwenye ukurasa. Kwa tukio jipya tu, si ya mwanzo. |
 | `class` | `any` | `nil` | madarasa ya ziada. |
 | `rest` | `global` | `—` | sifa nyingine. |
 

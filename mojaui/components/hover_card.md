@@ -312,6 +312,53 @@ defmodule MyAppWeb.HoverCardPosition do
 end
 ```
 
+### Sizes
+
+Small for a line or two, large for a profile.
+
+```elixir
+defmodule MyAppWeb.HoverCardSizes do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.HoverCard
+
+  @impl true
+  def render(assigns) do
+    ~H"""
+    <div id={@id} class="flex flex-wrap items-center gap-8 text-sm">
+      <.hover_card
+        :for={
+          {size, name} <- [
+            {"sm", "Small"},
+            {"default", "Medium"},
+            {"lg", "Large"}
+          ]
+        }
+        id={"hover-card-size-#{size}"}
+        delay={100}
+      >
+        <.hover_card_trigger>
+          <a
+            id={"hover-card-size-#{size}-link"}
+            href="#amani"
+            class="font-medium underline underline-offset-4"
+          >
+            {name}
+          </a>
+        </.hover_card_trigger>
+        <.hover_card_content size={size}>
+          <p class="font-semibold">{"@amani"}</p>
+          <p class="text-muted-foreground">
+            Amani Mushi designs forms and writes about them.
+          </p>
+        </.hover_card_content>
+      </.hover_card>
+    </div>
+    """
+  end
+end
+```
+
 ### Right to left
 
 In a right-to-left block the card and its text follow the reading direction.
@@ -367,6 +414,9 @@ it and leaves focus on the link.
 The card sits under the link (`side="bottom"`), its start edge lined up with
 the link's (`align="start"`), 4 px away (`side_offset`).
 
+`size` on the content is its width and its space: `sm` for a line or two, `default`,
+or `lg` for a profile with a picture.
+
 The wrapper is `phx-update="ignore"`, so a patch never strips what UI SDK
 wrote. When the server changes what is inside, the wrapper's id carries a
 short hash of it, so LiveView mounts the widget again. The element keeps
@@ -415,6 +465,7 @@ link goes to. Use a popover for content someone must reach.
 | `align` | `"start" \| "center" \| "end"` | `"start"` | How it lines up with the link along that edge. `start` and `end` follow `dir`. |
 | `side_offset` | `integer` | `4` | Pixels between the link and the card. |
 | `align_offset` | `integer` | `0` | Moves it along that edge, in px. |
+| `size` | `"sm" \| "default" \| "lg"` | `"default"` | The width and the space inside: 13, 16 or 20rem wide. |
 | `class` | `any` | `nil` | Merged with the card's classes; yours win (`w-80`). |
 | `rest` | `global` | `—` |  |
 

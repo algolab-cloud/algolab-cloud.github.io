@@ -1,1 +1,0 @@
-MojaRT.texts("sw","docs",[["","Open","Fungua"]]),MojaRT.texts("sw","examples",[["","Bottom","Chini"],["","Loading","Inapakia"],["","Open","Fungua"],["","Panel Position","Mahali pa paneli"],["","Position: %{value}","Mahali: %{value}"],["","Right","Kulia"],["","Top","Juu"]]),MojaRT.texts("sw","moja_ui",[["","Loading","Inapakia"]]);

@@ -272,6 +272,63 @@ defmodule MyAppWeb.NativeSelectWithField do
 end
 ```
 
+### Looks
+
+The looks of an input.
+
+```elixir
+defmodule MyAppWeb.NativeSelectLooks do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Label
+  import MyAppWeb.Components.UI.NativeSelect
+
+  @impl true
+  def render(assigns) do
+    ~H"""
+    <div id={@id} class="grid w-full max-w-sm gap-6">
+      <div class="grid gap-2">
+        <.label for={"#{@id}-outline"}>Outline</.label>
+        <.native_select
+          id={"#{@id}-outline"}
+          name="outline"
+          variant="outline"
+          options={[
+            {"Cash", "cash"},
+            {"Card", "card"}
+          ]}
+        />
+      </div>
+      <div class="grid gap-2">
+        <.label for={"#{@id}-filled"}>Filled</.label>
+        <.native_select
+          id={"#{@id}-filled"}
+          name="filled"
+          variant="filled"
+          options={[
+            {"Cash", "cash"},
+            {"Card", "card"}
+          ]}
+        />
+      </div>
+      <div class="grid gap-2">
+        <.label for={"#{@id}-underline"}>Underline</.label>
+        <.native_select
+          id={"#{@id}-underline"}
+          name="underline"
+          variant="underline"
+          options={[
+            {"Cash", "cash"},
+            {"Card", "card"}
+          ]}
+        />
+      </div>
+    </div>
+    """
+  end
+end
+```
+
 ### Right to left
 
 The arrow moves to the left edge.
@@ -319,6 +376,11 @@ block.
 
     <.native_select id="fruit" name="fruit" value="banana" options={["Apple", "Banana"]} />
 
+`variant` is the look of the box: `outline` (a border, the default), `filled` (a
+grey ground) or `underline` (one line below). `size` is `sm`, `default` or `lg`.
+The names are the same on `input`, `textarea`, `native_select`, `number_input`,
+`password_input` and `phone_input`, so the fields of one form can match.
+
 Pass `field={@form[:fruit]}` and the id, name and chosen value come from the form
 field. When the field has been used and has errors, the select gets
 `aria-invalid="true"` and the destructive border. Inside `<.field>` the label,
@@ -343,7 +405,8 @@ control.
 | `field` | `Phoenix.HTML.FormField` | `—` | A form field, such as `@form[:fruit]`. Gives id, name, value and `aria-invalid`. |
 | `options` | `list` | `[]` | As `Phoenix.HTML.Form.options_for_select/2`: strings, `{label, value}`, a keyword list, or `{group, options}`. |
 | `prompt` | `string` | `nil` | Adds an empty first option with this text, such as "Choose a fruit". |
-| `size` | `"default" \| "sm"` | `"default"` | `default` is `h-9` (36 px), `sm` is `h-8`. |
+| `variant` | `"outline" \| "filled" \| "underline"` | `"outline"` | The look of the box: `outline` has a border, `filled` a grey ground and `underline` one line below. The same names on every text field. |
+| `size` | `"default" \| "sm" \| "lg"` | `"default"` | `default` is `h-9` (36 px), `sm` is `h-8` and `lg` is `h-10`. |
 | `multiple` | `boolean` | `false` |  |
 | `disabled` | `boolean` | `false` |  |
 | `class` | `any` | `nil` | Merged after the base classes, on the `select`. |

@@ -324,6 +324,47 @@ defmodule MyAppWeb.RadioGroupWithField do
 end
 ```
 
+### Kadi
+
+Kila kipengele ni kadi inayoweza kubonyezwa popote, yenye aikoni na mstari wa msaada.
+
+```elixir
+defmodule MyAppWeb.RadioGroupCards do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.RadioGroup
+
+  @impl true
+  def render(assigns) do
+    ~H"""
+    <div id={@id} class="w-full max-w-md">
+      <.radio_group
+        id={"#{@id}-send"}
+        name="send"
+        value="phone"
+        variant="card"
+        orientation="horizontal"
+        aria-label="Send the receipt by"
+      >
+        <:item
+          value="phone"
+          icon="phone"
+          label="Phone"
+          description="Arrives at once."
+        />
+        <:item
+          value="email"
+          icon="mail"
+          label="Email"
+          description="With the receipt attached."
+        />
+      </.radio_group>
+    </div>
+    """
+  end
+end
+```
+
 ### Kulia kwenda kushoto
 
 Duara zinahamia kulia na vitufe vya mishale vinafuata.
@@ -373,6 +414,8 @@ Kwa vipengele vinavyohitaji HTML yake yenyewe, tumia kizuizi cha ndani cha kundi
 </.radio_group>
 ```
 
+`variant="card"` inachora kila kipengele kama kadi inayoweza kubonyezwa popote, yenye `icon` ukipenda, na inaonyesha iliyochaguliwa kwa mpaka na usuli wake. Ukiweka `orientation="horizontal"` kadi zinagawana upana na kushuka mstari. `size` ni `sm`, `default` au `lg`.
+
 Ukiweka `field={@form[:plan]}`, id, jina na thamani iliyochaguliwa vinatoka kwenye uga wa fomu. Uga ukiwa umetumika na una makosa, kundi na kila kitufe vinapata `aria-invalid="true"`. Ndani ya `<.field>`, sambaza ramani kwenye kundi, na lipe jina la lebo ya uga, kwa kuwa `<label for>` haiwezi kuelekeza kwenye kundi:
 
 ```heex
@@ -396,13 +439,15 @@ Bila `name`, vitufe vinashiriki `id` ya kundi kama jina lao, kwa hiyo vitufe vya
 | `value` | `any` | `—` | thamani iliyochaguliwa (inalinganishwa kama maandishi). Ukiweka `field`, inatoka kwenye uga. |
 | `field` | `Phoenix.HTML.FormField` | `—` | uga wa fomu, kama `@form[:plan]`. Unatoa id, jina, thamani na `aria-invalid`. |
 | `orientation` | `"vertical" \| "horizontal"` | `"vertical"` | `vertical` (kawaida) au `horizontal`. |
+| `variant` | `"default" \| "card"` | `"default"` | `default`, au `card` inayochora kila `:item` kama kadi inayoweza kubonyezwa popote. |
+| `size` | `"default" \| "sm" \| "lg"` | `"default"` | kitufe cha px 16 (`default`), px 14 (`sm`) au px 20 (`lg`). Kwenye kadi pia nafasi ya ndani. |
 | `disabled` | `boolean` | `false` | inazima kila kitufe kwenye kundi. |
 | `class` | `any` | `nil` | madarasa ya ziada. Yanaunganishwa baada ya madarasa ya msingi, kwenye kundi. |
 | `rest` | `global` | `—` | sifa nyingine zinazopelekwa kwenye kundi: `aria-label` au `aria-labelledby` (moja inahitajika), `phx-*`. |
 
 | Nafasi | Sifa | Maelezo |
 | --- | --- | --- |
-| `item` | `value`, `id`, `label`, `description`, `disabled`, `class` | kitufe kimoja pamoja na lebo yake. Sifa: `value` (kinachotumwa kikichaguliwa), `id`, `label`, `description`, `disabled`, `class`. |
+| `item` | `value`, `id`, `label`, `description`, `icon`, `disabled`, `class` | kitufe kimoja pamoja na lebo yake. Sifa: `value` (kinachotumwa kikichaguliwa), `id`, `label`, `description`, `icon` (kwa `variant="card"`), `disabled`, `class`. |
 | `inner_block` |  | vipengele vyenye HTML yake. `:let` inapokea ramani ya kusambaza kwenye kila `radio_group_item/1`. |
 
 ### `<.radio_group_item>`
@@ -415,6 +460,7 @@ Bila `name`, vitufe vinashiriki `id` ya kundi kama jina lao, kwa hiyo vitufe vya
 | `selected` | `any` | `nil` | thamani iliyochaguliwa ya kundi. Kitufe hiki kinateuliwa ikiwa inalingana na `value`. |
 | `checked` | `boolean` | `nil` | inabatilisha ulinganisho wa `selected` na `value`. |
 | `invalid` | `boolean` | `false` | inaweka `aria-invalid="true"`. Inatoka kwenye ramani ya kundi. |
+| `size` | `"default" \| "sm" \| "lg"` | `"default"` | px 16, px 14 au px 20. Inatoka kwenye ramani ya kundi. |
 | `disabled` | `boolean` | `false` | inazima kitufe. |
 | `class` | `any` | `nil` | madarasa ya ziada. Yanaunganishwa baada ya madarasa ya msingi, kwenye `input`. |
 | `rest` | `global` | `—` | sifa nyingine zinazopelekwa kwenye `input`: `aria-*` (kama `aria-describedby`), `phx-*`. |

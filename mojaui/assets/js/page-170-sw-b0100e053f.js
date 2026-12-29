@@ -1,1 +1,0 @@
-MojaRT.texts("sw","errors",[["","has invalid format","muundo si sahihi"]]),MojaRT.texts("sw","examples",[["","Check your inbox.","Angalia barua zako."],["","Email","Barua pepe"],["","Send link","Tuma kiungo"]]),MojaRT.texts("sw","moja_ui",[["","Email","Barua pepe"]]),MojaRT.texts("sw","pages",[["","Email","Barua pepe"]]);

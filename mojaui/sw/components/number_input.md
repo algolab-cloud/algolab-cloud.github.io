@@ -257,6 +257,53 @@ defmodule MyAppWeb.NumberInputServerValue do
 end
 ```
 
+### Vitufe na mwendo
+
+Vitufe vyote viwili mwishoni, au bila vitufe, na namba inayosogea inapobadilishwa kwa hatua.
+
+```elixir
+defmodule MyAppWeb.NumberInputControls do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Label
+  import MyAppWeb.Components.UI.NumberInput
+
+  @impl true
+  def render(assigns) do
+    ~H"""
+    <div id={@id} class="grid w-full max-w-sm gap-6">
+      <div class="grid gap-2">
+        <.label for={"#{@id}-split"}>One at each end</.label>
+        <.number_input id={"#{@id}-split"} name="split" value={2} animate />
+      </div>
+      <div class="grid gap-2">
+        <.label for={"#{@id}-end"}>Both at the end</.label>
+        <.number_input
+          id={"#{@id}-end"}
+          name="end"
+          value={12}
+          min={0}
+          controls="end"
+          variant="filled"
+          animate
+        />
+      </div>
+      <div class="grid gap-2">
+        <.label for={"#{@id}-none"}>No buttons</.label>
+        <.number_input
+          id={"#{@id}-none"}
+          name="none"
+          value={5}
+          controls="none"
+          variant="underline"
+        />
+      </div>
+    </div>
+    """
+  end
+end
+```
+
 ## Kuhusu
 
 HTML pamoja na hook yetu (`.NumberInput`) iliyo ndani ya faili ya kijenzi, bila UI SDK. Inafuata mtindo wa APG wa Spin Button. Udhibiti mzima ni umbo la `input`: `h-9`, `rounded-md`, mpaka wa 1 px, kwa hiyo unalingana na sehemu ya kuandika na kitufe cha orodha ya kuchagua kwenye safu moja. `size="sm"` inatoa `h-8`.
@@ -266,6 +313,8 @@ HTML pamoja na hook yetu (`.NumberInput`) iliyo ndani ya faili ya kijenzi, bila 
   <.number_input {c} min={1} max={10} />
 </.field>
 ```
+
+`variant` ni mwonekano wa umbo: `outline` (mpaka, wa kawaida), `filled` (usuli wa kijivu) au `underline` (mstari mmoja chini). `size` ni `sm`, `default` au `lg`. Majina ni yale yale kwenye `input`, `textarea`, `native_select`, `number_input`, `password_input` na `phone_input`, kwa hiyo sehemu za fomu moja zinaweza kufanana.
 
 ### Kwa nini sehemu ya maandishi
 
@@ -278,6 +327,8 @@ Sehemu ni `type="text"` yenye `inputmode="decimal"` na `role="spinbutton"`, si `
 Kushikilia kitufe hurudia hatua baada ya kusimama kidogo.
 
 Thamani hufika kwa seva kama ya sehemu yoyote ya maandishi: `phx-change` ya fomu huipokea baada ya kila hatua. Vitufe haviko kwenye mpangilio wa Tab (vitufe vya kibodi hufanya kazi hiyo hiyo), na vinapewa jina na `decrease_label` na `increase_label`.
+
+`controls` ni mahali pa vitufe: `split` ni kimoja kila upande, `end` ni vyote viwili mwishoni na namba mwanzoni, na `none` inaviacha, kwa safu nyembamba ambapo vitufe vya kibodi vinatosha. `animate` inafanya namba isogee juu au chini kidogo inapobadilishwa kwa hatua, ili mwelekeo uonekane.
 
 ### Seva ndiyo inayomiliki thamani
 
@@ -298,7 +349,10 @@ Sehemu ya kuandika haina maandishi yanayoonekana yenyewe. Ipe jina kwa `<.label 
 | `min` | `any` | `nil` | thamani ya chini kabisa. Namba, au `nil` kama hakuna. |
 | `max` | `any` | `nil` | thamani ya juu kabisa. Namba, au `nil` kama hakuna. |
 | `step` | `any` | `1` | ukubwa wa hatua moja. `PageUp` na `PageDown` huchukua kumi. |
-| `size` | `"default" \| "sm"` | `"default"` | `default` ni `h-9` (px 36), `sm` ni `h-8`. |
+| `variant` | `"outline" \| "filled" \| "underline"` | `"outline"` | mwonekano wa umbo: `outline` ina mpaka, `filled` ina usuli wa kijivu na `underline` ina mstari mmoja chini. Majina ni yale yale kwenye kila sehemu ya maandishi. |
+| `size` | `"default" \| "sm" \| "lg"` | `"default"` | `default` ni `h-9` (px 36), `sm` ni `h-8` na `lg` ni `h-10`. |
+| `controls` | `"split" \| "end" \| "none"` | `"split"` | vitufe: `split` (kimoja kila upande), `end` (vyote viwili mwishoni) au `none`. |
+| `animate` | `boolean` | `false` | namba inasogea kidogo juu au chini inapobadilishwa kwa hatua. |
 | `disabled` | `boolean` | `false` | huzima sehemu na vitufe vyote viwili. |
 | `decrease_label` | `string` | `nil` | jina la kitufe cha kushusha. Chaguo-msingi ni "Punguza" kwa lugha ya ukurasa. |
 | `increase_label` | `string` | `nil` | jina la kitufe cha kupandisha. Chaguo-msingi ni "Ongeza" kwa lugha ya ukurasa. |

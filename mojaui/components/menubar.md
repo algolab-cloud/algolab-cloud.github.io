@@ -525,7 +525,7 @@ sub-menus send what `MojaUI.Components.DropdownMenuExtras` describes, with
 the menubar's `id`. A checked state the server changes later travels on the
 wrapper: spread `menubar_state/1` on `menubar/1`.
 
-The triggers keep the focus outline of every MojaUI control; an open
+The triggers keep the focus outline of every mojaui control; an open
 menu's trigger shows shadcn's accent background.
 
 ## API Reference

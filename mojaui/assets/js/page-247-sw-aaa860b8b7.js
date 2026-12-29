@@ -1,0 +1,1 @@
+MojaRT.texts("sw","examples",[["","Full code:","Msimbo kamili:"],["","Verification code","Msimbo wa uthibitisho"],["","or","au"]]),MojaRT.texts("sw","moja_ui",[["","Code accepted","Msimbo umekubaliwa"],["","Verification code","Msimbo wa uthibitisho"],["","or","au"]]);

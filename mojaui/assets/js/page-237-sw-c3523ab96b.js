@@ -1,1 +1,0 @@
-MojaRT.texts("sw","examples",[["","Clear","Futa"],["","Set to 4","Weka 4"],["","Value on the server:","Thamani kwenye seva:"],["","Your visit","Ziara yako"]]),MojaRT.texts("sw","moja_ui",[["","%{count} star","Nyota %{count}","Nyota %{count}"],["","%{value} out of %{max}","%{value} kati ya %{max}"],["","No rating","Hakuna alama"]]);

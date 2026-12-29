@@ -202,6 +202,49 @@ defmodule MyAppWeb.TooltipDisabledButton do
 end
 ```
 
+### Sizes and colours
+
+A small one, one in the colours of a menu, and a longer hint with no arrow.
+
+```elixir
+defmodule MyAppWeb.TooltipLooks do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Tooltip
+  import MyAppWeb.Components.UI.Button
+
+  @impl true
+  def render(assigns) do
+    ~H"""
+    <div id={@id} class="flex flex-wrap items-center justify-center gap-4 p-16">
+      <.tooltip id="tooltip-looks-small">
+        <.tooltip_trigger>
+          <.button variant="outline">Small</.button>
+        </.tooltip_trigger>
+        <.tooltip_content size="sm">Add to library</.tooltip_content>
+      </.tooltip>
+      <.tooltip id="tooltip-looks-popover">
+        <.tooltip_trigger>
+          <.button variant="outline">Quiet</.button>
+        </.tooltip_trigger>
+        <.tooltip_content variant="popover">
+          Add to library
+        </.tooltip_content>
+      </.tooltip>
+      <.tooltip id="tooltip-looks-large">
+        <.tooltip_trigger>
+          <.button variant="outline">Long</.button>
+        </.tooltip_trigger>
+        <.tooltip_content variant="popover" size="lg" arrow={false}>
+          Orders you place today keep the old price.
+        </.tooltip_content>
+      </.tooltip>
+    </div>
+    """
+  end
+end
+```
+
 ### Right to left
 
 The words are read from the right.
@@ -257,6 +300,12 @@ short hash of the content, so LiveView mounts the widget again with the new
 text. The element itself keeps `id={@id}`, so `MojaUI.JS.open("#save-tip")`
 and tests use the id you wrote.
 
+`variant="popover"` is a quiet bubble in the colours of a menu, with a line around it,
+for a longer hint. `size` is `sm`, `default` or `lg`, which wraps at 20rem. With
+`arrow={false}` the bubble has no arrow and sits closer:
+
+    <.tooltip_content variant="popover" size="lg" arrow={false}>…</.tooltip_content>
+
 A tooltip cannot be focused and shows nothing on a touch screen (a tap only
 presses the trigger). Never put the only copy of information a touch user
 needs in a tooltip: it takes plain text, no links or buttons. Use a popover
@@ -296,6 +345,9 @@ for anything interactive.
 | `side` | `"top" \| "right" \| "bottom" \| "left"` | `"top"` | Where the bubble opens. It flips to the other side when there is no room, and the arrow follows. |
 | `align` | `"start" \| "center" \| "end"` | `"center"` | How it lines up along that edge. `start` and `end` follow the page's direction. |
 | `align_offset` | `integer` | `0` | Moves it along that edge, in px. |
+| `variant` | `"default" \| "popover"` | `"default"` | `popover`: the colours of a menu, with a line around it. |
+| `size` | `"sm" \| "default" \| "lg"` | `"default"` | The space and the type. `lg` is for a sentence, and wraps at 20rem. |
+| `arrow` | `boolean` | `true` | The arrow that points at the trigger. |
 | `side_offset` | `integer` | `0` | Pixels between the arrow's tip and the trigger, as shadcn's `sideOffset`. |
 | `class` | `any` | `nil` |  |
 | `rest` | `global` | `—` |  |

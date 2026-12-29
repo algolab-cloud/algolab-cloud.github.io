@@ -1,1 +1,0 @@
-MojaRT.texts("sw","examples",[["","Loading","Inapakia"],["","Show paid","Onyesha zilizolipwa"],["","Show total","Onyesha jumla"],["","Table options","Chaguo za jedwali"],["","View","Tazama"]]),MojaRT.texts("sw","moja_ui",[["","Loading","Inapakia"]]);

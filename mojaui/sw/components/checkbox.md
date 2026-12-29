@@ -424,6 +424,48 @@ defmodule MyAppWeb.CheckboxWithField do
 end
 ```
 
+### Ukubwa, alama na rangi
+
+Ukubwa tatu, tiki au msalaba, na rangi inayosema chaguo linafanya nini.
+
+```elixir
+defmodule MyAppWeb.CheckboxSizes do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Checkbox
+  import MyAppWeb.Components.UI.Label
+
+  @impl true
+  def render(assigns) do
+    ~H"""
+    <div id={@id} class="grid w-full max-w-sm gap-4">
+      <div class="flex items-center gap-2">
+        <.checkbox id={"#{@id}-small"} name="small" size="sm" checked />
+        <.label for={"#{@id}-small"} class="text-xs">Small</.label>
+      </div>
+      <div class="flex items-center gap-2">
+        <.checkbox id={"#{@id}-done"} name="done" tone="success" checked />
+        <.label for={"#{@id}-done"}>Order delivered</.label>
+      </div>
+      <div class="flex items-center gap-2.5">
+        <.checkbox
+          id={"#{@id}-delete"}
+          name="delete"
+          size="lg"
+          tone="destructive"
+          mark="x"
+          checked
+        />
+        <.label for={"#{@id}-delete"} class="text-base">
+          Delete the draft
+        </.label>
+      </div>
+    </div>
+    """
+  end
+end
+```
+
 ### Kulia kwenda kushoto
 
 Kisanduku kinaanzia upande wa kulia.
@@ -459,6 +501,8 @@ HTML tu, hakuna JavaScript. Kinatoa `<input type="checkbox">` asilia, kwa hiyo `
 
 Umbo ni la shadcn: `size-4 rounded-xs border border-input shadow-xs`, na `bg-primary` pamoja na tiki kikiwa kimewashwa.
 
+`size` ni `sm` (px 14), `default` (px 16) au `lg` (px 20). `mark` ni alama ya ndani, `check` au `x`; inachorwa kama mstari kisanduku kinapoteuliwa. `tone` ni rangi kikiteuliwa: `primary`, `success` kwa jambo lililokamilika, au `destructive` kwa kitu kitakachofutwa.
+
 Ukiweka `field={@form[:terms]}`, id, jina na hali vinatoka kwenye uga wa fomu. Uga wa kweli/siyo kweli hutuma `"false"` kutoka kwa input iliyofichwa kwanza, kwa hiyo kisanduku ambacho hakijateuliwa bado kinamfikia seva, kama `<.input type="checkbox">` ya Phoenix. Ndani ya `<.field>` lebo, maelezo na maandishi ya kosa vinaunganishwa kwa ajili yako:
 
 ```heex
@@ -490,6 +534,9 @@ Kisanduku kisicho na maandishi yanayoonekana karibu nacho kinahitaji jina: `<.la
 | `checked` | `any` | `nil` | hali. Ikiwa `nil`, inasomwa kutoka `value`, au kutoka kwenye orodha ya uga kwa kundi. |
 | `indeterminate` | `boolean` | `false` | inaonyesha kistari na kinaelezwa kama "Imechaguliwa kwa sehemu". Inahitaji `id`. Seva inamiliki hali hii. |
 | `hidden_input` | `boolean` | `nil` | kama kutuma `"false"` kutoka kwa input iliyofichwa kisanduku kikiwa hakijateuliwa. Kwa kawaida inatumwa kwa kisanduku kimoja chenye jina, na haitumwi kwa kundi. |
+| `size` | `"default" \| "sm" \| "lg"` | `"default"` | px 16 (`default`), px 14 (`sm`) au px 20 (`lg`). |
+| `mark` | `"check" \| "x"` | `"check"` | alama kwenye kisanduku kilichoteuliwa: `check` au `x`. |
+| `tone` | `"primary" \| "success" \| "destructive"` | `"primary"` | rangi ya kisanduku kilichoteuliwa: `primary`, `success` au `destructive`. |
 | `disabled` | `boolean` | `false` | kinazima kisanduku. |
 | `class` | `any` | `nil` | madarasa ya ziada. Yanaunganishwa baada ya madarasa ya msingi, kwenye `input`. |
 | `rest` | `global` | `—` | sifa nyingine zinazopelekwa kwenye `input`: `aria-*` (kama `aria-label`), `phx-*`. |

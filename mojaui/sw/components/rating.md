@@ -292,6 +292,35 @@ defmodule MyAppWeb.RatingServerValue do
 end
 ```
 
+### Mioyo
+
+Aikoni nyingine badala ya nyota.
+
+```elixir
+defmodule MyAppWeb.RatingShapes do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Rating
+
+  @impl true
+  def render(assigns) do
+    ~H"""
+    <div id={@id} class="grid gap-1">
+      <span class="text-sm font-medium">How much did you like it?</span>
+      <.rating
+        id={"#{@id}-heart"}
+        name="heart"
+        icon="heart"
+        value={3}
+        clearable
+        label="How much did you like it?"
+      />
+    </div>
+    """
+  end
+end
+```
+
 ## Kuhusu
 
 HTML pamoja na hook (`.Rating`), bila UI SDK. Nyota ni vitufe vya redio vya kivinjari, kwa hiyo kivinjari hushughulikia kibodi, fomu na mpangilio wa kulia kwenda kushoto; hook hutunza tu nyota iliyochaguliwa seva inapobadilisha ukurasa.
@@ -331,6 +360,7 @@ Kikundi cha kutoa alama kinahitaji jina: `label`, au `aria-labelledby`.
 | `clearable` | `boolean` | `false` | huongeza kitufe cha kufuta alama. |
 | `disabled` | `boolean` | `false` | huzima nyota zote. |
 | `size` | `"default" \| "sm"` | `"default"` | ukubwa wa nyota: `default` ni px 20, `sm` ni px 16. |
+| `icon` | `string` | `"star"` | umbo: `star`, au aikoni nyingine kama `heart`. |
 | `label` | `string` | `nil` | jina linalosomwa. Wakati wa kutoa alama linaweza kuwa `aria-labelledby`. |
 | `class` | `any` | `nil` | huunganishwa na madarasa ya msingi. |
 | `rest` | `global` | `—` | sifa zinazopelekwa kwenye mzizi: `aria-*`, `phx-*`. |

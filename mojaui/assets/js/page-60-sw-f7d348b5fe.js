@@ -1,1 +1,0 @@
-MojaRT.texts("sw","examples",[["","All days","Siku zote"],["","Monday","Jumatatu"],["","Tuesday","Jumanne"],["","Wednesday","Jumatano"],["","on","imewashwa"]]),MojaRT.texts("sw","moja_ui",[["","Partly selected","Imechaguliwa kwa sehemu"]]);

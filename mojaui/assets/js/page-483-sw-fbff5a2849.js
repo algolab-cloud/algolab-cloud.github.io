@@ -1,0 +1,1 @@
+MojaRT.texts("sw","docs",[["","Open","Fungua"]]),MojaRT.texts("sw","examples",[["","Being packed","Inafungashwa"],["","Close","Funga"],["","Next step","Hatua inayofuata"],["","On its way","Iko njiani"],["","Open","Fungua"],["","Order received","Oda imepokelewa"]]),MojaRT.texts("sw","moja_ui",[["","Close","Funga"]]),MojaRT.texts("sw","pages",[["","Open","Wazi"]]);

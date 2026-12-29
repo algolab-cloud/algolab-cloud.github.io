@@ -168,6 +168,94 @@ defmodule MyAppWeb.StatSparkline do
 end
 ```
 
+### Live figures
+
+The digits roll to the new value, and the graph draws itself.
+
+```elixir
+defmodule MyAppWeb.StatLive do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Button
+  import MyAppWeb.Components.UI.Stat
+
+  @impl true
+  def update(assigns, socket),
+    do: {:ok, socket |> assign(assigns) |> assign_new(:calls, fn -> 128 end)}
+
+  @impl true
+  def handle_event("call", _params, socket),
+    do: {:noreply, update(socket, :calls, &(&1 + 17))}
+
+  @impl true
+  def render(assigns) do
+    ~H"""
+    <div id={@id} class="grid w-full max-w-xl gap-4 p-6">
+      <.stat_band id={"#{@id}-band"} cols={2}>
+        <.stat
+          id={"#{@id}-calls"}
+          animate
+          label="Calls today"
+          value={@calls}
+          delta="12%"
+          delta_dir="up"
+          spark={[12, 18, 15, 22, 30, 28, 34]}
+        />
+        <.stat
+          id={"#{@id}-revenue"}
+          animate
+          label="Revenue"
+          prefix="TZS"
+          value={@calls * 2350}
+          spark={[30, 28, 34, 31, 40, 44, 52]}
+        />
+      </.stat_band>
+      <.button
+        variant="outline"
+        size="sm"
+        class="justify-self-start"
+        phx-click="call"
+        phx-target={@myself}
+      >
+        Add calls
+      </.button>
+    </div>
+    """
+  end
+end
+```
+
+### Movement under the pointer
+
+The figure under the pointer grows a little.
+
+```elixir
+defmodule MyAppWeb.StatHover do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Stat
+
+  @impl true
+  def render(assigns) do
+    ~H"""
+    <div id={@id} class="w-full max-w-xl p-6">
+      <.stat_band id={"#{@id}-band"} cols={3} framed>
+        <.stat label="Calls today" value="128" hover="grow" />
+        <.stat label="Missed" value="9" hover="grow" />
+        <.stat
+          label="Answer rate"
+          value="94.2"
+          unit="%"
+          tone="accent"
+          hover="grow"
+        />
+      </.stat_band>
+    </div>
+    """
+  end
+end
+```
+
 ## About
 
 Markup only, no JavaScript. A stat is open by default: no frame, no card, just
@@ -195,6 +283,12 @@ over the numbers, scaled to its own range, ending in a dot. It takes its
 colour from `currentColor`. It is decorative unless you give it a `label`,
 which makes it an image with that name. A `nil` point is missing: the line
 breaks there, it does not fall to zero.
+
+With `animate` and an `id` the digits roll to a new value and the graph is drawn
+from its start when it first shows.
+
+`hover="grow"` lets the figure grow a little while the pointer is on the stat, or the
+keyboard focus is on its link. The stat itself stays.
 
 A stat is a `dt` and `dd` pair, so always put it in a `stat_band`, which is
 the `dl`.
@@ -234,6 +328,8 @@ the `dl`.
 | `spark` | `list` | `nil` | Numbers for a small graph beside the figure. |
 | `spark_label` | `string` | `nil` | Names the graph for screen readers. |
 | `tone` | `"default" \| "accent" \| "alert" \| "muted"` | `"default"` | `accent` colours the one figure that matters, `alert` marks a problem. |
+| `animate` | `boolean` | `false` | The digits roll when the value changes, and the graph is drawn when it first shows. Needs an `id`. |
+| `hover` | `"none" \| "grow"` | `"none"` | `grow`: the figure grows a little under the pointer. |
 | `class` | `any` | `nil` |  |
 | `rest` | `global` | `—` |  |
 

@@ -1,0 +1,228 @@
+# Icon Tile
+
+Mraba mdogo unaoipa ikoni ukubwa na uso uleule kwenye safu, kadi na hali tupu.
+
+```elixir
+defmodule MyAppWeb.IconTileVariants do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Icon
+  import MyAppWeb.Components.UI.IconTile
+
+  def render(assigns) do
+    ~H"""
+    <div id={@id} class="flex flex-wrap items-center gap-4 p-6">
+      <.icon_tile><.icon name="bell" /></.icon_tile>
+      <.icon_tile variant="raised"><.icon name="mail" /></.icon_tile>
+      <.icon_tile variant="soft"><.icon name="sparkles" /></.icon_tile>
+      <.icon_tile variant="solid"><.icon name="package" /></.icon_tile>
+      <.icon_tile variant="frame"><.icon name="layers" /></.icon_tile>
+    </div>
+    """
+  end
+end
+```
+
+## Usakinishaji
+
+```bash
+mix moja_ui.add icon_tile
+```
+
+## Matumizi
+
+```heex
+<.icon_tile variant="soft" tone="info"><.icon name="bell" /></.icon_tile>
+```
+
+## Wakati wa kukitumia
+
+- Mwanzoni mwa safu za orodha, ili maandishi yake yapangike.
+- Juu ya kadi, takwimu au hali tupu.
+
+## Wakati wa kutumia kingine
+
+- Kwa mtu au kampuni, tumia `avatar`.
+- Kwa kitu cha kubonyeza, tumia `button` yenye `size="icon"`.
+- Kwa neno la hali, tumia `badge`.
+
+## Ufikikaji
+
+Kigae ni pambo. Sema kwenye maandishi yaliyo kando yake kinasimamia nini.
+
+## Mifano
+
+### Rangi za mandhari
+
+Rangi inatoka kwenye mandhari, kwa hiyo inaifuata pamoja na hali ya giza.
+
+```elixir
+defmodule MyAppWeb.IconTileTones do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Icon
+  import MyAppWeb.Components.UI.IconTile
+
+  def render(assigns) do
+    ~H"""
+    <div id={@id} class="flex flex-wrap items-center gap-4 p-6">
+      <.icon_tile variant="soft" tone="primary"><.icon name="star" /></.icon_tile>
+      <.icon_tile variant="soft" tone="success"><.icon name="circle-check" /></.icon_tile>
+      <.icon_tile variant="soft" tone="warning"><.icon name="triangle-alert" /></.icon_tile>
+      <.icon_tile variant="soft" tone="info"><.icon name="info" /></.icon_tile>
+      <.icon_tile variant="soft" tone="destructive"><.icon name="circle-x" /></.icon_tile>
+      <.icon_tile variant="solid" tone="success"><.icon name="check" /></.icon_tile>
+      <.icon_tile variant="solid" tone="destructive"><.icon name="x" /></.icon_tile>
+    </div>
+    """
+  end
+end
+```
+
+### Ukubwa
+
+Ikoni na pembe hukua pamoja na kigae.
+
+```elixir
+defmodule MyAppWeb.IconTileSizes do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Icon
+  import MyAppWeb.Components.UI.IconTile
+
+  def render(assigns) do
+    ~H"""
+    <div id={@id} class="flex flex-wrap items-center gap-4 p-6">
+      <.icon_tile :for={size <- ~w(xs sm default lg xl)} size={size} variant="frame">
+        <.icon name="credit-card" />
+      </.icon_tile>
+    </div>
+    """
+  end
+end
+```
+
+### Ndani ya orodha
+
+Ukubwa mmoja wa kigae hupanga maandishi ya kila safu.
+
+```elixir
+defmodule MyAppWeb.IconTileRows do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Icon
+  import MyAppWeb.Components.UI.IconTile
+
+  def render(assigns) do
+    ~H"""
+    <ul id={@id} class="grid w-full max-w-sm gap-4 p-6 text-sm">
+      <li class="flex items-center gap-3">
+        <.icon_tile variant="soft" tone="success"><.icon name="download" /></.icon_tile>
+        <div>
+          <p class="font-medium">Payment received</p>
+          <p class="text-muted-foreground">Added to the main account</p>
+        </div>
+      </li>
+      <li class="flex items-center gap-3">
+        <.icon_tile variant="soft" tone="warning"><.icon name="calendar" /></.icon_tile>
+        <div>
+          <p class="font-medium">Invoice due soon</p>
+          <p class="text-muted-foreground">Three days left</p>
+        </div>
+      </li>
+    </ul>
+    """
+  end
+end
+```
+
+### Mwendo chini ya kielekezi
+
+Kigae kinachokua, kimoja ambacho ikoni yake inageuka, na kimoja kinachofuata kadi yake.
+
+```elixir
+defmodule MyAppWeb.IconTileHover do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.IconTile
+  import MyAppWeb.Components.UI.Icon
+  import MyAppWeb.Components.UI.Card
+
+  @impl true
+  def render(assigns) do
+    ~H"""
+    <div id={@id} class="flex flex-wrap items-center justify-center gap-6 p-6">
+      <.icon_tile hover="grow" variant="soft" size="lg"><.icon name="package" /></.icon_tile>
+      <.icon_tile hover="tilt" variant="soft" size="lg"><.icon name="bell" /></.icon_tile>
+      <.card size="sm" variant="outline">
+        <.card_content class="flex items-center gap-3 text-sm">
+          <.icon_tile hover="tilt"><.icon name="calendar" /></.icon_tile>
+          Invoice due soon
+        </.card_content>
+      </.card>
+    </div>
+    """
+  end
+end
+```
+
+### Kulia kwenda kushoto
+
+Kigae kiko mwanzoni mwa safu, upande wa kulia.
+
+```elixir
+defmodule MyAppWeb.IconTileRtl do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Icon
+  import MyAppWeb.Components.UI.IconTile
+
+  def render(assigns) do
+    ~H"""
+    <div id={@id} dir="rtl" class="flex items-center gap-3 p-6 text-sm">
+      <.icon_tile variant="frame"><.icon name="users" /></.icon_tile>
+      <span class="font-medium">Team</span>
+    </div>
+    """
+  end
+end
+```
+
+## Kuhusu
+
+HTML tu, hakuna JavaScript. Kwa mwanzo wa safu ya orodha, juu ya kadi, takwimu au hali tupu:
+
+```heex
+<.icon_tile><.icon name="bell" /></.icon_tile>
+<.icon_tile variant="soft" tone="success"><.icon name="check" /></.icon_tile>
+<.icon_tile variant="solid" size="lg"><.icon name="package" /></.icon_tile>
+```
+
+Kigae ndicho kinachoipa ikoni ukubwa, kwa hiyo ikoni haihitaji class yake. `tone` inaipa rangi ya mandhari yako. Kigae cha `solid` kimejazwa rangi, na `warning` na `info` ni rangi za maandishi na nukta tu, kwa hiyo hizo mbili zinatoa `ArgumentError` hapo.
+
+Kigae hakisemi chochote kwa kisoma skrini: weka maana kwenye maandishi yaliyo kando yake.
+
+`hover="grow"` au `hover="tilt"` husogeza kigae au ikoni yake chini ya kielekezi. Kigae kilicho ndani ya kadi, `item`, kiungo au kitufe hufuata hicho, pia kwa kibodi.
+
+## Marejeo ya API
+
+### `<.icon_tile>`
+
+| Sifa | Aina | Chaguo-msingi | Maelezo |
+| --- | --- | --- | --- |
+| `variant` | `"outline" \| "raised" \| "soft" \| "solid" \| "frame"` | `"outline"` | uso: `outline`, `raised`, `soft`, `solid` au `frame`. |
+| `size` | `"xs" \| "sm" \| "default" \| "lg" \| "xl"` | `"default"` | ukubwa: `xs`, `sm`, `default`, `lg` au `xl`. |
+| `tone` | `nil \| "primary" \| "success" \| "warning" \| "info" \| "destructive"` | `nil` | rangi ya mandhari. `solid` inakubali `primary`, `success` na `destructive`. |
+| `hover` | `"none" \| "grow" \| "tilt"` | `"none"` | `none`, `grow` (kigae kinakua kidogo) au `tilt` (ikoni inageuka kidogo). |
+| `class` | `any` | `nil` | madarasa ya ziada. Yanaunganishwa na ya kijenzi, na yako yanashinda. |
+| `rest` | `global` | `—` | sifa nyingine zinazopelekwa kwenye `span`. |
+
+| Nafasi | Sifa | Maelezo |
+| --- | --- | --- |
+| `inner_block` (Inahitajika) |  | ikoni moja, au herufi moja au mbili. |
+
+## Kibodi
+
+Mtindo: hakuna
+
+Haina vitufe vyake yenyewe. Haipati kitovu cha kibodi.

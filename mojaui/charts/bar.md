@@ -129,6 +129,554 @@ defmodule MyAppWeb.ChartBarActive do
 end
 ```
 
+## Bar made of blocks
+
+```elixir
+defmodule MyAppWeb.ChartBarBlocks do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Card
+  import MyAppWeb.Components.UI.Chart
+
+  @impl true
+  def render(assigns) do
+    months = [
+      "Jan",
+      "Feb",
+      "Mar",
+      "Apr",
+      "May",
+      "Jun"
+    ]
+
+    answered = [420, 510, 468, 590, 640, 702]
+
+    assigns =
+      assign(assigns,
+        headers: ["Month", "Answered"],
+        rows: Enum.zip_with([months, answered], & &1),
+        options: %{
+          tooltip: %{trigger: "axis", axisPointer: %{type: "shadow"}},
+          grid: %{left: 16, right: 16, top: 12, bottom: 6},
+          xAxis: %{type: "category", data: months, axisLine: %{show: false}},
+          yAxis: %{type: "value", splitNumber: 3, axisLabel: %{show: false}},
+          series: [
+            %{
+              name: "Answered",
+              type: "bar",
+              data: answered,
+              barCategoryGap: "30%",
+              itemStyle: %{borderRadius: 0}
+            }
+          ]
+        }
+      )
+
+    ~H"""
+    <div id={@id} class="w-full max-w-xl p-6">
+      <.card>
+        <.card_header>
+          <.card_title>{title()}</.card_title>
+          <.card_description>{description()}</.card_description>
+        </.card_header>
+        <.card_content>
+          <.chart
+            id={"#{@id}-chart"}
+            class="h-56"
+            fill="blocks"
+            label={description()}
+            headers={@headers}
+            rows={@rows}
+            options={@options}
+          />
+        </.card_content>
+        <.card_footer class="text-sm">
+          702 calls in June, 10% more than in May.
+        </.card_footer>
+      </.card>
+    </div>
+    """
+  end
+end
+```
+
+## Bar to zoom in on
+
+```elixir
+defmodule MyAppWeb.ChartBarBrush do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Card
+  import MyAppWeb.Components.UI.Chart
+
+  @impl true
+  def render(assigns) do
+    {days, calls} = Enum.unzip(days())
+
+    assigns =
+      assign(assigns,
+        headers: ["Day", "Calls"],
+        rows: Enum.zip_with([days, calls], & &1),
+        options: %{
+          tooltip: %{trigger: "axis", axisPointer: %{type: "shadow"}},
+          grid: %{left: 16, right: 24, top: 12},
+          xAxis: %{
+            type: "category",
+            data: days,
+            axisLine: %{show: false},
+            axisLabel: %{hideOverlap: true}
+          },
+          yAxis: %{type: "value", splitNumber: 3, axisLabel: %{show: false}},
+          series: [
+            %{
+              name: "Calls",
+              type: "bar",
+              data: calls,
+              itemStyle: %{borderRadius: [2, 2, 0, 0]}
+            }
+          ]
+        }
+      )
+
+    ~H"""
+    <div id={@id} class="w-full max-w-xl p-6">
+      <.card>
+        <.card_header>
+          <.card_title>{title()}</.card_title>
+          <.card_description>{description()}</.card_description>
+        </.card_header>
+        <.card_content>
+          <.chart
+            id={"#{@id}-chart"}
+            class="h-72"
+            brush
+            label={description()}
+            headers={@headers}
+            rows={@rows}
+            options={@options}
+          />
+        </.card_content>
+        <.card_footer class="text-sm">
+          Drag the ends of the strip to see fewer days.
+        </.card_footer>
+      </.card>
+    </div>
+    """
+  end
+
+  # Made-up numbers: fewer at the weekend, and slow growth.
+  defp days do
+    for {date, i} <- Enum.with_index(Date.range(~D[2026-04-01], ~D[2026-06-30])) do
+      weekend = if Date.day_of_week(date) > 5, do: 0.55, else: 1
+      {day(date), round((60 + rem(i * i * 7 + i * 13, 43) + i * 0.6) * weekend)}
+    end
+  end
+
+  defp day(date) do
+    month =
+      case date.month do
+        4 -> "Apr"
+        5 -> "May"
+        6 -> "Jun"
+      end
+
+    "#{date.day} #{month}"
+  end
+end
+```
+
+## Bar in two tones
+
+```elixir
+defmodule MyAppWeb.ChartBarDuotone do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Card
+  import MyAppWeb.Components.UI.Chart
+
+  @impl true
+  def render(assigns) do
+    months = [
+      "Jan",
+      "Feb",
+      "Mar",
+      "Apr",
+      "May",
+      "Jun"
+    ]
+
+    answered = [420, 510, 468, 590, 640, 702]
+
+    assigns =
+      assign(assigns,
+        headers: ["Month", "Answered"],
+        rows: Enum.zip_with([months, answered], & &1),
+        options: %{
+          tooltip: %{trigger: "axis", axisPointer: %{type: "shadow"}},
+          grid: %{left: 16, right: 16, top: 12, bottom: 6},
+          xAxis: %{type: "category", data: months, axisLine: %{show: false}},
+          yAxis: %{type: "value", splitNumber: 3, axisLabel: %{show: false}},
+          series: [
+            %{
+              name: "Answered",
+              type: "bar",
+              data: answered,
+              barCategoryGap: "30%",
+              itemStyle: %{borderRadius: [6, 6, 0, 0]}
+            }
+          ]
+        }
+      )
+
+    ~H"""
+    <div id={@id} class="w-full max-w-xl p-6">
+      <.card>
+        <.card_header>
+          <.card_title>{title()}</.card_title>
+          <.card_description>{description()}</.card_description>
+        </.card_header>
+        <.card_content>
+          <.chart
+            id={"#{@id}-chart"}
+            class="h-56"
+            fill="duotone"
+            label={description()}
+            headers={@headers}
+            rows={@rows}
+            options={@options}
+          />
+        </.card_content>
+        <.card_footer class="text-sm">
+          702 calls in June, 10% more than in May.
+        </.card_footer>
+      </.card>
+    </div>
+    """
+  end
+end
+```
+
+## Bar with a glow
+
+```elixir
+defmodule MyAppWeb.ChartBarGlow do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Card
+  import MyAppWeb.Components.UI.Chart
+
+  @impl true
+  def render(assigns) do
+    months = [
+      "Jan",
+      "Feb",
+      "Mar",
+      "Apr",
+      "May",
+      "Jun"
+    ]
+
+    answered = [420, 510, 468, 590, 640, 702]
+
+    assigns =
+      assign(assigns,
+        headers: ["Month", "Answered"],
+        rows: Enum.zip_with([months, answered], & &1),
+        options: %{
+          tooltip: %{trigger: "axis", axisPointer: %{type: "shadow"}},
+          grid: %{left: 16, right: 16, top: 12, bottom: 6},
+          xAxis: %{type: "category", data: months, axisLine: %{show: false}},
+          yAxis: %{type: "value", splitNumber: 3, axisLabel: %{show: false}},
+          series: [
+            %{
+              name: "Answered",
+              type: "bar",
+              data: answered,
+              barCategoryGap: "30%",
+              itemStyle: %{borderRadius: [6, 6, 0, 0]}
+            }
+          ]
+        }
+      )
+
+    ~H"""
+    <div id={@id} class="w-full max-w-xl p-6">
+      <.card>
+        <.card_header>
+          <.card_title>{title()}</.card_title>
+          <.card_description>{description()}</.card_description>
+        </.card_header>
+        <.card_content>
+          <.chart
+            id={"#{@id}-chart"}
+            class="h-56"
+            fill="gradient"
+            glow
+            label={description()}
+            headers={@headers}
+            rows={@rows}
+            options={@options}
+          />
+        </.card_content>
+        <.card_footer class="text-sm">
+          702 calls in June, 10% more than in May.
+        </.card_footer>
+      </.card>
+    </div>
+    """
+  end
+end
+```
+
+## Bar with a gradient
+
+```elixir
+defmodule MyAppWeb.ChartBarGradient do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Card
+  import MyAppWeb.Components.UI.Chart
+
+  @impl true
+  def render(assigns) do
+    months = [
+      "Jan",
+      "Feb",
+      "Mar",
+      "Apr",
+      "May",
+      "Jun"
+    ]
+
+    answered = [420, 510, 468, 590, 640, 702]
+
+    assigns =
+      assign(assigns,
+        headers: ["Month", "Answered"],
+        rows: Enum.zip_with([months, answered], & &1),
+        options: %{
+          tooltip: %{trigger: "axis", axisPointer: %{type: "shadow"}},
+          grid: %{left: 16, right: 16, top: 12, bottom: 6},
+          xAxis: %{type: "category", data: months, axisLine: %{show: false}},
+          yAxis: %{type: "value", splitNumber: 3, axisLabel: %{show: false}},
+          series: [
+            %{
+              name: "Answered",
+              type: "bar",
+              data: answered,
+              barCategoryGap: "30%",
+              itemStyle: %{borderRadius: [6, 6, 0, 0]}
+            }
+          ]
+        }
+      )
+
+    ~H"""
+    <div id={@id} class="w-full max-w-xl p-6">
+      <.card>
+        <.card_header>
+          <.card_title>{title()}</.card_title>
+          <.card_description>{description()}</.card_description>
+        </.card_header>
+        <.card_content>
+          <.chart
+            id={"#{@id}-chart"}
+            class="h-56"
+            fill="gradient"
+            label={description()}
+            headers={@headers}
+            rows={@rows}
+            options={@options}
+          />
+        </.card_content>
+        <.card_footer class="text-sm">
+          702 calls in June, 10% more than in May.
+        </.card_footer>
+      </.card>
+    </div>
+    """
+  end
+end
+```
+
+## Bar with stripes
+
+```elixir
+defmodule MyAppWeb.ChartBarHatched do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Card
+  import MyAppWeb.Components.UI.Chart
+
+  @impl true
+  def render(assigns) do
+    months = [
+      "Jan",
+      "Feb",
+      "Mar",
+      "Apr",
+      "May",
+      "Jun"
+    ]
+
+    answered = [420, 510, 468, 590, 640, 702]
+    missed = [196, 242, 218, 171, 158, 122]
+
+    assigns =
+      assign(assigns,
+        headers: [
+          "Month",
+          "Answered",
+          "Missed"
+        ],
+        rows: Enum.zip_with([months, answered, missed], & &1),
+        options: %{
+          tooltip: %{trigger: "axis", axisPointer: %{type: "shadow"}},
+          grid: %{left: 16, right: 16, top: 12, bottom: 32},
+          legend: %{bottom: 0},
+          xAxis: %{type: "category", data: months, axisLine: %{show: false}},
+          yAxis: %{type: "value", splitNumber: 3, axisLabel: %{show: false}},
+          series: [
+            %{
+              name: "Answered",
+              type: "bar",
+              data: answered,
+              barGap: "12%",
+              itemStyle: %{borderRadius: [6, 6, 0, 0]}
+            },
+            %{
+              name: "Missed",
+              type: "bar",
+              data: missed,
+              fill: "hatched",
+              itemStyle: %{borderRadius: [6, 6, 0, 0]}
+            }
+          ]
+        }
+      )
+
+    ~H"""
+    <div id={@id} class="w-full max-w-xl p-6">
+      <.card>
+        <.card_header>
+          <.card_title>{title()}</.card_title>
+          <.card_description>{description()}</.card_description>
+        </.card_header>
+        <.card_content>
+          <.chart
+            id={"#{@id}-chart"}
+            class="h-56"
+            label={description()}
+            headers={@headers}
+            rows={@rows}
+            options={@options}
+          />
+        </.card_content>
+        <.card_footer class="text-sm">
+          Only the missed calls have stripes, so they stand out on paper too.
+        </.card_footer>
+      </.card>
+    </div>
+    """
+  end
+end
+```
+
+## Bar with the best day lit
+
+```elixir
+defmodule MyAppWeb.ChartBarHighest do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Card
+  import MyAppWeb.Components.UI.Chart
+
+  @impl true
+  def render(assigns) do
+    days = [
+      "Mon",
+      "Tue",
+      "Wed",
+      "Thu",
+      "Fri",
+      "Sat",
+      "Sun"
+    ]
+
+    orders = [42, 38, 51, 47, 73, 64, 29]
+    best = Enum.max(orders)
+
+    assigns =
+      assign(assigns,
+        headers: ["Day", "Orders"],
+        rows: Enum.zip_with([days, orders], & &1),
+        options: %{
+          tooltip: %{trigger: "axis", axisPointer: %{type: "shadow"}},
+          grid: %{left: 16, right: 16, top: 28, bottom: 6},
+          xAxis: %{
+            type: "category",
+            data: days,
+            axisLabel: %{interval: 0, fontSize: 11},
+            axisLine: %{show: false}
+          },
+          yAxis: %{type: "value", splitNumber: 3, axisLabel: %{show: false}},
+          series: [
+            %{
+              name: "Orders",
+              type: "bar",
+              barCategoryGap: "28%",
+              itemStyle: %{borderRadius: [6, 6, 0, 0]},
+              # Only the highest bar is solid, and only it has a number.
+              data:
+                Enum.map(orders, fn
+                  ^best ->
+                    %{
+                      value: best,
+                      fill: "solid",
+                      label: %{
+                        show: true,
+                        position: "top",
+                        color: "var(--foreground)",
+                        fontWeight: 600
+                      }
+                    }
+
+                  value ->
+                    value
+                end)
+            }
+          ]
+        }
+      )
+
+    ~H"""
+    <div id={@id} class="w-full max-w-xl p-6">
+      <.card>
+        <.card_header>
+          <.card_title>{title()}</.card_title>
+          <.card_description>{description()}</.card_description>
+        </.card_header>
+        <.card_content>
+          <.chart
+            id={"#{@id}-chart"}
+            class="h-56"
+            fill="outline"
+            label={description()}
+            headers={@headers}
+            rows={@rows}
+            options={@options}
+          />
+        </.card_content>
+        <.card_footer class="text-sm">
+          Friday brought 73 orders, more than any other day.
+        </.card_footer>
+      </.card>
+    </div>
+    """
+  end
+end
+```
+
 ## Horizontal bar
 
 ```elixir
@@ -496,7 +1044,7 @@ defmodule MyAppWeb.ChartBarMixed do
   def render(assigns) do
     names = [
       "Phone",
-      "WhatsApp",
+      "Chat",
       "Web chat",
       "SMS",
       "Other"
@@ -709,6 +1257,162 @@ defmodule MyAppWeb.ChartBarNegative do
         </.card_content>
         <.card_footer class="text-sm">
           139 more customers than in December.
+        </.card_footer>
+      </.card>
+    </div>
+    """
+  end
+end
+```
+
+## Bar with an outline
+
+```elixir
+defmodule MyAppWeb.ChartBarOutline do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Card
+  import MyAppWeb.Components.UI.Chart
+
+  @impl true
+  def render(assigns) do
+    months = [
+      "Jan",
+      "Feb",
+      "Mar",
+      "Apr",
+      "May",
+      "Jun"
+    ]
+
+    staff = [290, 345, 258, 350, 335, 354]
+    assistant = [130, 165, 210, 240, 305, 348]
+
+    assigns =
+      assign(assigns,
+        headers: [
+          "Month",
+          "Staff",
+          "Assistant"
+        ],
+        rows: Enum.zip_with([months, staff, assistant], & &1),
+        options: %{
+          tooltip: %{trigger: "axis", axisPointer: %{type: "shadow"}},
+          grid: %{left: 16, right: 16, top: 12, bottom: 32},
+          legend: %{bottom: 0},
+          xAxis: %{type: "category", data: months, axisLine: %{show: false}},
+          yAxis: %{type: "value", splitNumber: 3, axisLabel: %{show: false}},
+          series: [
+            %{
+              name: "Staff",
+              type: "bar",
+              data: staff,
+              barGap: "12%",
+              itemStyle: %{borderRadius: [6, 6, 0, 0]}
+            },
+            %{
+              name: "Assistant",
+              type: "bar",
+              data: assistant,
+              itemStyle: %{borderRadius: [6, 6, 0, 0]}
+            }
+          ]
+        }
+      )
+
+    ~H"""
+    <div id={@id} class="w-full max-w-xl p-6">
+      <.card>
+        <.card_header>
+          <.card_title>{title()}</.card_title>
+          <.card_description>{description()}</.card_description>
+        </.card_header>
+        <.card_content>
+          <.chart
+            id={"#{@id}-chart"}
+            class="h-56"
+            fill="outline"
+            label={description()}
+            headers={@headers}
+            rows={@rows}
+            options={@options}
+          />
+        </.card_content>
+        <.card_footer class="text-sm">
+          The assistant answers almost as many as the staff now.
+        </.card_footer>
+      </.card>
+    </div>
+    """
+  end
+end
+```
+
+## Bar with a month that is not over
+
+```elixir
+defmodule MyAppWeb.ChartBarPending do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Card
+  import MyAppWeb.Components.UI.Chart
+
+  @impl true
+  def render(assigns) do
+    months = [
+      "Jan",
+      "Feb",
+      "Mar",
+      "Apr",
+      "May",
+      "Jun",
+      "Jul",
+      "Aug"
+    ]
+
+    answered = [420, 510, 468, 590, 640, 702, 731, 410]
+
+    assigns =
+      assign(assigns,
+        headers: ["Month", "Answered"],
+        rows: Enum.zip_with([months, answered], & &1),
+        options: %{
+          tooltip: %{trigger: "axis", axisPointer: %{type: "shadow"}},
+          grid: %{left: 16, right: 16, top: 12, bottom: 6},
+          xAxis: %{type: "category", data: months, axisLine: %{show: false}},
+          yAxis: %{type: "value", splitNumber: 3, axisLabel: %{show: false}},
+          series: [
+            %{
+              name: "Answered",
+              type: "bar",
+              data: answered,
+              pending: 1,
+              barCategoryGap: "30%",
+              itemStyle: %{borderRadius: [6, 6, 0, 0]}
+            }
+          ]
+        }
+      )
+
+    ~H"""
+    <div id={@id} class="w-full max-w-xl p-6">
+      <.card>
+        <.card_header>
+          <.card_title>{title()}</.card_title>
+          <.card_description>{description()}</.card_description>
+        </.card_header>
+        <.card_content>
+          <.chart
+            id={"#{@id}-chart"}
+            class="h-56"
+            label={description()}
+            headers={@headers}
+            rows={@rows}
+            options={@options}
+          />
+        </.card_content>
+        <.card_footer class="text-sm">
+          The last bar has stripes: August is not over.
         </.card_footer>
       </.card>
     </div>

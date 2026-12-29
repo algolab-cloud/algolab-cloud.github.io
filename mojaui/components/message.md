@@ -460,6 +460,7 @@ and the footer justifies to the end of an `align="end"` message.
 | --- | --- | --- | --- |
 | `id` | `string` | `nil` |  |
 | `align` | `"start" \| "end"` | `"start"` | `end` flips the row: avatar last, bubble at the end edge. Sent messages. |
+| `animate` | `boolean` | `false` | Rises into place when it is put in the page, for a message that has just come. |
 | `class` | `any` | `nil` |  |
 | `rest` | `global` | `—` |  |
 

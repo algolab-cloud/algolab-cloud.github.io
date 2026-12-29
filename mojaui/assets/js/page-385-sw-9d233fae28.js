@@ -1,1 +1,0 @@
-MojaRT.texts("sw","docs",[["","Note","Maelezo"]]),MojaRT.texts("sw","examples",[["","%{count} of %{limit} characters","herufi %{count} kati ya %{limit}"],["","A short note for your team.","Dokezo fupi kwa timu yako."],["","Note","Dokezo"],["","Write a note.","Andika dokezo."]]),MojaRT.texts("sw","pages",[["","Note","Maelezo"]]);

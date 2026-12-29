@@ -141,6 +141,38 @@ defmodule MyAppWeb.BarListEmpty do
 end
 ```
 
+### Mwendo chini ya kielekezi
+
+Pau nyingine zinafifia unaposoma moja.
+
+```elixir
+defmodule MyAppWeb.BarListHover do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.BarList
+
+  @impl true
+  def render(assigns) do
+    ~H"""
+    <div id={@id} class="w-full max-w-xl p-6">
+      <.bar_list
+        id={"#{@id}-list"}
+        hover="dim"
+        title="Who answered today"
+        note="Calls"
+        items={[
+          %{label: "AI assistant", value: 42, tone: "primary"},
+          %{label: "Neema Mushi", value: 31},
+          %{label: "Juma Salim", value: 18},
+          %{label: "Asha Komba", value: 9}
+        ]}
+      />
+    </div>
+    """
+  end
+end
+```
+
 ### Kulia kwenda kushoto
 
 Pau zinaanzia kulia.
@@ -189,6 +221,8 @@ Kila kipengele ni ramani yenye `:label` na `:value` (nambari), na hiari `:displa
 
 `title` ni kichwa na pia jina la orodha kwa teknolojia saidizi. Paa ni pambo: thamani na sehemu ziko kwenye maandishi kando yake.
 
+`hover="dim"` hufifisha pau nyingine kielekezi kikiwa kwenye mstari. Maneno yanabaki kama yalivyo.
+
 ## Marejeo ya API
 
 ### `<.bar_list>`
@@ -203,6 +237,8 @@ Kila kipengele ni ramani yenye `:label` na `:value` (nambari), na hiari `:displa
 | `framed` | `boolean` | `false` | Draw a border around the list. |
 | `empty` | `string` | `nil` | Shown when there are no items. Defaults to "No data". |
 | `class` | `any` | `nil` |  |
+| `animate` | `boolean` | `false` | pau zinajaa kutoka mwanzo orodha inapoonekana mara ya kwanza. |
+| `hover` | `"none" \| "dim"` | `"none"` | `none` au `dim`: pau nyingine zinafifia kielekezi kikiwa kwenye mstari. |
 | `rest` | `global` | `—` |  |
 
 ## Kibodi
