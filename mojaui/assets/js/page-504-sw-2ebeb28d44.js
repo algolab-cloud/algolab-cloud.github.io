@@ -1,1 +1,0 @@
-MojaRT.texts("sw","examples",[["","%{count} of %{limit} characters","herufi %{count} kati ya %{limit}"],["","Filled","Iliyojazwa"],["","Underline","Mstari chini"],["","Write a note.","Andika dokezo."]]),MojaRT.texts("sw","moja_ui",[["","%{count} character","Herufi %{count}","Herufi %{count}"],["","%{count} of %{limit} characters","herufi %{count} kati ya %{limit}"]]);

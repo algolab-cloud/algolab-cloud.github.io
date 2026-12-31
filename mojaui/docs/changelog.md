@@ -6,7 +6,11 @@ What has changed, in short. Nothing is released yet, so all of this is work towa
 
 ## Coming in the first release
 
-109 components, 32 blocks and 19 widgets.
+110 components, 32 blocks and 20 widgets.
+
+### A text editor
+
+- [rich_text](/mojaui/components/rich_text/) is new: headings, lists, tasks, links, pictures and tables, with a toolbar of your choice or one that floats over the selection. Type `/` for the parts and `@` for people. The value is a document that the server checks, not HTML, and `rich_text_content` shows it without JavaScript.
 
 ### Guides
 

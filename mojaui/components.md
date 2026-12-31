@@ -79,6 +79,7 @@ Every component in the library. Copy the ones you need into your app.
 - [Radio Group](/mojaui/components/radio_group.md): A group of native radio buttons in shadcn's shape, with the form field's id, name, chosen value and error state.
 - [Rating](/mojaui/components/rating.md): A row of stars to give a rating with native radios and a clear button, or to show one in half stars.
 - [Resizable](/mojaui/components/resizable.md): Panels that the person resizes with a drag or the arrow keys, side by side or stacked.
+- [Rich Text](/mojaui/components/rich_text.md): A text editor with headings, lists, links, pictures, tables, a / menu and mentions, and the part that shows what was written.
 - [Scroll Area](/mojaui/components/scroll_area.md): A region that scrolls its content, keyboard-focusable and named, with a thin scrollbar in the theme colours.
 - [Scroll Spy](/mojaui/components/scroll_spy.md): A list of links to the sections of a page that marks the one in view, with a mark that slides.
 - [Segmented](/mojaui/components/segmented.md): Choices on a muted track as links or buttons, a group of range buttons, and a pulsing live dot.

@@ -6,7 +6,11 @@ Kilichobadilika, kwa ufupi. Hakuna kilichotolewa bado, kwa hiyo haya yote ni kaz
 
 ## Yanayokuja katika toleo la kwanza
 
-Vijenzi 109, sehemu tayari 32 na wijeti 19.
+Vijenzi 110, sehemu tayari 32 na wijeti 20.
+
+### Kihariri cha maandishi
+
+- [rich_text](/mojaui/sw/components/rich_text/) ni mpya: vichwa, orodha, kazi, viungo, picha na jedwali, kwa upau wa zana unaouchagua au unaoelea juu ya ulichochagua. Andika `/` kupata sehemu na `@` kupata watu. Thamani ni hati ambayo seva inaikagua, si HTML, na `rich_text_content` inaionyesha bila JavaScript.
 
 ### Miongozo
 
