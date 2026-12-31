@@ -6,7 +6,11 @@ What has changed, in short. Nothing is released yet, so all of this is work towa
 
 ## Coming in the first release
 
-110 components, 32 blocks and 20 widgets.
+111 components, 32 blocks and 20 widgets.
+
+### A planning board
+
+- [scheduler](/mojaui/components/scheduler/) is new: people, rooms or vehicles in rows and time across. Drag a job from the list into a row, move it, make it longer, or draw a new one, by pointer, touch or keys. It knows working hours, leave and how much of a row is booked, and the server has the last word
 
 ### A text editor
 

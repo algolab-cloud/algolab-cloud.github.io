@@ -6,7 +6,11 @@ Kilichobadilika, kwa ufupi. Hakuna kilichotolewa bado, kwa hiyo haya yote ni kaz
 
 ## Yanayokuja katika toleo la kwanza
 
-Vijenzi 110, sehemu tayari 32 na wijeti 20.
+Vijenzi 111, sehemu tayari 32 na wijeti 20.
+
+### Ubao wa kupangia
+
+- [scheduler](/mojaui/sw/components/scheduler/) ni mpya: watu, vyumba au magari kwenye safu na muda kwa upana. Buruta kazi kutoka kwenye orodha hadi kwenye safu, ihamishe, irefushe, au chora mpya, kwa kipanya, kidole au vitufe. Inajua saa za kazi, likizo na safu imejaa kiasi gani, na seva ina neno la mwisho
 
 ### Kihariri cha maandishi
 

@@ -80,6 +80,7 @@ Vijenzi vyote vya maktaba. Nakili unavyohitaji kwenye programu yako.
 - [Rating](/mojaui/sw/components/rating.md): Safu ya nyota za kutoa alama kwa vitufe vya redio na kitufe cha kufuta, au za kuionyesha kwa nusu nyota.
 - [Resizable](/mojaui/sw/components/resizable.md): Paneli ambazo mtu hubadilisha ukubwa wake kwa kuburuta au kwa vitufe vya mshale, kando kwa kando au juu ya nyingine.
 - [Rich Text](/mojaui/sw/components/rich_text.md): Kihariri cha maandishi chenye vichwa, orodha, viungo, picha, jedwali, menyu ya / na kutaja watu, na sehemu inayoonyesha kilichoandikwa.
+- [Scheduler](/mojaui/sw/components/scheduler.md): Ubao wa kupangia: watu, vyumba au magari kwenye safu na muda kwa upana, wenye nafasi za kuhamisha, kurefusha na kuchora, na kazi zinazosubiri kupangwa.
 - [Scroll Area](/mojaui/sw/components/scroll_area.md): Eneo linalosogeza maudhui yake, linaloweza kufikiwa kwa kibodi na lenye jina, na upau mwembamba wa kusogeza wenye rangi za mandhari.
 - [Scroll Spy](/mojaui/sw/components/scroll_spy.md): Orodha ya viungo vya sehemu za ukurasa inayoweka alama kwenye inayoonekana, kwa alama inayoteleza.
 - [Segmented](/mojaui/sw/components/segmented.md): Chaguo kwenye njia ya kijivu kama viungo au vitufe, kikundi cha vitufe vya kipindi, na nukta ya moja kwa moja.

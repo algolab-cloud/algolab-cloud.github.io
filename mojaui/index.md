@@ -97,6 +97,7 @@ Pre-alpha. Names may still change.
 - [Rating](/mojaui/components/rating.md): A row of stars to give a rating with native radios and a clear button, or to show one in half stars.
 - [Resizable](/mojaui/components/resizable.md): Panels that the person resizes with a drag or the arrow keys, side by side or stacked.
 - [Rich Text](/mojaui/components/rich_text.md): A text editor with headings, lists, links, pictures, tables, a / menu and mentions, and the part that shows what was written.
+- [Scheduler](/mojaui/components/scheduler.md): A planning board: people, rooms or vehicles in rows and time across, with bookings to move, stretch and draw, and jobs that wait to be planned.
 - [Scroll Area](/mojaui/components/scroll_area.md): A region that scrolls its content, keyboard-focusable and named, with a thin scrollbar in the theme colours.
 - [Scroll Spy](/mojaui/components/scroll_spy.md): A list of links to the sections of a page that marks the one in view, with a mark that slides.
 - [Segmented](/mojaui/components/segmented.md): Choices on a muted track as links or buttons, a group of range buttons, and a pulsing live dot.

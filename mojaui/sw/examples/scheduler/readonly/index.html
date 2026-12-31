@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html phx-r lang="sw">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="csrf-token" content="page">
+    <link rel="icon" type="image/svg+xml" href="/mojaui/favicon.svg">
+    <title phx-r data-default="mojaui" data-suffix=" · mojaui">Kutazama tu · mojaui</title>
+
+    <script>
+      (() => {
+        const root = document.documentElement;
+        const apply = (theme) => {
+          root.classList.toggle("dark", theme === "dark");
+          root.setAttribute("data-theme", theme);
+          root.style.colorScheme = theme;
+        };
+        let theme =
+          root.getAttribute("data-theme-forced") || new URLSearchParams(location.search).get("theme");
+        // Inside a page of the site (a frame), the site's switch is followed.
+        if (!theme) {
+          window.addEventListener("storage", (e) => {
+            if (e.key === "moja-docs:theme" && (e.newValue === "dark" || e.newValue === "light")) apply(e.newValue);
+          });
+        }
+        if (theme !== "dark" && theme !== "light") {
+          try { theme = localStorage.getItem("moja-docs:theme"); } catch (_) { theme = null; }
+        }
+        if (theme !== "dark" && theme !== "light") {
+          theme = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        }
+        apply(theme);
+      })();
+      // window.__mojaPushes counts the LiveView events this page pushes to the
+      // server (the "event" messages on the socket), for no-echo checks. A slow
+      // WebSocket makes Phoenix go on over long polling, which posts one message
+      // a line.
+      (() => {
+        window.__mojaPushes = 0;
+        const count = (raw) => {
+          try {
+            const msg = JSON.parse(raw);
+            if (Array.isArray(msg) && msg[3] === "event") window.__mojaPushes += 1;
+          } catch (_) {}
+        };
+        const send = WebSocket.prototype.send;
+        WebSocket.prototype.send = function (data) {
+          if (typeof data === "string") count(data);
+          return send.call(this, data);
+        };
+        const post = XMLHttpRequest.prototype.send;
+        XMLHttpRequest.prototype.send = function (body) {
+          if (typeof body === "string") body.split("\n").forEach(count);
+          return post.call(this, body);
+        };
+      })();
+    </script>
+    <link phx-track-static rel="stylesheet" href="/mojaui/assets/css/app-373a329f89.css">
+
+    
+    <script defer src="/mojaui/assets/js/static-cb3938dd36.js" data-echarts="/mojaui/assets/js/echarts-c7f1db78b2.js" data-rich-text="/mojaui/assets/js/rich_text-aec39e8490.js"></script>
+  <script>
+  try {
+    const theme = JSON.parse(localStorage.getItem("moja-docs:site-theme"));
+    if (theme) {
+      const style = document.createElement("style");
+      style.id = "site-theme";
+      style.textContent = theme.css;
+      document.head.append(style);
+    }
+  } catch (_) {}
+</script>
+</head>
+  <body class="min-h-svh bg-background text-foreground antialiased">
+    <div id="phx-page-0" data-phx-main data-phx-session="page" data-phx-static=""><main id="example-root" class="p-6">
+  <div phx-r id="example" class="w-full p-4">
+  <section phx-r id="example-board" phx-hook="MojaUI.Components.Scheduler.Scheduler" data-slot="scheduler" aria-label="Zamu" data-days="[&quot;2026-12-28&quot;,&quot;2026-12-29&quot;,&quot;2026-12-30&quot;,&quot;2026-12-31&quot;,&quot;2027-01-01&quot;]" data-from="420" data-span="720" data-snap="30" data-slot-minutes="30" data-now="2026-12-29T10:40:00" data-refuse="" data-format="12" data-text="{&quot;short&quot;:[&quot;Jtatu&quot;,&quot;Jnne&quot;,&quot;Jtano&quot;,&quot;Alh&quot;,&quot;Ijm&quot;,&quot;Jmosi&quot;,&quot;Jpili&quot;],&quot;waiting&quot;:&quot;Rudi kwenye orodha&quot;,&quot;full&quot;:&quot;Hakuna safu yenye nafasi yake.&quot;,&quot;day&quot;:&quot;{weekday} {day} {month}&quot;,&quot;taken&quot;:&quot;{name} ina kazi wakati huo.&quot;,&quot;days&quot;:[&quot;Jumatatu&quot;,&quot;Jumanne&quot;,&quot;Jumatano&quot;,&quot;Alhamisi&quot;,&quot;Ijumaa&quot;,&quot;Jumamosi&quot;,&quot;Jumapili&quot;],&quot;refused&quot;:&quot;{label} haikuhamishwa.&quot;,&quot;moved&quot;:&quot;{label} imehamishwa: {when}&quot;,&quot;am&quot;:&quot;AM&quot;,&quot;pm&quot;:&quot;PM&quot;,&quot;months&quot;:[&quot;Januari&quot;,&quot;Februari&quot;,&quot;Machi&quot;,&quot;Aprili&quot;,&quot;Mei&quot;,&quot;Juni&quot;,&quot;Julai&quot;,&quot;Agosti&quot;,&quot;Septemba&quot;,&quot;Oktoba&quot;,&quot;Novemba&quot;,&quot;Desemba&quot;],&quot;away&quot;:&quot;{name} haiwezi kuwekewa wakati huo.&quot;}" class="group/scheduler @container relative flex w-full min-w-0 flex-col overflow-hidden rounded-lg border bg-card text-sm text-card-foreground">
+  <div class="flex flex-wrap items-center gap-2 border-b px-3 py-2">
+    
+    <p id="example-board-title" role="status" class="min-w-0 truncate font-medium">28 Desemba 2026 hadi 1 Januari 2027</p>
+    <div class="ms-auto flex flex-wrap items-center gap-2">
+      
+      
+    </div>
+  </div>
+  <div class="flex min-h-0 flex-1 flex-col @3xl:flex-row">
+    <div id="example-board-scroll" data-scroll role="group" aria-label="28 Desemba 2026 hadi 1 Januari 2027" tabindex="0" class="relative min-h-0 min-w-0 flex-1 overflow-auto overscroll-x-contain outline-none focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring">
+      <div id="example-board-board" data-board class="relative min-w-(--board) @max-lg:[--names:7.5rem]! " style="--names:12rem;--columns:5;--board:calc(var(--names) + 680px)">
+        <div class="sticky top-0 z-30 flex border-b bg-card">
+          <div class="sticky start-0 z-10 flex w-(--names) shrink-0 items-end border-e bg-card px-3 py-1.5 text-xs font-medium text-muted-foreground">
+            
+          </div>
+          <div aria-hidden="true" data-head class="grid flex-1 grid-cols-[repeat(var(--columns),minmax(0,1fr))] text-xs text-muted-foreground select-none">
+            <div class="min-w-0 truncate py-1.5 not-first:border-s data-now:font-semibold data-now:text-foreground px-2">
+              
+              Jtatu 28
+            </div><div data-now class="min-w-0 truncate py-1.5 not-first:border-s data-now:font-semibold data-now:text-foreground px-2">
+              
+              Jnne 29
+            </div><div class="min-w-0 truncate py-1.5 not-first:border-s data-now:font-semibold data-now:text-foreground px-2">
+              
+              Jtano 30
+            </div><div class="min-w-0 truncate py-1.5 not-first:border-s data-now:font-semibold data-now:text-foreground px-2">
+              
+              Alh 31
+            </div><div class="min-w-0 truncate py-1.5 not-first:border-s data-now:font-semibold data-now:text-foreground px-2">
+              
+              Ijm 1
+            </div>
+          </div>
+        </div>
+        
+        <div id="example-board-group-0">
+          
+          <ul id="example-board-rows-0" role="list" aria-label="Zamu">
+            <li id="example-board-row-asha" data-row="asha" data-label="Asha K." data-capacity="1" data-closed="[]" data-off="[]" class="group/row flex border-b">
+              <div phx-r data-name class="sticky start-0 z-20 -mb-px flex w-(--names) shrink-0 items-center gap-2 border-e border-b bg-card px-3 py-1">
+  <span aria-hidden="true" class="flex size-7 shrink-0 items-center justify-center overflow-hidden rounded-full bg-muted text-[0.6875rem] font-medium @max-lg:hidden">
+    
+    AK
+  </span>
+  
+  <div class="min-w-0 flex-1">
+    
+      
+      <span class="block truncate font-medium">Asha K.</span>
+      
+    
+    
+  </div>
+</div>
+              <div data-track class="relative -ms-px min-w-0 flex-1 bg-[linear-gradient(to_right_in_srgb,var(--border)_1px,transparent_1px)] bg-size-[calc(100%/var(--columns))_100%] rtl:bg-[linear-gradient(to_left_in_srgb,var(--border)_1px,transparent_1px)]" style="min-height:96px">
+                
+                
+                <ul role="list" aria-label="Nafasi zilizowekwa za Asha K.">
+                  <li class="contents">
+                    <div id="example-board-event-a" title="Duka, Jumatatu 28 Desemba, 8:00 AM – 4:00 PM" class="group/event absolute z-[2] start-(--at) w-(--wide) min-w-1.5 overflow-clip rounded-sm text-start text-xs text-foreground outline-none focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring border border-(color:--tone)/40 bg-[color-mix(in_oklab,var(--tone)_16%,var(--card))]" data-slot="scheduler-event" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;tabindex&quot;]}]]" style="--tone:var(--chart-1);top:4px;height:42px;--at:1.6667%;--wide:13.3333%" data-end="2026-12-28T16:00:00" data-event="a" data-label="Duka" data-start="2026-12-28T08:00:00" phx-value-item="a" data-resource="asha">
+  <span phx-r class="sticky start-(--names) flex h-full w-fit max-w-full min-w-0 gap-1.5 px-1.5 py-1">
+    
+    
+    <span class="min-w-0 flex-1">
+      
+        <span class="block truncate font-medium">Duka</span>
+        <span aria-hidden="true" class="block truncate text-[0.6875rem] text-foreground/75 tabular-nums">
+          8:00 AM – 4:00 PM
+        </span>
+        
+      
+    </span>
+    
+    
+  </span>
+  <span phx-r class="sr-only">
+    , Jumatatu 28 Desemba, 8:00 AM – 4:00 PM
+  </span>
+  
+</div>
+                  </li><li class="contents">
+                    <div id="example-board-event-b" title="Ofisi, Jumanne 29 Desemba, 8:00 AM – 3:00 PM" class="group/event absolute z-[2] start-(--at) w-(--wide) min-w-1.5 overflow-clip rounded-sm text-start text-xs text-foreground outline-none focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring border border-(color:--tone)/40 bg-[color-mix(in_oklab,var(--tone)_16%,var(--card))] border-destructive!" data-slot="scheduler-event" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;tabindex&quot;]}]]" style="--tone:var(--chart-2);top:4px;height:42px;--at:21.6667%;--wide:11.6667%" data-end="2026-12-29T15:00:00" data-event="b" data-label="Ofisi" data-start="2026-12-29T08:00:00" phx-value-item="b" data-conflict data-resource="asha">
+  <span phx-r class="sticky start-(--names) flex h-full w-fit max-w-full min-w-0 gap-1.5 px-1.5 py-1">
+    
+    
+    <span class="min-w-0 flex-1">
+      
+        <span class="block truncate font-medium">Ofisi</span>
+        <span aria-hidden="true" class="block truncate text-[0.6875rem] text-foreground/75 tabular-nums">
+          8:00 AM – 3:00 PM
+        </span>
+        
+      
+    </span>
+    
+    <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-3.5 shrink-0 text-destructive" aria-hidden="true">
+  
+  <path phx-r d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"></path>
+  <path phx-r d="M12 9v4"></path>
+  <path phx-r d="M12 17h.01"></path>
+
+</svg>
+  </span>
+  <span phx-r class="sr-only">
+    , Jumanne 29 Desemba, 8:00 AM – 3:00 PM, Haitoshi hapa
+  </span>
+  
+</div>
+                  </li><li class="contents">
+                    <div id="example-board-event-c" title="Duka, Jumanne 29 Desemba, 12:00 PM – 6:00 PM" class="group/event absolute z-[2] start-(--at) w-(--wide) min-w-1.5 overflow-clip rounded-sm text-start text-xs text-foreground outline-none focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring border border-(color:--tone)/40 bg-[color-mix(in_oklab,var(--tone)_16%,var(--card))] border-destructive!" data-slot="scheduler-event" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;tabindex&quot;]}]]" style="--tone:var(--chart-1);top:50px;height:42px;--at:28.3333%;--wide:10.0%" data-end="2026-12-29T18:00:00" data-event="c" data-label="Duka" data-start="2026-12-29T12:00:00" phx-value-item="c" data-conflict data-resource="asha">
+  <span phx-r class="sticky start-(--names) flex h-full w-fit max-w-full min-w-0 gap-1.5 px-1.5 py-1">
+    
+    
+    <span class="min-w-0 flex-1">
+      
+        <span class="block truncate font-medium">Duka</span>
+        <span aria-hidden="true" class="block truncate text-[0.6875rem] text-foreground/75 tabular-nums">
+          12:00 PM – 6:00 PM
+        </span>
+        
+      
+    </span>
+    
+    <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-3.5 shrink-0 text-destructive" aria-hidden="true">
+  
+  <path phx-r d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"></path>
+  <path phx-r d="M12 9v4"></path>
+  <path phx-r d="M12 17h.01"></path>
+
+</svg>
+  </span>
+  <span phx-r class="sr-only">
+    , Jumanne 29 Desemba, 12:00 PM – 6:00 PM, Haitoshi hapa
+  </span>
+  
+</div>
+                  </li>
+                </ul>
+              </div>
+            </li><li id="example-board-row-juma" data-row="juma" data-label="Juma R." data-capacity="1" data-closed="[]" data-off="[]" class="group/row flex ">
+              <div phx-r data-name class="sticky start-0 z-20 -mb-px flex w-(--names) shrink-0 items-center gap-2 border-e border-b bg-card px-3 py-1">
+  <span aria-hidden="true" class="flex size-7 shrink-0 items-center justify-center overflow-hidden rounded-full bg-muted text-[0.6875rem] font-medium @max-lg:hidden">
+    
+    JR
+  </span>
+  
+  <div class="min-w-0 flex-1">
+    
+      
+      <span class="block truncate font-medium">Juma R.</span>
+      
+    
+    
+  </div>
+</div>
+              <div data-track class="relative -ms-px min-w-0 flex-1 bg-[linear-gradient(to_right_in_srgb,var(--border)_1px,transparent_1px)] bg-size-[calc(100%/var(--columns))_100%] rtl:bg-[linear-gradient(to_left_in_srgb,var(--border)_1px,transparent_1px)]" style="min-height:50px">
+                
+                
+                <ul role="list" aria-label="Nafasi zilizowekwa za Juma R.">
+                  <li class="contents">
+                    <div id="example-board-event-d" title="Likizo, 29 Desemba hadi 31 Desemba 2026" class="group/event absolute z-[2] start-(--at) w-(--wide) min-w-1.5 overflow-clip rounded-sm text-start text-xs text-foreground outline-none focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring border border-(color:--tone)/40 bg-[color-mix(in_oklab,var(--tone)_16%,var(--card))]" data-slot="scheduler-event" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;tabindex&quot;]}]]" style="--tone:var(--muted-foreground);top:4px;height:42px;--at:20.0%;--wide:60.0%" data-all-day data-end="2026-12-31" data-event="d" data-label="Likizo" data-start="2026-12-29" phx-value-item="d" data-resource="juma">
+  <span phx-r class="sticky start-(--names) flex h-full w-fit max-w-full min-w-0 gap-1.5 px-1.5 py-1">
+    
+    
+    <span class="min-w-0 flex-1">
+      
+        <span class="block truncate font-medium">Likizo</span>
+        <span aria-hidden="true" class="block truncate text-[0.6875rem] text-foreground/75 tabular-nums">
+          29 – 31 Desemba
+        </span>
+        
+      
+    </span>
+    
+    
+  </span>
+  <span phx-r class="sr-only">
+    , 29 Desemba hadi 31 Desemba 2026
+  </span>
+  
+</div>
+                  </li>
+                </ul>
+              </div>
+            </li>
+          </ul>
+        </div>
+        <div id="example-board-now" aria-hidden="true" data-now-line phx-update="ignore" style="--now:0.2611111111111111" class="pointer-events-none absolute inset-y-0 start-[calc(var(--names)+(100%-var(--names))*var(--now))] z-[1] w-px bg-destructive before:absolute before:top-0 before:-start-[3px] before:size-[7px] before:rounded-full before:bg-destructive">
+        </div>
+      </div>
+    </div>
+    
+  </div>
+  
+  
+  <p id="example-board-status" role="status" phx-update="ignore" class="sr-only"></p>
+  <div id="example-board-layer" popover="manual" phx-update="ignore" class="pointer-events-none fixed inset-0 m-0 size-full max-h-none max-w-none overflow-visible border-0 bg-transparent p-0 text-xs text-foreground">
+  </div>
+</section>
+
+</div>
+</main>
+<section phx-r id="toaster" role="region" aria-label="Arifa" aria-live="polite" aria-relevant="additions text" aria-atomic="false" phx-hook="MojaUI.Components.Sonner.Sonner" data-slot="toaster" data-position="bottom-end" data-y="bottom" data-duration="4000" data-visible="3" class="pointer-events-none fixed z-50 w-[356px] max-w-[calc(100vw-2rem)] bottom-4 end-4 sm:bottom-6 sm:end-6">
+  <ol id="toaster-list" phx-update="ignore" data-slot="toaster-list" class="flex flex-col gap-[14px] ">
+  </ol>
+  <div id="toaster-flash" hidden>
+    
+  </div>
+  <template data-part="toast">
+    <li data-slot="toast" data-state="opening" tabindex="0" class="pointer-events-auto relative flex w-full items-center gap-1.5 rounded-lg border bg-popover p-4 text-[13px] text-popover-foreground shadow-lg transition-[opacity,translate,scale] duration-(--motion-base) ease-enter motion-reduce:transition-none data-[state=opening]:translate-y-4 data-[state=opening]:opacity-0 in-data-[y=top]:data-[state=opening]:-translate-y-4 data-[state=closed]:scale-97 data-[state=closed]:opacity-0">
+      <span data-part="icon" class="flex shrink-0 items-center" hidden></span>
+      <div class="flex min-w-0 flex-1 flex-col gap-0.5">
+        <div data-slot="toast-title" class="font-medium leading-normal"></div>
+        <div data-slot="toast-description" class="leading-snug text-muted-foreground" hidden>
+        </div>
+      </div>
+      <button type="button" data-slot="toast-action" class="inline-flex items-center justify-center font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) bg-secondary text-secondary-foreground hover:bg-secondary/80 h-6 gap-1 rounded-sm px-2 text-xs has-[&gt;svg]:px-1.5 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-3 ms-auto shrink-0" hidden></button>
+      <button type="button" data-slot="toast-close" aria-label="Funga" class="inline-flex size-6 shrink-0 items-center justify-center rounded-sm text-muted-foreground opacity-70 transition-opacity hover:bg-accent hover:text-accent-foreground hover:opacity-100 motion-reduce:transition-none">
+        <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0" aria-hidden="true">
+  
+  <path phx-r d="M18 6 6 18"></path>
+  <path phx-r d="m6 6 12 12"></path>
+
+</svg>
+      </button>
+    </li>
+  </template>
+  <template data-icon="success"><svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 size-4.5 stroke-popover fill-success" aria-hidden="true">
+  
+  <circle phx-r cx="12" cy="12" r="10"></circle>
+  <path phx-r d="m16 9-5.5 5.5L8 12"></path>
+
+</svg></template>
+  <template data-icon="info"><svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 size-4.5 stroke-popover fill-info" aria-hidden="true">
+  
+  <circle phx-r cx="12" cy="12" r="10"></circle>
+  <path phx-r d="M12 16v-4"></path>
+  <path phx-r d="M12 8h.01"></path>
+
+</svg></template>
+  <template data-icon="warning"><svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 size-4.5 stroke-popover fill-warning" aria-hidden="true">
+  
+  <path phx-r d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"></path>
+  <path phx-r d="M12 9v4"></path>
+  <path phx-r d="M12 17h.01"></path>
+
+</svg></template>
+  <template data-icon="error"><svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 size-4.5 stroke-popover fill-destructive" aria-hidden="true">
+  
+  <circle phx-r cx="12" cy="12" r="10"></circle>
+  <path phx-r d="m15 9-6 6"></path>
+  <path phx-r d="m9 9 6 6"></path>
+
+</svg></template>
+  <template data-icon="loading">
+    <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 animate-spin motion-reduce:animate-none" aria-hidden="true">
+  
+  <path phx-r d="M21 12a9 9 0 1 1-6.219-8.56"></path>
+
+</svg>
+  </template>
+</section>
+
+
+</div>
+  <script type="application/json" id="moja-static">{"code":false,"vsn":"1.2.18","search":false,"base":"/mojaui","backends":["Elixir.MojaUIDocs.Gettext","Elixir.MojaUI.Host.Gettext"],"files":{"search-en.json":"assets/search-en-7dbd27115c.json","search-sw.json":"assets/search-sw-61117f2d5b.json"},"page":{"id":"phx-page-0","session":["m","locale","sw"],"title":"Kutazama tu","parts":[],"paths":[["/examples/scheduler/readonly",["m","component","scheduler","example","readonly"]]],"own":false,"view":["a","Elixir.MojaUIDocs.Static.Page"]},"locale":"sw","bar":false,"recorded":[],"shared":["/mojaui/assets/js/site-7916fadbe5.js","/mojaui/assets/js/site-sw-51d025bbd7.js"]}</script></body>
+</html>
