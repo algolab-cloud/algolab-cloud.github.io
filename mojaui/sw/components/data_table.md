@@ -2592,6 +2592,116 @@ defmodule MyAppWeb.DataTableParcels do
 end
 ```
 
+### Faili la Excel au CSV
+
+Faili lina safu zinazoonyeshwa na vichujio, za kurasa zote, au zilizochaguliwa tu. Safu wima ni zile za mwonekano.
+
+```elixir
+defmodule MyAppWeb.DataTableExport do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Badge
+  import MyAppWeb.Components.UI.DataTable
+
+  alias MojaUI.{TableExport, TableQuery}
+
+  @customers ~w(Amina Baraka Chausiku Daudi Eshe Faraji Goma Hadija)
+
+  def mount(socket) do
+    table =
+      TableQuery.new(page_size: 6, sort_by: "date", sort_dir: "desc", sort_keys: ~w(date amount))
+
+    {:ok, assign(socket, table: table, invoices: invoices())}
+  end
+
+  def handle_event("export", params, socket) do
+    %{table: table, invoices: invoices} = socket.assigns
+    rows = TableExport.rows(invoices, table, params, columns())
+    columns = TableExport.columns(columns(), table)
+    {:noreply, TableExport.push(socket, params, rows, columns, name: "invoices")}
+  end
+
+  def handle_event("sort", params, socket),
+    do: {:noreply, update(socket, :table, &TableQuery.sort(&1, params))}
+
+  def handle_event("page", params, socket),
+    do: {:noreply, update(socket, :table, &TableQuery.paginate(&1, params))}
+
+  def handle_event("select", params, socket),
+    do: {:noreply, update(socket, :table, &TableQuery.select(&1, params))}
+
+  def handle_event("filter", params, socket),
+    do: {:noreply, update(socket, :table, &TableQuery.filter(&1, params))}
+
+  def handle_event("view", params, socket),
+    do: {:noreply, update(socket, :table, &TableQuery.view(&1, params))}
+
+  # What stands in the file: the plain number and the date, where the page shows "TZS" and a badge.
+  defp columns do
+    [
+      %{key: "number", label: "Invoice"},
+      %{key: "customer", label: "Customer"},
+      %{key: "date", label: "Date"},
+      %{key: "paid", label: "Status", value: &status(&1.paid)},
+      %{key: "amount", label: "Amount"}
+    ]
+  end
+
+  defp invoices do
+    for n <- 1..32 do
+      %{
+        id: n,
+        number: "INV-#{1000 + n}",
+        customer: Enum.at(@customers, rem(n * 3, 8)),
+        date: Date.add(~D[2026-11-01], n),
+        paid: rem(n * 7, 4) != 0,
+        amount: rem(n * 7919, 90) * 2_500 + 15_000
+      }
+    end
+  end
+
+  defp status(true), do: "Paid"
+  defp status(false), do: "Waiting"
+
+  defp money(amount),
+    do: "TZS " <> (amount |> Integer.to_string() |> String.replace(~r/\B(?=(\d{3})+$)/, ","))
+
+  def render(assigns) do
+    ~H"""
+    <div id={@id} class="min-h-110 w-full p-6">
+      <.data_table
+        id="invoices-file"
+        label="Invoices"
+        rows={@invoices}
+        query={@table}
+        on_export="export"
+        on_view="view"
+        on_filter="filter"
+        on_sort="sort"
+        on_page="page"
+        on_select="select"
+        target={@myself}
+      >
+        <:col :let={i} label="Invoice" key="number" always>{i.number}</:col>
+        <:col :let={i} label="Customer" key="customer" filter="text">
+          {i.customer}
+        </:col>
+        <:col :let={i} label="Date" sort_key="date">
+          <span class="tabular-nums">{Date.to_iso8601(i.date)}</span>
+        </:col>
+        <:col :let={i} label="Status" key="paid">
+          <.badge variant={if i.paid, do: "outline", else: "secondary"}>{status(i.paid)}</.badge>
+        </:col>
+        <:col :let={i} label="Amount" sort_key="amount" align="end">
+          {money(i.amount)}
+        </:col>
+      </.data_table>
+    </div>
+    """
+  end
+end
+```
+
 ### Safu na safu wima kwa mpangilio wako
 
 Buruta kishikio, au bonyeza Space juu yake na utumie vitufe vya mishale. Agizo lililokwisha kufungwa linabaki la kwanza: seva inakataa jingine.
@@ -2929,6 +3039,8 @@ Kwa `scroll_class="max-h-96"` safu husogea chini ya kichwa kinachobaki. Safu wim
 | `guides` | `boolean` | `true` | inachora mstari kwenye kila tawi lililo wazi. |
 | `row_pinned` | `any` | `nil` | function kutoka safu hadi `"top"`, `"bottom"` au `nil`. Kawaida ni zilizobandikwa kwenye `query`. |
 | `on_view` | `any` | `nil` | jina la tukio au `%JS{}`. Inaongeza kitufe cha "Mwonekano wa jedwali". |
+| `on_export` | `any` | `nil` | Event name or `%JS{}`. Adds an "Export" button. Sends `table`, `format` (`"xlsx"` or `"csv"`) and `rows` (`"all"` or `"selected"`). Answer it with `MojaUI.TableExport`. |
+| `export_formats` | `list` | `["xlsx", "csv"]` | The kinds of file that "Export" offers, in their order. |
 | `on_filter` | `any` | `nil` | jina la tukio au `%JS{}` ya safu ya vichujio chini ya vichwa. Inatuma `filter`. |
 | `on_edit` | `any` | `nil` | jina la tukio au `%JS{}` ya safu wima zenye `editable`. Inatuma `id`, `column`, `value` na `was`. |
 | `on_save` | `any` | `nil` | jina la tukio au `%JS{}` ya "Hifadhi" kwenye upau unaoonekana thamani ikiwa haijahifadhiwa. |

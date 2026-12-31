@@ -2592,6 +2592,116 @@ defmodule MyAppWeb.DataTableParcels do
 end
 ```
 
+### An Excel or CSV file
+
+The file has the rows that the filters show, on every page, or only the chosen ones. The columns are those of the view.
+
+```elixir
+defmodule MyAppWeb.DataTableExport do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Badge
+  import MyAppWeb.Components.UI.DataTable
+
+  alias MojaUI.{TableExport, TableQuery}
+
+  @customers ~w(Amina Baraka Chausiku Daudi Eshe Faraji Goma Hadija)
+
+  def mount(socket) do
+    table =
+      TableQuery.new(page_size: 6, sort_by: "date", sort_dir: "desc", sort_keys: ~w(date amount))
+
+    {:ok, assign(socket, table: table, invoices: invoices())}
+  end
+
+  def handle_event("export", params, socket) do
+    %{table: table, invoices: invoices} = socket.assigns
+    rows = TableExport.rows(invoices, table, params, columns())
+    columns = TableExport.columns(columns(), table)
+    {:noreply, TableExport.push(socket, params, rows, columns, name: "invoices")}
+  end
+
+  def handle_event("sort", params, socket),
+    do: {:noreply, update(socket, :table, &TableQuery.sort(&1, params))}
+
+  def handle_event("page", params, socket),
+    do: {:noreply, update(socket, :table, &TableQuery.paginate(&1, params))}
+
+  def handle_event("select", params, socket),
+    do: {:noreply, update(socket, :table, &TableQuery.select(&1, params))}
+
+  def handle_event("filter", params, socket),
+    do: {:noreply, update(socket, :table, &TableQuery.filter(&1, params))}
+
+  def handle_event("view", params, socket),
+    do: {:noreply, update(socket, :table, &TableQuery.view(&1, params))}
+
+  # What stands in the file: the plain number and the date, where the page shows "TZS" and a badge.
+  defp columns do
+    [
+      %{key: "number", label: "Invoice"},
+      %{key: "customer", label: "Customer"},
+      %{key: "date", label: "Date"},
+      %{key: "paid", label: "Status", value: &status(&1.paid)},
+      %{key: "amount", label: "Amount"}
+    ]
+  end
+
+  defp invoices do
+    for n <- 1..32 do
+      %{
+        id: n,
+        number: "INV-#{1000 + n}",
+        customer: Enum.at(@customers, rem(n * 3, 8)),
+        date: Date.add(~D[2026-11-01], n),
+        paid: rem(n * 7, 4) != 0,
+        amount: rem(n * 7919, 90) * 2_500 + 15_000
+      }
+    end
+  end
+
+  defp status(true), do: "Paid"
+  defp status(false), do: "Waiting"
+
+  defp money(amount),
+    do: "TZS " <> (amount |> Integer.to_string() |> String.replace(~r/\B(?=(\d{3})+$)/, ","))
+
+  def render(assigns) do
+    ~H"""
+    <div id={@id} class="min-h-110 w-full p-6">
+      <.data_table
+        id="invoices-file"
+        label="Invoices"
+        rows={@invoices}
+        query={@table}
+        on_export="export"
+        on_view="view"
+        on_filter="filter"
+        on_sort="sort"
+        on_page="page"
+        on_select="select"
+        target={@myself}
+      >
+        <:col :let={i} label="Invoice" key="number" always>{i.number}</:col>
+        <:col :let={i} label="Customer" key="customer" filter="text">
+          {i.customer}
+        </:col>
+        <:col :let={i} label="Date" sort_key="date">
+          <span class="tabular-nums">{Date.to_iso8601(i.date)}</span>
+        </:col>
+        <:col :let={i} label="Status" key="paid">
+          <.badge variant={if i.paid, do: "outline", else: "secondary"}>{status(i.paid)}</.badge>
+        </:col>
+        <:col :let={i} label="Amount" sort_key="amount" align="end">
+          {money(i.amount)}
+        </:col>
+      </.data_table>
+    </div>
+    """
+  end
+end
+```
+
 ### Rows and columns in your own order
 
 Drag a grip, or press Space on it and use the arrow keys. The order that is already packed stays first: the server refuses another one.
@@ -3022,6 +3132,24 @@ text comes later. The box in the header chooses the whole list, so answer `on_se
 with `MojaUI.TableQuery.select/3`. Groups, `children` and `:detail` do not go with a
 window, and a browser draws no more than about 400,000 rows this way.
 
+### A file of the rows
+
+`on_export` adds an "Export" button to the toolbar: Excel or CSV, of all the rows or, while
+some are chosen, of those. `MojaUI.TableExport` makes the file and the browser saves it:
+
+    <.data_table id="orders" … query={@query} on_export="export">
+
+    def handle_event("export", params, socket) do
+      %{orders: orders, query: query} = socket.assigns
+      columns = [%{key: "number", label: "Order"}, %{key: "total", label: "Total"}]
+      rows = MojaUI.TableExport.rows(orders, query, params, columns)
+      {:noreply, MojaUI.TableExport.push(socket, params, rows, columns, name: "orders")}
+    end
+
+You name the columns once more, because a cell on the page is a drawing, a badge or
+"12,500 TZS", and the file holds the value: a number that can be added up. The file has the
+rows of every page. With `export_formats` the button offers one kind only.
+
 ### Another order
 
 `on_order` adds a grip to every row. A person drags it, or presses `Space` and uses the
@@ -3096,6 +3224,8 @@ box stay above the cards.
 | `guides` | `boolean` | `true` | Draws a line down each open branch of `children`. |
 | `row_pinned` | `any` | `nil` | A function from a row to `"top"`, `"bottom"` or `nil`. A pinned row is on every page, above or below the others. Defaults to the pins of `query`. |
 | `on_view` | `any` | `nil` | Event name or `%JS{}`. Adds a "Table view" button: which columns show, their order, the height of the rows, stripes and lines. Answer it with `MojaUI.TableQuery.view/2`. |
+| `on_export` | `any` | `nil` | Event name or `%JS{}`. Adds an "Export" button. Sends `table`, `format` (`"xlsx"` or `"csv"`) and `rows` (`"all"` or `"selected"`). Answer it with `MojaUI.TableExport`. |
+| `export_formats` | `list` | `["xlsx", "csv"]` | The kinds of file that "Export" offers, in their order. |
 | `on_filter` | `any` | `nil` | Event name or `%JS{}` for the row of fields under the headings. Sends `filter`. |
 | `on_edit` | `any` | `nil` | Event name or `%JS{}` for the `editable` columns. Sends `id`, `column`, `value` and `was`. |
 | `on_save` | `any` | `nil` | Event name or `%JS{}` of "Save" in the bar that shows while a value is not saved. |
@@ -3143,7 +3273,7 @@ Pattern: Table
 | `Enter`, `Space` | On the button of a group or of a row with rows under it, opens or closes them |
 | `Enter`, `F2` | On a cell that can be changed, opens it for typing |
 | `Enter` | While typing in a cell, keeps the value and closes it |
-| `Escape` | While typing in a cell, gives the change up; in "Table view", closes it |
+| `Escape` | While typing in a cell, gives the change up; in "Table view" and "Export", closes it |
 | `ArrowLeft`, `ArrowRight` | On the edge of a heading, make the column narrower or wider; with `Shift` in larger steps |
 | `Home` | On the edge of a heading, makes the column as narrow as it goes |
 | `Space`, `Enter` | On a grip, picks the row or the column up; again, puts it down |

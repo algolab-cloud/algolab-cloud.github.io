@@ -704,6 +704,146 @@ defmodule MyAppWeb.DataTableStream do
 end
 ```
 
+## 7. Faili la Excel
+
+`on_export` huongeza kitufe cha "Hamisha nje": Excel au CSV, kwa safu zote au zilizochaguliwa. Tukio husema ni zipi, wewe unasoma safu, na `MojaUI.TableExport` hutengeneza faili:
+
+```heex
+<.data_table id="orders" … on_export="export">
+```
+
+```elixir
+alias MojaUI.TableExport
+
+def handle_event("export", params, socket) do
+  %{query: query} = socket.assigns
+
+  columns = [
+    %{key: "number", label: "Order"},
+    %{key: "customer", label: "Customer"},
+    %{key: "placed_on", label: "Placed"},
+    %{key: "amount", label: "Amount"}
+  ]
+
+  orders =
+    if params["rows"] == "selected",
+      do: Sales.get_orders(TableQuery.selected(query)),
+      else: Sales.all_orders(query, socket.assigns.filters)
+
+  {:noreply, TableExport.push(socket, params, orders, columns, name: "orders")}
+end
+```
+
+`get_orders/1` na `all_orders/2` ni zako: ya pili ni hoja ya hatua ya 3 bila ukurasa wake. Faili husoma orodha nzima, kwa hiyo hakikisha hapo mtu huyu anaruhusiwa kuona nini.
+
+Toa thamani na si maandishi yake: hapo namba inaweza kujumlishwa kwenye Excel, na tarehe kupangwa. Kama safu zote tayari ziko kwenye `rows`, `TableExport.rows/4` hukuchagulia, kama kwenye mfano huu. Kwa safu laki moja tumia controller na `TableExport.csv_stream/3`, ambayo huzituma kadiri zinavyotoka kwenye hifadhidata.
+
+```elixir
+defmodule MyAppWeb.DataTableExport do
+  use MyAppWeb, :live_component
+
+  import MyAppWeb.Components.UI.Badge
+  import MyAppWeb.Components.UI.DataTable
+
+  alias MojaUI.{TableExport, TableQuery}
+
+  @customers ~w(Amina Baraka Chausiku Daudi Eshe Faraji Goma Hadija)
+
+  def mount(socket) do
+    table =
+      TableQuery.new(page_size: 6, sort_by: "date", sort_dir: "desc", sort_keys: ~w(date amount))
+
+    {:ok, assign(socket, table: table, invoices: invoices())}
+  end
+
+  def handle_event("export", params, socket) do
+    %{table: table, invoices: invoices} = socket.assigns
+    rows = TableExport.rows(invoices, table, params, columns())
+    columns = TableExport.columns(columns(), table)
+    {:noreply, TableExport.push(socket, params, rows, columns, name: "invoices")}
+  end
+
+  def handle_event("sort", params, socket),
+    do: {:noreply, update(socket, :table, &TableQuery.sort(&1, params))}
+
+  def handle_event("page", params, socket),
+    do: {:noreply, update(socket, :table, &TableQuery.paginate(&1, params))}
+
+  def handle_event("select", params, socket),
+    do: {:noreply, update(socket, :table, &TableQuery.select(&1, params))}
+
+  def handle_event("filter", params, socket),
+    do: {:noreply, update(socket, :table, &TableQuery.filter(&1, params))}
+
+  def handle_event("view", params, socket),
+    do: {:noreply, update(socket, :table, &TableQuery.view(&1, params))}
+
+  # What stands in the file: the plain number and the date, where the page shows "TZS" and a badge.
+  defp columns do
+    [
+      %{key: "number", label: "Invoice"},
+      %{key: "customer", label: "Customer"},
+      %{key: "date", label: "Date"},
+      %{key: "paid", label: "Status", value: &status(&1.paid)},
+      %{key: "amount", label: "Amount"}
+    ]
+  end
+
+  defp invoices do
+    for n <- 1..32 do
+      %{
+        id: n,
+        number: "INV-#{1000 + n}",
+        customer: Enum.at(@customers, rem(n * 3, 8)),
+        date: Date.add(~D[2026-11-01], n),
+        paid: rem(n * 7, 4) != 0,
+        amount: rem(n * 7919, 90) * 2_500 + 15_000
+      }
+    end
+  end
+
+  defp status(true), do: "Paid"
+  defp status(false), do: "Waiting"
+
+  defp money(amount),
+    do: "TZS " <> (amount |> Integer.to_string() |> String.replace(~r/\B(?=(\d{3})+$)/, ","))
+
+  def render(assigns) do
+    ~H"""
+    <div id={@id} class="min-h-110 w-full p-6">
+      <.data_table
+        id="invoices-file"
+        label="Invoices"
+        rows={@invoices}
+        query={@table}
+        on_export="export"
+        on_view="view"
+        on_filter="filter"
+        on_sort="sort"
+        on_page="page"
+        on_select="select"
+        target={@myself}
+      >
+        <:col :let={i} label="Invoice" key="number" always>{i.number}</:col>
+        <:col :let={i} label="Customer" key="customer" filter="text">
+          {i.customer}
+        </:col>
+        <:col :let={i} label="Date" sort_key="date">
+          <span class="tabular-nums">{Date.to_iso8601(i.date)}</span>
+        </:col>
+        <:col :let={i} label="Status" key="paid">
+          <.badge variant={if i.paid, do: "outline", else: "secondary"}>{status(i.paid)}</.badge>
+        </:col>
+        <:col :let={i} label="Amount" sort_key="amount" align="end">
+          {money(i.amount)}
+        </:col>
+      </.data_table>
+    </div>
+    """
+  end
+end
+```
+
 ## Ipime
 
 ```elixir
