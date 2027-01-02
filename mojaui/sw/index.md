@@ -56,6 +56,7 @@ Toleo la awali kabisa. Majina bado yanaweza kubadilika.
 - [Drawer](/mojaui/sw/components/drawer.md): Paneli inayoingia kutoka ukingo wa skrini, inayoweza kuvutwa kuifunga, inayotulia kwenye urefu unaochagua, na inayotunza maudhui yake hai ikiwa wazi.
 - [Dropdown Menu](/mojaui/sw/components/dropdown_menu.md): Menyu ya vitendo inayofunguliwa kwa kitufe, yenye vichwa, makundi, mistari ya kutenganisha, njia za mkato, viungo na vipengee vya kufuta.
 - [Dropdown Menu Extras](/mojaui/sw/components/dropdown_menu_extras.md): Vipengee vya tiki, vya chaguo moja na menyu ndogo za menyu kunjuzi, na seva inaweza kuweka kilichochaguliwa.
+- [Emoji Picker](/mojaui/sw/components/emoji_picker.md): Emoji zote zenye utafutaji, makundi, rangi za ngozi na picha zako mwenyewe, kitufe kinachozifungua, na mitikio yenye idadi zake.
 - [Empty](/mojaui/sw/components/empty.md): Cha kuonyesha pale orodha au ukurasa hauna kitu bado: aikoni, kichwa, mstari wa maelezo na kitendo.
 - [Event Calendar](/mojaui/sw/components/event_calendar.md): Matukio katika mwezi, wiki, siku, orodha au safu, ambayo mtu anaweza kuyachagua, kuyahamisha, kuyarefusha na kuyachora.
 - [Field](/mojaui/sw/components/field.md): Kidhibiti cha fomu chenye lebo, maelezo na maandishi ya kosa, vilivyounganishwa kwa for, aria-describedby na aria-invalid.

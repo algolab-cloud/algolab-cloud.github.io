@@ -39,6 +39,7 @@ Every component in the library. Copy the ones you need into your app.
 - [Drawer](/mojaui/components/drawer.md): A sheet that slides in from an edge of the screen, can be dragged away, rests at the heights you choose, and keeps its content live while it is open.
 - [Dropdown Menu](/mojaui/components/dropdown_menu.md): A menu of actions opened from a button, with labels, groups, separators, shortcuts, links and destructive items.
 - [Dropdown Menu Extras](/mojaui/components/dropdown_menu_extras.md): Checkbox items, radio items and sub-menus for the dropdown menu, with the server able to set what is checked.
+- [Emoji Picker](/mojaui/components/emoji_picker.md): All emoji with search, groups, skin tones and your own pictures, a button that opens them, and reactions with their counts.
 - [Empty](/mojaui/components/empty.md): What to show when a list or a page has nothing in it yet: an icon, a title, a line of text and an action.
 - [Event Calendar](/mojaui/components/event_calendar.md): Events in a month, a week, a day, a list or lanes, which a person can choose, move, stretch and draw.
 - [Field](/mojaui/components/field.md): A form control with its label, description and error text, wired with for, aria-describedby and aria-invalid.

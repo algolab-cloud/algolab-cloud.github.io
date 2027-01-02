@@ -6,7 +6,11 @@ What has changed, in short. Nothing is released yet, so all of this is work towa
 
 ## Coming in the first release
 
-112 components, 32 blocks and 20 widgets.
+113 components, 32 blocks and 21 widgets.
+
+### An emoji picker
+
+- [emoji_picker](/mojaui/components/emoji_picker/) is new: search all emoji in English or Kiswahili, look through the groups, choose a skin tone, or add pictures of your own. Put one in a message, keep it in a form, or show reactions with their counts
 
 ### An image cropper
 
