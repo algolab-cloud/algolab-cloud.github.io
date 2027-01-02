@@ -1,0 +1,69 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"fmt"
+	"unicode/utf8"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openPromptInputForm() Example { return &promptInputForm{} }
+
+type promptInputForm struct {
+	question string
+	sent     bool
+}
+
+func (f *promptInputForm) handle(e *Event) {
+	q := e.get("chat[question]")
+	switch e.Name {
+	case "change":
+		f.question = q
+		f.sent = false
+	case "ask":
+		if utf8.RuneCountInString(q) <= 80 {
+			f.question = ""
+			f.sent = true
+		} else {
+			f.question = q
+		}
+	}
+}
+
+templ (f *promptInputForm) view() {
+	{{
+		left := 80 - utf8.RuneCountInString(f.question)
+		invalid := left < 0
+		statusCls := "text-muted-foreground"
+		if invalid {
+			statusCls = "text-destructive"
+		}
+	}}
+	<div id="example" class="grid w-full max-w-lg gap-2">
+		@ui.PromptInput(ui.PromptInputProps{
+			Control: ui.Control{
+				ID:      "example-ask",
+				Name:    "chat[question]",
+				Value:   f.question,
+				Invalid: invalid,
+			},
+			OnSubmit:    moja.Post("ask"),
+			OnChange:    moja.Post("change"),
+			Placeholder: "A short question",
+		})
+		<p id="example-left" role="status" class={ moja.CN("text-sm", statusCls) }>
+			if f.sent {
+				Sent.
+			} else if left < 0 {
+				{ fmt.Sprintf("Too long by %v", -left) }
+			} else if left <= 20 {
+				{ fmt.Sprintf("%v left", left) }
+			} else {
+				Up to 80 characters
+			}
+		</p>
+	</div>
+}

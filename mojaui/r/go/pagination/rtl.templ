@@ -1,0 +1,29 @@
+package main
+
+import (
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+templ paginationRtl() {
+	<div id="example" dir="rtl" lang="ar">
+		@ui.Pagination(ui.PaginationProps{Label: "الصفحات"}) {
+			@ui.PaginationContent(ui.PartProps{}) {
+				@ui.PaginationItem(ui.PartProps{}) {
+					@ui.PaginationPrevious(ui.PaginationNavProps{Href: "#previous", Label: "السابق"})
+				}
+				for n := 1; n <= 3; n++ {
+					@ui.PaginationItem(ui.PartProps{}) {
+						@ui.PaginationLink(ui.PaginationLinkProps{Href: "#page-" + strconv.Itoa(n), Current: n == 1}) {
+							{ strconv.Itoa(n) }
+						}
+					}
+				}
+				@ui.PaginationItem(ui.PartProps{}) {
+					@ui.PaginationNext(ui.PaginationNavProps{Href: "#next", Label: "التالي"})
+				}
+			}
+		}
+	</div>
+}

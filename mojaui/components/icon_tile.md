@@ -23,10 +23,42 @@ defmodule MyAppWeb.IconTileVariants do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ iconTileVariants() {
+	<div id="example" class="flex flex-wrap items-center gap-4 p-6">
+		@ui.IconTile(ui.IconTileProps{}) {
+			@ui.Icon(ui.IconProps{Name: "bell"})
+		}
+		@ui.IconTile(ui.IconTileProps{Variant: "raised"}) {
+			@ui.Icon(ui.IconProps{Name: "mail"})
+		}
+		@ui.IconTile(ui.IconTileProps{Variant: "soft"}) {
+			@ui.Icon(ui.IconProps{Name: "sparkles"})
+		}
+		@ui.IconTile(ui.IconTileProps{Variant: "solid"}) {
+			@ui.Icon(ui.IconProps{Name: "package"})
+		}
+		@ui.IconTile(ui.IconTileProps{Variant: "frame"}) {
+			@ui.Icon(ui.IconProps{Name: "layers"})
+		}
+	</div>
+}
+```
+
 ## Installation
 
 ```bash
 mix moja_ui.add icon_tile
+```
+
+Go:
+
+```bash
+go get github.com/algolab-cloud/mojaui/go@main
 ```
 
 ## Usage
@@ -79,6 +111,38 @@ defmodule MyAppWeb.IconTileTones do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ iconTileTones() {
+	<div id="example" class="flex flex-wrap items-center gap-4 p-6">
+		@ui.IconTile(ui.IconTileProps{Variant: "soft", Tone: "primary"}) {
+			@ui.Icon(ui.IconProps{Name: "star"})
+		}
+		@ui.IconTile(ui.IconTileProps{Variant: "soft", Tone: "success"}) {
+			@ui.Icon(ui.IconProps{Name: "circle-check"})
+		}
+		@ui.IconTile(ui.IconTileProps{Variant: "soft", Tone: "warning"}) {
+			@ui.Icon(ui.IconProps{Name: "triangle-alert"})
+		}
+		@ui.IconTile(ui.IconTileProps{Variant: "soft", Tone: "info"}) {
+			@ui.Icon(ui.IconProps{Name: "info"})
+		}
+		@ui.IconTile(ui.IconTileProps{Variant: "soft", Tone: "destructive"}) {
+			@ui.Icon(ui.IconProps{Name: "circle-x"})
+		}
+		@ui.IconTile(ui.IconTileProps{Variant: "solid", Tone: "success"}) {
+			@ui.Icon(ui.IconProps{Name: "check"})
+		}
+		@ui.IconTile(ui.IconTileProps{Variant: "solid", Tone: "destructive"}) {
+			@ui.Icon(ui.IconProps{Name: "x"})
+		}
+	</div>
+}
+```
+
 ### Sizes
 
 The icon and the corners grow with the tile.
@@ -100,6 +164,22 @@ defmodule MyAppWeb.IconTileSizes do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ iconTileSizes() {
+	<div id="example" class="flex flex-wrap items-center gap-4 p-6">
+		for _, size := range []string{"xs", "sm", "default", "lg", "xl"} {
+			@ui.IconTile(ui.IconTileProps{Size: size, Variant: "frame"}) {
+				@ui.Icon(ui.IconProps{Name: "credit-card"})
+			}
+		}
+	</div>
+}
 ```
 
 ### In a list
@@ -136,6 +216,35 @@ defmodule MyAppWeb.IconTileRows do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ iconTileRows() {
+	<ul id="example" class="grid w-full max-w-sm gap-4 p-6 text-sm">
+		<li class="flex items-center gap-3">
+			@ui.IconTile(ui.IconTileProps{Variant: "soft", Tone: "success"}) {
+				@ui.Icon(ui.IconProps{Name: "download"})
+			}
+			<div>
+				<p class="font-medium">Payment received</p>
+				<p class="text-muted-foreground">Added to the main account</p>
+			</div>
+		</li>
+		<li class="flex items-center gap-3">
+			@ui.IconTile(ui.IconTileProps{Variant: "soft", Tone: "warning"}) {
+				@ui.Icon(ui.IconProps{Name: "calendar"})
+			}
+			<div>
+				<p class="font-medium">Invoice due soon</p>
+				<p class="text-muted-foreground">Three days left</p>
+			</div>
+		</li>
+	</ul>
+}
+```
+
 ### Movement under the pointer
 
 A tile that grows, one whose icon turns, and one that follows its card.
@@ -166,6 +275,31 @@ defmodule MyAppWeb.IconTileHover do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ iconTileHover() {
+	<div id="example" class="flex flex-wrap items-center justify-center gap-6 p-6">
+		@ui.IconTile(ui.IconTileProps{Hover: "grow", Variant: "soft", Size: "lg"}) {
+			@ui.Icon(ui.IconProps{Name: "package"})
+		}
+		@ui.IconTile(ui.IconTileProps{Hover: "tilt", Variant: "soft", Size: "lg"}) {
+			@ui.Icon(ui.IconProps{Name: "bell"})
+		}
+		@ui.Card(ui.CardProps{Size: "sm", Variant: "outline"}) {
+			@ui.CardContent(ui.PartProps{Class: "flex items-center gap-3 text-sm"}) {
+				@ui.IconTile(ui.IconTileProps{Hover: "tilt"}) {
+					@ui.Icon(ui.IconProps{Name: "calendar"})
+				}
+				Invoice due soon
+			}
+		}
+	</div>
+}
+```
+
 ### Right to left
 
 The tile stands at the start of the row, on the right.
@@ -186,6 +320,21 @@ defmodule MyAppWeb.IconTileRtl do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ iconTileRTL() {
+	<div id="example" dir="rtl" class="flex items-center gap-3 p-6 text-sm">
+		@ui.IconTile(ui.IconTileProps{Variant: "frame"}) {
+			@ui.Icon(ui.IconProps{Name: "users"})
+		}
+		<span class="font-medium">Team</span>
+	</div>
+}
 ```
 
 ## About
@@ -226,6 +375,23 @@ The tile says nothing to a screen reader: put the meaning in the text beside it.
 | Slot | Attributes | Description |
 | --- | --- | --- |
 | `inner_block` (Required) |  | One icon, or one or two letters. |
+
+## API Reference (Go)
+
+### `ui.IconTile`
+
+`IconTile(p IconTileProps)`
+
+IconTile renders a small square that gives an icon a consistent size and surface.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `Variant` | `string` | outline (default), raised, soft, solid or frame. |
+| `Size` | `string` | xs, sm, default, lg or xl. |
+| `Tone` | `string` | Tone colours the tile with a theme token: primary, success, warning, info or destructive. For solid, only primary, success and destructive are valid. |
+| `Hover` | `string` | none (default), grow or tilt. |
+| `Class` | `string` | More classes. They win over its own. |
+| `Attrs` | `templ.Attributes` | More attributes of the element, such as `hx-get`. |
 
 ## Keyboard
 

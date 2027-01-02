@@ -48,6 +48,18 @@
     window.addEventListener("storage", (e) => {
       if (e.key === KEY && (e.newValue === "dark" || e.newValue === "light")) apply(e.newValue);
     });
+    // The code that the pages show: LiveView or Go.
+    const CODE = "moja-docs:code";
+    const choose = (code) => {
+      root.dataset.code = code === "go" ? "go" : "liveview";
+      window.dispatchEvent(new Event("moja-docs:code"));
+    };
+    try { choose(localStorage.getItem(CODE)); } catch (_) { choose(null); }
+    window.addEventListener("moja-docs:choose-code", (e) => {
+      choose(e.detail.code);
+      try { localStorage.setItem(CODE, root.dataset.code); } catch (_) {}
+    });
+    window.addEventListener("storage", (e) => { if (e.key === CODE) choose(e.newValue); });
     // The key of a shortcut is named as the machine names it.
     if (/Mac|iPhone|iPad/.test(navigator.platform)) root.setAttribute("data-mac", "");
     // The left navigation: back to where the reader left it, with the
@@ -67,9 +79,9 @@
   })();
 </script>
     <link rel="preload" as="font" type="font/woff2" href="/mojaui/fonts/inter-latin.woff2" crossorigin>
-    <link phx-track-static rel="stylesheet" href="/mojaui/assets/css/app-4e875b8286.css">
+    <link phx-track-static rel="stylesheet" href="/mojaui/assets/css/app-b9b3c684bc.css">
     
-    <script defer src="/mojaui/assets/js/static-1a147fdff1.js" data-echarts="/mojaui/assets/js/echarts-c7f1db78b2.js" data-rich-text="/mojaui/assets/js/rich_text-aec39e8490.js" data-emoji="/mojaui/assets/js/emoji-1ae38724a1.js"></script><script defer src="/mojaui/assets/js/site-ef30550353.js"></script><script defer src="/mojaui/assets/js/page-556-c367c98291.js"></script><script defer src="/mojaui/assets/js/page-561-ec32a442f6.js"></script>
+    <script defer src="/mojaui/assets/js/static-7264d75189.js" data-echarts="/mojaui/assets/js/echarts-c7f1db78b2.js" data-rich-text="/mojaui/assets/js/rich_text-aec39e8490.js" data-emoji="/mojaui/assets/js/emoji-1ae38724a1.js"></script><script defer src="/mojaui/assets/js/site-f3dded0fe6.js"></script><script defer src="/mojaui/assets/js/page-556-5efc537f92.js"></script><script defer src="/mojaui/assets/js/page-561-95fa3f4091.js"></script>
   <script>
   try {
     const theme = JSON.parse(localStorage.getItem("moja-docs:site-theme"));
@@ -523,6 +535,8 @@
     <h2 class="mb-1.5 px-2 text-xs font-medium text-muted-foreground">Guides</h2>
     <ul class="space-y-0.5">
       <li>
+        <a phx-r href="/mojaui/docs/go/" data-phx-link-state="push">Go and htmx</a>
+      </li><li>
         <a phx-r href="/mojaui/docs/dark-mode/" data-phx-link-state="push">Dark mode</a>
       </li><li>
         <a phx-r href="/mojaui/docs/rtl/" data-phx-link-state="push">Right to left</a>
@@ -1101,6 +1115,8 @@
     <h2 class="mb-1.5 px-2 text-xs font-medium text-muted-foreground">Guides</h2>
     <ul class="space-y-0.5">
       <li>
+        <a phx-r href="/mojaui/docs/go/" data-phx-link-state="push">Go and htmx</a>
+      </li><li>
         <a phx-r href="/mojaui/docs/dark-mode/" data-phx-link-state="push">Dark mode</a>
       </li><li>
         <a phx-r href="/mojaui/docs/rtl/" data-phx-link-state="push">Right to left</a>
@@ -1250,6 +1266,14 @@
     <div class="mt-8">
     <div phx-r class="space-y-12">
       <section id="preview" aria-label="Preview">
+        <div phx-r id="edition-switch" role="group" aria-label="Code for" phx-hook="MojaUIDocsWeb.DocComponents.CodeSwitch" data-code-switch class="flex h-9 w-fit items-center gap-0.5 rounded-lg bg-muted p-[3px] text-muted-foreground mb-4">
+  <button type="button" data-choice="liveview" aria-pressed="true" phx-click="[[&quot;dispatch&quot;,{&quot;detail&quot;:{&quot;code&quot;:&quot;liveview&quot;},&quot;event&quot;:&quot;moja-docs:choose-code&quot;}]]" class="inline-flex h-full items-center rounded-md px-3 text-sm font-medium hover:text-foreground">
+    LiveView
+  </button><button type="button" data-choice="go" aria-pressed="false" phx-click="[[&quot;dispatch&quot;,{&quot;detail&quot;:{&quot;code&quot;:&quot;go&quot;},&quot;event&quot;:&quot;moja-docs:choose-code&quot;}]]" class="inline-flex h-full items-center rounded-md px-3 text-sm font-medium hover:text-foreground">
+    Go
+  </button>
+</div>
+
         <div id="example-variants">
           <div phx-r class="rounded-xl border " data-example-frame>
   
@@ -1275,7 +1299,7 @@
 </span>
 </div>
   </div>
-  <div class="border-t">
+  <div class="border-t" data-edition="liveview">
     <div data-moja-part="0" phx-r id="code-variants" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
   
   <div id="code-variants-body" aria-hidden="true" inert class="h-28 overflow-hidden">
@@ -1319,15 +1343,59 @@
   </div>
 </div>
   </div>
+  <div class="border-t" data-edition="go">
+    <div data-moja-part="1" phx-r id="go-variants" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
+  
+  <div id="go-variants-body" aria-hidden="true" inert class="h-28 overflow-hidden">
+    
+    <figure phx-r id="go-variants-start" phx-hook="MojaUI.Components.CodeBlock.CodeBlock" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;data-copied&quot;,&quot;data-expanded&quot;,&quot;data-more-end&quot;]}]]" data-slot="code-block" data-copied-text="Code copied" data-failed-text="Could not copy" class="group/code-block relative m-0 min-w-0 overflow-hidden text-foreground max-sm:[&amp;&gt;[data-slot=code-block-pre]]:me-12 max-sm:[&amp;&gt;[data-slot=code-block-pre]]:pe-2 rounded-none bg-transparent [&amp;_[data-code-block-copy]]:hidden [&amp;_pre]:overflow-hidden">
+  
+  <button phx-r type="button" aria-label="Copy code" class="inline-flex shrink-0 items-center justify-center gap-2 text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-6 rounded-sm [&amp;_svg:not([class*=&#39;size-&#39;])]:size-3 absolute end-2 z-10 bg-muted top-3" data-slot="button" data-variant="ghost" data-size="icon-xs" data-code="package main
+
+import &quot;github.com/algolab-cloud/mojaui/go/ui&quot;" data-code-block-copy>
+  
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 group-data-[copied=true]/code-block:hidden" aria-hidden="true">
+  
+  <rect phx-r width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
+  <path phx-r d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
+
+</svg>
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 hidden group-data-[copied=true]/code-block:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+
+</button>
+  <pre id="go-variants-start-code" dir="ltr" data-slot="code-block-pre" tabindex="0" style="" class="m-0 overflow-x-auto bg-transparent font-mono outline-none focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring py-4 text-sm leading-6 group-data-more-end/code-block:mask-r-from-[calc(100%-2.5rem)]"><code data-slot="code-block-code" data-line-numbers="true" data-language="templ" style="--gutter: 2ch; counter-reset: line 0" class="block min-w-full w-max"><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]"><span class="hl-k">package</span><span class=""> main</span>
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]">
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]"><span class="hl-k">import</span><span class=""> </span><span class="hl-s">&quot;github.com/algolab-cloud/mojaui/go/ui&quot;</span>
+</span></code></pre>
+  
+  <span data-slot="code-block-status" role="status" aria-live="polite" class="sr-only" phx-update="ignore" id="go-variants-start-status"></span>
+</figure>
+
+  </div>
+  <div id="go-variants-foot" class="flex justify-center absolute inset-0 items-center bg-linear-to-t from-background/90 to-transparent">
+    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="go-variants-toggle" aria-label="View code: Variants" phx-click="toggle" phx-target="3" aria-expanded="false">
+  
+      View code
+    
+</button>
+  </div>
+</div>
+  </div>
 </div>
 
         </div>
       </section>
 
-      <section phx-r id="install" class="scroll-m-20">
-  <h2 class="scroll-m-20 font-semibold tracking-tight text-xl">
+      <section id="install" class="scroll-m-20">
+        <h2 class="scroll-m-20 font-semibold tracking-tight text-xl">
   <a phx-r href="#install" class="underline-offset-4 hover:underline">Installation</a>
 </h2>
+        <div data-edition="liveview">
+          <div phx-r>
   <div phx-r id="install-tabs" data-moja-id="install-tabs" class="contents" data-moja-root="attrs" data-moja-value="command" data-moja-open="false" data-moja-items="">
   
   <ui-tabs phx-r data-moja-el id="install-tabs-tabs" default-value="command" orientation="horizontal" activation="automatic" data-orientation="horizontal" class="group/tabs flex data-[orientation=horizontal]:flex-col mt-4 gap-4" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;role&quot;,&quot;aria-*&quot;,&quot;data-*&quot;,&quot;tabindex&quot;,&quot;popover&quot;,&quot;open&quot;,&quot;inert&quot;,&quot;hidden&quot;,&quot;style&quot;]}]]">
@@ -1397,7 +1465,7 @@
       Copy the source into <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">lib/my_app_web/components/ui/badge.ex</code>, and put your app&#39;s name in place of <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">MyAppWeb</code>:
     </p>
     <div class="mt-3 [&_[data-source-fold]]:rounded-xl">
-      <div data-moja-part="1" phx-r id="install-source" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
+      <div data-moja-part="2" phx-r id="install-source" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
   
   <div id="install-source-body" aria-hidden="true" inert class="h-28 overflow-hidden">
     
@@ -1430,7 +1498,7 @@
 
   </div>
   <div id="install-source-foot" class="flex justify-center absolute inset-0 items-center bg-linear-to-t from-background/90 to-transparent">
-    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="install-source-toggle" aria-label="View code: badge.ex" phx-click="toggle" phx-target="3" aria-expanded="false">
+    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="install-source-toggle" aria-label="View code: badge.ex" phx-click="toggle" phx-target="4" aria-expanded="false">
   
       View code
     
@@ -1476,17 +1544,74 @@
 </div>
   
   
-</section>
+</div>
+        </div>
+        <div id="install-go" data-edition="go" class="mt-4 grid grid-cols-1 gap-4">
+          <figure phx-r id="install-go-command" phx-hook="MojaUI.Components.CodeBlock.CodeBlock" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;data-copied&quot;,&quot;data-expanded&quot;,&quot;data-more-end&quot;]}]]" data-slot="code-block" data-copied-text="Code copied" data-failed-text="Could not copy" class="group/code-block relative m-0 min-w-0 overflow-hidden rounded-lg bg-muted/60 text-foreground max-sm:[&amp;&gt;[data-slot=code-block-pre]]:me-12 max-sm:[&amp;&gt;[data-slot=code-block-pre]]:pe-2">
+  
+  <button phx-r type="button" aria-label="Copy code" class="inline-flex shrink-0 items-center justify-center gap-2 text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-6 rounded-sm [&amp;_svg:not([class*=&#39;size-&#39;])]:size-3 absolute end-2 z-10 bg-muted top-3" data-slot="button" data-variant="ghost" data-size="icon-xs" data-code="go get github.com/algolab-cloud/mojaui/go@main" data-code-block-copy>
+  
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 group-data-[copied=true]/code-block:hidden" aria-hidden="true">
+  
+  <rect phx-r width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
+  <path phx-r d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
 
-      <section id="usage-text">
-        <div phx-r class="wrap-break-word ">
+</svg>
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 hidden group-data-[copied=true]/code-block:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+
+</button>
+  <pre id="install-go-command-code" dir="ltr" data-slot="code-block-pre" tabindex="0" style="" class="m-0 overflow-x-auto bg-transparent font-mono outline-none focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring py-4 text-sm leading-6 group-data-more-end/code-block:mask-r-from-[calc(100%-2.5rem)]"><code data-slot="code-block-code" data-language="bash" style="--gutter: 2ch; counter-reset: line 0" class="block min-w-full w-max"><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-4 pe-12"><span class="hl-f">go</span><span class=""> get github.com/algolab-cloud/mojaui/go@main</span>
+</span></code></pre>
+  
+  <span data-slot="code-block-status" role="status" aria-live="polite" class="sr-only" phx-update="ignore" id="install-go-command-status"></span>
+</figure>
+
+          <p class="leading-7">
+            Once for all components. What else an app needs, and how it answers events, is in the guide:
+            <a phx-r href="/mojaui/docs/go/" data-phx-link-state="push" class="font-medium underline underline-offset-4">
+              Go and htmx
+            </a>
+          </p>
+          <figure phx-r id="install-go-import" phx-hook="MojaUI.Components.CodeBlock.CodeBlock" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;data-copied&quot;,&quot;data-expanded&quot;,&quot;data-more-end&quot;]}]]" data-slot="code-block" data-copied-text="Code copied" data-failed-text="Could not copy" class="group/code-block relative m-0 min-w-0 overflow-hidden rounded-lg bg-muted/60 text-foreground max-sm:[&amp;&gt;[data-slot=code-block-pre]]:me-12 max-sm:[&amp;&gt;[data-slot=code-block-pre]]:pe-2">
+  
+  <button phx-r type="button" aria-label="Copy code" class="inline-flex shrink-0 items-center justify-center gap-2 text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-6 rounded-sm [&amp;_svg:not([class*=&#39;size-&#39;])]:size-3 absolute end-2 z-10 bg-muted top-3" data-slot="button" data-variant="ghost" data-size="icon-xs" data-code="import &quot;github.com/algolab-cloud/mojaui/go/ui&quot;" data-code-block-copy>
+  
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 group-data-[copied=true]/code-block:hidden" aria-hidden="true">
+  
+  <rect phx-r width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
+  <path phx-r d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
+
+</svg>
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 hidden group-data-[copied=true]/code-block:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+
+</button>
+  <pre id="install-go-import-code" dir="ltr" data-slot="code-block-pre" tabindex="0" style="" class="m-0 overflow-x-auto bg-transparent font-mono outline-none focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring py-4 text-sm leading-6 group-data-more-end/code-block:mask-r-from-[calc(100%-2.5rem)]"><code data-slot="code-block-code" data-language="go" style="--gutter: 2ch; counter-reset: line 0" class="block min-w-full w-max"><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-4 pe-12"><span class="hl-k">import</span><span class=""> </span><span class="hl-s">&quot;github.com/algolab-cloud/mojaui/go/ui&quot;</span>
+</span></code></pre>
+  
+  <span data-slot="code-block-status" role="status" aria-live="polite" class="sr-only" phx-update="ignore" id="install-go-import-status"></span>
+</figure>
+
+        </div>
+      </section>
+
+      <section id="usage-text" class="space-y-10">
+        <div data-edition="liveview">
+          <div phx-r class="wrap-break-word ">
   
     
         <h2 id="usage" class="scroll-m-20 text-xl font-semibold tracking-tight mt-10 first:mt-0"><a href="#usage" class="underline-offset-4 hover:underline">Usage</a></h2>
     
   
     
-        <figure phx-r id="usage-code-1" phx-hook="MojaUI.Components.CodeBlock.CodeBlock" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;data-copied&quot;,&quot;data-expanded&quot;,&quot;data-more-end&quot;]}]]" data-slot="code-block" data-copied-text="Code copied" data-failed-text="Could not copy" class="group/code-block relative m-0 min-w-0 overflow-hidden rounded-lg bg-muted/60 text-foreground max-sm:[&amp;&gt;[data-slot=code-block-pre]]:me-12 max-sm:[&amp;&gt;[data-slot=code-block-pre]]:pe-2 mt-5">
+        <figure phx-r id="usage-part-0-code-1" phx-hook="MojaUI.Components.CodeBlock.CodeBlock" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;data-copied&quot;,&quot;data-expanded&quot;,&quot;data-more-end&quot;]}]]" data-slot="code-block" data-copied-text="Code copied" data-failed-text="Could not copy" class="group/code-block relative m-0 min-w-0 overflow-hidden rounded-lg bg-muted/60 text-foreground max-sm:[&amp;&gt;[data-slot=code-block-pre]]:me-12 max-sm:[&amp;&gt;[data-slot=code-block-pre]]:pe-2 mt-5">
   
   <button phx-r type="button" aria-label="Copy code" class="inline-flex shrink-0 items-center justify-center gap-2 text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-6 rounded-sm [&amp;_svg:not([class*=&#39;size-&#39;])]:size-3 absolute end-2 z-10 bg-muted top-3" data-slot="button" data-variant="ghost" data-size="icon-xs" data-code="&lt;.badge variant=&quot;secondary&quot;&gt;Draft&lt;/.badge&gt;" data-code-block-copy>
   
@@ -1503,10 +1628,10 @@
 </svg>
 
 </button>
-  <pre id="usage-code-1-code" dir="ltr" data-slot="code-block-pre" tabindex="0" style="" class="m-0 overflow-x-auto bg-transparent font-mono outline-none focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring py-4 text-sm leading-6 group-data-more-end/code-block:mask-r-from-[calc(100%-2.5rem)]"><code data-slot="code-block-code" data-language="heex" style="--gutter: 2ch; counter-reset: line 0" class="block min-w-full w-max"><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-4 pe-12"><span class="hl-t">&lt;.badge</span><span class=""> </span><span class="hl-f">variant</span><span class="">=</span><span class="hl-s">&quot;secondary&quot;</span><span class="hl-t">&gt;</span><span class="">Draft</span><span class="hl-t">&lt;/.badge&gt;</span>
+  <pre id="usage-part-0-code-1-code" dir="ltr" data-slot="code-block-pre" tabindex="0" style="" class="m-0 overflow-x-auto bg-transparent font-mono outline-none focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring py-4 text-sm leading-6 group-data-more-end/code-block:mask-r-from-[calc(100%-2.5rem)]"><code data-slot="code-block-code" data-language="heex" style="--gutter: 2ch; counter-reset: line 0" class="block min-w-full w-max"><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-4 pe-12"><span class="hl-t">&lt;.badge</span><span class=""> </span><span class="hl-f">variant</span><span class="">=</span><span class="hl-s">&quot;secondary&quot;</span><span class="hl-t">&gt;</span><span class="">Draft</span><span class="hl-t">&lt;/.badge&gt;</span>
 </span></code></pre>
   
-  <span data-slot="code-block-status" role="status" aria-live="polite" class="sr-only" phx-update="ignore" id="usage-code-1-status"></span>
+  <span data-slot="code-block-status" role="status" aria-live="polite" class="sr-only" phx-update="ignore" id="usage-part-0-code-1-status"></span>
 </figure>
 
       
@@ -1514,6 +1639,10 @@
     
         <p class="mt-5 leading-7 first:mt-0">With <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">navigate</code>, <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">patch</code> or <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">href</code> the badge is a link.</p>
     
+  
+</div>
+        </div><div>
+          <div phx-r class="wrap-break-word ">
   
     
         <h2 id="accessibility" class="scroll-m-20 text-xl font-semibold tracking-tight mt-10 first:mt-0"><a href="#accessibility" class="underline-offset-4 hover:underline">Accessibility</a></h2>
@@ -1532,6 +1661,7 @@
     
   
 </div>
+        </div>
       </section>
 
       <section id="examples" class="scroll-m-20 space-y-10">
@@ -1576,8 +1706,8 @@
 </span>
 </div>
   </div>
-  <div class="border-t">
-    <div data-moja-part="2" phx-r id="code-icon" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
+  <div class="border-t" data-edition="liveview">
+    <div data-moja-part="3" phx-r id="code-icon" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
   
   <div id="code-icon-body" aria-hidden="true" inert class="h-28 overflow-hidden">
     
@@ -1612,7 +1742,49 @@
 
   </div>
   <div id="code-icon-foot" class="flex justify-center absolute inset-0 items-center bg-linear-to-t from-background/90 to-transparent">
-    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="code-icon-toggle" aria-label="View code: With an icon" phx-click="toggle" phx-target="5" aria-expanded="false">
+    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="code-icon-toggle" aria-label="View code: With an icon" phx-click="toggle" phx-target="6" aria-expanded="false">
+  
+      View code
+    
+</button>
+  </div>
+</div>
+  </div>
+  <div class="border-t" data-edition="go">
+    <div data-moja-part="4" phx-r id="go-icon" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
+  
+  <div id="go-icon-body" aria-hidden="true" inert class="h-28 overflow-hidden">
+    
+    <figure phx-r id="go-icon-start" phx-hook="MojaUI.Components.CodeBlock.CodeBlock" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;data-copied&quot;,&quot;data-expanded&quot;,&quot;data-more-end&quot;]}]]" data-slot="code-block" data-copied-text="Code copied" data-failed-text="Could not copy" class="group/code-block relative m-0 min-w-0 overflow-hidden text-foreground max-sm:[&amp;&gt;[data-slot=code-block-pre]]:me-12 max-sm:[&amp;&gt;[data-slot=code-block-pre]]:pe-2 rounded-none bg-transparent [&amp;_[data-code-block-copy]]:hidden [&amp;_pre]:overflow-hidden">
+  
+  <button phx-r type="button" aria-label="Copy code" class="inline-flex shrink-0 items-center justify-center gap-2 text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-6 rounded-sm [&amp;_svg:not([class*=&#39;size-&#39;])]:size-3 absolute end-2 z-10 bg-muted top-3" data-slot="button" data-variant="ghost" data-size="icon-xs" data-code="package main
+
+import &quot;github.com/algolab-cloud/mojaui/go/ui&quot;" data-code-block-copy>
+  
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 group-data-[copied=true]/code-block:hidden" aria-hidden="true">
+  
+  <rect phx-r width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
+  <path phx-r d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
+
+</svg>
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 hidden group-data-[copied=true]/code-block:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+
+</button>
+  <pre id="go-icon-start-code" dir="ltr" data-slot="code-block-pre" tabindex="0" style="" class="m-0 overflow-x-auto bg-transparent font-mono outline-none focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring py-4 text-sm leading-6 group-data-more-end/code-block:mask-r-from-[calc(100%-2.5rem)]"><code data-slot="code-block-code" data-line-numbers="true" data-language="templ" style="--gutter: 2ch; counter-reset: line 0" class="block min-w-full w-max"><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]"><span class="hl-k">package</span><span class=""> main</span>
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]">
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]"><span class="hl-k">import</span><span class=""> </span><span class="hl-s">&quot;github.com/algolab-cloud/mojaui/go/ui&quot;</span>
+</span></code></pre>
+  
+  <span data-slot="code-block-status" role="status" aria-live="polite" class="sr-only" phx-update="ignore" id="go-icon-start-status"></span>
+</figure>
+
+  </div>
+  <div id="go-icon-foot" class="flex justify-center absolute inset-0 items-center bg-linear-to-t from-background/90 to-transparent">
+    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="go-icon-toggle" aria-label="View code: With an icon" phx-click="toggle" phx-target="7" aria-expanded="false">
   
       View code
     
@@ -1660,8 +1832,8 @@
 </span>
 </div>
   </div>
-  <div class="border-t">
-    <div data-moja-part="3" phx-r id="code-with_spinner" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
+  <div class="border-t" data-edition="liveview">
+    <div data-moja-part="5" phx-r id="code-with_spinner" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
   
   <div id="code-with_spinner-body" aria-hidden="true" inert class="h-28 overflow-hidden">
     
@@ -1696,7 +1868,49 @@
 
   </div>
   <div id="code-with_spinner-foot" class="flex justify-center absolute inset-0 items-center bg-linear-to-t from-background/90 to-transparent">
-    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="code-with_spinner-toggle" aria-label="View code: With a spinner" phx-click="toggle" phx-target="7" aria-expanded="false">
+    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="code-with_spinner-toggle" aria-label="View code: With a spinner" phx-click="toggle" phx-target="9" aria-expanded="false">
+  
+      View code
+    
+</button>
+  </div>
+</div>
+  </div>
+  <div class="border-t" data-edition="go">
+    <div data-moja-part="6" phx-r id="go-with_spinner" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
+  
+  <div id="go-with_spinner-body" aria-hidden="true" inert class="h-28 overflow-hidden">
+    
+    <figure phx-r id="go-with_spinner-start" phx-hook="MojaUI.Components.CodeBlock.CodeBlock" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;data-copied&quot;,&quot;data-expanded&quot;,&quot;data-more-end&quot;]}]]" data-slot="code-block" data-copied-text="Code copied" data-failed-text="Could not copy" class="group/code-block relative m-0 min-w-0 overflow-hidden text-foreground max-sm:[&amp;&gt;[data-slot=code-block-pre]]:me-12 max-sm:[&amp;&gt;[data-slot=code-block-pre]]:pe-2 rounded-none bg-transparent [&amp;_[data-code-block-copy]]:hidden [&amp;_pre]:overflow-hidden">
+  
+  <button phx-r type="button" aria-label="Copy code" class="inline-flex shrink-0 items-center justify-center gap-2 text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-6 rounded-sm [&amp;_svg:not([class*=&#39;size-&#39;])]:size-3 absolute end-2 z-10 bg-muted top-3" data-slot="button" data-variant="ghost" data-size="icon-xs" data-code="package main
+
+import &quot;github.com/algolab-cloud/mojaui/go/ui&quot;" data-code-block-copy>
+  
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 group-data-[copied=true]/code-block:hidden" aria-hidden="true">
+  
+  <rect phx-r width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
+  <path phx-r d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
+
+</svg>
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 hidden group-data-[copied=true]/code-block:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+
+</button>
+  <pre id="go-with_spinner-start-code" dir="ltr" data-slot="code-block-pre" tabindex="0" style="" class="m-0 overflow-x-auto bg-transparent font-mono outline-none focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring py-4 text-sm leading-6 group-data-more-end/code-block:mask-r-from-[calc(100%-2.5rem)]"><code data-slot="code-block-code" data-line-numbers="true" data-language="templ" style="--gutter: 2ch; counter-reset: line 0" class="block min-w-full w-max"><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]"><span class="hl-k">package</span><span class=""> main</span>
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]">
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]"><span class="hl-k">import</span><span class=""> </span><span class="hl-s">&quot;github.com/algolab-cloud/mojaui/go/ui&quot;</span>
+</span></code></pre>
+  
+  <span data-slot="code-block-status" role="status" aria-live="polite" class="sr-only" phx-update="ignore" id="go-with_spinner-start-status"></span>
+</figure>
+
+  </div>
+  <div id="go-with_spinner-foot" class="flex justify-center absolute inset-0 items-center bg-linear-to-t from-background/90 to-transparent">
+    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="go-with_spinner-toggle" aria-label="View code: With a spinner" phx-click="toggle" phx-target="10" aria-expanded="false">
   
       View code
     
@@ -1730,8 +1944,8 @@
 </a>
 </div>
   </div>
-  <div class="border-t">
-    <div data-moja-part="4" phx-r id="code-link" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
+  <div class="border-t" data-edition="liveview">
+    <div data-moja-part="7" phx-r id="code-link" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
   
   <div id="code-link-body" aria-hidden="true" inert class="h-28 overflow-hidden">
     
@@ -1766,7 +1980,49 @@
 
   </div>
   <div id="code-link-foot" class="flex justify-center absolute inset-0 items-center bg-linear-to-t from-background/90 to-transparent">
-    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="code-link-toggle" aria-label="View code: As a link" phx-click="toggle" phx-target="9" aria-expanded="false">
+    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="code-link-toggle" aria-label="View code: As a link" phx-click="toggle" phx-target="12" aria-expanded="false">
+  
+      View code
+    
+</button>
+  </div>
+</div>
+  </div>
+  <div class="border-t" data-edition="go">
+    <div data-moja-part="8" phx-r id="go-link" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
+  
+  <div id="go-link-body" aria-hidden="true" inert class="h-28 overflow-hidden">
+    
+    <figure phx-r id="go-link-start" phx-hook="MojaUI.Components.CodeBlock.CodeBlock" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;data-copied&quot;,&quot;data-expanded&quot;,&quot;data-more-end&quot;]}]]" data-slot="code-block" data-copied-text="Code copied" data-failed-text="Could not copy" class="group/code-block relative m-0 min-w-0 overflow-hidden text-foreground max-sm:[&amp;&gt;[data-slot=code-block-pre]]:me-12 max-sm:[&amp;&gt;[data-slot=code-block-pre]]:pe-2 rounded-none bg-transparent [&amp;_[data-code-block-copy]]:hidden [&amp;_pre]:overflow-hidden">
+  
+  <button phx-r type="button" aria-label="Copy code" class="inline-flex shrink-0 items-center justify-center gap-2 text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-6 rounded-sm [&amp;_svg:not([class*=&#39;size-&#39;])]:size-3 absolute end-2 z-10 bg-muted top-3" data-slot="button" data-variant="ghost" data-size="icon-xs" data-code="package main
+
+import &quot;github.com/algolab-cloud/mojaui/go/ui&quot;" data-code-block-copy>
+  
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 group-data-[copied=true]/code-block:hidden" aria-hidden="true">
+  
+  <rect phx-r width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
+  <path phx-r d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
+
+</svg>
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 hidden group-data-[copied=true]/code-block:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+
+</button>
+  <pre id="go-link-start-code" dir="ltr" data-slot="code-block-pre" tabindex="0" style="" class="m-0 overflow-x-auto bg-transparent font-mono outline-none focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring py-4 text-sm leading-6 group-data-more-end/code-block:mask-r-from-[calc(100%-2.5rem)]"><code data-slot="code-block-code" data-line-numbers="true" data-language="templ" style="--gutter: 2ch; counter-reset: line 0" class="block min-w-full w-max"><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]"><span class="hl-k">package</span><span class=""> main</span>
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]">
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]"><span class="hl-k">import</span><span class=""> </span><span class="hl-s">&quot;github.com/algolab-cloud/mojaui/go/ui&quot;</span>
+</span></code></pre>
+  
+  <span data-slot="code-block-status" role="status" aria-live="polite" class="sr-only" phx-update="ignore" id="go-link-start-status"></span>
+</figure>
+
+  </div>
+  <div id="go-link-foot" class="flex justify-center absolute inset-0 items-center bg-linear-to-t from-background/90 to-transparent">
+    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="go-link-toggle" aria-label="View code: As a link" phx-click="toggle" phx-target="13" aria-expanded="false">
   
       View code
     
@@ -1830,8 +2086,8 @@
 </span>
 </div>
   </div>
-  <div class="border-t">
-    <div data-moja-part="5" phx-r id="code-custom_colors" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
+  <div class="border-t" data-edition="liveview">
+    <div data-moja-part="9" phx-r id="code-custom_colors" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
   
   <div id="code-custom_colors-body" aria-hidden="true" inert class="h-28 overflow-hidden">
     
@@ -1866,7 +2122,49 @@
 
   </div>
   <div id="code-custom_colors-foot" class="flex justify-center absolute inset-0 items-center bg-linear-to-t from-background/90 to-transparent">
-    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="code-custom_colors-toggle" aria-label="View code: Status colours" phx-click="toggle" phx-target="11" aria-expanded="false">
+    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="code-custom_colors-toggle" aria-label="View code: Status colours" phx-click="toggle" phx-target="15" aria-expanded="false">
+  
+      View code
+    
+</button>
+  </div>
+</div>
+  </div>
+  <div class="border-t" data-edition="go">
+    <div data-moja-part="10" phx-r id="go-custom_colors" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
+  
+  <div id="go-custom_colors-body" aria-hidden="true" inert class="h-28 overflow-hidden">
+    
+    <figure phx-r id="go-custom_colors-start" phx-hook="MojaUI.Components.CodeBlock.CodeBlock" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;data-copied&quot;,&quot;data-expanded&quot;,&quot;data-more-end&quot;]}]]" data-slot="code-block" data-copied-text="Code copied" data-failed-text="Could not copy" class="group/code-block relative m-0 min-w-0 overflow-hidden text-foreground max-sm:[&amp;&gt;[data-slot=code-block-pre]]:me-12 max-sm:[&amp;&gt;[data-slot=code-block-pre]]:pe-2 rounded-none bg-transparent [&amp;_[data-code-block-copy]]:hidden [&amp;_pre]:overflow-hidden">
+  
+  <button phx-r type="button" aria-label="Copy code" class="inline-flex shrink-0 items-center justify-center gap-2 text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-6 rounded-sm [&amp;_svg:not([class*=&#39;size-&#39;])]:size-3 absolute end-2 z-10 bg-muted top-3" data-slot="button" data-variant="ghost" data-size="icon-xs" data-code="package main
+
+import &quot;github.com/algolab-cloud/mojaui/go/ui&quot;" data-code-block-copy>
+  
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 group-data-[copied=true]/code-block:hidden" aria-hidden="true">
+  
+  <rect phx-r width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
+  <path phx-r d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
+
+</svg>
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 hidden group-data-[copied=true]/code-block:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+
+</button>
+  <pre id="go-custom_colors-start-code" dir="ltr" data-slot="code-block-pre" tabindex="0" style="" class="m-0 overflow-x-auto bg-transparent font-mono outline-none focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring py-4 text-sm leading-6 group-data-more-end/code-block:mask-r-from-[calc(100%-2.5rem)]"><code data-slot="code-block-code" data-line-numbers="true" data-language="templ" style="--gutter: 2ch; counter-reset: line 0" class="block min-w-full w-max"><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]"><span class="hl-k">package</span><span class=""> main</span>
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]">
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]"><span class="hl-k">import</span><span class=""> </span><span class="hl-s">&quot;github.com/algolab-cloud/mojaui/go/ui&quot;</span>
+</span></code></pre>
+  
+  <span data-slot="code-block-status" role="status" aria-live="polite" class="sr-only" phx-update="ignore" id="go-custom_colors-start-status"></span>
+</figure>
+
+  </div>
+  <div id="go-custom_colors-foot" class="flex justify-center absolute inset-0 items-center bg-linear-to-t from-background/90 to-transparent">
+    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="go-custom_colors-toggle" aria-label="View code: Status colours" phx-click="toggle" phx-target="16" aria-expanded="false">
   
       View code
     
@@ -1907,8 +2205,8 @@
 </span>
 </div>
   </div>
-  <div class="border-t">
-    <div data-moja-part="6" phx-r id="code-dot" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
+  <div class="border-t" data-edition="liveview">
+    <div data-moja-part="11" phx-r id="code-dot" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
   
   <div id="code-dot-body" aria-hidden="true" inert class="h-28 overflow-hidden">
     
@@ -1943,7 +2241,49 @@
 
   </div>
   <div id="code-dot-foot" class="flex justify-center absolute inset-0 items-center bg-linear-to-t from-background/90 to-transparent">
-    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="code-dot-toggle" aria-label="View code: With a dot" phx-click="toggle" phx-target="13" aria-expanded="false">
+    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="code-dot-toggle" aria-label="View code: With a dot" phx-click="toggle" phx-target="18" aria-expanded="false">
+  
+      View code
+    
+</button>
+  </div>
+</div>
+  </div>
+  <div class="border-t" data-edition="go">
+    <div data-moja-part="12" phx-r id="go-dot" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
+  
+  <div id="go-dot-body" aria-hidden="true" inert class="h-28 overflow-hidden">
+    
+    <figure phx-r id="go-dot-start" phx-hook="MojaUI.Components.CodeBlock.CodeBlock" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;data-copied&quot;,&quot;data-expanded&quot;,&quot;data-more-end&quot;]}]]" data-slot="code-block" data-copied-text="Code copied" data-failed-text="Could not copy" class="group/code-block relative m-0 min-w-0 overflow-hidden text-foreground max-sm:[&amp;&gt;[data-slot=code-block-pre]]:me-12 max-sm:[&amp;&gt;[data-slot=code-block-pre]]:pe-2 rounded-none bg-transparent [&amp;_[data-code-block-copy]]:hidden [&amp;_pre]:overflow-hidden">
+  
+  <button phx-r type="button" aria-label="Copy code" class="inline-flex shrink-0 items-center justify-center gap-2 text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-6 rounded-sm [&amp;_svg:not([class*=&#39;size-&#39;])]:size-3 absolute end-2 z-10 bg-muted top-3" data-slot="button" data-variant="ghost" data-size="icon-xs" data-code="package main
+
+import &quot;github.com/algolab-cloud/mojaui/go/ui&quot;" data-code-block-copy>
+  
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 group-data-[copied=true]/code-block:hidden" aria-hidden="true">
+  
+  <rect phx-r width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
+  <path phx-r d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
+
+</svg>
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 hidden group-data-[copied=true]/code-block:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+
+</button>
+  <pre id="go-dot-start-code" dir="ltr" data-slot="code-block-pre" tabindex="0" style="" class="m-0 overflow-x-auto bg-transparent font-mono outline-none focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring py-4 text-sm leading-6 group-data-more-end/code-block:mask-r-from-[calc(100%-2.5rem)]"><code data-slot="code-block-code" data-line-numbers="true" data-language="templ" style="--gutter: 2ch; counter-reset: line 0" class="block min-w-full w-max"><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]"><span class="hl-k">package</span><span class=""> main</span>
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]">
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]"><span class="hl-k">import</span><span class=""> </span><span class="hl-s">&quot;github.com/algolab-cloud/mojaui/go/ui&quot;</span>
+</span></code></pre>
+  
+  <span data-slot="code-block-status" role="status" aria-live="polite" class="sr-only" phx-update="ignore" id="go-dot-start-status"></span>
+</figure>
+
+  </div>
+  <div id="go-dot-foot" class="flex justify-center absolute inset-0 items-center bg-linear-to-t from-background/90 to-transparent">
+    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="go-dot-toggle" aria-label="View code: With a dot" phx-click="toggle" phx-target="19" aria-expanded="false">
   
       View code
     
@@ -1975,8 +2315,8 @@
 </a>
 </div>
   </div>
-  <div class="border-t">
-    <div data-moja-part="7" phx-r id="code-hover" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
+  <div class="border-t" data-edition="liveview">
+    <div data-moja-part="13" phx-r id="code-hover" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
   
   <div id="code-hover-body" aria-hidden="true" inert class="h-28 overflow-hidden">
     
@@ -2011,7 +2351,49 @@
 
   </div>
   <div id="code-hover-foot" class="flex justify-center absolute inset-0 items-center bg-linear-to-t from-background/90 to-transparent">
-    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="code-hover-toggle" aria-label="View code: Movement under the pointer" phx-click="toggle" phx-target="15" aria-expanded="false">
+    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="code-hover-toggle" aria-label="View code: Movement under the pointer" phx-click="toggle" phx-target="21" aria-expanded="false">
+  
+      View code
+    
+</button>
+  </div>
+</div>
+  </div>
+  <div class="border-t" data-edition="go">
+    <div data-moja-part="14" phx-r id="go-hover" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
+  
+  <div id="go-hover-body" aria-hidden="true" inert class="h-28 overflow-hidden">
+    
+    <figure phx-r id="go-hover-start" phx-hook="MojaUI.Components.CodeBlock.CodeBlock" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;data-copied&quot;,&quot;data-expanded&quot;,&quot;data-more-end&quot;]}]]" data-slot="code-block" data-copied-text="Code copied" data-failed-text="Could not copy" class="group/code-block relative m-0 min-w-0 overflow-hidden text-foreground max-sm:[&amp;&gt;[data-slot=code-block-pre]]:me-12 max-sm:[&amp;&gt;[data-slot=code-block-pre]]:pe-2 rounded-none bg-transparent [&amp;_[data-code-block-copy]]:hidden [&amp;_pre]:overflow-hidden">
+  
+  <button phx-r type="button" aria-label="Copy code" class="inline-flex shrink-0 items-center justify-center gap-2 text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-6 rounded-sm [&amp;_svg:not([class*=&#39;size-&#39;])]:size-3 absolute end-2 z-10 bg-muted top-3" data-slot="button" data-variant="ghost" data-size="icon-xs" data-code="package main
+
+import &quot;github.com/algolab-cloud/mojaui/go/ui&quot;" data-code-block-copy>
+  
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 group-data-[copied=true]/code-block:hidden" aria-hidden="true">
+  
+  <rect phx-r width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
+  <path phx-r d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
+
+</svg>
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 hidden group-data-[copied=true]/code-block:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+
+</button>
+  <pre id="go-hover-start-code" dir="ltr" data-slot="code-block-pre" tabindex="0" style="" class="m-0 overflow-x-auto bg-transparent font-mono outline-none focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring py-4 text-sm leading-6 group-data-more-end/code-block:mask-r-from-[calc(100%-2.5rem)]"><code data-slot="code-block-code" data-line-numbers="true" data-language="templ" style="--gutter: 2ch; counter-reset: line 0" class="block min-w-full w-max"><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]"><span class="hl-k">package</span><span class=""> main</span>
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]">
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]"><span class="hl-k">import</span><span class=""> </span><span class="hl-s">&quot;github.com/algolab-cloud/mojaui/go/ui&quot;</span>
+</span></code></pre>
+  
+  <span data-slot="code-block-status" role="status" aria-live="polite" class="sr-only" phx-update="ignore" id="go-hover-start-status"></span>
+</figure>
+
+  </div>
+  <div id="go-hover-foot" class="flex justify-center absolute inset-0 items-center bg-linear-to-t from-background/90 to-transparent">
+    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="go-hover-toggle" aria-label="View code: Movement under the pointer" phx-click="toggle" phx-target="22" aria-expanded="false">
   
       View code
     
@@ -2046,8 +2428,8 @@
 </span>
 </div>
   </div>
-  <div class="border-t">
-    <div data-moja-part="8" phx-r id="code-rtl" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
+  <div class="border-t" data-edition="liveview">
+    <div data-moja-part="15" phx-r id="code-rtl" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
   
   <div id="code-rtl-body" aria-hidden="true" inert class="h-28 overflow-hidden">
     
@@ -2082,7 +2464,49 @@
 
   </div>
   <div id="code-rtl-foot" class="flex justify-center absolute inset-0 items-center bg-linear-to-t from-background/90 to-transparent">
-    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="code-rtl-toggle" aria-label="View code: Right to left" phx-click="toggle" phx-target="17" aria-expanded="false">
+    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="code-rtl-toggle" aria-label="View code: Right to left" phx-click="toggle" phx-target="24" aria-expanded="false">
+  
+      View code
+    
+</button>
+  </div>
+</div>
+  </div>
+  <div class="border-t" data-edition="go">
+    <div data-moja-part="16" phx-r id="go-rtl" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
+  
+  <div id="go-rtl-body" aria-hidden="true" inert class="h-28 overflow-hidden">
+    
+    <figure phx-r id="go-rtl-start" phx-hook="MojaUI.Components.CodeBlock.CodeBlock" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;data-copied&quot;,&quot;data-expanded&quot;,&quot;data-more-end&quot;]}]]" data-slot="code-block" data-copied-text="Code copied" data-failed-text="Could not copy" class="group/code-block relative m-0 min-w-0 overflow-hidden text-foreground max-sm:[&amp;&gt;[data-slot=code-block-pre]]:me-12 max-sm:[&amp;&gt;[data-slot=code-block-pre]]:pe-2 rounded-none bg-transparent [&amp;_[data-code-block-copy]]:hidden [&amp;_pre]:overflow-hidden">
+  
+  <button phx-r type="button" aria-label="Copy code" class="inline-flex shrink-0 items-center justify-center gap-2 text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-6 rounded-sm [&amp;_svg:not([class*=&#39;size-&#39;])]:size-3 absolute end-2 z-10 bg-muted top-3" data-slot="button" data-variant="ghost" data-size="icon-xs" data-code="package main
+
+import &quot;github.com/algolab-cloud/mojaui/go/ui&quot;" data-code-block-copy>
+  
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 group-data-[copied=true]/code-block:hidden" aria-hidden="true">
+  
+  <rect phx-r width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
+  <path phx-r d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
+
+</svg>
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 hidden group-data-[copied=true]/code-block:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+
+</button>
+  <pre id="go-rtl-start-code" dir="ltr" data-slot="code-block-pre" tabindex="0" style="" class="m-0 overflow-x-auto bg-transparent font-mono outline-none focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring py-4 text-sm leading-6 group-data-more-end/code-block:mask-r-from-[calc(100%-2.5rem)]"><code data-slot="code-block-code" data-line-numbers="true" data-language="templ" style="--gutter: 2ch; counter-reset: line 0" class="block min-w-full w-max"><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]"><span class="hl-k">package</span><span class=""> main</span>
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]">
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]"><span class="hl-k">import</span><span class=""> </span><span class="hl-s">&quot;github.com/algolab-cloud/mojaui/go/ui&quot;</span>
+</span></code></pre>
+  
+  <span data-slot="code-block-status" role="status" aria-live="polite" class="sr-only" phx-update="ignore" id="go-rtl-start-status"></span>
+</figure>
+
+  </div>
+  <div id="go-rtl-foot" class="flex justify-center absolute inset-0 items-center bg-linear-to-t from-background/90 to-transparent">
+    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="go-rtl-toggle" aria-label="View code: Right to left" phx-click="toggle" phx-target="25" aria-expanded="false">
   
       View code
     
@@ -2200,7 +2624,7 @@
         <h2 class="scroll-m-20 font-semibold tracking-tight text-xl">
   <a phx-r href="#api" class="underline-offset-4 hover:underline">API Reference</a>
 </h2>
-        <div id="api-badge" class="scroll-m-20 space-y-3">
+        <div id="api-badge" data-edition="liveview" class="scroll-m-20 space-y-3">
           <h3 class="scroll-m-20 font-semibold tracking-tight font-mono text-[0.9375rem]">
   <a phx-r href="#api-badge" class="underline-offset-4 hover:underline">
             &lt;.badge&gt;
@@ -2310,6 +2734,82 @@
   </tbody>
 </table>
         </div>
+        <div phx-r id="go-Badge" data-edition="go" class="scroll-m-20 space-y-3">
+  <h3 class="scroll-m-20 font-semibold tracking-tight font-mono text-[0.9375rem]">
+  <a phx-r href="#go-Badge" class="underline-offset-4 hover:underline">
+    ui.Badge
+  </a>
+</h3>
+  <p class="font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+    Badge(p BadgeProps)
+  </p>
+  <p class="text-sm leading-6">Badge renders a small label, or a link when Href or Patch is given.</p>
+  <table phx-r id="fields-Badge" role="table" class="w-full text-sm max-sm:block">
+  <thead role="rowgroup" class="border-b max-sm:sr-only [&amp;_th]:py-2 [&amp;_th]:pe-4 [&amp;_th]:text-start [&amp;_th]:font-medium">
+    <tr role="row">
+      <th role="columnheader" class="w-[26%]">Field</th>
+      <th role="columnheader" class="w-[28%]">Type</th>
+      <th role="columnheader">Description</th>
+    </tr>
+  </thead>
+  <tbody role="rowgroup" class="max-sm:block">
+    <tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Variant">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Variant</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        string
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">default, secondary, destructive, outline, ghost, link, success, warning, info or destructive-soft.</p></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Dot">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Dot</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        string
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">Dot puts a dot before the text: none (default), still or pulse.</p></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Hover">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Hover</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        string
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">none (default) or grow (only on a badge that is a link).</p></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Href">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Href</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        string
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">Href renders a link.</p></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Patch">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Patch</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        string
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">Patch renders a link that patches the page.</p></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Class">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Class</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        string
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">More classes. They win over its own.</p></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Attrs">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Attrs</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        templ.Attributes
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">More attributes of the element, such as <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">hx-get</code>.</p></td>
+    </tr>
+  </tbody>
+</table>
+</div><div phx-r id="go-BadgeClasses" data-edition="go" class="scroll-m-20 space-y-3">
+  <h3 class="scroll-m-20 font-semibold tracking-tight font-mono text-[0.9375rem]">
+  <a phx-r href="#go-BadgeClasses" class="underline-offset-4 hover:underline">
+    ui.BadgeClasses
+  </a>
+</h3>
+  <p class="font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+    BadgeClasses(variant string) (string, error)
+  </p>
+  <p class="text-sm leading-6">BadgeClasses gives a badge&#39;s classes for a variant.</p>
+  
+</div>
       </section>
 
       <section id="keyboard" class="scroll-m-20 space-y-4">
@@ -2363,7 +2863,7 @@
   <ul id="toc-list" phx-update="ignore" class="[&amp;_a]:block [&amp;_a]:py-1 [&amp;_a]:text-[0.8125rem] [&amp;_a]:leading-5 [&amp;_a]:text-muted-foreground [&amp;_a]:transition-colors [&amp;_a:hover]:text-foreground [&amp;_a[aria-current]]:font-medium [&amp;_a[aria-current]]:text-foreground [&amp;_a[data-level=&#39;3&#39;]]:ps-4">
     <li>
       <a href="#install" data-level="2">Installation</a>
-    </li><li>
+    </li><li data-edition="liveview">
       <a href="#usage" data-level="2">Usage</a>
     </li><li>
       <a href="#accessibility" data-level="2">Accessibility</a>
@@ -2389,8 +2889,12 @@
       <a href="#about" data-level="2">About</a>
     </li><li>
       <a href="#api" data-level="2">API Reference</a>
-    </li><li>
+    </li><li data-edition="liveview">
       <a href="#api-badge" data-level="3">badge</a>
+    </li><li data-edition="go">
+      <a href="#go-Badge" data-level="3">Badge</a>
+    </li><li data-edition="go">
+      <a href="#go-BadgeClasses" data-level="3">BadgeClasses</a>
     </li><li>
       <a href="#keyboard" data-level="2">Keyboard</a>
     </li>
@@ -2579,5 +3083,5 @@
 </div>
 </div>
     
-  <script type="application/json" id="moja-static">{"code":true,"vsn":"1.2.18","search":["phx-page-1",["a","Elixir.MojaUIDocsWeb.SearchLive"]],"base":"/mojaui","backends":["Elixir.MojaUIDocs.Gettext","Elixir.MojaUI.Host.Gettext"],"files":{"search-en.json":"assets/search-en-10feb27749.json","search-sw.json":"assets/search-sw-f9261ad6fa.json"},"page":{"id":"phx-page-0","session":["m","locale","en"],"title":"Badge","parts":[["m",["a","assigns"],["m",["a","code"],"defmodule MyAppWeb.BadgeVariants do\n  use MyAppWeb, :live_component\n\n  import MyAppWeb.Components.UI.Badge\n\n  def render(assigns) do\n    ~H\"\"\"\n    <div id={@id} class=\"flex flex-wrap items-center gap-4 p-6\">\n      <.badge>Default<\/.badge>\n      <.badge variant=\"secondary\">Secondary<\/.badge>\n      <.badge variant=\"destructive\">Destructive<\/.badge>\n      <.badge variant=\"outline\">Outline<\/.badge>\n      <.badge variant=\"ghost\">Ghost<\/.badge>\n      <.badge variant=\"link\">Link<\/.badge>\n    <\/div>\n    \"\"\"\n  end\nend\n",["a","file"],"variants.ex",["a","name"],"Variants"],["a","id"],"code-variants",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"defmodule MyAppWeb.Components.UI.Badge do\n  @moduledoc \"\"\"\n  A small label that tags something: a count, a category, a state word.\n\n  Markup only, no JavaScript. It renders a `<span>`, or a link when `navigate`,\n  `patch` or `href` is given, with the same classes. The variants are shadcn/ui\n  new-york v4's, with four soft ones for a status. Its corners are `rounded-sm` (6 px at the default `--radius`),\n  where shadcn's are fully round, so they follow the corners of your theme.\n\n      <.badge>New<\/.badge>\n      <.badge variant=\"secondary\">Draft<\/.badge>\n      <.badge variant=\"destructive\">Overdue<\/.badge>\n      <.badge variant=\"outline\"><.icon name=\"circle-check\" />Verified<\/.badge>\n      <.badge navigate=\"/payments?filter=late\">Late<\/.badge>\n\n  `success`, `warning`, `info` and `destructive-soft` are a light tint with a\n  coloured icon and text in the colour of the page, so it reads in both themes:\n\n      <.badge variant=\"success\"><.icon name=\"circle-check\" />Paid<\/.badge>\n      <.badge variant=\"warning\">Due soon<\/.badge>\n\n  `hover=\"grow\"` lets a badge that is a link grow a little under the pointer and with the\n  keyboard focus. A badge that is only a label is not pressed, so it raises there.\n\n  They name how a thing stands and not what it is: which of your states is a\n  `success` is for you to say. A badge that is a link is focusable and takes\n  the focus outline of the theme; an icon inside is `size-3`.\n\n  The text sits on a line as tall as the type (`text-xs`, 16 px), with no\n  clipping box tighter than that, so the tails of letters such as g, j, p, q and\n  y are never cut off.\n\n  ## Keyboard\n\n  Pattern: none\n\n  No keys of its own. A badge that is a link is reached with `Tab` and followed\n  with `Enter`.\n  \"\"\"\n  use MojaUI.Component\n\n  @moja_ui_name \"badge\"\n\n  # The class strings of the shadcn/ui new-york v4 `badge` registry item, in\n  # order, with `rounded-sm` for `rounded-full` (CONVENTIONS.md, \"Shapes\": a text\n  # label is never a pill). Removed on purpose (CONVENTIONS.md, \"Focus\"):\n  # `focus-visible:border-ring`, `focus-visible:ring-[3px]`,\n  # `focus-visible:ring-ring/50` and the destructive variant's\n  # `focus-visible:ring-destructive/*`. `moja_ui.css` draws one outline for every\n  # `:focus-visible` element instead.\n  @styles [\n    base:\n      \"inline-flex w-fit shrink-0 items-center justify-center gap-1 overflow-hidden rounded-sm \" <>\n        \"border border-transparent px-2 py-0.5 text-xs font-medium whitespace-nowrap \" <>\n        \"transition-[color,box-shadow] \" <>\n        \"aria-invalid:border-destructive aria-invalid:ring-destructive/20 \" <>\n        \"dark:aria-invalid:ring-destructive/40 [&>svg]:pointer-events-none [&>svg]:size-3\",\n    variants: [\n      variant: %{\n        \"default\" => \"bg-primary text-primary-foreground [a&]:hover:bg-primary/90\",\n        \"secondary\" => \"bg-secondary text-secondary-foreground [a&]:hover:bg-secondary/90\",\n        \"destructive\" =>\n          \"bg-destructive text-white dark:bg-destructive/60 [a&]:hover:bg-destructive/90\",\n        \"outline\" =>\n          \"border-border text-foreground [a&]:hover:bg-accent [a&]:hover:text-accent-foreground\",\n        \"ghost\" => \"[a&]:hover:bg-accent [a&]:hover:text-accent-foreground\",\n        \"link\" => \"text-primary underline-offset-4 [a&]:hover:underline\",\n        \"success\" =>\n          \"border-success/15 bg-success/10 text-foreground [&>svg]:text-success [a&]:hover:bg-success/20\",\n        \"warning\" =>\n          \"border-warning/20 bg-warning/10 text-foreground [&>svg]:text-warning [a&]:hover:bg-warning/20\",\n        \"info\" =>\n          \"border-info/15 bg-info/10 text-foreground [&>svg]:text-info [a&]:hover:bg-info/20\",\n        \"destructive-soft\" =>\n          \"border-destructive/15 bg-destructive/10 text-foreground [&>svg]:text-destructive \" <>\n            \"[a&]:hover:bg-destructive/20\"\n      },\n      # The movement itself is `data-hover` in `moja_ui.css`.\n      hover: %{\n        \"none\" => \"\",\n        \"grow\" => \"transition-[color,box-shadow,scale] duration-(--motion-base) ease-enter\"\n      }\n    ],\n    defaults: [variant: \"default\", hover: \"none\"]\n  ]\n\n  @doc \"\"\"\n  The classes of a variant, as one merged string, so another component can wear\n  a badge's look.\n\n      badge_variants(variant: \"outline\")\n  \"\"\"\n  @spec badge_variants(keyword() | map()) :: String.t()\n  def badge_variants(opts \\\\ []), do: variants(@styles, opts)\n\n  attr :variant, :string,\n    default: \"default\",\n    values:\n      ~w(default secondary destructive outline ghost link success warning info destructive-soft),\n    doc: \"`success`, `warning`, `info` and `destructive-soft` are light tints for a status.\"\n\n  attr :dot, :string,\n    default: \"none\",\n    values: ~w(none still pulse),\n    doc: \"A dot before the text, in the colour of the variant. `pulse` is for something live.\"\n\n  attr :hover, :string,\n    default: \"none\",\n    values: ~w(none grow),\n    doc: \"`grow`: a badge that is a link grows a little under the pointer.\"\n\n  attr :navigate, :string, default: nil, doc: \"Renders a link that navigates (a new LiveView).\"\n  attr :patch, :string, default: nil, doc: \"Renders a link that patches the current LiveView.\"\n  attr :href, :string, default: nil, doc: \"Renders a plain link.\"\n  attr :class, :any, default: nil\n\n  attr :rest, :global,\n    include: ~w(download target rel hreflang referrerpolicy method csrf_token replace),\n    doc: \"Spread on the `span` or the link: `id`, `title`, `aria-*`, `phx-*`.\"\n\n  slot :inner_block, required: true\n\n  def badge(assigns) do\n    link_attrs =\n      for {key, value} <- [navigate: assigns.navigate, patch: assigns.patch, href: assigns.href],\n          value != nil,\n          do: {key, value}\n\n    if link_attrs == [] and assigns.hover != \"none\" do\n      raise ArgumentError, \"<.badge hover=…> is for a badge that is a link\"\n    end\n\n    assigns =\n      assigns\n      |> assign(:classes, cn([variants(@styles, assigns), assigns.class]))\n      |> assign(:link_attrs, link_attrs)\n\n    markup(assigns)\n  end\n\n  defp markup(%{link_attrs: [_ | _]} = assigns) do\n    ~H\"\"\"\n    <.link\n      {@link_attrs}\n      class={@classes}\n      data-slot=\"badge\"\n      data-variant={@variant}\n      data-hover={@hover != \"none\" && @hover}\n      {@rest}\n    >\n      <.dot kind={@dot} variant={@variant} />{render_slot(@inner_block)}\n    <\/.link>\n    \"\"\"\n  end\n\n  defp markup(assigns) do\n    ~H\"\"\"\n    <span class={@classes} data-slot=\"badge\" data-variant={@variant} {@rest}>\n      <.dot kind={@dot} variant={@variant} />{render_slot(@inner_block)}\n    <\/span>\n    \"\"\"\n  end\n\n  defp dot(%{kind: \"none\"} = assigns), do: ~H\"\"\n\n  defp dot(assigns) do\n    ~H\"\"\"\n    <span\n      aria-hidden=\"true\"\n      data-slot=\"badge-dot\"\n      class={[\"relative me-0.5 size-1.5 shrink-0 rounded-full bg-current\", dot_colour(@variant)]}\n    >\n      <span\n        :if={@kind == \"pulse\"}\n        class=\"absolute inset-0 animate-ping rounded-full bg-current motion-reduce:hidden\"\n      ><\/span>\n    <\/span>\n    \"\"\"\n  end\n\n  defp dot_colour(\"success\"), do: \"text-success\"\n  defp dot_colour(\"warning\"), do: \"text-warning\"\n  defp dot_colour(\"info\"), do: \"text-info\"\n  defp dot_colour(\"destructive-soft\"), do: \"text-destructive\"\n  defp dot_colour(_variant), do: nil\nend\n",["a","file"],"badge.ex",["a","name"],"badge.ex"],["a","id"],"install-source",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"defmodule MyAppWeb.BadgeIcon do\n  use MyAppWeb, :live_component\n\n  import MyAppWeb.Components.UI.Badge\n  import MyAppWeb.Components.UI.Icon\n\n  def render(assigns) do\n    ~H\"\"\"\n    <div id={@id} class=\"flex flex-wrap items-center gap-4 p-6\">\n      <.badge variant=\"secondary\">\n        <.icon name=\"circle-check\" />Verified\n      <\/.badge>\n      <.badge variant=\"outline\">\n        <.icon name=\"info\" />Typography\n      <\/.badge>\n      <.badge>Jogging<\/.badge>\n      <.badge variant=\"destructive\" class=\"tabular-nums\">8<\/.badge>\n    <\/div>\n    \"\"\"\n  end\nend\n",["a","file"],"icon.ex",["a","name"],"With an icon"],["a","id"],"code-icon",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"defmodule MyAppWeb.BadgeWithSpinner do\n  use MyAppWeb, :live_component\n\n  import MyAppWeb.Components.UI.Badge\n  import MyAppWeb.Components.UI.Spinner\n\n  def render(assigns) do\n    ~H\"\"\"\n    <div id={@id} class=\"flex flex-wrap items-center gap-3 p-6\">\n      <.badge>\n        <.spinner class=\"size-3\" label=\"Syncing\" />Syncing\n      <\/.badge>\n      <.badge variant=\"secondary\">\n        <.spinner class=\"size-3\" label=\"Sending\" />Sending\n      <\/.badge>\n      <.badge variant=\"outline\">\n        <.spinner class=\"size-3\" label=\"Checking\" />Checking\n      <\/.badge>\n    <\/div>\n    \"\"\"\n  end\nend\n",["a","file"],"with_spinner.ex",["a","name"],"With a spinner"],["a","id"],"code-with_spinner",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"defmodule MyAppWeb.BadgeLink do\n  use MyAppWeb, :live_component\n\n  import MyAppWeb.Components.UI.Badge\n\n  def render(assigns) do\n    ~H\"\"\"\n    <div id={@id} class=\"flex flex-wrap items-center gap-4 p-6\">\n      <.badge navigate=\"/components/badge\">Navigate<\/.badge>\n      <.badge href=\"/docs/installation\" variant=\"secondary\">\n        Plain link\n      <\/.badge>\n      <.badge href=\"/docs/installation\" variant=\"outline\">\n        Outline link\n      <\/.badge>\n    <\/div>\n    \"\"\"\n  end\nend\n",["a","file"],"link.ex",["a","name"],"As a link"],["a","id"],"code-link",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"defmodule MyAppWeb.BadgeCustomColors do\n  use MyAppWeb, :live_component\n\n  import MyAppWeb.Components.UI.Badge\n  import MyAppWeb.Components.UI.Icon\n\n  def render(assigns) do\n    ~H\"\"\"\n    <div id={@id} class=\"flex flex-wrap items-center gap-3 p-6\">\n      <.badge variant=\"success\">\n        <.icon name=\"circle-check\" />Paid\n      <\/.badge>\n      <.badge variant=\"warning\">\n        <.icon name=\"circle-alert\" />Due soon\n      <\/.badge>\n      <.badge variant=\"info\">\n        <.icon name=\"info\" />In review\n      <\/.badge>\n      <.badge variant=\"destructive-soft\">\n        <.icon name=\"triangle-alert\" />Overdue\n      <\/.badge>\n    <\/div>\n    \"\"\"\n  end\nend\n",["a","file"],"custom_colors.ex",["a","name"],"Status colours"],["a","id"],"code-custom_colors",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"defmodule MyAppWeb.BadgeDot do\n  use MyAppWeb, :live_component\n\n  import MyAppWeb.Components.UI.Badge\n\n  @impl true\n  def render(assigns) do\n    ~H\"\"\"\n    <div id={@id} class=\"flex flex-wrap gap-2\">\n      <.badge variant=\"success\" dot=\"pulse\">Online<\/.badge>\n      <.badge variant=\"warning\" dot=\"still\">Waiting<\/.badge>\n      <.badge variant=\"destructive-soft\" dot=\"still\">Offline<\/.badge>\n      <.badge variant=\"outline\" dot=\"still\">Draft<\/.badge>\n    <\/div>\n    \"\"\"\n  end\nend\n",["a","file"],"dot.ex",["a","name"],"With a dot"],["a","id"],"code-dot",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"defmodule MyAppWeb.BadgeHover do\n  use MyAppWeb, :live_component\n\n  import MyAppWeb.Components.UI.Badge\n\n  @impl true\n  def render(assigns) do\n    ~H\"\"\"\n    <div id={@id} class=\"flex flex-wrap items-center justify-center gap-3 p-6\">\n      <.badge href=\"#all\" variant=\"outline\" hover=\"grow\">All<\/.badge>\n      <.badge href=\"#late\" variant=\"destructive-soft\" hover=\"grow\">\n        Late\n      <\/.badge>\n      <.badge href=\"#paid\" variant=\"success\" hover=\"grow\">Paid<\/.badge>\n    <\/div>\n    \"\"\"\n  end\nend\n",["a","file"],"hover.ex",["a","name"],"Movement under the pointer"],["a","id"],"code-hover",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"defmodule MyAppWeb.BadgeRtl do\n  use MyAppWeb, :live_component\n\n  import MyAppWeb.Components.UI.Badge\n  import MyAppWeb.Components.UI.Icon\n\n  def render(assigns) do\n    ~H\"\"\"\n    <div id={@id} dir=\"rtl\" class=\"flex flex-wrap items-center gap-3 p-6\">\n      <.badge><.icon name=\"circle-check\" />Verified<\/.badge>\n      <.badge variant=\"secondary\">Draft<\/.badge>\n      <.badge variant=\"destructive\">Overdue<\/.badge>\n    <\/div>\n    \"\"\"\n  end\nend\n",["a","file"],"rtl.ex",["a","name"],"Right to left"],["a","id"],"code-rtl",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]]],"paths":[["/components/badge",["m","name","badge"]]],"own":false,"view":["a","Elixir.MojaUIDocs.Static.Page"]},"locale":"en","bar":"<aside phx-r id=\"site-theme-bar\" aria-label=\"Theme on trial\" class=\"fixed inset-x-0 bottom-4 z-50 mx-auto flex w-fit max-w-[calc(100vw-2rem)] items-center gap-2 rounded-lg border bg-popover py-1.5 ps-4 pe-1.5 text-sm text-popover-foreground shadow-lg [body:has(#theme-builder)_&]:hidden\">\n  <span class=\"truncate\">You are trying a theme on this site.<\/span>\n  <a phx-r href=\"/mojaui/themes/?preset=\u0001\" class=\"inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5\" data-slot=\"button\" data-size=\"sm\" data-variant=\"ghost\">\n  \n    Change it\n  \n<\/a>\n  <form phx-r action=\"/mojaui/theme/stop\" method=\"post\" onsubmit=\"this.elements.to.value = location.pathname\">\n  \n  <input name=\"_csrf_token\" type=\"hidden\" hidden value=\"BR0OMWQMeix4OCQBAwYuYAZmARYdPzMHIgtyWZ8EJUppGGJ2E1gnouti\">\n  \n  <input phx-r type=\"hidden\" name=\"to\" value=\"/\">\n  <button phx-r type=\"submit\" class=\"inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) bg-primary text-primary-foreground hover:bg-primary/90 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5\" data-slot=\"button\" data-variant=\"default\" data-size=\"sm\">\n  Back to normal\n<\/button>\n\n<\/form>\n<\/aside>","recorded":[["Elixir.MojaUIDocs.Examples","for_component/1",["badge"],["l",["m",["a","module"],["a","Elixir.MojaUI.Examples.Badge.CustomColors"],["a","name"],"custom_colors",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Badge.Dot"],["a","name"],"dot",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Badge.Hover"],["a","name"],"hover",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Badge.Icon"],["a","name"],"icon",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Badge.Link"],["a","name"],"link",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Badge.Rtl"],["a","name"],"rtl",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Badge.Variants"],["a","name"],"variants",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Badge.WithSpinner"],["a","name"],"with_spinner",["a","source"],""]]]],"shared":[]}</script></body>
+  <script type="application/json" id="moja-static">{"code":true,"vsn":"1.2.18","search":["phx-page-1",["a","Elixir.MojaUIDocsWeb.SearchLive"]],"base":"/mojaui","backends":["Elixir.MojaUIDocs.Gettext","Elixir.MojaUI.Host.Gettext"],"files":{"search-en.json":"assets/search-en-2cbb422152.json","search-sw.json":"assets/search-sw-ddc4b9b815.json"},"page":{"id":"phx-page-0","session":["m","locale","en"],"title":"Badge","parts":[["m",["a","assigns"],["m",["a","code"],"defmodule MyAppWeb.BadgeVariants do\n  use MyAppWeb, :live_component\n\n  import MyAppWeb.Components.UI.Badge\n\n  def render(assigns) do\n    ~H\"\"\"\n    <div id={@id} class=\"flex flex-wrap items-center gap-4 p-6\">\n      <.badge>Default<\/.badge>\n      <.badge variant=\"secondary\">Secondary<\/.badge>\n      <.badge variant=\"destructive\">Destructive<\/.badge>\n      <.badge variant=\"outline\">Outline<\/.badge>\n      <.badge variant=\"ghost\">Ghost<\/.badge>\n      <.badge variant=\"link\">Link<\/.badge>\n    <\/div>\n    \"\"\"\n  end\nend\n",["a","file"],"variants.ex",["a","name"],"Variants"],["a","id"],"code-variants",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl badgeVariants() {\n\t<div id=\"example\" class=\"flex flex-wrap items-center gap-4 p-6\">\n\t\t@ui.Badge(ui.BadgeProps{}) {\n\t\t\tDefault\n\t\t}\n\t\t@ui.Badge(ui.BadgeProps{Variant: \"secondary\"}) {\n\t\t\tSecondary\n\t\t}\n\t\t@ui.Badge(ui.BadgeProps{Variant: \"destructive\"}) {\n\t\t\tDestructive\n\t\t}\n\t\t@ui.Badge(ui.BadgeProps{Variant: \"outline\"}) {\n\t\t\tOutline\n\t\t}\n\t\t@ui.Badge(ui.BadgeProps{Variant: \"ghost\"}) {\n\t\t\tGhost\n\t\t}\n\t\t@ui.Badge(ui.BadgeProps{Variant: \"link\"}) {\n\t\t\tLink\n\t\t}\n\t<\/div>\n}\n",["a","file"],"variants.templ",["a","lang"],"templ",["a","name"],"Variants"],["a","id"],"go-variants",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"defmodule MyAppWeb.Components.UI.Badge do\n  @moduledoc \"\"\"\n  A small label that tags something: a count, a category, a state word.\n\n  Markup only, no JavaScript. It renders a `<span>`, or a link when `navigate`,\n  `patch` or `href` is given, with the same classes. The variants are shadcn/ui\n  new-york v4's, with four soft ones for a status. Its corners are `rounded-sm` (6 px at the default `--radius`),\n  where shadcn's are fully round, so they follow the corners of your theme.\n\n      <.badge>New<\/.badge>\n      <.badge variant=\"secondary\">Draft<\/.badge>\n      <.badge variant=\"destructive\">Overdue<\/.badge>\n      <.badge variant=\"outline\"><.icon name=\"circle-check\" />Verified<\/.badge>\n      <.badge navigate=\"/payments?filter=late\">Late<\/.badge>\n\n  `success`, `warning`, `info` and `destructive-soft` are a light tint with a\n  coloured icon and text in the colour of the page, so it reads in both themes:\n\n      <.badge variant=\"success\"><.icon name=\"circle-check\" />Paid<\/.badge>\n      <.badge variant=\"warning\">Due soon<\/.badge>\n\n  `hover=\"grow\"` lets a badge that is a link grow a little under the pointer and with the\n  keyboard focus. A badge that is only a label is not pressed, so it raises there.\n\n  They name how a thing stands and not what it is: which of your states is a\n  `success` is for you to say. A badge that is a link is focusable and takes\n  the focus outline of the theme; an icon inside is `size-3`.\n\n  The text sits on a line as tall as the type (`text-xs`, 16 px), with no\n  clipping box tighter than that, so the tails of letters such as g, j, p, q and\n  y are never cut off.\n\n  ## Keyboard\n\n  Pattern: none\n\n  No keys of its own. A badge that is a link is reached with `Tab` and followed\n  with `Enter`.\n  \"\"\"\n  use MojaUI.Component\n\n  @moja_ui_name \"badge\"\n\n  # The class strings of the shadcn/ui new-york v4 `badge` registry item, in\n  # order, with `rounded-sm` for `rounded-full` (CONVENTIONS.md, \"Shapes\": a text\n  # label is never a pill). Removed on purpose (CONVENTIONS.md, \"Focus\"):\n  # `focus-visible:border-ring`, `focus-visible:ring-[3px]`,\n  # `focus-visible:ring-ring/50` and the destructive variant's\n  # `focus-visible:ring-destructive/*`. `moja_ui.css` draws one outline for every\n  # `:focus-visible` element instead.\n  @styles [\n    base:\n      \"inline-flex w-fit shrink-0 items-center justify-center gap-1 overflow-hidden rounded-sm \" <>\n        \"border border-transparent px-2 py-0.5 text-xs font-medium whitespace-nowrap \" <>\n        \"transition-[color,box-shadow] \" <>\n        \"aria-invalid:border-destructive aria-invalid:ring-destructive/20 \" <>\n        \"dark:aria-invalid:ring-destructive/40 [&>svg]:pointer-events-none [&>svg]:size-3\",\n    variants: [\n      variant: %{\n        \"default\" => \"bg-primary text-primary-foreground [a&]:hover:bg-primary/90\",\n        \"secondary\" => \"bg-secondary text-secondary-foreground [a&]:hover:bg-secondary/90\",\n        \"destructive\" =>\n          \"bg-destructive text-white dark:bg-destructive/60 [a&]:hover:bg-destructive/90\",\n        \"outline\" =>\n          \"border-border text-foreground [a&]:hover:bg-accent [a&]:hover:text-accent-foreground\",\n        \"ghost\" => \"[a&]:hover:bg-accent [a&]:hover:text-accent-foreground\",\n        \"link\" => \"text-primary underline-offset-4 [a&]:hover:underline\",\n        \"success\" =>\n          \"border-success/15 bg-success/10 text-foreground [&>svg]:text-success [a&]:hover:bg-success/20\",\n        \"warning\" =>\n          \"border-warning/20 bg-warning/10 text-foreground [&>svg]:text-warning [a&]:hover:bg-warning/20\",\n        \"info\" =>\n          \"border-info/15 bg-info/10 text-foreground [&>svg]:text-info [a&]:hover:bg-info/20\",\n        \"destructive-soft\" =>\n          \"border-destructive/15 bg-destructive/10 text-foreground [&>svg]:text-destructive \" <>\n            \"[a&]:hover:bg-destructive/20\"\n      },\n      # The movement itself is `data-hover` in `moja_ui.css`.\n      hover: %{\n        \"none\" => \"\",\n        \"grow\" => \"transition-[color,box-shadow,scale] duration-(--motion-base) ease-enter\"\n      }\n    ],\n    defaults: [variant: \"default\", hover: \"none\"]\n  ]\n\n  @doc \"\"\"\n  The classes of a variant, as one merged string, so another component can wear\n  a badge's look.\n\n      badge_variants(variant: \"outline\")\n  \"\"\"\n  @spec badge_variants(keyword() | map()) :: String.t()\n  def badge_variants(opts \\\\ []), do: variants(@styles, opts)\n\n  attr :variant, :string,\n    default: \"default\",\n    values:\n      ~w(default secondary destructive outline ghost link success warning info destructive-soft),\n    doc: \"`success`, `warning`, `info` and `destructive-soft` are light tints for a status.\"\n\n  attr :dot, :string,\n    default: \"none\",\n    values: ~w(none still pulse),\n    doc: \"A dot before the text, in the colour of the variant. `pulse` is for something live.\"\n\n  attr :hover, :string,\n    default: \"none\",\n    values: ~w(none grow),\n    doc: \"`grow`: a badge that is a link grows a little under the pointer.\"\n\n  attr :navigate, :string, default: nil, doc: \"Renders a link that navigates (a new LiveView).\"\n  attr :patch, :string, default: nil, doc: \"Renders a link that patches the current LiveView.\"\n  attr :href, :string, default: nil, doc: \"Renders a plain link.\"\n  attr :class, :any, default: nil\n\n  attr :rest, :global,\n    include: ~w(download target rel hreflang referrerpolicy method csrf_token replace),\n    doc: \"Spread on the `span` or the link: `id`, `title`, `aria-*`, `phx-*`.\"\n\n  slot :inner_block, required: true\n\n  def badge(assigns) do\n    link_attrs =\n      for {key, value} <- [navigate: assigns.navigate, patch: assigns.patch, href: assigns.href],\n          value != nil,\n          do: {key, value}\n\n    if link_attrs == [] and assigns.hover != \"none\" do\n      raise ArgumentError, \"<.badge hover=…> is for a badge that is a link\"\n    end\n\n    assigns =\n      assigns\n      |> assign(:classes, cn([variants(@styles, assigns), assigns.class]))\n      |> assign(:link_attrs, link_attrs)\n\n    markup(assigns)\n  end\n\n  defp markup(%{link_attrs: [_ | _]} = assigns) do\n    ~H\"\"\"\n    <.link\n      {@link_attrs}\n      class={@classes}\n      data-slot=\"badge\"\n      data-variant={@variant}\n      data-hover={@hover != \"none\" && @hover}\n      {@rest}\n    >\n      <.dot kind={@dot} variant={@variant} />{render_slot(@inner_block)}\n    <\/.link>\n    \"\"\"\n  end\n\n  defp markup(assigns) do\n    ~H\"\"\"\n    <span class={@classes} data-slot=\"badge\" data-variant={@variant} {@rest}>\n      <.dot kind={@dot} variant={@variant} />{render_slot(@inner_block)}\n    <\/span>\n    \"\"\"\n  end\n\n  defp dot(%{kind: \"none\"} = assigns), do: ~H\"\"\n\n  defp dot(assigns) do\n    ~H\"\"\"\n    <span\n      aria-hidden=\"true\"\n      data-slot=\"badge-dot\"\n      class={[\"relative me-0.5 size-1.5 shrink-0 rounded-full bg-current\", dot_colour(@variant)]}\n    >\n      <span\n        :if={@kind == \"pulse\"}\n        class=\"absolute inset-0 animate-ping rounded-full bg-current motion-reduce:hidden\"\n      ><\/span>\n    <\/span>\n    \"\"\"\n  end\n\n  defp dot_colour(\"success\"), do: \"text-success\"\n  defp dot_colour(\"warning\"), do: \"text-warning\"\n  defp dot_colour(\"info\"), do: \"text-info\"\n  defp dot_colour(\"destructive-soft\"), do: \"text-destructive\"\n  defp dot_colour(_variant), do: nil\nend\n",["a","file"],"badge.ex",["a","name"],"badge.ex"],["a","id"],"install-source",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"defmodule MyAppWeb.BadgeIcon do\n  use MyAppWeb, :live_component\n\n  import MyAppWeb.Components.UI.Badge\n  import MyAppWeb.Components.UI.Icon\n\n  def render(assigns) do\n    ~H\"\"\"\n    <div id={@id} class=\"flex flex-wrap items-center gap-4 p-6\">\n      <.badge variant=\"secondary\">\n        <.icon name=\"circle-check\" />Verified\n      <\/.badge>\n      <.badge variant=\"outline\">\n        <.icon name=\"info\" />Typography\n      <\/.badge>\n      <.badge>Jogging<\/.badge>\n      <.badge variant=\"destructive\" class=\"tabular-nums\">8<\/.badge>\n    <\/div>\n    \"\"\"\n  end\nend\n",["a","file"],"icon.ex",["a","name"],"With an icon"],["a","id"],"code-icon",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl badgeIcon() {\n\t<div id=\"example\" class=\"flex flex-wrap items-center gap-4 p-6\">\n\t\t@ui.Badge(ui.BadgeProps{Variant: \"secondary\"}) {\n\t\t\t@ui.Icon(ui.IconProps{Name: \"circle-check\"})\n\t\t\tVerified\n\t\t}\n\t\t@ui.Badge(ui.BadgeProps{Variant: \"outline\"}) {\n\t\t\t@ui.Icon(ui.IconProps{Name: \"info\"})\n\t\t\tTypography\n\t\t}\n\t\t@ui.Badge(ui.BadgeProps{}) {\n\t\t\tJogging\n\t\t}\n\t\t@ui.Badge(ui.BadgeProps{Variant: \"destructive\", Class: \"tabular-nums\"}) {\n\t\t\t8\n\t\t}\n\t<\/div>\n}\n",["a","file"],"icon.templ",["a","lang"],"templ",["a","name"],"With an icon"],["a","id"],"go-icon",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"defmodule MyAppWeb.BadgeWithSpinner do\n  use MyAppWeb, :live_component\n\n  import MyAppWeb.Components.UI.Badge\n  import MyAppWeb.Components.UI.Spinner\n\n  def render(assigns) do\n    ~H\"\"\"\n    <div id={@id} class=\"flex flex-wrap items-center gap-3 p-6\">\n      <.badge>\n        <.spinner class=\"size-3\" label=\"Syncing\" />Syncing\n      <\/.badge>\n      <.badge variant=\"secondary\">\n        <.spinner class=\"size-3\" label=\"Sending\" />Sending\n      <\/.badge>\n      <.badge variant=\"outline\">\n        <.spinner class=\"size-3\" label=\"Checking\" />Checking\n      <\/.badge>\n    <\/div>\n    \"\"\"\n  end\nend\n",["a","file"],"with_spinner.ex",["a","name"],"With a spinner"],["a","id"],"code-with_spinner",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl badgeWithSpinner() {\n\t<div id=\"example\" class=\"flex flex-wrap items-center gap-3 p-6\">\n\t\t@ui.Badge(ui.BadgeProps{}) {\n\t\t\t@ui.Spinner(ui.SpinnerProps{Class: \"size-3\", Label: \"Syncing\"})\n\t\t\tSyncing\n\t\t}\n\t\t@ui.Badge(ui.BadgeProps{Variant: \"secondary\"}) {\n\t\t\t@ui.Spinner(ui.SpinnerProps{Class: \"size-3\", Label: \"Sending\"})\n\t\t\tSending\n\t\t}\n\t\t@ui.Badge(ui.BadgeProps{Variant: \"outline\"}) {\n\t\t\t@ui.Spinner(ui.SpinnerProps{Class: \"size-3\", Label: \"Checking\"})\n\t\t\tChecking\n\t\t}\n\t<\/div>\n}\n",["a","file"],"with_spinner.templ",["a","lang"],"templ",["a","name"],"With a spinner"],["a","id"],"go-with_spinner",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"defmodule MyAppWeb.BadgeLink do\n  use MyAppWeb, :live_component\n\n  import MyAppWeb.Components.UI.Badge\n\n  def render(assigns) do\n    ~H\"\"\"\n    <div id={@id} class=\"flex flex-wrap items-center gap-4 p-6\">\n      <.badge navigate=\"/components/badge\">Navigate<\/.badge>\n      <.badge href=\"/docs/installation\" variant=\"secondary\">\n        Plain link\n      <\/.badge>\n      <.badge href=\"/docs/installation\" variant=\"outline\">\n        Outline link\n      <\/.badge>\n    <\/div>\n    \"\"\"\n  end\nend\n",["a","file"],"link.ex",["a","name"],"As a link"],["a","id"],"code-link",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl badgeLink() {\n\t<div id=\"example\" class=\"flex flex-wrap items-center gap-4 p-6\">\n\t\t@ui.Badge(ui.BadgeProps{Href: \"/components/badge\"}) {\n\t\t\tNavigate\n\t\t}\n\t\t@ui.Badge(ui.BadgeProps{Href: \"/docs/installation\", Variant: \"secondary\"}) {\n\t\t\tPlain link\n\t\t}\n\t\t@ui.Badge(ui.BadgeProps{Href: \"/docs/installation\", Variant: \"outline\"}) {\n\t\t\tOutline link\n\t\t}\n\t<\/div>\n}\n",["a","file"],"link.templ",["a","lang"],"templ",["a","name"],"As a link"],["a","id"],"go-link",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"defmodule MyAppWeb.BadgeCustomColors do\n  use MyAppWeb, :live_component\n\n  import MyAppWeb.Components.UI.Badge\n  import MyAppWeb.Components.UI.Icon\n\n  def render(assigns) do\n    ~H\"\"\"\n    <div id={@id} class=\"flex flex-wrap items-center gap-3 p-6\">\n      <.badge variant=\"success\">\n        <.icon name=\"circle-check\" />Paid\n      <\/.badge>\n      <.badge variant=\"warning\">\n        <.icon name=\"circle-alert\" />Due soon\n      <\/.badge>\n      <.badge variant=\"info\">\n        <.icon name=\"info\" />In review\n      <\/.badge>\n      <.badge variant=\"destructive-soft\">\n        <.icon name=\"triangle-alert\" />Overdue\n      <\/.badge>\n    <\/div>\n    \"\"\"\n  end\nend\n",["a","file"],"custom_colors.ex",["a","name"],"Status colours"],["a","id"],"code-custom_colors",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl badgeCustomColors() {\n\t<div id=\"example\" class=\"flex flex-wrap items-center gap-3 p-6\">\n\t\t@ui.Badge(ui.BadgeProps{Variant: \"success\"}) {\n\t\t\t@ui.Icon(ui.IconProps{Name: \"circle-check\"})\n\t\t\tPaid\n\t\t}\n\t\t@ui.Badge(ui.BadgeProps{Variant: \"warning\"}) {\n\t\t\t@ui.Icon(ui.IconProps{Name: \"circle-alert\"})\n\t\t\tDue soon\n\t\t}\n\t\t@ui.Badge(ui.BadgeProps{Variant: \"info\"}) {\n\t\t\t@ui.Icon(ui.IconProps{Name: \"info\"})\n\t\t\tIn review\n\t\t}\n\t\t@ui.Badge(ui.BadgeProps{Variant: \"destructive-soft\"}) {\n\t\t\t@ui.Icon(ui.IconProps{Name: \"triangle-alert\"})\n\t\t\tOverdue\n\t\t}\n\t<\/div>\n}\n",["a","file"],"custom_colors.templ",["a","lang"],"templ",["a","name"],"Status colours"],["a","id"],"go-custom_colors",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"defmodule MyAppWeb.BadgeDot do\n  use MyAppWeb, :live_component\n\n  import MyAppWeb.Components.UI.Badge\n\n  @impl true\n  def render(assigns) do\n    ~H\"\"\"\n    <div id={@id} class=\"flex flex-wrap gap-2\">\n      <.badge variant=\"success\" dot=\"pulse\">Online<\/.badge>\n      <.badge variant=\"warning\" dot=\"still\">Waiting<\/.badge>\n      <.badge variant=\"destructive-soft\" dot=\"still\">Offline<\/.badge>\n      <.badge variant=\"outline\" dot=\"still\">Draft<\/.badge>\n    <\/div>\n    \"\"\"\n  end\nend\n",["a","file"],"dot.ex",["a","name"],"With a dot"],["a","id"],"code-dot",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl badgeDot() {\n\t<div id=\"example\" class=\"flex flex-wrap gap-2\">\n\t\t@ui.Badge(ui.BadgeProps{Variant: \"success\", Dot: \"pulse\"}) {\n\t\t\tOnline\n\t\t}\n\t\t@ui.Badge(ui.BadgeProps{Variant: \"warning\", Dot: \"still\"}) {\n\t\t\tWaiting\n\t\t}\n\t\t@ui.Badge(ui.BadgeProps{Variant: \"destructive-soft\", Dot: \"still\"}) {\n\t\t\tOffline\n\t\t}\n\t\t@ui.Badge(ui.BadgeProps{Variant: \"outline\", Dot: \"still\"}) {\n\t\t\tDraft\n\t\t}\n\t<\/div>\n}\n",["a","file"],"dot.templ",["a","lang"],"templ",["a","name"],"With a dot"],["a","id"],"go-dot",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"defmodule MyAppWeb.BadgeHover do\n  use MyAppWeb, :live_component\n\n  import MyAppWeb.Components.UI.Badge\n\n  @impl true\n  def render(assigns) do\n    ~H\"\"\"\n    <div id={@id} class=\"flex flex-wrap items-center justify-center gap-3 p-6\">\n      <.badge href=\"#all\" variant=\"outline\" hover=\"grow\">All<\/.badge>\n      <.badge href=\"#late\" variant=\"destructive-soft\" hover=\"grow\">\n        Late\n      <\/.badge>\n      <.badge href=\"#paid\" variant=\"success\" hover=\"grow\">Paid<\/.badge>\n    <\/div>\n    \"\"\"\n  end\nend\n",["a","file"],"hover.ex",["a","name"],"Movement under the pointer"],["a","id"],"code-hover",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl badgeHover() {\n\t<div id=\"example\" class=\"flex flex-wrap items-center justify-center gap-3 p-6\">\n\t\t@ui.Badge(ui.BadgeProps{Href: \"#all\", Variant: \"outline\", Hover: \"grow\"}) {\n\t\t\tAll\n\t\t}\n\t\t@ui.Badge(ui.BadgeProps{Href: \"#late\", Variant: \"destructive-soft\", Hover: \"grow\"}) {\n\t\t\tLate\n\t\t}\n\t\t@ui.Badge(ui.BadgeProps{Href: \"#paid\", Variant: \"success\", Hover: \"grow\"}) {\n\t\t\tPaid\n\t\t}\n\t<\/div>\n}\n",["a","file"],"hover.templ",["a","lang"],"templ",["a","name"],"Movement under the pointer"],["a","id"],"go-hover",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"defmodule MyAppWeb.BadgeRtl do\n  use MyAppWeb, :live_component\n\n  import MyAppWeb.Components.UI.Badge\n  import MyAppWeb.Components.UI.Icon\n\n  def render(assigns) do\n    ~H\"\"\"\n    <div id={@id} dir=\"rtl\" class=\"flex flex-wrap items-center gap-3 p-6\">\n      <.badge><.icon name=\"circle-check\" />Verified<\/.badge>\n      <.badge variant=\"secondary\">Draft<\/.badge>\n      <.badge variant=\"destructive\">Overdue<\/.badge>\n    <\/div>\n    \"\"\"\n  end\nend\n",["a","file"],"rtl.ex",["a","name"],"Right to left"],["a","id"],"code-rtl",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl badgeRTL() {\n\t<div id=\"example\" dir=\"rtl\" class=\"flex flex-wrap items-center gap-3 p-6\">\n\t\t@ui.Badge(ui.BadgeProps{}) {\n\t\t\t@ui.Icon(ui.IconProps{Name: \"circle-check\"})\n\t\t\tVerified\n\t\t}\n\t\t@ui.Badge(ui.BadgeProps{Variant: \"secondary\"}) {\n\t\t\tDraft\n\t\t}\n\t\t@ui.Badge(ui.BadgeProps{Variant: \"destructive\"}) {\n\t\t\tOverdue\n\t\t}\n\t<\/div>\n}\n",["a","file"],"rtl.templ",["a","lang"],"templ",["a","name"],"Right to left"],["a","id"],"go-rtl",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]]],"paths":[["/components/badge",["m","name","badge"]]],"own":false,"view":["a","Elixir.MojaUIDocs.Static.Page"]},"locale":"en","bar":"<aside phx-r id=\"site-theme-bar\" aria-label=\"Theme on trial\" class=\"fixed inset-x-0 bottom-4 z-50 mx-auto flex w-fit max-w-[calc(100vw-2rem)] items-center gap-2 rounded-lg border bg-popover py-1.5 ps-4 pe-1.5 text-sm text-popover-foreground shadow-lg [body:has(#theme-builder)_&]:hidden\">\n  <span class=\"truncate\">You are trying a theme on this site.<\/span>\n  <a phx-r href=\"/mojaui/themes/?preset=\u0001\" class=\"inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5\" data-slot=\"button\" data-size=\"sm\" data-variant=\"ghost\">\n  \n    Change it\n  \n<\/a>\n  <form phx-r action=\"/mojaui/theme/stop\" method=\"post\" onsubmit=\"this.elements.to.value = location.pathname\">\n  \n  <input name=\"_csrf_token\" type=\"hidden\" hidden value=\"BRsoMileNklhOwU9PTdlD3smHWY1DXADKklTY4q9VSltWB6k7JU9VwEB\">\n  \n  <input phx-r type=\"hidden\" name=\"to\" value=\"/\">\n  <button phx-r type=\"submit\" class=\"inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) bg-primary text-primary-foreground hover:bg-primary/90 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5\" data-slot=\"button\" data-variant=\"default\" data-size=\"sm\">\n  Back to normal\n<\/button>\n\n<\/form>\n<\/aside>","shared":[],"recorded":[["Elixir.MojaUIDocs.Examples","for_component/1",["badge"],["l",["m",["a","module"],["a","Elixir.MojaUI.Examples.Badge.CustomColors"],["a","name"],"custom_colors",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Badge.Dot"],["a","name"],"dot",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Badge.Hover"],["a","name"],"hover",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Badge.Icon"],["a","name"],"icon",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Badge.Link"],["a","name"],"link",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Badge.Rtl"],["a","name"],"rtl",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Badge.Variants"],["a","name"],"variants",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Badge.WithSpinner"],["a","name"],"with_spinner",["a","source"],""]]]]}</script></body>
 </html>

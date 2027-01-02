@@ -1,0 +1,13 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ inputOtpFourDigits() {
+	<div id="example" class="flex justify-center">
+		@ui.InputOtp(ui.InputOtpProps{
+			Control: ui.Control{ID: "example-pin", Name: "pin"},
+			Length:  4,
+			Label:   "Four digit PIN",
+		})
+	</div>
+}

@@ -1,0 +1,59 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"net/url"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openSidebarSubmenusLoading() Example { return &sidebarSubmenusLoading{page: "first"} }
+
+type sidebarSubmenusLoading struct{ page string }
+
+func (s *sidebarSubmenusLoading) params(query url.Values) {
+	if p := query.Get("page"); p != "" {
+		s.page = p
+	} else {
+		s.page = "first"
+	}
+}
+
+templ (s *sidebarSubmenusLoading) view() {
+	<div id="example" class="relative h-160 w-full transform-gpu overflow-hidden rounded-xl border">
+		@ui.SidebarSubmenus(ui.SidebarSubmenusProps{
+			ID:           "example-app",
+			Brand:        "Handbook",
+			BrandNote:    "For the whole team",
+			BrandIcon:    "scroll-text",
+			Current:      s.page,
+			Loading:      true,
+			NoShortcut:   true,
+			NoCookie:     true,
+			Class:        "h-full min-h-0 [&>main]:overflow-auto",
+			SidebarClass: "absolute h-full",
+		}) {
+			@sidebarSubmenusArticle()
+		}
+	</div>
+}
+
+templ sidebarSubmenusArticle() {
+	<article class="max-w-prose space-y-4 text-sm leading-relaxed">
+		<h1 class="text-xl font-semibold tracking-tight">First steps</h1>
+		<p class="text-muted-foreground">
+			Three things to do on your first day, in about ten minutes.
+		</p>
+		<h2 class="pt-2 font-medium">Add what you sell</h2>
+		<p>
+			Give each product a name and a price. You can add pictures later.
+		</p>
+		<h2 class="pt-2 font-medium">Invite the people you work with</h2>
+		<p>
+			Each person gets a sign-in of their own, so you always know who did what.
+		</p>
+		<h2 class="pt-2 font-medium">Make a first order</h2>
+		<p>Try it with a small one. A test order can be deleted.</p>
+	</article>
+}

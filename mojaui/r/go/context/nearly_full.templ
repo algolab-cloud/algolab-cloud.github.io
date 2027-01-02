@@ -1,0 +1,48 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"fmt"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openContextNearlyFull() Example { return &contextNearlyFull{percent: 94} }
+
+type contextNearlyFull struct {
+	percent int
+}
+
+func (c *contextNearlyFull) handle(e *Event) {
+	if e.Name == "shorten" {
+		c.percent = 21
+	}
+}
+
+templ (c *contextNearlyFull) view() {
+	<div id="example" class="grid w-full max-w-md gap-3 text-sm">
+		<div class="flex items-center justify-between gap-4">
+			<p role="status">
+				if c.percent > 90 {
+					{ fmt.Sprintf("The conversation is nearly full: %v%%", c.percent) }
+				} else {
+					{ fmt.Sprintf("There is room again: %v%% is used", c.percent) }
+				}
+			</p>
+			@ui.Button(ui.ButtonProps{
+				Variant:  "outline",
+				Size:     "sm",
+				Disabled: c.percent <= 90,
+				Attrs:    moja.OnClick(moja.Post("shorten")),
+			}) {
+				Shorten it
+			}
+		</div>
+		@ui.Progress(ui.ProgressProps{Value: new(float64(c.percent)), Label: "Context used"})
+		<p class="text-muted-foreground">
+			The assistant sums up the older messages. You can still read them all.
+		</p>
+	</div>
+}

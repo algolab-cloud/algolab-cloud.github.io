@@ -23,10 +23,32 @@ defmodule MyAppWeb.SkeletonCard do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ skeletonCard() {
+	<div id="example" aria-busy="true" class="flex items-center gap-4 p-6">
+		@ui.Skeleton(ui.SkeletonProps{Class: "size-12 shrink-0 rounded-full"})
+		<div class="min-w-0 flex-1 space-y-2">
+			@ui.Skeleton(ui.SkeletonProps{Class: "h-4 w-full max-w-[250px]"})
+			@ui.Skeleton(ui.SkeletonProps{Class: "h-4 w-4/5 max-w-[200px]"})
+		</div>
+	</div>
+}
+```
+
 ## Installation
 
 ```bash
 mix moja_ui.add skeleton
+```
+
+Go:
+
+```bash
+go get github.com/algolab-cloud/mojaui/go@main
 ```
 
 ## Usage
@@ -74,6 +96,27 @@ defmodule MyAppWeb.SkeletonAvatar do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ skeletonAvatar() {
+	<div
+		id="example"
+		class="flex items-center gap-4"
+		role="status"
+		aria-label="Loading"
+	>
+		@ui.Skeleton(ui.SkeletonProps{Class: "size-10 rounded-full"})
+		<div class="grid gap-2">
+			@ui.Skeleton(ui.SkeletonProps{Class: "h-4 w-48"})
+			@ui.Skeleton(ui.SkeletonProps{Class: "h-4 w-32"})
+		</div>
+	</div>
+}
+```
+
 ### Text
 
 Lines of different lengths look like a paragraph.
@@ -101,6 +144,26 @@ defmodule MyAppWeb.SkeletonText do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ skeletonText() {
+	<div
+		id="example"
+		class="grid w-full max-w-sm gap-2"
+		role="status"
+		aria-label="Loading"
+	>
+		@ui.Skeleton(ui.SkeletonProps{Class: "h-5 w-1/2"})
+		@ui.Skeleton(ui.SkeletonProps{Class: "h-4 w-full"})
+		@ui.Skeleton(ui.SkeletonProps{Class: "h-4 w-full"})
+		@ui.Skeleton(ui.SkeletonProps{Class: "h-4 w-3/4"})
+	</div>
+}
 ```
 
 ### Form
@@ -133,6 +196,29 @@ defmodule MyAppWeb.SkeletonForm do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ skeletonForm() {
+	<div
+		id="example"
+		class="grid w-full max-w-sm gap-6"
+		role="status"
+		aria-label="Loading"
+	>
+		for range 2 {
+			<div class="grid gap-2">
+				@ui.Skeleton(ui.SkeletonProps{Class: "h-4 w-24"})
+				@ui.Skeleton(ui.SkeletonProps{Class: "h-9 w-full"})
+			</div>
+		}
+		@ui.Skeleton(ui.SkeletonProps{Class: "h-9 w-24"})
+	</div>
+}
+```
+
 ### Table
 
 Rows and columns in the size of the real table, so nothing jumps.
@@ -161,6 +247,29 @@ defmodule MyAppWeb.SkeletonTable do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ skeletonTable() {
+	<div
+		id="example"
+		class="grid w-full max-w-md gap-3"
+		role="status"
+		aria-label="Loading"
+	>
+		for range 5 {
+			<div class="grid grid-cols-[1fr_6rem_4rem] gap-4">
+				@ui.Skeleton(ui.SkeletonProps{Class: "h-4"})
+				@ui.Skeleton(ui.SkeletonProps{Class: "h-4"})
+				@ui.Skeleton(ui.SkeletonProps{Class: "h-4"})
+			</div>
+		}
+	</div>
+}
 ```
 
 ### In a card
@@ -195,6 +304,28 @@ defmodule MyAppWeb.SkeletonList do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ skeletonList() {
+	<div id="example" class="flex p-6">
+		@ui.Card(ui.CardProps{Class: "w-full max-w-sm", Attrs: templ.Attributes{"aria-busy": "true"}}) {
+			@ui.CardHeader(ui.PartProps{}) {
+				@ui.Skeleton(ui.SkeletonProps{Class: "h-4 w-1/2"})
+				@ui.Skeleton(ui.SkeletonProps{Class: "h-4 w-3/4"})
+			}
+			@ui.CardContent(ui.PartProps{Class: "grid gap-3"}) {
+				@ui.Skeleton(ui.SkeletonProps{Class: "h-10 w-full"})
+				@ui.Skeleton(ui.SkeletonProps{Class: "h-10 w-full"})
+				@ui.Skeleton(ui.SkeletonProps{Class: "h-10 w-full"})
+			}
+		}
+	</div>
+}
+```
+
 ### A light that crosses
 
 The wave and the still block, beside the usual pulse.
@@ -227,6 +358,31 @@ defmodule MyAppWeb.SkeletonWave do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ skeletonWave() {
+	<div
+		id="example"
+		class="grid w-full max-w-sm gap-6"
+		role="status"
+		aria-label="Loading"
+	>
+		for _, kind := range []string{"pulse", "wave", "none"} {
+			<div class="flex items-center gap-4">
+				@ui.Skeleton(ui.SkeletonProps{Animation: kind, Class: "size-12 shrink-0 rounded-full"})
+				<div class="grid flex-1 gap-2">
+					@ui.Skeleton(ui.SkeletonProps{Animation: kind, Class: "h-4 w-full"})
+					@ui.Skeleton(ui.SkeletonProps{Animation: kind, Class: "h-4 w-3/4"})
+				</div>
+			</div>
+		}
+	</div>
+}
+```
+
 ### Right to left
 
 The shapes mirror the content they stand for.
@@ -256,6 +412,29 @@ defmodule MyAppWeb.SkeletonRtl do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ skeletonRTL() {
+	<div
+		id="example"
+		dir="rtl"
+		lang="ar"
+		class="flex items-center gap-4"
+		role="status"
+		aria-label="جارٍ التحميل"
+	>
+		@ui.Skeleton(ui.SkeletonProps{Class: "size-10 rounded-full"})
+		<div class="grid gap-2">
+			@ui.Skeleton(ui.SkeletonProps{Class: "h-4 w-48"})
+			@ui.Skeleton(ui.SkeletonProps{Class: "h-4 w-32"})
+		</div>
+	</div>
+}
+```
+
 ## About
 
 Markup only, no JavaScript. It is an empty `div` with a size you give it, so
@@ -283,6 +462,20 @@ is loading, and say so in words where the wait matters (see the `spinner`).
 | `class` | `any` | `nil` | Gives it a size: `h-4 w-48`, `size-12 rounded-full`. |
 | `animation` | `"pulse" \| "wave" \| "none"` | `"pulse"` | `pulse` fades in and out, `wave` sends a light across, `none` stays still. |
 | `rest` | `global` | `—` |  |
+
+## API Reference (Go)
+
+### `ui.Skeleton`
+
+`Skeleton(p SkeletonProps)`
+
+Skeleton is a placeholder that holds the place of content still loading.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `Animation` | `string` | pulse (default), wave or none. |
+| `Class` | `string` | Gives it a size: `h-4 w-48`, `size-12 rounded-full`. |
+| `Attrs` | `templ.Attributes` | More attributes of the element, such as `hx-get`. |
 
 ## Keyboard
 

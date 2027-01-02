@@ -1,0 +1,45 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openMenubarRadio() Example { return &menubarRadio{sort: "new"} }
+
+type menubarRadio struct {
+	sort string
+}
+
+func (m *menubarRadio) handle(e *Event) {
+	if e.Name == "sort" {
+		m.sort = e.get("value")
+	}
+}
+
+templ (m *menubarRadio) view() {
+	<div id="example" class="flex justify-center">
+		@ui.Menubar(ui.MenubarProps{ID: "example-bar", Label: "List options", Class: "w-fit"}) {
+			@ui.MenubarMenu(ui.PartProps{}) {
+				@ui.MenubarTrigger(ui.MenubarTriggerProps{Attrs: templ.Attributes{"id": "example-sort"}}) {
+					Sort
+				}
+				@ui.MenubarContent(ui.MenubarContentProps{}) {
+					@ui.MenubarRadioGroup(ui.MenubarRadioGroupProps{Name: "sort", Value: m.sort, OnChange: moja.Post("sort")}) {
+						@ui.MenubarRadioItem(ui.MenubarRadioItemProps{Value: "new"}) {
+							Newest first
+						}
+						@ui.MenubarRadioItem(ui.MenubarRadioItemProps{Value: "old"}) {
+							Oldest first
+						}
+						@ui.MenubarRadioItem(ui.MenubarRadioItemProps{Value: "amount"}) {
+							Largest amount
+						}
+					}
+				}
+			}
+		}
+	</div>
+}

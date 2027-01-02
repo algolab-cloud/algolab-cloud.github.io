@@ -72,10 +72,89 @@ defmodule MyAppWeb.MessageChat do
 end
 ```
 
+```templ
+package main
+
+import (
+	"fmt"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+templ messageChat() {
+	<div id="example" class="flex w-full max-w-lg flex-col gap-8 p-6">
+		@ui.Marker(ui.MarkerProps{Variant: "separator"}) {
+			@ui.MarkerContent(ui.MarkerContentProps{}) {
+				Today
+			}
+		}
+		@ui.Message(ui.MessageProps{}) {
+			@ui.MessageAvatar(ui.PartProps{}) {
+				@ui.Avatar(ui.AvatarProps{}) {
+					@ui.AvatarFallback(ui.PartProps{}) {
+						AJ
+					}
+				}
+			}
+			@ui.MessageContent(ui.PartProps{}) {
+				@ui.MessageHeader(ui.PartProps{}) {
+					{ fmt.Sprintf("%v · %v", "Amina Juma", "09:41") }
+				}
+				@ui.Bubble(ui.BubbleProps{Variant: "muted"}) {
+					@ui.BubbleContent(ui.BubbleContentProps{}) {
+						Morning! Did the notes from the call go out?
+					}
+					@ui.BubbleReactions(ui.BubbleReactionsProps{Side: "top", Align: "end"}) {
+						👍
+					}
+				}
+			}
+		}
+		@ui.MessageGroup(ui.MessageGroupProps{}) {
+			@ui.Message(ui.MessageProps{Align: "end"}) {
+				@ui.MessageContent(ui.PartProps{}) {
+					@ui.Bubble(ui.BubbleProps{}) {
+						@ui.BubbleContent(ui.BubbleContentProps{}) {
+							Just now — check your inbox.
+						}
+					}
+				}
+			}
+			@ui.Message(ui.MessageProps{Align: "end"}) {
+				@ui.MessageContent(ui.PartProps{}) {
+					@ui.Bubble(ui.BubbleProps{}) {
+						@ui.BubbleContent(ui.BubbleContentProps{}) {
+							There's a section on the rollout.
+						}
+					}
+					@ui.MessageFooter(ui.PartProps{}) {
+						Delivered · 09:44
+					}
+				}
+			}
+		}
+		@ui.Marker(ui.MarkerProps{Attrs: templ.Attributes{"role": "status"}}) {
+			@ui.MarkerIcon(ui.PartProps{}) {
+				@ui.Icon(ui.IconProps{Name: "loader-circle", Class: "animate-spin motion-reduce:animate-none"})
+			}
+			@ui.MarkerContent(ui.MarkerContentProps{}) {
+				{ fmt.Sprintf("%v is typing", "Amina") }
+			}
+		}
+	</div>
+}
+```
+
 ## Usakinishaji
 
 ```bash
 mix moja_ui.add message
+```
+
+Go:
+
+```bash
+go get github.com/algolab-cloud/mojaui/go@main
 ```
 
 ## Matumizi
@@ -155,6 +234,49 @@ defmodule MyAppWeb.MessageAvatar do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ messageAvatar() {
+	<div id="example" class="flex w-full max-w-md flex-col gap-6">
+		@ui.Message(ui.MessageProps{}) {
+			@ui.MessageAvatar(ui.PartProps{}) {
+				@ui.Avatar(ui.AvatarProps{}) {
+					@ui.AvatarFallback(ui.PartProps{}) {
+						CU
+					}
+				}
+			}
+			@ui.MessageContent(ui.PartProps{}) {
+				@ui.Bubble(ui.BubbleProps{Variant: "muted"}) {
+					@ui.BubbleContent(ui.BubbleContentProps{}) {
+						Is the shop open on Sunday?
+					}
+				}
+			}
+		}
+		@ui.Message(ui.MessageProps{Align: "end"}) {
+			@ui.MessageAvatar(ui.PartProps{}) {
+				@ui.Avatar(ui.AvatarProps{}) {
+					@ui.AvatarFallback(ui.PartProps{}) {
+						FD
+					}
+				}
+			}
+			@ui.MessageContent(ui.PartProps{}) {
+				@ui.Bubble(ui.BubbleProps{}) {
+					@ui.BubbleContent(ui.BubbleContentProps{}) {
+						Yes, from 10:00 to 16:00.
+					}
+				}
+			}
+		}
+	</div>
+}
+```
+
 ### Kikundi
 
 Ujumbe kadhaa kutoka kwa mtumaji mmoja unakaa karibu.
@@ -191,6 +313,37 @@ defmodule MyAppWeb.MessageGroup do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ messageGroup() {
+	{{
+		texts := []string{
+			"The parcel left this morning.",
+			"The driver will call first.",
+			"Keep your receipt ready.",
+		}
+	}}
+	<div id="example" class="w-full max-w-md">
+		@ui.MessageGroup(ui.MessageGroupProps{}) {
+			for _, text := range texts {
+				@ui.Message(ui.MessageProps{}) {
+					@ui.MessageContent(ui.PartProps{}) {
+						@ui.Bubble(ui.BubbleProps{Variant: "muted"}) {
+							@ui.BubbleContent(ui.BubbleContentProps{}) {
+								{ text }
+							}
+						}
+					}
+				}
+			}
+		}
+	</div>
+}
+```
+
 ### Kichwa na chini
 
 Aliyeandika anakaa juu, yaliyotokea kwa ujumbe yanakaa chini.
@@ -219,6 +372,32 @@ defmodule MyAppWeb.MessageHeaderFooter do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ messageHeaderFooter() {
+	<div id="example" class="w-full max-w-md">
+		@ui.Message(ui.MessageProps{Align: "end"}) {
+			@ui.MessageContent(ui.PartProps{}) {
+				@ui.MessageHeader(ui.PartProps{}) {
+					Accounts · 14:05
+				}
+				@ui.Bubble(ui.BubbleProps{}) {
+					@ui.BubbleContent(ui.BubbleContentProps{}) {
+						Your statement is ready.
+					}
+				}
+				@ui.MessageFooter(ui.PartProps{}) {
+					Read
+				}
+			}
+		}
+	</div>
+}
 ```
 
 ### Vitendo
@@ -257,6 +436,34 @@ defmodule MyAppWeb.MessageActions do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ messageActions() {
+	<div id="example" class="w-full max-w-md">
+		@ui.Message(ui.MessageProps{}) {
+			@ui.MessageContent(ui.PartProps{}) {
+				@ui.Bubble(ui.BubbleProps{Variant: "ghost"}) {
+					@ui.BubbleContent(ui.BubbleContentProps{}) {
+						Your order can be changed until 17:00 today.
+					}
+				}
+				@ui.MessageFooter(ui.PartProps{}) {
+					@ui.Button(ui.ButtonProps{Variant: "ghost", Size: "icon-sm", Label: "Copy reply"}) {
+						@ui.Icon(ui.IconProps{Name: "copy"})
+					}
+					@ui.Button(ui.ButtonProps{Variant: "ghost", Size: "icon-sm", Label: "Write it again"}) {
+						@ui.Icon(ui.IconProps{Name: "rotate-ccw"})
+					}
+				}
+			}
+		}
+	</div>
+}
+```
+
 ### Kiambatisho
 
 Faili iliyotumwa pamoja na ujumbe.
@@ -292,6 +499,39 @@ defmodule MyAppWeb.MessageAttachment do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ messageAttachment() {
+	<div id="example" class="w-full max-w-md">
+		@ui.Message(ui.MessageProps{Align: "end"}) {
+			@ui.MessageContent(ui.PartProps{}) {
+				@ui.Attachment(ui.AttachmentProps{}) {
+					@ui.AttachmentMedia(ui.AttachmentMediaProps{}) {
+						@ui.Icon(ui.IconProps{Name: "file-text"})
+					}
+					@ui.AttachmentContent(ui.PartProps{}) {
+						@ui.AttachmentTitle(ui.PartProps{}) {
+							receipt-1042.pdf
+						}
+						@ui.AttachmentDescription(ui.PartProps{}) {
+							PDF · 120 KB
+						}
+					}
+				}
+				@ui.Bubble(ui.BubbleProps{}) {
+					@ui.BubbleContent(ui.BubbleContentProps{}) {
+						Here is the receipt.
+					}
+				}
+			}
+		}
+	</div>
+}
 ```
 
 ### Nakala ya simu
@@ -377,6 +617,91 @@ defmodule MyAppWeb.MessageTranscript do
 end
 ```
 
+```templ
+package main
+
+import (
+	"fmt"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+templ messageTranscript() {
+	<div id="example" class="flex w-full max-w-lg flex-col gap-8 p-6">
+		@ui.Marker(ui.MarkerProps{Variant: "border"}) {
+			@ui.MarkerContent(ui.MarkerContentProps{}) {
+				Call recording · 12 minutes
+			}
+		}
+		@ui.Message(ui.MessageProps{}) {
+			@ui.MessageAvatar(ui.PartProps{}) {
+				@ui.Avatar(ui.AvatarProps{}) {
+					@ui.AvatarFallback(ui.PartProps{}) {
+						AJ
+					}
+				}
+			}
+			@ui.MessageContent(ui.PartProps{}) {
+				@ui.MessageHeader(ui.PartProps{}) {
+					{ fmt.Sprintf("%v · %v", "Amina Juma", "00:04") }
+				}
+				@ui.Bubble(ui.BubbleProps{Variant: "ghost"}) {
+					@ui.BubbleContent(ui.BubbleContentProps{}) {
+						Thanks for making the time. I wanted to walk through the rollout plan and check we're still aiming for next Friday.
+					}
+				}
+			}
+		}
+		@ui.Message(ui.MessageProps{}) {
+			@ui.MessageAvatar(ui.PartProps{}) {
+				@ui.Avatar(ui.AvatarProps{}) {
+					@ui.AvatarFallback(ui.PartProps{}) {
+						BM
+					}
+				}
+			}
+			@ui.MessageContent(ui.PartProps{}) {
+				@ui.MessageHeader(ui.PartProps{}) {
+					{ fmt.Sprintf("%v · %v", "Baraka Mushi", "00:31") }
+				}
+				@ui.Bubble(ui.BubbleProps{Variant: "ghost"}) {
+					@ui.BubbleContent(ui.BubbleContentProps{}) {
+						We are. The only open item is the import check — I expect it to land today, then we freeze.
+					}
+				}
+			}
+		}
+		@ui.Marker(ui.MarkerProps{Variant: "separator"}) {
+			@ui.MarkerContent(ui.MarkerContentProps{}) {
+				Highlight
+			}
+		}
+		@ui.Message(ui.MessageProps{}) {
+			@ui.MessageAvatar(ui.PartProps{}) {
+				@ui.Avatar(ui.AvatarProps{}) {
+					@ui.AvatarFallback(ui.PartProps{}) {
+						AJ
+					}
+				}
+			}
+			@ui.MessageContent(ui.PartProps{}) {
+				@ui.MessageHeader(ui.PartProps{}) {
+					{ fmt.Sprintf("%v · %v", "Amina Juma", "11:58") }
+				}
+				@ui.Bubble(ui.BubbleProps{Variant: "ghost"}) {
+					@ui.BubbleContent(ui.BubbleContentProps{}) {
+						Great. I'll share the transcript and the action list after the call.
+					}
+				}
+				@ui.MessageFooter(ui.PartProps{}) {
+					End of transcript
+				}
+			}
+		}
+	</div>
+}
+```
+
 ### Kulia kwenda kushoto
 
 Ujumbe wa mwingine unaanzia kulia, wako unaishia kushoto.
@@ -410,6 +735,35 @@ defmodule MyAppWeb.MessageRtl do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ messageRTL() {
+	<div id="example" dir="rtl" lang="ar" class="flex w-full max-w-md flex-col gap-4">
+		@ui.Message(ui.MessageProps{}) {
+			@ui.MessageContent(ui.PartProps{}) {
+				@ui.Bubble(ui.BubbleProps{Variant: "muted"}) {
+					@ui.BubbleContent(ui.BubbleContentProps{}) {
+						هل المتجر مفتوح يوم الأحد؟
+					}
+				}
+			}
+		}
+		@ui.Message(ui.MessageProps{Align: "end"}) {
+			@ui.MessageContent(ui.PartProps{}) {
+				@ui.Bubble(ui.BubbleProps{}) {
+					@ui.BubbleContent(ui.BubbleContentProps{}) {
+						نعم، من العاشرة.
+					}
+				}
+			}
+		}
+	</div>
+}
 ```
 
 ## Kuhusu
@@ -507,6 +861,78 @@ na kifutio hujionyesha mwishoni katika ujumbe wa `align="end"`.
 | Nafasi | Sifa | Maelezo |
 | --- | --- | --- |
 | `inner_block` (Inahitajika) |  | Time, status — small muted text under the bubble. |
+
+## Marejeo ya API (Go)
+
+### `ui.MessageGroup`
+
+`MessageGroup(p MessageGroupProps)`
+
+MessageGroup wraps a run of messages from one speaker.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `ID` | `string` | Id ya elementi. |
+| `Class` | `string` | Klasi za ziada. Zinashinda zake mwenyewe. |
+| `Attrs` | `templ.Attributes` | Sifa za ziada za elementi, kama `hx-get`. |
+
+### `ui.Message`
+
+`Message(p MessageProps)`
+
+Message renders one conversation turn with optional avatar, header, bubble and footer.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `ID` | `string` | Id ya elementi. |
+| `Align` | `string` | `end` flips the row: avatar last, bubble at the end edge. Sent messages. |
+| `Animate` | `bool` | Rises into place when it is put in the page, for a message that has just come. |
+| `Class` | `string` | Klasi za ziada. Zinashinda zake mwenyewe. |
+| `Attrs` | `templ.Attributes` | Sifa za ziada za elementi, kama `hx-get`. |
+
+### `ui.MessageAvatar`
+
+`MessageAvatar(p PartProps)`
+
+MessageAvatar holds the sender's Avatar beside the bubble.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `Class` | `string` | Klasi za ziada. Zinashinda zake mwenyewe. |
+| `Attrs` | `templ.Attributes` | Sifa za ziada za elementi, kama `hx-get`. |
+
+### `ui.MessageContent`
+
+`MessageContent(p PartProps)`
+
+MessageContent holds the header, bubble and footer column next to the avatar.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `Class` | `string` | Klasi za ziada. Zinashinda zake mwenyewe. |
+| `Attrs` | `templ.Attributes` | Sifa za ziada za elementi, kama `hx-get`. |
+
+### `ui.MessageHeader`
+
+`MessageHeader(p PartProps)`
+
+MessageHeader renders small muted text above the bubble (speaker and time).
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `Class` | `string` | Klasi za ziada. Zinashinda zake mwenyewe. |
+| `Attrs` | `templ.Attributes` | Sifa za ziada za elementi, kama `hx-get`. |
+
+### `ui.MessageFooter`
+
+`MessageFooter(p PartProps)`
+
+MessageFooter renders small muted text under the bubble (time and status).
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `Class` | `string` | Klasi za ziada. Zinashinda zake mwenyewe. |
+| `Attrs` | `templ.Attributes` | Sifa za ziada za elementi, kama `hx-get`. |
 
 ## Kibodi
 

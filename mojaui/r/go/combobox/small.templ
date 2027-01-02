@@ -1,0 +1,25 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ comboboxSmall() {
+	<div id="example" class="w-full max-w-xs p-6">
+		@ui.Combobox(ui.ComboboxProps{
+			Control:     ui.Control{ID: "combobox-small", Name: "owner"},
+			Size:        "sm",
+			Label:       "Owner",
+			Placeholder: "Assign to",
+			Options:     comboboxOwners(),
+			Class:       "w-full",
+		})
+	</div>
+}
+
+func comboboxOwners() []ui.ComboboxOption {
+	return []ui.ComboboxOption{
+		{Label: "Amina Juma", Value: "amina"},
+		{Label: "Baraka Mushi", Value: "baraka"},
+		{Label: "Neema Kileo", Value: "neema"},
+		{Label: "Juma Salim", Value: "juma"},
+	}
+}

@@ -1,0 +1,21 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ alertAction() {
+	<div id="example" class="grid w-full max-w-xl gap-4 p-6">
+		@ui.Alert(ui.AlertProps{Class: "relative pe-28", Icon: ui.Icon(ui.IconProps{Name: "info"})}) {
+			@ui.AlertTitle(ui.PartProps{Class: "line-clamp-none"}) {
+				A new version is ready
+			}
+			@ui.AlertDescription(ui.PartProps{}) {
+				Reload to get the latest changes.
+			}
+			<div class="absolute end-3 top-3">
+				@ui.Button(ui.ButtonProps{Size: "sm", Variant: "outline"}) {
+					Reload
+				}
+			</div>
+		}
+	</div>
+}

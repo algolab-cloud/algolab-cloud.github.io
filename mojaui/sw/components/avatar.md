@@ -45,10 +45,72 @@ defmodule MyAppWeb.AvatarBasic do
 end
 ```
 
+```templ
+package main
+
+import (
+	"fmt"
+	"net/url"
+	"strings"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+templ avatarBasic() {
+	<div id="example" class="flex items-center gap-4 p-6">
+		@ui.Avatar(ui.AvatarProps{}) {
+			@ui.AvatarImage(ui.AvatarImageProps{Src: avatarPicture(215), Alt: "Amina Juma"})
+			@ui.AvatarFallback(ui.PartProps{}) {
+				AJ
+			}
+		}
+		@ui.Avatar(ui.AvatarProps{}) {
+			@ui.AvatarFallback(ui.PartProps{}) {
+				BM
+			}
+		}
+		<div class="flex items-center gap-3">
+			@ui.Avatar(ui.AvatarProps{Size: "lg"}) {
+				@ui.AvatarImage(ui.AvatarImageProps{Src: avatarPicture(25), Alt: "Neema Kileo"})
+				@ui.AvatarFallback(ui.PartProps{}) {
+					NK
+				}
+			}
+			<div class="text-sm leading-tight">
+				<p class="font-medium">Neema Kileo</p>
+				<p class="text-muted-foreground">Support lead</p>
+			</div>
+		</div>
+	</div>
+}
+
+func avatarPicture(hue int) string {
+	svg := fmt.Sprintf(
+		`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">`+
+			`<rect width="64" height="64" fill="hsl(%d 25%% 60%%)"/>`+
+			`<circle cx="32" cy="25" r="11" fill="hsl(%d 30%% 90%%)"/>`+
+			`<path d="M10 64c2-14 12-22 22-22s20 8 22 22z" fill="hsl(%d 30%% 90%%)"/></svg>`,
+		hue, hue, hue,
+	)
+	return drawing(svg)
+}
+
+// drawing is the address of an SVG picture that stands in the address itself.
+func drawing(svg string) string {
+	return "data:image/svg+xml," + strings.ReplaceAll(url.QueryEscape(svg), "+", "%20")
+}
+```
+
 ## Usakinishaji
 
 ```bash
 mix moja_ui.add avatar
+```
+
+Go:
+
+```bash
+go get github.com/algolab-cloud/mojaui/go@main
 ```
 
 ## Matumizi
@@ -120,6 +182,52 @@ defmodule MyAppWeb.AvatarImage do
 end
 ```
 
+```templ
+package main
+
+import (
+	"fmt"
+	"net/url"
+	"strings"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+templ avatarImage() {
+	{{ pic := avatarPicture(215) }}
+	<div id="example" class="flex flex-wrap items-center gap-4 p-6">
+		@ui.Avatar(ui.AvatarProps{}) {
+			@ui.AvatarImage(ui.AvatarImageProps{Src: pic, Alt: "Amina Juma"})
+			@ui.AvatarFallback(ui.PartProps{}) {
+				AJ
+			}
+		}
+		@ui.Avatar(ui.AvatarProps{Class: "rounded-lg"}) {
+			@ui.AvatarImage(ui.AvatarImageProps{Src: pic, Alt: "Baraka Mushi", Class: "rounded-lg"})
+			@ui.AvatarFallback(ui.PartProps{Class: "rounded-lg"}) {
+				BM
+			}
+		}
+	</div>
+}
+
+func avatarPicture(hue int) string {
+	svg := fmt.Sprintf(
+		`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">`+
+			`<rect width="64" height="64" fill="hsl(%d 25%% 60%%)"/>`+
+			`<circle cx="32" cy="25" r="11" fill="hsl(%d 30%% 90%%)"/>`+
+			`<path d="M10 64c2-14 12-22 22-22s20 8 22 22z" fill="hsl(%d 30%% 90%%)"/></svg>`,
+		hue, hue, hue,
+	)
+	return drawing(svg)
+}
+
+// drawing is the address of an SVG picture that stands in the address itself.
+func drawing(svg string) string {
+	return "data:image/svg+xml," + strings.ReplaceAll(url.QueryEscape(svg), "+", "%20")
+}
+```
+
 ### Mbadala
 
 Herufi za mwanzo zinaonekana picha ikikosekana au ikishindwa kupakia.
@@ -160,6 +268,39 @@ defmodule MyAppWeb.AvatarFallback do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ avatarFallback() {
+	<div id="example" class="flex flex-col gap-6 p-6">
+		<div class="flex items-center gap-4">
+			@ui.Avatar(ui.AvatarProps{ID: "example-no-src"}) {
+				@ui.AvatarImage(ui.AvatarImageProps{Src: "", Alt: "Neema Kileo"})
+				@ui.AvatarFallback(ui.PartProps{}) {
+					NK
+				}
+			}
+			<p class="text-sm text-muted-foreground">
+				No picture: the initials show.
+			</p>
+		</div>
+		<div class="flex items-center gap-4">
+			@ui.Avatar(ui.AvatarProps{ID: "example-broken"}) {
+				@ui.AvatarImage(ui.AvatarImageProps{Src: "/images/missing-avatar.png", Alt: "Juma Ally"})
+				@ui.AvatarFallback(ui.PartProps{}) {
+					JA
+				}
+			}
+			<p class="text-sm text-muted-foreground">
+				The picture did not load: the initials stay.
+			</p>
+		</div>
+	</div>
+}
+```
+
 ### Ukubwa
 
 sm, default na lg.
@@ -186,6 +327,32 @@ defmodule MyAppWeb.AvatarSizes do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ avatarSizes() {
+	<div id="example" class="flex items-center gap-4 p-6">
+		@ui.Avatar(ui.AvatarProps{Size: "sm"}) {
+			@ui.AvatarFallback(ui.PartProps{}) {
+				SM
+			}
+		}
+		@ui.Avatar(ui.AvatarProps{}) {
+			@ui.AvatarFallback(ui.PartProps{}) {
+				MD
+			}
+		}
+		@ui.Avatar(ui.AvatarProps{Size: "lg"}) {
+			@ui.AvatarFallback(ui.PartProps{}) {
+				LG
+			}
+		}
+	</div>
+}
 ```
 
 ### Na alama
@@ -229,6 +396,57 @@ defmodule MyAppWeb.AvatarBadge do
     """
   end
 end
+```
+
+```templ
+package main
+
+import (
+	"fmt"
+	"net/url"
+	"strings"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+templ avatarBadge() {
+	<div id="example" class="flex items-center gap-6 p-6">
+		for _, item := range []struct{ size, dot string }{
+			{"sm", "size-2"},
+			{"default", "size-2.5"},
+			{"lg", "size-3"},
+		} {
+			<div class="relative inline-flex">
+				@ui.Avatar(ui.AvatarProps{Size: item.size}) {
+					@ui.AvatarImage(ui.AvatarImageProps{Src: avatarPicture(215), Alt: "Amina Juma, available"})
+					@ui.AvatarFallback(ui.PartProps{}) {
+						AJ
+					}
+				}
+				<span
+					class={ "absolute end-0 bottom-0 rounded-full bg-success ring-2 ring-background " + item.dot }
+					aria-hidden="true"
+				></span>
+			</div>
+		}
+	</div>
+}
+
+func avatarPicture(hue int) string {
+	svg := fmt.Sprintf(
+		`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">`+
+			`<rect width="64" height="64" fill="hsl(%d 25%% 60%%)"/>`+
+			`<circle cx="32" cy="25" r="11" fill="hsl(%d 30%% 90%%)"/>`+
+			`<path d="M10 64c2-14 12-22 22-22s20 8 22 22z" fill="hsl(%d 30%% 90%%)"/></svg>`,
+		hue, hue, hue,
+	)
+	return drawing(svg)
+}
+
+// drawing is the address of an SVG picture that stands in the address itself.
+func drawing(svg string) string {
+	return "data:image/svg+xml," + strings.ReplaceAll(url.QueryEscape(svg), "+", "%20")
+}
 ```
 
 ### Alama yenye ikoni
@@ -278,6 +496,61 @@ defmodule MyAppWeb.AvatarBadgeIcon do
     """
   end
 end
+```
+
+```templ
+package main
+
+import (
+	"fmt"
+	"net/url"
+	"strings"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+templ avatarBadgeIcon() {
+	<div id="example" class="flex items-center gap-6 p-6">
+		<div class="relative inline-flex">
+			@ui.Avatar(ui.AvatarProps{Size: "lg"}) {
+				@ui.AvatarImage(ui.AvatarImageProps{Src: avatarPicture(160), Alt: "Baraka Mushi, verified"})
+				@ui.AvatarFallback(ui.PartProps{}) {
+					BM
+				}
+			}
+			<span class="absolute end-0 bottom-0 flex size-4 items-center justify-center rounded-full bg-primary text-primary-foreground ring-2 ring-background">
+				@ui.Icon(ui.IconProps{Name: "check", Class: "size-3"})
+			</span>
+		</div>
+		<div class="relative inline-flex">
+			@ui.Avatar(ui.AvatarProps{Size: "lg"}) {
+				@ui.AvatarImage(ui.AvatarImageProps{Src: avatarPicture(25), Alt: "Neema Kileo, add a photo"})
+				@ui.AvatarFallback(ui.PartProps{}) {
+					NK
+				}
+			}
+			<span class="absolute end-0 bottom-0 flex size-4 items-center justify-center rounded-full bg-primary text-primary-foreground ring-2 ring-background">
+				@ui.Icon(ui.IconProps{Name: "plus", Class: "size-3"})
+			</span>
+		</div>
+	</div>
+}
+
+func avatarPicture(hue int) string {
+	svg := fmt.Sprintf(
+		`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">`+
+			`<rect width="64" height="64" fill="hsl(%d 25%% 60%%)"/>`+
+			`<circle cx="32" cy="25" r="11" fill="hsl(%d 30%% 90%%)"/>`+
+			`<path d="M10 64c2-14 12-22 22-22s20 8 22 22z" fill="hsl(%d 30%% 90%%)"/></svg>`,
+		hue, hue, hue,
+	)
+	return drawing(svg)
+}
+
+// drawing is the address of an SVG picture that stands in the address itself.
+func drawing(svg string) string {
+	return "data:image/svg+xml," + strings.ReplaceAll(url.QueryEscape(svg), "+", "%20")
+}
 ```
 
 ### Kikundi
@@ -360,6 +633,107 @@ defmodule MyAppWeb.AvatarGroup do
 end
 ```
 
+```templ
+package main
+
+import (
+	"fmt"
+	"net/url"
+	"strings"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+templ avatarGroup() {
+	{{
+		picA := avatarPicture(215)
+		picB := avatarPicture(160)
+		picC := avatarPicture(25)
+	}}
+	<div id="example" class="flex flex-col gap-6 p-6">
+		@ui.AvatarGroup(ui.AvatarGroupProps{}) {
+			@ui.Avatar(ui.AvatarProps{}) {
+				@ui.AvatarImage(ui.AvatarImageProps{Src: picA, Alt: "Amina Juma"})
+				@ui.AvatarFallback(ui.PartProps{}) {
+					AJ
+				}
+			}
+			@ui.Avatar(ui.AvatarProps{}) {
+				@ui.AvatarImage(ui.AvatarImageProps{Src: picB, Alt: "Baraka Mushi"})
+				@ui.AvatarFallback(ui.PartProps{}) {
+					BM
+				}
+			}
+			@ui.Avatar(ui.AvatarProps{}) {
+				@ui.AvatarImage(ui.AvatarImageProps{Src: picC, Alt: "Neema Kileo"})
+				@ui.AvatarFallback(ui.PartProps{}) {
+					NK
+				}
+			}
+			@ui.AvatarGroupCount(ui.PartProps{}) {
+				+3
+			}
+		}
+		@ui.AvatarGroup(ui.AvatarGroupProps{}) {
+			@ui.Avatar(ui.AvatarProps{Size: "lg"}) {
+				@ui.AvatarImage(ui.AvatarImageProps{Src: picA, Alt: "Amina Juma"})
+				@ui.AvatarFallback(ui.PartProps{}) {
+					AJ
+				}
+			}
+			@ui.Avatar(ui.AvatarProps{Size: "lg"}) {
+				@ui.AvatarImage(ui.AvatarImageProps{Src: picB, Alt: "Baraka Mushi"})
+				@ui.AvatarFallback(ui.PartProps{}) {
+					BM
+				}
+			}
+			@ui.AvatarGroupCount(ui.PartProps{}) {
+				+9
+			}
+		}
+		@ui.AvatarGroup(ui.AvatarGroupProps{}) {
+			@ui.Avatar(ui.AvatarProps{Size: "sm"}) {
+				@ui.AvatarImage(ui.AvatarImageProps{Src: picA, Alt: "Amina Juma"})
+				@ui.AvatarFallback(ui.PartProps{}) {
+					AJ
+				}
+			}
+			@ui.Avatar(ui.AvatarProps{Size: "sm"}) {
+				@ui.AvatarImage(ui.AvatarImageProps{Src: picB, Alt: "Baraka Mushi"})
+				@ui.AvatarFallback(ui.PartProps{}) {
+					BM
+				}
+			}
+			@ui.Avatar(ui.AvatarProps{Size: "sm"}) {
+				@ui.AvatarImage(ui.AvatarImageProps{Src: picC, Alt: "Neema Kileo"})
+				@ui.AvatarFallback(ui.PartProps{}) {
+					NK
+				}
+			}
+			@ui.AvatarGroupCount(ui.PartProps{}) {
+				+5
+			}
+		}
+	</div>
+}
+
+func avatarPicture(hue int) string {
+	svg := fmt.Sprintf(
+		`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">`+
+			`<rect width="64" height="64" fill="hsl(%d 25%% 60%%)"/>`+
+			`<circle cx="32" cy="25" r="11" fill="hsl(%d 30%% 90%%)"/>`+
+			`<path d="M10 64c2-14 12-22 22-22s20 8 22 22z" fill="hsl(%d 30%% 90%%)"/></svg>`,
+		hue, hue, hue,
+	)
+	return drawing(svg)
+}
+
+// drawing is the address of an SVG picture that stands in the address itself.
+func drawing(svg string) string {
+	return "data:image/svg+xml," + strings.ReplaceAll(url.QueryEscape(svg), "+", "%20")
+}
+```
+
 ### Kundi lenye idadi
 
 Idadi mwishoni inasema wangapi zaidi wapo.
@@ -403,6 +777,62 @@ defmodule MyAppWeb.AvatarGroupCount do
     """
   end
 end
+```
+
+```templ
+package main
+
+import (
+	"fmt"
+	"net/url"
+	"strings"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+templ avatarGroupCount() {
+	<div id="example" class="p-6">
+		@ui.AvatarGroup(ui.AvatarGroupProps{}) {
+			@ui.Avatar(ui.AvatarProps{}) {
+				@ui.AvatarImage(ui.AvatarImageProps{Src: avatarPicture(215), Alt: "Amina Juma"})
+				@ui.AvatarFallback(ui.PartProps{}) {
+					AJ
+				}
+			}
+			@ui.Avatar(ui.AvatarProps{}) {
+				@ui.AvatarImage(ui.AvatarImageProps{Src: avatarPicture(160), Alt: "Baraka Mushi"})
+				@ui.AvatarFallback(ui.PartProps{}) {
+					BM
+				}
+			}
+			@ui.Avatar(ui.AvatarProps{}) {
+				@ui.AvatarImage(ui.AvatarImageProps{Src: avatarPicture(25), Alt: "Neema Kileo"})
+				@ui.AvatarFallback(ui.PartProps{}) {
+					NK
+				}
+			}
+			@ui.AvatarGroupCount(ui.PartProps{}) {
+				+8
+			}
+		}
+	</div>
+}
+
+func avatarPicture(hue int) string {
+	svg := fmt.Sprintf(
+		`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">`+
+			`<rect width="64" height="64" fill="hsl(%d 25%% 60%%)"/>`+
+			`<circle cx="32" cy="25" r="11" fill="hsl(%d 30%% 90%%)"/>`+
+			`<path d="M10 64c2-14 12-22 22-22s20 8 22 22z" fill="hsl(%d 30%% 90%%)"/></svg>`,
+		hue, hue, hue,
+	)
+	return drawing(svg)
+}
+
+// drawing is the address of an SVG picture that stands in the address itself.
+func drawing(svg string) string {
+	return "data:image/svg+xml," + strings.ReplaceAll(url.QueryEscape(svg), "+", "%20")
+}
 ```
 
 ### Kundi lenye ikoni
@@ -452,6 +882,63 @@ defmodule MyAppWeb.AvatarGroupIcon do
     """
   end
 end
+```
+
+```templ
+package main
+
+import (
+	"fmt"
+	"net/url"
+	"strings"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+templ avatarGroupIcon() {
+	<div id="example" class="p-6">
+		@ui.AvatarGroup(ui.AvatarGroupProps{}) {
+			@ui.Avatar(ui.AvatarProps{}) {
+				@ui.AvatarImage(ui.AvatarImageProps{Src: avatarPicture(215), Alt: "Amina Juma"})
+				@ui.AvatarFallback(ui.PartProps{}) {
+					AJ
+				}
+			}
+			@ui.Avatar(ui.AvatarProps{}) {
+				@ui.AvatarImage(ui.AvatarImageProps{Src: avatarPicture(160), Alt: "Baraka Mushi"})
+				@ui.AvatarFallback(ui.PartProps{}) {
+					BM
+				}
+			}
+			@ui.Avatar(ui.AvatarProps{}) {
+				@ui.AvatarImage(ui.AvatarImageProps{Src: avatarPicture(25), Alt: "Neema Kileo"})
+				@ui.AvatarFallback(ui.PartProps{}) {
+					NK
+				}
+			}
+			@ui.AvatarGroupCount(ui.PartProps{}) {
+				@ui.Icon(ui.IconProps{Name: "plus"})
+				<span class="sr-only">Add a teammate</span>
+			}
+		}
+	</div>
+}
+
+func avatarPicture(hue int) string {
+	svg := fmt.Sprintf(
+		`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">`+
+			`<rect width="64" height="64" fill="hsl(%d 25%% 60%%)"/>`+
+			`<circle cx="32" cy="25" r="11" fill="hsl(%d 30%% 90%%)"/>`+
+			`<path d="M10 64c2-14 12-22 22-22s20 8 22 22z" fill="hsl(%d 30%% 90%%)"/></svg>`,
+		hue, hue, hue,
+	)
+	return drawing(svg)
+}
+
+// drawing is the address of an SVG picture that stands in the address itself.
+func drawing(svg string) string {
+	return "data:image/svg+xml," + strings.ReplaceAll(url.QueryEscape(svg), "+", "%20")
+}
 ```
 
 ### Kama kitufe cha menyu
@@ -509,6 +996,72 @@ defmodule MyAppWeb.AvatarDropdown do
 end
 ```
 
+```templ
+package main
+
+import (
+	"fmt"
+	"net/url"
+	"strings"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+templ avatarDropdown() {
+	<div id="example" class="p-6">
+		@ui.DropdownMenu(ui.DropdownMenuProps{ID: "avatar-menu"}) {
+			@ui.DropdownMenuTrigger(ui.DropdownMenuTriggerProps{}) {
+				@ui.Button(ui.ButtonProps{
+					Variant: "ghost",
+					Size:    "icon",
+					Class:   "rounded-full",
+					Label:   "AJ · " + "Open account menu",
+				}) {
+					@ui.Avatar(ui.AvatarProps{}) {
+						@ui.AvatarImage(ui.AvatarImageProps{Src: avatarPicture(215), Alt: "Amina Juma"})
+						@ui.AvatarFallback(ui.PartProps{}) {
+							AJ
+						}
+					}
+				}
+			}
+			@ui.DropdownMenuContent(ui.DropdownMenuContentProps{Align: "start", Class: "w-48"}) {
+				@ui.DropdownMenuLabel(ui.DropdownMenuLabelProps{}) {
+					Amina Juma
+				}
+				@ui.DropdownMenuSeparator(ui.PartProps{})
+				@ui.DropdownMenuItem(ui.DropdownMenuItemProps{}) {
+					Profile
+				}
+				@ui.DropdownMenuItem(ui.DropdownMenuItemProps{}) {
+					Settings
+				}
+				@ui.DropdownMenuSeparator(ui.PartProps{})
+				@ui.DropdownMenuItem(ui.DropdownMenuItemProps{}) {
+					Sign out
+				}
+			}
+		}
+	</div>
+}
+
+func avatarPicture(hue int) string {
+	svg := fmt.Sprintf(
+		`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">`+
+			`<rect width="64" height="64" fill="hsl(%d 25%% 60%%)"/>`+
+			`<circle cx="32" cy="25" r="11" fill="hsl(%d 30%% 90%%)"/>`+
+			`<path d="M10 64c2-14 12-22 22-22s20 8 22 22z" fill="hsl(%d 30%% 90%%)"/></svg>`,
+		hue, hue, hue,
+	)
+	return drawing(svg)
+}
+
+// drawing is the address of an SVG picture that stands in the address itself.
+func drawing(svg string) string {
+	return "data:image/svg+xml," + strings.ReplaceAll(url.QueryEscape(svg), "+", "%20")
+}
+```
+
 ### Hali
 
 Nukta yenye neno kwa kisoma-skrini. Mwanga unasema kuwa ni ya moja kwa moja.
@@ -539,6 +1092,37 @@ defmodule MyAppWeb.AvatarStatus do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ avatarStatus() {
+	<div id="example" class="flex items-center gap-6 p-2">
+		@ui.Avatar(ui.AvatarProps{Size: "lg", Status: "online", Pulse: true}) {
+			@ui.AvatarFallback(ui.PartProps{}) {
+				AJ
+			}
+		}
+		@ui.Avatar(ui.AvatarProps{Size: "lg", Status: "away"}) {
+			@ui.AvatarFallback(ui.PartProps{}) {
+				BM
+			}
+		}
+		@ui.Avatar(ui.AvatarProps{Status: "busy"}) {
+			@ui.AvatarFallback(ui.PartProps{}) {
+				NK
+			}
+		}
+		@ui.Avatar(ui.AvatarProps{Size: "sm", Status: "offline"}) {
+			@ui.AvatarFallback(ui.PartProps{}) {
+				P
+			}
+		}
+	</div>
+}
 ```
 
 ### Maumbo, pete na kupishana
@@ -601,6 +1185,82 @@ defmodule MyAppWeb.AvatarLooks do
 end
 ```
 
+```templ
+package main
+
+import (
+	"fmt"
+	"net/url"
+	"strings"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+templ avatarLooks() {
+	{{
+		people := []struct {
+			name string
+			hue  int
+		}{
+			{"Amina Juma", 215},
+			{"Baraka Mushi", 160},
+			{"Neema Kileo", 25},
+		}
+	}}
+	<div id="example" class="grid justify-items-center gap-6 p-2">
+		<div class="flex items-center gap-6">
+			@ui.Avatar(ui.AvatarProps{Size: "lg", Shape: "square"}) {
+				@ui.AvatarFallback(ui.PartProps{}) {
+					T1
+				}
+			}
+			@ui.Avatar(ui.AvatarProps{Size: "lg", Shape: "square", Status: "online"}) {
+				@ui.AvatarFallback(ui.PartProps{}) {
+					T2
+				}
+			}
+			@ui.Avatar(ui.AvatarProps{Size: "lg", Ring: "primary"}) {
+				@ui.AvatarFallback(ui.PartProps{}) {
+					AJ
+				}
+			}
+			@ui.Avatar(ui.AvatarProps{Size: "lg", Ring: "success"}) {
+				@ui.AvatarFallback(ui.PartProps{}) {
+					BM
+				}
+			}
+		</div>
+		<div class="flex flex-wrap items-center justify-center gap-6">
+			for _, spacing := range []string{"tight", "default", "loose", "none"} {
+				@ui.AvatarGroup(ui.AvatarGroupProps{Spacing: spacing}) {
+					for _, person := range people {
+						@ui.Avatar(ui.AvatarProps{}) {
+							@ui.AvatarImage(ui.AvatarImageProps{Src: avatarPicture(person.hue), Alt: person.name})
+						}
+					}
+				}
+			}
+		</div>
+	</div>
+}
+
+func avatarPicture(hue int) string {
+	svg := fmt.Sprintf(
+		`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">`+
+			`<rect width="64" height="64" fill="hsl(%d 25%% 60%%)"/>`+
+			`<circle cx="32" cy="25" r="11" fill="hsl(%d 30%% 90%%)"/>`+
+			`<path d="M10 64c2-14 12-22 22-22s20 8 22 22z" fill="hsl(%d 30%% 90%%)"/></svg>`,
+		hue, hue, hue,
+	)
+	return drawing(svg)
+}
+
+// drawing is the address of an SVG picture that stands in the address itself.
+func drawing(svg string) string {
+	return "data:image/svg+xml," + strings.ReplaceAll(url.QueryEscape(svg), "+", "%20")
+}
+```
+
 ### Mwendo chini ya kielekezi
 
 Kundi linafunguka, kila mtu aonekane mzima. Picha ya mwisho inakua.
@@ -628,6 +1288,34 @@ defmodule MyAppWeb.AvatarHover do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ avatarHover() {
+	<div id="example" class="flex flex-wrap items-center justify-center gap-6 p-6">
+		@ui.AvatarGroup(ui.AvatarGroupProps{Hover: "spread", Class: "me-8"}) {
+			for _, initials := range []string{"AJ", "BM", "CK", "DS"} {
+				@ui.Avatar(ui.AvatarProps{}) {
+					@ui.AvatarFallback(ui.PartProps{}) {
+						{ initials }
+					}
+				}
+			}
+			@ui.AvatarGroupCount(ui.PartProps{}) {
+				+3
+			}
+		}
+		@ui.Avatar(ui.AvatarProps{Size: "lg", Hover: "grow"}) {
+			@ui.AvatarFallback(ui.PartProps{}) {
+				AJ
+			}
+		}
+	</div>
+}
 ```
 
 ### Kulia kwenda kushoto
@@ -673,6 +1361,62 @@ defmodule MyAppWeb.AvatarRtl do
     """
   end
 end
+```
+
+```templ
+package main
+
+import (
+	"fmt"
+	"net/url"
+	"strings"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+templ avatarRTL() {
+	<div id="example" dir="rtl" class="flex p-6">
+		@ui.AvatarGroup(ui.AvatarGroupProps{}) {
+			@ui.Avatar(ui.AvatarProps{}) {
+				@ui.AvatarImage(ui.AvatarImageProps{Src: avatarPicture(215), Alt: "Amina Juma"})
+				@ui.AvatarFallback(ui.PartProps{}) {
+					AJ
+				}
+			}
+			@ui.Avatar(ui.AvatarProps{}) {
+				@ui.AvatarImage(ui.AvatarImageProps{Src: avatarPicture(160), Alt: "Baraka Mushi"})
+				@ui.AvatarFallback(ui.PartProps{}) {
+					BM
+				}
+			}
+			@ui.Avatar(ui.AvatarProps{}) {
+				@ui.AvatarImage(ui.AvatarImageProps{Src: avatarPicture(25), Alt: "Neema Kileo"})
+				@ui.AvatarFallback(ui.PartProps{}) {
+					NK
+				}
+			}
+			@ui.AvatarGroupCount(ui.PartProps{}) {
+				+3
+			}
+		}
+	</div>
+}
+
+func avatarPicture(hue int) string {
+	svg := fmt.Sprintf(
+		`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">`+
+			`<rect width="64" height="64" fill="hsl(%d 25%% 60%%)"/>`+
+			`<circle cx="32" cy="25" r="11" fill="hsl(%d 30%% 90%%)"/>`+
+			`<path d="M10 64c2-14 12-22 22-22s20 8 22 22z" fill="hsl(%d 30%% 90%%)"/></svg>`,
+		hue, hue, hue,
+	)
+	return drawing(svg)
+}
+
+// drawing is the address of an SVG picture that stands in the address itself.
+func drawing(svg string) string {
+	return "data:image/svg+xml," + strings.ReplaceAll(url.QueryEscape(svg), "+", "%20")
+}
 ```
 
 ## Kuhusu
@@ -777,6 +1521,75 @@ Rangi peke yake husema kidogo: hali ikiwa muhimu, andika neno kando ya avatar pi
 | Nafasi | Sifa | Maelezo |
 | --- | --- | --- |
 | `inner_block` (Inahitajika) |  | idadi, kama `+3`. |
+
+## Marejeo ya API (Go)
+
+### `ui.Avatar`
+
+`Avatar(p AvatarProps)`
+
+Avatar renders a round (or square) picture with initials behind it.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `ID` | `string` | Id ya elementi. |
+| `Size` | `string` | ukubwa: `default` (`size-8`), `sm` (`size-6`) au `lg` (`size-10`). |
+| `Shape` | `string` | `circle` (kawaida), au `square` yenye pembe za kidhibiti, kwa timu au taasisi. |
+| `Ring` | `string` | pete ya rangi kuzunguka avatar: `none`, `neutral`, `primary`, `success` au `destructive`. |
+| `Status` | `string` | nukta kwenye kona: `online`, `away`, `busy` au `offline`, pamoja na neno lake kwa kisoma-skrini. |
+| `StatusLabel` | `string` | neno lililofichwa la `status`. Kawaida ni "Mtandaoni", "Hayupo kwa sasa" na kadhalika. |
+| `Pulse` | `bool` | nukta ya `status` hutoa mwanga, kwa kitu cha moja kwa moja. |
+| `Hover` | `string` | none (default) or grow. |
+| `Class` | `string` | madarasa ya ziada. Yanaunganishwa na ya kijenzi, na yako yanashinda. |
+| `Attrs` | `templ.Attributes` | Sifa za ziada za elementi, kama `hx-get`. |
+
+### `ui.AvatarImage`
+
+`AvatarImage(p AvatarImageProps)`
+
+AvatarImage draws the avatar picture over the fallback.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `Src` | `string` | Src is the picture URL. Empty renders nothing so the fallback shows. |
+| `Alt` | `string` | jina la picha kwa teknolojia saidizi, kwa kawaida jina la mtu. Linahitajika. |
+| `Class` | `string` | madarasa ya ziada. |
+| `Attrs` | `templ.Attributes` | Sifa za ziada za elementi, kama `hx-get`. |
+
+### `ui.AvatarFallback`
+
+`AvatarFallback(p PartProps)`
+
+AvatarFallback renders the initials or icon behind the picture.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `Class` | `string` | madarasa ya ziada. |
+| `Attrs` | `templ.Attributes` | Sifa za ziada za elementi, kama `hx-get`. |
+
+### `ui.AvatarGroup`
+
+`AvatarGroup(p AvatarGroupProps)`
+
+AvatarGroup overlaps a row of avatars.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `Spacing` | `string` | avatar zinapishana kiasi gani: `tight`, `default`, `loose`, au `none` kwa zilizo kando kwa kando. |
+| `Hover` | `string` | none (default) or spread. |
+| `Class` | `string` | madarasa ya ziada. |
+| `Attrs` | `templ.Attributes` | Sifa za ziada za elementi, kama `hx-get`. |
+
+### `ui.AvatarGroupCount`
+
+`AvatarGroupCount(p PartProps)`
+
+AvatarGroupCount renders the trailing count (such as "+3") in an AvatarGroup.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `Class` | `string` | madarasa ya ziada. |
+| `Attrs` | `templ.Attributes` | Sifa za ziada za elementi, kama `hx-get`. |
 
 ## Kibodi
 

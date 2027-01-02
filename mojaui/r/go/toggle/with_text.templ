@@ -1,0 +1,16 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ toggleWithText() {
+	<div id="example" class="flex items-center gap-2 p-6">
+		@ui.Toggle(ui.ToggleProps{ID: "toggle-text-italic"}) {
+			@ui.Icon(ui.IconProps{Name: "italic"})
+			Italic
+		}
+		@ui.Toggle(ui.ToggleProps{ID: "toggle-text-bold", Pressed: true}) {
+			@ui.Icon(ui.IconProps{Name: "bold"})
+			Bold
+		}
+	</div>
+}

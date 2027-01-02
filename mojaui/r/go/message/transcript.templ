@@ -1,0 +1,82 @@
+package main
+
+import (
+	"fmt"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+templ messageTranscript() {
+	<div id="example" class="flex w-full max-w-lg flex-col gap-8 p-6">
+		@ui.Marker(ui.MarkerProps{Variant: "border"}) {
+			@ui.MarkerContent(ui.MarkerContentProps{}) {
+				Call recording · 12 minutes
+			}
+		}
+		@ui.Message(ui.MessageProps{}) {
+			@ui.MessageAvatar(ui.PartProps{}) {
+				@ui.Avatar(ui.AvatarProps{}) {
+					@ui.AvatarFallback(ui.PartProps{}) {
+						AJ
+					}
+				}
+			}
+			@ui.MessageContent(ui.PartProps{}) {
+				@ui.MessageHeader(ui.PartProps{}) {
+					{ fmt.Sprintf("%v · %v", "Amina Juma", "00:04") }
+				}
+				@ui.Bubble(ui.BubbleProps{Variant: "ghost"}) {
+					@ui.BubbleContent(ui.BubbleContentProps{}) {
+						Thanks for making the time. I wanted to walk through the rollout plan and check we're still aiming for next Friday.
+					}
+				}
+			}
+		}
+		@ui.Message(ui.MessageProps{}) {
+			@ui.MessageAvatar(ui.PartProps{}) {
+				@ui.Avatar(ui.AvatarProps{}) {
+					@ui.AvatarFallback(ui.PartProps{}) {
+						BM
+					}
+				}
+			}
+			@ui.MessageContent(ui.PartProps{}) {
+				@ui.MessageHeader(ui.PartProps{}) {
+					{ fmt.Sprintf("%v · %v", "Baraka Mushi", "00:31") }
+				}
+				@ui.Bubble(ui.BubbleProps{Variant: "ghost"}) {
+					@ui.BubbleContent(ui.BubbleContentProps{}) {
+						We are. The only open item is the import check — I expect it to land today, then we freeze.
+					}
+				}
+			}
+		}
+		@ui.Marker(ui.MarkerProps{Variant: "separator"}) {
+			@ui.MarkerContent(ui.MarkerContentProps{}) {
+				Highlight
+			}
+		}
+		@ui.Message(ui.MessageProps{}) {
+			@ui.MessageAvatar(ui.PartProps{}) {
+				@ui.Avatar(ui.AvatarProps{}) {
+					@ui.AvatarFallback(ui.PartProps{}) {
+						AJ
+					}
+				}
+			}
+			@ui.MessageContent(ui.PartProps{}) {
+				@ui.MessageHeader(ui.PartProps{}) {
+					{ fmt.Sprintf("%v · %v", "Amina Juma", "11:58") }
+				}
+				@ui.Bubble(ui.BubbleProps{Variant: "ghost"}) {
+					@ui.BubbleContent(ui.BubbleContentProps{}) {
+						Great. I'll share the transcript and the action list after the call.
+					}
+				}
+				@ui.MessageFooter(ui.PartProps{}) {
+					End of transcript
+				}
+			}
+		}
+	</div>
+}

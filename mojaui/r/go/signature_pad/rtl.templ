@@ -1,0 +1,15 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+// --- rtl ---
+templ signaturePadRtl() {
+	<div id="example" dir="rtl" lang="ar" class="w-full max-w-md">
+		@ui.SignaturePad(ui.SignaturePadProps{
+			Control:     ui.Control{ID: "rtl-pad"},
+			Label:       "التوقيع",
+			Placeholder: "وقّع هنا",
+			Guide:       "cross",
+		})
+	</div>
+}

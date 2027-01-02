@@ -248,10 +248,275 @@ defmodule MyAppWeb.SidebarApp do
 end
 ```
 
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"context"
+	"net/url"
+	"slices"
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openSidebarApp() Example { return &sidebarApp{open: true, page: "overview"} }
+
+type sidebarApp struct {
+	open    bool
+	changes int
+	page    string
+}
+
+func (s *sidebarApp) params(query url.Values) {
+	if p := query.Get("page"); slices.Contains(sidebarAppPages, p) {
+		s.page = p
+	} else {
+		s.page = "overview"
+	}
+}
+
+func (s *sidebarApp) handle(e *Event) {
+	switch e.Name {
+	case "open_change":
+		s.open = e.get("open") == "true"
+		s.changes++
+	case "server_toggle":
+		s.open = !s.open
+	}
+}
+
+templ (s *sidebarApp) body(sb ui.SidebarContext) {
+	{{
+		groups := sidebarAppGroups(ctx)
+		userEmail := "alex@example.com"
+	}}
+	@ui.SidebarHeader(ui.PartProps{Class: "gap-1 p-3 pb-1 group-data-[collapsible=icon]:p-2"}) {
+		<div class="flex items-center gap-2.5 px-2.5 pt-1.5 pb-2 group-data-[collapsible=icon]:hidden">
+			<span class="text-lg font-semibold tracking-tight">Acme</span>
+			@ui.Badge(ui.BadgeProps{Variant: "secondary", Class: "text-[10px] tracking-wider uppercase"}) {
+				Admin
+			}
+		</div>
+		<div class="flex items-center gap-2.5 rounded-md border px-2.5 py-2 group-data-[collapsible=icon]:border-transparent group-data-[collapsible=icon]:p-0">
+			<span class="grid size-7 shrink-0 place-items-center rounded-md bg-muted text-[11px] font-bold">
+				AC
+			</span>
+			<div class="min-w-0 group-data-[collapsible=icon]:hidden">
+				<p class="truncate text-[13px] leading-tight font-semibold">
+					Acme Inc
+				</p>
+				<p class="truncate text-xs text-muted-foreground">
+					Business · 0700 000 100
+				</p>
+			</div>
+		</div>
+	}
+	@ui.SidebarContent(ui.PartProps{Class: "gap-0 px-1 group-data-[collapsible=icon]:px-0"}) {
+		<nav aria-label="Main menu" class="contents">
+			for i, group := range groups {
+				if i > 0 {
+					@ui.SidebarSeparator(ui.PartProps{Class: "mx-3 my-2"})
+				}
+				@ui.SidebarGroup(ui.PartProps{Class: "py-1"}) {
+					@ui.SidebarGroupLabel(ui.PartProps{Class: "text-[13px]"}) {
+						{ group.label }
+					}
+					@ui.SidebarMenu(ui.PartProps{}) {
+						for _, item := range group.items {
+							@ui.SidebarMenuItem(ui.PartProps{}) {
+								@ui.SidebarMenuButton(ui.SidebarMenuButtonProps{
+									ID:      "nav-" + item.id + sb.Suffix,
+									Patch:   "?page=" + item.id,
+									Current: s.page == item.id,
+									Tooltip: item.label,
+									Class:   "h-9 gap-2.5 px-2.5 text-muted-foreground hover:bg-transparent hover:text-foreground data-[active=true]:text-foreground data-[active=true]:hover:bg-sidebar-accent",
+								}) {
+									@ui.Icon(ui.IconProps{Name: item.icon})
+									<span>{ item.label }</span>
+								}
+								if item.count > 0 {
+									@ui.SidebarMenuBadge(ui.PartProps{Class: "top-2 end-2 font-mono text-[11px] font-normal text-muted-foreground"}) {
+										{ strconv.Itoa(item.count) }
+									}
+								}
+							}
+						}
+					}
+				}
+			}
+		</nav>
+	}
+	@ui.SidebarFooter(ui.PartProps{Class: "mx-3 border-t border-sidebar-border px-0 pt-2 group-data-[collapsible=icon]:mx-2"}) {
+		@ui.SidebarMenu(ui.PartProps{}) {
+			@ui.SidebarMenuItem(ui.PartProps{}) {
+				@ui.DropdownMenu(ui.DropdownMenuProps{ID: "user-menu" + sb.Suffix, Class: "block w-full"}) {
+					@ui.DropdownMenuTrigger(ui.DropdownMenuTriggerProps{Class: "flex w-full"}) {
+						@ui.SidebarMenuButton(ui.SidebarMenuButtonProps{
+							ID:    "user-button" + sb.Suffix,
+							Size:  "lg",
+							Class: "gap-2.5 px-2",
+						}) {
+							<span class="grid size-7 shrink-0 place-items-center rounded-full bg-muted text-[11px] font-semibold">
+								AM
+							</span>
+							<span class="grid min-w-0 flex-1 text-start leading-tight">
+								<span class="truncate text-[13px] font-medium">
+									Alex Morgan
+								</span>
+								<span class="truncate text-xs text-muted-foreground">{ userEmail }</span>
+							</span>
+							@ui.Icon(ui.IconProps{Name: "chevrons-up-down", Class: "ms-auto size-3.5"})
+						}
+					}
+					@ui.DropdownMenuContent(ui.DropdownMenuContentProps{Side: "top", Class: "w-56"}) {
+						@ui.DropdownMenuLabel(ui.DropdownMenuLabelProps{Class: "text-xs font-normal text-muted-foreground"}) {
+							{ userEmail }
+						}
+						@ui.DropdownMenuItem(ui.DropdownMenuItemProps{Patch: "?page=settings"}) {
+							@ui.Icon(ui.IconProps{Name: "settings"})
+							Settings
+						}
+						@ui.DropdownMenuItem(ui.DropdownMenuItemProps{}) {
+							@ui.Icon(ui.IconProps{Name: "log-out"})
+							Log out
+						}
+					}
+				}
+			}
+		}
+	}
+	@ui.SidebarRail(ui.SidebarRailProps{})
+}
+
+templ (s *sidebarApp) view() {
+	<div
+		id="example"
+		class="relative h-[max(40rem,calc(100svh-3rem))] w-full transform-gpu overflow-hidden rounded-xl border"
+	>
+		@ui.SidebarProvider(ui.SidebarProviderProps{
+			Class: "h-full min-h-0",
+			Style: templ.SafeCSS("--sidebar-width: 16.25rem; --sidebar: var(--background); --sidebar-accent: var(--accent);"),
+		}) {
+			@ui.Sidebar(ui.SidebarProps{
+				ID:           "app-sidebar",
+				Collapsible:  "icon",
+				Collapsed:    !s.open,
+				OnOpenChange: moja.Post("open_change"),
+				Label:        "Main menu",
+				Class:        "absolute h-full",
+				Content:      s.body,
+			})
+			@ui.SidebarInset(ui.SidebarInsetProps{Tag: "div", Class: "min-w-0"}) {
+				<header class="flex h-14 shrink-0 items-center gap-2 border-b px-4">
+					@ui.SidebarTrigger(ui.SidebarTriggerProps{For: "app-sidebar", Class: "-ms-1"})
+					@ui.Separator(ui.SeparatorProps{Orientation: "vertical", Class: "me-2 max-h-4"})
+					<h2 id="app-page-title" class="text-sm font-medium">{ sidebarAppPageLabel(ctx, s.page) }</h2>
+					@ui.Button(ui.ButtonProps{
+						ID:      "app-server-toggle",
+						Variant: "outline",
+						Size:    "sm",
+						Class:   "ms-auto",
+						Attrs:   moja.OnClick(moja.Post("server_toggle")),
+					}) {
+						if s.open {
+							Collapse from the server
+						} else {
+							Expand from the server
+						}
+					}
+				</header>
+				<div class="flex flex-1 flex-col gap-4 p-4">
+					<p id="app-state" class="text-sm text-muted-foreground" data-changes={ strconv.Itoa(s.changes) }>
+						if s.open {
+							The server has it expanded.
+						} else {
+							The server has it collapsed.
+						}
+					</p>
+					<div class="grid gap-4 sm:grid-cols-3">
+						<div class="aspect-video rounded-xl bg-muted/50"></div>
+						<div class="aspect-video rounded-xl bg-muted/50"></div>
+						<div class="aspect-video rounded-xl bg-muted/50"></div>
+					</div>
+					<div class="min-h-40 flex-1 rounded-xl bg-muted/50"></div>
+				</div>
+			}
+		}
+	</div>
+}
+
+type sidebarAppItem struct {
+	id, icon, label string
+	count           int
+}
+
+type sidebarAppGroup struct {
+	label string
+	items []sidebarAppItem
+}
+
+var sidebarAppPages = []string{
+	"overview", "calls", "tasks", "contacts",
+	"routes", "team", "assistant",
+	"billing", "audit", "settings",
+}
+
+func sidebarAppGroups(ctx context.Context) []sidebarAppGroup {
+	return []sidebarAppGroup{
+		{
+			label: "Operations",
+			items: []sidebarAppItem{
+				{id: "overview", icon: "layout-dashboard", label: "Overview"},
+				{id: "calls", icon: "phone", label: "Calls"},
+				{id: "tasks", icon: "list-checks", label: "Tasks", count: 3},
+				{id: "contacts", icon: "contact", label: "Contacts"},
+			},
+		},
+		{
+			label: "Setup",
+			items: []sidebarAppItem{
+				{id: "routes", icon: "route", label: "Numbers and routes"},
+				{id: "team", icon: "users", label: "Team"},
+				{id: "assistant", icon: "bot", label: "AI assistant"},
+			},
+		},
+		{
+			label: "Account",
+			items: []sidebarAppItem{
+				{id: "billing", icon: "credit-card", label: "Usage and billing"},
+				{id: "audit", icon: "scroll-text", label: "Audit log"},
+				{id: "settings", icon: "settings", label: "Settings"},
+			},
+		},
+	}
+}
+
+func sidebarAppPageLabel(ctx context.Context, page string) string {
+	for _, g := range sidebarAppGroups(ctx) {
+		for _, item := range g.items {
+			if item.id == page {
+				return item.label
+			}
+		}
+	}
+	return ""
+}
+```
+
 ## Usakinishaji
 
 ```bash
 mix moja_ui.add sidebar
+```
+
+Go:
+
+```bash
+go get github.com/algolab-cloud/mojaui/go@main
 ```
 
 ## Matumizi
@@ -412,6 +677,134 @@ defmodule MyAppWeb.SidebarHeaderFooter do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ sidebarHeaderFooter() {
+	<div id="example" class="relative h-[28rem] w-full transform-gpu overflow-hidden rounded-xl border">
+		@ui.SidebarProvider(ui.SidebarProviderProps{Class: "h-full min-h-0"}) {
+			@ui.Sidebar(ui.SidebarProps{
+				ID:          "example-bar",
+				NoCookie:    true,
+				NoShortcut:  true,
+				Collapsible: "icon",
+				Label:       "Menu",
+				Class:       "absolute h-full",
+				Content:     sidebarHeaderFooterBody,
+			})
+			@sidebarSimpleInset()
+		}
+	</div>
+}
+
+type sidebarSimpleItem struct {
+	icon, label string
+	current     bool
+}
+
+templ sidebarSimpleGroups(sb ui.SidebarContext) {
+	{{
+		work := []sidebarSimpleItem{
+			{icon: "layout-dashboard", label: "Overview", current: true},
+			{icon: "phone", label: "Calls"},
+			{icon: "list-checks", label: "Tasks"},
+			{icon: "contact", label: "Contacts"},
+		}
+		setup := []sidebarSimpleItem{
+			{icon: "users", label: "Team"},
+			{icon: "settings", label: "Settings"},
+		}
+	}}
+	@ui.SidebarGroup(ui.PartProps{}) {
+		@ui.SidebarGroupLabel(ui.PartProps{}) {
+			Work
+		}
+		@ui.SidebarMenu(ui.PartProps{}) {
+			for _, item := range work {
+				@ui.SidebarMenuItem(ui.PartProps{}) {
+					@ui.SidebarMenuButton(ui.SidebarMenuButtonProps{
+						ID:      "example-" + item.icon + sb.Suffix,
+						Href:    "#menu",
+						Current: item.current,
+						Tooltip: item.label,
+					}) {
+						@ui.Icon(ui.IconProps{Name: item.icon})
+						<span>{ item.label }</span>
+					}
+				}
+			}
+		}
+	}
+	@ui.SidebarGroup(ui.PartProps{}) {
+		@ui.SidebarGroupLabel(ui.PartProps{}) {
+			Setup
+		}
+		@ui.SidebarMenu(ui.PartProps{}) {
+			for _, item := range setup {
+				@ui.SidebarMenuItem(ui.PartProps{}) {
+					@ui.SidebarMenuButton(ui.SidebarMenuButtonProps{
+						ID:      "example-" + item.icon + sb.Suffix,
+						Href:    "#menu",
+						Current: item.current,
+						Tooltip: item.label,
+					}) {
+						@ui.Icon(ui.IconProps{Name: item.icon})
+						<span>{ item.label }</span>
+					}
+				}
+			}
+		}
+	}
+}
+
+templ sidebarSimpleInset() {
+	@ui.SidebarInset(ui.SidebarInsetProps{Tag: "div"}) {
+		<header class="flex h-12 items-center gap-2 border-b px-3">
+			@ui.SidebarTrigger(ui.SidebarTriggerProps{For: "example-bar"})
+			<span class="text-sm font-medium">Overview</span>
+		</header>
+		<div class="grid flex-1 content-start gap-3 p-4">
+			<div class="h-24 rounded-xl bg-muted/50"></div>
+			<div class="h-40 rounded-xl bg-muted/50"></div>
+		</div>
+	}
+}
+
+templ sidebarHeaderFooterBody(sb ui.SidebarContext) {
+	@ui.SidebarHeader(ui.PartProps{}) {
+		<p class="px-2 py-1 text-sm font-semibold group-data-[collapsible=icon]:hidden">
+			Corner Supplies
+		</p>
+		@ui.SidebarInput(ui.InputProps{
+			Class: "group-data-[collapsible=icon]:hidden",
+			Attrs: templ.Attributes{
+				"aria-label":  "Search the menu",
+				"placeholder": "Search…",
+			},
+		})
+	}
+	@ui.SidebarContent(ui.PartProps{}) {
+		@sidebarSimpleGroups(sb)
+	}
+	@ui.SidebarFooter(ui.PartProps{}) {
+		@ui.SidebarMenu(ui.PartProps{}) {
+			@ui.SidebarMenuItem(ui.PartProps{}) {
+				@ui.SidebarMenuButton(ui.SidebarMenuButtonProps{
+					ID:      "example-help" + sb.Suffix,
+					Href:    "#help",
+					Tooltip: "Help",
+				}) {
+					@ui.Icon(ui.IconProps{Name: "circle-question-mark"})
+					<span>Help</span>
+				}
+			}
+		}
+	}
+}
+```
+
 ### Alama na vitendo
 
 Hesabu au kitufe kidogo mwishoni mwa safu ya menyu.
@@ -478,6 +871,77 @@ defmodule MyAppWeb.SidebarBadgesActions do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ sidebarBadgesActions() {
+	{{
+		rows := []struct{ icon, label, count string }{
+			{"inbox", "Messages", "12"},
+			{"phone", "Missed calls", "3"},
+		}
+	}}
+	<div id="example" class="relative h-[28rem] w-full transform-gpu overflow-hidden rounded-xl border">
+		@ui.SidebarProvider(ui.SidebarProviderProps{Class: "h-full min-h-0"}) {
+			@ui.Sidebar(ui.SidebarProps{
+				ID:          "example-bar",
+				NoCookie:    true,
+				NoShortcut:  true,
+				Collapsible: "icon",
+				Label:       "Menu",
+				Class:       "absolute h-full",
+			}) {
+				@ui.SidebarContent(ui.PartProps{}) {
+					@ui.SidebarGroup(ui.PartProps{}) {
+						@ui.SidebarGroupLabel(ui.PartProps{}) {
+							Inbox
+						}
+						@ui.SidebarMenu(ui.PartProps{}) {
+							for _, row := range rows {
+								@ui.SidebarMenuItem(ui.PartProps{}) {
+									@ui.SidebarMenuButton(ui.SidebarMenuButtonProps{Href: "#menu"}) {
+										@ui.Icon(ui.IconProps{Name: row.icon})
+										<span>{ row.label }</span>
+									}
+									@ui.SidebarMenuBadge(ui.PartProps{}) {
+										{ row.count }
+									}
+								}
+							}
+							@ui.SidebarMenuItem(ui.PartProps{}) {
+								@ui.SidebarMenuButton(ui.SidebarMenuButtonProps{Href: "#menu"}) {
+									@ui.Icon(ui.IconProps{Name: "list-checks"})
+									<span>Tasks</span>
+								}
+								@ui.SidebarMenuAction(ui.SidebarMenuActionProps{Label: "Add a task"}) {
+									@ui.Icon(ui.IconProps{Name: "plus"})
+								}
+							}
+						}
+					}
+				}
+			}
+			@sidebarSimpleInset()
+		}
+	</div>
+}
+
+templ sidebarSimpleInset() {
+	@ui.SidebarInset(ui.SidebarInsetProps{Tag: "div"}) {
+		<header class="flex h-12 items-center gap-2 border-b px-3">
+			@ui.SidebarTrigger(ui.SidebarTriggerProps{For: "example-bar"})
+			<span class="text-sm font-medium">Overview</span>
+		</header>
+		<div class="grid flex-1 content-start gap-3 p-4">
+			<div class="h-24 rounded-xl bg-muted/50"></div>
+			<div class="h-40 rounded-xl bg-muted/50"></div>
+		</div>
+	}
+}
 ```
 
 ### Menyu ndogo
@@ -550,6 +1014,82 @@ defmodule MyAppWeb.SidebarSubmenu do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ sidebarSubmenu() {
+	{{
+		subs := []struct {
+			label   string
+			current bool
+		}{
+			{"Kitchen", true},
+			{"Cleaning", false},
+			{"Stationery", false},
+		}
+	}}
+	<div id="example" class="relative h-[28rem] w-full transform-gpu overflow-hidden rounded-xl border">
+		@ui.SidebarProvider(ui.SidebarProviderProps{Class: "h-full min-h-0"}) {
+			@ui.Sidebar(ui.SidebarProps{
+				ID:          "example-bar",
+				NoCookie:    true,
+				NoShortcut:  true,
+				Collapsible: "offcanvas",
+				Label:       "Menu",
+				Class:       "absolute h-full",
+			}) {
+				@ui.SidebarContent(ui.PartProps{}) {
+					@ui.SidebarGroup(ui.PartProps{}) {
+						@ui.SidebarGroupLabel(ui.PartProps{}) {
+							Catalogue
+						}
+						@ui.SidebarMenu(ui.PartProps{}) {
+							@ui.SidebarMenuItem(ui.PartProps{}) {
+								<details open class="group/menu">
+									<summary class="flex h-8 cursor-pointer items-center gap-2 rounded-md px-2 text-sm hover:bg-sidebar-accent [&::-webkit-details-marker]:hidden">
+										@ui.Icon(ui.IconProps{Name: "scroll-text"})
+										<span>Products</span>
+										@ui.Icon(ui.IconProps{
+											Name:  "chevron-right",
+											Class: "ms-auto group-open/menu:rotate-90 rtl:-scale-x-100",
+										})
+									</summary>
+									@ui.SidebarMenuSub(ui.PartProps{}) {
+										for _, sub := range subs {
+											@ui.SidebarMenuSubItem(ui.PartProps{}) {
+												@ui.SidebarMenuSubButton(ui.SidebarMenuSubButtonProps{Href: "#menu", Current: sub.current}) {
+													{ sub.label }
+												}
+											}
+										}
+									}
+								</details>
+							}
+						}
+					}
+				}
+			}
+			@sidebarSimpleInset()
+		}
+	</div>
+}
+
+templ sidebarSimpleInset() {
+	@ui.SidebarInset(ui.SidebarInsetProps{Tag: "div"}) {
+		<header class="flex h-12 items-center gap-2 border-b px-3">
+			@ui.SidebarTrigger(ui.SidebarTriggerProps{For: "example-bar"})
+			<span class="text-sm font-medium">Overview</span>
+		</header>
+		<div class="grid flex-1 content-start gap-3 p-4">
+			<div class="h-24 rounded-xl bg-muted/50"></div>
+			<div class="h-40 rounded-xl bg-muted/50"></div>
+		</div>
+	}
+}
 ```
 
 ### Inayoelea
@@ -642,6 +1182,109 @@ defmodule MyAppWeb.SidebarFloating do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ sidebarFloating() {
+	<div id="example" class="relative h-[28rem] w-full transform-gpu overflow-hidden rounded-xl border">
+		@ui.SidebarProvider(ui.SidebarProviderProps{Class: "h-full min-h-0"}) {
+			@ui.Sidebar(ui.SidebarProps{
+				ID:          "example-bar",
+				NoCookie:    true,
+				NoShortcut:  true,
+				Variant:     "floating",
+				Collapsible: "icon",
+				Label:       "Menu",
+				Class:       "absolute h-full",
+				Content:     sidebarFloatingBody,
+			})
+			@sidebarSimpleInset()
+		}
+	</div>
+}
+
+type sidebarSimpleItem struct {
+	icon, label string
+	current     bool
+}
+
+templ sidebarSimpleGroups(sb ui.SidebarContext) {
+	{{
+		work := []sidebarSimpleItem{
+			{icon: "layout-dashboard", label: "Overview", current: true},
+			{icon: "phone", label: "Calls"},
+			{icon: "list-checks", label: "Tasks"},
+			{icon: "contact", label: "Contacts"},
+		}
+		setup := []sidebarSimpleItem{
+			{icon: "users", label: "Team"},
+			{icon: "settings", label: "Settings"},
+		}
+	}}
+	@ui.SidebarGroup(ui.PartProps{}) {
+		@ui.SidebarGroupLabel(ui.PartProps{}) {
+			Work
+		}
+		@ui.SidebarMenu(ui.PartProps{}) {
+			for _, item := range work {
+				@ui.SidebarMenuItem(ui.PartProps{}) {
+					@ui.SidebarMenuButton(ui.SidebarMenuButtonProps{
+						ID:      "example-" + item.icon + sb.Suffix,
+						Href:    "#menu",
+						Current: item.current,
+						Tooltip: item.label,
+					}) {
+						@ui.Icon(ui.IconProps{Name: item.icon})
+						<span>{ item.label }</span>
+					}
+				}
+			}
+		}
+	}
+	@ui.SidebarGroup(ui.PartProps{}) {
+		@ui.SidebarGroupLabel(ui.PartProps{}) {
+			Setup
+		}
+		@ui.SidebarMenu(ui.PartProps{}) {
+			for _, item := range setup {
+				@ui.SidebarMenuItem(ui.PartProps{}) {
+					@ui.SidebarMenuButton(ui.SidebarMenuButtonProps{
+						ID:      "example-" + item.icon + sb.Suffix,
+						Href:    "#menu",
+						Current: item.current,
+						Tooltip: item.label,
+					}) {
+						@ui.Icon(ui.IconProps{Name: item.icon})
+						<span>{ item.label }</span>
+					}
+				}
+			}
+		}
+	}
+}
+
+templ sidebarSimpleInset() {
+	@ui.SidebarInset(ui.SidebarInsetProps{Tag: "div"}) {
+		<header class="flex h-12 items-center gap-2 border-b px-3">
+			@ui.SidebarTrigger(ui.SidebarTriggerProps{For: "example-bar"})
+			<span class="text-sm font-medium">Overview</span>
+		</header>
+		<div class="grid flex-1 content-start gap-3 p-4">
+			<div class="h-24 rounded-xl bg-muted/50"></div>
+			<div class="h-40 rounded-xl bg-muted/50"></div>
+		</div>
+	}
+}
+
+templ sidebarFloatingBody(sb ui.SidebarContext) {
+	@ui.SidebarContent(ui.PartProps{}) {
+		@sidebarSimpleGroups(sb)
+	}
+}
+```
+
 ### Iliyoingizwa ndani
 
 Ukurasa unakaa kama kadi ndani ya rangi ya upau wa pembeni.
@@ -730,6 +1373,109 @@ defmodule MyAppWeb.SidebarInset do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ sidebarInset() {
+	<div id="example" class="relative h-[28rem] w-full transform-gpu overflow-hidden rounded-xl border">
+		@ui.SidebarProvider(ui.SidebarProviderProps{Class: "h-full min-h-0"}) {
+			@ui.Sidebar(ui.SidebarProps{
+				ID:          "example-bar",
+				NoCookie:    true,
+				NoShortcut:  true,
+				Variant:     "inset",
+				Collapsible: "icon",
+				Label:       "Menu",
+				Class:       "absolute h-full",
+				Content:     sidebarFloatingBody,
+			})
+			@sidebarSimpleInset()
+		}
+	</div>
+}
+
+type sidebarSimpleItem struct {
+	icon, label string
+	current     bool
+}
+
+templ sidebarSimpleGroups(sb ui.SidebarContext) {
+	{{
+		work := []sidebarSimpleItem{
+			{icon: "layout-dashboard", label: "Overview", current: true},
+			{icon: "phone", label: "Calls"},
+			{icon: "list-checks", label: "Tasks"},
+			{icon: "contact", label: "Contacts"},
+		}
+		setup := []sidebarSimpleItem{
+			{icon: "users", label: "Team"},
+			{icon: "settings", label: "Settings"},
+		}
+	}}
+	@ui.SidebarGroup(ui.PartProps{}) {
+		@ui.SidebarGroupLabel(ui.PartProps{}) {
+			Work
+		}
+		@ui.SidebarMenu(ui.PartProps{}) {
+			for _, item := range work {
+				@ui.SidebarMenuItem(ui.PartProps{}) {
+					@ui.SidebarMenuButton(ui.SidebarMenuButtonProps{
+						ID:      "example-" + item.icon + sb.Suffix,
+						Href:    "#menu",
+						Current: item.current,
+						Tooltip: item.label,
+					}) {
+						@ui.Icon(ui.IconProps{Name: item.icon})
+						<span>{ item.label }</span>
+					}
+				}
+			}
+		}
+	}
+	@ui.SidebarGroup(ui.PartProps{}) {
+		@ui.SidebarGroupLabel(ui.PartProps{}) {
+			Setup
+		}
+		@ui.SidebarMenu(ui.PartProps{}) {
+			for _, item := range setup {
+				@ui.SidebarMenuItem(ui.PartProps{}) {
+					@ui.SidebarMenuButton(ui.SidebarMenuButtonProps{
+						ID:      "example-" + item.icon + sb.Suffix,
+						Href:    "#menu",
+						Current: item.current,
+						Tooltip: item.label,
+					}) {
+						@ui.Icon(ui.IconProps{Name: item.icon})
+						<span>{ item.label }</span>
+					}
+				}
+			}
+		}
+	}
+}
+
+templ sidebarSimpleInset() {
+	@ui.SidebarInset(ui.SidebarInsetProps{Tag: "div"}) {
+		<header class="flex h-12 items-center gap-2 border-b px-3">
+			@ui.SidebarTrigger(ui.SidebarTriggerProps{For: "example-bar"})
+			<span class="text-sm font-medium">Overview</span>
+		</header>
+		<div class="grid flex-1 content-start gap-3 p-4">
+			<div class="h-24 rounded-xl bg-muted/50"></div>
+			<div class="h-40 rounded-xl bg-muted/50"></div>
+		</div>
+	}
+}
+
+templ sidebarFloatingBody(sb ui.SidebarContext) {
+	@ui.SidebarContent(ui.PartProps{}) {
+		@sidebarSimpleGroups(sb)
+	}
+}
 ```
 
 ### Unaotoka nje na reli
@@ -822,6 +1568,109 @@ defmodule MyAppWeb.SidebarOffcanvas do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ sidebarOffcanvas() {
+	<div id="example" class="relative h-[28rem] w-full transform-gpu overflow-hidden rounded-xl border">
+		@ui.SidebarProvider(ui.SidebarProviderProps{Class: "h-full min-h-0"}) {
+			@ui.Sidebar(ui.SidebarProps{
+				ID:          "example-bar",
+				NoCookie:    true,
+				NoShortcut:  true,
+				Collapsible: "offcanvas",
+				Label:       "Menu",
+				Class:       "absolute h-full",
+				Content:     sidebarOffcanvasBody,
+			})
+			@sidebarSimpleInset()
+		}
+	</div>
+}
+
+type sidebarSimpleItem struct {
+	icon, label string
+	current     bool
+}
+
+templ sidebarSimpleGroups(sb ui.SidebarContext) {
+	{{
+		work := []sidebarSimpleItem{
+			{icon: "layout-dashboard", label: "Overview", current: true},
+			{icon: "phone", label: "Calls"},
+			{icon: "list-checks", label: "Tasks"},
+			{icon: "contact", label: "Contacts"},
+		}
+		setup := []sidebarSimpleItem{
+			{icon: "users", label: "Team"},
+			{icon: "settings", label: "Settings"},
+		}
+	}}
+	@ui.SidebarGroup(ui.PartProps{}) {
+		@ui.SidebarGroupLabel(ui.PartProps{}) {
+			Work
+		}
+		@ui.SidebarMenu(ui.PartProps{}) {
+			for _, item := range work {
+				@ui.SidebarMenuItem(ui.PartProps{}) {
+					@ui.SidebarMenuButton(ui.SidebarMenuButtonProps{
+						ID:      "example-" + item.icon + sb.Suffix,
+						Href:    "#menu",
+						Current: item.current,
+						Tooltip: item.label,
+					}) {
+						@ui.Icon(ui.IconProps{Name: item.icon})
+						<span>{ item.label }</span>
+					}
+				}
+			}
+		}
+	}
+	@ui.SidebarGroup(ui.PartProps{}) {
+		@ui.SidebarGroupLabel(ui.PartProps{}) {
+			Setup
+		}
+		@ui.SidebarMenu(ui.PartProps{}) {
+			for _, item := range setup {
+				@ui.SidebarMenuItem(ui.PartProps{}) {
+					@ui.SidebarMenuButton(ui.SidebarMenuButtonProps{
+						ID:      "example-" + item.icon + sb.Suffix,
+						Href:    "#menu",
+						Current: item.current,
+						Tooltip: item.label,
+					}) {
+						@ui.Icon(ui.IconProps{Name: item.icon})
+						<span>{ item.label }</span>
+					}
+				}
+			}
+		}
+	}
+}
+
+templ sidebarSimpleInset() {
+	@ui.SidebarInset(ui.SidebarInsetProps{Tag: "div"}) {
+		<header class="flex h-12 items-center gap-2 border-b px-3">
+			@ui.SidebarTrigger(ui.SidebarTriggerProps{For: "example-bar"})
+			<span class="text-sm font-medium">Overview</span>
+		</header>
+		<div class="grid flex-1 content-start gap-3 p-4">
+			<div class="h-24 rounded-xl bg-muted/50"></div>
+			<div class="h-40 rounded-xl bg-muted/50"></div>
+		</div>
+	}
+}
+
+templ sidebarOffcanvasBody(sb ui.SidebarContext) {
+	@ui.SidebarContent(ui.PartProps{}) {
+		@sidebarSimpleGroups(sb)
+	}
+	@ui.SidebarRail(ui.SidebarRailProps{Label: "Show or hide the menu"})
+}
+```
+
 ### Inapakia
 
 Safu za muda menyu inapotoka kwenye seva.
@@ -871,6 +1720,57 @@ defmodule MyAppWeb.SidebarSkeleton do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ sidebarSkeleton() {
+	{{ widths := []string{"70%", "55%", "80%", "60%", "75%"} }}
+	<div id="example" class="relative h-[28rem] w-full transform-gpu overflow-hidden rounded-xl border">
+		@ui.SidebarProvider(ui.SidebarProviderProps{Class: "h-full min-h-0"}) {
+			@ui.Sidebar(ui.SidebarProps{
+				ID:          "example-bar",
+				NoCookie:    true,
+				NoShortcut:  true,
+				Collapsible: "icon",
+				Label:       "Menu",
+				Class:       "absolute h-full",
+			}) {
+				@ui.SidebarContent(ui.PartProps{}) {
+					@ui.SidebarGroup(ui.PartProps{}) {
+						@ui.SidebarGroupLabel(ui.PartProps{}) {
+							Loading
+						}
+						@ui.SidebarMenu(ui.PartProps{}) {
+							for _, w := range widths {
+								@ui.SidebarMenuItem(ui.PartProps{}) {
+									@ui.SidebarMenuSkeleton(ui.SidebarMenuSkeletonProps{ShowIcon: true, Width: w})
+								}
+							}
+						}
+					}
+				}
+			}
+			@sidebarSimpleInset()
+		}
+	</div>
+}
+
+templ sidebarSimpleInset() {
+	@ui.SidebarInset(ui.SidebarInsetProps{Tag: "div"}) {
+		<header class="flex h-12 items-center gap-2 border-b px-3">
+			@ui.SidebarTrigger(ui.SidebarTriggerProps{For: "example-bar"})
+			<span class="text-sm font-medium">Overview</span>
+		</header>
+		<div class="grid flex-1 content-start gap-3 p-4">
+			<div class="h-24 rounded-xl bg-muted/50"></div>
+			<div class="h-40 rounded-xl bg-muted/50"></div>
+		</div>
+	}
+}
 ```
 
 ### Kulia kwenda kushoto
@@ -936,6 +1836,71 @@ defmodule MyAppWeb.SidebarRtl do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ sidebarRTL() {
+	{{
+		rows := []struct{ icon, label string }{
+			{"layout-dashboard", "الملخص"},
+			{"phone", "المكالمات"},
+			{"users", "الفريق"},
+		}
+	}}
+	<div
+		id="example"
+		dir="rtl"
+		lang="ar"
+		class="relative h-[28rem] w-full transform-gpu overflow-hidden rounded-xl border"
+	>
+		@ui.SidebarProvider(ui.SidebarProviderProps{Class: "h-full min-h-0"}) {
+			@ui.Sidebar(ui.SidebarProps{
+				ID:          "example-bar",
+				NoCookie:    true,
+				NoShortcut:  true,
+				Collapsible: "icon",
+				Label:       "Menu",
+				Class:       "absolute h-full",
+			}) {
+				@ui.SidebarContent(ui.PartProps{}) {
+					@ui.SidebarGroup(ui.PartProps{}) {
+						@ui.SidebarGroupLabel(ui.PartProps{}) {
+							العمل
+						}
+						@ui.SidebarMenu(ui.PartProps{}) {
+							for _, row := range rows {
+								@ui.SidebarMenuItem(ui.PartProps{}) {
+									@ui.SidebarMenuButton(ui.SidebarMenuButtonProps{Href: "#menu"}) {
+										@ui.Icon(ui.IconProps{Name: row.icon})
+										<span>{ row.label }</span>
+									}
+								}
+							}
+						}
+					}
+				}
+			}
+			@sidebarSimpleInset()
+		}
+	</div>
+}
+
+templ sidebarSimpleInset() {
+	@ui.SidebarInset(ui.SidebarInsetProps{Tag: "div"}) {
+		<header class="flex h-12 items-center gap-2 border-b px-3">
+			@ui.SidebarTrigger(ui.SidebarTriggerProps{For: "example-bar"})
+			<span class="text-sm font-medium">Overview</span>
+		</header>
+		<div class="grid flex-1 content-start gap-3 p-4">
+			<div class="h-24 rounded-xl bg-muted/50"></div>
+			<div class="h-40 rounded-xl bg-muted/50"></div>
+		</div>
+	}
+}
 ```
 
 ## Kuhusu
@@ -1262,6 +2227,318 @@ def mount(_params, session, socket),
 | Nafasi | Sifa | Maelezo |
 | --- | --- | --- |
 | `inner_block` (Inahitajika) |  |  |
+
+## Marejeo ya API (Go)
+
+### `ui.SidebarProvider`
+
+`SidebarProvider(p SidebarProviderProps)`
+
+SidebarProvider is the page frame holding a Sidebar and SidebarInset.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `Style` | `templ.SafeCSS` | inaongezwa baada ya vigeu vya upana, kwa hiyo inaweza kuvibadilisha. |
+| `Class` | `string` | Klasi za ziada. Zinashinda zake mwenyewe. |
+| `Attrs` | `templ.Attributes` | Sifa za ziada za elementi, kama `hx-get`. |
+
+### `ui.Sidebar`
+
+`Sidebar(p SidebarProps)`
+
+Sidebar renders a collapsible desktop sidebar and its mobile sheet counterpart.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `ID` | `string` | ID is required; SidebarTrigger uses it as For, and the phone sheet is ID+"-mobile". |
+| `Side` | `string` | ukingo ilipo. `start` na `end` hufuata mwelekeo wa ukurasa. |
+| `Variant` | `string` | `sidebar`, `floating` au `inset`. |
+| `Collapsible` | `string` | jinsi inavyojikunja: nje ya ukurasa, kuwa safu ya aikoni, au haijikunji kamwe (bila hook, bila paneli). |
+| `Collapsed` | `bool` | Collapsed starts the sidebar collapsed (false = expanded, the default). |
+| `OnOpenChange` | `moja.JS` | OnOpenChange runs when the user collapses or expands the sidebar. |
+| `Cookie` | `string` | Cookie is the cookie name for persisting state (default "sidebar_state"). |
+| `NoCookie` | `bool` | NoCookie disables cookie persistence. |
+| `Shortcut` | `string` | Shortcut is the key toggled with Ctrl/Cmd (default "b"). |
+| `NoShortcut` | `bool` | NoShortcut disables the keyboard shortcut. |
+| `Label` | `string` | kichwa cha paneli ya simu kwa teknolojia saidizi. Kwa kawaida ni "Menyu ya pembeni". |
+| `Content` | `func(SidebarContext) templ.Component` | Content renders the sidebar body with desktop/mobile context. When nil, children are rendered. |
+| `Class` | `string` | madarasa ya ziada kwenye chombo (`className` ya shadcn). |
+| `Attrs` | `templ.Attributes` | Sifa za ziada za elementi, kama `hx-get`. |
+
+### `ui.SidebarTrigger`
+
+`SidebarTrigger(p SidebarTriggerProps)`
+
+SidebarTrigger is a ghost icon button that toggles the sidebar or phone sheet.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `For` | `string` | `id` ya `sidebar` inayoifungua na kuifunga. |
+| `Label` | `string` | jina lake kwa teknolojia saidizi. Kwa kawaida ni "Fungua au funga menyu ya pembeni". |
+| `Class` | `string` | Klasi za ziada. Zinashinda zake mwenyewe. |
+| `Attrs` | `templ.Attributes` | Sifa za ziada za elementi, kama `hx-get`. |
+
+### `ui.SidebarRail`
+
+`SidebarRail(p SidebarRailProps)`
+
+SidebarRail is a thin strip on the sidebar's inner edge that toggles it when clicked.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `Label` | `string` | jina lake na `title`. Kwa kawaida ni "Fungua au funga menyu ya pembeni". |
+| `Class` | `string` | Klasi za ziada. Zinashinda zake mwenyewe. |
+| `Attrs` | `templ.Attributes` | Sifa za ziada za elementi, kama `hx-get`. |
+
+### `ui.SidebarInset`
+
+`SidebarInset(p SidebarInsetProps)`
+
+SidebarInset is the page content beside the sidebar.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `Tag` | `string` | `div` inside a page that has a `<main>` already: a page may hold only one. |
+| `Class` | `string` | madarasa ya ziada, yanayoshinda yale ya msingi. |
+| `Attrs` | `templ.Attributes` | Sifa za ziada za elementi, kama `hx-get`. |
+
+### `ui.SidebarInput`
+
+`SidebarInput(p InputProps)`
+
+SidebarInput is a compact input styled for the sidebar.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `Control.ID` | `string` | Id ya kidhibiti, ambayo lebo yake inaielekezea. |
+| `Control.Name` | `string` | Jina la sehemu kwenye fomu. |
+| `Control.Value` | `string` | Thamani inayoonyesha. |
+| `Control.DescribedBy` | `string` | DescribedBy holds the ids of the description and of the error. |
+| `Control.Invalid` | `bool` | Kama thamani ina kosa. |
+| `Control.Disabled` | `bool` | Kama kimezimwa. |
+| `Type` | `string` | Type is one of the text-like types of an input. text is the default. |
+| `Variant` | `string` | outline, filled or underline. |
+| `Size` | `string` | sm, default or lg. |
+| `Class` | `string` | madarasa ya ziada, yanayoshinda yale ya msingi. |
+| `Attrs` | `templ.Attributes` | Attrs are spread on the input: placeholder, autocomplete, required, hx-*. |
+
+### `ui.SidebarHeader`
+
+`SidebarHeader(p PartProps)`
+
+SidebarHeader sits at the top of the sidebar.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `Class` | `string` | madarasa ya ziada, yanayoshinda yale ya msingi. |
+| `Attrs` | `templ.Attributes` | Sifa za ziada za elementi, kama `hx-get`. |
+
+### `ui.SidebarFooter`
+
+`SidebarFooter(p PartProps)`
+
+SidebarFooter sits at the bottom of the sidebar.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `Class` | `string` | madarasa ya ziada, yanayoshinda yale ya msingi. |
+| `Attrs` | `templ.Attributes` | Sifa za ziada za elementi, kama `hx-get`. |
+
+### `ui.SidebarSeparator`
+
+`SidebarSeparator(p PartProps)`
+
+SidebarSeparator is a horizontal divider inside the sidebar.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `Class` | `string` | madarasa ya ziada, yanayoshinda yale ya msingi. |
+| `Attrs` | `templ.Attributes` | Sifa za ziada za elementi, kama `hx-get`. |
+
+### `ui.SidebarContent`
+
+`SidebarContent(p PartProps)`
+
+SidebarContent is the scrolling middle section of the sidebar.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `Class` | `string` | madarasa ya ziada, yanayoshinda yale ya msingi. |
+| `Attrs` | `templ.Attributes` | Sifa za ziada za elementi, kama `hx-get`. |
+
+### `ui.SidebarGroup`
+
+`SidebarGroup(p PartProps)`
+
+SidebarGroup groups related menu items inside SidebarContent.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `Class` | `string` | madarasa ya ziada, yanayoshinda yale ya msingi. |
+| `Attrs` | `templ.Attributes` | Sifa za ziada za elementi, kama `hx-get`. |
+
+### `ui.SidebarGroupLabel`
+
+`SidebarGroupLabel(p PartProps)`
+
+SidebarGroupLabel is the heading of a SidebarGroup; it fades out on the icon rail.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `Class` | `string` | madarasa ya ziada, yanayoshinda yale ya msingi. |
+| `Attrs` | `templ.Attributes` | Sifa za ziada za elementi, kama `hx-get`. |
+
+### `ui.SidebarGroupAction`
+
+`SidebarGroupAction(p SidebarGroupActionProps)`
+
+SidebarGroupAction is an icon button at the end of a SidebarGroup label row.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `Label` | `string` | jina lake kwa teknolojia saidizi. |
+| `Class` | `string` | Klasi za ziada. Zinashinda zake mwenyewe. |
+| `Attrs` | `templ.Attributes` | Sifa za ziada za elementi, kama `hx-get`. |
+
+### `ui.SidebarGroupContent`
+
+`SidebarGroupContent(p PartProps)`
+
+SidebarGroupContent wraps the items inside a SidebarGroup.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `Class` | `string` | madarasa ya ziada, yanayoshinda yale ya msingi. |
+| `Attrs` | `templ.Attributes` | Sifa za ziada za elementi, kama `hx-get`. |
+
+### `ui.SidebarMenu`
+
+`SidebarMenu(p PartProps)`
+
+SidebarMenu is a list of navigation items.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `Class` | `string` | madarasa ya ziada, yanayoshinda yale ya msingi. |
+| `Attrs` | `templ.Attributes` | Sifa za ziada za elementi, kama `hx-get`. |
+
+### `ui.SidebarMenuItem`
+
+`SidebarMenuItem(p PartProps)`
+
+SidebarMenuItem is one item in a SidebarMenu.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `Class` | `string` | madarasa ya ziada, yanayoshinda yale ya msingi. |
+| `Attrs` | `templ.Attributes` | Sifa za ziada za elementi, kama `hx-get`. |
+
+### `ui.SidebarMenuButton`
+
+`SidebarMenuButton(p SidebarMenuButtonProps)`
+
+SidebarMenuButton is a row of a SidebarMenu, rendered as a link or button.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `ID` | `string` | ID is required when Tooltip is set. Append SidebarContext.Suffix to keep desktop and mobile unique. |
+| `Current` | `bool` | kipengele cha ukurasa unaoonyeshwa (`isActive` ya shadcn): mandharinyuma ya msisitizo, na `aria-current="page"` kwenye kiungo. |
+| `Variant` | `string` | `default` au `outline`. |
+| `Size` | `string` | `default` ni 32 px kwenda juu, `sm` 28 px, `lg` 48 px (mistari miwili, picha ya mtu). |
+| `Tooltip` | `string` | maandishi yanayoonekana kando ya kitufe kwenye safu ya aikoni tu. Inahitaji `id`. |
+| `Href` | `string` | huonyesha kiungo cha kawaida. |
+| `Patch` | `string` |  |
+| `Class` | `string` | Klasi za ziada. Zinashinda zake mwenyewe. |
+| `Attrs` | `templ.Attributes` | Sifa za ziada za elementi, kama `hx-get`. |
+
+### `ui.SidebarMenuAction`
+
+`SidebarMenuAction(p SidebarMenuActionProps)`
+
+SidebarMenuAction is a small icon button at the end of a menu row.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `Label` | `string` | jina lake kwa teknolojia saidizi. |
+| `ShowOnHover` | `bool` | imefichwa hadi kipengele kiguswe na kipanya au kipate kitovu (kuanzia `md`). |
+| `Class` | `string` | Klasi za ziada. Zinashinda zake mwenyewe. |
+| `Attrs` | `templ.Attributes` | Sifa za ziada za elementi, kama `hx-get`. |
+
+### `ui.SidebarMenuBadge`
+
+`SidebarMenuBadge(p PartProps)`
+
+SidebarMenuBadge shows a count at the end of a menu row; hidden on the icon rail.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `Class` | `string` | Klasi za ziada. Zinashinda zake mwenyewe. |
+| `Attrs` | `templ.Attributes` | Sifa za ziada za elementi, kama `hx-get`. |
+
+### `ui.SidebarMenuSkeleton`
+
+`SidebarMenuSkeleton(p SidebarMenuSkeletonProps)`
+
+SidebarMenuSkeleton renders a placeholder row while the menu loads.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `ShowIcon` | `bool` | huonyesha kishika-nafasi cha aikoni pia. |
+| `Width` | `string` | Width of the text bar (default "70%"). |
+| `Class` | `string` | Klasi za ziada. Zinashinda zake mwenyewe. |
+| `Attrs` | `templ.Attributes` | Sifa za ziada za elementi, kama `hx-get`. |
+
+### `ui.SidebarMenuSub`
+
+`SidebarMenuSub(p PartProps)`
+
+SidebarMenuSub is a nested list under a menu item.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `Class` | `string` | madarasa ya ziada, yanayoshinda yale ya msingi. |
+| `Attrs` | `templ.Attributes` | Sifa za ziada za elementi, kama `hx-get`. |
+
+### `ui.SidebarMenuSubItem`
+
+`SidebarMenuSubItem(p PartProps)`
+
+SidebarMenuSubItem is one item in a SidebarMenuSub.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `Class` | `string` | madarasa ya ziada, yanayoshinda yale ya msingi. |
+| `Attrs` | `templ.Attributes` | Sifa za ziada za elementi, kama `hx-get`. |
+
+### `ui.SidebarMenuSubButton`
+
+`SidebarMenuSubButton(p SidebarMenuSubButtonProps)`
+
+SidebarMenuSubButton is a link inside a SidebarMenuSub.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `Current` | `bool` | ukurasa unaoonyeshwa: `aria-current="page"`. |
+| `Size` | `string` | `sm` au `md`. |
+| `Href` | `string` | huonyesha kiungo cha kawaida. |
+| `Patch` | `string` |  |
+| `Class` | `string` | Klasi za ziada. Zinashinda zake mwenyewe. |
+| `Attrs` | `templ.Attributes` | Sifa za ziada za elementi, kama `hx-get`. |
+
+### `ui.SidebarContext`
+
+SidebarContext is passed to SidebarProps.Content so desktop and mobile copies can build distinct element ids with Suffix ("" on desktop, "-mobile" in the sheet).
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `Mobile` | `bool` |  |
+| `Suffix` | `string` |  |
+
+### `ui.SidebarOpen`
+
+`SidebarOpen(cookies map[string]string, name string, defaultOpen bool) bool`
+
+SidebarOpen reads the saved sidebar state from cookies: true (expanded) unless the cookie holds "false".
 
 ## Kibodi
 

@@ -1,0 +1,91 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"fmt"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openAccordionServerValue() Example { return &accordionServerValue{open: "delivery"} }
+
+type accordionServerValue struct {
+	open string
+}
+
+func (a *accordionServerValue) handle(e *Event) {
+	switch e.Name {
+	case "open":
+		a.open = e.get("item")
+	case "close-all":
+		a.open = ""
+	}
+}
+
+templ (a *accordionServerValue) view() {
+	{{ props := ui.AccordionProps{ID: "accordion-server", Type: "single", Value: a.open, Class: "w-full max-w-lg"} }}
+	{{ grp := props.Group() }}
+	<div id="example" class="flex flex-col items-start gap-4 p-6">
+		<div class="flex flex-wrap gap-2">
+			@ui.Button(ui.ButtonProps{
+				ID:      "accordion-open-returns",
+				Variant: "outline",
+				Size:    "sm",
+				Attrs:   moja.Attrs(moja.OnClick(moja.Post("open")), templ.Attributes{"phx-value-item": "returns"}),
+			}) {
+				Open returns
+			}
+			@ui.Button(ui.ButtonProps{
+				ID:      "accordion-open-support",
+				Variant: "outline",
+				Size:    "sm",
+				Attrs:   moja.Attrs(moja.OnClick(moja.Post("open")), templ.Attributes{"phx-value-item": "support"}),
+			}) {
+				Open support
+			}
+			@ui.Button(ui.ButtonProps{
+				ID:      "accordion-close-all",
+				Variant: "ghost",
+				Size:    "sm",
+				Attrs:   moja.OnClick(moja.Post("close-all")),
+			}) {
+				Close all
+			}
+		</div>
+		<p id="accordion-server-state" class="text-sm text-muted-foreground">
+			if a.open != "" {
+				{ fmt.Sprintf("The server opens: %v", a.open) }
+			} else {
+				The server opens nothing.
+			}
+		</p>
+		@ui.Accordion(props) {
+			@ui.AccordionItem(ui.AccordionItemProps{AccordionGroup: grp, Value: "delivery"}) {
+				@ui.AccordionTrigger(ui.AccordionTriggerProps{}) {
+					How long does delivery take?
+				}
+				@ui.AccordionContent(ui.PartProps{}) {
+					Orders arrive within 3 to 5 working days. You get a tracking link by SMS the day your order ships.
+				}
+			}
+			@ui.AccordionItem(ui.AccordionItemProps{AccordionGroup: grp, Value: "returns"}) {
+				@ui.AccordionTrigger(ui.AccordionTriggerProps{}) {
+					Can I return an item?
+				}
+				@ui.AccordionContent(ui.PartProps{}) {
+					Yes. You can return anything you have not used within 30 days, and we refund the full price.
+				}
+			}
+			@ui.AccordionItem(ui.AccordionItemProps{AccordionGroup: grp, Value: "support"}) {
+				@ui.AccordionTrigger(ui.AccordionTriggerProps{}) {
+					How do I reach support?
+				}
+				@ui.AccordionContent(ui.PartProps{}) {
+					Write to the support team from your account, or call us on weekdays between 8:00 and 17:00.
+				}
+			}
+		}
+	</div>
+}

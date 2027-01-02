@@ -1,0 +1,35 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ switchIcons() {
+	<div id="example" class="grid gap-4">
+		<div class="flex items-center gap-3">
+			@ui.Switch(ui.SwitchProps{
+				Control: ui.Control{ID: "example-a", Name: "a"},
+				Size:    "lg", OnIcon: "check", OffIcon: "x", Checked: true,
+			})
+			@ui.Label(ui.LabelProps{For: "example-a"}) {
+				Send receipts
+			}
+		</div>
+		<div class="flex items-center gap-3">
+			@ui.Switch(ui.SwitchProps{
+				Control: ui.Control{ID: "example-b", Name: "b"},
+				Size:    "lg", OnIcon: "check", OffIcon: "x",
+			})
+			@ui.Label(ui.LabelProps{For: "example-b"}) {
+				Weekly summary
+			}
+		</div>
+		<div class="flex items-center gap-3">
+			@ui.Switch(ui.SwitchProps{
+				Control: ui.Control{ID: "example-c", Name: "c"},
+				OnIcon:  "check", OffIcon: "x", Checked: true,
+			})
+			@ui.Label(ui.LabelProps{For: "example-c"}) {
+				Low stock alerts
+			}
+		</div>
+	</div>
+}

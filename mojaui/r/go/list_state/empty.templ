@@ -1,0 +1,21 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ listStateEmpty() {
+	<div id="example" class="w-full p-6">
+		@ui.ListEmpty(ui.ListEmptyProps{
+			Class:       "border",
+			Icon:        "phone",
+			Title:       "No calls yet",
+			Description: "Calls to your number will show up here.",
+			Action:      listStateEmptyAction(),
+		})
+	</div>
+}
+
+templ listStateEmptyAction() {
+	@ui.Button(ui.ButtonProps{Variant: "outline"}) {
+		Make a test call
+	}
+}

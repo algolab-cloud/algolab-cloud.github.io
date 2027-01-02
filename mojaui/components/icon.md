@@ -49,10 +49,53 @@ defmodule MyAppWeb.IconBasic do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ iconBasic() {
+	<div id="example" class="flex flex-col gap-6 p-6">
+		@iconRow("Default size") {
+			@ui.Icon(ui.IconProps{Name: "check"})
+			@ui.Icon(ui.IconProps{Name: "chevron-down"})
+			@ui.Icon(ui.IconProps{Name: "search"})
+			@ui.Icon(ui.IconProps{Name: "x"})
+		}
+		@iconRow("Larger") {
+			@ui.Icon(ui.IconProps{Name: "circle-check", Class: "size-6"})
+			@ui.Icon(ui.IconProps{Name: "triangle-alert", Class: "size-6"})
+			@ui.Icon(ui.IconProps{Name: "info", Class: "size-6"})
+		}
+		@iconRow("Colour") {
+			@ui.Icon(ui.IconProps{Name: "circle-check", Class: "text-success"})
+			@ui.Icon(ui.IconProps{Name: "triangle-alert", Class: "text-warning"})
+			@ui.Icon(ui.IconProps{Name: "circle-alert", Class: "text-destructive"})
+		}
+		@iconRow("Spinning") {
+			@ui.Icon(ui.IconProps{Name: "loader-circle", Class: "motion-safe:animate-spin"})
+		}
+	</div>
+}
+
+templ iconRow(name string) {
+	<div class="flex items-center gap-4">
+		<span class="w-24 text-sm text-muted-foreground">{ name }</span>
+		{ children... }
+	</div>
+}
+```
+
 ## Installation
 
 ```bash
 mix moja_ui.add icon
+```
+
+Go:
+
+```bash
+go get github.com/algolab-cloud/mojaui/go@main
 ```
 
 ## Usage
@@ -94,6 +137,28 @@ defmodule MyAppWeb.IconButtons do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ iconButtons() {
+	<div id="example" class="flex flex-wrap gap-2">
+		@ui.Button(ui.ButtonProps{}) {
+			@ui.Icon(ui.IconProps{Name: "upload"})
+			Upload
+		}
+		@ui.Button(ui.ButtonProps{Variant: "outline"}) {
+			@ui.Icon(ui.IconProps{Name: "download"})
+			Download
+		}
+		@ui.Button(ui.ButtonProps{Variant: "outline", Size: "icon", Label: "Settings"}) {
+			@ui.Icon(ui.IconProps{Name: "settings"})
+		}
+	</div>
+}
+```
+
 ### Size
 
 The default is 16 pixels. A size class changes it.
@@ -116,6 +181,21 @@ defmodule MyAppWeb.IconSizes do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ iconSizes() {
+	<div id="example" class="flex items-center gap-6">
+		@ui.Icon(ui.IconProps{Name: "bell", Class: "size-3"})
+		@ui.Icon(ui.IconProps{Name: "bell"})
+		@ui.Icon(ui.IconProps{Name: "bell", Class: "size-6"})
+		@ui.Icon(ui.IconProps{Name: "bell", Class: "size-8"})
+	</div>
+}
 ```
 
 ### Colour
@@ -147,6 +227,29 @@ defmodule MyAppWeb.IconColours do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ iconColours() {
+	<div id="example" class="grid gap-2 text-sm">
+		<p class="flex items-center gap-2 text-success">
+			@ui.Icon(ui.IconProps{Name: "circle-check"})
+			Delivered
+		</p>
+		<p class="flex items-center gap-2 text-destructive">
+			@ui.Icon(ui.IconProps{Name: "circle-x"})
+			Failed
+		</p>
+		<p class="flex items-center gap-2 text-muted-foreground">
+			@ui.Icon(ui.IconProps{Name: "info"})
+			Waiting
+		</p>
+	</div>
+}
+```
+
 ## About
 
 Markup only, no JavaScript. Every other component depends on it, so a fresh
@@ -174,6 +277,20 @@ Add an icon to the built-in set only with the component that needs it.
 | `name` (Required) | `string` | `—` | A built-in Lucide name (`check`, `lucide-check`), or any CSS class (`hero-x-mark`) for the host's own icon set. |
 | `class` | `any` | `nil` | Merged after `size-4 shrink-0`, so the caller wins. |
 | `rest` | `global` | `—` | Spread on the `svg` or `span`. `aria-hidden` defaults to `"true"`. |
+
+## API Reference (Go)
+
+### `ui.Icon`
+
+`Icon(p IconProps)`
+
+Icon draws a Lucide icon. It is hidden from assistive technology.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `Name` | `string` | A built-in Lucide name (`check`, `lucide-check`), or any CSS class (`hero-x-mark`) for the host's own icon set. |
+| `Class` | `string` | Merged after `size-4 shrink-0`, so the caller wins. |
+| `Attrs` | `templ.Attributes` | More attributes of the element, such as `hx-get`. |
 
 ## Keyboard
 

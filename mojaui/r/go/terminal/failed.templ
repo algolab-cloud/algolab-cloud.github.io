@@ -1,0 +1,39 @@
+package main
+
+import (
+	"fmt"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+templ terminalFailed() {
+	<div id="example" class="w-full max-w-lg">
+		@ui.Trace(ui.TraceProps{}) {
+			@ui.TraceStep(ui.TraceStepProps{
+				Icon:  "terminal",
+				Title: fmt.Sprintf("Ran %v", "mix deps.get"),
+			})
+			@ui.TraceStep(ui.TraceStepProps{
+				ID:      "example-run",
+				Icon:    "terminal",
+				Status:  "error",
+				Title:   fmt.Sprintf("%v stopped with an error", "mix ecto.create"),
+				Open:    true,
+				Content: terminalFailedBody(),
+			})
+		}
+	</div>
+}
+
+const terminalFailedOutput = "** (Mix) The database for Shop.Repo couldn't be created: connection refused"
+
+templ terminalFailedBody() {
+	@ui.CodeBlock(ui.CodeBlockProps{
+		ID:      "example-output",
+		Title:   "mix ecto.create",
+		Icon:    "terminal",
+		Code:    terminalFailedOutput,
+		Variant: "destructive",
+		Wrap:    true,
+	})
+}

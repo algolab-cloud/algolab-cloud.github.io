@@ -1,0 +1,35 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openCarouselDots() Example { return &carouselDots{} }
+
+type carouselDots struct{ count int }
+
+func (c *carouselDots) tick(n int) { c.count = n }
+
+templ (c *carouselDots) view() {
+	<div id="example" data-tick={ strconv.Itoa(c.count) } class="w-full max-w-xs p-6">
+		@ui.Carousel(ui.CarouselProps{
+			ID:    "carousel-dots",
+			Label: "Photos with dots",
+		}) {
+			@ui.CarouselContent(ui.PartProps{}) {
+				for n := 1; n <= 5; n++ {
+					@ui.CarouselItem(ui.CarouselItemProps{}) {
+						<div class="flex aspect-video items-center justify-center rounded-xl border bg-card text-card-foreground shadow-sm">
+							<span class="text-4xl font-semibold">{ strconv.Itoa(n) }</span>
+						</div>
+					}
+				}
+			}
+			@ui.CarouselDots(ui.CarouselDotsProps{Count: 5})
+		}
+	</div>
+}

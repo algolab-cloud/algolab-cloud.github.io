@@ -1,0 +1,47 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ popoverBasic() {
+	{{
+		fields := []struct{ key, label, value string }{
+			{"width", "Width", "100%"},
+			{"max-width", "Max. width", "300px"},
+			{"height", "Height", "25px"},
+			{"max-height", "Max. height", "none"},
+		}
+	}}
+	<div id="example">
+		@ui.Popover(ui.PopoverProps{ID: "popover-basic"}) {
+			@ui.PopoverTrigger(ui.PopoverTriggerProps{For: "popover-basic"}) {
+				Open popover
+			}
+			@ui.PopoverContent(ui.PopoverContentProps{For: "popover-basic", Class: "w-80"}) {
+				<div class="grid gap-4">
+					@ui.PopoverHeader(ui.PartProps{}) {
+						@ui.PopoverTitle(ui.PopoverPartProps{For: "popover-basic", Class: "leading-none"}) {
+							Dimensions
+						}
+						@ui.PopoverDescription(ui.PopoverPartProps{For: "popover-basic"}) {
+							Set the dimensions for the layer.
+						}
+					}
+					<div class="grid gap-2">
+						for _, f := range fields {
+							<div class="grid grid-cols-3 items-center gap-4">
+								@ui.Label(ui.LabelProps{For: "popover-basic-" + f.key}) {
+									{ f.label }
+								}
+								@ui.Input(ui.InputProps{
+									Control: ui.Control{ID: "popover-basic-" + f.key, Name: f.key, Value: f.value},
+									Size:    "sm",
+									Class:   "col-span-2",
+								})
+							</div>
+						}
+					</div>
+				</div>
+			}
+		}
+	</div>
+}

@@ -24,10 +24,45 @@ defmodule MyAppWeb.KbdKeys do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ kbdKeys() {
+	<div id="example" class="flex flex-wrap items-center gap-2 p-6">
+		@ui.Kbd(ui.KbdProps{}) {
+			Esc
+		}
+		@ui.Kbd(ui.KbdProps{}) {
+			Tab
+		}
+		@ui.Kbd(ui.KbdProps{}) {
+			Enter
+		}
+		@ui.Kbd(ui.KbdProps{}) {
+			Space
+		}
+		@ui.Kbd(ui.KbdProps{}) {
+			/
+		}
+		@ui.Kbd(ui.KbdProps{}) {
+			?
+		}
+	</div>
+}
+```
+
 ## Usakinishaji
 
 ```bash
 mix moja_ui.add kbd
+```
+
+Go:
+
+```bash
+go get github.com/algolab-cloud/mojaui/go@main
 ```
 
 ## Matumizi
@@ -90,6 +125,44 @@ defmodule MyAppWeb.KbdCombination do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ kbdCombination() {
+	<div id="example" class="flex flex-wrap items-center gap-6 p-6">
+		@ui.KbdGroup(ui.PartProps{}) {
+			@ui.Kbd(ui.KbdProps{Label: "Command"}) {
+				@ui.Icon(ui.IconProps{Name: "command", Class: "size-3"})
+			}
+			@ui.Kbd(ui.KbdProps{}) {
+				K
+			}
+		}
+		@ui.KbdGroup(ui.PartProps{}) {
+			@ui.Kbd(ui.KbdProps{}) {
+				Ctrl
+			}
+			@ui.Kbd(ui.KbdProps{}) {
+				Shift
+			}
+			@ui.Kbd(ui.KbdProps{}) {
+				P
+			}
+		}
+		@ui.KbdGroup(ui.PartProps{}) {
+			@ui.Kbd(ui.KbdProps{}) {
+				Alt
+			}
+			@ui.Kbd(ui.KbdProps{Label: "Left arrow"}) {
+				@ui.Icon(ui.IconProps{Name: "arrow-left", Class: "size-3 rtl:-scale-x-100"})
+			}
+		}
+	</div>
+}
+```
+
 ### Kikundi
 
 Weka pamoja vitufe vya njia moja ya mkato.
@@ -116,6 +189,35 @@ defmodule MyAppWeb.KbdGroup do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ kbdGroup() {
+	<p id="example" class="text-sm text-muted-foreground">
+		Save with
+		@ui.KbdGroup(ui.PartProps{}) {
+			@ui.Kbd(ui.KbdProps{}) {
+				Ctrl
+			}
+			@ui.Kbd(ui.KbdProps{}) {
+				S
+			}
+		}
+		and search with
+		@ui.KbdGroup(ui.PartProps{}) {
+			@ui.Kbd(ui.KbdProps{}) {
+				Ctrl
+			}
+			@ui.Kbd(ui.KbdProps{}) {
+				K
+			}
+		}
+	</p>
+}
 ```
 
 ### Ndani ya kidokezo
@@ -156,6 +258,43 @@ defmodule MyAppWeb.KbdHint do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ kbdHint() {
+	<div id="example" class="flex flex-col items-start gap-6 p-6">
+		<p class="text-sm text-muted-foreground">
+			Press
+			@ui.KbdGroup(ui.PartProps{}) {
+				@ui.Kbd(ui.KbdProps{}) {
+					Ctrl
+				}
+				@ui.Kbd(ui.KbdProps{}) {
+					K
+				}
+			}
+			to open the search.
+		</p>
+		<div
+			data-slot="tooltip-content"
+			class="inline-flex items-center gap-2 rounded-md bg-foreground px-3 py-1.5 text-xs text-background"
+		>
+			Save
+			@ui.KbdGroup(ui.PartProps{}) {
+				@ui.Kbd(ui.KbdProps{}) {
+					Ctrl
+				}
+				@ui.Kbd(ui.KbdProps{}) {
+					S
+				}
+			}
+		</div>
+	</div>
+}
+```
+
 ### Kitufe
 
 Kitufe cha kibodi ndani ya kitufe kinaonyesha njia yake ya mkato.
@@ -179,6 +318,29 @@ defmodule MyAppWeb.KbdButton do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ kbdButton() {
+	<div id="example" class="flex gap-2">
+		@ui.Button(ui.ButtonProps{Variant: "outline"}) {
+			Accept
+			@ui.Kbd(ui.KbdProps{}) {
+				Enter
+			}
+		}
+		@ui.Button(ui.ButtonProps{Variant: "outline"}) {
+			Cancel
+			@ui.Kbd(ui.KbdProps{}) {
+				Esc
+			}
+		}
+	</div>
+}
 ```
 
 ### Kidokezo
@@ -211,6 +373,30 @@ defmodule MyAppWeb.KbdTooltip do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ kbdTooltip() {
+	<div id="example" class="flex justify-center p-12">
+		@ui.Tooltip(ui.TooltipProps{ID: "example-tip"}) {
+			@ui.TooltipTrigger(ui.PartProps{}) {
+				@ui.Button(ui.ButtonProps{Size: "icon", Variant: "outline", Label: "Copy"}) {
+					@ui.Icon(ui.IconProps{Name: "copy"})
+				}
+			}
+			@ui.TooltipContent(ui.TooltipContentProps{}) {
+				Copy
+				@ui.Kbd(ui.KbdProps{}) {
+					Ctrl C
+				}
+			}
+		}
+	</div>
+}
 ```
 
 ### Kikundi cha sehemu ya kuandika
@@ -246,6 +432,39 @@ defmodule MyAppWeb.KbdInputGroup do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ kbdInputGroup() {
+	<div id="example" class="w-full max-w-xs">
+		@ui.InputGroup(ui.InputGroupProps{}) {
+			@ui.InputGroupAddon(ui.InputGroupAddonProps{}) {
+				@ui.Icon(ui.IconProps{Name: "search"})
+			}
+			@ui.InputGroupInput(ui.InputGroupInputProps{
+				Control: ui.Control{Name: "q"},
+				Attrs: templ.Attributes{
+					"aria-label":  "Search",
+					"placeholder": "Search…",
+				},
+			})
+			@ui.InputGroupAddon(ui.InputGroupAddonProps{Align: "inline-end"}) {
+				@ui.KbdGroup(ui.PartProps{}) {
+					@ui.Kbd(ui.KbdProps{}) {
+						Ctrl
+					}
+					@ui.Kbd(ui.KbdProps{}) {
+						K
+					}
+				}
+			}
+		}
+	</div>
+}
 ```
 
 ### Ukubwa na nyuso
@@ -294,6 +513,51 @@ defmodule MyAppWeb.KbdLooks do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+func openKbdLooks() Example { return &kbdLooks{} }
+
+type kbdLooks struct {
+	held bool
+}
+
+func (k *kbdLooks) handle(e *Event) {
+	if key := e.get("key"); key == "k" || key == "K" {
+		k.held = e.Name == "down"
+	}
+}
+
+templ (k *kbdLooks) view() {
+	<div
+		id="example"
+		class="grid justify-items-center gap-5"
+		phx-window-keydown="down"
+		phx-window-keyup="up"
+	>
+		for _, variant := range []string{"default", "outline", "raised"} {
+			<div class="flex items-center gap-3">
+				for _, size := range []string{"sm", "default", "lg"} {
+					@ui.Kbd(ui.KbdProps{Variant: variant, Size: size}) {
+						Esc
+					}
+				}
+			</div>
+		}
+		<p class="flex items-center gap-2 text-sm">
+			Hold
+			@ui.Kbd(ui.KbdProps{Variant: "raised", Size: "lg", Pressed: k.held, Attrs: templ.Attributes{"id": "example-key"}}) {
+				K
+			}
+		</p>
+	</div>
+}
+```
+
 ### Kulia kwenda kushoto
 
 Majina ya vitufe yanabaki yalivyo huku sentensi ikisomwa kulia kwenda kushoto.
@@ -316,6 +580,26 @@ defmodule MyAppWeb.KbdRtl do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ kbdRTL() {
+	<p id="example" dir="rtl" lang="ar" class="text-sm text-muted-foreground">
+		للحفظ اضغط
+		@ui.KbdGroup(ui.PartProps{}) {
+			@ui.Kbd(ui.KbdProps{}) {
+				Ctrl
+			}
+			@ui.Kbd(ui.KbdProps{}) {
+				S
+			}
+		}
+	</p>
+}
 ```
 
 ## Kuhusu
@@ -367,6 +651,34 @@ Kitufe chenye aikoni tu hakina maandishi kwa kisoma-skrini, kwa hiyo kipe `label
 | Nafasi | Sifa | Maelezo |
 | --- | --- | --- |
 | `inner_block` (Inahitajika) |  | vitufe viwili au zaidi vya `kbd`. |
+
+## Marejeo ya API (Go)
+
+### `ui.Kbd`
+
+`Kbd(p KbdProps)`
+
+Kbd renders a key on the keyboard, as written in a hint or a menu.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `Variant` | `string` | uso: `default` (tulivu), `outline` (mstari) au `raised` (kitufe kilichoinuka). |
+| `Size` | `string` | kimo: `sm` (18 px), `default` (20 px) au `lg` (28 px). |
+| `Pressed` | `bool` | huonyesha kitufe kikiwa kimeshikiliwa. Ni mwonekano tu. |
+| `Label` | `string` | maandishi kwa kisoma-skrini, badala ya aikoni. Hayaonekani kwa macho. Yaweke kitufe kikionyesha aikoni tu. |
+| `Class` | `string` | madarasa ya ziada. Yanaunganishwa na ya kijenzi, na yako yanashinda. |
+| `Attrs` | `templ.Attributes` | Sifa za ziada za elementi, kama `hx-get`. |
+
+### `ui.KbdGroup`
+
+`KbdGroup(p PartProps)`
+
+KbdGroup wraps two or more Kbd keys pressed together.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `Class` | `string` | madarasa ya ziada. |
+| `Attrs` | `templ.Attributes` | Sifa za ziada za elementi, kama `hx-get`. |
 
 ## Kibodi
 

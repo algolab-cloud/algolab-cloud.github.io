@@ -1,0 +1,70 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"strings"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openSignaturePadForm() Example { return &signaturePadForm{} }
+
+type signaturePadForm struct {
+	signature, typed string
+	signed, failed   bool
+}
+
+func (s *signaturePadForm) handle(e *Event) {
+	s.signature = e.get("contract[signature]")
+	s.typed = e.get("contract[signature_typed]")
+	switch e.Name {
+	case "change":
+		s.signed = false
+		s.failed = false
+	case "save":
+		ok := ui.SignatureValid(s.signature) || strings.TrimSpace(s.typed) != ""
+		s.signed = ok
+		s.failed = !ok
+	}
+}
+
+templ (s *signaturePadForm) view() {
+	{{
+		field := ui.FieldProps{
+			ID:          "contract_signature",
+			Name:        "contract[signature]",
+			Value:       s.signature,
+			Label:       "Signature of the tenant",
+			Description: "By signing you accept the terms of the lease.",
+		}
+		if s.failed {
+			field.Errors = []string{"can't be blank"}
+		}
+	}}
+	<div id="example" class="w-full max-w-md">
+		<form
+			id="example-form"
+			{ moja.On("change", moja.Post("change"))... }
+			{ moja.On("submit", moja.Post("save"))... }
+			class="grid gap-6"
+		>
+			@ui.Field(field) {
+				@ui.SignaturePad(ui.SignaturePadProps{
+					Control:    field.Control(),
+					TypedValue: s.typed,
+					Guide:      "cross",
+				})
+			}
+			@ui.Button(ui.ButtonProps{Type: "submit", Class: "w-fit"}) {
+				Sign the lease
+			}
+			if s.signed {
+				<p id="example-signed" role="status" class="text-sm font-medium">
+					The lease is signed.
+				</p>
+			}
+		</form>
+	</div>
+}

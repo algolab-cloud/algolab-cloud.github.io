@@ -1,0 +1,158 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"context"
+	"fmt"
+	"strconv"
+	"strings"
+	"time"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openDataTableExport() Example {
+	return &dataTableExport{
+		table: moja.NewTableQuery(moja.TableQueryOptions{
+			PageSize: 6,
+			SortBy:   "date",
+			SortDir:  "desc",
+			SortKeys: []string{"date", "amount"},
+		}),
+		invoices: dataTableExportInvoices(),
+	}
+}
+
+func dataTableExportInvoices() []dataTableExportInvoice {
+	customers := []string{"Amina", "Baraka", "Chausiku", "Daudi", "Eshe", "Faraji", "Goma", "Hadija"}
+	base := time.Date(2026, 11, 1, 0, 0, 0, 0, time.UTC)
+	out := make([]dataTableExportInvoice, 32)
+	for n := 1; n <= 32; n++ {
+		out[n-1] = dataTableExportInvoice{
+			id:       n,
+			number:   fmt.Sprintf("INV-%d", 1000+n),
+			customer: customers[(n*3)%8],
+			date:     base.AddDate(0, 0, n),
+			paid:     (n*7)%4 != 0,
+			amount:   ((n*7919)%90)*2_500 + 15_000,
+		}
+	}
+	return out
+}
+
+type dataTableExport struct {
+	table    moja.TableQuery
+	invoices []dataTableExportInvoice
+}
+
+func (x *dataTableExport) exportCols(ctx context.Context) []moja.ExportColumn[dataTableExportInvoice] {
+	return []moja.ExportColumn[dataTableExportInvoice]{
+		{Key: "number", Label: "Invoice", Value: func(i dataTableExportInvoice) any { return i.number }},
+		{Key: "customer", Label: "Customer", Value: func(i dataTableExportInvoice) any { return i.customer }},
+		{Key: "date", Label: "Date", Value: func(i dataTableExportInvoice) any { return i.date }},
+		{Key: "paid", Label: "Status", Value: func(i dataTableExportInvoice) any {
+			if i.paid {
+				return "Paid"
+			}
+			return "Waiting"
+		}},
+		{Key: "amount", Label: "Amount", Value: func(i dataTableExportInvoice) any { return i.amount }},
+	}
+}
+
+func (x *dataTableExport) handle(e *Event) {
+	switch e.Name {
+	case "export":
+		cols := x.exportCols(e.ctx)
+		rows := moja.TableExportRows(x.invoices, x.table, e.Form, cols, moja.ExportRowsOptions[dataTableExportInvoice]{
+			RowKey: func(i dataTableExportInvoice) string { return strconv.Itoa(i.id) },
+		})
+		visCols := moja.TableExportColumns(cols, x.table)
+		if js, err := moja.TableExportPush(e.Form, rows, visCols, moja.ExportPushOptions{Name: "invoices"}); err == nil {
+			e.then(js)
+		}
+	case "sort":
+		x.table = x.table.Sort(e.Form)
+	case "page":
+		x.table = x.table.Paginate(e.Form)
+	case "select":
+		x.table = x.table.Select(e.Form)
+	case "filter":
+		x.table = x.table.Filter(e.Form)
+	case "view":
+		x.table = x.table.View(e.Form)
+	}
+}
+
+templ (x *dataTableExport) view() {
+	{{ q := x.table }}
+	<div id="example" class="min-h-110 w-full p-6">
+		@ui.DataTable(ui.DataTableProps[dataTableExportInvoice]{
+			ID:       "invoices-file",
+			Label:    "Invoices",
+			Rows:     x.invoices,
+			Query:    &q,
+			RowKey:   func(i dataTableExportInvoice) string { return strconv.Itoa(i.id) },
+			OnExport: moja.Post("export"),
+			OnView:   moja.Post("view"),
+			OnFilter: moja.Post("filter"),
+			OnSort:   moja.Post("sort"),
+			OnPage:   moja.Post("page"),
+			OnSelect: moja.Post("select"),
+			Columns: []ui.DataTableCol[dataTableExportInvoice]{
+				{Label: "Invoice", Key: "number", Always: true, Field: func(i dataTableExportInvoice) any { return i.number }, Cell: func(i dataTableExportInvoice) templ.Component { return dataTableText(i.number) }},
+				{Label: "Customer", Key: "customer", FilterText: true, Field: func(i dataTableExportInvoice) any { return i.customer }, Cell: func(i dataTableExportInvoice) templ.Component { return dataTableText(i.customer) }},
+				{Label: "Date", SortKey: "date", Field: func(i dataTableExportInvoice) any { return i.date }, Cell: func(i dataTableExportInvoice) templ.Component { return dataTableExportDate(i.date) }},
+				{Label: "Status", Key: "paid", Cell: func(i dataTableExportInvoice) templ.Component { return dataTableExportStatus(i.paid) }},
+				{Label: "Amount", SortKey: "amount", Field: func(i dataTableExportInvoice) any { return i.amount }, Align: "end", Cell: func(i dataTableExportInvoice) templ.Component { return dataTableText(dataTableMoney(i.amount)) }},
+			},
+		})
+	</div>
+}
+
+func dataTableGroupedInt(n int) string {
+	s := strconv.Itoa(n)
+	from := 0
+	if strings.HasPrefix(s, "-") {
+		from = 1
+	}
+	for at := len(s) - 3; at > from; at -= 3 {
+		s = s[:at] + "," + s[at:]
+	}
+	return s
+}
+
+func dataTableMoney(amount int) string {
+	return "TZS " + dataTableGroupedInt(amount)
+}
+
+templ dataTableText(s string) {
+	{ s }
+}
+
+type dataTableExportInvoice struct {
+	id       int
+	number   string
+	customer string
+	date     time.Time
+	paid     bool
+	amount   int
+}
+
+templ dataTableExportDate(d time.Time) {
+	<span class="tabular-nums">{ d.Format("2006-01-02") }</span>
+}
+
+templ dataTableExportStatus(paid bool) {
+	if paid {
+		@ui.Badge(ui.BadgeProps{Variant: "outline"}) {
+			Paid
+		}
+	} else {
+		@ui.Badge(ui.BadgeProps{Variant: "secondary"}) {
+			Waiting
+		}
+	}
+}

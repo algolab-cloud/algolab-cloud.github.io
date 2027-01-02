@@ -1,0 +1,52 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ meterUsage() {
+	{{
+		items := []struct {
+			key, name, text string
+			value, max      float64
+		}{
+			{"calls", "Call minutes", "420 / 600", 420, 600},
+			{"sms", "SMS", "180 / 1000", 180, 1000},
+			{"seats", "Seats", "5 / 5", 5, 5},
+		}
+	}}
+	<div id="example" class="w-full max-w-sm">
+		@ui.Card(ui.CardProps{}) {
+			@ui.CardHeader(ui.PartProps{}) {
+				@ui.CardTitle(ui.CardTitleProps{}) {
+					This month
+				}
+				@ui.CardDescription(ui.PartProps{}) {
+					Your plan resets on the first.
+				}
+			}
+			@ui.CardContent(ui.PartProps{Class: "grid gap-5"}) {
+				for _, item := range items {
+					{{
+						tone := "neutral"
+						if item.value >= item.max {
+							tone = "primary"
+						}
+					}}
+					<div class="grid gap-1.5">
+						<div class="flex justify-between text-sm">
+							<span>{ item.name }</span>
+							<span class="tabular-nums text-muted-foreground">{ item.text }</span>
+						</div>
+						@ui.Meter(ui.MeterProps{
+							ID:        "example-" + item.key,
+							Value:     item.value,
+							Max:       item.max,
+							Label:     item.name,
+							ValueText: item.text,
+							Tone:      tone,
+						})
+					</div>
+				}
+			}
+		}
+	</div>
+}

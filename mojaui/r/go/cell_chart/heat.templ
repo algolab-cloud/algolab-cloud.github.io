@@ -1,0 +1,50 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ cellChartHeat() {
+	{{
+		hours := []cellChartHeatRow{
+			{"Mon", []int{4, 18, 31, 12}},
+			{"Tue", []int{6, 22, 27, 9}},
+			{"Wed", []int{3, 25, 38, 14}},
+			{"Thu", []int{0, 16, 29, 20}},
+		}
+		cols := []string{"08:00", "11:00", "14:00", "17:00"}
+	}}
+	<div id="example" class="w-full max-w-lg p-6">
+		@ui.Table(ui.TableProps{Label: "Orders by hour", Lines: "none"}) {
+			@ui.TableHeader(ui.PartProps{}) {
+				@ui.TableRow(ui.TableRowProps{}) {
+					@ui.TableHead(ui.PartProps{Attrs: templ.Attributes{"scope": "col"}}) {
+						Day
+					}
+					for _, hour := range cols {
+						@ui.TableHead(ui.PartProps{Class: "text-end", Attrs: templ.Attributes{"scope": "col"}}) {
+							{ hour }
+						}
+					}
+				}
+			}
+			@ui.TableBody(ui.PartProps{}) {
+				for _, row := range hours {
+					@ui.TableRow(ui.TableRowProps{Class: "hover:bg-transparent"}) {
+						@ui.TableCell(ui.PartProps{}) {
+							{ row.day }
+						}
+						for _, count := range row.counts {
+							@ui.TableCell(ui.PartProps{Class: "p-1"}) {
+								@ui.CellHeat(ui.CellHeatProps{Value: count, Max: 38, Class: "w-full"})
+							}
+						}
+					}
+				}
+			}
+		}
+	</div>
+}
+
+type cellChartHeatRow struct {
+	day    string
+	counts []int
+}

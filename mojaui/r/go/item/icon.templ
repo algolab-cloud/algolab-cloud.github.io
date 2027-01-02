@@ -1,0 +1,26 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ itemIcon() {
+	<div id="example" class="w-full max-w-md">
+		@ui.Item(ui.ItemProps{Variant: "outline"}) {
+			@ui.ItemMedia(ui.ItemMediaProps{Variant: "icon"}) {
+				@ui.Icon(ui.IconProps{Name: "triangle-alert"})
+			}
+			@ui.ItemContent(ui.PartProps{}) {
+				@ui.ItemTitle(ui.PartProps{}) {
+					New sign-in to your account
+				}
+				@ui.ItemDescription(ui.PartProps{}) {
+					From a browser we have not seen before.
+				}
+			}
+			@ui.ItemActions(ui.PartProps{}) {
+				@ui.Button(ui.ButtonProps{Size: "sm", Variant: "outline"}) {
+					Review
+				}
+			}
+		}
+	</div>
+}

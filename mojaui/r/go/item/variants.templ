@@ -1,0 +1,27 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ itemVariants() {
+	{{
+		variants := []struct{ variant, name, note string }{
+			{"default", "Default", "No border, for lists inside a card."},
+			{"outline", "Outline", "A border to set one row apart."},
+			{"muted", "Muted", "A quiet fill for secondary content."},
+		}
+	}}
+	<div id="example" class="grid w-full max-w-md gap-4">
+		for _, v := range variants {
+			@ui.Item(ui.ItemProps{Variant: v.variant}) {
+				@ui.ItemContent(ui.PartProps{}) {
+					@ui.ItemTitle(ui.PartProps{}) {
+						{ v.name }
+					}
+					@ui.ItemDescription(ui.PartProps{}) {
+						{ v.note }
+					}
+				}
+			}
+		}
+	</div>
+}

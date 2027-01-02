@@ -1,0 +1,23 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ inputDisabled() {
+	<div id="example" class="grid w-full max-w-sm gap-6">
+		@ui.Input(ui.InputProps{
+			Control: ui.Control{ID: "example-bare", Disabled: true},
+			Attrs: templ.Attributes{
+				"aria-label":  "Email",
+				"placeholder": "Email",
+			},
+		})
+		<div class="group grid gap-2" data-disabled="true">
+			@ui.Label(ui.LabelProps{For: "example-labelled"}) {
+				Email, dimmed with its input
+			}
+			@ui.Input(ui.InputProps{
+				Control: ui.Control{ID: "example-labelled", Value: "name@example.com", Disabled: true},
+			})
+		</div>
+	</div>
+}

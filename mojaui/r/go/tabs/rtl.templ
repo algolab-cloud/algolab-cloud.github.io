@@ -1,0 +1,24 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ tabsRTL() {
+	<div id="example" dir="rtl" lang="ar" class="w-full max-w-sm">
+		@ui.Tabs(ui.TabsProps{ID: "example-tabs", Value: "one"}) {
+			@ui.TabsList(ui.TabsListProps{For: "example-tabs", Label: "الطلبات"}) {
+				@ui.TabsTrigger(ui.TabsTriggerProps{For: "example-tabs", Value: "one"}) {
+					الكل
+				}
+				@ui.TabsTrigger(ui.TabsTriggerProps{For: "example-tabs", Value: "two"}) {
+					مفتوحة
+				}
+			}
+			@ui.TabsContent(ui.TabsContentProps{For: "example-tabs", Value: "one", Selected: true}) {
+				<p class="py-4 text-sm">كل الطلبات.</p>
+			}
+			@ui.TabsContent(ui.TabsContentProps{For: "example-tabs", Value: "two"}) {
+				<p class="py-4 text-sm">الطلبات المفتوحة.</p>
+			}
+		}
+	</div>
+}

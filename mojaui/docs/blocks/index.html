@@ -48,6 +48,18 @@
     window.addEventListener("storage", (e) => {
       if (e.key === KEY && (e.newValue === "dark" || e.newValue === "light")) apply(e.newValue);
     });
+    // The code that the pages show: LiveView or Go.
+    const CODE = "moja-docs:code";
+    const choose = (code) => {
+      root.dataset.code = code === "go" ? "go" : "liveview";
+      window.dispatchEvent(new Event("moja-docs:code"));
+    };
+    try { choose(localStorage.getItem(CODE)); } catch (_) { choose(null); }
+    window.addEventListener("moja-docs:choose-code", (e) => {
+      choose(e.detail.code);
+      try { localStorage.setItem(CODE, root.dataset.code); } catch (_) {}
+    });
+    window.addEventListener("storage", (e) => { if (e.key === CODE) choose(e.newValue); });
     // The key of a shortcut is named as the machine names it.
     if (/Mac|iPhone|iPad/.test(navigator.platform)) root.setAttribute("data-mac", "");
     // The left navigation: back to where the reader left it, with the
@@ -67,9 +79,9 @@
   })();
 </script>
     <link rel="preload" as="font" type="font/woff2" href="/mojaui/fonts/inter-latin.woff2" crossorigin>
-    <link phx-track-static rel="stylesheet" href="/mojaui/assets/css/app-4e875b8286.css">
+    <link phx-track-static rel="stylesheet" href="/mojaui/assets/css/app-b9b3c684bc.css">
     
-    <script defer src="/mojaui/assets/js/static-1a147fdff1.js" data-echarts="/mojaui/assets/js/echarts-c7f1db78b2.js" data-rich-text="/mojaui/assets/js/rich_text-aec39e8490.js" data-emoji="/mojaui/assets/js/emoji-1ae38724a1.js"></script><script defer src="/mojaui/assets/js/site-ef30550353.js"></script><script defer src="/mojaui/assets/js/page-556-c367c98291.js"></script><script defer src="/mojaui/assets/js/page-445-3e0abd43a8.js"></script>
+    <script defer src="/mojaui/assets/js/static-7264d75189.js" data-echarts="/mojaui/assets/js/echarts-c7f1db78b2.js" data-rich-text="/mojaui/assets/js/rich_text-aec39e8490.js" data-emoji="/mojaui/assets/js/emoji-1ae38724a1.js"></script><script defer src="/mojaui/assets/js/site-f3dded0fe6.js"></script><script defer src="/mojaui/assets/js/page-556-5efc537f92.js"></script><script defer src="/mojaui/assets/js/page-445-9b3bfbc6b7.js"></script>
   <script>
   try {
     const theme = JSON.parse(localStorage.getItem("moja-docs:site-theme"));
@@ -523,6 +535,8 @@
     <h2 class="mb-1.5 px-2 text-xs font-medium text-muted-foreground">Guides</h2>
     <ul class="space-y-0.5">
       <li>
+        <a phx-r href="/mojaui/docs/go/" data-phx-link-state="push">Go and htmx</a>
+      </li><li>
         <a phx-r href="/mojaui/docs/dark-mode/" data-phx-link-state="push">Dark mode</a>
       </li><li>
         <a phx-r href="/mojaui/docs/rtl/" data-phx-link-state="push">Right to left</a>
@@ -1101,6 +1115,8 @@
     <h2 class="mb-1.5 px-2 text-xs font-medium text-muted-foreground">Guides</h2>
     <ul class="space-y-0.5">
       <li>
+        <a phx-r href="/mojaui/docs/go/" data-phx-link-state="push">Go and htmx</a>
+      </li><li>
         <a phx-r href="/mojaui/docs/dark-mode/" data-phx-link-state="push">Dark mode</a>
       </li><li>
         <a phx-r href="/mojaui/docs/rtl/" data-phx-link-state="push">Right to left</a>
@@ -1295,7 +1311,7 @@
   <div phx-r class="rounded-xl border " data-example-frame>
   
   <div id="guide-sign_in_simple-preview-basic" phx-hook="MojaUIDocsWeb.ExampleFrame.Reach" class="flex min-h-72 items-center justify-center-safe max-sm:overflow-x-auto overflow-hidden rounded-t-xl">
-    <div data-moja-part="1" phx-r id="guide-sign_in_simple-example-live-basic" class="w-full">
+    <div data-moja-part="0" phx-r id="guide-sign_in_simple-example-live-basic" class="w-full">
   <div phx-r id="guide-sign_in_simple-example-live-basic-block" data-slot="sign-in" data-step="credentials" class="mx-auto flex w-full max-w-sm flex-col gap-6">
   <div phx-r class="flex flex-col items-center gap-2 text-center">
   
@@ -1384,7 +1400,7 @@
 </div>
   </div>
   <div class="border-t">
-    <div data-moja-part="0" phx-r id="guide-sign_in_simple-code-basic" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
+    <div data-moja-part="1" phx-r id="guide-sign_in_simple-code-basic" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
   
   <div id="guide-sign_in_simple-code-basic-body" aria-hidden="true" inert class="h-28 overflow-hidden">
     
@@ -1427,6 +1443,7 @@
   </div>
 </div>
   </div>
+  
 </div>
 
   <figcaption class="mt-2 flex flex-wrap items-center justify-between gap-2 text-sm text-muted-foreground">
@@ -1793,5 +1810,5 @@ end" data-code-block-copy>
 </div>
 </div>
     
-  <script type="application/json" id="moja-static">{"code":true,"vsn":"1.2.18","search":["phx-page-1",["a","Elixir.MojaUIDocsWeb.SearchLive"]],"base":"/mojaui","backends":["Elixir.MojaUIDocs.Gettext","Elixir.MojaUI.Host.Gettext"],"files":{"search-en.json":"assets/search-en-10feb27749.json","search-sw.json":"assets/search-sw-f9261ad6fa.json"},"page":{"id":"phx-page-0","session":["m","locale","en"],"title":"Blocks","parts":[["m",["a","assigns"],["m",["a","code"],"defmodule MyAppWeb.SignInSimpleBasic do\n  use MyAppWeb, :live_component\n\n  import MyAppWeb.Components.UI.SignInSimple\n\n  @impl true\n  def update(assigns, socket) do\n    {:ok,\n     socket\n     |> assign(assigns)\n     |> assign_new(:form, fn -> to_form(%{}, as: \"basic\") end)\n     |> assign_new(:error, fn -> nil end)\n     |> assign_new(:done, fn -> false end)}\n  end\n\n  @impl true\n  def handle_event(\"change\", %{\"basic\" => params}, socket) do\n    # Keeps what is typed through a patch and a reconnect.\n    {:noreply, assign(socket, form: to_form(params, as: \"basic\"))}\n  end\n\n  def handle_event(\"sign_in\", %{\"basic\" => params}, socket) do\n    # An example only: a host checks the email and the password here.\n    form = to_form(params, as: \"basic\")\n\n    if String.length(params[\"password\"] || \"\") < 8 do\n      {:noreply,\n       assign(socket,\n         form: form,\n         done: false,\n         error: \"Wrong email or password.\"\n       )}\n    else\n      {:noreply, assign(socket, form: form, done: true, error: nil)}\n    end\n  end\n\n  @impl true\n  def render(assigns) do\n    ~H\"\"\"\n    <div id={@id} class=\"w-full\">\n      <.sign_in_simple\n        id={\"#{@id}-block\"}\n        form={@form}\n        error={@error}\n        on_change=\"change\"\n        on_submit=\"sign_in\"\n        target={@myself}\n        forgot_href=\"#forgot\"\n        description=\"A password shorter than 8 characters is refused.\"\n      />\n      <p :if={@done} id={\"#{@id}-done\"} role=\"status\" class=\"mt-4 text-center text-sm font-medium\">\n        That is where the host signs the person in.\n      <\/p>\n    <\/div>\n    \"\"\"\n  end\nend\n",["a","file"],"basic.ex",["a","name"],"Email and password"],["a","id"],"guide-sign_in_simple-code-basic",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","next_page"],"/docs/blocks",["a","query"],["m","locale","en"],["a","this_page"],"/docs/blocks"],["a","id"],"guide-sign_in_simple-example-live-basic",["a","module"],["a","Elixir.MojaUI.Examples.SignInSimple.Basic"]]],"paths":[["/docs/blocks",["m","page","blocks"]]],"own":false,"view":["a","Elixir.MojaUIDocs.Static.Page"]},"locale":"en","bar":"<aside phx-r id=\"site-theme-bar\" aria-label=\"Theme on trial\" class=\"fixed inset-x-0 bottom-4 z-50 mx-auto flex w-fit max-w-[calc(100vw-2rem)] items-center gap-2 rounded-lg border bg-popover py-1.5 ps-4 pe-1.5 text-sm text-popover-foreground shadow-lg [body:has(#theme-builder)_&]:hidden\">\n  <span class=\"truncate\">You are trying a theme on this site.<\/span>\n  <a phx-r href=\"/mojaui/themes/?preset=\u0001\" class=\"inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5\" data-slot=\"button\" data-size=\"sm\" data-variant=\"ghost\">\n  \n    Change it\n  \n<\/a>\n  <form phx-r action=\"/mojaui/theme/stop\" method=\"post\" onsubmit=\"this.elements.to.value = location.pathname\">\n  \n  <input name=\"_csrf_token\" type=\"hidden\" hidden value=\"DhNiAk8gKlIMBAQ3LjMFFAQ7MCFveQkwWQPq-IP4VV0yVYIxOofBXTsy\">\n  \n  <input phx-r type=\"hidden\" name=\"to\" value=\"/\">\n  <button phx-r type=\"submit\" class=\"inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) bg-primary text-primary-foreground hover:bg-primary/90 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5\" data-slot=\"button\" data-variant=\"default\" data-size=\"sm\">\n  Back to normal\n<\/button>\n\n<\/form>\n<\/aside>","recorded":[["Elixir.MojaUIDocs.Examples","for_component/1",["sign_in_simple"],["l",["m",["a","module"],["a","Elixir.MojaUI.Examples.SignInSimple.Basic"],["a","name"],"basic",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.SignInSimple.CodeStep"],["a","name"],"code_step",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.SignInSimple.Providers"],["a","name"],"providers",["a","source"],""]]]],"shared":[]}</script></body>
+  <script type="application/json" id="moja-static">{"code":true,"vsn":"1.2.18","search":["phx-page-1",["a","Elixir.MojaUIDocsWeb.SearchLive"]],"base":"/mojaui","backends":["Elixir.MojaUIDocs.Gettext","Elixir.MojaUI.Host.Gettext"],"files":{"search-en.json":"assets/search-en-2cbb422152.json","search-sw.json":"assets/search-sw-ddc4b9b815.json"},"page":{"id":"phx-page-0","session":["m","locale","en"],"title":"Blocks","parts":[["m",["a","assigns"],["m",["a","next_page"],"/docs/blocks",["a","query"],["m","locale","en"],["a","this_page"],"/docs/blocks"],["a","id"],"guide-sign_in_simple-example-live-basic",["a","module"],["a","Elixir.MojaUI.Examples.SignInSimple.Basic"]],["m",["a","assigns"],["m",["a","code"],"defmodule MyAppWeb.SignInSimpleBasic do\n  use MyAppWeb, :live_component\n\n  import MyAppWeb.Components.UI.SignInSimple\n\n  @impl true\n  def update(assigns, socket) do\n    {:ok,\n     socket\n     |> assign(assigns)\n     |> assign_new(:form, fn -> to_form(%{}, as: \"basic\") end)\n     |> assign_new(:error, fn -> nil end)\n     |> assign_new(:done, fn -> false end)}\n  end\n\n  @impl true\n  def handle_event(\"change\", %{\"basic\" => params}, socket) do\n    # Keeps what is typed through a patch and a reconnect.\n    {:noreply, assign(socket, form: to_form(params, as: \"basic\"))}\n  end\n\n  def handle_event(\"sign_in\", %{\"basic\" => params}, socket) do\n    # An example only: a host checks the email and the password here.\n    form = to_form(params, as: \"basic\")\n\n    if String.length(params[\"password\"] || \"\") < 8 do\n      {:noreply,\n       assign(socket,\n         form: form,\n         done: false,\n         error: \"Wrong email or password.\"\n       )}\n    else\n      {:noreply, assign(socket, form: form, done: true, error: nil)}\n    end\n  end\n\n  @impl true\n  def render(assigns) do\n    ~H\"\"\"\n    <div id={@id} class=\"w-full\">\n      <.sign_in_simple\n        id={\"#{@id}-block\"}\n        form={@form}\n        error={@error}\n        on_change=\"change\"\n        on_submit=\"sign_in\"\n        target={@myself}\n        forgot_href=\"#forgot\"\n        description=\"A password shorter than 8 characters is refused.\"\n      />\n      <p :if={@done} id={\"#{@id}-done\"} role=\"status\" class=\"mt-4 text-center text-sm font-medium\">\n        That is where the host signs the person in.\n      <\/p>\n    <\/div>\n    \"\"\"\n  end\nend\n",["a","file"],"basic.ex",["a","name"],"Email and password"],["a","id"],"guide-sign_in_simple-code-basic",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]]],"paths":[["/docs/blocks",["m","page","blocks"]]],"own":false,"view":["a","Elixir.MojaUIDocs.Static.Page"]},"locale":"en","bar":"<aside phx-r id=\"site-theme-bar\" aria-label=\"Theme on trial\" class=\"fixed inset-x-0 bottom-4 z-50 mx-auto flex w-fit max-w-[calc(100vw-2rem)] items-center gap-2 rounded-lg border bg-popover py-1.5 ps-4 pe-1.5 text-sm text-popover-foreground shadow-lg [body:has(#theme-builder)_&]:hidden\">\n  <span class=\"truncate\">You are trying a theme on this site.<\/span>\n  <a phx-r href=\"/mojaui/themes/?preset=\u0001\" class=\"inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5\" data-slot=\"button\" data-size=\"sm\" data-variant=\"ghost\">\n  \n    Change it\n  \n<\/a>\n  <form phx-r action=\"/mojaui/theme/stop\" method=\"post\" onsubmit=\"this.elements.to.value = location.pathname\">\n  \n  <input name=\"_csrf_token\" type=\"hidden\" hidden value=\"NQo0C0V9PS4eVT4XIA0iAXwMAzYLCxcELixh75Rhi6WRCHCK3VmbYxy1\">\n  \n  <input phx-r type=\"hidden\" name=\"to\" value=\"/\">\n  <button phx-r type=\"submit\" class=\"inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) bg-primary text-primary-foreground hover:bg-primary/90 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5\" data-slot=\"button\" data-variant=\"default\" data-size=\"sm\">\n  Back to normal\n<\/button>\n\n<\/form>\n<\/aside>","shared":[],"recorded":[["Elixir.MojaUIDocs.Examples","for_component/1",["sign_in_simple"],["l",["m",["a","module"],["a","Elixir.MojaUI.Examples.SignInSimple.Basic"],["a","name"],"basic",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.SignInSimple.CodeStep"],["a","name"],"code_step",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.SignInSimple.Providers"],["a","name"],"providers",["a","source"],""]]]]}</script></body>
 </html>

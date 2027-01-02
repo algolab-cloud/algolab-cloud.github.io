@@ -95,10 +95,104 @@ defmodule MyAppWeb.SidebarIconsBasic do
 end
 ```
 
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"context"
+	"net/url"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openSidebarIconsBasic() Example { return &sidebarIconsBasic{page: "overview"} }
+
+type sidebarIconsBasic struct{ page string }
+
+func (s *sidebarIconsBasic) params(query url.Values) {
+	if p := query.Get("page"); p != "" {
+		s.page = p
+	} else {
+		s.page = "overview"
+	}
+}
+
+templ (s *sidebarIconsBasic) view() {
+	<div id="example" class="relative h-160 w-full transform-gpu overflow-hidden rounded-xl border">
+		@ui.SidebarIcons(ui.SidebarIconsProps{
+			ID:           "example-app",
+			Current:      s.page,
+			Brand:        "Workspace",
+			BrandNote:    "Main branch",
+			User:         sidebarIconsUser(ctx),
+			Items:        sidebarIconsItems(ctx),
+			AccountMenu:  sidebarIconsAccountMenu(),
+			Class:        "h-full min-h-0 [&>main]:overflow-auto",
+			SidebarClass: "absolute h-full",
+		}) {
+			@sidebarIconsStats()
+			<div aria-hidden="true" class="grid gap-4 md:grid-cols-3">
+				for range 3 {
+					<div class="aspect-video rounded-xl bg-muted/60"></div>
+				}
+			</div>
+			<div aria-hidden="true" class="h-80 rounded-xl bg-muted/60"></div>
+		}
+	</div>
+}
+
+func sidebarIconsUser(ctx context.Context) *ui.SidebarUser {
+	return &ui.SidebarUser{Name: "Alex Morgan", Email: "alex@example.com"}
+}
+
+func sidebarIconsItems(ctx context.Context) []ui.SidebarNavItem {
+	return []ui.SidebarNavItem{
+		{ID: "overview", Label: "Overview", Icon: "layout-dashboard", Patch: "?page=overview"},
+		{ID: "orders", Label: "Orders", Icon: "list-checks", Patch: "?page=orders", Count: "3"},
+		{ID: "customers", Label: "Customers", Icon: "users", Patch: "?page=customers"},
+		{ID: "messages", Label: "Messages", Icon: "mail", Patch: "?page=messages", Count: "5"},
+		{ID: "reports", Label: "Reports", Icon: "scroll-text", Patch: "?page=reports"},
+	}
+}
+
+templ sidebarIconsAccountMenu() {
+	@ui.DropdownMenuItem(ui.DropdownMenuItemProps{Patch: "?page=settings"}) {
+		@ui.Icon(ui.IconProps{Name: "settings"})
+		Settings
+	}
+	@ui.DropdownMenuItem(ui.DropdownMenuItemProps{}) {
+		@ui.Icon(ui.IconProps{Name: "log-out"})
+		Sign out
+	}
+}
+
+templ sidebarIconsStats() {
+	<p class="text-sm text-muted-foreground">The page goes here.</p>
+	<dl class="max-w-md divide-y text-sm">
+		<div class="flex justify-between gap-4 py-2">
+			<dt class="text-muted-foreground">Open orders</dt>
+			<dd class="font-medium tabular-nums">12</dd>
+		</div>
+		<div class="flex justify-between gap-4 py-2">
+			<dt class="text-muted-foreground">Unread messages</dt>
+			<dd class="font-medium tabular-nums">5</dd>
+		</div>
+	</dl>
+}
+```
+
 ## Installation
 
 ```bash
 mix moja_ui.add sidebar_icons
+```
+
+Go:
+
+```bash
+go get github.com/algolab-cloud/mojaui/go@main
 ```
 
 ## Examples
@@ -195,6 +289,91 @@ defmodule MyAppWeb.SidebarIconsRail do
     ]
   end
 end
+```
+
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"context"
+	"net/url"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openSidebarIconsRail() Example { return &sidebarIconsRail{page: "overview"} }
+
+type sidebarIconsRail struct{ page string }
+
+func (s *sidebarIconsRail) params(query url.Values) {
+	if p := query.Get("page"); p != "" {
+		s.page = p
+	} else {
+		s.page = "overview"
+	}
+}
+
+templ (s *sidebarIconsRail) view() {
+	<div id="example" class="relative h-160 w-full transform-gpu overflow-hidden rounded-xl border">
+		@ui.SidebarIcons(ui.SidebarIconsProps{
+			ID:           "example-app",
+			Current:      s.page,
+			Brand:        "Workspace",
+			BrandNote:    "Main branch",
+			User:         sidebarIconsUser(ctx),
+			Items:        sidebarIconsItems(ctx),
+			Collapsed:    true,
+			NoShortcut:   true,
+			NoCookie:     true,
+			AccountMenu:  sidebarIconsAccountMenu(),
+			Class:        "h-full min-h-0 [&>main]:overflow-auto",
+			SidebarClass: "absolute h-full",
+		}) {
+			@sidebarIconsStats()
+		}
+	</div>
+}
+
+func sidebarIconsUser(ctx context.Context) *ui.SidebarUser {
+	return &ui.SidebarUser{Name: "Alex Morgan", Email: "alex@example.com"}
+}
+
+func sidebarIconsItems(ctx context.Context) []ui.SidebarNavItem {
+	return []ui.SidebarNavItem{
+		{ID: "overview", Label: "Overview", Icon: "layout-dashboard", Patch: "?page=overview"},
+		{ID: "orders", Label: "Orders", Icon: "list-checks", Patch: "?page=orders", Count: "3"},
+		{ID: "customers", Label: "Customers", Icon: "users", Patch: "?page=customers"},
+		{ID: "messages", Label: "Messages", Icon: "mail", Patch: "?page=messages", Count: "5"},
+		{ID: "reports", Label: "Reports", Icon: "scroll-text", Patch: "?page=reports"},
+	}
+}
+
+templ sidebarIconsAccountMenu() {
+	@ui.DropdownMenuItem(ui.DropdownMenuItemProps{Patch: "?page=settings"}) {
+		@ui.Icon(ui.IconProps{Name: "settings"})
+		Settings
+	}
+	@ui.DropdownMenuItem(ui.DropdownMenuItemProps{}) {
+		@ui.Icon(ui.IconProps{Name: "log-out"})
+		Sign out
+	}
+}
+
+templ sidebarIconsStats() {
+	<p class="text-sm text-muted-foreground">The page goes here.</p>
+	<dl class="max-w-md divide-y text-sm">
+		<div class="flex justify-between gap-4 py-2">
+			<dt class="text-muted-foreground">Open orders</dt>
+			<dd class="font-medium tabular-nums">12</dd>
+		</div>
+		<div class="flex justify-between gap-4 py-2">
+			<dt class="text-muted-foreground">Unread messages</dt>
+			<dd class="font-medium tabular-nums">5</dd>
+		</div>
+	</dl>
+}
 ```
 
 ### The server collapses it
@@ -315,6 +494,121 @@ defmodule MyAppWeb.SidebarIconsServer do
 end
 ```
 
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"context"
+	"net/url"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openSidebarIconsServer() Example { return &sidebarIconsServer{page: "overview", open: true} }
+
+type sidebarIconsServer struct {
+	page string
+	open bool
+}
+
+func (s *sidebarIconsServer) params(query url.Values) {
+	if p := query.Get("page"); p != "" {
+		s.page = p
+	} else {
+		s.page = "overview"
+	}
+}
+
+func (s *sidebarIconsServer) handle(e *Event) {
+	switch e.Name {
+	case "open_change":
+		s.open = e.get("open") == "true"
+	case "server_toggle":
+		s.open = !s.open
+	}
+}
+
+templ (s *sidebarIconsServer) actions() {
+	@ui.Button(ui.ButtonProps{
+		ID:      "example-server",
+		Variant: "outline",
+		Size:    "sm",
+		Attrs:   moja.OnClick(moja.Post("server_toggle")),
+	}) {
+		if s.open {
+			Collapse
+		} else {
+			Expand
+		}
+	}
+}
+
+templ (s *sidebarIconsServer) view() {
+	<div id="example" class="relative h-160 w-full transform-gpu overflow-hidden rounded-xl border">
+		@ui.SidebarIcons(ui.SidebarIconsProps{
+			ID:           "example-app",
+			Current:      s.page,
+			Brand:        "Workspace",
+			BrandNote:    "Main branch",
+			User:         sidebarIconsUser(ctx),
+			Items:        sidebarIconsItems(ctx),
+			Collapsed:    !s.open,
+			OnOpenChange: moja.Post("open_change"),
+			NoShortcut:   true,
+			NoCookie:     true,
+			AccountMenu:  sidebarIconsAccountMenu(),
+			Actions:      s.actions(),
+			Class:        "h-full min-h-0 [&>main]:overflow-auto",
+			SidebarClass: "absolute h-full",
+		}) {
+			@sidebarIconsStats()
+		}
+	</div>
+}
+
+func sidebarIconsUser(ctx context.Context) *ui.SidebarUser {
+	return &ui.SidebarUser{Name: "Alex Morgan", Email: "alex@example.com"}
+}
+
+func sidebarIconsItems(ctx context.Context) []ui.SidebarNavItem {
+	return []ui.SidebarNavItem{
+		{ID: "overview", Label: "Overview", Icon: "layout-dashboard", Patch: "?page=overview"},
+		{ID: "orders", Label: "Orders", Icon: "list-checks", Patch: "?page=orders", Count: "3"},
+		{ID: "customers", Label: "Customers", Icon: "users", Patch: "?page=customers"},
+		{ID: "messages", Label: "Messages", Icon: "mail", Patch: "?page=messages", Count: "5"},
+		{ID: "reports", Label: "Reports", Icon: "scroll-text", Patch: "?page=reports"},
+	}
+}
+
+templ sidebarIconsAccountMenu() {
+	@ui.DropdownMenuItem(ui.DropdownMenuItemProps{Patch: "?page=settings"}) {
+		@ui.Icon(ui.IconProps{Name: "settings"})
+		Settings
+	}
+	@ui.DropdownMenuItem(ui.DropdownMenuItemProps{}) {
+		@ui.Icon(ui.IconProps{Name: "log-out"})
+		Sign out
+	}
+}
+
+templ sidebarIconsStats() {
+	<p class="text-sm text-muted-foreground">The page goes here.</p>
+	<dl class="max-w-md divide-y text-sm">
+		<div class="flex justify-between gap-4 py-2">
+			<dt class="text-muted-foreground">Open orders</dt>
+			<dd class="font-medium tabular-nums">12</dd>
+		</div>
+		<div class="flex justify-between gap-4 py-2">
+			<dt class="text-muted-foreground">Unread messages</dt>
+			<dd class="font-medium tabular-nums">5</dd>
+		</div>
+	</dl>
+}
+```
+
 ## About
 
 A block. It is `sidebar_simple` with a sidebar that keeps its icons when
@@ -357,6 +651,71 @@ Give every item an `icon`: on the rail it is all there is.
 | `account_menu` |  | `dropdown_menu_item`s of the account button. |
 | `actions` |  | Buttons at the end of the header. |
 | `inner_block` (Required) |  | The page. |
+
+## API Reference (Go)
+
+### `ui.SidebarIcons`
+
+`SidebarIcons(p SidebarIconsProps)`
+
+SidebarIcons renders an app page whose sidebar collapses to a rail of icons with tooltips.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `ID` | `string` | Part ids are derived from it. The sidebar is `<id>-sidebar`. |
+| `Current` | `string` | The `id` of the item of the page being shown. |
+| `Items` | `[]SidebarNavItem` |  |
+| `Brand` | `string` | The name at the top of the sidebar. |
+| `BrandNote` | `string` | A small line under `brand`. |
+| `BrandIcon` | `string` | The icon beside `brand`. |
+| `User` | `*SidebarUser` |  |
+| `Breadcrumb` | `[]PagePathItem` |  |
+| `Collapsed` | `bool` |  |
+| `OnOpenChange` | `moja.JS` | What is done then, such as `moja.Post("/save")`. |
+| `Cookie` | `string` |  |
+| `NoCookie` | `bool` |  |
+| `Shortcut` | `string` |  |
+| `NoShortcut` | `bool` |  |
+| `Label` | `string` | The navigation's name. Defaults to "Main menu". |
+| `SidebarClass` | `string` | Merged onto the sidebar's container. |
+| `AccountMenu` | `templ.Component` |  |
+| `Actions` | `templ.Component` | Buttons at the end of the header. |
+| `Class` | `string` | Merged into the classes of the whole block. |
+| `Attrs` | `templ.Attributes` | More attributes of the element, such as `hx-get`. |
+
+### `ui.SidebarNavItem`
+
+SidebarNavItem is one item in a sidebar navigation menu.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `ID` | `string` | The id of the element. |
+| `Label` | `string` |  |
+| `Icon` | `string` |  |
+| `Href` | `string` | Where it leads. |
+| `Patch` | `string` |  |
+| `Count` | `string` |  |
+| `Open` | `bool` |  |
+| `Children` | `[]SidebarNavItem` |  |
+
+### `ui.SidebarUser`
+
+SidebarUser is the signed-in person shown in the account menu.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `Name` | `string` |  |
+| `Email` | `string` |  |
+
+### `ui.PagePathItem`
+
+PagePathItem is one level in the header breadcrumb path.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `Label` | `string` |  |
+| `Href` | `string` | Where it leads. |
+| `Patch` | `string` |  |
 
 ## Keyboard
 

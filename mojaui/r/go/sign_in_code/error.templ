@@ -1,0 +1,30 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openSignInCodeError() Example { return &signInCodeError{} }
+
+type signInCodeError struct{}
+
+func (s *signInCodeError) handle(*Event) {}
+
+templ (s *signInCodeError) view() {
+	<div id="example" class="w-full">
+		@ui.SignInCode(ui.SignInCodeProps{
+			ID:          "example-block",
+			Class:       "min-h-160 rounded-xl",
+			FormName:    "wrong",
+			Length:      4,
+			Destination: "a•••@example.com",
+			Error:       "That code is wrong. Try again.",
+			OnSubmit:    moja.Post("check"),
+			OnResend:    moja.Post("send"),
+			OnBack:      moja.Post("back"),
+		})
+	</div>
+}

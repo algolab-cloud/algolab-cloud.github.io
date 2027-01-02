@@ -1,0 +1,37 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"time"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openSonnerPromiseLike() Example { return &sonnerPromiseLike{} }
+
+// While the work goes on, the page asks for its end. The work here is a timer.
+type sonnerPromiseLike struct{ saving bool }
+
+func (s *sonnerPromiseLike) handle(e *Event) {
+	switch e.Name {
+	case "save":
+		s.saving = true
+		e.then(moja.Toast{Title: "Saving settings…", ID: "settings-save", Variant: "loading"}.Show())
+		e.after(1500*time.Millisecond, "saved", nil)
+	case "saved":
+		s.saving = false
+		e.then(moja.Toast{
+			Title: "Settings saved", Description: "Your changes are live.", ID: "settings-save", Variant: "success",
+		}.Show())
+	}
+}
+
+templ (s *sonnerPromiseLike) view() {
+	<div id="example">
+		@ui.Button(ui.ButtonProps{ID: "sonner-save", Loading: s.saving, Attrs: moja.OnClick(moja.Post("save"))}) {
+			Save settings
+		}
+	</div>
+}

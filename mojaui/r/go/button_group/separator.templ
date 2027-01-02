@@ -1,0 +1,17 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ buttonGroupSeparator() {
+	<div id="example" class="flex justify-center p-6">
+		@ui.ButtonGroup(ui.ButtonGroupProps{Label: "Clipboard"}) {
+			@ui.Button(ui.ButtonProps{Variant: "secondary", Size: "sm"}) {
+				Copy
+			}
+			@ui.ButtonGroupSeparator(ui.ButtonGroupSeparatorProps{})
+			@ui.Button(ui.ButtonProps{Variant: "secondary", Size: "sm"}) {
+				Paste
+			}
+		}
+	</div>
+}

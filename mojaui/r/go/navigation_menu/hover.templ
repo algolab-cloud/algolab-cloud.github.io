@@ -1,0 +1,37 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ navigationMenuHover() {
+	<div id="example" class="flex w-full justify-center">
+		@ui.NavigationMenu(ui.NavigationMenuProps{ID: "nav-hover", Label: "Sections"}) {
+			@ui.NavigationMenuList(ui.NavigationMenuListProps{For: "nav-hover"}) {
+				@ui.NavigationMenuItem(ui.NavigationMenuItemProps{For: "nav-hover", Value: "orders"}) {
+					@ui.NavigationMenuTrigger(ui.NavigationMenuTriggerProps{For: "nav-hover", Value: "orders"}) {
+						Orders
+					}
+					@ui.NavigationMenuContent(ui.NavigationMenuContentProps{For: "nav-hover", Value: "orders"}) {
+						<ul class="grid w-72 gap-2">
+							<li>
+								@ui.NavigationMenuLink(ui.NavigationMenuLinkProps{For: "nav-hover", Href: "#lift", Hover: "lift"}) {
+									<span class="font-medium">Overview</span>
+									<span class="text-muted-foreground">
+										Added to the main account
+									</span>
+								}
+							</li>
+							<li>
+								@ui.NavigationMenuLink(ui.NavigationMenuLinkProps{For: "nav-hover", Href: "#nudge", Hover: "nudge"}) {
+									<span class="flex items-center gap-1 font-medium">
+										Help
+										@ui.Icon(ui.IconProps{Name: "arrow-right", Class: "rtl:-scale-x-100"})
+									</span>
+								}
+							</li>
+						</ul>
+					}
+				}
+			}
+		}
+	</div>
+}

@@ -1,0 +1,30 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ tagsInputLooks() {
+	<div id="example" class="grid w-full max-w-sm gap-6">
+		<div class="grid gap-2">
+			@ui.Label(ui.LabelProps{For: "example-filled"}) {
+				Filled
+			}
+			@ui.TagsInput(ui.TagsInputProps{
+				Control: ui.Control{ID: "example-filled", Name: "filled"},
+				Variant: "filled",
+				Animate: true,
+				Values:  []string{"Water", "Roads", "Schools"},
+			})
+		</div>
+		<div class="grid gap-2">
+			@ui.Label(ui.LabelProps{For: "example-underline"}) {
+				Underline
+			}
+			@ui.TagsInput(ui.TagsInputProps{
+				Control: ui.Control{ID: "example-underline", Name: "underline"},
+				Variant: "underline",
+				Animate: true,
+				Values:  []string{"Water"},
+			})
+		</div>
+	</div>
+}

@@ -1,0 +1,43 @@
+package main
+
+import (
+	"fmt"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+templ tableLooks() {
+	<div id="example" class="w-full max-w-lg overflow-hidden rounded-md border">
+		@ui.Table(ui.TableProps{
+			Size:           "sm",
+			Striped:        true,
+			Sticky:         true,
+			Lines:          "none",
+			ContainerClass: "max-h-56",
+			Label:          "Orders",
+		}) {
+			@ui.TableHeader(ui.PartProps{}) {
+				@ui.TableRow(ui.TableRowProps{Class: "hover:bg-transparent"}) {
+					@ui.TableHead(ui.PartProps{Class: "ps-4"}) {
+						Order number
+					}
+					@ui.TableHead(ui.PartProps{Class: "pe-4 text-end"}) {
+						Amount
+					}
+				}
+			}
+			@ui.TableBody(ui.PartProps{}) {
+				for n := 1; n <= 14; n++ {
+					@ui.TableRow(ui.TableRowProps{}) {
+						@ui.TableCell(ui.PartProps{Class: "ps-4"}) {
+							{ fmt.Sprintf("A-%d", 1040+n) }
+						}
+						@ui.TableCell(ui.PartProps{Class: "pe-4 text-end tabular-nums"}) {
+							{ fmt.Sprintf("%d,000", (n*37)%90+10) }
+						}
+					}
+				}
+			}
+		}
+	</div>
+}

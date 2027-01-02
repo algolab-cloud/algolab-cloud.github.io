@@ -1,0 +1,61 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"context"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openSortableBasic() Example { return &sortableBasic{} }
+
+type sortableBasic struct{ steps []sortableStep }
+
+func (s *sortableBasic) init(ctx context.Context) {
+	if s.steps != nil {
+		return
+	}
+	s.steps = []sortableStep{
+		{id: "welcome", name: "Welcome message", note: "Sent at once"},
+		{id: "papers", name: "Ask for the papers", note: "After one day"},
+		{id: "call", name: "Call the customer", note: "After three days"},
+		{id: "contract", name: "Send the contract", note: "When the papers are in"},
+	}
+}
+
+func (s *sortableBasic) handle(e *Event) {
+	s.init(e.ctx)
+	if e.Name == "reorder" {
+		s.steps = ui.SortableReorder(s.steps, e.all("value"), func(st sortableStep) string { return st.id })
+	}
+}
+
+templ (s *sortableBasic) view() {
+	{{
+		s.init(ctx)
+		items := make([]ui.SortableItem, len(s.steps))
+		for i, step := range s.steps {
+			items[i] = ui.SortableItem{Value: step.id, Label: step.name, Content: sortableStepContent(step.name, step.note)}
+		}
+	}}
+	<div id="example" class="mx-auto w-full max-w-md">
+		@ui.Sortable(ui.SortableProps{
+			ID:       "steps",
+			Label:    "Steps",
+			OnChange: moja.Post("reorder"),
+			Items:    items,
+		})
+	</div>
+}
+
+type sortableStep struct {
+	id, name, note string
+	depth          int
+}
+
+templ sortableStepContent(name, note string) {
+	<p class="truncate font-medium">{ name }</p>
+	<p class="truncate text-xs text-muted-foreground">{ note }</p>
+}

@@ -1,0 +1,73 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"context"
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openSelectServerValue() Example { return &selectServerValue{} }
+
+type selectServerValue struct {
+	value          string
+	changes, count int
+}
+
+func (s *selectServerValue) tick(n int) { s.count = n }
+
+func (s *selectServerValue) handle(e *Event) {
+	switch e.Name {
+	case "set":
+		s.value = e.get("fruit")
+	case "changed": // the person's choice
+		s.value = e.get("value")
+		s.changes++
+	}
+}
+
+templ (s *selectServerValue) view() {
+	<div id="example" class="flex flex-col gap-4 p-6">
+		@ui.Select(ui.SelectProps{
+			Control:     ui.Control{ID: "server-fruit", Name: "fruit", Value: s.value},
+			Label:       "Fruit",
+			Placeholder: "Select a fruit",
+			Options:     fruits(ctx),
+			OnChange:    moja.Post("changed"),
+			Class:       "w-[180px]",
+		})
+		<div class="flex flex-wrap gap-2">
+			@ui.Button(ui.ButtonProps{
+				Variant: "outline", Size: "sm", ID: "server-set-mango",
+				Attrs: moja.Attrs(moja.OnClick(moja.Post("set")), templ.Attributes{"phx-value-fruit": "mango"}),
+			}) {
+				Choose mango
+			}
+			@ui.Button(ui.ButtonProps{
+				Variant: "outline", Size: "sm", ID: "server-clear",
+				Attrs: moja.Attrs(moja.OnClick(moja.Post("set")), templ.Attributes{"phx-value-fruit": ""}),
+			}) {
+				Clear
+			}
+		</div>
+		<p class="text-sm text-muted-foreground">
+			Value on the server:
+			<span id="server-value" class="font-medium text-foreground">{ s.value }</span>
+			<span id="server-changes" class="sr-only">{ strconv.Itoa(s.changes) }</span>
+			<span id="server-tick" class="sr-only">{ strconv.Itoa(s.count) }</span>
+		</p>
+	</div>
+}
+
+func fruits(ctx context.Context) []ui.SelectOption {
+	return []ui.SelectOption{
+		{Label: "Apple", Value: "apple"},
+		{Label: "Banana", Value: "banana"},
+		{Label: "Mango", Value: "mango"},
+		{Label: "Orange", Value: "orange"},
+		{Label: "Pineapple", Value: "pineapple"},
+	}
+}

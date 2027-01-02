@@ -49,10 +49,53 @@ defmodule MyAppWeb.IconBasic do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ iconBasic() {
+	<div id="example" class="flex flex-col gap-6 p-6">
+		@iconRow("Default size") {
+			@ui.Icon(ui.IconProps{Name: "check"})
+			@ui.Icon(ui.IconProps{Name: "chevron-down"})
+			@ui.Icon(ui.IconProps{Name: "search"})
+			@ui.Icon(ui.IconProps{Name: "x"})
+		}
+		@iconRow("Larger") {
+			@ui.Icon(ui.IconProps{Name: "circle-check", Class: "size-6"})
+			@ui.Icon(ui.IconProps{Name: "triangle-alert", Class: "size-6"})
+			@ui.Icon(ui.IconProps{Name: "info", Class: "size-6"})
+		}
+		@iconRow("Colour") {
+			@ui.Icon(ui.IconProps{Name: "circle-check", Class: "text-success"})
+			@ui.Icon(ui.IconProps{Name: "triangle-alert", Class: "text-warning"})
+			@ui.Icon(ui.IconProps{Name: "circle-alert", Class: "text-destructive"})
+		}
+		@iconRow("Spinning") {
+			@ui.Icon(ui.IconProps{Name: "loader-circle", Class: "motion-safe:animate-spin"})
+		}
+	</div>
+}
+
+templ iconRow(name string) {
+	<div class="flex items-center gap-4">
+		<span class="w-24 text-sm text-muted-foreground">{ name }</span>
+		{ children... }
+	</div>
+}
+```
+
 ## Usakinishaji
 
 ```bash
 mix moja_ui.add icon
+```
+
+Go:
+
+```bash
+go get github.com/algolab-cloud/mojaui/go@main
 ```
 
 ## Matumizi
@@ -94,6 +137,28 @@ defmodule MyAppWeb.IconButtons do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ iconButtons() {
+	<div id="example" class="flex flex-wrap gap-2">
+		@ui.Button(ui.ButtonProps{}) {
+			@ui.Icon(ui.IconProps{Name: "upload"})
+			Upload
+		}
+		@ui.Button(ui.ButtonProps{Variant: "outline"}) {
+			@ui.Icon(ui.IconProps{Name: "download"})
+			Download
+		}
+		@ui.Button(ui.ButtonProps{Variant: "outline", Size: "icon", Label: "Settings"}) {
+			@ui.Icon(ui.IconProps{Name: "settings"})
+		}
+	</div>
+}
+```
+
 ### Ukubwa
 
 Kawaida ni pikseli 16. Darasa la ukubwa linaibadilisha.
@@ -116,6 +181,21 @@ defmodule MyAppWeb.IconSizes do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ iconSizes() {
+	<div id="example" class="flex items-center gap-6">
+		@ui.Icon(ui.IconProps{Name: "bell", Class: "size-3"})
+		@ui.Icon(ui.IconProps{Name: "bell"})
+		@ui.Icon(ui.IconProps{Name: "bell", Class: "size-6"})
+		@ui.Icon(ui.IconProps{Name: "bell", Class: "size-8"})
+	</div>
+}
 ```
 
 ### Rangi
@@ -147,6 +227,29 @@ defmodule MyAppWeb.IconColours do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ iconColours() {
+	<div id="example" class="grid gap-2 text-sm">
+		<p class="flex items-center gap-2 text-success">
+			@ui.Icon(ui.IconProps{Name: "circle-check"})
+			Delivered
+		</p>
+		<p class="flex items-center gap-2 text-destructive">
+			@ui.Icon(ui.IconProps{Name: "circle-x"})
+			Failed
+		</p>
+		<p class="flex items-center gap-2 text-muted-foreground">
+			@ui.Icon(ui.IconProps{Name: "info"})
+			Waiting
+		</p>
+	</div>
+}
+```
+
 ## Kuhusu
 
 Ni HTML tu, bila JavaScript. Kila kijenzi kingine kinaitegemea, kwa hiyo programu mpya haihitaji kuweka aikoni zozote kwanza.
@@ -166,6 +269,20 @@ Ongeza aikoni kwenye seti iliyojengwa ndani pamoja na kijenzi kinachoihitaji tu.
 | `name` (Inahitajika) | `string` | `—` | Jina la Lucide lililojengwa ndani (`check`, `lucide-check`), au darasa lolote la CSS (`hero-x-mark`) kwa seti ya aikoni ya programu yako. |
 | `class` | `any` | `nil` | Huunganishwa baada ya `size-4 shrink-0`, kwa hiyo mtumiaji ndiye anayeshinda. |
 | `rest` | `global` | `—` | Huwekwa kwenye `svg` au `span`. `aria-hidden` ni `"true"` kwa chaguo-msingi. |
+
+## Marejeo ya API (Go)
+
+### `ui.Icon`
+
+`Icon(p IconProps)`
+
+Icon draws a Lucide icon. It is hidden from assistive technology.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `Name` | `string` | Jina la Lucide lililojengwa ndani (`check`, `lucide-check`), au darasa lolote la CSS (`hero-x-mark`) kwa seti ya aikoni ya programu yako. |
+| `Class` | `string` | Huunganishwa baada ya `size-4 shrink-0`, kwa hiyo mtumiaji ndiye anayeshinda. |
+| `Attrs` | `templ.Attributes` | Sifa za ziada za elementi, kama `hx-get`. |
 
 ## Kibodi
 

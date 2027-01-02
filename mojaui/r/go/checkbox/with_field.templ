@@ -1,0 +1,29 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ checkboxWithField() {
+	{{
+		news := ui.FieldProps{
+			ID: "example-news", Name: "news", Orientation: "horizontal",
+			Label:       "Send me the newsletter",
+			Description: "One short email a month. Leave any time.",
+		}
+	}}
+	{{
+		terms := ui.FieldProps{
+			ID: "example-terms", Name: "terms", Orientation: "horizontal",
+			Label:       "Accept terms and conditions",
+			Description: "You can read them at any time.",
+			Errors:      []string{"You must accept the terms."},
+		}
+	}}
+	<div id="example" class="grid w-full max-w-sm gap-8">
+		@ui.Field(news) {
+			@ui.Checkbox(ui.CheckboxProps{Control: news.Control()})
+		}
+		@ui.Field(terms) {
+			@ui.Checkbox(ui.CheckboxProps{Control: terms.Control()})
+		}
+	</div>
+}

@@ -1,0 +1,74 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"context"
+	"net/url"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openSidebarRaisedLoading() Example { return &sidebarRaisedLoading{page: "overview"} }
+
+type sidebarRaisedLoading struct{ page string }
+
+func (s *sidebarRaisedLoading) params(query url.Values) {
+	if p := query.Get("page"); p != "" {
+		s.page = p
+	} else {
+		s.page = "overview"
+	}
+}
+
+templ (s *sidebarRaisedLoading) view() {
+	<div id="example" class="relative h-160 w-full transform-gpu overflow-hidden rounded-xl border">
+		@ui.SidebarRaised(ui.SidebarRaisedProps{
+			ID:           "example-app",
+			Brand:        "Workspace",
+			BrandNote:    "Main branch",
+			Secondary:    sidebarRaisedSecondary(ctx),
+			Current:      s.page,
+			User:         sidebarRaisedUser(ctx),
+			Loading:      true,
+			Breadcrumb:   []ui.PagePathItem{{Label: "Overview"}},
+			NoShortcut:   true,
+			NoCookie:     true,
+			AccountMenu:  sidebarRaisedAccountMenu(),
+			Class:        "h-full min-h-0 [&>main]:overflow-auto",
+			SidebarClass: "absolute h-full",
+		}) {
+			<div aria-hidden="true" class="grid gap-6">
+				@ui.Skeleton(ui.SkeletonProps{Class: "h-7 w-40"})
+				<div class="grid gap-6 md:grid-cols-3">
+					for range 3 {
+						@ui.Skeleton(ui.SkeletonProps{Class: "h-16"})
+					}
+				</div>
+				@ui.Skeleton(ui.SkeletonProps{Class: "h-64"})
+			</div>
+		}
+	</div>
+}
+
+func sidebarRaisedUser(ctx context.Context) *ui.SidebarUser {
+	return &ui.SidebarUser{Name: "Alex Morgan", Email: "alex@example.com"}
+}
+
+func sidebarRaisedSecondary(ctx context.Context) []ui.SidebarNavItem {
+	return []ui.SidebarNavItem{
+		{ID: "support", Label: "Help", Icon: "life-buoy", Patch: "?page=support"},
+		{ID: "feedback", Label: "Send feedback", Icon: "send", Patch: "?page=feedback"},
+	}
+}
+
+templ sidebarRaisedAccountMenu() {
+	@ui.DropdownMenuItem(ui.DropdownMenuItemProps{Patch: "?page=settings"}) {
+		@ui.Icon(ui.IconProps{Name: "settings"})
+		Settings
+	}
+	@ui.DropdownMenuItem(ui.DropdownMenuItemProps{}) {
+		@ui.Icon(ui.IconProps{Name: "log-out"})
+		Sign out
+	}
+}

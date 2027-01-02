@@ -78,10 +78,103 @@ defmodule MyAppWeb.SignInEmailBasic do
 end
 ```
 
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"time"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openSignInEmailBasic() Example { return &signInEmailBasic{step: "email"} }
+
+type signInEmailBasic struct {
+	email   string
+	step    string
+	seconds int
+}
+
+func (s *signInEmailBasic) startWait(e *Event, seconds int) {
+	if seconds > 0 && seconds != s.seconds {
+		e.after(time.Second, "wait", map[string]any{"seconds": seconds - 1})
+	}
+	s.seconds = seconds
+}
+
+func (s *signInEmailBasic) handle(e *Event) {
+	switch e.Name {
+	case "change":
+		if e.has("signin[email]") {
+			s.email = e.get("signin[email]")
+		}
+	case "send":
+		if e.has("signin[email]") {
+			s.email = e.get("signin[email]")
+		}
+		s.step = "sent"
+		s.startWait(e, 30)
+	case "send_again":
+		s.startWait(e, 30)
+	case "wait":
+		s.startWait(e, e.int("seconds"))
+	case "back":
+		s.step = "email"
+	}
+}
+
+templ (s *signInEmailBasic) view() {
+	<div id="example" class="w-full">
+		@ui.SignInEmail(ui.SignInEmailProps{
+			ID:          "example-block",
+			FormName:    "signin",
+			Email:       ui.SignInSimpleField{Value: s.email},
+			Step:        s.step,
+			OnChange:    moja.Post("change"),
+			OnSubmit:    moja.Post("send"),
+			OnResend:    moja.Post("send_again"),
+			ResendIn:    s.seconds,
+			OnBack:      moja.Post("back"),
+			Description: "We send you a link. There is no password to remember.",
+			Logo:        signInEmailLogo(),
+			Providers:   signInEmailProviders(),
+			Note:        signInEmailNote(),
+		})
+	</div>
+}
+
+templ signInEmailLogo() {
+	<span class="flex size-9 items-center justify-center rounded-md bg-primary text-primary-foreground">
+		@ui.Icon(ui.IconProps{Name: "shopping-cart"})
+	</span>
+}
+
+templ signInEmailProviders() {
+	@ui.Button(ui.ButtonProps{Variant: "outline", Class: "max-sm:h-10"}) {
+		@ui.Icon(ui.IconProps{Name: "phone"})
+		Continue with your phone
+	}
+}
+
+templ signInEmailNote() {
+	By going on you accept the
+	<a href="#terms">terms of use</a>.
+}
+```
+
 ## Installation
 
 ```bash
 mix moja_ui.add sign_in_email
+```
+
+Go:
+
+```bash
+go get github.com/algolab-cloud/mojaui/go@main
 ```
 
 ## Examples
@@ -116,6 +209,37 @@ defmodule MyAppWeb.SignInEmailSent do
     """
   end
 end
+```
+
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openSignInEmailSent() Example { return &signInEmailSent{} }
+
+type signInEmailSent struct{}
+
+func (s *signInEmailSent) handle(*Event) {}
+
+templ (s *signInEmailSent) view() {
+	<div id="example" class="w-full">
+		@ui.SignInEmail(ui.SignInEmailProps{
+			ID:       "example-block",
+			FormName: "sent",
+			Email:    ui.SignInSimpleField{Value: "asha@example.com"},
+			Step:     "sent",
+			OnSubmit: moja.Post("send"),
+			OnResend: moja.Post("send_again"),
+			OnBack:   moja.Post("back"),
+		})
+	</div>
+}
 ```
 
 ## About
@@ -180,6 +304,64 @@ Say the same whether the address has an account or not. A page that answers
 | `on_back` | `any` | `nil` | Shows "Use another email" and sends this event. |
 | `target` | `any` | `nil` | `phx-target` for the events. |
 | `loading` | `boolean` | `false` |  |
+
+## API Reference (Go)
+
+### `ui.SignInEmail`
+
+`SignInEmail(p SignInEmailProps)`
+
+SignInEmail renders a passwordless sign-in form that asks for an email or confirms a link was sent.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `ID` | `string` | ID is required; part ids derive from it. |
+| `FormName` | `string` |  |
+| `Email` | `SignInSimpleField` |  |
+| `Step` | `string` | "email" (default) or "sent". |
+| `OnSubmit` | `moja.JS` | OnSubmit is required. |
+| `OnChange` | `moja.JS` | What is done then, such as `moja.Post("/save")`. |
+| `OnResend` | `moja.JS` | Shows "Send it again" and sends this event. |
+| `ResendIn` | `int` | The seconds until it may be sent again. |
+| `OnBack` | `moja.JS` | Shows "Use another email" and sends this event. |
+| `Error` | `string` | What went wrong with the whole attempt. |
+| `Loading` | `bool` | The button shows that the host is at work. |
+| `Disabled` | `bool` | Turns the whole form off. |
+| `Description` | `string` | A line under the title. |
+| `Title` | `string` | Defaults to "Sign in". |
+| `SubmitLabel` | `string` | Defaults to "Continue with email". |
+| `Logo` | `templ.Component` | A mark above the title. |
+| `Providers` | `templ.Component` | Other ways in, under the form, after "or". |
+| `Note` | `templ.Component` | The small print at the end. |
+| `Class` | `string` | More classes. They win over its own. |
+| `Attrs` | `templ.Attributes` | More attributes of the element, such as `hx-get`. |
+
+### `ui.LinkSent`
+
+`LinkSent(p LinkSentProps)`
+
+LinkSent renders the "Look in your email" confirmation with optional resend and back buttons.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `ID` | `string` | ID is required; part ids derive from it. |
+| `Email` | `string` | Where the link went. |
+| `Title` | `string` | Defaults to "Look in your email". |
+| `OnResend` | `moja.JS` | Shows "Send it again" and sends this event. |
+| `ResendIn` | `int` | The seconds until it may be sent again. |
+| `OnBack` | `moja.JS` | Shows "Use another email" and sends this event. |
+| `Loading` | `bool` |  |
+
+### `ui.SignInSimpleField`
+
+SignInSimpleField holds one field's value, validation errors, and optional id/name overrides.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `ID` | `string` | The id of the element. |
+| `Name` | `string` |  |
+| `Value` | `string` |  |
+| `Errors` | `[]string` |  |
 
 ## Keyboard
 

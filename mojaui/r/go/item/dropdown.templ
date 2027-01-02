@@ -1,0 +1,43 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ itemDropdown() {
+	<div id="example" class="w-full max-w-md">
+		@ui.Item(ui.ItemProps{Variant: "outline"}) {
+			@ui.ItemContent(ui.PartProps{}) {
+				@ui.ItemTitle(ui.PartProps{}) {
+					Invoice 1042
+				}
+				@ui.ItemDescription(ui.PartProps{}) {
+					Due on Friday.
+				}
+			}
+			@ui.ItemActions(ui.PartProps{}) {
+				@ui.DropdownMenu(ui.DropdownMenuProps{ID: "example-menu"}) {
+					@ui.DropdownMenuTrigger(ui.DropdownMenuTriggerProps{}) {
+						<button
+							type="button"
+							aria-label="Invoice actions"
+							class="inline-flex size-8 items-center justify-center rounded-md hover:bg-accent"
+						>
+							@ui.Icon(ui.IconProps{Name: "ellipsis"})
+						</button>
+					}
+					@ui.DropdownMenuContent(ui.DropdownMenuContentProps{Align: "end"}) {
+						@ui.DropdownMenuItem(ui.DropdownMenuItemProps{}) {
+							Send a reminder
+						}
+						@ui.DropdownMenuItem(ui.DropdownMenuItemProps{}) {
+							Download
+						}
+						@ui.DropdownMenuSeparator(ui.PartProps{})
+						@ui.DropdownMenuItem(ui.DropdownMenuItemProps{Variant: "destructive"}) {
+							Cancel invoice
+						}
+					}
+				}
+			}
+		}
+	</div>
+}

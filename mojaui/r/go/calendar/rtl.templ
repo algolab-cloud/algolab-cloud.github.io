@@ -1,0 +1,14 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ calendarRtl() {
+	<div id="example" dir="rtl" class="flex justify-center p-6">
+		@ui.Calendar(ui.CalendarProps{
+			ID:    "calendar-rtl",
+			Month: "2027-03",
+			Value: "2027-03-10",
+			Class: "rounded-md border shadow-sm",
+		})
+	</div>
+}

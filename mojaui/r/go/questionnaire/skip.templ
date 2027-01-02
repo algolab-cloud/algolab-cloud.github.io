@@ -1,0 +1,195 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"context"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openQuestionnaireSkip() Example { return &questionnaireSimple{kind: "skip", step: 1} }
+
+type questionnaireSimple struct {
+	kind   string
+	step   int
+	done   bool
+	when   string
+	way    string
+	note   string
+	topics []string
+}
+
+func (q *questionnaireSimple) answer(e *Event) {
+	if e.has("a[when]") {
+		q.when = e.get("a[when]")
+	}
+	if e.has("a[way]") {
+		q.way = e.get("a[way]")
+	}
+	if e.has("a[note]") {
+		q.note = e.get("a[note]")
+	}
+	if e.has("a[topics][]") {
+		q.topics = questionnaireNonEmpty(e.all("a[topics][]"))
+	}
+	switch e.get("skip") {
+	case "when":
+		q.when = ""
+	case "way":
+		q.way = ""
+	case "note":
+		q.note = ""
+	case "topics":
+		q.topics = nil
+	}
+}
+
+func (q *questionnaireSimple) handle(e *Event) {
+	q.answer(e)
+	switch e.Name {
+	case "step":
+		q.step = e.int("step")
+	case "save":
+		q.done = true
+	}
+}
+
+func (q *questionnaireSimple) questions(ctx context.Context) []ui.QuestionnaireQuestion {
+	whenQ := ui.QuestionnaireQuestion{
+		Field:   "when",
+		Title:   "When should we call?",
+		Options: questionnaireWhenOptions(ctx),
+		Value:   q.when,
+	}
+	topicsQ := ui.QuestionnaireQuestion{
+		Field:       "topics",
+		Type:        "multiple",
+		Title:       "What is it about?",
+		Description: "Choose all that apply.",
+		Options:     questionnaireTopicsOptions(ctx),
+		Values:      q.topics,
+	}
+	noteQ := ui.QuestionnaireQuestion{
+		Field:       "note",
+		Type:        "text",
+		Title:       "Anything else we should know?",
+		Placeholder: "Type your answer",
+		Value:       q.note,
+	}
+	switch q.kind {
+	case "multiple":
+		return []ui.QuestionnaireQuestion{topicsQ, whenQ}
+	case "freeform":
+		return []ui.QuestionnaireQuestion{noteQ, whenQ}
+	case "conditional":
+		out := []ui.QuestionnaireQuestion{
+			{
+				Field: "way",
+				Title: "How should we reach you?",
+				Options: []ui.QuestionnaireOption{
+					{Label: "Phone call", Value: "call"},
+					{Label: "Text message", Value: "sms"},
+				},
+				Required: true,
+				Value:    q.way,
+			},
+		}
+		if q.way == "call" {
+			out = append(out, whenQ)
+		}
+		return append(out, noteQ)
+	case "skip":
+		whenQ.Required = true
+		return []ui.QuestionnaireQuestion{whenQ, noteQ, topicsQ}
+	case "resume":
+		return []ui.QuestionnaireQuestion{whenQ, topicsQ, noteQ}
+	default: // card, dialog
+		return []ui.QuestionnaireQuestion{whenQ, noteQ}
+	}
+}
+
+templ (q *questionnaireSimple) body() {
+	if !q.done {
+		@ui.Questionnaire(ui.QuestionnaireProps{
+			ID:        "example-q",
+			FormName:  "a",
+			Step:      q.step,
+			OnChange:  moja.Post("change"),
+			OnStep:    "step",
+			OnSubmit:  moja.Post("save"),
+			Questions: q.questions(ctx),
+		})
+	}
+	if q.done {
+		<p role="status" class="text-sm font-medium">
+			Thank you for your answers.
+		</p>
+	}
+}
+
+templ (q *questionnaireSimple) view() {
+	<div id="example" class="w-full max-w-md">
+		if q.kind == "card" {
+			@ui.Card(ui.CardProps{}) {
+				@ui.CardHeader(ui.PartProps{}) {
+					@ui.CardTitle(ui.CardTitleProps{}) {
+						Ask for a call back
+					}
+					@ui.CardDescription(ui.PartProps{}) {
+						Two short questions.
+					}
+				}
+				@ui.CardContent(ui.PartProps{}) {
+					@q.body()
+				}
+			}
+		} else if q.kind == "dialog" {
+			@ui.Dialog(ui.DialogProps{ID: "example-dialog"}) {
+				@ui.DialogTrigger(ui.DialogTriggerProps{For: "example-dialog"}) {
+					Ask for a call back
+				}
+				@ui.DialogContent(ui.DialogContentProps{For: "example-dialog"}) {
+					@ui.DialogHeader(ui.PartProps{}) {
+						@ui.DialogTitle(ui.DialogPartProps{For: "example-dialog"}) {
+							Ask for a call back
+						}
+						@ui.DialogDescription(ui.DialogPartProps{For: "example-dialog"}) {
+							Two short questions.
+						}
+					}
+					@q.body()
+				}
+			}
+		} else {
+			@q.body()
+		}
+	</div>
+}
+
+func questionnaireNonEmpty(vals []string) []string {
+	var out []string
+	for _, v := range vals {
+		if v != "" {
+			out = append(out, v)
+		}
+	}
+	return out
+}
+
+func questionnaireWhenOptions(ctx context.Context) []ui.QuestionnaireOption {
+	return []ui.QuestionnaireOption{
+		{Label: "Morning", Value: "am"},
+		{Label: "Afternoon", Value: "pm"},
+		{Label: "Evening", Value: "eve"},
+	}
+}
+
+func questionnaireTopicsOptions(ctx context.Context) []ui.QuestionnaireOption {
+	return []ui.QuestionnaireOption{
+		{Label: "Orders", Value: "orders"},
+		{Label: "Payments", Value: "payments"},
+		{Label: "Delivery", Value: "delivery"},
+	}
+}

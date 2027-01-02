@@ -1,0 +1,18 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ badgeRTL() {
+	<div id="example" dir="rtl" class="flex flex-wrap items-center gap-3 p-6">
+		@ui.Badge(ui.BadgeProps{}) {
+			@ui.Icon(ui.IconProps{Name: "circle-check"})
+			Verified
+		}
+		@ui.Badge(ui.BadgeProps{Variant: "secondary"}) {
+			Draft
+		}
+		@ui.Badge(ui.BadgeProps{Variant: "destructive"}) {
+			Overdue
+		}
+	</div>
+}

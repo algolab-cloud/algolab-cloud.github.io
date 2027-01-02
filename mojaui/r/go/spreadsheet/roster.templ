@@ -1,0 +1,114 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"context"
+	"errors"
+	"strings"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openSpreadsheetRoster() Example {
+	return &spreadsheetRoster{table: moja.NewTableQuery(moja.TableQueryOptions{})}
+}
+
+type spreadsheetRoster struct {
+	table moja.TableQuery
+}
+
+func (r *spreadsheetRoster) handle(e *Event) {
+	check := func(_id, day, text string) (any, error) {
+		found := false
+		for _, d := range spreadsheetRosterDays {
+			if d == day {
+				found = true
+				break
+			}
+		}
+		if !found {
+			return nil, errors.New("This cannot be changed.")
+		}
+		shift := strings.ToUpper(strings.TrimSpace(text))
+		if shift == "" {
+			return nil, nil
+		}
+		if day == "fri" && shift == "N" {
+			return nil, errors.New("There is no night on Friday.")
+		}
+		if shift == "M" || shift == "E" || shift == "N" {
+			return shift, nil
+		}
+		return nil, errors.New("Write M, E or N.")
+	}
+	switch e.Name {
+	case "edit":
+		r.table = r.table.Edit(e.Form, check)
+	case "undo":
+		r.table = r.table.Undo(e.Form, check)
+	}
+}
+
+templ (r *spreadsheetRoster) view() {
+	{{
+		dayNames := []string{
+			"Monday",
+			"Tuesday",
+			"Wednesday",
+			"Thursday",
+			"Friday",
+		}
+		cols := make([]ui.SpreadsheetCol[spreadsheetPerson], 0, len(spreadsheetRosterDays)+1)
+		cols = append(cols, ui.SpreadsheetCol[spreadsheetPerson]{
+			Label: "Place",
+			Width: 128,
+			Cell:  func(p spreadsheetPerson) templ.Component { return spreadsheetTextCell(p.name) },
+		})
+		for i, key := range spreadsheetRosterDays {
+			k := key
+			cols = append(cols, ui.SpreadsheetCol[spreadsheetPerson]{
+				Label: dayNames[i],
+				Key:   k,
+				Kind:  "text",
+				Width: 104,
+				Value: func(p spreadsheetPerson) any { return p.shifts[k] },
+			})
+		}
+	}}
+	<div id="example" class="w-full p-6">
+		@ui.Spreadsheet(ui.SpreadsheetProps[spreadsheetPerson]{
+			ID:      "roster",
+			Label:   "Shifts of the week",
+			Rows:    spreadsheetRosterPeople(ctx),
+			RowKey:  func(p spreadsheetPerson) string { return p.id },
+			Query:   r.table,
+			OnEdit:  moja.Post("edit"),
+			OnUndo:  moja.Post("undo"),
+			Columns: cols,
+		})
+	</div>
+}
+
+templ spreadsheetTextCell(s string) {
+	{ s }
+}
+
+var spreadsheetRosterDays = []string{"mon", "tue", "wed", "thu", "fri"}
+
+type spreadsheetPerson struct {
+	id     string
+	name   string
+	shifts map[string]*string
+}
+
+func spreadsheetRosterPeople(ctx context.Context) []spreadsheetPerson {
+	s := func(v string) *string { return new(v) }
+	return []spreadsheetPerson{
+		{id: "1", name: "Counter 1", shifts: map[string]*string{"mon": s("M"), "tue": s("M"), "wed": s("E"), "thu": s("E"), "fri": nil}},
+		{id: "2", name: "Counter 2", shifts: map[string]*string{"mon": s("E"), "tue": s("E"), "wed": s("N"), "thu": nil, "fri": s("M")}},
+		{id: "3", name: "Store", shifts: map[string]*string{"mon": s("N"), "tue": nil, "wed": s("M"), "thu": s("M"), "fri": s("E")}},
+		{id: "4", name: "Delivery", shifts: map[string]*string{"mon": nil, "tue": s("N"), "wed": nil, "thu": s("M"), "fri": s("M")}},
+	}
+}

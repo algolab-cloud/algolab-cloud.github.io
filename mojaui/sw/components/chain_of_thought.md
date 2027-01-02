@@ -96,10 +96,120 @@ defmodule MyAppWeb.ChainOfThoughtDemo do
 end
 ```
 
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"time"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openChainOfThoughtDemo() Example { return &chainOfThoughtDemo{step: 4} }
+
+type chainOfThoughtDemo struct {
+	step int
+}
+
+func (c *chainOfThoughtDemo) handle(e *Event) {
+	switch e.Name {
+	case "replay":
+		if c.step == 4 {
+			c.step = 1
+			e.after(1200*time.Millisecond, "step", map[string]any{"step": 2})
+		}
+	case "step":
+		s := e.int("step")
+		c.step = s
+		if s < 4 {
+			e.after(1200*time.Millisecond, "step", map[string]any{"step": s + 1})
+		}
+	}
+}
+
+templ (c *chainOfThoughtDemo) view() {
+	{{
+		status := "running"
+		title := "Looking into it"
+		if c.step == 4 {
+			status = "done"
+			title = "Looked into it in 3 steps"
+		}
+	}}
+	<div id="example" class="flex min-h-80 w-full max-w-md flex-col gap-4">
+		@ui.Message(ui.MessageProps{Align: "end"}) {
+			@ui.MessageContent(ui.PartProps{}) {
+				@ui.Bubble(ui.BubbleProps{Variant: "muted"}) {
+					@ui.BubbleContent(ui.BubbleContentProps{}) {
+						Why are the Tuesday deliveries late?
+					}
+				}
+			}
+		}
+		@ui.Trace(ui.TraceProps{Label: "What the assistant did"}) {
+			@ui.TraceStep(ui.TraceStepProps{
+				ID:      "example-work",
+				Status:  status,
+				Title:   title,
+				Content: chainOfThoughtDemoSteps(c.step),
+			})
+		}
+		if c.step == 4 {
+			<p class="text-sm leading-relaxed">
+				The second van waits an hour to be loaded, because both are packed by the same person. Pack it on Monday evening and the round starts on time.
+			</p>
+		}
+		@ui.Button(ui.ButtonProps{
+			Variant: "outline",
+			Size:    "sm",
+			Class:   "mt-auto self-start",
+			Attrs:   moja.OnClick(moja.Post("replay")),
+		}) {
+			Play again
+		}
+	</div>
+}
+
+func chainOfThoughtStatus(step, n int) string {
+	switch {
+	case n < step:
+		return "done"
+	case n == step:
+		return "running"
+	default:
+		return "pending"
+	}
+}
+
+templ chainOfThoughtDemoSteps(step int) {
+	{{
+		steps := []string{
+			"Read 48 delivery notes",
+			"Compared the routes of both vans",
+			"Checked when the vans were loaded",
+		}
+	}}
+	@ui.Trace(ui.TraceProps{}) {
+		for i, title := range steps {
+			@ui.TraceStep(ui.TraceStepProps{Title: title, Status: chainOfThoughtStatus(step, i+1)})
+		}
+	}
+}
+```
+
 ## Usakinishaji
 
 ```bash
 mix moja_ui.add trace
+```
+
+Go:
+
+```bash
+go get github.com/algolab-cloud/mojaui/go@main
 ```
 
 ## Matumizi
@@ -175,6 +285,49 @@ defmodule MyAppWeb.ChainOfThoughtOpen do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ chainOfThoughtOpen() {
+	<div id="example" class="w-full max-w-md">
+		@ui.Trace(ui.TraceProps{Label: "What the assistant is doing"}) {
+			@ui.TraceStep(ui.TraceStepProps{
+				ID:      "example-work",
+				Title:   "Planning the week's menu",
+				Status:  "running",
+				Open:    true,
+				Content: chainOfThoughtOpenNested(),
+			})
+		}
+	</div>
+}
+
+templ chainOfThoughtOpenStock() {
+	Rice, beans and onions are enough for the week. Oil is not.
+}
+
+templ chainOfThoughtOpenNested() {
+	@ui.Trace(ui.TraceProps{}) {
+		@ui.TraceStep(ui.TraceStepProps{
+			ID:       "example-stock",
+			Title:    "Checked what is in the store room",
+			Duration: "2 s",
+			Content:  chainOfThoughtOpenStock(),
+		})
+		@ui.TraceStep(ui.TraceStepProps{
+			Title:  "Looking at last week's sales",
+			Status: "running",
+		})
+		@ui.TraceStep(ui.TraceStepProps{
+			Title:  "Write the menu",
+			Status: "pending",
+		})
+	}
+}
 ```
 
 ## Kuhusu

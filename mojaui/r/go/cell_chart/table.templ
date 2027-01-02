@@ -1,0 +1,64 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ cellChartTable() {
+	<div id="example" class="w-full max-w-2xl p-6">
+		@ui.Table(ui.TableProps{Label: "Shops"}) {
+			@ui.TableHeader(ui.PartProps{}) {
+				@ui.TableRow(ui.TableRowProps{}) {
+					@ui.TableHead(ui.PartProps{Attrs: templ.Attributes{"scope": "col"}}) {
+						Shop
+					}
+					@ui.TableHead(ui.PartProps{Attrs: templ.Attributes{"scope": "col"}}) {
+						Orders
+					}
+					@ui.TableHead(ui.PartProps{Class: "text-end", Attrs: templ.Attributes{"scope": "col"}}) {
+						Change
+					}
+					@ui.TableHead(ui.PartProps{Attrs: templ.Attributes{"scope": "col"}}) {
+						Goal
+					}
+					@ui.TableHead(ui.PartProps{Attrs: templ.Attributes{"scope": "col"}}) {
+						Quality
+					}
+				}
+			}
+			@ui.TableBody(ui.PartProps{}) {
+				for _, shop := range cellChartShops {
+					@ui.TableRow(ui.TableRowProps{}) {
+						@ui.TableCell(ui.PartProps{Class: "font-medium"}) {
+							{ shop.name }
+						}
+						@ui.TableCell(ui.PartProps{}) {
+							@ui.CellLine(ui.CellLineProps{Points: shop.days, Label: "Orders, last 5 days"})
+						}
+						@ui.TableCell(ui.PartProps{Class: "text-end"}) {
+							@ui.CellChange(ui.CellChangeProps{Value: shop.change})
+						}
+						@ui.TableCell(ui.PartProps{}) {
+							@ui.CellBar(ui.CellBarProps{Value: shop.done, Max: 100, Target: 80})
+						}
+						@ui.TableCell(ui.PartProps{}) {
+							@ui.CellScore(ui.CellScoreProps{Value: shop.score})
+						}
+					}
+				}
+			}
+		}
+	</div>
+}
+
+type cellChartShop struct {
+	name   string
+	days   []any
+	change int
+	done   int
+	score  int
+}
+
+var cellChartShops = []cellChartShop{
+	{name: "Kariakoo", days: []any{30, 34, 31, 40, 44}, change: 12, done: 91, score: 5},
+	{name: "Mwanza", days: []any{22, 21, 19, 18, 15}, change: -8, done: 48, score: 2},
+	{name: "Arusha", days: []any{12, 12, 13, 12, 12}, change: 0, done: 70, score: 4},
+}

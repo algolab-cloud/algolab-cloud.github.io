@@ -1,0 +1,19 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ codeBlockDestructive() {
+	<div id="example" class="w-full max-w-xl p-6">
+		@ui.CodeBlock(ui.CodeBlockProps{
+			ID:      "code-block-destructive",
+			Code:    codeBlockDestructiveCode,
+			Title:   "The server did not start",
+			Icon:    "terminal",
+			Variant: "destructive",
+			Wrap:    true,
+		})
+	</div>
+}
+
+const codeBlockDestructiveCode = `** (DBConnection.ConnectionError) connection refused
+    (db_connection) lib/db_connection.ex:1141`

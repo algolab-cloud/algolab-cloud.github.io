@@ -1,0 +1,20 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ barListHover() {
+	<div id="example" class="w-full max-w-xl p-6">
+		@ui.BarList(ui.BarListProps{
+			ID:    "example-list",
+			Hover: "dim",
+			Title: "Who answered today",
+			Note:  "Calls",
+			Items: []ui.BarListItem{
+				{Label: "AI assistant", Value: new(42.0), Tone: "primary"},
+				{Label: "Neema Mushi", Value: new(31.0)},
+				{Label: "Juma Salim", Value: new(18.0)},
+				{Label: "Asha Komba", Value: new(9.0)},
+			},
+		})
+	</div>
+}

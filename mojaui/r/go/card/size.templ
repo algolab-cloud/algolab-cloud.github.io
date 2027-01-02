@@ -1,0 +1,26 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ cardSize() {
+	<div id="example" class="flex w-full justify-center p-6">
+		@ui.Card(ui.CardProps{Size: "sm", Class: "w-full max-w-xs"}) {
+			@ui.CardHeader(ui.PartProps{}) {
+				@ui.CardTitle(ui.CardTitleProps{}) {
+					Small card
+				}
+				@ui.CardDescription(ui.PartProps{}) {
+					The same parts, closer together.
+				}
+			}
+			@ui.CardContent(ui.PartProps{Class: "text-sm"}) {
+				Use it where several cards share a row.
+			}
+			@ui.CardFooter(ui.PartProps{}) {
+				@ui.Button(ui.ButtonProps{Variant: "outline", Size: "sm", Class: "w-full"}) {
+					Open
+				}
+			}
+		}
+	</div>
+}

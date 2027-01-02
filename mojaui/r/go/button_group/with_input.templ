@@ -1,0 +1,41 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ buttonGroupWithInput() {
+	<div id="example" class="flex flex-col items-start gap-6 p-6">
+		@ui.ButtonGroup(ui.ButtonGroupProps{
+			Label: "Search",
+			Class: "w-full max-w-sm",
+			Attrs: templ.Attributes{"id": "group-search"},
+		}) {
+			@ui.Input(ui.InputProps{
+				Attrs: templ.Attributes{
+					"placeholder": "Search…",
+					"aria-label":  "Search",
+				},
+			})
+			@ui.Button(ui.ButtonProps{Variant: "outline", Size: "icon", Label: "Search"}) {
+				@ui.Icon(ui.IconProps{Name: "search"})
+			}
+		}
+		@ui.ButtonGroup(ui.ButtonGroupProps{
+			Label: "Web address",
+			Class: "w-full max-w-sm",
+			Attrs: templ.Attributes{"id": "group-address"},
+		}) {
+			@ui.ButtonGroupText(ui.PartProps{}) {
+				https://
+			}
+			@ui.Input(ui.InputProps{
+				Attrs: templ.Attributes{
+					"placeholder": "mysite",
+					"aria-label":  "Site name",
+				},
+			})
+			@ui.ButtonGroupText(ui.PartProps{}) {
+				.com
+			}
+		}
+	</div>
+}

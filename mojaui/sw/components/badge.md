@@ -23,10 +23,45 @@ defmodule MyAppWeb.BadgeVariants do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ badgeVariants() {
+	<div id="example" class="flex flex-wrap items-center gap-4 p-6">
+		@ui.Badge(ui.BadgeProps{}) {
+			Default
+		}
+		@ui.Badge(ui.BadgeProps{Variant: "secondary"}) {
+			Secondary
+		}
+		@ui.Badge(ui.BadgeProps{Variant: "destructive"}) {
+			Destructive
+		}
+		@ui.Badge(ui.BadgeProps{Variant: "outline"}) {
+			Outline
+		}
+		@ui.Badge(ui.BadgeProps{Variant: "ghost"}) {
+			Ghost
+		}
+		@ui.Badge(ui.BadgeProps{Variant: "link"}) {
+			Link
+		}
+	</div>
+}
+```
+
 ## Usakinishaji
 
 ```bash
 mix moja_ui.add badge
+```
+
+Go:
+
+```bash
+go get github.com/algolab-cloud/mojaui/go@main
 ```
 
 ## Matumizi
@@ -75,6 +110,31 @@ defmodule MyAppWeb.BadgeIcon do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ badgeIcon() {
+	<div id="example" class="flex flex-wrap items-center gap-4 p-6">
+		@ui.Badge(ui.BadgeProps{Variant: "secondary"}) {
+			@ui.Icon(ui.IconProps{Name: "circle-check"})
+			Verified
+		}
+		@ui.Badge(ui.BadgeProps{Variant: "outline"}) {
+			@ui.Icon(ui.IconProps{Name: "info"})
+			Typography
+		}
+		@ui.Badge(ui.BadgeProps{}) {
+			Jogging
+		}
+		@ui.Badge(ui.BadgeProps{Variant: "destructive", Class: "tabular-nums"}) {
+			8
+		}
+	</div>
+}
+```
+
 ### Na kizunguko
 
 Kwa kazi ambayo bado inaendelea.
@@ -104,6 +164,29 @@ defmodule MyAppWeb.BadgeWithSpinner do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ badgeWithSpinner() {
+	<div id="example" class="flex flex-wrap items-center gap-3 p-6">
+		@ui.Badge(ui.BadgeProps{}) {
+			@ui.Spinner(ui.SpinnerProps{Class: "size-3", Label: "Syncing"})
+			Syncing
+		}
+		@ui.Badge(ui.BadgeProps{Variant: "secondary"}) {
+			@ui.Spinner(ui.SpinnerProps{Class: "size-3", Label: "Sending"})
+			Sending
+		}
+		@ui.Badge(ui.BadgeProps{Variant: "outline"}) {
+			@ui.Spinner(ui.SpinnerProps{Class: "size-3", Label: "Checking"})
+			Checking
+		}
+	</div>
+}
+```
+
 ### Kama kiungo
 
 Alama inayoenda mahali ni kiungo halisi.
@@ -128,6 +211,26 @@ defmodule MyAppWeb.BadgeLink do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ badgeLink() {
+	<div id="example" class="flex flex-wrap items-center gap-4 p-6">
+		@ui.Badge(ui.BadgeProps{Href: "/components/badge"}) {
+			Navigate
+		}
+		@ui.Badge(ui.BadgeProps{Href: "/docs/installation", Variant: "secondary"}) {
+			Plain link
+		}
+		@ui.Badge(ui.BadgeProps{Href: "/docs/installation", Variant: "outline"}) {
+			Outline link
+		}
+	</div>
+}
 ```
 
 ### Rangi za hali
@@ -162,6 +265,33 @@ defmodule MyAppWeb.BadgeCustomColors do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ badgeCustomColors() {
+	<div id="example" class="flex flex-wrap items-center gap-3 p-6">
+		@ui.Badge(ui.BadgeProps{Variant: "success"}) {
+			@ui.Icon(ui.IconProps{Name: "circle-check"})
+			Paid
+		}
+		@ui.Badge(ui.BadgeProps{Variant: "warning"}) {
+			@ui.Icon(ui.IconProps{Name: "circle-alert"})
+			Due soon
+		}
+		@ui.Badge(ui.BadgeProps{Variant: "info"}) {
+			@ui.Icon(ui.IconProps{Name: "info"})
+			In review
+		}
+		@ui.Badge(ui.BadgeProps{Variant: "destructive-soft"}) {
+			@ui.Icon(ui.IconProps{Name: "triangle-alert"})
+			Overdue
+		}
+	</div>
+}
+```
+
 ### Yenye nukta
 
 Nukta yenye rangi ya hali; inayopiga ni ya kitu kinachoendelea sasa.
@@ -184,6 +314,29 @@ defmodule MyAppWeb.BadgeDot do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ badgeDot() {
+	<div id="example" class="flex flex-wrap gap-2">
+		@ui.Badge(ui.BadgeProps{Variant: "success", Dot: "pulse"}) {
+			Online
+		}
+		@ui.Badge(ui.BadgeProps{Variant: "warning", Dot: "still"}) {
+			Waiting
+		}
+		@ui.Badge(ui.BadgeProps{Variant: "destructive-soft", Dot: "still"}) {
+			Offline
+		}
+		@ui.Badge(ui.BadgeProps{Variant: "outline", Dot: "still"}) {
+			Draft
+		}
+	</div>
+}
 ```
 
 ### Mwendo chini ya kielekezi
@@ -211,6 +364,26 @@ defmodule MyAppWeb.BadgeHover do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ badgeHover() {
+	<div id="example" class="flex flex-wrap items-center justify-center gap-3 p-6">
+		@ui.Badge(ui.BadgeProps{Href: "#all", Variant: "outline", Hover: "grow"}) {
+			All
+		}
+		@ui.Badge(ui.BadgeProps{Href: "#late", Variant: "destructive-soft", Hover: "grow"}) {
+			Late
+		}
+		@ui.Badge(ui.BadgeProps{Href: "#paid", Variant: "success", Hover: "grow"}) {
+			Paid
+		}
+	</div>
+}
+```
+
 ### Kulia kwenda kushoto
 
 Ikoni inaanzia upande wa kulia.
@@ -232,6 +405,27 @@ defmodule MyAppWeb.BadgeRtl do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ badgeRTL() {
+	<div id="example" dir="rtl" class="flex flex-wrap items-center gap-3 p-6">
+		@ui.Badge(ui.BadgeProps{}) {
+			@ui.Icon(ui.IconProps{Name: "circle-check"})
+			Verified
+		}
+		@ui.Badge(ui.BadgeProps{Variant: "secondary"}) {
+			Draft
+		}
+		@ui.Badge(ui.BadgeProps{Variant: "destructive"}) {
+			Overdue
+		}
+	</div>
+}
 ```
 
 ## Kuhusu
@@ -270,6 +464,30 @@ Maandishi yako kwenye mstari wenye urefu sawa na herufi (`text-xs`, px 16), bila
 | Nafasi | Sifa | Maelezo |
 | --- | --- | --- |
 | `inner_block` (Inahitajika) |  | maandishi ya beji. |
+
+## Marejeo ya API (Go)
+
+### `ui.Badge`
+
+`Badge(p BadgeProps)`
+
+Badge renders a small label, or a link when Href or Patch is given.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `Variant` | `string` | mwonekano: `default`, `secondary`, `destructive`, `outline`, `ghost`, `link`, au rangi hafifu za hali: `success`, `warning`, `info` na `destructive-soft`. |
+| `Dot` | `string` | nukta kabla ya maandishi: `none`, `still` au `pulse` (inayopiga). |
+| `Hover` | `string` | none (default) or grow (only on a badge that is a link). |
+| `Href` | `string` | unatoa kiungo cha kawaida. |
+| `Patch` | `string` | Patch renders a link that patches the page. |
+| `Class` | `string` | madarasa ya ziada. Yanaunganishwa na ya kijenzi, na yako yanashinda. |
+| `Attrs` | `templ.Attributes` | Sifa za ziada za elementi, kama `hx-get`. |
+
+### `ui.BadgeClasses`
+
+`BadgeClasses(variant string) (string, error)`
+
+BadgeClasses gives a badge's classes for a variant.
 
 ## Kibodi
 

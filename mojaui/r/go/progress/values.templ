@@ -1,0 +1,13 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ progressValues() {
+	<div id="example" class="flex w-full max-w-md flex-col gap-6 p-6">
+		@ui.Progress(ui.ProgressProps{Value: new(0.0), Label: "Not started", Attrs: templ.Attributes{"id": "example-empty"}})
+		@ui.Progress(ui.ProgressProps{Value: new(33.0), Label: "A third done", Attrs: templ.Attributes{"id": "example-third"}})
+		@ui.Progress(ui.ProgressProps{Value: new(72.0), Label: "Nearly there", Attrs: templ.Attributes{"id": "example-most"}})
+		@ui.Progress(ui.ProgressProps{Value: new(100.0), Label: "Finished", Attrs: templ.Attributes{"id": "example-full"}})
+		@ui.Progress(ui.ProgressProps{Value: new(3.0), Max: 12, Label: "Three of twelve steps", Attrs: templ.Attributes{"id": "example-max"}})
+	</div>
+}

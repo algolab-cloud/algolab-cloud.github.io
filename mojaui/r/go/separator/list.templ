@@ -1,0 +1,24 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ separatorList() {
+	<div id="example" class="w-full max-w-sm text-sm">
+		<div>
+			<div class="flex justify-between py-2">
+				<span>Goods</span>
+				<span class="tabular-nums">TZS 24,000</span>
+			</div>
+			@ui.Separator(ui.SeparatorProps{})
+			<div class="flex justify-between py-2">
+				<span>Delivery</span>
+				<span class="tabular-nums">TZS 3,000</span>
+			</div>
+			@ui.Separator(ui.SeparatorProps{})
+			<div class="flex justify-between py-2 font-medium">
+				<span>Total</span>
+				<span class="tabular-nums">TZS 27,000</span>
+			</div>
+		</div>
+	</div>
+}

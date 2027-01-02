@@ -1,0 +1,59 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openCalendarPresets() Example { return &calendarPresets{} }
+
+type calendarPresets struct{ value string }
+
+func (c *calendarPresets) handle(e *Event) {
+	switch e.Name {
+	case "changed":
+		c.value = e.get("value")
+	case "jump":
+		date := moja.Now(e.ctx).AddDate(0, 0, e.int("days"))
+		c.value = date.Format("2006-01-02")
+	}
+}
+
+templ (c *calendarPresets) view() {
+	{{
+		presets := []struct {
+			label string
+			days  int
+		}{
+			{"Today", 0},
+			{"Tomorrow", 1},
+			{"In a week", 7},
+		}
+	}}
+	<div id="example" class="flex justify-center p-6">
+		@ui.Card(ui.CardProps{Class: "w-fit gap-3 py-3"}) {
+			@ui.CardContent(ui.PartProps{Class: "px-3"}) {
+				@ui.Calendar(ui.CalendarProps{
+					ID:       "calendar-presets",
+					Value:    c.value,
+					OnChange: moja.Post("changed"),
+				})
+			}
+			@ui.CardFooter(ui.PartProps{Class: "flex max-w-64 flex-wrap gap-2 border-t px-3 pt-3"}) {
+				for _, preset := range presets {
+					@ui.Button(ui.ButtonProps{
+						Variant: "outline",
+						Size:    "sm",
+						Attrs:   moja.Attrs(moja.OnClick(moja.Post("jump")), templ.Attributes{"phx-value-days": strconv.Itoa(preset.days)}),
+					}) {
+						{ preset.label }
+					}
+				}
+			}
+		}
+	</div>
+}

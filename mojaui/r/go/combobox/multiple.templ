@@ -1,0 +1,52 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"context"
+	"strings"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openComboboxMultiple() Example { return &comboboxMultiple{values: []string{"mango"}} }
+
+type comboboxMultiple struct{ values []string }
+
+func (c *comboboxMultiple) handle(e *Event) {
+	if e.Name == "changed" {
+		c.values = e.all("value")
+	}
+}
+
+templ (c *comboboxMultiple) view() {
+	<div id="example" class="flex flex-col gap-4 p-6">
+		@ui.Combobox(ui.ComboboxProps{
+			Control:           ui.Control{ID: "multiple-fruit", Name: "fruits"},
+			Multiple:          true,
+			Values:            c.values,
+			OnChange:          moja.Post("changed"),
+			Label:             "Fruits",
+			Placeholder:       "Select fruits",
+			SearchPlaceholder: "Search fruits…",
+			Options:           comboboxFruits(ctx),
+			Class:             "w-[280px]",
+		})
+		<p class="text-sm text-muted-foreground">
+			Chosen on the server:
+			<span id="multiple-value" class="font-medium text-foreground">{ strings.Join(c.values, ", ") }</span>
+		</p>
+	</div>
+}
+
+func comboboxFruits(ctx context.Context) []ui.ComboboxOption {
+	return []ui.ComboboxOption{
+		{Label: "Apple", Value: "apple"},
+		{Label: "Banana", Value: "banana"},
+		{Label: "Mango", Value: "mango"},
+		{Label: "Orange", Value: "orange"},
+		{Label: "Passion fruit", Value: "passion"},
+		{Label: "Pineapple", Value: "pineapple"},
+	}
+}

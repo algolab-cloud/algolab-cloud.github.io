@@ -1,0 +1,31 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ comboboxAutoHighlight() {
+	{{
+		drinks := []ui.ComboboxOption{
+			{Label: "Coffee", Value: "coffee"},
+			{Label: "Tea", Value: "tea"},
+			{Label: "Water", Value: "water"},
+			{Label: "Juice", Value: "juice"},
+		}
+	}}
+	<div id="example" class="flex w-full max-w-xs flex-col gap-4 p-6">
+		@ui.Combobox(ui.ComboboxProps{
+			Control:     ui.Control{ID: "highlight-on", Name: "highlight-on"},
+			Variant:     "input",
+			Label:       "Marks the first match",
+			Placeholder: "Marks the first match",
+			Options:     drinks,
+		})
+		@ui.Combobox(ui.ComboboxProps{
+			Control:         ui.Control{ID: "highlight-off", Name: "highlight-off"},
+			Variant:         "input",
+			NoAutoHighlight: true,
+			Label:           "Marks nothing by itself",
+			Placeholder:     "Marks nothing by itself",
+			Options:         drinks,
+		})
+	</div>
+}

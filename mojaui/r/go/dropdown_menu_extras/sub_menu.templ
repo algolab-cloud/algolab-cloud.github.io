@@ -1,0 +1,97 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"fmt"
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openDropdownMenuExtrasSubMenu() Example { return &dropdownExtrasSubMenu{} }
+
+type dropdownExtrasSubMenu struct {
+	ticks  int
+	chosen string
+	count  int
+}
+
+func (d *dropdownExtrasSubMenu) tick(n int) { d.ticks = n }
+
+func (d *dropdownExtrasSubMenu) handle(e *Event) {
+	if e.Name == "choose" {
+		d.chosen = e.get("value")
+		d.count++
+	}
+}
+
+templ (d *dropdownExtrasSubMenu) view() {
+	<div id="example" class="flex flex-col items-start gap-4" data-tick={ strconv.Itoa(d.ticks) }>
+		@ui.DropdownMenu(ui.DropdownMenuProps{ID: "tools-menu"}) {
+			@ui.DropdownMenuTrigger(ui.DropdownMenuTriggerProps{}) {
+				@ui.Button(ui.ButtonProps{Variant: "outline", ID: "tools-menu-button"}) {
+					Open
+					@ui.Icon(ui.IconProps{Name: "chevron-down", Class: "size-4 opacity-50"})
+				}
+			}
+			@ui.DropdownMenuContent(ui.DropdownMenuContentProps{Class: "w-56"}) {
+				@ui.DropdownMenuItem(ui.DropdownMenuItemProps{OnSelect: moja.Post("choose"), Value: "new_tab"}) {
+					New Tab
+					@ui.DropdownMenuShortcut(ui.PartProps{}) {
+						⌘T
+					}
+				}
+				@ui.DropdownMenuItem(ui.DropdownMenuItemProps{OnSelect: moja.Post("choose"), Value: "new_window"}) {
+					New Window
+					@ui.DropdownMenuShortcut(ui.PartProps{}) {
+						⌘N
+					}
+				}
+				@ui.DropdownMenuSeparator(ui.PartProps{})
+				@ui.DropdownMenuSub(ui.PartProps{}) {
+					@ui.DropdownMenuSubTrigger(ui.DropdownMenuSubTriggerProps{}) {
+						More Tools
+					}
+					@ui.DropdownMenuSubContent(ui.DropdownMenuSubContentProps{Class: "w-52"}) {
+						@ui.DropdownMenuItem(ui.DropdownMenuItemProps{OnSelect: moja.Post("choose"), Value: "save_page"}) {
+							Save Page...
+							@ui.DropdownMenuShortcut(ui.PartProps{}) {
+								⌘S
+							}
+						}
+						@ui.DropdownMenuItem(ui.DropdownMenuItemProps{OnSelect: moja.Post("choose"), Value: "shortcut"}) {
+							Create Shortcut...
+						}
+						@ui.DropdownMenuSeparator(ui.PartProps{})
+						@ui.DropdownMenuSub(ui.PartProps{}) {
+							@ui.DropdownMenuSubTrigger(ui.DropdownMenuSubTriggerProps{}) {
+								Developer
+							}
+							@ui.DropdownMenuSubContent(ui.DropdownMenuSubContentProps{}) {
+								@ui.DropdownMenuItem(ui.DropdownMenuItemProps{OnSelect: moja.Post("choose"), Value: "inspect"}) {
+									Inspect
+								}
+								@ui.DropdownMenuItem(ui.DropdownMenuItemProps{OnSelect: moja.Post("choose"), Value: "console"}) {
+									Console
+								}
+							}
+						}
+					}
+				}
+				@ui.DropdownMenuSeparator(ui.PartProps{})
+				@ui.DropdownMenuItem(ui.DropdownMenuItemProps{OnSelect: moja.Post("choose"), Value: "settings"}) {
+					Settings
+				}
+			}
+		}
+		<p id="tools-menu-chosen" class="text-sm text-muted-foreground" data-count={ strconv.Itoa(d.count) }>
+			if d.chosen != "" {
+				{ fmt.Sprintf("Chosen: %v", d.chosen) }
+			} else {
+				Nothing chosen yet
+			}
+		</p>
+	</div>
+}

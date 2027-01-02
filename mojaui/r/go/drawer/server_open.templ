@@ -1,0 +1,97 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"fmt"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openDrawerServerOpen() Example { return &drawerServerOpen{} }
+
+type drawerServerOpen struct {
+	open   bool
+	closes int
+	count  int
+}
+
+func (d *drawerServerOpen) tick(n int) { d.count = n }
+
+func (d *drawerServerOpen) handle(e *Event) {
+	switch e.Name {
+	case "server-open":
+		d.open = true
+	case "server-close":
+		d.open = false
+	case "open-change":
+		d.open = e.get("open") == "true"
+		if !d.open {
+			d.closes++
+		}
+	}
+}
+
+templ (d *drawerServerOpen) view() {
+	<div id="example" class="flex flex-col items-start gap-3">
+		<div class="flex flex-wrap gap-2">
+			@ui.Button(ui.ButtonProps{
+				ID:      "drawer-server-open",
+				Variant: "outline",
+				Attrs:   moja.OnClick(moja.Post("server-open")),
+			}) {
+				Open from the server
+			}
+			@ui.Button(ui.ButtonProps{
+				ID:      "drawer-server-open-client",
+				Variant: "ghost",
+				Attrs:   moja.OnClick(moja.Open("drawer-server")),
+			}) {
+				Open in the browser
+			}
+		</div>
+		@ui.Drawer(ui.DrawerProps{ID: "drawer-server", Open: d.open, OnOpenChange: moja.Post("open-change")}) {
+			@ui.DrawerTrigger(ui.DrawerTriggerProps{For: "drawer-server", Variant: "outline"}) {
+				Open
+			}
+			@ui.DrawerContent(ui.DrawerContentProps{For: "drawer-server"}) {
+				<div class="mx-auto w-full max-w-sm">
+					@ui.DrawerHeader(ui.PartProps{}) {
+						@ui.DrawerTitle(ui.DrawerPartProps{For: "drawer-server"}) {
+							Opened by the server
+						}
+						@ui.DrawerDescription(ui.DrawerPartProps{For: "drawer-server"}) {
+							{ fmt.Sprintf("Server updates: %v", d.count) }
+						}
+					}
+					@ui.DrawerFooter(ui.PartProps{}) {
+						@ui.Button(ui.ButtonProps{
+							ID:      "drawer-server-close",
+							Variant: "outline",
+							Attrs:   moja.OnClick(moja.Post("server-close")),
+						}) {
+							Close from the server
+						}
+						@ui.Button(ui.ButtonProps{
+							ID:    "drawer-server-close-client",
+							Attrs: moja.OnClick(moja.Close("drawer-server")),
+						}) {
+							Close in the browser
+						}
+					}
+				</div>
+			}
+		}
+		<p id="drawer-server-state" class="text-sm text-muted-foreground">
+			if d.open {
+				The server sees the drawer open.
+			} else {
+				The server sees the drawer closed.
+			}
+		</p>
+		<p id="drawer-server-closes" class="text-sm text-muted-foreground">
+			{ fmt.Sprintf("Closed by the person: %v", d.closes) }
+		</p>
+	</div>
+}

@@ -1,0 +1,31 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ navigationMenuRTL() {
+	<div id="example" dir="rtl" lang="ar" class="flex min-h-56 w-full items-start justify-center">
+		@ui.NavigationMenu(ui.NavigationMenuProps{ID: "example-nav", Label: "الأقسام"}) {
+			@ui.NavigationMenuList(ui.NavigationMenuListProps{For: "example-nav"}) {
+				@ui.NavigationMenuItem(ui.NavigationMenuItemProps{For: "example-nav", Value: "help"}) {
+					@ui.NavigationMenuTrigger(ui.NavigationMenuTriggerProps{For: "example-nav", Value: "help"}) {
+						المساعدة
+					}
+					@ui.NavigationMenuContent(ui.NavigationMenuContentProps{For: "example-nav", Value: "help"}) {
+						<ul class="grid w-48 gap-1">
+							<li>
+								@ui.NavigationMenuLink(ui.NavigationMenuLinkProps{For: "example-nav", Href: "#faq"}) {
+									الأسئلة الشائعة
+								}
+							</li>
+							<li>
+								@ui.NavigationMenuLink(ui.NavigationMenuLinkProps{For: "example-nav", Href: "#contact"}) {
+									اتصل بنا
+								}
+							</li>
+						</ul>
+					}
+				}
+			}
+		}
+	</div>
+}

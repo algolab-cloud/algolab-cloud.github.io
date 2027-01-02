@@ -1,0 +1,127 @@
+package main
+
+import (
+	"context"
+	"math"
+	"strconv"
+	"time"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+templ chartBarBrush() {
+	{{
+		daily := chartDailyCalls(ctx)
+		days := make([]string, len(daily))
+		calls := make([]int, len(daily))
+		for i, d := range daily {
+			days[i] = d.label
+			calls[i] = d.answered
+		}
+		desc := "Calls day by day, April to June"
+		opts := map[string]any{
+			"tooltip": map[string]any{"trigger": "axis", "axisPointer": map[string]any{"type": "shadow"}},
+			"grid":    map[string]any{"left": 16, "right": 24, "top": 12},
+			"xAxis": map[string]any{
+				"type":      "category",
+				"data":      days,
+				"axisLine":  map[string]any{"show": false},
+				"axisLabel": map[string]any{"hideOverlap": true},
+			},
+			"yAxis": map[string]any{"type": "value", "splitNumber": 3, "axisLabel": map[string]any{"show": false}},
+			"series": []map[string]any{
+				{
+					"name":      "Calls",
+					"type":      "bar",
+					"data":      calls,
+					"itemStyle": map[string]any{"borderRadius": []int{2, 2, 0, 0}},
+				},
+			},
+		}
+	}}
+	@chartCard(
+		"Bar to zoom in on",
+		desc,
+		"Drag the ends of the strip to see fewer days.",
+		ui.ChartProps{
+			ID:      "example-chart",
+			Class:   "h-72",
+			Brush:   true,
+			Label:   desc,
+			Headers: []string{"Day", "Calls"},
+			Rows:    chartRows(days, calls),
+			Options: opts,
+		},
+	)
+}
+
+type chartDailyCall struct {
+	label            string
+	answered, missed int
+}
+
+// chartDailyCalls returns 91 days of made-up call counts (April to June 2026).
+func chartDailyCalls(ctx context.Context) []chartDailyCall {
+	start := time.Date(2026, 4, 1, 0, 0, 0, 0, time.UTC)
+	end := time.Date(2026, 6, 30, 0, 0, 0, 0, time.UTC)
+	var out []chartDailyCall
+	for d, i := start, 0; !d.After(end); d, i = d.AddDate(0, 0, 1), i+1 {
+		weekend := 1.0
+		if d.Weekday() == time.Saturday || d.Weekday() == time.Sunday {
+			weekend = 0.55
+		}
+		var month string
+		switch d.Month() {
+		case 4:
+			month = "Apr"
+		case 5:
+			month = "May"
+		case 6:
+			month = "Jun"
+		}
+		out = append(out, chartDailyCall{
+			label:    strconv.Itoa(d.Day()) + " " + month,
+			answered: int(math.Round((60.0 + float64((i*i*7+i*13)%43) + float64(i)*0.6) * weekend)),
+			missed:   int(math.Round((34.0 + float64((i*i*5+i*11)%29) - float64(i)*0.2) * weekend)),
+		})
+	}
+	return out
+}
+
+func chartRows(labels []string, cols ...[]int) [][]any {
+	rows := make([][]any, len(labels))
+	for i, label := range labels {
+		row := make([]any, 1+len(cols))
+		row[0] = label
+		for j, col := range cols {
+			if i < len(col) {
+				row[1+j] = col[i]
+			}
+		}
+		rows[i] = row
+	}
+	return rows
+}
+
+templ chartCard(title, description, footer string, props ui.ChartProps) {
+	<div id="example" class="w-full max-w-xl p-6">
+		@ui.Card(ui.CardProps{}) {
+			@ui.CardHeader(ui.PartProps{}) {
+				@ui.CardTitle(ui.CardTitleProps{}) {
+					{ title }
+				}
+				@ui.CardDescription(ui.PartProps{}) {
+					{ description }
+				}
+			}
+			@ui.CardContent(ui.PartProps{}) {
+				@ui.Chart(props)
+			}
+			if footer != "" {
+				@ui.CardFooter(ui.PartProps{Class: "text-sm"}) {
+					{ footer }
+				}
+			}
+		}
+	</div>
+}

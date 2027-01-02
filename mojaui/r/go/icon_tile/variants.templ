@@ -1,0 +1,23 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ iconTileVariants() {
+	<div id="example" class="flex flex-wrap items-center gap-4 p-6">
+		@ui.IconTile(ui.IconTileProps{}) {
+			@ui.Icon(ui.IconProps{Name: "bell"})
+		}
+		@ui.IconTile(ui.IconTileProps{Variant: "raised"}) {
+			@ui.Icon(ui.IconProps{Name: "mail"})
+		}
+		@ui.IconTile(ui.IconTileProps{Variant: "soft"}) {
+			@ui.Icon(ui.IconProps{Name: "sparkles"})
+		}
+		@ui.IconTile(ui.IconTileProps{Variant: "solid"}) {
+			@ui.Icon(ui.IconProps{Name: "package"})
+		}
+		@ui.IconTile(ui.IconTileProps{Variant: "frame"}) {
+			@ui.Icon(ui.IconProps{Name: "layers"})
+		}
+	</div>
+}

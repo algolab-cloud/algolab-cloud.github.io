@@ -1,0 +1,65 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openSignInSplitBasic() Example { return &signInSplitBasic{} }
+
+type signInSplitBasic struct {
+	email    string
+	password string
+	remember bool
+	errMsg   string
+	done     bool
+}
+
+func (s *signInSplitBasic) handle(e *Event) {
+	s.email = e.get("split[email]")
+	s.password = e.get("split[password]")
+	s.remember = e.get("split[remember]") == "true"
+	if e.Name == "sign_in" {
+		if len([]rune(s.password)) < 8 {
+			s.done = false
+			s.errMsg = "Wrong email or password."
+		} else {
+			s.done = true
+			s.errMsg = ""
+		}
+	}
+}
+
+templ (s *signInSplitBasic) view() {
+	<div id="example" class="w-full">
+		@ui.SignInSplit(ui.SignInSplitProps{
+			ID:         "example-block",
+			Class:      "min-h-144",
+			FormName:   "split",
+			Email:      ui.SignInSimpleField{Value: s.email},
+			Password:   ui.SignInSimpleField{Value: s.password},
+			Remember:   s.remember,
+			Error:      s.errMsg,
+			OnChange:   moja.Post("change"),
+			OnSubmit:   moja.Post("sign_in"),
+			ForgotHref: "#forgot",
+			Aside:      signInSplitAsideMessage(),
+		})
+		if s.done {
+			<p id="example-done" role="status" class="mt-4 text-center text-sm font-medium">
+				That is where the host signs the person in.
+			</p>
+		}
+	</div>
+}
+
+templ signInSplitAsideMessage() {
+	<p class="text-2xl font-semibold tracking-tight">
+		Invoices, quotes and receipts in one place.
+	</p>
+	<p class="text-sm text-muted-foreground">
+		See what is paid and what is still owed.
+	</p>
+}

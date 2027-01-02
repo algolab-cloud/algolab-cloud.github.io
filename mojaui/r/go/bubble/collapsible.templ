@@ -1,0 +1,23 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ bubbleCollapsible() {
+	<div id="example" class="w-full max-w-md p-6">
+		@ui.Bubble(ui.BubbleProps{Variant: "muted"}) {
+			@ui.BubbleContent(ui.BubbleContentProps{}) {
+				The visit is booked for Tuesday morning.
+				@ui.Collapsible(ui.CollapsibleProps{ID: "bubble-more"}) {
+					@ui.CollapsibleTrigger(ui.CollapsibleTriggerProps{Class: "mt-1 text-sm font-medium underline underline-offset-4"}) {
+						Show more or less
+					}
+					@ui.CollapsibleContent(ui.PartProps{}) {
+						<p class="mt-2">
+							Please have someone at home between 9 and 11, and keep the meter box unlocked so that the technician can reach it.
+						</p>
+					}
+				}
+			}
+		}
+	</div>
+}

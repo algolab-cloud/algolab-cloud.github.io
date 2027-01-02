@@ -32,10 +32,43 @@ defmodule MyAppWeb.AlertBasic do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ alertBasic() {
+	<div id="example" class="grid w-full max-w-xl items-start gap-4 p-6">
+		@ui.Alert(ui.AlertProps{Icon: ui.Icon(ui.IconProps{Name: "circle-check"})}) {
+			@ui.AlertTitle(ui.PartProps{}) {
+				Payment received
+			}
+			@ui.AlertDescription(ui.PartProps{}) {
+				The invoice was marked as paid and a receipt was sent.
+			}
+		}
+		@ui.Alert(ui.AlertProps{Icon: ui.Icon(ui.IconProps{Name: "info"})}) {
+			@ui.AlertTitle(ui.PartProps{}) {
+				Heads up
+			}
+			@ui.AlertDescription(ui.PartProps{}) {
+				You can change the currency of an account in its settings.
+			}
+		}
+	</div>
+}
+```
+
 ## Installation
 
 ```bash
 mix moja_ui.add alert
+```
+
+Go:
+
+```bash
+go get github.com/algolab-cloud/mojaui/go@main
 ```
 
 ## Usage
@@ -100,6 +133,29 @@ defmodule MyAppWeb.AlertDestructive do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ alertDestructive() {
+	<div id="example" class="grid w-full max-w-xl items-start gap-4 p-6">
+		@ui.Alert(ui.AlertProps{Variant: "destructive", Icon: ui.Icon(ui.IconProps{Name: "circle-alert"})}) {
+			@ui.AlertTitle(ui.PartProps{}) {
+				Payment failed
+			}
+			@ui.AlertDescription(ui.PartProps{}) {
+				<p>Check the card details and try again.</p>
+				<ul class="list-inside list-disc text-sm">
+					<li>The card number is correct</li>
+					<li>The card has not expired</li>
+				</ul>
+			}
+		}
+	</div>
+}
+```
+
 ### With an action
 
 A button at the end of the alert, placed with utility classes.
@@ -131,6 +187,30 @@ defmodule MyAppWeb.AlertAction do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ alertAction() {
+	<div id="example" class="grid w-full max-w-xl gap-4 p-6">
+		@ui.Alert(ui.AlertProps{Class: "relative pe-28", Icon: ui.Icon(ui.IconProps{Name: "info"})}) {
+			@ui.AlertTitle(ui.PartProps{Class: "line-clamp-none"}) {
+				A new version is ready
+			}
+			@ui.AlertDescription(ui.PartProps{}) {
+				Reload to get the latest changes.
+			}
+			<div class="absolute end-3 top-3">
+				@ui.Button(ui.ButtonProps{Size: "sm", Variant: "outline"}) {
+					Reload
+				}
+			</div>
+		}
+	</div>
+}
 ```
 
 ### Success and warning colours
@@ -177,6 +257,38 @@ defmodule MyAppWeb.AlertCustomColors do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ alertCustomColors() {
+	<div id="example" class="grid w-full max-w-xl gap-4 p-6">
+		@ui.Alert(ui.AlertProps{Variant: "success", Icon: ui.Icon(ui.IconProps{Name: "circle-check"})}) {
+			@ui.AlertTitle(ui.PartProps{Class: "line-clamp-none"}) {
+				Payment received
+			}
+			@ui.AlertDescription(ui.PartProps{}) {
+				TZS 45,000 is now on your account.
+			}
+		}
+		@ui.Alert(ui.AlertProps{Variant: "warning", Icon: ui.Icon(ui.IconProps{Name: "triangle-alert"})}) {
+			@ui.AlertTitle(ui.PartProps{Class: "line-clamp-none"}) {
+				Your trial ends in three days
+			}
+			@ui.AlertDescription(ui.PartProps{}) {
+				Add a way to pay to keep your numbers.
+			}
+		}
+		@ui.Alert(ui.AlertProps{Variant: "info", Icon: ui.Icon(ui.IconProps{Name: "info"})}) {
+			@ui.AlertTitle(ui.PartProps{Class: "line-clamp-none"}) {
+				Scheduled maintenance on Sunday
+			}
+		}
+	</div>
+}
+```
+
 ### Notice
 
 A title alone, a description alone, and a destructive title.
@@ -209,6 +321,32 @@ defmodule MyAppWeb.AlertNotice do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ alertNotice() {
+	<div id="example" class="grid w-full max-w-xl items-start gap-4 p-6">
+		@ui.Alert(ui.AlertProps{}) {
+			@ui.AlertTitle(ui.PartProps{}) {
+				Profile saved.
+			}
+		}
+		@ui.Alert(ui.AlertProps{Icon: ui.Icon(ui.IconProps{Name: "triangle-alert"})}) {
+			@ui.AlertDescription(ui.PartProps{}) {
+				Your changes are kept on this device until you are online.
+			}
+		}
+		@ui.Alert(ui.AlertProps{Variant: "destructive"}) {
+			@ui.AlertTitle(ui.PartProps{}) {
+				The file could not be uploaded.
+			}
+		}
+	</div>
+}
+```
+
 ### Can be closed
 
 The cross fades the alert away.
@@ -237,6 +375,31 @@ defmodule MyAppWeb.AlertDismissible do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ alertDismissible() {
+	<div id="example" class="w-full max-w-lg">
+		@ui.Alert(ui.AlertProps{
+			ID:          "example-alert",
+			Variant:     "info",
+			Dismissible: true,
+			Animate:     true,
+			Icon:        ui.Icon(ui.IconProps{Name: "info"}),
+		}) {
+			@ui.AlertTitle(ui.PartProps{}) {
+				Prices change on Monday
+			}
+			@ui.AlertDescription(ui.PartProps{}) {
+				Orders you place today keep the old price.
+			}
+		}
+	</div>
+}
+```
+
 ### Right to left
 
 The icon moves to the right and the text follows.
@@ -260,6 +423,25 @@ defmodule MyAppWeb.AlertRtl do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ alertRTL() {
+	<div id="example" dir="rtl" class="w-full max-w-xl p-6">
+		@ui.Alert(ui.AlertProps{Icon: ui.Icon(ui.IconProps{Name: "circle-check"})}) {
+			@ui.AlertTitle(ui.PartProps{}) {
+				Changes saved
+			}
+			@ui.AlertDescription(ui.PartProps{}) {
+				Your profile is up to date.
+			}
+		}
+	</div>
+}
 ```
 
 ## About
@@ -337,6 +519,54 @@ This one component is also the inline notice for feedback under a page header
 | Slot | Attributes | Description |
 | --- | --- | --- |
 | `inner_block` (Required) |  |  |
+
+## API Reference (Go)
+
+### `ui.Alert`
+
+`Alert(p AlertProps)`
+
+Alert is a short message that stands out from the page.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `ID` | `string` | Required with `dismissible`. |
+| `Variant` | `string` | default, destructive, success, warning or info. |
+| `Role` | `string` | "alert" for destructive, "status" for the others, unless given. |
+| `Dismissible` | `bool` | Dismissible adds a close button that fades the alert away. Needs an ID. |
+| `OnDismiss` | `moja.JS` | OnDismiss runs when the alert is dismissed. |
+| `Animate` | `bool` | Animate fades and rises the alert into place when it first shows. |
+| `Icon` | `templ.Component` | Icon is an optional decorative icon placed in its own leading column. |
+| `Class` | `string` | More classes. They win over its own. |
+| `Attrs` | `templ.Attributes` | More attributes of the element, such as `hx-get`. |
+
+### `ui.AlertTitle`
+
+`AlertTitle(p PartProps)`
+
+AlertTitle is the heading line of an Alert.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `Class` | `string` | More classes. They win over its own. |
+| `Attrs` | `templ.Attributes` | More attributes of the element, such as `hx-get`. |
+
+### `ui.AlertDescription`
+
+`AlertDescription(p PartProps)`
+
+AlertDescription is the body of an Alert.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `Class` | `string` | More classes. They win over its own. |
+| `Attrs` | `templ.Attributes` | More attributes of the element, such as `hx-get`. |
+
+### `ui.AlertClasses`
+
+`AlertClasses(variant string) (string, error)`
+
+AlertClasses gives an alert's classes for a variant.
 
 ## Keyboard
 

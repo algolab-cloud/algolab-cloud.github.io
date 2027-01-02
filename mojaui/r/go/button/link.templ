@@ -1,0 +1,20 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ buttonLink() {
+	<div id="example" class="flex flex-wrap items-center gap-4 p-6">
+		@ui.Button(ui.ButtonProps{Href: "/components/button"}) {
+			Navigate
+		}
+		@ui.Button(ui.ButtonProps{Href: "/docs/installation", Variant: "outline"}) {
+			Plain link
+		}
+		@ui.Button(ui.ButtonProps{Href: "/docs/installation", Variant: "link"}) {
+			Text link
+		}
+		@ui.Button(ui.ButtonProps{Href: "/docs/installation", Variant: "secondary", Disabled: true}) {
+			Disabled link
+		}
+	</div>
+}

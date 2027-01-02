@@ -1,0 +1,23 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ avatarSizes() {
+	<div id="example" class="flex items-center gap-4 p-6">
+		@ui.Avatar(ui.AvatarProps{Size: "sm"}) {
+			@ui.AvatarFallback(ui.PartProps{}) {
+				SM
+			}
+		}
+		@ui.Avatar(ui.AvatarProps{}) {
+			@ui.AvatarFallback(ui.PartProps{}) {
+				MD
+			}
+		}
+		@ui.Avatar(ui.AvatarProps{Size: "lg"}) {
+			@ui.AvatarFallback(ui.PartProps{}) {
+				LG
+			}
+		}
+	</div>
+}

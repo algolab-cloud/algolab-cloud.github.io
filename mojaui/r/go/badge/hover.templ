@@ -1,0 +1,17 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ badgeHover() {
+	<div id="example" class="flex flex-wrap items-center justify-center gap-3 p-6">
+		@ui.Badge(ui.BadgeProps{Href: "#all", Variant: "outline", Hover: "grow"}) {
+			All
+		}
+		@ui.Badge(ui.BadgeProps{Href: "#late", Variant: "destructive-soft", Hover: "grow"}) {
+			Late
+		}
+		@ui.Badge(ui.BadgeProps{Href: "#paid", Variant: "success", Hover: "grow"}) {
+			Paid
+		}
+	</div>
+}

@@ -1,0 +1,20 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ stepperVertical() {
+	<div id="example" class="w-full max-w-sm">
+		@ui.Stepper(ui.StepperProps{
+			ID:          "stepper-vertical",
+			Orientation: "vertical",
+			Value:       3,
+			Label:       "Delivery",
+			Steps: []ui.StepperStep{
+				{Label: "Order received", Description: "Monday, 09:12"},
+				{Label: "Packed", Description: "Monday, 11:40"},
+				{Label: "On the way", Description: "The rider has left the shop."},
+				{Label: "Delivered"},
+			},
+		})
+	</div>
+}

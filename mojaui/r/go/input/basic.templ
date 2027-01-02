@@ -1,0 +1,31 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ inputBasic() {
+	<div id="example" class="grid w-full max-w-sm gap-6">
+		<div class="grid gap-2">
+			@ui.Label(ui.LabelProps{For: "example-email"}) {
+				Email
+			}
+			@ui.Input(ui.InputProps{
+				Control: ui.Control{ID: "example-email"},
+				Type:    "email",
+				Attrs: templ.Attributes{
+					"autocomplete": "email",
+					"placeholder":  "name@example.com",
+				},
+			})
+		</div>
+		<div class="grid gap-2">
+			@ui.Label(ui.LabelProps{For: "example-small"}) {
+				Small
+			}
+			@ui.Input(ui.InputProps{
+				Control: ui.Control{ID: "example-small"},
+				Size:    "sm",
+				Attrs:   templ.Attributes{"placeholder": "A shorter input, h-8"},
+			})
+		</div>
+	</div>
+}

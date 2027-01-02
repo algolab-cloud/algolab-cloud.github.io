@@ -1,0 +1,33 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ scrollAreaImages() {
+	{{
+		tiles := []struct{ name, color string }{
+			{"Sunrise", "bg-chart-1/40"},
+			{"Market", "bg-chart-2/40"},
+			{"Harbour", "bg-chart-3/40"},
+			{"Savanna", "bg-chart-4/40"},
+			{"Mountain", "bg-chart-5/40"},
+			{"Coast", "bg-accent"},
+		}
+	}}
+	<div id="example" class="p-6">
+		@ui.ScrollArea(ui.ScrollAreaProps{
+			ID:          "scroll-images",
+			Orientation: "horizontal",
+			Label:       "Pictures",
+			Class:       "w-96 max-w-full rounded-md border whitespace-nowrap",
+		}) {
+			<div class="flex w-max gap-4 p-4">
+				for _, tile := range tiles {
+					<figure class="shrink-0">
+						<div role="img" aria-label={ tile.name } class={ "h-40 w-32 rounded-md " + tile.color }></div>
+						<figcaption class="pt-2 text-xs text-muted-foreground">{ tile.name }</figcaption>
+					</figure>
+				}
+			</div>
+		}
+	</div>
+}

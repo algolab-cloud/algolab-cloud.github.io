@@ -1,0 +1,70 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openSignInSplitPicture() Example { return &signInSplitPicture{} }
+
+type signInSplitPicture struct {
+	email    string
+	password string
+	remember bool
+	errMsg   string
+	done     bool
+}
+
+func (s *signInSplitPicture) handle(e *Event) {
+	s.email = e.get("picture[email]")
+	s.password = e.get("picture[password]")
+	s.remember = e.get("picture[remember]") == "true"
+	if e.Name == "sign_in" {
+		if len([]rune(s.password)) < 8 {
+			s.done = false
+			s.errMsg = "Wrong email or password."
+		} else {
+			s.done = true
+			s.errMsg = ""
+		}
+	}
+}
+
+templ (s *signInSplitPicture) view() {
+	<div id="example" class="w-full">
+		@ui.SignInSplit(ui.SignInSplitProps{
+			ID:        "example-block",
+			Class:     "min-h-144",
+			AsideSide: "start",
+			FormName:  "picture",
+			Email:     ui.SignInSimpleField{Value: s.email},
+			Password:  ui.SignInSimpleField{Value: s.password},
+			Remember:  s.remember,
+			Error:     s.errMsg,
+			OnChange:  moja.Post("change"),
+			OnSubmit:  moja.Post("sign_in"),
+			Aside:     signInSplitPictureSVG(),
+		})
+		if s.done {
+			<p id="example-done" role="status" class="mt-4 text-center text-sm font-medium">
+				That is where the host signs the person in.
+			</p>
+		}
+	</div>
+}
+
+templ signInSplitPictureSVG() {
+	<svg
+		viewBox="0 0 400 600"
+		preserveAspectRatio="xMidYMid slice"
+		aria-hidden="true"
+		class="absolute inset-0 size-full"
+	>
+		<circle cx="290" cy="150" r="60" class="fill-chart-4"></circle>
+		<path d="M0 420 L120 260 L230 420 Z" class="fill-chart-2"></path>
+		<path d="M80 440 L250 230 L420 440 Z" class="fill-chart-3"></path>
+		<path d="M0 400 Q100 370 200 410 T400 390 V600 H0 Z" class="fill-chart-1"></path>
+	</svg>
+}

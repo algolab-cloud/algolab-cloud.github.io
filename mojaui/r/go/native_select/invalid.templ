@@ -1,0 +1,26 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ nativeSelectInvalid() {
+	{{
+		town := ui.FieldProps{
+			ID: "example-town", Name: "town", Label: "Town",
+			Errors: []string{"Choose a town."},
+		}
+	}}
+	<div id="example" class="w-full max-w-xs">
+		@ui.Field(town) {
+			@ui.NativeSelect(ui.NativeSelectProps{
+				Control: town.Control(),
+				Prompt:  "Choose a town",
+				Options: []ui.SelectOption{
+					{Label: "Arusha", Value: "Arusha"},
+					{Label: "Dodoma", Value: "Dodoma"},
+					{Label: "Mbeya", Value: "Mbeya"},
+					{Label: "Mwanza", Value: "Mwanza"},
+				},
+			})
+		}
+	</div>
+}

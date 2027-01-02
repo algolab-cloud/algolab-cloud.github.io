@@ -1,0 +1,184 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"context"
+	"errors"
+	"strconv"
+	"strings"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openDataTableEdit() Example {
+	return &dataTableEdit{
+		table: moja.NewTableQuery(moja.TableQueryOptions{}),
+	}
+}
+
+type dataTableEdit struct {
+	count int
+	table moja.TableQuery
+	goods []dataTableGood
+}
+
+func (g *dataTableEdit) tick(n int) { g.count = n }
+
+func (g *dataTableEdit) items(ctx context.Context) []dataTableGood {
+	if g.goods != nil {
+		return g.goods
+	}
+	return []dataTableGood{
+		{id: 1, name: "Rice, 5 kg", stock: 42, price: 18_000, shelf: "A", sold: true},
+		{id: 2, name: "Beans, 1 kg", stock: 8, price: 3_500, shelf: "A", sold: true},
+		{id: 3, name: "Cooking oil, 3 l", stock: 0, price: 16_500, shelf: "B", sold: false},
+		{id: 4, name: "Tea, 250 g", stock: 65, price: 4_200, shelf: "C", sold: true},
+	}
+}
+
+func (g *dataTableEdit) handle(e *Event) {
+	if g.goods == nil {
+		g.goods = g.items(e.ctx)
+	}
+	switch e.Name {
+	case "edit":
+		g.table = g.table.Edit(e.Form, func(_id, column, text string) (any, error) {
+			switch column {
+			case "name":
+				name := strings.TrimSpace(text)
+				if name == "" {
+					return nil, errors.New("Write a name.")
+				}
+				return name, nil
+			case "stock", "price":
+				clean := strings.NewReplacer(",", "", " ", "").Replace(text)
+				n, err := strconv.Atoi(clean)
+				if err != nil {
+					return nil, errors.New("Write a whole number.")
+				}
+				if n < 0 {
+					return nil, errors.New("Not below zero.")
+				}
+				return n, nil
+			case "shelf":
+				if text == "A" || text == "B" || text == "C" {
+					return text, nil
+				}
+				return nil, errors.New("This cannot be changed.")
+			case "sold":
+				if text == "true" || text == "false" {
+					return text == "true", nil
+				}
+				return nil, errors.New("This cannot be changed.")
+			default:
+				return nil, errors.New("This cannot be changed.")
+			}
+		})
+	case "discard":
+		g.table = g.table.Discard()
+	case "save":
+		changes := g.table.Changes()
+		for i, item := range g.goods {
+			if rowChanges := changes[strconv.Itoa(item.id)]; len(rowChanges) > 0 {
+				g.goods[i] = dataTableApplyGoodDrafts(item, rowChanges)
+			}
+		}
+		g.table = g.table.Discard()
+	}
+}
+
+templ (g *dataTableEdit) view() {
+	{{
+		rows := g.items(ctx)
+		q := g.table
+		shelves := []ui.SelectOption{{Label: "A", Value: "A"}, {Label: "B", Value: "B"}, {Label: "C", Value: "C"}}
+	}}
+	<div id="example" data-tick={ strconv.Itoa(g.count) } class="w-full p-6">
+		@ui.DataTable(ui.DataTableProps[dataTableGood]{
+			ID:          "stock",
+			Label:       "Stock",
+			Rows:        rows,
+			Query:       &q,
+			RowKey:      func(item dataTableGood) string { return strconv.Itoa(item.id) },
+			ApplyDrafts: dataTableApplyGoodDrafts,
+			OnEdit:      moja.Post("edit"),
+			OnSave:      moja.Post("save"),
+			OnDiscard:   moja.Post("discard"),
+			Columns: []ui.DataTableCol[dataTableGood]{
+				{Label: "Item", Key: "name", Editable: "text", Field: func(item dataTableGood) any { return item.name }, Class: "font-medium", Cell: func(item dataTableGood) templ.Component { return dataTableText(item.name) }},
+				{Label: "In stock", Key: "stock", Editable: "number", Field: func(item dataTableGood) any { return item.stock }, Align: "end", Cell: func(item dataTableGood) templ.Component { return dataTableText(strconv.Itoa(item.stock)) }},
+				{Label: "Price in TZS", Key: "price", Editable: "number", Field: func(item dataTableGood) any { return item.price }, Align: "end", Cell: func(item dataTableGood) templ.Component { return dataTableText(dataTableGroupedInt(item.price)) }},
+				{Label: "Shelf", Key: "shelf", Editable: "select", Options: shelves, Field: func(item dataTableGood) any { return item.shelf }, Cell: func(item dataTableGood) templ.Component { return dataTableText(item.shelf) }},
+				{Label: "On sale", Key: "sold", Editable: "switch", Field: func(item dataTableGood) any { return item.sold }},
+				{Label: "Status", Cell: func(item dataTableGood) templ.Component { return dataTableStockBadge(item.stock) }},
+			},
+		})
+	</div>
+}
+
+func dataTableGroupedInt(n int) string {
+	s := strconv.Itoa(n)
+	from := 0
+	if strings.HasPrefix(s, "-") {
+		from = 1
+	}
+	for at := len(s) - 3; at > from; at -= 3 {
+		s = s[:at] + "," + s[at:]
+	}
+	return s
+}
+
+templ dataTableText(s string) {
+	{ s }
+}
+
+type dataTableGood struct {
+	id    int
+	name  string
+	stock int
+	price int
+	shelf string
+	sold  bool
+}
+
+func dataTableApplyGoodDrafts(item dataTableGood, drafts map[string]any) dataTableGood {
+	for col, val := range drafts {
+		switch col {
+		case "name":
+			if s, ok := val.(string); ok {
+				item.name = s
+			}
+		case "stock":
+			if n, ok := val.(int); ok {
+				item.stock = n
+			}
+		case "price":
+			if n, ok := val.(int); ok {
+				item.price = n
+			}
+		case "shelf":
+			if s, ok := val.(string); ok {
+				item.shelf = s
+			}
+		case "sold":
+			if b, ok := val.(bool); ok {
+				item.sold = b
+			}
+		}
+	}
+	return item
+}
+
+templ dataTableStockBadge(stock int) {
+	if stock == 0 {
+		@ui.Badge(ui.BadgeProps{Variant: "destructive-soft"}) {
+			Sold out
+		}
+	} else {
+		@ui.Badge(ui.BadgeProps{Variant: "secondary"}) {
+			In stock
+		}
+	}
+}

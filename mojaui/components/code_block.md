@@ -68,10 +68,153 @@ defmodule MyAppWeb.CodeBlockDemo do
 end
 ```
 
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"regexp"
+	"strconv"
+	"strings"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openCodeBlockDemo() Example { return &codeBlockDemo{} }
+
+type codeBlockDemo struct{ wrap bool }
+
+func (d *codeBlockDemo) handle(e *Event) {
+	if e.Name == "wrap" {
+		d.wrap = !d.wrap
+	}
+}
+
+func (d *codeBlockDemo) view() templ.Component { return codeBlockDemoView(d.wrap) }
+
+const codeBlockDemoCode = `def handle_event("send", %{"text" => text}, socket) do
+  order = socket.assigns.order
+
+  case Orders.add_note(order, text) do
+    {:ok, note} ->
+      {:noreply, stream_insert(socket, :notes, note)}
+
+    {:error, changeset} ->
+      {:noreply, assign(socket, :form, to_form(changeset))}
+  end
+end`
+
+var (
+	codeBlockDemoWords = map[string]bool{
+		"def": true, "defp": true, "defmodule": true, "do": true, "end": true,
+		"fn": true, "if": true, "else": true, "case": true, "cond": true,
+		"with": true, "for": true, "when": true, "and": true, "or": true,
+		"not": true, "in": true, "nil": true, "true": true, "false": true,
+	}
+	codeBlockElixirSpace  = regexp.MustCompile(`^\s+`)
+	codeBlockElixirStr    = regexp.MustCompile(`^"(?:\\.|[^"\\])*"`)
+	codeBlockElixirAtom   = regexp.MustCompile(`^:[a-zA-Z_][\w@]*[?!]?`)
+	codeBlockElixirModule = regexp.MustCompile(`^[A-Z]\w*(?:\.[A-Z]\w*)*`)
+	codeBlockElixirIdent  = regexp.MustCompile(`^[a-z_]\w*[?!]?`)
+)
+
+func codeBlockHighlightElixir(code, _ string) [][]ui.CodeToken {
+	code = strings.ReplaceAll(code, "\r\n", "\n")
+	var raw []ui.CodeToken
+	for len(code) > 0 {
+		var tok ui.CodeToken
+		switch {
+		case codeBlockElixirSpace.FindString(code) != "":
+			tok = ui.CodeToken{Text: codeBlockElixirSpace.FindString(code)}
+		case codeBlockElixirStr.FindString(code) != "":
+			tok = ui.CodeToken{Class: "hl-s", Text: codeBlockElixirStr.FindString(code)}
+		case codeBlockElixirAtom.FindString(code) != "":
+			tok = ui.CodeToken{Class: "hl-n", Text: codeBlockElixirAtom.FindString(code)}
+		case codeBlockElixirModule.FindString(code) != "":
+			tok = ui.CodeToken{Class: "hl-n", Text: codeBlockElixirModule.FindString(code)}
+		case codeBlockElixirIdent.FindString(code) != "":
+			word := codeBlockElixirIdent.FindString(code)
+			rest := code[len(word):]
+			switch {
+			case codeBlockDemoWords[word]:
+				tok = ui.CodeToken{Class: "hl-k", Text: word}
+			case strings.HasPrefix(rest, "("):
+				tok = ui.CodeToken{Class: "hl-f", Text: word}
+			default:
+				tok = ui.CodeToken{Text: word}
+			}
+		default:
+			tok = ui.CodeToken{Text: code[:1]}
+		}
+		code = code[len(tok.Text):]
+		if len(raw) > 0 && raw[len(raw)-1].Class == tok.Class {
+			raw[len(raw)-1].Text += tok.Text
+		} else {
+			raw = append(raw, tok)
+		}
+	}
+	lines := [][]ui.CodeToken{{}}
+	for _, tok := range raw {
+		parts := strings.Split(tok.Text, "\n")
+		if parts[0] != "" {
+			lines[len(lines)-1] = append(lines[len(lines)-1], ui.CodeToken{Class: tok.Class, Text: parts[0]})
+		}
+		for _, part := range parts[1:] {
+			var next []ui.CodeToken
+			if part != "" {
+				next = []ui.CodeToken{{Class: tok.Class, Text: part}}
+			}
+			lines = append(lines, next)
+		}
+	}
+	return lines
+}
+
+templ codeBlockWrapButton(id string, wrap bool) {
+	@ui.Button(ui.ButtonProps{
+		ID:      id,
+		Variant: "ghost",
+		Size:    "icon-xs",
+		Label:   "Wrap long lines",
+		Attrs: moja.Attrs(
+			templ.Attributes{"aria-pressed": strconv.FormatBool(wrap)},
+			moja.OnClick(moja.Post("wrap")),
+		),
+	}) {
+		@ui.Icon(ui.IconProps{Name: "text-wrap"})
+	}
+}
+
+templ codeBlockDemoView(wrap bool) {
+	<div id="example" class="w-full max-w-xl p-6">
+		@ui.CodeBlock(ui.CodeBlockProps{
+			ID:             "example-block",
+			Code:           codeBlockDemoCode,
+			Language:       "elixir",
+			Title:          "order_live.ex",
+			Icon:           "file-code",
+			LineNumbers:    true,
+			HighlightLines: []int{4, 5, 6},
+			Highlight:      codeBlockHighlightElixir,
+			Wrap:           wrap,
+			Actions:        codeBlockWrapButton("example-wrap", wrap),
+		})
+	</div>
+}
+```
+
 ## Installation
 
 ```bash
 mix moja_ui.add code_block
+```
+
+Go:
+
+```bash
+go get github.com/algolab-cloud/mojaui/go@main
 ```
 
 ## Usage
@@ -140,6 +283,29 @@ defmodule MyAppWeb.CodeBlockBasic do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ codeBlockBasic() {
+	<div id="example" class="flex w-full max-w-xl flex-col gap-6 p-6">
+		@ui.CodeBlock(ui.CodeBlockProps{
+			ID:       "example-titled",
+			Code:     codeBlockBasicCode,
+			Language: "elixir",
+			Title:    "greeter.ex",
+		})
+		@ui.CodeBlock(ui.CodeBlockProps{
+			ID:   "example-plain",
+			Code: "mix moja_ui.add button",
+		})
+	</div>
+}
+
+const codeBlockBasicCode = "defmodule Greeter do\n  def hello(name), do: \"Hello, #{name}!\"\nend"
+```
+
 ### Header
 
 A file name above the code.
@@ -166,6 +332,27 @@ defmodule MyAppWeb.CodeBlockHeader do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ codeBlockHeader() {
+	<div id="example" class="w-full max-w-xl p-6">
+		@ui.CodeBlock(ui.CodeBlockProps{
+			ID:       "code-block-header",
+			Code:     codeBlockHeaderCode,
+			Title:    "config.exs",
+			Language: "elixir",
+		})
+	</div>
+}
+
+const codeBlockHeaderCode = `config :my_app, :mailer,
+  from: "hello@example.com",
+  retries: 3`
 ```
 
 ### Line numbers and unsafe text
@@ -203,6 +390,31 @@ defmodule MyAppWeb.CodeBlockLineNumbers do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ codeBlockLineNumbers() {
+	<div id="example" class="w-full max-w-md p-6">
+		@ui.CodeBlock(ui.CodeBlockProps{
+			ID:          "example-block",
+			Code:        codeBlockUnsafeCode,
+			Language:    "html",
+			Title:       "Markup is shown, never run",
+			LineNumbers: true,
+		})
+	</div>
+}
+
+const codeBlockUnsafeCode = `<script>alert("not run")</script>
+<p class="note">
+  Tom & Jerry
+</p>
+
+<!-- a very long line that is wider than the block, so the code scrolls sideways instead of wrapping around -->`
 ```
 
 ### Highlighted on the server
@@ -261,6 +473,58 @@ defmodule MyAppWeb.CodeBlockHighlighted do
 end
 ```
 
+```templ
+package main
+
+import (
+	"regexp"
+	"strings"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+templ codeBlockHighlighted() {
+	<div id="example" class="w-full max-w-xl p-6">
+		@ui.CodeBlock(ui.CodeBlockProps{
+			ID:          "example-block",
+			Code:        codeBlockHighlightedCode,
+			Language:    "elixir",
+			Title:       "cart.ex",
+			LineNumbers: true,
+			Highlight:   codeBlockSimpleHighlight,
+		})
+	</div>
+}
+
+const codeBlockHighlightedCode = `def total(items) do
+  # add up the prices
+  Enum.reduce(items, 0, fn item, sum -> sum + item.price end)
+end`
+
+var codeBlockHighlightTokenRe = regexp.MustCompile(`\b(def|do|end|fn)\b|[^\w]+|\w+`)
+
+func codeBlockSimpleHighlight(code, _ string) [][]ui.CodeToken {
+	lines := strings.Split(code, "\n")
+	out := make([][]ui.CodeToken, len(lines))
+	for i, line := range lines {
+		var row []ui.CodeToken
+		head, comment, hasComment := strings.Cut(line, "#")
+		for _, m := range codeBlockHighlightTokenRe.FindAllStringSubmatch(head, -1) {
+			if m[1] != "" {
+				row = append(row, ui.CodeToken{Class: "font-semibold text-primary", Text: m[0]})
+			} else {
+				row = append(row, ui.CodeToken{Text: m[0]})
+			}
+		}
+		if hasComment {
+			row = append(row, ui.CodeToken{Class: "text-muted-foreground italic", Text: "#" + comment})
+		}
+		out[i] = row
+	}
+	return out
+}
+```
+
 ### Highlighted lines
 
 The lines that matter are marked, and the numbers start where the file does.
@@ -296,6 +560,29 @@ defmodule MyAppWeb.CodeBlockHighlightedLines do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ codeBlockHighlightedLines() {
+	<div id="example" class="w-full max-w-xl p-6">
+		@ui.CodeBlock(ui.CodeBlockProps{
+			ID:             "code-block-marked",
+			Code:           codeBlockMarkedCode,
+			Title:          "counter.ex",
+			LineNumbers:    true,
+			StartLine:      12,
+			HighlightLines: []int{13},
+		})
+	</div>
+}
+
+const codeBlockMarkedCode = `def mount(_params, _session, socket) do
+  {:ok, assign(socket, :count, 0)}
+end`
+```
+
 ### Added and removed lines
 
 A plus or a minus at the start of a line marks it. Copy takes the new version.
@@ -325,6 +612,31 @@ defmodule MyAppWeb.CodeBlockDiff do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ codeBlockDiff() {
+	<div id="example" class="w-full max-w-xl p-6">
+		@ui.CodeBlock(ui.CodeBlockProps{
+			ID:          "code-block-diff",
+			Code:        codeBlockDiffCode,
+			Title:       "mix.exs",
+			Diff:        true,
+			LineNumbers: true,
+		})
+	</div>
+}
+
+const codeBlockDiffCode = ` defp deps do
+   [
+-    {:phoenix, "~> 1.7"},
++    {:phoenix, "~> 1.8"},
+   ]
+ end`
 ```
 
 ### Buttons in the header
@@ -381,6 +693,68 @@ defmodule MyAppWeb.CodeBlockActions do
 end
 ```
 
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openCodeBlockActions() Example { return &codeBlockActions{} }
+
+type codeBlockActions struct{ wrap bool }
+
+func (a *codeBlockActions) handle(e *Event) {
+	if e.Name == "wrap" {
+		a.wrap = !a.wrap
+	}
+}
+
+func (a *codeBlockActions) view() templ.Component { return codeBlockActionsView(a.wrap) }
+
+templ codeBlockWrapButton(id string, wrap bool) {
+	@ui.Button(ui.ButtonProps{
+		ID:      id,
+		Variant: "ghost",
+		Size:    "icon-xs",
+		Label:   "Wrap long lines",
+		Attrs: moja.Attrs(
+			templ.Attributes{"aria-pressed": strconv.FormatBool(wrap)},
+			moja.OnClick(moja.Post("wrap")),
+		),
+	}) {
+		@ui.Icon(ui.IconProps{Name: "text-wrap"})
+	}
+}
+
+const codeBlockActionsCode = `$ mix test
+Running ExUnit with seed: 48213, max_cases: 16
+
+  1) test an order without items is refused (Shop.OrdersTest)
+     Assertion with == failed, expected {:error, :no_items} and the function returned {:ok, order}
+
+Finished in 0.4 seconds
+42 tests, 1 failure`
+
+templ codeBlockActionsView(wrap bool) {
+	<div id="example" class="w-full max-w-xl p-6">
+		@ui.CodeBlock(ui.CodeBlockProps{
+			ID:      "code-block-actions",
+			Code:    codeBlockActionsCode,
+			Title:   "Terminal",
+			Icon:    "terminal",
+			Wrap:    wrap,
+			Actions: codeBlockWrapButton("code-block-wrap-toggle", wrap),
+		})
+	</div>
+}
+```
+
 ### Wrapping lines
 
 Long lines wrap instead of scrolling sideways.
@@ -412,6 +786,23 @@ defmodule MyAppWeb.CodeBlockWrap do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ codeBlockWrap() {
+	<div id="example" class="w-full max-w-xl p-6">
+		@ui.CodeBlock(ui.CodeBlockProps{
+			ID:    "code-block-wrap",
+			Code:  "The visit is booked for Tuesday morning. Please have someone at home between 9 and 11, and keep the meter box unlocked so that the technician can reach it.",
+			Title: "request.txt",
+			Wrap:  true,
+		})
+	</div>
+}
+```
+
 ### Maximum height
 
 A long file scrolls inside a fixed height.
@@ -440,6 +831,37 @@ defmodule MyAppWeb.CodeBlockHeight do
     """
   end
 end
+```
+
+```templ
+package main
+
+import (
+	"fmt"
+	"strings"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+templ codeBlockHeight() {
+	<div id="example" class="w-full max-w-xl p-6">
+		@ui.CodeBlock(ui.CodeBlockProps{
+			ID:          "code-block-height",
+			Code:        codeBlockHeightCode(),
+			Title:       "routes.ex",
+			LineNumbers: true,
+			MaxLines:    8,
+		})
+	</div>
+}
+
+func codeBlockHeightCode() string {
+	lines := make([]string, 30)
+	for i := range lines {
+		lines[i] = fmt.Sprintf(`get "/pages/%d", PageController, :show`, i+1)
+	}
+	return strings.Join(lines, "\n")
+}
 ```
 
 ### Show more
@@ -494,6 +916,60 @@ defmodule MyAppWeb.CodeBlockShowMore do
     """
   end
 end
+```
+
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openCodeBlockShowMore() Example { return &codeBlockShowMore{} }
+
+type codeBlockShowMore struct{ n int }
+
+func (s *codeBlockShowMore) tick(n int) { s.n = n }
+
+func (s *codeBlockShowMore) view() templ.Component { return codeBlockShowMoreView(s.n) }
+
+const codeBlockShowMoreCode = `defmodule Shop.Orders do
+  alias Shop.Repo
+
+  def place(customer, items) do
+    total = Enum.sum_by(items, & &1.price)
+
+    %Order{customer_id: customer.id, total: total}
+    |> Order.changeset(%{items: items})
+    |> Repo.insert()
+    |> notify()
+  end
+
+  defp notify({:ok, order}) do
+    Mailer.deliver(order)
+    {:ok, order}
+  end
+
+  defp notify(error), do: error
+end`
+
+templ codeBlockShowMoreView(tick int) {
+	<div id="example" data-tick={ strconv.Itoa(tick) } class="w-full max-w-xl p-6">
+		@ui.CodeBlock(ui.CodeBlockProps{
+			ID:          "code-block-more",
+			Code:        codeBlockShowMoreCode,
+			Title:       "orders.ex",
+			Icon:        "file-code",
+			LineNumbers: true,
+			MaxLines:    8,
+			Expandable:  true,
+		})
+	</div>
+}
 ```
 
 ### Text that streams in
@@ -563,6 +1039,70 @@ defmodule MyAppWeb.CodeBlockStreaming do
 end
 ```
 
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openCodeBlockStreaming() Example { return &codeBlockStreaming{} }
+
+type codeBlockStreaming struct {
+	n    int
+	from int
+}
+
+func (s *codeBlockStreaming) tick(n int) { s.n = n }
+
+func (s *codeBlockStreaming) handle(e *Event) {
+	if e.Name == "again" {
+		s.from = s.n
+	}
+}
+
+func (s *codeBlockStreaming) view() templ.Component {
+	length := (s.n - s.from + 1) * 45
+	runes := []rune(codeBlockStreamText)
+	done := length >= len(runes)
+	if length > len(runes) {
+		length = len(runes)
+	}
+	if length < 0 {
+		length = 0
+	}
+	return codeBlockStreamingView(string(runes[:length]), done)
+}
+
+const codeBlockStreamText = "defmodule Greeter do\n  @greetings ~w(Habari Hujambo Karibu)\n\n  def hello(name) do\n    greeting = Enum.random(@greetings)\n    \"#{greeting}, #{name}!\"\n  end\n\n  def goodbye(name) do\n    \"Kwaheri, #{name}!\"\n  end\nend"
+
+templ codeBlockStreamingView(code string, done bool) {
+	<div id="example" class="flex w-full max-w-xl flex-col items-start gap-3 p-6">
+		@ui.CodeBlock(ui.CodeBlockProps{
+			ID:          "code-block-streaming",
+			Class:       "w-full",
+			Code:        code,
+			Title:       "greeter.ex",
+			LineNumbers: true,
+			MaxLines:    8,
+			Streaming:   !done,
+		})
+		@ui.Button(ui.ButtonProps{
+			ID:       "code-block-again",
+			Variant:  "outline",
+			Size:     "sm",
+			Disabled: !done,
+			Attrs:    moja.OnClick(moja.Post("again")),
+		}) {
+			Play again
+		}
+	</div>
+}
+```
+
 ### Small text
 
 A smaller size for a side panel.
@@ -587,6 +1127,22 @@ defmodule MyAppWeb.CodeBlockSize do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ codeBlockSize() {
+	<div id="example" class="w-full max-w-sm p-6">
+		@ui.CodeBlock(ui.CodeBlockProps{
+			ID:   "code-block-size",
+			Code: "curl -s https://example.com/health",
+			Size: "sm",
+		})
+	</div>
+}
 ```
 
 ### Destructive
@@ -621,6 +1177,28 @@ defmodule MyAppWeb.CodeBlockDestructive do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ codeBlockDestructive() {
+	<div id="example" class="w-full max-w-xl p-6">
+		@ui.CodeBlock(ui.CodeBlockProps{
+			ID:      "code-block-destructive",
+			Code:    codeBlockDestructiveCode,
+			Title:   "The server did not start",
+			Icon:    "terminal",
+			Variant: "destructive",
+			Wrap:    true,
+		})
+	</div>
+}
+
+const codeBlockDestructiveCode = `** (DBConnection.ConnectionError) connection refused
+    (db_connection) lib/db_connection.ex:1141`
 ```
 
 ### In tabs
@@ -660,6 +1238,46 @@ defmodule MyAppWeb.CodeBlockTabs do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ codeBlockTabs() {
+	<div id="example" class="w-full max-w-xl p-6">
+		@ui.Tabs(ui.TabsProps{ID: "code-block-tabs", Value: "mix", Class: "gap-0 rounded-lg bg-muted/60"}) {
+			@ui.TabsList(ui.TabsListProps{
+				For:     "code-block-tabs",
+				Variant: "line",
+				Class:   "px-2",
+				Label:   "Ways to install",
+			}) {
+				@ui.TabsTrigger(ui.TabsTriggerProps{For: "code-block-tabs", Value: "mix"}) {
+					Mix
+				}
+				@ui.TabsTrigger(ui.TabsTriggerProps{For: "code-block-tabs", Value: "npm"}) {
+					npm
+				}
+			}
+			@ui.TabsContent(ui.TabsContentProps{For: "code-block-tabs", Value: "mix"}) {
+				@ui.CodeBlock(ui.CodeBlockProps{
+					ID:    "code-block-tab-mix",
+					Code:  "mix deps.get",
+					Class: "bg-transparent",
+				})
+			}
+			@ui.TabsContent(ui.TabsContentProps{For: "code-block-tabs", Value: "npm"}) {
+				@ui.CodeBlock(ui.CodeBlockProps{
+					ID:    "code-block-tab-npm",
+					Code:  "npm install",
+					Class: "bg-transparent",
+				})
+			}
+		}
+	</div>
+}
+```
+
 ### In a message
 
 A snippet sent as part of a conversation.
@@ -686,6 +1304,27 @@ defmodule MyAppWeb.CodeBlockMessage do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ codeBlockMessage() {
+	<div id="example" class="flex w-full max-w-md flex-col gap-2 p-6">
+		@ui.Bubble(ui.BubbleProps{Variant: "muted"}) {
+			@ui.BubbleContent(ui.BubbleContentProps{}) {
+				Run this and tell me what it prints.
+			}
+		}
+		@ui.CodeBlock(ui.CodeBlockProps{
+			ID:    "code-block-message",
+			Code:  "mix test --failed",
+			Title: "shell",
+		})
+	</div>
+}
+```
+
 ### Right to left
 
 The frame follows the page and the code itself stays left to right.
@@ -710,6 +1349,24 @@ defmodule MyAppWeb.CodeBlockRtl do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ codeBlockRTL() {
+	<div id="example" dir="rtl" class="w-full max-w-xl p-6">
+		<p class="mb-2 text-sm">Run this command:</p>
+		@ui.CodeBlock(ui.CodeBlockProps{
+			ID:    "code-block-rtl",
+			Code:  "mix phx.server",
+			Title: "Terminal",
+			Icon:  "terminal",
+		})
+	</div>
+}
 ```
 
 ## About
@@ -809,6 +1466,53 @@ area takes focus, so a keyboard can reach it.
 | --- | --- | --- |
 | `actions` |  | Buttons before the copy button. |
 | `footer` |  | Content below the code. |
+
+## API Reference (Go)
+
+### `ui.CodeBlock`
+
+`CodeBlock(p CodeBlockProps)`
+
+CodeBlock renders escaped code with optional line numbers, diff marks, server-side syntax highlighting, and a copy button.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `ID` | `string` | ID is required by the script. |
+| `Code` | `string` | The code, as plain text. |
+| `Language` | `string` | Shown beside the title and given to `highlight`. |
+| `Title` | `string` | A name for the block, such as a file name. |
+| `Icon` | `string` |  |
+| `LineNumbers` | `bool` | Numbers the lines. They are not copied. |
+| `StartLine` | `int` | The number of the first line. |
+| `HighlightLines` | `[]int` | The lines to mark, by the number shown: numbers and ranges, `[2, 6..10]`. |
+| `Diff` | `bool` | Reads `+`, `-` or a space at the start of each line as added, removed or neither. |
+| `Wrap` | `bool` | Breaks long lines instead of scrolling sideways. |
+| `MaxLines` | `int` | The height, in lines. The rest scrolls, or waits behind `expandable`. |
+| `Expandable` | `bool` |  |
+| `Streaming` | `bool` | The text is still coming in: a caret, `aria-busy`, and the end stays in view. |
+| `Size` | `string` | default or sm. |
+| `Variant` | `string` | default or destructive. |
+| `Lines` | `[][]CodeToken` |  |
+| `Highlight` | `func(code, language string) [][]CodeToken` |  |
+| `HideCopy` | `bool` | HideCopy hides the copy button (shown by default). |
+| `CopyLabel` | `string` | The copy button's name. Defaults to the translated "Copy code". |
+| `CopiedText` | `string` | Announced after a copy. Defaults to the translated "Code copied". |
+| `FailedText` | `string` | Announced when the copy fails. Defaults to the translated "Could not copy". |
+| `MoreLabel` | `string` | The button that opens the block. Defaults to the translated "Show more". |
+| `LessLabel` | `string` | The button that closes it again. Defaults to the translated "Show less". |
+| `Actions` | `templ.Component` | Buttons before the copy button. |
+| `Footer` | `templ.Component` | Content below the code. |
+| `Class` | `string` | More classes. They win over its own. |
+| `Attrs` | `templ.Attributes` | More attributes of the element, such as `hx-get`. |
+
+### `ui.CodeToken`
+
+CodeToken is one escaped piece of text with an optional CSS class.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `Class` | `string` | More classes. They win over its own. |
+| `Text` | `string` |  |
 
 ## Keyboard
 

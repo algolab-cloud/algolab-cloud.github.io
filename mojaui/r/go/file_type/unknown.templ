@@ -1,0 +1,40 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ fileTypeUnknown() {
+	<dl id="example" class="grid gap-4 text-sm">
+		<div class="flex items-center gap-4">
+			<dt class="flex w-44 items-center gap-4">
+				@ui.FileType(ui.FileTypeProps{Name: "scan", Type: "image/png", Size: "lg"})
+				scan
+			</dt>
+			<dd class="text-muted-foreground"><code>image/png</code></dd>
+		</div>
+		<div class="flex items-center gap-4">
+			<dt class="flex w-44 items-center gap-4">
+				@ui.FileType(ui.FileTypeProps{
+					Name: "report",
+					Type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+					Size: "lg",
+				})
+				report
+			</dt>
+			<dd class="text-muted-foreground"><code>…spreadsheetml.sheet</code></dd>
+		</div>
+		<div class="flex items-center gap-4">
+			<dt class="flex w-44 items-center gap-4">
+				@ui.FileType(ui.FileTypeProps{Name: "backup.q3x", Size: "lg", Label: "Unknown file"})
+				backup.q3x
+			</dt>
+			<dd class="text-muted-foreground">no type</dd>
+		</div>
+		<div class="flex items-center gap-4">
+			<dt class="flex w-44 items-center gap-4">
+				@ui.FileType(ui.FileTypeProps{Size: "lg"})
+				no name
+			</dt>
+			<dd class="text-muted-foreground">no type</dd>
+		</div>
+	</dl>
+}

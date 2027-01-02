@@ -1,0 +1,30 @@
+package main
+
+import (
+	"fmt"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+templ scrollAreaEdges() {
+	<div id="example" class="grid w-full max-w-md gap-6">
+		@ui.ScrollArea(ui.ScrollAreaProps{
+			ID: "example-rows", Edges: "shadow", Class: "h-48 rounded-md border", Label: "Orders",
+		}) {
+			<ul class="divide-y px-4 text-sm">
+				for n := 1040; n <= 1056; n++ {
+					<li class="py-2">{ fmt.Sprintf("Order %v", n) }</li>
+				}
+			</ul>
+		}
+		@ui.ScrollArea(ui.ScrollAreaProps{
+			ID: "example-row", Orientation: "horizontal", Edges: "shadow", Scrollbar: "none", Label: "Villages",
+		}) {
+			<ul class="flex w-max gap-6 px-2 py-3 text-sm">
+				for n := 1; n <= 16; n++ {
+					<li>{ fmt.Sprintf("Village %v", n) }</li>
+				}
+			</ul>
+		}
+	</div>
+}

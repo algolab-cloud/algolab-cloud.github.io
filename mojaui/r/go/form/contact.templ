@@ -1,0 +1,90 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"context"
+	"net/url"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openFormContact() Example { return &formContact{} }
+
+type formContact struct {
+	name, message string
+	sent          bool
+	form          url.Values
+	submitted     bool
+}
+
+func (f *formContact) handle(e *Event) {
+	f.name = e.get("contact[name]")
+	f.message = e.get("contact[message]")
+	f.form = e.Form
+	switch e.Name {
+	case "validate":
+		f.submitted = false
+		f.sent = false
+	case "send":
+		f.submitted = true
+		if len(f.errors(e.ctx, true)) == 0 {
+			f.name, f.message = "", ""
+			f.form = nil
+			f.submitted = false
+			f.sent = true
+		} else {
+			f.sent = false
+		}
+	}
+}
+
+func (f *formContact) errors(ctx context.Context, all bool) map[string][]string {
+	errs := map[string][]string{}
+	used := func(name string) bool { return all || f.submitted || moja.Used(f.form, name) }
+	if used("contact[name]") && f.name == "" {
+		errs["name"] = []string{"can't be blank"}
+	}
+	if used("contact[message]") && f.message == "" {
+		errs["message"] = []string{"can't be blank"}
+	}
+	return errs
+}
+
+templ (f *formContact) view() {
+	{{
+		errs := f.errors(ctx, false)
+		name := ui.FieldProps{
+			ID: "contact_name", Name: "contact[name]", Value: f.name,
+			Label: "Name", Errors: errs["name"],
+		}
+		message := ui.FieldProps{
+			ID: "contact_message", Name: "contact[message]", Value: f.message,
+			Label: "Message", Errors: errs["message"],
+		}
+	}}
+	<div id="example" class="w-full max-w-sm p-6">
+		<form
+			id="form-contact"
+			{ moja.On("change", moja.Post("validate"))... }
+			{ moja.On("submit", moja.Post("send"))... }
+			class="grid gap-6"
+		>
+			@ui.Field(name) {
+				@ui.Input(ui.InputProps{Control: name.Control(), Attrs: templ.Attributes{"autocomplete": "name"}})
+			}
+			@ui.Field(message) {
+				@ui.Textarea(ui.TextareaProps{Control: message.Control(), Attrs: templ.Attributes{"rows": "4"}})
+			}
+			@ui.Button(ui.ButtonProps{Type: "submit"}) {
+				Send message
+			}
+			if f.sent {
+				<p role="status" class="text-sm text-muted-foreground">
+					Message sent.
+				</p>
+			}
+		</form>
+	</div>
+}

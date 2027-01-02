@@ -1,0 +1,22 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ commandRTL() {
+	<div id="example" dir="rtl" class="w-full max-w-md p-6">
+		@ui.Command(ui.CommandProps{ID: "command-rtl", Class: "rounded-lg border shadow-md"}) {
+			@ui.CommandInput(ui.CommandInputProps{For: "command-rtl"})
+			@ui.CommandEmpty(ui.CommandPartProps{For: "command-rtl"})
+			@ui.CommandList(ui.CommandPartProps{For: "command-rtl"}) {
+				@ui.CommandGroup(ui.CommandGroupProps{For: "command-rtl", Key: "suggestions", Heading: "Suggestions"}) {
+					@ui.CommandItem(ui.CommandItemProps{For: "command-rtl", Value: "calendar", Icon: "calendar"}) {
+						Calendar
+					}
+					@ui.CommandItem(ui.CommandItemProps{For: "command-rtl", Value: "billing", Icon: "credit-card"}) {
+						Billing
+					}
+				}
+			}
+		}
+	</div>
+}

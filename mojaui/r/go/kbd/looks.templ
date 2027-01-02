@@ -1,0 +1,42 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+func openKbdLooks() Example { return &kbdLooks{} }
+
+type kbdLooks struct {
+	held bool
+}
+
+func (k *kbdLooks) handle(e *Event) {
+	if key := e.get("key"); key == "k" || key == "K" {
+		k.held = e.Name == "down"
+	}
+}
+
+templ (k *kbdLooks) view() {
+	<div
+		id="example"
+		class="grid justify-items-center gap-5"
+		phx-window-keydown="down"
+		phx-window-keyup="up"
+	>
+		for _, variant := range []string{"default", "outline", "raised"} {
+			<div class="flex items-center gap-3">
+				for _, size := range []string{"sm", "default", "lg"} {
+					@ui.Kbd(ui.KbdProps{Variant: variant, Size: size}) {
+						Esc
+					}
+				}
+			</div>
+		}
+		<p class="flex items-center gap-2 text-sm">
+			Hold
+			@ui.Kbd(ui.KbdProps{Variant: "raised", Size: "lg", Pressed: k.held, Attrs: templ.Attributes{"id": "example-key"}}) {
+				K
+			}
+		</p>
+	</div>
+}

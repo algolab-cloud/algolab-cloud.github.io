@@ -1,0 +1,43 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"fmt"
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openAccordionTick() Example { return &accordionTick{} }
+
+type accordionTick struct{ count int }
+
+func (a *accordionTick) tick(n int) { a.count = n }
+
+templ (a *accordionTick) view() {
+	{{ props := ui.AccordionProps{ID: "accordion-tick", Type: "single", Class: "w-full max-w-lg"} }}
+	{{ grp := props.Group() }}
+	<div id="example" class="p-6" data-tick={ strconv.Itoa(a.count) }>
+		@ui.Accordion(props) {
+			@ui.AccordionItem(ui.AccordionItemProps{AccordionGroup: grp, Value: "counter"}) {
+				@ui.AccordionTrigger(ui.AccordionTriggerProps{}) {
+					A counter the server updates
+				}
+				@ui.AccordionContent(ui.PartProps{}) {
+					<p id="accordion-tick-count">
+						{ fmt.Sprintf("Server updates: %v", a.count) }
+					</p>
+				}
+			}
+			@ui.AccordionItem(ui.AccordionItemProps{AccordionGroup: grp, Value: "static"}) {
+				@ui.AccordionTrigger(ui.AccordionTriggerProps{}) {
+					A section that never changes
+				}
+				@ui.AccordionContent(ui.PartProps{}) {
+					Open this one: the first closes by itself.
+				}
+			}
+		}
+	</div>
+}

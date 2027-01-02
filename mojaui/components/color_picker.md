@@ -48,10 +48,68 @@ defmodule MyAppWeb.ColorPickerBasic do
 end
 ```
 
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openColorPickerBasic() Example { return &colorPickerBasic{value: "#2f7fb8"} }
+
+type colorPickerBasic struct{ value string }
+
+func (c *colorPickerBasic) handle(e *Event) {
+	if e.Name == "colour" {
+		c.value = e.get("value")
+	}
+}
+
+templ (c *colorPickerBasic) view() {
+	<div id="example" class="flex flex-wrap items-center gap-4">
+		@ui.ColorPicker(ui.ColorPickerProps{
+			Control:  ui.Control{ID: "accent", Value: c.value},
+			Swatches: colorPickerBasicSwatches,
+			Label:    "Accent colour",
+			OnChange: moja.Post("colour"),
+		})
+		@ui.ColorPicker(ui.ColorPickerProps{
+			Control:  ui.Control{ID: "small", Value: c.value},
+			Trigger:  "swatch",
+			Size:     "sm",
+			Label:    "The same, as a square",
+			OnChange: moja.Post("colour"),
+		})
+		<p class="text-sm text-muted-foreground">
+			On the server:
+			<code id="example-kept" class="text-foreground">{ c.value }</code>
+		</p>
+	</div>
+}
+
+var colorPickerBasicSwatches = []ui.ColorSwatch{
+	{Color: "#dc4c3e"},
+	{Color: "#e08a2e"},
+	{Color: "#3f9a5c"},
+	{Color: "#2f7fb8"},
+	{Color: "#6a5acd"},
+	{Color: "#1f2933"},
+}
+```
+
 ## Installation
 
 ```bash
 mix moja_ui.add color_picker
+```
+
+Go:
+
+```bash
+go get github.com/algolab-cloud/mojaui/go@main
 ```
 
 ## Usage
@@ -119,6 +177,37 @@ defmodule MyAppWeb.ColorPickerInline do
     """
   end
 end
+```
+
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openColorPickerInline() Example { return &colorPickerInline{} }
+
+type colorPickerInline struct{ count int }
+
+func (c *colorPickerInline) tick(n int) { c.count = n }
+
+templ (c *colorPickerInline) view() {
+	<div id="example" data-tick={ strconv.Itoa(c.count) }>
+		@ui.ColorPicker(ui.ColorPickerProps{
+			Control:  ui.Control{ID: "inline", Value: "rgb(47 127 184 / 90%)"},
+			Variant:  "inline",
+			Format:   "rgb",
+			Alpha:    true,
+			Contrast: "#ffffff",
+			Label:    "Colour of the text",
+		})
+	</div>
+}
 ```
 
 ### In a form
@@ -197,6 +286,87 @@ defmodule MyAppWeb.ColorPickerForm do
 end
 ```
 
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"fmt"
+	"net/url"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openColorPickerForm() Example { return &colorPickerForm{} }
+
+type colorPickerForm struct {
+	colour, saved string
+	submitted     bool
+	used          url.Values
+}
+
+func (c *colorPickerForm) handle(e *Event) {
+	c.used = e.Form
+	switch e.Name {
+	case "change":
+		c.colour = e.get("shop[colour]")
+		c.saved = ""
+	case "save":
+		c.colour = e.get("shop[colour]")
+		c.submitted = true
+		if ui.ColorValid(c.colour) && ui.ColorContrast(c.colour, "#ffffff") >= 4.5 {
+			c.saved = ui.ColorToHex(c.colour)
+		} else {
+			c.saved = ""
+		}
+	}
+}
+
+templ (c *colorPickerForm) view() {
+	{{
+		field := ui.FieldProps{
+			ID:          "shop_colour",
+			Name:        "shop[colour]",
+			Value:       c.colour,
+			Label:       "Colour of the shop",
+			Description: "Your name stands on it in white.",
+		}
+		if c.submitted || moja.Used(c.used, "shop[colour]") {
+			if !ui.ColorValid(c.colour) {
+				field.Errors = []string{"can't be blank"}
+			} else if ui.ColorContrast(c.colour, "#ffffff") < 4.5 {
+				field.Errors = []string{"is invalid"}
+			}
+		}
+	}}
+	<div id="example" class="w-full max-w-sm">
+		<form
+			id="example-form"
+			{ moja.On("change", moja.Post("change"))... }
+			{ moja.On("submit", moja.Post("save"))... }
+			class="grid gap-6"
+		>
+			@ui.Field(field) {
+				@ui.ColorPicker(ui.ColorPickerProps{
+					Control:  field.Control(),
+					Contrast: "#ffffff",
+				})
+			}
+			@ui.Button(ui.ButtonProps{Type: "submit", Class: "w-fit"}) {
+				Save
+			}
+			if c.saved != "" {
+				<p id="example-saved" role="status" class="text-sm font-medium">
+					{ fmt.Sprintf("Saved: %v", c.saved) }
+				</p>
+			}
+		</form>
+	</div>
+}
+```
+
 ### Only given colours
 
 With no parts the swatches stay, each with a name of its own.
@@ -250,6 +420,56 @@ defmodule MyAppWeb.ColorPickerSwatches do
 end
 ```
 
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openColorPickerSwatches() Example { return &colorPickerSwatches{value: "oklch(0.62 0.13 150)"} }
+
+type colorPickerSwatches struct{ value string }
+
+func (c *colorPickerSwatches) handle(e *Event) {
+	if e.Name == "label" {
+		if v := e.get("value"); ui.ColorValid(v) {
+			c.value = v
+		}
+	}
+}
+
+templ (c *colorPickerSwatches) view() {
+	{{
+		swatches := []ui.ColorSwatch{
+			{Name: "Coral", Color: "oklch(0.68 0.17 25)"},
+			{Name: "Sand", Color: "oklch(0.8 0.1 85)"},
+			{Name: "Leaf", Color: "oklch(0.62 0.13 150)"},
+			{Name: "Lake", Color: "oklch(0.6 0.12 235)"},
+			{Name: "Plum", Color: "oklch(0.5 0.14 320)"},
+		}
+	}}
+	<div id="example" class="grid gap-4">
+		@ui.ColorPicker(ui.ColorPickerProps{
+			Control:  ui.Control{ID: "label-colour", Value: c.value},
+			Variant:  "inline",
+			Parts:    []string{},
+			Swatches: swatches,
+			Class:    "w-auto",
+			Label:    "Colour of the label",
+			OnChange: moja.Post("label"),
+		})
+		<p class="flex items-center gap-2 text-sm">
+			<span class="size-3 rounded-full" style={ templ.SafeCSS("background: " + c.value) }></span>
+			Deliveries
+		</p>
+	</div>
+}
+```
+
 ### Formats and sizes
 
 One format takes the choice away. Paste a colour in any of the four.
@@ -297,6 +517,39 @@ defmodule MyAppWeb.ColorPickerFormats do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ colorPickerFormats() {
+	{{ value := "oklch(0.6 0.12 235)" }}
+	<div id="example" class="flex flex-wrap items-start gap-8">
+		@ui.ColorPicker(ui.ColorPickerProps{
+			Control: ui.Control{ID: "only-oklch", Value: value},
+			Variant: "inline",
+			Size:    "sm",
+			Format:  "oklch",
+			Formats: []string{},
+			Label:   "Small, only OKLCH",
+		})
+		@ui.ColorPicker(ui.ColorPickerProps{
+			Control: ui.Control{ID: "large", Value: value},
+			Variant: "inline",
+			Size:    "lg",
+			Format:  "hsl",
+			Formats: []string{"hex", "hsl"},
+			Parts:   []string{"area", "sliders", "text"},
+			Label:   "Large, hex or HSL",
+		})
+		@ui.ColorPicker(ui.ColorPickerProps{
+			Control: ui.Control{ID: "off", Value: value, Disabled: true},
+			Label:   "Disabled",
+		})
+	</div>
+}
 ```
 
 ### Value set by the server
@@ -366,6 +619,66 @@ defmodule MyAppWeb.ColorPickerServerValue do
 end
 ```
 
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openColorPickerServerValue() Example { return &colorPickerServerValue{value: "#1d5c8a"} }
+
+type colorPickerServerValue struct {
+	value   string
+	answers int
+}
+
+func (c *colorPickerServerValue) handle(e *Event) {
+	switch e.Name {
+	case "change":
+		c.answers++
+		val := e.get("brand")
+		if ui.ColorValid(val) && ui.ColorContrast(val, "#ffffff") >= 4.5 {
+			c.value = val
+		}
+	case "set":
+		c.value = e.get("to")
+	}
+}
+
+templ (c *colorPickerServerValue) view() {
+	<div id="example" class="grid gap-4">
+		<form id="example-form" { moja.On("change", moja.Post("change"))... }>
+			@ui.ColorPicker(ui.ColorPickerProps{
+				Control: ui.Control{ID: "brand-colour", Name: "brand", Value: c.value},
+				Variant: "inline",
+				Formats: []string{},
+				Label:   "Colour of the brand",
+				Attrs:   templ.Attributes{"data-moja-controlled": true},
+			})
+		</form>
+		<div class="flex items-center gap-3">
+			@ui.Button(ui.ButtonProps{
+				Variant: "outline", Size: "sm",
+				Attrs: moja.Attrs(moja.OnClick(moja.Post("set")), templ.Attributes{"phx-value-to": "#1e6b3a"}),
+			}) {
+				Set green
+			}
+			<p class="text-sm text-muted-foreground">
+				On the server:
+				<code id="example-kept" class="text-foreground">{ c.value }</code>
+				<span id="example-answers" class="sr-only">{ strconv.Itoa(c.answers) }</span>
+			</p>
+		</div>
+	</div>
+}
+```
+
 ### Right to left
 
 The parts change sides. The area and the sliders keep their direction.
@@ -390,6 +703,28 @@ defmodule MyAppWeb.ColorPickerRtl do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ colorPickerRTL() {
+	{{ value := "#8a4fbf" }}
+	<div id="example" dir="rtl" lang="ar" class="grid justify-items-start gap-6">
+		@ui.ColorPicker(ui.ColorPickerProps{
+			Control: ui.Control{ID: "rtl-colour", Value: value},
+			Label:   "لون الخلفية",
+		})
+		@ui.ColorPicker(ui.ColorPickerProps{
+			Control: ui.Control{ID: "rtl-inline", Value: value},
+			Variant: "inline",
+			Alpha:   true,
+			Label:   "لون الخط",
+		})
+	</div>
+}
 ```
 
 ## About
@@ -461,6 +796,66 @@ programs for colours.
 | `target` | `any` | `nil` | `phx-target` for `on_change`. |
 | `class` | `any` | `nil` | Merged onto the button, or onto the panel in the page. |
 | `rest` | `global` | `—` | Spread on the root: `aria-*`, `data-*`. |
+
+## API Reference (Go)
+
+### `ui.ColorPicker`
+
+`ColorPicker(p ColorPickerProps)`
+
+ColorPicker is a field for a colour: an area and sliders to drag, a text field, and swatches.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `Control.ID` | `string` | Control.ID is the hidden input's id: a Label's For names it. |
+| `Control.Name` | `string` | The name of the field in the form. |
+| `Control.Value` | `string` | The value it shows. |
+| `Control.DescribedBy` | `string` | DescribedBy holds the ids of the description and of the error. |
+| `Control.Invalid` | `bool` | Whether the value is wrong. |
+| `Control.Disabled` | `bool` | Whether it is switched off. |
+| `Variant` | `string` | popover (default) or inline. |
+| `Trigger` | `string` | button (default) or swatch. |
+| `Size` | `string` | sm, default or lg. |
+| `Format` | `string` | hex (default), rgb, hsl or oklch. |
+| `Formats` | `[]string` | Formats lists selectable formats. Nil defaults to all four; an empty slice hides the selector. |
+| `Alpha` | `bool` | Alpha adds an opacity slider. |
+| `Parts` | `[]string` | Parts lists visible panel parts: area, sliders, text, eyedropper. Nil defaults to all four; an empty slice leaves only Swatches. |
+| `Swatches` | `[]ColorSwatch` | Swatches are preset colours. |
+| `Contrast` | `string` | Contrast is a background colour to check WCAG text contrast against. |
+| `Placeholder` | `string` | Placeholder shows on the button when no colour is chosen. |
+| `Label` | `string` | Label is the accessible name when outside a Field. |
+| `Side` | `string` | bottom (default), top, right or left. |
+| `Align` | `string` | start (default), center or end. |
+| `OnChange` | `moja.JS` | OnChange runs when the colour changes, with id and value. |
+| `Class` | `string` | Class goes to the trigger button (popover) or panel (inline), Attrs to root. |
+| `Attrs` | `templ.Attributes` | More attributes of the element, such as `hx-get`. |
+
+### `ui.ColorSwatch`
+
+ColorSwatch is one preset colour button in a ColorPicker.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `Name` | `string` | Name is the accessible label and title; defaults to Color when empty. |
+| `Color` | `string` |  |
+
+### `ui.ColorValid`
+
+`ColorValid(text string) bool`
+
+ColorValid reports whether text is a colour in hex, rgb(), hsl() or oklch().
+
+### `ui.ColorToHex`
+
+`ColorToHex(text string) string`
+
+ColorToHex converts any supported colour string to #rrggbb (or #rrggbbaa when not opaque), or returns "" when text is not a valid colour.
+
+### `ui.ColorContrast`
+
+`ColorContrast(color, on string) float64`
+
+ColorContrast returns the WCAG contrast ratio (1 to 21) between color and on, or 0 if either is not a valid colour.
 
 ## Keyboard
 

@@ -48,10 +48,91 @@ defmodule MyAppWeb.SwapBasic do
 end
 ```
 
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openSwapBasic() Example { return &swapBasic{} }
+
+type swapBasic struct {
+	step int
+}
+
+func (s *swapBasic) handle(e *Event) {
+	if e.Name == "next" {
+		s.step = (s.step + 1) % 3
+	}
+}
+
+templ (s *swapBasic) view() {
+	{{
+		btnLabel := "Close"
+		swapVal := "open"
+		if s.step == 0 {
+			btnLabel = "Open"
+			swapVal = "closed"
+		}
+	}}
+	<div id="example" class="grid justify-items-start gap-5">
+		@ui.Button(ui.ButtonProps{
+			Variant: "outline",
+			Size:    "icon",
+			Label:   btnLabel,
+			Attrs:   moja.OnClick(moja.Post("next")),
+		}) {
+			@ui.Swap(ui.SwapProps{
+				Value: swapVal,
+				Items: []ui.SwapItem{
+					{Value: "closed", Content: ui.Icon(ui.IconProps{Name: "plus"})},
+					{Value: "open", Content: ui.Icon(ui.IconProps{Name: "x"})},
+				},
+			})
+		}
+		<p role="status" class="text-sm font-medium">
+			@ui.Swap(ui.SwapProps{
+				ID:     "example-words",
+				Value:  strconv.Itoa(s.step),
+				Effect: "slide",
+				Align:  "start",
+				Items: []ui.SwapItem{
+					{Value: "0", Content: swapText("Order received")},
+					{Value: "1", Content: swapText("Being packed")},
+					{Value: "2", Content: swapText("On its way")},
+				},
+			})
+		</p>
+		@ui.Button(ui.ButtonProps{
+			Size:  "sm",
+			Attrs: moja.OnClick(moja.Post("next")),
+		}) {
+			Next step
+		}
+	</div>
+}
+
+templ swapText(s string) {
+	{ s }
+}
+```
+
 ## Installation
 
 ```bash
 mix moja_ui.add swap
+```
+
+Go:
+
+```bash
+go get github.com/algolab-cloud/mojaui/go@main
 ```
 
 ## Usage
@@ -118,6 +199,34 @@ A `button` has this built in for its own states: see its `state`.
 | Slot | Attributes | Description |
 | --- | --- | --- |
 | `item` (Required) | `value`, `class` | One content. |
+
+## API Reference (Go)
+
+### `ui.Swap`
+
+`Swap(p SwapProps)`
+
+Swap displays one of several contents in a fixed-size cell with a transition.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `ID` | `string` | The id of the element. |
+| `Value` | `string` | Value selects which item is shown. Must match one of Items. |
+| `Effect` | `string` | scale (default), fade or slide. |
+| `Align` | `string` | center (default), start or end. |
+| `Items` | `[]SwapItem` |  |
+| `Class` | `string` | More classes. They win over its own. |
+| `Attrs` | `templ.Attributes` | More attributes of the element, such as `hx-get`. |
+
+### `ui.SwapItem`
+
+SwapItem is one content in a Swap.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `Value` | `string` |  |
+| `Class` | `string` | More classes. They win over its own. |
+| `Content` | `templ.Component` |  |
 
 ## Keyboard
 

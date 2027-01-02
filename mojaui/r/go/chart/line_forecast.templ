@@ -1,0 +1,101 @@
+package main
+
+import (
+	"context"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+templ chartLineForecast() {
+	{{
+		months := chartMonths(ctx, 8)
+		answered := []any{420, 510, 468, 590, 640, 702, nil, nil}
+		expected := []any{nil, nil, nil, nil, nil, 702, 745, 790}
+		rows := make([][]any, len(months))
+		for i, m := range months {
+			rows[i] = []any{m, answered[i], expected[i]}
+		}
+		desc := "Calls answered, and what we expect"
+		opts := map[string]any{
+			"tooltip": map[string]any{"trigger": "axis"},
+			"legend":  map[string]any{"show": false},
+			"grid":    map[string]any{"left": 16, "right": 16, "top": 12, "bottom": 0},
+			"xAxis":   map[string]any{"type": "category", "data": months, "boundaryGap": false, "axisLine": map[string]any{"show": false}},
+			"yAxis":   map[string]any{"type": "value", "splitNumber": 3, "axisLabel": map[string]any{"show": false}},
+			"series": []map[string]any{
+				{
+					"name":      "Answered",
+					"type":      "line",
+					"data":      answered,
+					"symbol":    "none",
+					"lineStyle": map[string]any{"width": 2},
+				},
+				{
+					"name":      "Expected",
+					"type":      "line",
+					"data":      expected,
+					"symbol":    "none",
+					"color":     "var(--chart-1)",
+					"lineStyle": map[string]any{"width": 2, "type": "dashed"},
+				},
+			},
+		}
+	}}
+	@chartCard(
+		"Line with a forecast",
+		desc,
+		"About 790 calls expected in August.",
+		ui.ChartProps{
+			ID:      "example-chart",
+			Class:   "h-56",
+			Label:   desc,
+			Headers: []string{"Month", "Answered", "Expected"},
+			Rows:    rows,
+			Options: opts,
+		},
+	)
+}
+
+func chartMonths(ctx context.Context, n int) []string {
+	all := []string{
+		"Jan",
+		"Feb",
+		"Mar",
+		"Apr",
+		"May",
+		"Jun",
+		"Jul",
+		"Aug",
+		"Sep",
+		"Oct",
+		"Nov",
+		"Dec",
+	}
+	if n > len(all) {
+		n = len(all)
+	}
+	return all[:n]
+}
+
+templ chartCard(title, description, footer string, props ui.ChartProps) {
+	<div id="example" class="w-full max-w-xl p-6">
+		@ui.Card(ui.CardProps{}) {
+			@ui.CardHeader(ui.PartProps{}) {
+				@ui.CardTitle(ui.CardTitleProps{}) {
+					{ title }
+				}
+				@ui.CardDescription(ui.PartProps{}) {
+					{ description }
+				}
+			}
+			@ui.CardContent(ui.PartProps{}) {
+				@ui.Chart(props)
+			}
+			if footer != "" {
+				@ui.CardFooter(ui.PartProps{Class: "text-sm"}) {
+					{ footer }
+				}
+			}
+		}
+	</div>
+}

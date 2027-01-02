@@ -1,0 +1,31 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ statFramed() {
+	<div id="example" class="w-full p-6">
+		@ui.StatBand(ui.StatBandProps{ID: "example-band", Cols: 3, Framed: true}) {
+			@ui.Stat(ui.StatProps{
+				Label:    "Revenue",
+				Prefix:   "TZS",
+				Value:    "4,210,000",
+				Delta:    "8%",
+				DeltaDir: "up",
+			})
+			@ui.Stat(ui.StatProps{
+				Label:     "Refunds",
+				Prefix:    "TZS",
+				Value:     "120,000",
+				Delta:     "2%",
+				DeltaDir:  "up",
+				DeltaGood: "down",
+				Tone:      "alert",
+			})
+			@ui.Stat(ui.StatProps{
+				Label: "Average call",
+				Value: "3.4",
+				Unit:  "min",
+			})
+		}
+	</div>
+}

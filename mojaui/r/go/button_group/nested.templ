@@ -1,0 +1,34 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ buttonGroupNested() {
+	<div id="example" class="p-6">
+		@ui.ButtonGroup(ui.ButtonGroupProps{Label: "Toolbar", Attrs: templ.Attributes{"id": "group-nested"}}) {
+			@ui.ButtonGroup(ui.ButtonGroupProps{}) {
+				@ui.Button(ui.ButtonProps{Variant: "outline", Size: "icon", Label: "Add"}) {
+					@ui.Icon(ui.IconProps{Name: "plus"})
+				}
+			}
+			@ui.ButtonGroup(ui.ButtonGroupProps{}) {
+				@ui.Input(ui.InputProps{
+					Attrs: templ.Attributes{
+						"placeholder": "Search…",
+						"aria-label":  "Search",
+					},
+				})
+				@ui.Button(ui.ButtonProps{Variant: "outline", Size: "icon", Label: "Search"}) {
+					@ui.Icon(ui.IconProps{Name: "search"})
+				}
+			}
+			@ui.ButtonGroup(ui.ButtonGroupProps{}) {
+				@ui.Button(ui.ButtonProps{Variant: "outline", Size: "icon", Label: "Previous"}) {
+					@ui.Icon(ui.IconProps{Name: "arrow-left"})
+				}
+				@ui.Button(ui.ButtonProps{Variant: "outline", Size: "icon", Label: "Next"}) {
+					@ui.Icon(ui.IconProps{Name: "arrow-right"})
+				}
+			}
+		}
+	</div>
+}

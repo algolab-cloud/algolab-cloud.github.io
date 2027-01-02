@@ -35,10 +35,42 @@ defmodule MyAppWeb.FieldInput do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ fieldInput() {
+	{{
+		name := ui.FieldProps{ID: "field-input-name", Name: "field-input-name", Label: "Full name"}
+		phone := ui.FieldProps{
+			ID:          "field-input-phone",
+			Name:        "field-input-phone",
+			Label:       "Phone number",
+			Description: "We send your receipt here.",
+		}
+	}}
+	<div id="example" class="grid w-full max-w-sm gap-6 p-6">
+		@ui.Field(name) {
+			@ui.Input(ui.InputProps{Control: name.Control(), Attrs: templ.Attributes{"autocomplete": "name"}})
+		}
+		@ui.Field(phone) {
+			@ui.Input(ui.InputProps{Control: phone.Control(), Type: "tel"})
+		}
+	</div>
+}
+```
+
 ## Usakinishaji
 
 ```bash
 mix moja_ui.add field
+```
+
+Go:
+
+```bash
+go get github.com/algolab-cloud/mojaui/go@main
 ```
 
 ## Matumizi
@@ -93,6 +125,28 @@ defmodule MyAppWeb.FieldTextarea do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ fieldTextarea() {
+	{{
+		msg := ui.FieldProps{
+			ID:          "field-textarea",
+			Name:        "field-textarea",
+			Label:       "What happened?",
+			Description: "A few sentences are enough.",
+		}
+	}}
+	<div id="example" class="grid w-full max-w-sm gap-6 p-6">
+		@ui.Field(msg) {
+			@ui.Textarea(ui.TextareaProps{Control: msg.Control(), Attrs: templ.Attributes{"rows": "4"}})
+		}
+	</div>
+}
+```
+
 ### Orodha
 
 Orodha ya chaguo yenye lebo.
@@ -128,6 +182,28 @@ defmodule MyAppWeb.FieldSelect do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ fieldSelect() {
+	{{ department := ui.FieldProps{ID: "field-select", Name: "field-select", Label: "Department"} }}
+	<div id="example" class="grid w-full max-w-sm gap-6 p-6">
+		@ui.Field(department) {
+			@ui.Select(ui.SelectProps{
+				Control:     department.Control(),
+				Placeholder: "Choose one",
+				Options: []ui.SelectOption{
+					{Label: "Sales", Value: "sales"},
+					{Label: "Support", Value: "support"},
+				},
+			})
+		}
+	</div>
+}
+```
+
 ### Kitelezi
 
 Kitelezi chenye lebo na maelezo.
@@ -155,6 +231,28 @@ defmodule MyAppWeb.FieldSlider do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ fieldSlider() {
+	{{
+		ring := ui.FieldProps{
+			ID:          "field-slider",
+			Name:        "field-slider",
+			Label:       "Ring time",
+			Description: "Seconds before the next person is rung.",
+		}
+	}}
+	<div id="example" class="grid w-full max-w-sm gap-6 p-6">
+		@ui.Field(ring) {
+			@ui.Slider(ui.SliderProps{Control: ring.Control(), Min: new(5.0), Max: new(60.0), Step: 5})
+		}
+	</div>
+}
 ```
 
 ### Kundi la sehemu
@@ -207,6 +305,40 @@ defmodule MyAppWeb.FieldFieldset do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ fieldFieldset() {
+	{{
+		street := ui.FieldProps{ID: "field-set-street", Name: "field-set-street", Label: "Street"}
+		city := ui.FieldProps{ID: "field-set-city", Name: "field-set-city", Label: "City"}
+		post := ui.FieldProps{ID: "field-set-post", Name: "field-set-post", Label: "Postal code"}
+	}}
+	<div id="example" class="grid w-full max-w-sm gap-6 p-6">
+		<fieldset class="grid gap-4">
+			<legend class="mb-1 font-medium">Address</legend>
+			<p class="text-sm text-muted-foreground">Where we deliver.</p>
+			@ui.Field(street) {
+				@ui.Input(ui.InputProps{
+					Control: street.Control(),
+					Attrs:   templ.Attributes{"autocomplete": "street-address"},
+				})
+			}
+			<div class="grid grid-cols-2 gap-4">
+				@ui.Field(city) {
+					@ui.Input(ui.InputProps{Control: city.Control()})
+				}
+				@ui.Field(post) {
+					@ui.Input(ui.InputProps{Control: post.Control()})
+				}
+			</div>
+		</fieldset>
+	</div>
+}
+```
+
 ### Kisanduku cha kuteua
 
 Visanduku vyenye lebo kando yake.
@@ -245,6 +377,33 @@ defmodule MyAppWeb.FieldCheckbox do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ fieldCheckbox() {
+	{{
+		calls := ui.FieldProps{
+			ID: "field-checkbox-calls", Name: "field-checkbox-calls",
+			Label: "Missed calls", Orientation: "horizontal",
+		}
+		bills := ui.FieldProps{
+			ID: "field-checkbox-bills", Name: "field-checkbox-bills",
+			Label: "Bills", Orientation: "horizontal",
+		}
+	}}
+	<div id="example" class="grid w-full max-w-sm gap-6 p-6">
+		@ui.Field(calls) {
+			@ui.Checkbox(ui.CheckboxProps{Control: calls.Control()})
+		}
+		@ui.Field(bills) {
+			@ui.Checkbox(ui.CheckboxProps{Control: bills.Control()})
+		}
+	</div>
+}
+```
+
 ### Kundi la chaguo
 
 Chaguo moja lenye maelezo ya kila moja.
@@ -279,6 +438,31 @@ defmodule MyAppWeb.FieldRadio do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ fieldRadio() {
+	<div id="example" class="grid w-full max-w-sm gap-6 p-6">
+		<fieldset class="grid gap-3">
+			<legend class="mb-2 text-sm font-medium">
+				How often do you want a report?
+			</legend>
+			@ui.RadioGroup(ui.RadioGroupProps{
+				Control: ui.Control{ID: "field-radio", Name: "report", Value: "week"},
+				Attrs:   templ.Attributes{"aria-label": "Report frequency"},
+				Items: []ui.RadioGroupOption{
+					{Value: "day", Label: "Every day"},
+					{Value: "week", Label: "Every week"},
+					{Value: "month", Label: "Every month"},
+				},
+			})
+		</fieldset>
+	</div>
+}
+```
+
 ### Swichi
 
 Mpangilio unaofanya kazi mara moja, pamoja na maelezo yake.
@@ -307,6 +491,29 @@ defmodule MyAppWeb.FieldSwitch do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ fieldSwitch() {
+	{{
+		night := ui.FieldProps{
+			ID:          "field-switch",
+			Name:        "field-switch",
+			Label:       "Night mode for calls",
+			Description: "Send callers to voicemail after 18:00.",
+			Orientation: "horizontal",
+		}
+	}}
+	<div id="example" class="grid w-full max-w-sm gap-6 p-6">
+		@ui.Field(night) {
+			@ui.Switch(ui.SwitchProps{Control: night.Control(), Checked: true})
+		}
+	</div>
+}
 ```
 
 ### Kadi za kuchagua
@@ -356,6 +563,46 @@ defmodule MyAppWeb.FieldChoiceCard do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ fieldChoiceCard() {
+	<div id="example" class="grid w-full max-w-sm gap-6 p-6">
+		@ui.RadioGroup(ui.RadioGroupProps{
+			Control: ui.Control{ID: "field-choice", Name: "plan", Value: "team"},
+			Attrs:   templ.Attributes{"aria-label": "Plan"},
+		}) {
+			<label
+				for="field-choice-solo"
+				class="flex cursor-pointer items-start justify-between gap-3 rounded-lg border p-4 has-[:checked]:border-primary has-[:checked]:bg-primary/5"
+			>
+				<span class="grid gap-1">
+					<span class="text-sm font-medium">Solo</span>
+					<span class="text-sm text-muted-foreground">One person, one number.</span>
+				</span>
+				@ui.RadioGroupItem(ui.RadioGroupItemProps{
+					ID: "field-choice-solo", Name: "plan", Value: "solo", Selected: "team",
+				})
+			</label>
+			<label
+				for="field-choice-team"
+				class="flex cursor-pointer items-start justify-between gap-3 rounded-lg border p-4 has-[:checked]:border-primary has-[:checked]:bg-primary/5"
+			>
+				<span class="grid gap-1">
+					<span class="text-sm font-medium">Team</span>
+					<span class="text-sm text-muted-foreground">Up to ten people.</span>
+				</span>
+				@ui.RadioGroupItem(ui.RadioGroupItemProps{
+					ID: "field-choice-team", Name: "plan", Value: "team", Selected: "team",
+				})
+			</label>
+		}
+	</div>
+}
+```
+
 ### Kundi la fomu
 
 Sehemu za fomu moja, zilizotenganishwa kwa mstari.
@@ -398,6 +645,34 @@ defmodule MyAppWeb.FieldGroup do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ fieldGroup() {
+	{{
+		company := ui.FieldProps{ID: "field-group-name", Name: "field-group-name", Label: "Company name"}
+		mail := ui.FieldProps{
+			ID: "field-group-mail", Name: "field-group-mail",
+			Label: "Email me a summary", Orientation: "horizontal",
+		}
+	}}
+	<div id="example" class="grid w-full max-w-sm gap-6 p-6">
+		@ui.Field(company) {
+			@ui.Input(ui.InputProps{Control: company.Control()})
+		}
+		@ui.Separator(ui.SeparatorProps{})
+		@ui.Field(mail) {
+			@ui.Checkbox(ui.CheckboxProps{Control: mail.Control()})
+		}
+		@ui.Button(ui.ButtonProps{Type: "button"}) {
+			Continue
+		}
+	</div>
+}
+```
+
 ### Mpangilio unaobadilika
 
 Sehemu zinakaa kando kwa kando kukiwa na nafasi na kupangwa wima kusipokuwa na.
@@ -432,6 +707,27 @@ defmodule MyAppWeb.FieldResponsive do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ fieldResponsive() {
+	{{
+		first := ui.FieldProps{ID: "field-wide-first", Name: "field-wide-first", Label: "First name"}
+		last := ui.FieldProps{ID: "field-wide-last", Name: "field-wide-last", Label: "Last name"}
+	}}
+	<div id="example" class="grid w-full max-w-lg gap-6 p-6 sm:grid-cols-2">
+		@ui.Field(first) {
+			@ui.Input(ui.InputProps{Control: first.Control(), Attrs: templ.Attributes{"autocomplete": "given-name"}})
+		}
+		@ui.Field(last) {
+			@ui.Input(ui.InputProps{Control: last.Control(), Attrs: templ.Attributes{"autocomplete": "family-name"}})
+		}
+	</div>
+}
 ```
 
 ### Maelezo na mwelekeo
@@ -482,6 +778,54 @@ defmodule MyAppWeb.FieldDescription do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ fieldDescription() {
+	{{
+		username := ui.FieldProps{
+			ID:          "example-username",
+			Label:       "Username",
+			Description: "This is your public name. You can change it later.",
+		}
+		city := ui.FieldProps{
+			ID:          "example-city",
+			Orientation: "horizontal",
+			Label:       "City",
+			Description: "Where you live.",
+		}
+		locked := ui.FieldProps{
+			ID:          "example-locked",
+			Disabled:    true,
+			Label:       "Account number",
+			Description: "A disabled field dims its label.",
+		}
+		lockedControl := locked.Control()
+		lockedControl.Value = "0042-1187"
+	}}
+	<div id="example" class="grid w-full max-w-sm gap-8">
+		@ui.Field(username) {
+			@ui.Input(ui.InputProps{
+				Control: username.Control(),
+				Attrs:   templ.Attributes{"placeholder": "amina"},
+			})
+		}
+		@ui.Field(city) {
+			@ui.Input(ui.InputProps{
+				Control: city.Control(),
+				Class:   "w-40",
+				Attrs:   templ.Attributes{"placeholder": "Dodoma"},
+			})
+		}
+		@ui.Field(locked) {
+			@ui.Input(ui.InputProps{Control: lockedControl})
+		}
+	</div>
+}
+```
+
 ### Makosa
 
 Sehemu yenye kosa inaweka alama kwenye kidhibiti chake.
@@ -530,6 +874,45 @@ defmodule MyAppWeb.FieldErrors do
     """
   end
 end
+```
+
+```templ
+package main
+
+import (
+	"fmt"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+templ fieldErrors() {
+	{{
+		name := ui.FieldProps{
+			ID:     "example-name",
+			Label:  "Name",
+			Errors: []string{"can't be blank"},
+		}
+		email := ui.FieldProps{
+			ID:          "example-email",
+			Label:       "Email",
+			Description: "We use it to send your receipt.",
+			Errors: []string{
+				"has invalid format",
+				fmt.Sprintf("should be at least %v character(s)", 8),
+			},
+		}
+		emailControl := email.Control()
+		emailControl.Value = "amina"
+	}}
+	<div id="example" class="grid w-full max-w-sm gap-8">
+		@ui.Field(name) {
+			@ui.Input(ui.InputProps{Control: name.Control()})
+		}
+		@ui.Field(email) {
+			@ui.Input(ui.InputProps{Control: emailControl, Type: "email"})
+		}
+	</div>
+}
 ```
 
 ### Fomu yenye ukaguzi
@@ -633,6 +1016,123 @@ defmodule MyAppWeb.FieldForm do
 end
 ```
 
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"context"
+	"fmt"
+	"net/url"
+	"strings"
+	"unicode/utf8"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openFieldForm() Example { return &fieldForm{} }
+
+type fieldForm struct {
+	name, email, password string
+	saved                 string
+	form                  url.Values
+	submitted             bool
+}
+
+func (f *fieldForm) handle(e *Event) {
+	f.name = e.get("account[name]")
+	f.email = e.get("account[email]")
+	f.password = e.get("account[password]")
+	f.form = e.Form
+	switch e.Name {
+	case "validate":
+		f.submitted = false
+		f.saved = ""
+	case "save":
+		f.submitted = true
+		if len(f.errors(e.ctx, true)) == 0 {
+			f.saved = f.name
+			f.name, f.email, f.password = "", "", ""
+			f.form = nil
+			f.submitted = false
+		} else {
+			f.saved = ""
+		}
+	}
+}
+
+func (f *fieldForm) errors(ctx context.Context, all bool) map[string][]string {
+	errs := map[string][]string{}
+	used := func(name string) bool { return all || f.submitted || moja.Used(f.form, name) }
+	if used("account[name]") && f.name == "" {
+		errs["name"] = []string{"can't be blank"}
+	}
+	if used("account[email]") {
+		if f.email == "" {
+			errs["email"] = []string{"can't be blank"}
+		} else if !strings.Contains(f.email, "@") {
+			errs["email"] = []string{"has invalid format"}
+		}
+	}
+	if used("account[password]") {
+		if f.password == "" {
+			errs["password"] = []string{"can't be blank"}
+		} else if utf8.RuneCountInString(f.password) < 8 {
+			errs["password"] = []string{fmt.Sprintf("should be at least %v character(s)", 8)}
+		}
+	}
+	return errs
+}
+
+templ (f *fieldForm) view() {
+	{{
+		errs := f.errors(ctx, false)
+		name := ui.FieldProps{
+			ID: "account_name", Name: "account[name]", Value: f.name,
+			Label: "Name", Errors: errs["name"],
+		}
+		email := ui.FieldProps{
+			ID: "account_email", Name: "account[email]", Value: f.email,
+			Label:       "Email",
+			Description: "We use it to send your receipt.",
+			Errors:      errs["email"],
+		}
+		password := ui.FieldProps{
+			ID: "account_password", Name: "account[password]", Value: f.password,
+			Label: "Password", Errors: errs["password"],
+		}
+	}}
+	<div id="example" class="w-full max-w-sm">
+		<form
+			id="example-form"
+			{ moja.On("change", moja.Post("validate"))... }
+			{ moja.On("submit", moja.Post("save"))... }
+			class="grid gap-6"
+		>
+			@ui.Field(name) {
+				@ui.Input(ui.InputProps{Control: name.Control(), Attrs: templ.Attributes{"autocomplete": "name"}})
+			}
+			@ui.Field(email) {
+				@ui.Input(ui.InputProps{Control: email.Control(), Type: "email", Attrs: templ.Attributes{"autocomplete": "email"}})
+			}
+			@ui.Field(password) {
+				@ui.Input(ui.InputProps{Control: password.Control(), Type: "password", Attrs: templ.Attributes{"autocomplete": "new-password"}})
+			}
+			@ui.Button(ui.ButtonProps{Type: "submit"}) {
+				Create account
+			}
+			if f.saved != "" {
+				<p id="example-saved" role="status" class="text-sm text-muted-foreground">
+					{ fmt.Sprintf("Account created for %v.", f.saved) }
+				</p>
+			}
+		</form>
+	</div>
+}
+```
+
 ### Lazima, si lazima na kosa linalosogea
 
 Alama kando ya lebo, msaada juu ya kidhibiti, na kosa linalofunguka chini yake.
@@ -698,6 +1198,77 @@ defmodule MyAppWeb.FieldMarks do
 end
 ```
 
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"net/url"
+	"strings"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openFieldMarks() Example { return &fieldMarks{} }
+
+type fieldMarks struct {
+	name, nickname string
+	form           url.Values
+}
+
+func (f *fieldMarks) handle(e *Event) {
+	if e.Name == "check" {
+		f.name = e.get("person[name]")
+		f.nickname = e.get("person[nickname]")
+		f.form = e.Form
+	}
+}
+
+templ (f *fieldMarks) view() {
+	{{
+		var nameErrs []string
+		if moja.Used(f.form, "person[name]") && strings.TrimSpace(f.name) == "" {
+			nameErrs = []string{"can't be blank"}
+		}
+		name := ui.FieldProps{
+			ID:               "person_name",
+			Name:             "person[name]",
+			Value:            f.name,
+			Label:            "Name",
+			Description:      "As it is on your card.",
+			DescriptionAbove: true,
+			Mark:             "required",
+			Animate:          true,
+			Errors:           nameErrs,
+		}
+		nickname := ui.FieldProps{
+			ID:    "person_nickname",
+			Name:  "person[nickname]",
+			Value: f.nickname,
+			Label: "Nickname",
+			Mark:  "optional",
+		}
+	}}
+	<div id="example" class="w-full max-w-sm">
+		<form
+			id="example-form"
+			{ moja.On("change", moja.Post("check"))... }
+			{ moja.On("submit", moja.Post("check"))... }
+			class="grid gap-6"
+		>
+			@ui.Field(name) {
+				@ui.Input(ui.InputProps{Control: name.Control(), Attrs: templ.Attributes{"required": true}})
+			}
+			@ui.Field(nickname) {
+				@ui.Input(ui.InputProps{Control: nickname.Control()})
+			}
+		</form>
+	</div>
+}
+```
+
 ### Kulia kwenda kushoto
 
 Lebo na maelezo yanaanzia kulia.
@@ -725,6 +1296,28 @@ defmodule MyAppWeb.FieldRtl do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ fieldRTL() {
+	{{
+		email := ui.FieldProps{
+			ID:          "field-rtl",
+			Name:        "field-rtl",
+			Label:       "Email",
+			Description: "We never share it.",
+		}
+	}}
+	<div id="example" dir="rtl" class="grid w-full max-w-sm gap-6 p-6">
+		@ui.Field(email) {
+			@ui.Input(ui.InputProps{Control: email.Control(), Type: "email"})
+		}
+	</div>
+}
 ```
 
 ## Kuhusu
@@ -779,6 +1372,30 @@ Kosa ni kizuizi cha `role="alert"`, kwa hiyo kisoma-skrini kinalitangaza linapot
 | Nafasi | Sifa | Maelezo |
 | --- | --- | --- |
 | `inner_block` (Inahitajika) |  | kidhibiti. `:let` inapokea ramani ya kusambaza juu yake. |
+
+## Marejeo ya API (Go)
+
+### `ui.Field`
+
+`Field(p FieldProps)`
+
+Field is a control, its children, with its label, description and errors.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `ID` | `string` | ID is the control's id. The ids of the parts come from it. |
+| `Name` | `string` |  |
+| `Value` | `string` |  |
+| `Label` | `string` | jina linaloonekana la kidhibiti. |
+| `Description` | `string` | maelezo ya msaada chini ya kidhibiti. `aria-describedby` ya kidhibiti inayataja. |
+| `Errors` | `[]string` | Errors are texts in the person's language. Show them once the control has been used, so that a form does not open covered in red. |
+| `Orientation` | `string` | `horizontal` inaweka lebo na maandishi kando ya kidhibiti. |
+| `DescriptionAbove` | `bool` | DescriptionAbove puts the description before the control. |
+| `Mark` | `string` | inasema kando ya lebo kwamba jibu ni `required` au `optional`. |
+| `Animate` | `bool` | maandishi ya kosa yanafunguka kwa urefu wake yanapotokea. |
+| `Disabled` | `bool` | inafifisha lebo na kumpa kidhibiti `disabled: true`. |
+| `Class` | `string` | madarasa ya ziada. Yanaunganishwa baada ya madarasa ya msingi, kwa hiyo yako yanashinda. |
+| `Attrs` | `templ.Attributes` | Sifa za ziada za elementi, kama `hx-get`. |
 
 ## Kibodi
 

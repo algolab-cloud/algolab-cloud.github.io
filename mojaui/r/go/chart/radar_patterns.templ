@@ -1,0 +1,116 @@
+package main
+
+import (
+	"context"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+templ chartRadarPatterns() {
+	{{
+		skills, indicators := chartRadarSkills(ctx)
+		assistant := []int{86, 78, 92, 60, 65}
+		staff := []int{74, 88, 55, 93, 80}
+		desc := "Marks out of 100, June"
+		opts := map[string]any{
+			"tooltip": map[string]any{"trigger": "item"},
+			"legend":  map[string]any{"bottom": 0},
+			"radar": map[string]any{
+				"indicator": indicators,
+				"radius":    "58%",
+				"center":    []string{"50%", "46%"},
+			},
+			"series": []map[string]any{
+				{
+					"type": "radar",
+					"fill": "hatched",
+					"data": []map[string]any{
+						{
+							"name":      "Assistant",
+							"value":     assistant,
+							"itemStyle": map[string]any{"color": "var(--chart-1)"},
+						},
+					},
+				},
+				{
+					"type": "radar",
+					"fill": "dots",
+					"data": []map[string]any{
+						{
+							"name":      "Staff",
+							"value":     staff,
+							"itemStyle": map[string]any{"color": "var(--chart-2)"},
+						},
+					},
+				},
+			},
+		}
+	}}
+	@chartCard(
+		"Radar with patterns",
+		desc,
+		"The assistant is faster. Staff have the better tone.",
+		ui.ChartProps{
+			ID:      "example-chart",
+			Class:   "h-72",
+			Dots:    "none",
+			Label:   desc,
+			Headers: []string{"Skill", "Assistant", "Staff"},
+			Rows:    chartRows(skills, assistant, staff),
+			Options: opts,
+		},
+	)
+}
+
+func chartRows(labels []string, cols ...[]int) [][]any {
+	rows := make([][]any, len(labels))
+	for i, label := range labels {
+		row := make([]any, 1+len(cols))
+		row[0] = label
+		for j, col := range cols {
+			if i < len(col) {
+				row[1+j] = col[i]
+			}
+		}
+		rows[i] = row
+	}
+	return rows
+}
+
+templ chartCard(title, description, footer string, props ui.ChartProps) {
+	<div id="example" class="w-full max-w-xl p-6">
+		@ui.Card(ui.CardProps{}) {
+			@ui.CardHeader(ui.PartProps{}) {
+				@ui.CardTitle(ui.CardTitleProps{}) {
+					{ title }
+				}
+				@ui.CardDescription(ui.PartProps{}) {
+					{ description }
+				}
+			}
+			@ui.CardContent(ui.PartProps{}) {
+				@ui.Chart(props)
+			}
+			if footer != "" {
+				@ui.CardFooter(ui.PartProps{Class: "text-sm"}) {
+					{ footer }
+				}
+			}
+		}
+	</div>
+}
+
+func chartRadarSkills(ctx context.Context) ([]string, []map[string]any) {
+	skills := []string{
+		"Greeting",
+		"Accuracy",
+		"Speed",
+		"Tone",
+		"Follow-up",
+	}
+	indicators := make([]map[string]any, len(skills))
+	for i, s := range skills {
+		indicators[i] = map[string]any{"name": s, "max": 100}
+	}
+	return skills, indicators
+}

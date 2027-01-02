@@ -1,0 +1,38 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openHoldButtonBasic() Example { return &holdButtonBasic{} }
+
+type holdButtonBasic struct {
+	deleted int
+}
+
+func (h *holdButtonBasic) handle(e *Event) {
+	if e.Name == "delete" {
+		h.deleted++
+	}
+}
+
+templ (h *holdButtonBasic) view() {
+	<div id="example" class="grid justify-items-start gap-3">
+		@ui.HoldButton(ui.HoldButtonProps{
+			ID:        "example-hold",
+			OnConfirm: moja.Post("delete"),
+		}) {
+			@ui.Icon(ui.IconProps{Name: "trash-2"})
+			{ " " }
+			Hold to delete
+		}
+		<p role="status" class="text-sm text-muted-foreground tabular-nums">
+			Deleted: { strconv.Itoa(h.deleted) }
+		</p>
+	</div>
+}

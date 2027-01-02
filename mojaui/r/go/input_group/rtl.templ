@@ -1,0 +1,25 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ inputGroupRTL() {
+	<div id="example" dir="rtl" lang="ar" class="w-full max-w-sm">
+		@ui.InputGroup(ui.InputGroupProps{}) {
+			@ui.InputGroupAddon(ui.InputGroupAddonProps{}) {
+				@ui.Icon(ui.IconProps{Name: "search"})
+			}
+			@ui.InputGroupInput(ui.InputGroupInputProps{
+				Control: ui.Control{Name: "q_ar"},
+				Attrs: templ.Attributes{
+					"aria-label":  "بحث",
+					"placeholder": "ابحث في الطلبات",
+				},
+			})
+			@ui.InputGroupAddon(ui.InputGroupAddonProps{Align: "inline-end"}) {
+				@ui.InputGroupButton(ui.InputGroupButtonProps{Variant: "secondary"}) {
+					بحث
+				}
+			}
+		}
+	</div>
+}

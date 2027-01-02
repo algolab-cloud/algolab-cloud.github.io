@@ -1,0 +1,38 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ alertDialogDestructive() {
+	<div id="example" class="p-6">
+		@ui.AlertDialog(ui.AlertDialogProps{ID: "alert-destructive"}) {
+			@ui.AlertDialogTrigger(ui.AlertDialogTriggerProps{For: "alert-destructive", Variant: "destructive"}) {
+				Delete conversation
+			}
+			@ui.AlertDialogContent(ui.AlertDialogContentProps{For: "alert-destructive", Size: "sm"}) {
+				@ui.AlertDialogHeader(ui.PartProps{}) {
+					<div class="mx-auto mb-2 flex size-12 items-center justify-center rounded-lg bg-destructive/10 text-destructive">
+						@ui.Icon(ui.IconProps{Name: "triangle-alert", Class: "size-6"})
+					</div>
+					@ui.AlertDialogTitle(ui.AlertDialogPartProps{For: "alert-destructive"}) {
+						Delete this conversation?
+					}
+					@ui.AlertDialogDescription(ui.AlertDialogPartProps{For: "alert-destructive"}) {
+						The messages and their files are removed for good.
+					}
+				}
+				@ui.AlertDialogFooter(ui.PartProps{}) {
+					@ui.AlertDialogCancel(ui.AlertDialogPartProps{For: "alert-destructive"}) {
+						@ui.Button(ui.ButtonProps{Variant: "outline"}) {
+							Cancel
+						}
+					}
+					@ui.AlertDialogAction(ui.AlertDialogPartProps{For: "alert-destructive"}) {
+						@ui.Button(ui.ButtonProps{Variant: "destructive"}) {
+							Delete
+						}
+					}
+				}
+			}
+		}
+	</div>
+}

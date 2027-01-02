@@ -1,0 +1,168 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"context"
+	"fmt"
+	"strconv"
+	"time"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openEventCalendarRooms() Example {
+	return &eventCalendarRooms{date: ecDay(2026, 12, 29)}
+}
+
+func ecDay(y int, m time.Month, d int) time.Time {
+	return time.Date(y, m, d, 0, 0, 0, 0, time.UTC)
+}
+
+type eventCalendarRooms struct {
+	events []ui.EventCalendarEvent
+	date   time.Time
+}
+
+func (r *eventCalendarRooms) handle(e *Event) {
+	if r.events == nil {
+		r.events = ecRoomsEvents(e.ctx)
+	}
+	switch e.Name {
+	case "show":
+		r.date = ecParseDateOr(e.get("date"), r.date)
+	case "move":
+		if ecRoomsFree(r.events, e.get("item"), e.get("lane"), e.get("start"), e.get("end")) {
+			r.events = ui.EventCalendarMove(r.events, e.Form, false)
+		}
+	case "add":
+		lane := e.get("lane")
+		if lane == "" {
+			lane = "104"
+		}
+		startStr := e.get("start")
+		if startStr == "" {
+			startStr = "2026-12-29T09:00:00"
+		}
+		endStr := e.get("end")
+		if endStr == "" {
+			endStr = "2026-12-29T10:00:00"
+		}
+		whole := e.get("all_day") == "true"
+		if ecRoomsFree(r.events, "", lane, startStr, endStr) {
+			start, ok1 := ecParseISO(startStr, whole)
+			end, ok2 := ecParseISO(endStr, whole)
+			if ok1 && ok2 {
+				r.events = append(r.events, ui.EventCalendarEvent{
+					Value:    "new-" + strconv.Itoa(len(r.events)),
+					Label:    "New booking",
+					Category: "in",
+					Lane:     lane,
+					AllDay:   whole,
+					Start:    start,
+					End:      end,
+				})
+			}
+		}
+	}
+}
+
+func (r *eventCalendarRooms) view() templ.Component { return eventCalendarRoomsView(r) }
+
+func ecDT(y int, m time.Month, d, hh, mm int) time.Time {
+	return time.Date(y, m, d, hh, mm, 0, 0, time.UTC)
+}
+
+func ecParseDateOr(s string, fallback time.Time) time.Time {
+	if len(s) >= 10 {
+		if t, err := time.Parse("2006-01-02", s[:10]); err == nil {
+			return t
+		}
+	}
+	return fallback
+}
+
+func ecParseISO(s string, whole bool) (time.Time, bool) {
+	if whole {
+		t, err := time.Parse("2006-01-02", s)
+		return t, err == nil
+	}
+	t, err := time.Parse("2006-01-02T15:04:05", s)
+	return t, err == nil
+}
+
+func ecRoomsEvents(ctx context.Context) []ui.EventCalendarEvent {
+	return []ui.EventCalendarEvent{
+		{Value: "a", Label: "Taken by a guest", Category: "taken", Lane: "101", Start: ecDT(2026, 12, 29, 8, 0), End: ecDT(2026, 12, 29, 10, 0)},
+		{Value: "b", Label: "Guest leaves", Category: "out", Lane: "101", Start: ecDT(2026, 12, 29, 10, 0), End: ecDT(2026, 12, 29, 10, 30)},
+		{Value: "c", Label: "Cleaning", Category: "clean", Lane: "101", Start: ecDT(2026, 12, 29, 10, 30), End: ecDT(2026, 12, 29, 12, 0)},
+		{Value: "d", Label: "Guest arrives", Category: "in", Lane: "101", Start: ecDT(2026, 12, 29, 14, 0), End: ecDT(2026, 12, 29, 15, 0)},
+		{Value: "e", Label: "Taken by a group", Category: "taken", Lane: "102", Start: ecDT(2026, 12, 29, 8, 0), End: ecDT(2026, 12, 29, 16, 0)},
+		{Value: "f", Label: "Guest leaves", Category: "out", Lane: "103", Start: ecDT(2026, 12, 29, 11, 0), End: ecDT(2026, 12, 29, 11, 30)},
+		{Value: "g", Label: "Deep clean", Category: "clean", Lane: "103", Start: ecDT(2026, 12, 29, 11, 30), End: ecDT(2026, 12, 29, 13, 0)},
+		{Value: "h", Label: "Guest arrives", Category: "in", Lane: "103", Start: ecDT(2026, 12, 29, 15, 0), End: ecDT(2026, 12, 29, 16, 0)},
+		{Value: "i", Label: "Cleaning", Category: "clean", Lane: "104", Start: ecDT(2026, 12, 29, 8, 0), End: ecDT(2026, 12, 29, 9, 30)},
+		{Value: "j", Label: "Guest arrives", Category: "in", Lane: "104", Start: ecDT(2026, 12, 29, 10, 0), End: ecDT(2026, 12, 29, 11, 0)},
+		{Value: "k", Label: "Taken by a guest", Category: "taken", Lane: "104", Start: ecDT(2026, 12, 29, 11, 0), End: ecDT(2026, 12, 29, 20, 0)},
+	}
+}
+
+func ecRoomsFree(events []ui.EventCalendarEvent, item, lane, start, end string) bool {
+	for _, ev := range events {
+		if ev.Value == item || ev.Lane != lane {
+			continue
+		}
+		evStart := ev.Start.Format("2006-01-02T15:04:05")
+		evEnd := ev.End.Format("2006-01-02T15:04:05")
+		if evStart < end && start < evEnd {
+			return false
+		}
+	}
+	return true
+}
+
+templ eventCalendarRoomsActions() {
+	@ui.Button(ui.ButtonProps{Size: "sm", Attrs: moja.OnClick(moja.Post("add"))}) {
+		@ui.Icon(ui.IconProps{Name: "plus"})
+		{ " " + "New booking" }
+	}
+}
+
+templ eventCalendarRoomsView(r *eventCalendarRooms) {
+	{{
+		if r.events == nil {
+			r.events = ecRoomsEvents(ctx)
+		}
+		rooms := make([]ui.EventCalendarLane, 4)
+		for i, num := range []int{101, 102, 103, 104} {
+			rooms[i] = ui.EventCalendarLane{Value: strconv.Itoa(num), Label: fmt.Sprintf("Room %v", num)}
+		}
+	}}
+	<div id="example" class="w-full">
+		@ui.EventCalendar(ui.EventCalendarProps{
+			ID:     "diary-rooms",
+			Label:  "Rooms",
+			Events: r.events,
+			Lanes:  rooms,
+			Categories: []ui.EventCalendarCategory{
+				{Value: "taken", Label: "Taken", Tone: "success"},
+				{Value: "out", Label: "Guest leaves", Tone: "chart-4"},
+				{Value: "clean", Label: "Cleaning", Tone: "chart-3"},
+				{Value: "in", Label: "Guest arrives", Tone: "chart-1"},
+			},
+			Date:         r.date,
+			View:         "lanes",
+			Views:        []string{"lanes"},
+			Now:          ecDT(2026, 12, 29, 7, 42),
+			FirstHour:    new(8),
+			LastHour:     20,
+			TimeFormat:   "12",
+			NoOverlap:    true,
+			OnNavigate:   moja.Post("show"),
+			OnMove:       moja.Post("move"),
+			OnSlotSelect: moja.Post("add"),
+			Actions:      eventCalendarRoomsActions(),
+		})
+	</div>
+}

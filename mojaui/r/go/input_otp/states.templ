@@ -1,0 +1,59 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openInputOtpStates() Example { return &inputOtpStates{} }
+
+type inputOtpStates struct {
+	result string
+}
+
+func (o *inputOtpStates) handle(e *Event) {
+	if e.Name == "check" {
+		if e.get("value") == "1234" {
+			o.result = "accepted"
+		} else {
+			o.result = "refused"
+		}
+	}
+}
+
+templ (o *inputOtpStates) view() {
+	<div id="example" class="grid w-full max-w-sm gap-6">
+		<div class="grid gap-2">
+			@ui.Label(ui.LabelProps{For: "example-code"}) {
+				Verification code
+			}
+			@ui.InputOtp(ui.InputOtpProps{
+				Control:    ui.Control{ID: "example-code", Name: "code", Invalid: o.result == "refused"},
+				Length:     4,
+				Variant:    "separate",
+				Size:       "lg",
+				Animate:    true,
+				Success:    new(o.result == "accepted"),
+				OnComplete: moja.Post("check"),
+			})
+			<p id="example-result" role="alert" class="text-sm text-destructive empty:hidden">
+				if o.result == "refused" {
+					That code is not right.
+				}
+			</p>
+		</div>
+		<div class="grid gap-2">
+			@ui.Label(ui.LabelProps{For: "example-pin"}) {
+				PIN
+			}
+			@ui.InputOtp(ui.InputOtpProps{
+				Control: ui.Control{ID: "example-pin", Name: "pin", Value: "12"},
+				Length:  4,
+				Size:    "sm",
+				Mask:    true,
+			})
+		</div>
+	</div>
+}

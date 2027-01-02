@@ -34,10 +34,58 @@ defmodule MyAppWeb.CarouselBasic do
 end
 ```
 
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openCarouselBasic() Example { return &carouselBasic{} }
+
+type carouselBasic struct{ count int }
+
+func (c *carouselBasic) tick(n int) { c.count = n }
+
+templ (c *carouselBasic) view() {
+	<div id="example" data-tick={ strconv.Itoa(c.count) } class="flex w-full min-w-0 items-center justify-center p-6 px-16">
+		@ui.Carousel(ui.CarouselProps{
+			ID:    "carousel-basic",
+			Label: "Photos",
+			Class: "w-full min-w-0 max-w-xs",
+		}) {
+			@ui.CarouselContent(ui.PartProps{}) {
+				for n := 1; n <= 5; n++ {
+					@ui.CarouselItem(ui.CarouselItemProps{}) {
+						<div class="p-1">
+							<div class="flex aspect-square items-center justify-center rounded-xl border bg-card p-6 text-card-foreground shadow-sm">
+								<span class="text-4xl font-semibold">{ strconv.Itoa(n) }</span>
+							</div>
+						</div>
+					}
+				}
+			}
+			@ui.CarouselPrevious(ui.CarouselNavProps{})
+			@ui.CarouselNext(ui.CarouselNavProps{})
+		}
+	</div>
+}
+```
+
 ## Installation
 
 ```bash
 mix moja_ui.add carousel
+```
+
+Go:
+
+```bash
+go get github.com/algolab-cloud/mojaui/go@main
 ```
 
 ## Usage
@@ -119,6 +167,40 @@ defmodule MyAppWeb.CarouselSizes do
 end
 ```
 
+```templ
+package main
+
+import (
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+templ carouselSizes() {
+	<div id="example" class="flex w-full min-w-0 items-center justify-center p-6 px-16">
+		@ui.Carousel(ui.CarouselProps{
+			ID:    "carousel-sizes",
+			Label: "Gallery",
+			Class: "w-full min-w-0 max-w-sm [--carousel-gap:0.25rem]",
+		}) {
+			@ui.CarouselContent(ui.PartProps{}) {
+				for n := 1; n <= 6; n++ {
+					@ui.CarouselItem(ui.CarouselItemProps{Class: "basis-1/3"}) {
+						<div class="p-1">
+							<div class="flex aspect-square items-center justify-center rounded-xl border bg-card p-6 text-card-foreground shadow-sm">
+								<span class="text-3xl font-semibold">{ strconv.Itoa(n) }</span>
+							</div>
+						</div>
+					}
+				}
+			}
+			@ui.CarouselPrevious(ui.CarouselNavProps{})
+			@ui.CarouselNext(ui.CarouselNavProps{})
+		}
+	</div>
+}
+```
+
 ### Spacing
 
 The gap between slides is a padding on each item and a negative margin on the row.
@@ -147,6 +229,38 @@ defmodule MyAppWeb.CarouselSpacing do
     """
   end
 end
+```
+
+```templ
+package main
+
+import (
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+templ carouselSpacing() {
+	<div id="example" class="flex w-full min-w-0 justify-center p-6 px-16">
+		@ui.Carousel(ui.CarouselProps{
+			ID:    "carousel-spacing",
+			Label: "Numbers",
+			Class: "w-full max-w-xs",
+		}) {
+			@ui.CarouselContent(ui.PartProps{Class: "-ms-2"}) {
+				for n := 1; n <= 8; n++ {
+					@ui.CarouselItem(ui.CarouselItemProps{Class: "basis-1/3 ps-2"}) {
+						<div class="flex aspect-square items-center justify-center rounded-xl border text-xl font-semibold">
+							{ strconv.Itoa(n) }
+						</div>
+					}
+				}
+			}
+			@ui.CarouselPrevious(ui.CarouselNavProps{})
+			@ui.CarouselNext(ui.CarouselNavProps{})
+		}
+	</div>
+}
 ```
 
 ### Round and round
@@ -184,6 +298,49 @@ defmodule MyAppWeb.CarouselLoop do
     """
   end
 end
+```
+
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openCarouselLoop() Example { return &carouselLoop{} }
+
+type carouselLoop struct{ count int }
+
+func (c *carouselLoop) tick(n int) { c.count = n }
+
+templ (c *carouselLoop) view() {
+	<div id="example" data-tick={ strconv.Itoa(c.count) } class="flex w-full min-w-0 justify-center p-6 px-16">
+		@ui.Carousel(ui.CarouselProps{
+			ID:    "carousel-loop",
+			Label: "Photos in a circle",
+			Loop:  true,
+			Class: "w-full min-w-0 max-w-md sm:[--per-view:3]",
+		}) {
+			@ui.CarouselContent(ui.PartProps{}) {
+				for n := 1; n <= 6; n++ {
+					@ui.CarouselItem(ui.CarouselItemProps{}) {
+						<div class="p-1">
+							<div class="flex aspect-square items-center justify-center rounded-xl border bg-card p-6 text-card-foreground shadow-sm">
+								<span class="text-3xl font-semibold">{ strconv.Itoa(n) }</span>
+							</div>
+						</div>
+					}
+				}
+			}
+			@ui.CarouselPrevious(ui.CarouselNavProps{})
+			@ui.CarouselNext(ui.CarouselNavProps{})
+		}
+	</div>
+}
 ```
 
 ### Start and centre
@@ -252,6 +409,75 @@ defmodule MyAppWeb.CarouselStart do
 end
 ```
 
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"fmt"
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openCarouselStart() Example { return &carouselStart{slide: 2} }
+
+type carouselStart struct{ slide, count int }
+
+func (c *carouselStart) tick(n int) { c.count = n }
+
+func (c *carouselStart) handle(e *Event) {
+	switch e.Name {
+	case "moved":
+		c.slide = e.int("value")
+	case "first":
+		c.slide = 0
+	}
+}
+
+templ (c *carouselStart) view() {
+	<div id="example" data-tick={ strconv.Itoa(c.count) } class="flex w-full min-w-0 flex-col items-center gap-4 p-6 px-16">
+		@ui.Carousel(ui.CarouselProps{
+			ID:       "carousel-start",
+			Label:    "Strip of photos",
+			Value:    new(c.slide),
+			Align:    "center",
+			OnChange: moja.Post("moved"),
+			Class:    "w-full min-w-0 max-w-sm",
+		}) {
+			@ui.CarouselContent(ui.PartProps{}) {
+				for n := 1; n <= 5; n++ {
+					@ui.CarouselItem(ui.CarouselItemProps{Class: "basis-3/5"}) {
+						<div class="p-1">
+							<div class="flex aspect-square items-center justify-center rounded-xl border bg-card p-6 text-card-foreground shadow-sm">
+								<span class="text-3xl font-semibold">{ strconv.Itoa(n) }</span>
+							</div>
+						</div>
+					}
+				}
+			}
+			@ui.CarouselPrevious(ui.CarouselNavProps{})
+			@ui.CarouselNext(ui.CarouselNavProps{})
+		}
+		<div class="flex items-center gap-3">
+			<p id="carousel-start-slide" class="text-sm text-muted-foreground tabular-nums">
+				{ fmt.Sprintf("Slide %v of 5", c.slide+1) }
+			</p>
+			@ui.Button(ui.ButtonProps{
+				ID:      "carousel-start-first",
+				Variant: "outline",
+				Size:    "sm",
+				Attrs:   moja.OnClick(moja.Post("first")),
+			}) {
+				Back to the first
+			}
+		</div>
+	</div>
+}
+```
+
 ### Moves by itself
 
 Three seconds a slide. It waits under the mouse and the focus, and the button stops it.
@@ -291,6 +517,51 @@ defmodule MyAppWeb.CarouselAutoplay do
 end
 ```
 
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openCarouselAutoplay() Example { return &carouselAutoplay{} }
+
+type carouselAutoplay struct{ count int }
+
+func (c *carouselAutoplay) tick(n int) { c.count = n }
+
+templ (c *carouselAutoplay) view() {
+	<div id="example" data-tick={ strconv.Itoa(c.count) } class="flex w-full min-w-0 justify-center p-6 px-16">
+		@ui.Carousel(ui.CarouselProps{
+			ID:       "carousel-autoplay",
+			Label:    "Photos that change by themselves",
+			Autoplay: new(3000),
+			Loop:     true,
+			Class:    "w-full min-w-0 max-w-xs",
+		}) {
+			@ui.CarouselContent(ui.PartProps{}) {
+				for n := 1; n <= 5; n++ {
+					@ui.CarouselItem(ui.CarouselItemProps{}) {
+						<div class="p-1">
+							<div class="flex aspect-square items-center justify-center rounded-xl border bg-card p-6 text-card-foreground shadow-sm">
+								<span class="text-3xl font-semibold">{ strconv.Itoa(n) }</span>
+							</div>
+						</div>
+					}
+				}
+			}
+			@ui.CarouselPlay(ui.CarouselPlayProps{})
+			@ui.CarouselPrevious(ui.CarouselNavProps{})
+			@ui.CarouselNext(ui.CarouselNavProps{})
+		}
+	</div>
+}
+```
+
 ### Vertical
 
 Slides in a column.
@@ -326,6 +597,41 @@ defmodule MyAppWeb.CarouselVertical do
     """
   end
 end
+```
+
+```templ
+package main
+
+import (
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+templ carouselVertical() {
+	<div id="example" class="flex items-center justify-center px-6 py-16">
+		@ui.Carousel(ui.CarouselProps{
+			ID:          "carousel-vertical",
+			Orientation: "vertical",
+			Label:       "News",
+			Class:       "w-full max-w-xs [--carousel-gap:0.25rem]",
+		}) {
+			@ui.CarouselContent(ui.PartProps{Class: "h-[200px]"}) {
+				for n := 1; n <= 5; n++ {
+					@ui.CarouselItem(ui.CarouselItemProps{Class: "basis-1/2"}) {
+						<div class="p-1">
+							<div class="flex items-center justify-center rounded-xl border bg-card p-6 text-card-foreground shadow-sm">
+								<span class="text-3xl font-semibold">{ strconv.Itoa(n) }</span>
+							</div>
+						</div>
+					}
+				}
+			}
+			@ui.CarouselPrevious(ui.CarouselNavProps{})
+			@ui.CarouselNext(ui.CarouselNavProps{})
+		}
+	</div>
+}
 ```
 
 ### Slide index to the server
@@ -378,6 +684,59 @@ defmodule MyAppWeb.CarouselServerIndex do
 end
 ```
 
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"fmt"
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openCarouselServerIndex() Example { return &carouselServerIndex{} }
+
+type carouselServerIndex struct{ index, changes int }
+
+func (c *carouselServerIndex) handle(e *Event) {
+	if e.Name == "moved" {
+		c.index = e.int("value")
+		c.changes++
+	}
+}
+
+templ (c *carouselServerIndex) view() {
+	<div id="example" class="flex w-full min-w-0 flex-col items-center gap-4 p-6 px-16">
+		@ui.Carousel(ui.CarouselProps{
+			ID:       "carousel-server",
+			Label:    "Reports",
+			Class:    "w-full min-w-0 max-w-xs",
+			OnChange: moja.Post("moved"),
+		}) {
+			@ui.CarouselContent(ui.PartProps{}) {
+				for n := 1; n <= 5; n++ {
+					@ui.CarouselItem(ui.CarouselItemProps{}) {
+						<div class="p-1">
+							<div class="flex aspect-square items-center justify-center rounded-xl border bg-card p-6 text-card-foreground shadow-sm">
+								<span class="text-4xl font-semibold">{ strconv.Itoa(n) }</span>
+							</div>
+						</div>
+					}
+				}
+			}
+			@ui.CarouselPrevious(ui.CarouselNavProps{})
+			@ui.CarouselNext(ui.CarouselNavProps{})
+		}
+		<p id="carousel-server-index" class="text-sm text-muted-foreground">
+			{ fmt.Sprintf("Slide %v, %v updates", c.index, c.changes) }
+		</p>
+	</div>
+}
+```
+
 ### Dots
 
 A dot for each slide. Press one to go to its slide.
@@ -409,6 +768,44 @@ defmodule MyAppWeb.CarouselDots do
     """
   end
 end
+```
+
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openCarouselDots() Example { return &carouselDots{} }
+
+type carouselDots struct{ count int }
+
+func (c *carouselDots) tick(n int) { c.count = n }
+
+templ (c *carouselDots) view() {
+	<div id="example" data-tick={ strconv.Itoa(c.count) } class="w-full max-w-xs p-6">
+		@ui.Carousel(ui.CarouselProps{
+			ID:    "carousel-dots",
+			Label: "Photos with dots",
+		}) {
+			@ui.CarouselContent(ui.PartProps{}) {
+				for n := 1; n <= 5; n++ {
+					@ui.CarouselItem(ui.CarouselItemProps{}) {
+						<div class="flex aspect-video items-center justify-center rounded-xl border bg-card text-card-foreground shadow-sm">
+							<span class="text-4xl font-semibold">{ strconv.Itoa(n) }</span>
+						</div>
+					}
+				}
+			}
+			@ui.CarouselDots(ui.CarouselDotsProps{Count: 5})
+		}
+	</div>
+}
 ```
 
 ### Small pictures
@@ -453,6 +850,47 @@ defmodule MyAppWeb.CarouselThumbnails do
 end
 ```
 
+```templ
+package main
+
+import (
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+templ carouselThumbnails() {
+	<div id="example" class="w-full max-w-md p-6">
+		@ui.Carousel(ui.CarouselProps{
+			ID:     "carousel-thumbnails",
+			Label:  "Photos with small pictures",
+			Align:  "center",
+			Effect: "scale",
+			Class:  "[--per-view:1.5]",
+		}) {
+			@ui.CarouselContent(ui.PartProps{}) {
+				for n := 1; n <= 5; n++ {
+					@ui.CarouselItem(ui.CarouselItemProps{}) {
+						<div class="flex aspect-video items-center justify-center rounded-xl border bg-card text-card-foreground shadow-sm">
+							<span class="text-4xl font-semibold">{ strconv.Itoa(n) }</span>
+						</div>
+					}
+				}
+			}
+			@ui.CarouselThumbnails(ui.CarouselThumbnailsProps{}) {
+				for n := 1; n <= 5; n++ {
+					@ui.CarouselThumbnail(ui.CarouselThumbnailProps{Index: n - 1, Hover: "grow", Class: "size-10"}) {
+						<span class="flex size-full items-center justify-center bg-card text-sm font-medium">
+							{ strconv.Itoa(n) }
+						</span>
+					}
+				}
+			}
+		}
+	</div>
+}
+```
+
 ### Right to left
 
 Slides run from right to left.
@@ -487,6 +925,40 @@ defmodule MyAppWeb.CarouselRtl do
     """
   end
 end
+```
+
+```templ
+package main
+
+import (
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+templ carouselRtl() {
+	<div id="example" dir="rtl" class="flex w-full min-w-0 items-center justify-center p-6 px-16">
+		@ui.Carousel(ui.CarouselProps{
+			ID:    "carousel-rtl",
+			Label: "Photos from right to left",
+			Class: "w-full min-w-0 max-w-xs",
+		}) {
+			@ui.CarouselContent(ui.PartProps{}) {
+				for n := 1; n <= 5; n++ {
+					@ui.CarouselItem(ui.CarouselItemProps{}) {
+						<div class="p-1">
+							<div class="flex aspect-square items-center justify-center rounded-xl border bg-card p-6 text-card-foreground shadow-sm">
+								<span class="text-4xl font-semibold">{ strconv.Itoa(n) }</span>
+							</div>
+						</div>
+					}
+				}
+			}
+			@ui.CarouselPrevious(ui.CarouselNavProps{})
+			@ui.CarouselNext(ui.CarouselNavProps{})
+		}
+	</div>
+}
 ```
 
 ## About
@@ -672,6 +1144,129 @@ one slide, except in a text field.
 | `play_label` | `string` | `nil` | Its name while they stand. Defaults to "Play the slides" in the page's language. |
 | `class` | `any` | `nil` |  |
 | `rest` | `global` | `—` |  |
+
+## API Reference (Go)
+
+### `ui.Carousel`
+
+`Carousel(p CarouselProps)`
+
+Carousel is a region that holds slides and navigation controls.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `ID` | `string` | ID is required by the hook. |
+| `Orientation` | `string` | horizontal (default) or vertical. |
+| `Label` | `string` | Label is aria-label on the carousel region. |
+| `Value` | `*int` | Value is the 0-based slide index to show. Changing it moves the carousel without sending an event back. |
+| `PerView` | `int` | PerView is how many slides are visible at once (1..6, default 1). |
+| `Align` | `string` | start (default) or center. |
+| `Effect` | `string` | none (default), dim, or scale. |
+| `Loop` | `bool` | Loop wraps around after the last slide. |
+| `Autoplay` | `*int` | Autoplay advances slides automatically after this many milliseconds. |
+| `OnChange` | `moja.JS` | OnChange is sent when the slide in view changes, with parameters id and value. |
+| `Class` | `string` | More classes. They win over its own. |
+| `Attrs` | `templ.Attributes` | More attributes of the element, such as `hx-get`. |
+
+### `ui.CarouselContent`
+
+`CarouselContent(p PartProps)`
+
+CarouselContent is the scrolling row or column of slides.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `Class` | `string` | More classes. They win over its own. |
+| `Attrs` | `templ.Attributes` | More attributes of the element, such as `hx-get`. |
+
+### `ui.CarouselItem`
+
+`CarouselItem(p CarouselItemProps)`
+
+CarouselItem is one slide inside CarouselContent.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `Label` | `string` | Label replaces the browser-generated "1 of 5" aria-label. |
+| `Class` | `string` | More classes. They win over its own. |
+| `Attrs` | `templ.Attributes` | More attributes of the element, such as `hx-get`. |
+
+### `ui.CarouselPrevious`
+
+`CarouselPrevious(p CarouselNavProps)`
+
+CarouselPrevious is the button that moves to the previous slide.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `Label` | `string` | The accessible name. Defaults to "Previous slide" in the page's language. |
+| `Class` | `string` | More classes. They win over its own. |
+| `Attrs` | `templ.Attributes` | More attributes of the element, such as `hx-get`. |
+
+### `ui.CarouselNext`
+
+`CarouselNext(p CarouselNavProps)`
+
+CarouselNext is the button that moves to the next slide.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `Label` | `string` | The accessible name. Defaults to "Next slide" in the page's language. |
+| `Class` | `string` | More classes. They win over its own. |
+| `Attrs` | `templ.Attributes` | More attributes of the element, such as `hx-get`. |
+
+### `ui.CarouselDots`
+
+`CarouselDots(p CarouselDotsProps)`
+
+CarouselDots draws a dot or line for each slide stop.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `Count` | `int` | How many dots: the places the row can stop at. |
+| `Variant` | `string` | dot (default) or line. |
+| `Label` | `string` | The name of the group. Defaults to "Choose a slide" in the page's language. |
+| `Class` | `string` | More classes. They win over its own. |
+| `Attrs` | `templ.Attributes` | More attributes of the element, such as `hx-get`. |
+
+### `ui.CarouselThumbnails`
+
+`CarouselThumbnails(p CarouselThumbnailsProps)`
+
+CarouselThumbnails is a group of small preview buttons for the slides.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `Label` | `string` | The name of the group. Defaults to "Choose a slide" in the page's language. |
+| `Class` | `string` | More classes. They win over its own. |
+| `Attrs` | `templ.Attributes` | More attributes of the element, such as `hx-get`. |
+
+### `ui.CarouselThumbnail`
+
+`CarouselThumbnail(p CarouselThumbnailProps)`
+
+CarouselThumbnail is a preview button that jumps to slide Index.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `Index` | `int` | The slide it goes to, counted from 0. |
+| `Label` | `string` | The accessible name. Defaults to "Go to slide 1" in the page's language. |
+| `Hover` | `string` | none (default) or grow. |
+| `Class` | `string` | More classes. They win over its own. |
+| `Attrs` | `templ.Attributes` | More attributes of the element, such as `hx-get`. |
+
+### `ui.CarouselPlay`
+
+`CarouselPlay(p CarouselPlayProps)`
+
+CarouselPlay toggles autoplay on a carousel.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `StopLabel` | `string` | Its name while the slides move. Defaults to "Stop the slides" in the page's language. |
+| `PlayLabel` | `string` | Its name while they stand. Defaults to "Play the slides" in the page's language. |
+| `Class` | `string` | More classes. They win over its own. |
+| `Attrs` | `templ.Attributes` | More attributes of the element, such as `hx-get`. |
 
 ## Keyboard
 

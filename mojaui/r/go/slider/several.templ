@@ -1,0 +1,18 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ sliderSeveral() {
+	<div id="example" class="w-full max-w-sm">
+		@ui.Slider(ui.SliderProps{
+			Control: ui.Control{ID: "example-levels", Name: "levels"},
+			Values:  []string{"15", "40", "80"},
+			Labels: []string{
+				"Order again",
+				"Enough",
+				"Too much",
+			},
+			Attrs: templ.Attributes{"aria-label": "Stock levels"},
+		})
+	</div>
+}

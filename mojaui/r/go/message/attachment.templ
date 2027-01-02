@@ -1,0 +1,30 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ messageAttachment() {
+	<div id="example" class="w-full max-w-md">
+		@ui.Message(ui.MessageProps{Align: "end"}) {
+			@ui.MessageContent(ui.PartProps{}) {
+				@ui.Attachment(ui.AttachmentProps{}) {
+					@ui.AttachmentMedia(ui.AttachmentMediaProps{}) {
+						@ui.Icon(ui.IconProps{Name: "file-text"})
+					}
+					@ui.AttachmentContent(ui.PartProps{}) {
+						@ui.AttachmentTitle(ui.PartProps{}) {
+							receipt-1042.pdf
+						}
+						@ui.AttachmentDescription(ui.PartProps{}) {
+							PDF · 120 KB
+						}
+					}
+				}
+				@ui.Bubble(ui.BubbleProps{}) {
+					@ui.BubbleContent(ui.BubbleContentProps{}) {
+						Here is the receipt.
+					}
+				}
+			}
+		}
+	</div>
+}

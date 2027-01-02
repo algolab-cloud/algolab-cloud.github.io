@@ -1,0 +1,23 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ toggleGroupSize() {
+	<div id="example" class="grid justify-items-center gap-4">
+		for _, size := range []string{"sm", "default", "lg"} {
+			@ui.ToggleGroup(ui.ToggleGroupProps{
+				ID:      "example-" + size,
+				Type:    "single",
+				Variant: "outline",
+				Size:    size,
+				Value:   "day",
+				Label:   "Period",
+				Items: []ui.ToggleGroupItem{
+					{Value: "day", Text: "Day"},
+					{Value: "week", Text: "Week"},
+					{Value: "month", Text: "Month"},
+				},
+			})
+		}
+	</div>
+}

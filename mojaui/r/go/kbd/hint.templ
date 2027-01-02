@@ -1,0 +1,34 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ kbdHint() {
+	<div id="example" class="flex flex-col items-start gap-6 p-6">
+		<p class="text-sm text-muted-foreground">
+			Press
+			@ui.KbdGroup(ui.PartProps{}) {
+				@ui.Kbd(ui.KbdProps{}) {
+					Ctrl
+				}
+				@ui.Kbd(ui.KbdProps{}) {
+					K
+				}
+			}
+			to open the search.
+		</p>
+		<div
+			data-slot="tooltip-content"
+			class="inline-flex items-center gap-2 rounded-md bg-foreground px-3 py-1.5 text-xs text-background"
+		>
+			Save
+			@ui.KbdGroup(ui.PartProps{}) {
+				@ui.Kbd(ui.KbdProps{}) {
+					Ctrl
+				}
+				@ui.Kbd(ui.KbdProps{}) {
+					S
+				}
+			}
+		</div>
+	</div>
+}

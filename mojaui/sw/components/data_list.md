@@ -40,10 +40,56 @@ defmodule MyAppWeb.DataListBasic do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ dataListBasic() {
+	<div id="example" class="max-w-md p-6">
+		@ui.DataList(ui.DataListProps{ID: "list-boxed"}) {
+			@ui.DataListItem(ui.DataListItemProps{
+				Title:   "INV-1042",
+				Value:   "TZS 120,000",
+				Sub:     "2 Dec",
+				Patch:   "?id=1042",
+				Current: true,
+				Meta: []ui.DataListMeta{
+					{Label: "Customer", Value: "Asha"},
+					{Label: "Channel", Value: "M-Pesa"},
+				},
+				FooterStart: dataListText("Paid"),
+				FooterEnd:   dataListText("10:42"),
+			})
+			@ui.DataListItem(ui.DataListItemProps{
+				Title: "INV-1041",
+				Value: "TZS 45,000",
+				Sub:   "1 Dec",
+				Patch: "?id=1041",
+				Meta: []ui.DataListMeta{
+					{Label: "Customer", Value: "Juma"},
+				},
+				FooterEnd: dataListText("16:05"),
+			})
+		}
+	</div>
+}
+
+templ dataListText(s string) {
+	{ s }
+}
+```
+
 ## Usakinishaji
 
 ```bash
 mix moja_ui.add data_list
+```
+
+Go:
+
+```bash
+go get github.com/algolab-cloud/mojaui/go@main
 ```
 
 ## Matumizi
@@ -117,6 +163,53 @@ defmodule MyAppWeb.DataListCalls do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ dataListCalls() {
+	<div id="example" class="w-full max-w-md p-6">
+		@dataListCallItems("data-list-calls")
+	</div>
+}
+
+templ dataListText(s string) {
+	{ s }
+}
+
+templ dataListBadge(variant, label string) {
+	@ui.Badge(ui.BadgeProps{Variant: variant}) {
+		{ label }
+	}
+}
+
+templ dataListCallItems(id string) {
+	@ui.DataList(ui.DataListProps{ID: id}) {
+		@ui.DataListItem(ui.DataListItemProps{
+			Title: "Neema Kileo",
+			Value: "2:14",
+			Sub:   "10 minutes ago",
+			Meta: []ui.DataListMeta{
+				{Label: "Branch", Value: "Central"},
+			},
+			FooterStart: dataListBadge("secondary", "Answered"),
+			FooterEnd:   dataListText("09:12"),
+		})
+		@ui.DataListItem(ui.DataListItemProps{
+			Title: "+255 700 000 000",
+			Value: "0:00",
+			Sub:   "1 hour ago",
+			Meta: []ui.DataListMeta{
+				{Label: "Branch", Value: "North"},
+			},
+			FooterStart: dataListBadge("destructive", "Missed"),
+			FooterEnd:   dataListText("08:20"),
+		})
+	}
+}
+```
+
 ### Wazi, bila fremu
 
 Orodha ileile bila fremu.
@@ -147,6 +240,36 @@ defmodule MyAppWeb.DataListOpen do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ dataListOpen() {
+	<div id="example" class="max-w-md p-6">
+		@ui.DataList(ui.DataListProps{ID: "list-open", Unframed: true}) {
+			@ui.DataListItem(ui.DataListItemProps{
+				Title: "INV-1042",
+				Value: "TZS 120,000",
+				Sub:   "2 Dec",
+				Patch: "?id=1042",
+				Meta: []ui.DataListMeta{
+					{Label: "Customer", Value: "Asha"},
+				},
+			})
+			@ui.DataListItem(ui.DataListItemProps{
+				Title: "INV-1041",
+				Value: "TZS 45,000",
+				Sub:   "1 Dec",
+				Meta: []ui.DataListMeta{
+					{Label: "Customer", Value: "Juma"},
+				},
+			})
+		}
+	</div>
+}
 ```
 
 ### Kulia kwenda kushoto
@@ -193,6 +316,53 @@ defmodule MyAppWeb.DataListRtl do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ dataListRTL() {
+	<div id="example" dir="rtl" class="w-full max-w-md p-6">
+		@dataListCallItems("data-list-rtl")
+	</div>
+}
+
+templ dataListText(s string) {
+	{ s }
+}
+
+templ dataListBadge(variant, label string) {
+	@ui.Badge(ui.BadgeProps{Variant: variant}) {
+		{ label }
+	}
+}
+
+templ dataListCallItems(id string) {
+	@ui.DataList(ui.DataListProps{ID: id}) {
+		@ui.DataListItem(ui.DataListItemProps{
+			Title: "Neema Kileo",
+			Value: "2:14",
+			Sub:   "10 minutes ago",
+			Meta: []ui.DataListMeta{
+				{Label: "Branch", Value: "Central"},
+			},
+			FooterStart: dataListBadge("secondary", "Answered"),
+			FooterEnd:   dataListText("09:12"),
+		})
+		@ui.DataListItem(ui.DataListItemProps{
+			Title: "+255 700 000 000",
+			Value: "0:00",
+			Sub:   "1 hour ago",
+			Meta: []ui.DataListMeta{
+				{Label: "Branch", Value: "North"},
+			},
+			FooterStart: dataListBadge("destructive", "Missed"),
+			FooterEnd:   dataListText("08:20"),
+		})
+	}
+}
+```
+
 ## Kuhusu
 
 Maandishi ya HTML tu. Haijifichi yenyewe: iunganishe na `table`, ipe orodha `class="md:hidden"` na jedwali `max-md:hidden`. Kila kipengee kina jina na thamani mwishoni, mstari mdogo, jozi za `:meta` kwa safu mbili, sehemu ya chini yenye upande wa mwanzo na wa mwisho, na `:body` ya upana kamili. Kipengee chenye `navigate`, `patch` au `href` kina kiungo kwenye jina kinachofunika kipengee chote.
@@ -233,6 +403,52 @@ Maandishi ya HTML tu. Haijifichi yenyewe: iunganishe na `table`, ipe orodha `cla
 | `footer_start` |  | upande wa mwanzo wa sehemu ya chini. |
 | `footer_end` |  | upande wa mwisho wa sehemu ya chini. |
 | `body` |  | yaliyomo ya upana kamili chini ya sehemu ya chini. |
+
+## Marejeo ya API (Go)
+
+### `ui.DataList`
+
+`DataList(p DataListProps)`
+
+DataList renders a stacked list of records for narrow screens.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `ID` | `string` | Id ya elementi. |
+| `Unframed` | `bool` | Unframed removes the outer border and rounded corners, leaving only rules between items. |
+| `Class` | `string` | madarasa ya ziada. |
+| `Attrs` | `templ.Attributes` | Sifa za ziada za elementi, kama `hx-get`. |
+
+### `ui.DataListItem`
+
+`DataListItem(p DataListItemProps)`
+
+DataListItem renders one record in a DataList.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `Title` | `string` | jina. |
+| `Value` | `string` | huonyeshwa mwisho wa mstari wa jina. |
+| `Sub` | `string` | mstari mdogo chini ya jina. |
+| `Current` | `bool` | rekodi iliyochaguliwa. Huweka `aria-current`. |
+| `Href` | `string` | jina ni kiungo cha kawaida. |
+| `Patch` | `string` | Patch makes the title an htmx patch link covering the item. |
+| `Meta` | `[]DataListMeta` | jina (`label`) na thamani, mbili kwa safu. |
+| `FooterStart` | `templ.Component` | upande wa mwanzo wa sehemu ya chini. |
+| `FooterEnd` | `templ.Component` | upande wa mwisho wa sehemu ya chini. |
+| `Body` | `templ.Component` | yaliyomo ya upana kamili chini ya sehemu ya chini. |
+| `Class` | `string` | madarasa ya ziada. |
+| `Attrs` | `templ.Attributes` | Sifa za ziada za elementi, kama `hx-get`. |
+
+### `ui.DataListMeta`
+
+DataListMeta is one label/value pair inside a DataListItem.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `Label` | `string` |  |
+| `Value` | `string` |  |
+| `Content` | `templ.Component` |  |
 
 ## Kibodi
 

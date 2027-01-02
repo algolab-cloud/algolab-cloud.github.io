@@ -1,0 +1,41 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ imageCropperShow() {
+	{{
+		parts := []imageCropperPart{
+			{
+				label: "A round part",
+				crop:  ui.ImageCrop{X: 640, Y: 240, Width: 420, Height: 420, SourceWidth: 1600, SourceHeight: 1067},
+				class: "rounded-full",
+			},
+			{
+				label: "A wide part",
+				crop:  ui.ImageCrop{X: 0, Y: 560, Width: 1200, Height: 500, SourceWidth: 1600, SourceHeight: 1067},
+				class: "rounded-lg",
+			},
+			{
+				label: "Flipped and tilted",
+				crop:  ui.ImageCrop{X: 520, Y: 420, Width: 700, Height: 560, Rotate: 8, Flip: true, SourceWidth: 1600, SourceHeight: 1067},
+				class: "rounded-lg",
+			},
+		}
+	}}
+	<div id="example" class="grid w-full max-w-2xl items-center gap-6 sm:grid-cols-3">
+		for _, part := range parts {
+			@ui.CroppedImage(ui.CroppedImageProps{
+				Src:   "/images/photo.webp",
+				Crop:  &part.crop,
+				Alt:   part.label,
+				Class: part.class,
+			})
+		}
+	</div>
+}
+
+type imageCropperPart struct {
+	label string
+	crop  ui.ImageCrop
+	class string
+}

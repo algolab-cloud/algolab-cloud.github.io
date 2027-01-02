@@ -38,10 +38,80 @@ defmodule MyAppWeb.FileUploadSingle do
 end
 ```
 
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openFileUploadSingle() Example {
+	return &fileUploadBasic{
+		files: moja.NewUpload(moja.UploadOptions{
+			Name:        "files",
+			Accept:      []string{".pdf"},
+			MaxEntries:  1,
+			MaxFileSize: 500_000,
+			Auto:        true,
+		}),
+	}
+}
+
+type fileUploadBasic struct {
+	files       *moja.Upload
+	severalDesc bool
+	compact     bool
+	icon        string
+	animate     bool
+}
+
+func (f *fileUploadBasic) uploads() []*moja.Upload { return []*moja.Upload{f.files} }
+
+func (f *fileUploadBasic) handle(e *Event) {
+	if e.Name == "cancel" {
+		f.files.Cancel(e.get("ref"))
+	}
+}
+
+templ (f *fileUploadBasic) view() {
+	{{
+		desc := ""
+		if f.severalDesc {
+			desc = "Pictures, PDF or text. Up to 3 files of 2 MB."
+		}
+		label := ""
+		if f.compact {
+			label = "Attach"
+		}
+	}}
+	<form id="example-form" class="w-full max-w-md p-6" { moja.On("change", moja.Post("validate"))... }>
+		@ui.FileUpload(ui.FileUploadProps{
+			ID:          "example-files",
+			Upload:      f.files,
+			OnCancel:    moja.Post("cancel"),
+			Label:       label,
+			Description: desc,
+			Compact:     f.compact,
+			Icon:        f.icon,
+			Animate:     f.animate,
+		})
+	</form>
+}
+```
+
 ## Installation
 
 ```bash
 mix moja_ui.add file_upload
+```
+
+Go:
+
+```bash
+go get github.com/algolab-cloud/mojaui/go@main
 ```
 
 ## Usage
@@ -99,6 +169,71 @@ defmodule MyAppWeb.FileUploadSeveral do
 end
 ```
 
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openFileUploadSeveral() Example {
+	return &fileUploadBasic{
+		files: moja.NewUpload(moja.UploadOptions{
+			Name:        "files",
+			Accept:      []string{".png", ".jpg", ".jpeg", ".pdf", ".txt"},
+			MaxEntries:  3,
+			MaxFileSize: 2_000_000,
+			Auto:        true,
+		}),
+		severalDesc: true,
+	}
+}
+
+type fileUploadBasic struct {
+	files       *moja.Upload
+	severalDesc bool
+	compact     bool
+	icon        string
+	animate     bool
+}
+
+func (f *fileUploadBasic) uploads() []*moja.Upload { return []*moja.Upload{f.files} }
+
+func (f *fileUploadBasic) handle(e *Event) {
+	if e.Name == "cancel" {
+		f.files.Cancel(e.get("ref"))
+	}
+}
+
+templ (f *fileUploadBasic) view() {
+	{{
+		desc := ""
+		if f.severalDesc {
+			desc = "Pictures, PDF or text. Up to 3 files of 2 MB."
+		}
+		label := ""
+		if f.compact {
+			label = "Attach"
+		}
+	}}
+	<form id="example-form" class="w-full max-w-md p-6" { moja.On("change", moja.Post("validate"))... }>
+		@ui.FileUpload(ui.FileUploadProps{
+			ID:          "example-files",
+			Upload:      f.files,
+			OnCancel:    moja.Post("cancel"),
+			Label:       label,
+			Description: desc,
+			Compact:     f.compact,
+			Icon:        f.icon,
+			Animate:     f.animate,
+		})
+	</form>
+}
+```
+
 ### A compact form
 
 A small version for a row in a form.
@@ -139,6 +274,70 @@ defmodule MyAppWeb.FileUploadCompact do
     """
   end
 end
+```
+
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openFileUploadCompact() Example {
+	return &fileUploadBasic{
+		files: moja.NewUpload(moja.UploadOptions{
+			Name:        "files",
+			MaxEntries:  4,
+			MaxFileSize: 2_000_000,
+			Auto:        true,
+		}),
+		compact: true,
+	}
+}
+
+type fileUploadBasic struct {
+	files       *moja.Upload
+	severalDesc bool
+	compact     bool
+	icon        string
+	animate     bool
+}
+
+func (f *fileUploadBasic) uploads() []*moja.Upload { return []*moja.Upload{f.files} }
+
+func (f *fileUploadBasic) handle(e *Event) {
+	if e.Name == "cancel" {
+		f.files.Cancel(e.get("ref"))
+	}
+}
+
+templ (f *fileUploadBasic) view() {
+	{{
+		desc := ""
+		if f.severalDesc {
+			desc = "Pictures, PDF or text. Up to 3 files of 2 MB."
+		}
+		label := ""
+		if f.compact {
+			label = "Attach"
+		}
+	}}
+	<form id="example-form" class="w-full max-w-md p-6" { moja.On("change", moja.Post("validate"))... }>
+		@ui.FileUpload(ui.FileUploadProps{
+			ID:          "example-files",
+			Upload:      f.files,
+			OnCancel:    moja.Post("cancel"),
+			Label:       label,
+			Description: desc,
+			Compact:     f.compact,
+			Icon:        f.icon,
+			Animate:     f.animate,
+		})
+	</form>
+}
 ```
 
 ### In a form, sent on submit
@@ -218,6 +417,100 @@ defmodule MyAppWeb.FileUploadForm do
 end
 ```
 
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"fmt"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openFileUploadForm() Example {
+	return &fileUploadForm{
+		receipts: moja.NewUpload(moja.UploadOptions{
+			Name:        "receipts",
+			Accept:      []string{".png", ".jpg", ".jpeg", ".pdf"},
+			MaxEntries:  2,
+			MaxFileSize: 2_000_000,
+		}),
+	}
+}
+
+type fileUploadForm struct {
+	receipts *moja.Upload
+	subject  string
+	errors   []string
+	sent     int
+}
+
+func (f *fileUploadForm) uploads() []*moja.Upload { return []*moja.Upload{f.receipts} }
+
+func (f *fileUploadForm) handle(e *Event) {
+	switch e.Name {
+	case "validate":
+		if e.has("subject") {
+			f.subject = e.get("subject")
+		}
+		f.errors = nil
+		f.sent = 0
+	case "cancel":
+		f.receipts.Cancel(e.get("ref"))
+	case "save":
+		if e.has("subject") {
+			f.subject = e.get("subject")
+		}
+		files := f.receipts.Files()
+		if len(files) == 0 {
+			f.errors = []string{"Attach the receipt"}
+		} else {
+			f.subject = ""
+			f.errors = nil
+			f.sent = len(files)
+			f.receipts.Close()
+		}
+	}
+}
+
+templ (f *fileUploadForm) view() {
+	<form
+		id="example-form"
+		class="flex w-full max-w-md flex-col gap-4 p-6"
+		{ moja.On("change", moja.Post("validate"))... }
+		{ moja.On("submit", moja.Post("save"))... }
+	>
+		<div class="flex flex-col gap-2">
+			@ui.Label(ui.LabelProps{For: "example-subject"}) {
+				What it was for
+			}
+			@ui.Input(ui.InputProps{
+				Control: ui.Control{ID: "example-subject", Name: "subject", Value: f.subject},
+				Type:    "text",
+			})
+		</div>
+		@ui.FileUpload(ui.FileUploadProps{
+			ID:       "example-receipts",
+			Upload:   f.receipts,
+			OnCancel: moja.Post("cancel"),
+			Errors:   f.errors,
+		})
+		<div class="flex items-center gap-3">
+			@ui.Button(ui.ButtonProps{Type: "submit", Class: "max-sm:h-10"}) {
+				Send
+			}
+			if f.sent > 0 {
+				<p class="text-sm text-muted-foreground" role="status">
+					{ fmt.Sprintf("Sent with %v file(s)", f.sent) }
+				</p>
+			}
+		</div>
+	</form>
+}
+```
+
 ### A slow upload that fails once
 
 A slow upload that fails once and can be tried again.
@@ -278,6 +571,92 @@ defmodule MyAppWeb.FileUploadRetry do
 end
 ```
 
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"errors"
+	"sync/atomic"
+	"time"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openFileUploadRetry() Example {
+	var tries atomic.Int64
+	type retryState struct {
+		try    int64
+		pieces int
+	}
+	return &fileUploadBasic{
+		files: moja.NewUpload(moja.UploadOptions{
+			Name:        "files",
+			MaxEntries:  1,
+			MaxFileSize: 2_000_000,
+			ChunkSize:   16_000,
+			Auto:        true,
+			Write: func(entry *moja.UploadEntry, _ []byte) error {
+				st, ok := entry.Data.(*retryState)
+				if !ok {
+					st = &retryState{try: tries.Add(1)}
+					entry.Data = st
+				}
+				time.Sleep(150 * time.Millisecond)
+				if st.try%2 == 1 && st.pieces == 3 {
+					return errors.New("connection lost")
+				}
+				st.pieces++
+				return nil
+			},
+		}),
+	}
+}
+
+type fileUploadBasic struct {
+	files       *moja.Upload
+	severalDesc bool
+	compact     bool
+	icon        string
+	animate     bool
+}
+
+func (f *fileUploadBasic) uploads() []*moja.Upload { return []*moja.Upload{f.files} }
+
+func (f *fileUploadBasic) handle(e *Event) {
+	if e.Name == "cancel" {
+		f.files.Cancel(e.get("ref"))
+	}
+}
+
+templ (f *fileUploadBasic) view() {
+	{{
+		desc := ""
+		if f.severalDesc {
+			desc = "Pictures, PDF or text. Up to 3 files of 2 MB."
+		}
+		label := ""
+		if f.compact {
+			label = "Attach"
+		}
+	}}
+	<form id="example-form" class="w-full max-w-md p-6" { moja.On("change", moja.Post("validate"))... }>
+		@ui.FileUpload(ui.FileUploadProps{
+			ID:          "example-files",
+			Upload:      f.files,
+			OnCancel:    moja.Post("cancel"),
+			Label:       label,
+			Description: desc,
+			Compact:     f.compact,
+			Icon:        f.icon,
+			Animate:     f.animate,
+		})
+	</form>
+}
+```
+
 ### Files that move in
 
 A chosen file rises into the list, and the icon lifts while a file is held over the area.
@@ -323,6 +702,72 @@ defmodule MyAppWeb.FileUploadAnimated do
 end
 ```
 
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openFileUploadAnimated() Example {
+	return &fileUploadBasic{
+		files: moja.NewUpload(moja.UploadOptions{
+			Name:        "files",
+			Accept:      []string{".png", ".jpg", ".jpeg", ".pdf", ".txt"},
+			MaxEntries:  3,
+			MaxFileSize: 2_000_000,
+			Auto:        true,
+		}),
+		icon:    "image",
+		animate: true,
+	}
+}
+
+type fileUploadBasic struct {
+	files       *moja.Upload
+	severalDesc bool
+	compact     bool
+	icon        string
+	animate     bool
+}
+
+func (f *fileUploadBasic) uploads() []*moja.Upload { return []*moja.Upload{f.files} }
+
+func (f *fileUploadBasic) handle(e *Event) {
+	if e.Name == "cancel" {
+		f.files.Cancel(e.get("ref"))
+	}
+}
+
+templ (f *fileUploadBasic) view() {
+	{{
+		desc := ""
+		if f.severalDesc {
+			desc = "Pictures, PDF or text. Up to 3 files of 2 MB."
+		}
+		label := ""
+		if f.compact {
+			label = "Attach"
+		}
+	}}
+	<form id="example-form" class="w-full max-w-md p-6" { moja.On("change", moja.Post("validate"))... }>
+		@ui.FileUpload(ui.FileUploadProps{
+			ID:          "example-files",
+			Upload:      f.files,
+			OnCancel:    moja.Post("cancel"),
+			Label:       label,
+			Description: desc,
+			Compact:     f.compact,
+			Icon:        f.icon,
+			Animate:     f.animate,
+		})
+	</form>
+}
+```
+
 ### Right to left
 
 The drop area reads from the right.
@@ -355,6 +800,51 @@ defmodule MyAppWeb.FileUploadRtl do
     """
   end
 end
+```
+
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openFileUploadRtl() Example {
+	return &fileUploadRTL{
+		files: moja.NewUpload(moja.UploadOptions{
+			Name:       "files",
+			Accept:     []string{".jpg", ".png", ".pdf"},
+			MaxEntries: 3,
+		}),
+	}
+}
+
+type fileUploadRTL struct {
+	files *moja.Upload
+}
+
+func (f *fileUploadRTL) uploads() []*moja.Upload { return []*moja.Upload{f.files} }
+
+func (f *fileUploadRTL) handle(e *Event) {
+	if e.Name == "cancel" {
+		f.files.Cancel(e.get("ref"))
+	}
+}
+
+templ (f *fileUploadRTL) view() {
+	<div id="example" dir="rtl" class="w-full max-w-md p-6">
+		<form id="upload-rtl-form" { moja.On("change", moja.Post("validate"))... }>
+			@ui.FileUpload(ui.FileUploadProps{
+				ID:       "upload-rtl",
+				Upload:   f.files,
+				OnCancel: moja.Post("cancel"),
+			})
+		</form>
+	</div>
+}
 ```
 
 ## About
@@ -409,6 +899,31 @@ again.
 | `error_text` | `any` | `nil` | A function from an upload error to text, for the errors of your own `validator`. `nil` from it keeps the built-in text. |
 | `class` | `any` | `nil` |  |
 | `rest` | `global` | `—` |  |
+
+## API Reference (Go)
+
+### `ui.FileUpload`
+
+`FileUpload(p FileUploadProps)`
+
+FileUpload renders a file drop target, picker button, and attachment list backed by .FileUpload.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `ID` | `string` | ID is required; the .FileUpload hook and part ids derive from it. |
+| `Upload` | `*moja.Upload` | Upload is required. |
+| `OnCancel` | `moja.JS` | OnCancel is required; sent with phx-value-ref when cancelling, removing, or retrying. |
+| `Label` | `string` | The button's text. Defaults to "Choose a file" or "Choose files". |
+| `Description` | `string` | The line that says what is allowed. Defaults to the size limit, and the count. |
+| `Compact` | `bool` | Compact hides the drop area and renders a compact button and file list. |
+| `HidePreview` | `bool` | HidePreview disables image previews (shown by default). |
+| `Icon` | `string` | Icon is the drop-area icon name (default "upload"). |
+| `Animate` | `bool` | A chosen file rises into the list, and the area answers a file held over it. |
+| `Disabled` | `bool` | Whether it is switched off. |
+| `Errors` | `[]string` | Errors are caller-provided messages displayed under the drop area. |
+| `ErrorText` | `func(error) string` | ErrorText maps an upload error to custom text; empty string keeps the built-in text. |
+| `Class` | `string` | More classes. They win over its own. |
+| `Attrs` | `templ.Attributes` | More attributes of the element, such as `hx-get`. |
 
 ## Keyboard
 

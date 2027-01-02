@@ -1,0 +1,47 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ inputGroupWithField() {
+	{{
+		name := ui.FieldProps{ID: "example-name", Name: "name", Label: "Name"}
+		site := ui.FieldProps{
+			ID:          "example-site",
+			Name:        "site",
+			Label:       "Website",
+			Description: "Without the https://",
+		}
+		handle := ui.FieldProps{
+			ID:     "example-handle",
+			Name:   "handle",
+			Value:  "amina",
+			Label:  "Handle",
+			Errors: []string{"That address is taken."},
+		}
+	}}
+	<div id="example" class="grid w-full max-w-sm gap-8">
+		@ui.Field(name) {
+			@ui.Input(ui.InputProps{Control: name.Control()})
+		}
+		@ui.Field(site) {
+			@ui.InputGroup(ui.InputGroupProps{}) {
+				@ui.InputGroupAddon(ui.InputGroupAddonProps{}) {
+					@ui.InputGroupText(ui.PartProps{}) {
+						https://
+					}
+				}
+				@ui.InputGroupInput(ui.InputGroupInputProps{Control: site.Control()})
+			}
+		}
+		@ui.Field(handle) {
+			@ui.InputGroup(ui.InputGroupProps{}) {
+				@ui.InputGroupAddon(ui.InputGroupAddonProps{}) {
+					@ui.InputGroupText(ui.PartProps{}) {
+						{ "@" }
+					}
+				}
+				@ui.InputGroupInput(ui.InputGroupInputProps{Control: handle.Control()})
+			}
+		}
+	</div>
+}

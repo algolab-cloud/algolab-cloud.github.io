@@ -1,0 +1,13 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ iconTileSizes() {
+	<div id="example" class="flex flex-wrap items-center gap-4 p-6">
+		for _, size := range []string{"xs", "sm", "default", "lg", "xl"} {
+			@ui.IconTile(ui.IconTileProps{Size: size, Variant: "frame"}) {
+				@ui.Icon(ui.IconProps{Name: "credit-card"})
+			}
+		}
+	</div>
+}

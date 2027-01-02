@@ -1,0 +1,80 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openDatePickerRangeForm() Example { return &datePickerRangeForm{} }
+
+type datePickerRangeForm struct {
+	from, to  string
+	savedFrom string
+	savedTo   string
+	hasSaved  bool
+	showError bool
+}
+
+func (d *datePickerRangeForm) handle(e *Event) {
+	d.from = e.get("leave[starts_on]")
+	d.to = e.get("leave[ends_on]")
+	switch e.Name {
+	case "validate":
+		d.hasSaved = false
+		d.showError = moja.Used(e.Form, "leave[starts_on]") && d.from == ""
+	case "save":
+		d.showError = d.from == ""
+		if !d.showError {
+			d.savedFrom, d.savedTo, d.hasSaved = d.from, d.to, true
+		} else {
+			d.hasSaved = false
+		}
+	}
+}
+
+templ (d *datePickerRangeForm) view() {
+	{{
+		field := ui.FieldProps{
+			ID:          "leave_starts_on",
+			Name:        "leave[starts_on]",
+			Value:       d.from,
+			Label:       "Leave",
+			Description: "At most 21 days at a time.",
+		}
+		if d.showError {
+			field.Errors = []string{"Choose the days you are away."}
+		}
+		var vals []string
+		if d.from != "" && d.to != "" {
+			vals = []string{d.from, d.to}
+		}
+	}}
+	<div id="example" class="p-6">
+		<form
+			id="range-form"
+			{ moja.On("change", moja.Post("validate"))... }
+			{ moja.On("submit", moja.Post("save"))... }
+			class="flex w-full max-w-sm flex-col gap-6"
+		>
+			@ui.Field(field) {
+				@ui.DatePicker(ui.DatePickerProps{
+					Control: field.Control(),
+					Mode:    "range",
+					EndName: "leave[ends_on]",
+					Values:  vals,
+					MaxDays: new(21),
+				})
+			}
+			@ui.Button(ui.ButtonProps{Type: "submit", ID: "range-form-save", Class: "self-start"}) {
+				Ask for leave
+			}
+			if d.hasSaved {
+				<p id="range-form-saved" role="status" class="text-sm text-muted-foreground">
+					{ d.savedFrom } – { d.savedTo }
+				</p>
+			}
+		</form>
+	</div>
+}

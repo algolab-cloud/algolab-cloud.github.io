@@ -40,10 +40,36 @@ defmodule MyAppWeb.RadioGroupDescription do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ radioGroupDescription() {
+	<div id="example" class="w-full max-w-sm">
+		@ui.RadioGroup(ui.RadioGroupProps{
+			Control: ui.Control{ID: "example-delivery", Name: "delivery", Value: "standard"},
+			Attrs:   templ.Attributes{"aria-label": "Delivery"},
+			Items: []ui.RadioGroupOption{
+				{Value: "standard", Label: "Standard", Description: "Two to three days."},
+				{Value: "same_day", Label: "Same day", Description: "Order before 11:00."},
+				{Value: "pickup", Label: "Collect from the shop", Description: "Ready in one hour."},
+			},
+		})
+	</div>
+}
+```
+
 ## Installation
 
 ```bash
 mix moja_ui.add radio_group
+```
+
+Go:
+
+```bash
+go get github.com/algolab-cloud/mojaui/go@main
 ```
 
 ## Usage
@@ -98,6 +124,26 @@ defmodule MyAppWeb.RadioGroupBasic do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ radioGroupBasic() {
+	<div id="example" class="w-full max-w-sm">
+		@ui.RadioGroup(ui.RadioGroupProps{
+			Control: ui.Control{ID: "example-density", Name: "density", Value: "comfortable"},
+			Attrs:   templ.Attributes{"aria-label": "Density"},
+			Items: []ui.RadioGroupOption{
+				{Value: "default", Label: "Default"},
+				{Value: "comfortable", Label: "Comfortable"},
+				{Value: "compact", Label: "Compact"},
+			},
+		})
+	</div>
+}
+```
+
 ### Horizontal
 
 Items side by side.
@@ -127,6 +173,27 @@ defmodule MyAppWeb.RadioGroupHorizontal do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ radioGroupHorizontal() {
+	<div id="example" class="w-full max-w-md">
+		@ui.RadioGroup(ui.RadioGroupProps{
+			Control:     ui.Control{ID: "example-size", Name: "size", Value: "m"},
+			Orientation: "horizontal",
+			Attrs:       templ.Attributes{"aria-label": "Size"},
+			Items: []ui.RadioGroupOption{
+				{Value: "s", Label: "Small"},
+				{Value: "m", Label: "Medium"},
+				{Value: "l", Label: "Large"},
+			},
+		})
+	</div>
+}
 ```
 
 ### Choice cards
@@ -177,6 +244,40 @@ defmodule MyAppWeb.RadioGroupChoiceCard do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ radioGroupChoiceCard() {
+	{{
+		plans := []struct{ value, name, note string }{
+			{"basic", "Basic", "One person answers calls."},
+			{"team", "Team", "Up to ten people."},
+		}
+	}}
+	<div id="example" class="grid w-full max-w-sm gap-3" role="radiogroup" aria-label="Plan">
+		for _, plan := range plans {
+			@ui.Label(ui.LabelProps{
+				For:   "example-" + plan.value,
+				Class: "flex items-start gap-3 rounded-lg border p-4 has-[:checked]:border-primary has-[:checked]:bg-muted/50",
+			}) {
+				<span class="grid flex-1 gap-1">
+					<span class="text-sm font-medium">{ plan.name }</span>
+					<span class="text-sm font-normal text-muted-foreground">{ plan.note }</span>
+				</span>
+				@ui.RadioGroupItem(ui.RadioGroupItemProps{
+					ID:      "example-" + plan.value,
+					Name:    "plan",
+					Value:   plan.value,
+					Checked: plan.value == "basic",
+				})
+			}
+		}
+	</div>
+}
+```
+
 ### Fieldset
 
 A fieldset names the group for everyone, with a legend in view.
@@ -203,6 +304,28 @@ defmodule MyAppWeb.RadioGroupFieldset do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ radioGroupFieldset() {
+	<fieldset id="example" class="grid w-full max-w-sm gap-3">
+		<legend class="mb-1 text-sm font-medium">
+			How do you want your receipt?
+		</legend>
+		@ui.RadioGroup(ui.RadioGroupProps{
+			Control: ui.Control{ID: "example-receipt", Name: "receipt", Value: "sms"},
+			Items: []ui.RadioGroupOption{
+				{Value: "sms", Label: "Text message"},
+				{Value: "email", Label: "Email"},
+				{Value: "none", Label: "No receipt"},
+			},
+		})
+	</fieldset>
+}
 ```
 
 ### Disabled
@@ -246,6 +369,34 @@ defmodule MyAppWeb.RadioGroupDisabled do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ radioGroupDisabled() {
+	<div id="example" class="grid w-full max-w-sm gap-8">
+		@ui.RadioGroup(ui.RadioGroupProps{
+			Control: ui.Control{ID: "example-one", Name: "one", Value: "pro"},
+			Attrs:   templ.Attributes{"aria-label": "Plan"},
+			Items: []ui.RadioGroupOption{
+				{Value: "free", Label: "Free"},
+				{Value: "pro", Label: "Pro"},
+				{Value: "team", Label: "Team, not available yet", Disabled: true},
+			},
+		})
+		@ui.RadioGroup(ui.RadioGroupProps{
+			Control: ui.Control{ID: "example-all", Name: "all", Value: "free", Disabled: true},
+			Attrs:   templ.Attributes{"aria-label": "Locked plan"},
+			Items: []ui.RadioGroupOption{
+				{Value: "free", Label: "Free"},
+				{Value: "pro", Label: "Pro"},
+			},
+		})
+	</div>
+}
+```
+
 ### Invalid
 
 The error is linked to the group and read out.
@@ -280,6 +431,33 @@ defmodule MyAppWeb.RadioGroupInvalid do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ radioGroupInvalid() {
+	{{
+		pay := ui.FieldProps{
+			ID: "example-pay", Label: "Payment",
+			Errors: []string{"Choose how to pay."},
+		}
+	}}
+	<div id="example" class="w-full max-w-sm">
+		@ui.Field(pay) {
+			@ui.RadioGroup(ui.RadioGroupProps{
+				Control: pay.Control(),
+				Attrs:   templ.Attributes{"aria-labelledby": pay.ID + "-label"},
+				Items: []ui.RadioGroupOption{
+					{Value: "cash", Label: "Cash on delivery"},
+					{Value: "mobile", Label: "Mobile money"},
+				},
+			})
+		}
+	</div>
+}
 ```
 
 ### In a field
@@ -324,6 +502,50 @@ defmodule MyAppWeb.RadioGroupWithField do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ radioGroupWithField() {
+	{{
+		size := ui.FieldProps{
+			ID: "example-size", Value: "m",
+			Label: "Size", Description: "You can change it later.",
+		}
+	}}
+	{{
+		plan := ui.FieldProps{
+			ID: "example-plan", Label: "Plan",
+			Errors: []string{"Choose a plan to continue."},
+		}
+	}}
+	<div id="example" class="grid w-full max-w-sm gap-8">
+		@ui.Field(size) {
+			@ui.RadioGroup(ui.RadioGroupProps{
+				Control: size.Control(),
+				Attrs:   templ.Attributes{"aria-labelledby": size.ID + "-label"},
+				Items: []ui.RadioGroupOption{
+					{Value: "s", Label: "Small"},
+					{Value: "m", Label: "Medium"},
+					{Value: "l", Label: "Large"},
+				},
+			})
+		}
+		@ui.Field(plan) {
+			@ui.RadioGroup(ui.RadioGroupProps{
+				Control: plan.Control(),
+				Attrs:   templ.Attributes{"aria-labelledby": plan.ID + "-label"},
+				Items: []ui.RadioGroupOption{
+					{Value: "free", Label: "Free"},
+					{Value: "pro", Label: "Pro"},
+				},
+			})
+		}
+	</div>
+}
+```
+
 ### Cards
 
 Each item is a card that can be pressed anywhere, with an icon and a line of help.
@@ -365,6 +587,27 @@ defmodule MyAppWeb.RadioGroupCards do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ radioGroupCards() {
+	<div id="example" class="w-full max-w-md">
+		@ui.RadioGroup(ui.RadioGroupProps{
+			Control:     ui.Control{ID: "example-send", Name: "send", Value: "phone"},
+			Variant:     "card",
+			Orientation: "horizontal",
+			Attrs:       templ.Attributes{"aria-label": "Send the receipt by"},
+			Items: []ui.RadioGroupOption{
+				{Value: "phone", Icon: "phone", Label: "Phone", Description: "Arrives at once."},
+				{Value: "email", Icon: "mail", Label: "Email", Description: "With the receipt attached."},
+			},
+		})
+	</div>
+}
+```
+
 ### Right to left
 
 The circles move to the right and arrow keys follow.
@@ -387,6 +630,25 @@ defmodule MyAppWeb.RadioGroupRtl do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ radioGroupRtl() {
+	<div id="example" dir="rtl" lang="ar" class="w-full max-w-sm">
+		@ui.RadioGroup(ui.RadioGroupProps{
+			Control: ui.Control{ID: "example-pay", Name: "pay_ar", Value: "cash"},
+			Attrs:   templ.Attributes{"aria-label": "طريقة الدفع"},
+			Items: []ui.RadioGroupOption{
+				{Value: "cash", Label: "نقدا عند الاستلام"},
+				{Value: "card", Label: "بطاقة"},
+			},
+		})
+	</div>
+}
 ```
 
 ## About
@@ -479,6 +741,62 @@ keys still move between them.
 | `disabled` | `boolean` | `false` |  |
 | `class` | `any` | `nil` | Merged after the base classes, on the `input`. |
 | `rest` | `global` | `—` | Spread on the `input`: `aria-*` (such as `aria-describedby`), `phx-*`. |
+
+## API Reference (Go)
+
+### `ui.RadioGroup`
+
+`RadioGroup(p RadioGroupProps)`
+
+RadioGroup is a set of native radio buttons where one can be chosen.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `Control.ID` | `string` | The id of the control, which its label points to. |
+| `Control.Name` | `string` | The name of the field in the form. |
+| `Control.Value` | `string` | The value it shows. |
+| `Control.DescribedBy` | `string` | DescribedBy holds the ids of the description and of the error. |
+| `Control.Invalid` | `bool` | Whether the value is wrong. |
+| `Control.Disabled` | `bool` | Whether it is switched off. |
+| `Orientation` | `string` | vertical or horizontal. |
+| `Variant` | `string` | default or card. |
+| `Size` | `string` | default (16px), sm (14px) or lg (20px). |
+| `Items` | `[]RadioGroupOption` |  |
+| `Class` | `string` | Merged after the base classes, on the group. |
+| `Attrs` | `templ.Attributes` | More attributes of the element, such as `hx-get`. |
+
+### `ui.RadioGroupItem`
+
+`RadioGroupItem(p RadioGroupItemProps)`
+
+RadioGroupItem is one native radio button with its indicator dot.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `ID` | `string` | The id of the element. |
+| `Name` | `string` |  |
+| `Value` | `string` | What this radio submits when chosen. |
+| `Selected` | `string` | The group's chosen value. This radio is checked when it equals `value`. |
+| `Checked` | `bool` | Overrides the comparison of `selected` with `value`. |
+| `Invalid` | `bool` |  |
+| `Size` | `string` | default, sm or lg. |
+| `Disabled` | `bool` | Whether it is switched off. |
+| `Class` | `string` | Merged after the base classes, on the `input`. |
+| `Attrs` | `templ.Attributes` | More attributes of the element, such as `hx-get`. |
+
+### `ui.RadioGroupOption`
+
+RadioGroupOption is one radio button with its label in RadioGroupProps.Items.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `Value` | `string` |  |
+| `ID` | `string` | The id of the element. |
+| `Label` | `string` |  |
+| `Description` | `string` |  |
+| `Icon` | `string` |  |
+| `Disabled` | `bool` | Whether it is switched off. |
+| `Class` | `string` | More classes. They win over its own. |
 
 ## Keyboard
 

@@ -1,0 +1,42 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openCarouselAutoplay() Example { return &carouselAutoplay{} }
+
+type carouselAutoplay struct{ count int }
+
+func (c *carouselAutoplay) tick(n int) { c.count = n }
+
+templ (c *carouselAutoplay) view() {
+	<div id="example" data-tick={ strconv.Itoa(c.count) } class="flex w-full min-w-0 justify-center p-6 px-16">
+		@ui.Carousel(ui.CarouselProps{
+			ID:       "carousel-autoplay",
+			Label:    "Photos that change by themselves",
+			Autoplay: new(3000),
+			Loop:     true,
+			Class:    "w-full min-w-0 max-w-xs",
+		}) {
+			@ui.CarouselContent(ui.PartProps{}) {
+				for n := 1; n <= 5; n++ {
+					@ui.CarouselItem(ui.CarouselItemProps{}) {
+						<div class="p-1">
+							<div class="flex aspect-square items-center justify-center rounded-xl border bg-card p-6 text-card-foreground shadow-sm">
+								<span class="text-3xl font-semibold">{ strconv.Itoa(n) }</span>
+							</div>
+						</div>
+					}
+				}
+			}
+			@ui.CarouselPlay(ui.CarouselPlayProps{})
+			@ui.CarouselPrevious(ui.CarouselNavProps{})
+			@ui.CarouselNext(ui.CarouselNavProps{})
+		}
+	</div>
+}

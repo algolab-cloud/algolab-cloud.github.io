@@ -1,0 +1,20 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ badgeDot() {
+	<div id="example" class="flex flex-wrap gap-2">
+		@ui.Badge(ui.BadgeProps{Variant: "success", Dot: "pulse"}) {
+			Online
+		}
+		@ui.Badge(ui.BadgeProps{Variant: "warning", Dot: "still"}) {
+			Waiting
+		}
+		@ui.Badge(ui.BadgeProps{Variant: "destructive-soft", Dot: "still"}) {
+			Offline
+		}
+		@ui.Badge(ui.BadgeProps{Variant: "outline", Dot: "still"}) {
+			Draft
+		}
+	</div>
+}

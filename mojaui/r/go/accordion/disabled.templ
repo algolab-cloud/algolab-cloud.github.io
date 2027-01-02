@@ -1,0 +1,39 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ accordionDisabled() {
+	{{ props := ui.AccordionProps{ID: "accordion-disabled"} }}
+	{{ grp := props.Group() }}
+	<div id="example" class="w-full max-w-lg p-6">
+		@ui.Accordion(props) {
+			@ui.AccordionItem(ui.AccordionItemProps{AccordionGroup: grp, Value: "history"}) {
+				@ui.AccordionTrigger(ui.AccordionTriggerProps{}) {
+					Can I see my past orders?
+				}
+				@ui.AccordionContent(ui.PartProps{}) {
+					Yes. Every order from the last two years is in your account.
+				}
+			}
+			@ui.AccordionItem(ui.AccordionItemProps{AccordionGroup: grp, Value: "premium", Attrs: templ.Attributes{"inert": true}}) {
+				@ui.AccordionTrigger(ui.AccordionTriggerProps{
+					Class: "pointer-events-none opacity-50",
+					Attrs: templ.Attributes{"aria-disabled": "true"},
+				}) {
+					Premium reports (not in your plan)
+				}
+				@ui.AccordionContent(ui.PartProps{}) {
+					Upgrade to read them.
+				}
+			}
+			@ui.AccordionItem(ui.AccordionItemProps{AccordionGroup: grp, Value: "email"}) {
+				@ui.AccordionTrigger(ui.AccordionTriggerProps{}) {
+					How do I change my email address?
+				}
+				@ui.AccordionContent(ui.PartProps{}) {
+					Open your profile, type the new address and confirm the message we send there.
+				}
+			}
+		}
+	</div>
+}

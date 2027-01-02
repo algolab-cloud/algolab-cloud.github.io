@@ -72,10 +72,89 @@ defmodule MyAppWeb.MessageChat do
 end
 ```
 
+```templ
+package main
+
+import (
+	"fmt"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+templ messageChat() {
+	<div id="example" class="flex w-full max-w-lg flex-col gap-8 p-6">
+		@ui.Marker(ui.MarkerProps{Variant: "separator"}) {
+			@ui.MarkerContent(ui.MarkerContentProps{}) {
+				Today
+			}
+		}
+		@ui.Message(ui.MessageProps{}) {
+			@ui.MessageAvatar(ui.PartProps{}) {
+				@ui.Avatar(ui.AvatarProps{}) {
+					@ui.AvatarFallback(ui.PartProps{}) {
+						AJ
+					}
+				}
+			}
+			@ui.MessageContent(ui.PartProps{}) {
+				@ui.MessageHeader(ui.PartProps{}) {
+					{ fmt.Sprintf("%v · %v", "Amina Juma", "09:41") }
+				}
+				@ui.Bubble(ui.BubbleProps{Variant: "muted"}) {
+					@ui.BubbleContent(ui.BubbleContentProps{}) {
+						Morning! Did the notes from the call go out?
+					}
+					@ui.BubbleReactions(ui.BubbleReactionsProps{Side: "top", Align: "end"}) {
+						👍
+					}
+				}
+			}
+		}
+		@ui.MessageGroup(ui.MessageGroupProps{}) {
+			@ui.Message(ui.MessageProps{Align: "end"}) {
+				@ui.MessageContent(ui.PartProps{}) {
+					@ui.Bubble(ui.BubbleProps{}) {
+						@ui.BubbleContent(ui.BubbleContentProps{}) {
+							Just now — check your inbox.
+						}
+					}
+				}
+			}
+			@ui.Message(ui.MessageProps{Align: "end"}) {
+				@ui.MessageContent(ui.PartProps{}) {
+					@ui.Bubble(ui.BubbleProps{}) {
+						@ui.BubbleContent(ui.BubbleContentProps{}) {
+							There's a section on the rollout.
+						}
+					}
+					@ui.MessageFooter(ui.PartProps{}) {
+						Delivered · 09:44
+					}
+				}
+			}
+		}
+		@ui.Marker(ui.MarkerProps{Attrs: templ.Attributes{"role": "status"}}) {
+			@ui.MarkerIcon(ui.PartProps{}) {
+				@ui.Icon(ui.IconProps{Name: "loader-circle", Class: "animate-spin motion-reduce:animate-none"})
+			}
+			@ui.MarkerContent(ui.MarkerContentProps{}) {
+				{ fmt.Sprintf("%v is typing", "Amina") }
+			}
+		}
+	</div>
+}
+```
+
 ## Installation
 
 ```bash
 mix moja_ui.add message
+```
+
+Go:
+
+```bash
+go get github.com/algolab-cloud/mojaui/go@main
 ```
 
 ## Usage
@@ -155,6 +234,49 @@ defmodule MyAppWeb.MessageAvatar do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ messageAvatar() {
+	<div id="example" class="flex w-full max-w-md flex-col gap-6">
+		@ui.Message(ui.MessageProps{}) {
+			@ui.MessageAvatar(ui.PartProps{}) {
+				@ui.Avatar(ui.AvatarProps{}) {
+					@ui.AvatarFallback(ui.PartProps{}) {
+						CU
+					}
+				}
+			}
+			@ui.MessageContent(ui.PartProps{}) {
+				@ui.Bubble(ui.BubbleProps{Variant: "muted"}) {
+					@ui.BubbleContent(ui.BubbleContentProps{}) {
+						Is the shop open on Sunday?
+					}
+				}
+			}
+		}
+		@ui.Message(ui.MessageProps{Align: "end"}) {
+			@ui.MessageAvatar(ui.PartProps{}) {
+				@ui.Avatar(ui.AvatarProps{}) {
+					@ui.AvatarFallback(ui.PartProps{}) {
+						FD
+					}
+				}
+			}
+			@ui.MessageContent(ui.PartProps{}) {
+				@ui.Bubble(ui.BubbleProps{}) {
+					@ui.BubbleContent(ui.BubbleContentProps{}) {
+						Yes, from 10:00 to 16:00.
+					}
+				}
+			}
+		}
+	</div>
+}
+```
+
 ### Group
 
 Several messages from one sender stay close together.
@@ -191,6 +313,37 @@ defmodule MyAppWeb.MessageGroup do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ messageGroup() {
+	{{
+		texts := []string{
+			"The parcel left this morning.",
+			"The driver will call first.",
+			"Keep your receipt ready.",
+		}
+	}}
+	<div id="example" class="w-full max-w-md">
+		@ui.MessageGroup(ui.MessageGroupProps{}) {
+			for _, text := range texts {
+				@ui.Message(ui.MessageProps{}) {
+					@ui.MessageContent(ui.PartProps{}) {
+						@ui.Bubble(ui.BubbleProps{Variant: "muted"}) {
+							@ui.BubbleContent(ui.BubbleContentProps{}) {
+								{ text }
+							}
+						}
+					}
+				}
+			}
+		}
+	</div>
+}
+```
+
 ### Header and footer
 
 Who wrote it goes above, what happened to it goes below.
@@ -219,6 +372,32 @@ defmodule MyAppWeb.MessageHeaderFooter do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ messageHeaderFooter() {
+	<div id="example" class="w-full max-w-md">
+		@ui.Message(ui.MessageProps{Align: "end"}) {
+			@ui.MessageContent(ui.PartProps{}) {
+				@ui.MessageHeader(ui.PartProps{}) {
+					Accounts · 14:05
+				}
+				@ui.Bubble(ui.BubbleProps{}) {
+					@ui.BubbleContent(ui.BubbleContentProps{}) {
+						Your statement is ready.
+					}
+				}
+				@ui.MessageFooter(ui.PartProps{}) {
+					Read
+				}
+			}
+		}
+	</div>
+}
 ```
 
 ### Actions
@@ -257,6 +436,34 @@ defmodule MyAppWeb.MessageActions do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ messageActions() {
+	<div id="example" class="w-full max-w-md">
+		@ui.Message(ui.MessageProps{}) {
+			@ui.MessageContent(ui.PartProps{}) {
+				@ui.Bubble(ui.BubbleProps{Variant: "ghost"}) {
+					@ui.BubbleContent(ui.BubbleContentProps{}) {
+						Your order can be changed until 17:00 today.
+					}
+				}
+				@ui.MessageFooter(ui.PartProps{}) {
+					@ui.Button(ui.ButtonProps{Variant: "ghost", Size: "icon-sm", Label: "Copy reply"}) {
+						@ui.Icon(ui.IconProps{Name: "copy"})
+					}
+					@ui.Button(ui.ButtonProps{Variant: "ghost", Size: "icon-sm", Label: "Write it again"}) {
+						@ui.Icon(ui.IconProps{Name: "rotate-ccw"})
+					}
+				}
+			}
+		}
+	</div>
+}
+```
+
 ### Attachment
 
 A file sent with a message.
@@ -292,6 +499,39 @@ defmodule MyAppWeb.MessageAttachment do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ messageAttachment() {
+	<div id="example" class="w-full max-w-md">
+		@ui.Message(ui.MessageProps{Align: "end"}) {
+			@ui.MessageContent(ui.PartProps{}) {
+				@ui.Attachment(ui.AttachmentProps{}) {
+					@ui.AttachmentMedia(ui.AttachmentMediaProps{}) {
+						@ui.Icon(ui.IconProps{Name: "file-text"})
+					}
+					@ui.AttachmentContent(ui.PartProps{}) {
+						@ui.AttachmentTitle(ui.PartProps{}) {
+							receipt-1042.pdf
+						}
+						@ui.AttachmentDescription(ui.PartProps{}) {
+							PDF · 120 KB
+						}
+					}
+				}
+				@ui.Bubble(ui.BubbleProps{}) {
+					@ui.BubbleContent(ui.BubbleContentProps{}) {
+						Here is the receipt.
+					}
+				}
+			}
+		}
+	</div>
+}
 ```
 
 ### A call transcript
@@ -377,6 +617,91 @@ defmodule MyAppWeb.MessageTranscript do
 end
 ```
 
+```templ
+package main
+
+import (
+	"fmt"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+templ messageTranscript() {
+	<div id="example" class="flex w-full max-w-lg flex-col gap-8 p-6">
+		@ui.Marker(ui.MarkerProps{Variant: "border"}) {
+			@ui.MarkerContent(ui.MarkerContentProps{}) {
+				Call recording · 12 minutes
+			}
+		}
+		@ui.Message(ui.MessageProps{}) {
+			@ui.MessageAvatar(ui.PartProps{}) {
+				@ui.Avatar(ui.AvatarProps{}) {
+					@ui.AvatarFallback(ui.PartProps{}) {
+						AJ
+					}
+				}
+			}
+			@ui.MessageContent(ui.PartProps{}) {
+				@ui.MessageHeader(ui.PartProps{}) {
+					{ fmt.Sprintf("%v · %v", "Amina Juma", "00:04") }
+				}
+				@ui.Bubble(ui.BubbleProps{Variant: "ghost"}) {
+					@ui.BubbleContent(ui.BubbleContentProps{}) {
+						Thanks for making the time. I wanted to walk through the rollout plan and check we're still aiming for next Friday.
+					}
+				}
+			}
+		}
+		@ui.Message(ui.MessageProps{}) {
+			@ui.MessageAvatar(ui.PartProps{}) {
+				@ui.Avatar(ui.AvatarProps{}) {
+					@ui.AvatarFallback(ui.PartProps{}) {
+						BM
+					}
+				}
+			}
+			@ui.MessageContent(ui.PartProps{}) {
+				@ui.MessageHeader(ui.PartProps{}) {
+					{ fmt.Sprintf("%v · %v", "Baraka Mushi", "00:31") }
+				}
+				@ui.Bubble(ui.BubbleProps{Variant: "ghost"}) {
+					@ui.BubbleContent(ui.BubbleContentProps{}) {
+						We are. The only open item is the import check — I expect it to land today, then we freeze.
+					}
+				}
+			}
+		}
+		@ui.Marker(ui.MarkerProps{Variant: "separator"}) {
+			@ui.MarkerContent(ui.MarkerContentProps{}) {
+				Highlight
+			}
+		}
+		@ui.Message(ui.MessageProps{}) {
+			@ui.MessageAvatar(ui.PartProps{}) {
+				@ui.Avatar(ui.AvatarProps{}) {
+					@ui.AvatarFallback(ui.PartProps{}) {
+						AJ
+					}
+				}
+			}
+			@ui.MessageContent(ui.PartProps{}) {
+				@ui.MessageHeader(ui.PartProps{}) {
+					{ fmt.Sprintf("%v · %v", "Amina Juma", "11:58") }
+				}
+				@ui.Bubble(ui.BubbleProps{Variant: "ghost"}) {
+					@ui.BubbleContent(ui.BubbleContentProps{}) {
+						Great. I'll share the transcript and the action list after the call.
+					}
+				}
+				@ui.MessageFooter(ui.PartProps{}) {
+					End of transcript
+				}
+			}
+		}
+	</div>
+}
+```
+
 ### Right to left
 
 The other person's messages start at the right, yours end at the left.
@@ -410,6 +735,35 @@ defmodule MyAppWeb.MessageRtl do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ messageRTL() {
+	<div id="example" dir="rtl" lang="ar" class="flex w-full max-w-md flex-col gap-4">
+		@ui.Message(ui.MessageProps{}) {
+			@ui.MessageContent(ui.PartProps{}) {
+				@ui.Bubble(ui.BubbleProps{Variant: "muted"}) {
+					@ui.BubbleContent(ui.BubbleContentProps{}) {
+						هل المتجر مفتوح يوم الأحد؟
+					}
+				}
+			}
+		}
+		@ui.Message(ui.MessageProps{Align: "end"}) {
+			@ui.MessageContent(ui.PartProps{}) {
+				@ui.Bubble(ui.BubbleProps{}) {
+					@ui.BubbleContent(ui.BubbleContentProps{}) {
+						نعم، من العاشرة.
+					}
+				}
+			}
+		}
+	</div>
+}
 ```
 
 ## About
@@ -511,6 +865,78 @@ and the footer justifies to the end of an `align="end"` message.
 | Slot | Attributes | Description |
 | --- | --- | --- |
 | `inner_block` (Required) |  | Time, status — small muted text under the bubble. |
+
+## API Reference (Go)
+
+### `ui.MessageGroup`
+
+`MessageGroup(p MessageGroupProps)`
+
+MessageGroup wraps a run of messages from one speaker.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `ID` | `string` | The id of the element. |
+| `Class` | `string` | More classes. They win over its own. |
+| `Attrs` | `templ.Attributes` | More attributes of the element, such as `hx-get`. |
+
+### `ui.Message`
+
+`Message(p MessageProps)`
+
+Message renders one conversation turn with optional avatar, header, bubble and footer.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `ID` | `string` | The id of the element. |
+| `Align` | `string` | start (the default) or end (flips avatar and bubble to the end edge). |
+| `Animate` | `bool` | Animate rises the message into place when added dynamically. |
+| `Class` | `string` | More classes. They win over its own. |
+| `Attrs` | `templ.Attributes` | More attributes of the element, such as `hx-get`. |
+
+### `ui.MessageAvatar`
+
+`MessageAvatar(p PartProps)`
+
+MessageAvatar holds the sender's Avatar beside the bubble.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `Class` | `string` | More classes. They win over its own. |
+| `Attrs` | `templ.Attributes` | More attributes of the element, such as `hx-get`. |
+
+### `ui.MessageContent`
+
+`MessageContent(p PartProps)`
+
+MessageContent holds the header, bubble and footer column next to the avatar.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `Class` | `string` | More classes. They win over its own. |
+| `Attrs` | `templ.Attributes` | More attributes of the element, such as `hx-get`. |
+
+### `ui.MessageHeader`
+
+`MessageHeader(p PartProps)`
+
+MessageHeader renders small muted text above the bubble (speaker and time).
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `Class` | `string` | More classes. They win over its own. |
+| `Attrs` | `templ.Attributes` | More attributes of the element, such as `hx-get`. |
+
+### `ui.MessageFooter`
+
+`MessageFooter(p PartProps)`
+
+MessageFooter renders small muted text under the bubble (time and status).
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `Class` | `string` | More classes. They win over its own. |
+| `Attrs` | `templ.Attributes` | More attributes of the element, such as `hx-get`. |
 
 ## Keyboard
 

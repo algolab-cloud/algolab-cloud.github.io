@@ -1,0 +1,38 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ alertDialogSmallMedia() {
+	<div id="example" class="p-6">
+		@ui.AlertDialog(ui.AlertDialogProps{ID: "alert-small-media"}) {
+			@ui.AlertDialogTrigger(ui.AlertDialogTriggerProps{For: "alert-small-media", Variant: "outline"}) {
+				Sign out
+			}
+			@ui.AlertDialogContent(ui.AlertDialogContentProps{For: "alert-small-media", Size: "sm"}) {
+				@ui.AlertDialogHeader(ui.PartProps{}) {
+					<div class="mx-auto mb-2 flex size-12 items-center justify-center rounded-lg bg-muted">
+						@ui.Icon(ui.IconProps{Name: "log-out", Class: "size-6"})
+					</div>
+					@ui.AlertDialogTitle(ui.AlertDialogPartProps{For: "alert-small-media"}) {
+						Sign out?
+					}
+					@ui.AlertDialogDescription(ui.AlertDialogPartProps{For: "alert-small-media"}) {
+						You will need your password to come back.
+					}
+				}
+				@ui.AlertDialogFooter(ui.PartProps{}) {
+					@ui.AlertDialogCancel(ui.AlertDialogPartProps{For: "alert-small-media"}) {
+						@ui.Button(ui.ButtonProps{Variant: "outline"}) {
+							Stay
+						}
+					}
+					@ui.AlertDialogAction(ui.AlertDialogPartProps{For: "alert-small-media"}) {
+						@ui.Button(ui.ButtonProps{}) {
+							Sign out
+						}
+					}
+				}
+			}
+		}
+	</div>
+}

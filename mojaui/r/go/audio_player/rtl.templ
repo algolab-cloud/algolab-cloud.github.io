@@ -1,0 +1,46 @@
+package main
+
+import (
+	"encoding/base64"
+	"encoding/binary"
+	"math"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+templ audioPlayerRTL() {
+	<div id="example" dir="rtl" class="w-full max-w-xl p-6">
+		@ui.AudioPlayer(ui.AudioPlayerProps{
+			ID:       "audio-rtl",
+			Src:      audioPlayerTuneRTL(),
+			Label:    "Greeting",
+			Duration: 4,
+		})
+	</div>
+}
+
+func audioPlayerWAV(rate int, samples []byte) string {
+	buf := make([]byte, 44+len(samples))
+	copy(buf[0:4], "RIFF")
+	binary.LittleEndian.PutUint32(buf[4:8], uint32(len(samples)+36))
+	copy(buf[8:16], "WAVEfmt ")
+	binary.LittleEndian.PutUint32(buf[16:20], 16)
+	binary.LittleEndian.PutUint16(buf[20:22], 1)
+	binary.LittleEndian.PutUint16(buf[22:24], 1)
+	binary.LittleEndian.PutUint32(buf[24:28], uint32(rate))
+	binary.LittleEndian.PutUint32(buf[28:32], uint32(rate))
+	binary.LittleEndian.PutUint16(buf[32:34], 1)
+	binary.LittleEndian.PutUint16(buf[34:36], 8)
+	copy(buf[36:40], "data")
+	binary.LittleEndian.PutUint32(buf[40:44], uint32(len(samples)))
+	copy(buf[44:], samples)
+	return "data:audio/wav;base64," + base64.StdEncoding.EncodeToString(buf)
+}
+
+func audioPlayerTuneRTL() string {
+	samples := make([]byte, 32000)
+	for n := range samples {
+		samples[n] = byte(math.Round(128 + 30*math.Sin(float64(n)/3.0)))
+	}
+	return audioPlayerWAV(8000, samples)
+}

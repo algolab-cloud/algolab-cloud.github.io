@@ -1,0 +1,29 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ checkboxSizes() {
+	<div id="example" class="grid w-full max-w-sm gap-4">
+		<div class="flex items-center gap-2">
+			@ui.Checkbox(ui.CheckboxProps{Control: ui.Control{ID: "example-small", Name: "small"}, Size: "sm", Checked: true})
+			@ui.Label(ui.LabelProps{For: "example-small", Class: "text-xs"}) {
+				Small
+			}
+		</div>
+		<div class="flex items-center gap-2">
+			@ui.Checkbox(ui.CheckboxProps{Control: ui.Control{ID: "example-done", Name: "done"}, Tone: "success", Checked: true})
+			@ui.Label(ui.LabelProps{For: "example-done"}) {
+				Order delivered
+			}
+		</div>
+		<div class="flex items-center gap-2.5">
+			@ui.Checkbox(ui.CheckboxProps{
+				Control: ui.Control{ID: "example-delete", Name: "delete"},
+				Size:    "lg", Tone: "destructive", Mark: "x", Checked: true,
+			})
+			@ui.Label(ui.LabelProps{For: "example-delete", Class: "text-base"}) {
+				Delete the draft
+			}
+		</div>
+	</div>
+}

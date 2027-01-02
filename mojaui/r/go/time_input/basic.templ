@@ -1,0 +1,24 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ timeInputBasic() {
+	<div id="example" class="grid w-full max-w-xs gap-6">
+		<div class="grid gap-2">
+			@ui.Label(ui.LabelProps{ID: "example-start-label", For: "example-start"}) {
+				Start time
+			}
+			@ui.TimeInput(ui.TimeInputProps{
+				Control: ui.Control{ID: "example-start", Name: "start", Value: "09:30"},
+			})
+		</div>
+		<div class="grid gap-2">
+			@ui.Label(ui.LabelProps{ID: "example-end-label", For: "example-end"}) {
+				End time
+			}
+			@ui.TimeInput(ui.TimeInputProps{
+				Control: ui.Control{ID: "example-end", Name: "end"},
+			})
+		</div>
+	</div>
+}

@@ -1,0 +1,144 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"context"
+	"slices"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openChartBackground() Example { return &chartBackground{background: "dots"} }
+
+type chartBackground struct {
+	background string
+}
+
+func (c *chartBackground) handle(e *Event) {
+	if e.Name == "background" {
+		if val := e.get("value"); slices.Contains([]string{"dots", "grid", "lines", "checks"}, val) {
+			c.background = val
+		}
+	}
+}
+
+templ (c *chartBackground) view() {
+	{{
+		months := chartMonths(ctx, 6)
+		choices := []ui.SegmentedItem{
+			{Value: "dots", Label: "Dots"},
+			{Value: "grid", Label: "Grid"},
+			{Value: "lines", Label: "Lines"},
+			{Value: "checks", Label: "Checks"},
+		}
+		opts := map[string]any{
+			"tooltip": map[string]any{"trigger": "axis"},
+			"xAxis":   map[string]any{"type": "category", "data": months, "boundaryGap": false, "axisLine": map[string]any{"show": false}},
+			"yAxis":   map[string]any{"type": "value", "splitNumber": 3, "splitLine": map[string]any{"show": false}, "axisLabel": map[string]any{"show": false}},
+			"grid":    map[string]any{"left": 16, "right": 16, "top": 12, "bottom": 32},
+			"legend":  map[string]any{"bottom": 0},
+			"series": []map[string]any{
+				{
+					"name":      "Staff",
+					"type":      "line",
+					"data":      chartStaff6,
+					"smooth":    true,
+					"symbol":    "none",
+					"lineStyle": map[string]any{"width": 2},
+				},
+				{
+					"name":      "Assistant",
+					"type":      "line",
+					"data":      chartAssistant6,
+					"smooth":    true,
+					"symbol":    "none",
+					"lineStyle": map[string]any{"width": 2},
+				},
+			},
+		}
+	}}
+	<div id="example" class="w-full max-w-xl p-6">
+		@ui.Card(ui.CardProps{}) {
+			@ui.CardHeader(ui.PartProps{}) {
+				@ui.CardTitle(ui.CardTitleProps{}) {
+					Background
+				}
+				@ui.CardDescription(ui.PartProps{}) {
+					A faint pattern behind the drawing
+				}
+			}
+			@ui.CardContent(ui.PartProps{Class: "flex flex-col gap-4"}) {
+				@ui.SegmentedTabs(ui.SegmentedTabsProps{
+					ID:       "example-choice",
+					Label:    "Background",
+					Items:    choices,
+					Value:    c.background,
+					OnChange: moja.Post("background"),
+					Class:    "self-start",
+				})
+				@ui.Chart(ui.ChartProps{
+					ID:         "example-chart",
+					Class:      "h-56",
+					Label:      "Answered calls, by staff and by the assistant",
+					Headers:    []string{"Month", "Staff", "Assistant"},
+					Rows:       chartRows(months, chartStaff6, chartAssistant6),
+					Options:    opts,
+					Background: c.background,
+				})
+			}
+			@ui.CardFooter(ui.PartProps{Class: "text-sm"}) {
+				Without grid lines the pattern has the room to itself.
+			}
+		}
+	</div>
+}
+
+var (
+	chartAnswered6   = []int{420, 510, 468, 590, 640, 702}
+	chartAnswered8   = []int{420, 510, 468, 590, 640, 702, 731, 690}
+	chartMissed6     = []int{96, 142, 118, 71, 88, 52}
+	chartMissedHigh6 = []int{196, 242, 218, 171, 158, 122}
+	chartStaff6      = []int{290, 345, 258, 350, 335, 354}
+	chartAssistant6  = []int{130, 165, 210, 240, 305, 348}
+	chartPartners6   = []int{84, 72, 96, 118, 104, 131}
+	chartVisitors6   = []int{1240, 1810, 1530, 2260, 2410, 2950}
+	chartBarDayCalls = []int{12, 18, 9, 22, 27}
+)
+
+func chartMonths(ctx context.Context, n int) []string {
+	all := []string{
+		"Jan",
+		"Feb",
+		"Mar",
+		"Apr",
+		"May",
+		"Jun",
+		"Jul",
+		"Aug",
+		"Sep",
+		"Oct",
+		"Nov",
+		"Dec",
+	}
+	if n > len(all) {
+		n = len(all)
+	}
+	return all[:n]
+}
+
+func chartRows(labels []string, cols ...[]int) [][]any {
+	rows := make([][]any, len(labels))
+	for i, label := range labels {
+		row := make([]any, 1+len(cols))
+		row[0] = label
+		for j, col := range cols {
+			if i < len(col) {
+				row[1+j] = col[i]
+			}
+		}
+		rows[i] = row
+	}
+	return rows
+}

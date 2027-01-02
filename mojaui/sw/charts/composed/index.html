@@ -48,6 +48,18 @@
     window.addEventListener("storage", (e) => {
       if (e.key === KEY && (e.newValue === "dark" || e.newValue === "light")) apply(e.newValue);
     });
+    // The code that the pages show: LiveView or Go.
+    const CODE = "moja-docs:code";
+    const choose = (code) => {
+      root.dataset.code = code === "go" ? "go" : "liveview";
+      window.dispatchEvent(new Event("moja-docs:code"));
+    };
+    try { choose(localStorage.getItem(CODE)); } catch (_) { choose(null); }
+    window.addEventListener("moja-docs:choose-code", (e) => {
+      choose(e.detail.code);
+      try { localStorage.setItem(CODE, root.dataset.code); } catch (_) {}
+    });
+    window.addEventListener("storage", (e) => { if (e.key === CODE) choose(e.newValue); });
     // The key of a shortcut is named as the machine names it.
     if (/Mac|iPhone|iPad/.test(navigator.platform)) root.setAttribute("data-mac", "");
     // The left navigation: back to where the reader left it, with the
@@ -67,9 +79,9 @@
   })();
 </script>
     <link rel="preload" as="font" type="font/woff2" href="/mojaui/fonts/inter-latin.woff2" crossorigin>
-    <link phx-track-static rel="stylesheet" href="/mojaui/assets/css/app-4e875b8286.css">
+    <link phx-track-static rel="stylesheet" href="/mojaui/assets/css/app-b9b3c684bc.css">
     
-    <script defer src="/mojaui/assets/js/static-1a147fdff1.js" data-echarts="/mojaui/assets/js/echarts-c7f1db78b2.js" data-rich-text="/mojaui/assets/js/rich_text-aec39e8490.js" data-emoji="/mojaui/assets/js/emoji-1ae38724a1.js"></script><script defer src="/mojaui/assets/js/site-ef30550353.js"></script><script defer src="/mojaui/assets/js/site-sw-51d025bbd7.js"></script><script defer src="/mojaui/assets/js/page-556-c367c98291.js"></script><script defer src="/mojaui/assets/js/page-556-sw-40b66d28ce.js"></script><script defer src="/mojaui/assets/js/page-57-b3809c9055.js"></script><script defer src="/mojaui/assets/js/page-57-sw-e197bda6d1.js"></script>
+    <script defer src="/mojaui/assets/js/static-7264d75189.js" data-echarts="/mojaui/assets/js/echarts-c7f1db78b2.js" data-rich-text="/mojaui/assets/js/rich_text-aec39e8490.js" data-emoji="/mojaui/assets/js/emoji-1ae38724a1.js"></script><script defer src="/mojaui/assets/js/site-f3dded0fe6.js"></script><script defer src="/mojaui/assets/js/site-sw-51d025bbd7.js"></script><script defer src="/mojaui/assets/js/page-556-5efc537f92.js"></script><script defer src="/mojaui/assets/js/page-556-sw-40b66d28ce.js"></script><script defer src="/mojaui/assets/js/page-57-51200986fb.js"></script><script defer src="/mojaui/assets/js/page-57-sw-e8f9a0ad75.js"></script>
   <script>
   try {
     const theme = JSON.parse(localStorage.getItem("moja-docs:site-theme"));
@@ -523,6 +535,8 @@
     <h2 class="mb-1.5 px-2 text-xs font-medium text-muted-foreground">Miongozo</h2>
     <ul class="space-y-0.5">
       <li>
+        <a phx-r href="/mojaui/sw/docs/go/" data-phx-link-state="push">Go na htmx</a>
+      </li><li>
         <a phx-r href="/mojaui/sw/docs/dark-mode/" data-phx-link-state="push">Hali ya giza</a>
       </li><li>
         <a phx-r href="/mojaui/sw/docs/rtl/" data-phx-link-state="push">Kulia kwenda kushoto</a>
@@ -821,7 +835,8 @@
             <span class="truncate">Chati mseto</span>
             <span class="sr-only">Paa pamoja na wastani wake</span>
           </h2>
-          <button phx-r type="button" id="copy-composed_average" phx-hook="MojaUIDocsWeb.PageComponents.CopyText" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;data-copied&quot;]}]]" data-copy="defmodule MyAppWeb.ChartComposedAverage do
+          <span data-edition="liveview">
+            <button phx-r type="button" id="copy-liveview-composed_average" phx-hook="MojaUIDocsWeb.PageComponents.CopyText" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;data-copied&quot;]}]]" data-copy="defmodule MyAppWeb.ChartComposedAverage do
   use MyAppWeb, :live_component
 
   import MyAppWeb.Components.UI.Card
@@ -918,6 +933,125 @@ end
   
 </button>
 
+          </span><span data-edition="go">
+            <button phx-r type="button" id="copy-go-composed_average" phx-hook="MojaUIDocsWeb.PageComponents.CopyText" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;data-copied&quot;]}]]" data-copy="package main
+
+import (
+	&quot;context&quot;
+
+	&quot;github.com/algolab-cloud/mojaui/go/ui&quot;
+)
+
+templ chartComposedAverage() {
+	{{
+		months := chartMonths(ctx, 8)
+		answered := []int{420, 510, 468, 590, 640, 702, 655, 760}
+		average := []any{nil, nil, 466, 523, 566, 644, 666, 706}
+		rows := make([][]any, len(months))
+		for i, m := range months {
+			rows[i] = []any{m, answered[i], average[i]}
+		}
+		desc := &quot;Calls answered, and the average of three months&quot;
+		opts := map[string]any{
+			&quot;tooltip&quot;: map[string]any{&quot;trigger&quot;: &quot;axis&quot;, &quot;axisPointer&quot;: map[string]any{&quot;type&quot;: &quot;shadow&quot;}},
+			&quot;grid&quot;:    map[string]any{&quot;left&quot;: 16, &quot;right&quot;: 16, &quot;top&quot;: 12, &quot;bottom&quot;: 32},
+			&quot;legend&quot;:  map[string]any{&quot;bottom&quot;: 0},
+			&quot;xAxis&quot;:   map[string]any{&quot;type&quot;: &quot;category&quot;, &quot;data&quot;: months, &quot;axisLine&quot;: map[string]any{&quot;show&quot;: false}},
+			&quot;yAxis&quot;:   map[string]any{&quot;type&quot;: &quot;value&quot;, &quot;splitNumber&quot;: 3, &quot;axisLabel&quot;: map[string]any{&quot;show&quot;: false}},
+			&quot;series&quot;: []map[string]any{
+				{
+					&quot;name&quot;:           &quot;Answered&quot;,
+					&quot;type&quot;:           &quot;bar&quot;,
+					&quot;data&quot;:           answered,
+					&quot;fill&quot;:           &quot;gradient&quot;,
+					&quot;barCategoryGap&quot;: &quot;30%&quot;,
+					&quot;itemStyle&quot;:      map[string]any{&quot;borderRadius&quot;: []int{6, 6, 0, 0}},
+				},
+				{
+					&quot;name&quot;:      &quot;Average&quot;,
+					&quot;type&quot;:      &quot;line&quot;,
+					&quot;data&quot;:      average,
+					&quot;smooth&quot;:    true,
+					&quot;dots&quot;:      &quot;ring&quot;,
+					&quot;lineStyle&quot;: map[string]any{&quot;width&quot;: 2.5},
+				},
+			},
+		}
+	}}
+	@chartCard(
+		&quot;Bars with their average&quot;,
+		desc,
+		&quot;The average evens out good and bad months: the calls grow steadily.&quot;,
+		ui.ChartProps{
+			ID:      &quot;example-chart&quot;,
+			Class:   &quot;h-56&quot;,
+			Label:   desc,
+			Headers: []string{&quot;Month&quot;, &quot;Answered&quot;, &quot;Average&quot;},
+			Rows:    rows,
+			Options: opts,
+		},
+	)
+}
+
+func chartMonths(ctx context.Context, n int) []string {
+	all := []string{
+		&quot;Jan&quot;,
+		&quot;Feb&quot;,
+		&quot;Mar&quot;,
+		&quot;Apr&quot;,
+		&quot;May&quot;,
+		&quot;Jun&quot;,
+		&quot;Jul&quot;,
+		&quot;Aug&quot;,
+		&quot;Sep&quot;,
+		&quot;Oct&quot;,
+		&quot;Nov&quot;,
+		&quot;Dec&quot;,
+	}
+	if n &gt; len(all) {
+		n = len(all)
+	}
+	return all[:n]
+}
+
+templ chartCard(title, description, footer string, props ui.ChartProps) {
+	&lt;div id=&quot;example&quot; class=&quot;w-full max-w-xl p-6&quot;&gt;
+		@ui.Card(ui.CardProps{}) {
+			@ui.CardHeader(ui.PartProps{}) {
+				@ui.CardTitle(ui.CardTitleProps{}) {
+					{ title }
+				}
+				@ui.CardDescription(ui.PartProps{}) {
+					{ description }
+				}
+			}
+			@ui.CardContent(ui.PartProps{}) {
+				@ui.Chart(props)
+			}
+			if footer != &quot;&quot; {
+				@ui.CardFooter(ui.PartProps{Class: &quot;text-sm&quot;}) {
+					{ footer }
+				}
+			}
+		}
+	&lt;/div&gt;
+}
+" data-copied-text="Imenakiliwa" data-failed-text="Imeshindikana kunakili" aria-label="Nakili msimbo: Paa pamoja na wastani wake" title="Nakili msimbo: Paa pamoja na wastani wake" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 gap-1.5 rounded-md has-[&gt;svg]:px-2.5 group/copy size-8 p-0">
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 group-data-copied/copy:hidden" aria-hidden="true">
+  
+  <rect phx-r width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
+  <path phx-r d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
+
+</svg>
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 hidden group-data-copied/copy:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+  
+</button>
+
+          </span>
           <div phx-r data-slot="separator" data-orientation="vertical" role="none" class="shrink-0 bg-border data-[orientation=vertical]:h-full data-[orientation=vertical]:w-px mx-1.5 h-4!"></div>
           <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50 gap-1.5 rounded-md has-[&gt;svg]:px-2.5 h-7 px-2.5 text-xs" data-slot="button" data-variant="outline" data-size="sm" id="code-composed_average" aria-label="Tazama msimbo: Paa pamoja na wastani wake" phx-click="code" phx-value-name="composed_average">
   
@@ -948,7 +1082,7 @@ end
   
   
   <div role="img" aria-label="Simu zilizopokelewa, na wastani wa miezi mitatu" class="relative h-full w-full transition-opacity duration-(--motion-base) ">
-    <div id="chart-composed_average-chart-canvas" phx-hook="MojaUI.Components.Chart.Chart" phx-update="ignore" data-options="{&quot;series&quot;:[{&quot;data&quot;:[420,510,468,590,640,702,655,760],&quot;name&quot;:&quot;Zilizopokelewa&quot;,&quot;type&quot;:&quot;bar&quot;,&quot;fill&quot;:&quot;gradient&quot;,&quot;itemStyle&quot;:{&quot;borderRadius&quot;:[6,6,0,0]},&quot;barCategoryGap&quot;:&quot;30%&quot;},{&quot;data&quot;:[null,null,466,523,566,644,666,706],&quot;name&quot;:&quot;Wastani&quot;,&quot;type&quot;:&quot;line&quot;,&quot;dots&quot;:&quot;ring&quot;,&quot;smooth&quot;:true,&quot;lineStyle&quot;:{&quot;width&quot;:2.5}}],&quot;legend&quot;:{&quot;bottom&quot;:0},&quot;tooltip&quot;:{&quot;trigger&quot;:&quot;axis&quot;,&quot;axisPointer&quot;:{&quot;type&quot;:&quot;shadow&quot;}},&quot;grid&quot;:{&quot;left&quot;:16,&quot;right&quot;:16,&quot;top&quot;:12,&quot;bottom&quot;:32},&quot;xAxis&quot;:{&quot;data&quot;:[&quot;Jan&quot;,&quot;Feb&quot;,&quot;Mac&quot;,&quot;Apr&quot;,&quot;Mei&quot;,&quot;Jun&quot;,&quot;Jul&quot;,&quot;Ago&quot;],&quot;type&quot;:&quot;category&quot;,&quot;axisLine&quot;:{&quot;show&quot;:false}},&quot;yAxis&quot;:{&quot;type&quot;:&quot;value&quot;,&quot;axisLabel&quot;:{&quot;show&quot;:false},&quot;splitNumber&quot;:3}}" data-look="{&quot;trace&quot;:false,&quot;group&quot;:null,&quot;loading&quot;:false,&quot;dots&quot;:null,&quot;fill&quot;:null,&quot;stroke&quot;:null,&quot;glow&quot;:false,&quot;reveal&quot;:&quot;none&quot;,&quot;highlight&quot;:false,&quot;legend&quot;:&quot;auto&quot;,&quot;tooltip&quot;:&quot;card&quot;,&quot;brush&quot;:false,&quot;legendShape&quot;:&quot;dot&quot;}" data-renderer="svg" data-missing="Chati haikuweza kuchorwa kwa sababu maktaba ya chati haijapakiwa." class="h-full w-full">
+    <div id="chart-composed_average-chart-canvas" phx-hook="MojaUI.Components.Chart.Chart" phx-update="ignore" data-options="{&quot;series&quot;:[{&quot;data&quot;:[420,510,468,590,640,702,655,760],&quot;name&quot;:&quot;Zilizopokelewa&quot;,&quot;type&quot;:&quot;bar&quot;,&quot;fill&quot;:&quot;gradient&quot;,&quot;itemStyle&quot;:{&quot;borderRadius&quot;:[6,6,0,0]},&quot;barCategoryGap&quot;:&quot;30%&quot;},{&quot;data&quot;:[null,null,466,523,566,644,666,706],&quot;name&quot;:&quot;Wastani&quot;,&quot;type&quot;:&quot;line&quot;,&quot;dots&quot;:&quot;ring&quot;,&quot;smooth&quot;:true,&quot;lineStyle&quot;:{&quot;width&quot;:2.5}}],&quot;legend&quot;:{&quot;bottom&quot;:0},&quot;tooltip&quot;:{&quot;trigger&quot;:&quot;axis&quot;,&quot;axisPointer&quot;:{&quot;type&quot;:&quot;shadow&quot;}},&quot;grid&quot;:{&quot;left&quot;:16,&quot;right&quot;:16,&quot;top&quot;:12,&quot;bottom&quot;:32},&quot;xAxis&quot;:{&quot;data&quot;:[&quot;Jan&quot;,&quot;Feb&quot;,&quot;Mac&quot;,&quot;Apr&quot;,&quot;Mei&quot;,&quot;Jun&quot;,&quot;Jul&quot;,&quot;Ago&quot;],&quot;type&quot;:&quot;category&quot;,&quot;axisLine&quot;:{&quot;show&quot;:false}},&quot;yAxis&quot;:{&quot;type&quot;:&quot;value&quot;,&quot;axisLabel&quot;:{&quot;show&quot;:false},&quot;splitNumber&quot;:3}}" data-look="{&quot;trace&quot;:false,&quot;group&quot;:null,&quot;loading&quot;:false,&quot;dots&quot;:null,&quot;reveal&quot;:&quot;none&quot;,&quot;fill&quot;:null,&quot;stroke&quot;:null,&quot;glow&quot;:false,&quot;highlight&quot;:false,&quot;legend&quot;:&quot;auto&quot;,&quot;tooltip&quot;:&quot;card&quot;,&quot;brush&quot;:false,&quot;legendShape&quot;:&quot;dot&quot;}" data-renderer="svg" data-missing="Chati haikuweza kuchorwa kwa sababu maktaba ya chati haijapakiwa." class="h-full w-full">
     </div>
   </div>
   <div class="sr-only" data-slot="chart-table">
@@ -1010,7 +1144,8 @@ end
             <span class="truncate">Chati mseto</span>
             <span class="sr-only">Paa zilizorundikwa zenye lengo</span>
           </h2>
-          <button phx-r type="button" id="copy-composed_goal" phx-hook="MojaUIDocsWeb.PageComponents.CopyText" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;data-copied&quot;]}]]" data-copy="defmodule MyAppWeb.ChartComposedGoal do
+          <span data-edition="liveview">
+            <button phx-r type="button" id="copy-liveview-composed_goal" phx-hook="MojaUIDocsWeb.PageComponents.CopyText" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;data-copied&quot;]}]]" data-copy="defmodule MyAppWeb.ChartComposedGoal do
   use MyAppWeb, :live_component
 
   import MyAppWeb.Components.UI.Card
@@ -1117,6 +1252,157 @@ end
   
 </button>
 
+          </span><span data-edition="go">
+            <button phx-r type="button" id="copy-go-composed_goal" phx-hook="MojaUIDocsWeb.PageComponents.CopyText" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;data-copied&quot;]}]]" data-copy="package main
+
+import (
+	&quot;context&quot;
+
+	&quot;github.com/algolab-cloud/mojaui/go/ui&quot;
+)
+
+templ chartComposedGoal() {
+	{{
+		months := chartMonths(ctx, 6)
+		goal := []int{450, 475, 500, 525, 550, 575}
+		desc := &quot;Answered calls, by staff and by the assistant&quot;
+		opts := map[string]any{
+			&quot;tooltip&quot;: map[string]any{&quot;trigger&quot;: &quot;axis&quot;, &quot;axisPointer&quot;: map[string]any{&quot;type&quot;: &quot;shadow&quot;}},
+			&quot;grid&quot;:    map[string]any{&quot;left&quot;: 16, &quot;right&quot;: 16, &quot;top&quot;: 12, &quot;bottom&quot;: 32},
+			&quot;legend&quot;:  map[string]any{&quot;bottom&quot;: 0},
+			&quot;xAxis&quot;:   map[string]any{&quot;type&quot;: &quot;category&quot;, &quot;data&quot;: months, &quot;axisLine&quot;: map[string]any{&quot;show&quot;: false}},
+			&quot;yAxis&quot;:   map[string]any{&quot;type&quot;: &quot;value&quot;, &quot;splitNumber&quot;: 3, &quot;axisLabel&quot;: map[string]any{&quot;show&quot;: false}},
+			&quot;series&quot;: []map[string]any{
+				{
+					&quot;name&quot;:           &quot;Staff&quot;,
+					&quot;type&quot;:           &quot;bar&quot;,
+					&quot;data&quot;:           chartStaff6,
+					&quot;stack&quot;:          &quot;calls&quot;,
+					&quot;barCategoryGap&quot;: &quot;30%&quot;,
+					&quot;itemStyle&quot;:      map[string]any{&quot;borderColor&quot;: &quot;var(--card)&quot;, &quot;borderWidth&quot;: 1, &quot;borderRadius&quot;: 4},
+				},
+				{
+					&quot;name&quot;:      &quot;Assistant&quot;,
+					&quot;type&quot;:      &quot;bar&quot;,
+					&quot;data&quot;:      chartAssistant6,
+					&quot;stack&quot;:     &quot;calls&quot;,
+					&quot;fill&quot;:      &quot;hatched&quot;,
+					&quot;itemStyle&quot;: map[string]any{&quot;borderRadius&quot;: 4},
+				},
+				{
+					&quot;name&quot;:      &quot;Goal&quot;,
+					&quot;type&quot;:      &quot;line&quot;,
+					&quot;data&quot;:      goal,
+					&quot;color&quot;:     &quot;var(--foreground)&quot;,
+					&quot;step&quot;:      &quot;middle&quot;,
+					&quot;symbol&quot;:    &quot;none&quot;,
+					&quot;stroke&quot;:    &quot;dashed&quot;,
+					&quot;lineStyle&quot;: map[string]any{&quot;width&quot;: 1.5},
+				},
+			},
+		}
+	}}
+	@chartCard(
+		&quot;Stacked bars with a goal&quot;,
+		desc,
+		&quot;Over the goal since April, with the help of the assistant.&quot;,
+		ui.ChartProps{
+			ID:      &quot;example-chart&quot;,
+			Class:   &quot;h-64&quot;,
+			Label:   desc,
+			Headers: []string{&quot;Month&quot;, &quot;Staff&quot;, &quot;Assistant&quot;, &quot;Goal&quot;},
+			Rows:    chartRows(months, chartStaff6, chartAssistant6, goal),
+			Options: opts,
+		},
+	)
+}
+
+var (
+	chartAnswered6   = []int{420, 510, 468, 590, 640, 702}
+	chartAnswered8   = []int{420, 510, 468, 590, 640, 702, 731, 690}
+	chartMissed6     = []int{96, 142, 118, 71, 88, 52}
+	chartMissedHigh6 = []int{196, 242, 218, 171, 158, 122}
+	chartStaff6      = []int{290, 345, 258, 350, 335, 354}
+	chartAssistant6  = []int{130, 165, 210, 240, 305, 348}
+	chartPartners6   = []int{84, 72, 96, 118, 104, 131}
+	chartVisitors6   = []int{1240, 1810, 1530, 2260, 2410, 2950}
+	chartBarDayCalls = []int{12, 18, 9, 22, 27}
+)
+
+func chartMonths(ctx context.Context, n int) []string {
+	all := []string{
+		&quot;Jan&quot;,
+		&quot;Feb&quot;,
+		&quot;Mar&quot;,
+		&quot;Apr&quot;,
+		&quot;May&quot;,
+		&quot;Jun&quot;,
+		&quot;Jul&quot;,
+		&quot;Aug&quot;,
+		&quot;Sep&quot;,
+		&quot;Oct&quot;,
+		&quot;Nov&quot;,
+		&quot;Dec&quot;,
+	}
+	if n &gt; len(all) {
+		n = len(all)
+	}
+	return all[:n]
+}
+
+func chartRows(labels []string, cols ...[]int) [][]any {
+	rows := make([][]any, len(labels))
+	for i, label := range labels {
+		row := make([]any, 1+len(cols))
+		row[0] = label
+		for j, col := range cols {
+			if i &lt; len(col) {
+				row[1+j] = col[i]
+			}
+		}
+		rows[i] = row
+	}
+	return rows
+}
+
+templ chartCard(title, description, footer string, props ui.ChartProps) {
+	&lt;div id=&quot;example&quot; class=&quot;w-full max-w-xl p-6&quot;&gt;
+		@ui.Card(ui.CardProps{}) {
+			@ui.CardHeader(ui.PartProps{}) {
+				@ui.CardTitle(ui.CardTitleProps{}) {
+					{ title }
+				}
+				@ui.CardDescription(ui.PartProps{}) {
+					{ description }
+				}
+			}
+			@ui.CardContent(ui.PartProps{}) {
+				@ui.Chart(props)
+			}
+			if footer != &quot;&quot; {
+				@ui.CardFooter(ui.PartProps{Class: &quot;text-sm&quot;}) {
+					{ footer }
+				}
+			}
+		}
+	&lt;/div&gt;
+}
+" data-copied-text="Imenakiliwa" data-failed-text="Imeshindikana kunakili" aria-label="Nakili msimbo: Paa zilizorundikwa zenye lengo" title="Nakili msimbo: Paa zilizorundikwa zenye lengo" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 gap-1.5 rounded-md has-[&gt;svg]:px-2.5 group/copy size-8 p-0">
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 group-data-copied/copy:hidden" aria-hidden="true">
+  
+  <rect phx-r width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
+  <path phx-r d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
+
+</svg>
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 hidden group-data-copied/copy:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+  
+</button>
+
+          </span>
           <div phx-r data-slot="separator" data-orientation="vertical" role="none" class="shrink-0 bg-border data-[orientation=vertical]:h-full data-[orientation=vertical]:w-px mx-1.5 h-4!"></div>
           <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50 gap-1.5 rounded-md has-[&gt;svg]:px-2.5 h-7 px-2.5 text-xs" data-slot="button" data-variant="outline" data-size="sm" id="code-composed_goal" aria-label="Tazama msimbo: Paa zilizorundikwa zenye lengo" phx-click="code" phx-value-name="composed_goal">
   
@@ -1147,7 +1433,7 @@ end
   
   
   <div role="img" aria-label="Simu zilizopokelewa na wafanyakazi na msaidizi" class="relative h-full w-full transition-opacity duration-(--motion-base) ">
-    <div id="chart-composed_goal-chart-canvas" phx-hook="MojaUI.Components.Chart.Chart" phx-update="ignore" data-options="{&quot;series&quot;:[{&quot;data&quot;:[290,345,258,350,335,354],&quot;name&quot;:&quot;Wafanyakazi&quot;,&quot;type&quot;:&quot;bar&quot;,&quot;stack&quot;:&quot;calls&quot;,&quot;itemStyle&quot;:{&quot;borderColor&quot;:&quot;var(--card)&quot;,&quot;borderRadius&quot;:4,&quot;borderWidth&quot;:1},&quot;barCategoryGap&quot;:&quot;30%&quot;},{&quot;data&quot;:[130,165,210,240,305,348],&quot;name&quot;:&quot;Msaidizi&quot;,&quot;type&quot;:&quot;bar&quot;,&quot;stack&quot;:&quot;calls&quot;,&quot;fill&quot;:&quot;hatched&quot;,&quot;itemStyle&quot;:{&quot;borderRadius&quot;:4}},{&quot;data&quot;:[450,475,500,525,550,575],&quot;name&quot;:&quot;Lengo&quot;,&quot;type&quot;:&quot;line&quot;,&quot;symbol&quot;:&quot;none&quot;,&quot;step&quot;:&quot;middle&quot;,&quot;color&quot;:&quot;var(--foreground)&quot;,&quot;stroke&quot;:&quot;dashed&quot;,&quot;lineStyle&quot;:{&quot;width&quot;:1.5}}],&quot;legend&quot;:{&quot;bottom&quot;:0},&quot;tooltip&quot;:{&quot;trigger&quot;:&quot;axis&quot;,&quot;axisPointer&quot;:{&quot;type&quot;:&quot;shadow&quot;}},&quot;grid&quot;:{&quot;left&quot;:16,&quot;right&quot;:16,&quot;top&quot;:12,&quot;bottom&quot;:32},&quot;xAxis&quot;:{&quot;data&quot;:[&quot;Jan&quot;,&quot;Feb&quot;,&quot;Mac&quot;,&quot;Apr&quot;,&quot;Mei&quot;,&quot;Jun&quot;],&quot;type&quot;:&quot;category&quot;,&quot;axisLine&quot;:{&quot;show&quot;:false}},&quot;yAxis&quot;:{&quot;type&quot;:&quot;value&quot;,&quot;axisLabel&quot;:{&quot;show&quot;:false},&quot;splitNumber&quot;:3}}" data-look="{&quot;trace&quot;:false,&quot;group&quot;:null,&quot;loading&quot;:false,&quot;dots&quot;:null,&quot;fill&quot;:null,&quot;stroke&quot;:null,&quot;glow&quot;:false,&quot;reveal&quot;:&quot;none&quot;,&quot;highlight&quot;:false,&quot;legend&quot;:&quot;auto&quot;,&quot;tooltip&quot;:&quot;card&quot;,&quot;brush&quot;:false,&quot;legendShape&quot;:&quot;dot&quot;}" data-renderer="svg" data-missing="Chati haikuweza kuchorwa kwa sababu maktaba ya chati haijapakiwa." class="h-full w-full">
+    <div id="chart-composed_goal-chart-canvas" phx-hook="MojaUI.Components.Chart.Chart" phx-update="ignore" data-options="{&quot;series&quot;:[{&quot;data&quot;:[290,345,258,350,335,354],&quot;name&quot;:&quot;Wafanyakazi&quot;,&quot;type&quot;:&quot;bar&quot;,&quot;stack&quot;:&quot;calls&quot;,&quot;itemStyle&quot;:{&quot;borderColor&quot;:&quot;var(--card)&quot;,&quot;borderRadius&quot;:4,&quot;borderWidth&quot;:1},&quot;barCategoryGap&quot;:&quot;30%&quot;},{&quot;data&quot;:[130,165,210,240,305,348],&quot;name&quot;:&quot;Msaidizi&quot;,&quot;type&quot;:&quot;bar&quot;,&quot;stack&quot;:&quot;calls&quot;,&quot;fill&quot;:&quot;hatched&quot;,&quot;itemStyle&quot;:{&quot;borderRadius&quot;:4}},{&quot;data&quot;:[450,475,500,525,550,575],&quot;name&quot;:&quot;Lengo&quot;,&quot;type&quot;:&quot;line&quot;,&quot;symbol&quot;:&quot;none&quot;,&quot;step&quot;:&quot;middle&quot;,&quot;color&quot;:&quot;var(--foreground)&quot;,&quot;stroke&quot;:&quot;dashed&quot;,&quot;lineStyle&quot;:{&quot;width&quot;:1.5}}],&quot;legend&quot;:{&quot;bottom&quot;:0},&quot;tooltip&quot;:{&quot;trigger&quot;:&quot;axis&quot;,&quot;axisPointer&quot;:{&quot;type&quot;:&quot;shadow&quot;}},&quot;grid&quot;:{&quot;left&quot;:16,&quot;right&quot;:16,&quot;top&quot;:12,&quot;bottom&quot;:32},&quot;xAxis&quot;:{&quot;data&quot;:[&quot;Jan&quot;,&quot;Feb&quot;,&quot;Mac&quot;,&quot;Apr&quot;,&quot;Mei&quot;,&quot;Jun&quot;],&quot;type&quot;:&quot;category&quot;,&quot;axisLine&quot;:{&quot;show&quot;:false}},&quot;yAxis&quot;:{&quot;type&quot;:&quot;value&quot;,&quot;axisLabel&quot;:{&quot;show&quot;:false},&quot;splitNumber&quot;:3}}" data-look="{&quot;trace&quot;:false,&quot;group&quot;:null,&quot;loading&quot;:false,&quot;dots&quot;:null,&quot;reveal&quot;:&quot;none&quot;,&quot;fill&quot;:null,&quot;stroke&quot;:null,&quot;glow&quot;:false,&quot;highlight&quot;:false,&quot;legend&quot;:&quot;auto&quot;,&quot;tooltip&quot;:&quot;card&quot;,&quot;brush&quot;:false,&quot;legendShape&quot;:&quot;dot&quot;}" data-renderer="svg" data-missing="Chati haikuweza kuchorwa kwa sababu maktaba ya chati haijapakiwa." class="h-full w-full">
     </div>
   </div>
   <div class="sr-only" data-slot="chart-table">
@@ -1203,7 +1489,8 @@ end
             <span class="truncate">Chati mseto</span>
             <span class="sr-only">Eneo lenye mstari wa mwaka jana</span>
           </h2>
-          <button phx-r type="button" id="copy-composed_last_year" phx-hook="MojaUIDocsWeb.PageComponents.CopyText" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;data-copied&quot;]}]]" data-copy="defmodule MyAppWeb.ChartComposedLastYear do
+          <span data-edition="liveview">
+            <button phx-r type="button" id="copy-liveview-composed_last_year" phx-hook="MojaUIDocsWeb.PageComponents.CopyText" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;data-copied&quot;]}]]" data-copy="defmodule MyAppWeb.ChartComposedLastYear do
   use MyAppWeb, :live_component
 
   import MyAppWeb.Components.UI.Card
@@ -1301,6 +1588,150 @@ end
   
 </button>
 
+          </span><span data-edition="go">
+            <button phx-r type="button" id="copy-go-composed_last_year" phx-hook="MojaUIDocsWeb.PageComponents.CopyText" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;data-copied&quot;]}]]" data-copy="package main
+
+import (
+	&quot;context&quot;
+
+	&quot;github.com/algolab-cloud/mojaui/go/ui&quot;
+)
+
+templ chartComposedLastYear() {
+	{{
+		months := chartMonths(ctx, 6)
+		lastYear := []int{440, 525, 481, 498, 520, 552}
+		desc := &quot;Calls answered, against last year&quot;
+		opts := map[string]any{
+			&quot;tooltip&quot;: map[string]any{&quot;trigger&quot;: &quot;axis&quot;},
+			&quot;grid&quot;:    map[string]any{&quot;left&quot;: 16, &quot;right&quot;: 16, &quot;top&quot;: 12, &quot;bottom&quot;: 32},
+			&quot;legend&quot;:  map[string]any{&quot;bottom&quot;: 0},
+			&quot;xAxis&quot;:   map[string]any{&quot;type&quot;: &quot;category&quot;, &quot;data&quot;: months, &quot;boundaryGap&quot;: false, &quot;axisLine&quot;: map[string]any{&quot;show&quot;: false}},
+			&quot;yAxis&quot;:   map[string]any{&quot;type&quot;: &quot;value&quot;, &quot;splitNumber&quot;: 3, &quot;axisLabel&quot;: map[string]any{&quot;show&quot;: false}},
+			&quot;series&quot;: []map[string]any{
+				{
+					&quot;name&quot;:      &quot;This year&quot;,
+					&quot;type&quot;:      &quot;line&quot;,
+					&quot;data&quot;:      chartAnswered6,
+					&quot;fill&quot;:      &quot;gradient&quot;,
+					&quot;smooth&quot;:    true,
+					&quot;symbol&quot;:    &quot;none&quot;,
+					&quot;lineStyle&quot;: map[string]any{&quot;width&quot;: 2},
+					&quot;areaStyle&quot;: map[string]any{},
+				},
+				{
+					&quot;name&quot;:      &quot;Last year&quot;,
+					&quot;type&quot;:      &quot;line&quot;,
+					&quot;data&quot;:      lastYear,
+					&quot;stroke&quot;:    &quot;dashed&quot;,
+					&quot;smooth&quot;:    true,
+					&quot;symbol&quot;:    &quot;none&quot;,
+					&quot;lineStyle&quot;: map[string]any{&quot;width&quot;: 2},
+				},
+			},
+		}
+	}}
+	@chartCard(
+		&quot;Area with a line for last year&quot;,
+		desc,
+		&quot;Above last year since April.&quot;,
+		ui.ChartProps{
+			ID:      &quot;example-chart&quot;,
+			Class:   &quot;h-56&quot;,
+			Label:   desc,
+			Headers: []string{&quot;Month&quot;, &quot;This year&quot;, &quot;Last year&quot;},
+			Rows:    chartRows(months, chartAnswered6, lastYear),
+			Options: opts,
+		},
+	)
+}
+
+var (
+	chartAnswered6   = []int{420, 510, 468, 590, 640, 702}
+	chartAnswered8   = []int{420, 510, 468, 590, 640, 702, 731, 690}
+	chartMissed6     = []int{96, 142, 118, 71, 88, 52}
+	chartMissedHigh6 = []int{196, 242, 218, 171, 158, 122}
+	chartStaff6      = []int{290, 345, 258, 350, 335, 354}
+	chartAssistant6  = []int{130, 165, 210, 240, 305, 348}
+	chartPartners6   = []int{84, 72, 96, 118, 104, 131}
+	chartVisitors6   = []int{1240, 1810, 1530, 2260, 2410, 2950}
+	chartBarDayCalls = []int{12, 18, 9, 22, 27}
+)
+
+func chartMonths(ctx context.Context, n int) []string {
+	all := []string{
+		&quot;Jan&quot;,
+		&quot;Feb&quot;,
+		&quot;Mar&quot;,
+		&quot;Apr&quot;,
+		&quot;May&quot;,
+		&quot;Jun&quot;,
+		&quot;Jul&quot;,
+		&quot;Aug&quot;,
+		&quot;Sep&quot;,
+		&quot;Oct&quot;,
+		&quot;Nov&quot;,
+		&quot;Dec&quot;,
+	}
+	if n &gt; len(all) {
+		n = len(all)
+	}
+	return all[:n]
+}
+
+func chartRows(labels []string, cols ...[]int) [][]any {
+	rows := make([][]any, len(labels))
+	for i, label := range labels {
+		row := make([]any, 1+len(cols))
+		row[0] = label
+		for j, col := range cols {
+			if i &lt; len(col) {
+				row[1+j] = col[i]
+			}
+		}
+		rows[i] = row
+	}
+	return rows
+}
+
+templ chartCard(title, description, footer string, props ui.ChartProps) {
+	&lt;div id=&quot;example&quot; class=&quot;w-full max-w-xl p-6&quot;&gt;
+		@ui.Card(ui.CardProps{}) {
+			@ui.CardHeader(ui.PartProps{}) {
+				@ui.CardTitle(ui.CardTitleProps{}) {
+					{ title }
+				}
+				@ui.CardDescription(ui.PartProps{}) {
+					{ description }
+				}
+			}
+			@ui.CardContent(ui.PartProps{}) {
+				@ui.Chart(props)
+			}
+			if footer != &quot;&quot; {
+				@ui.CardFooter(ui.PartProps{Class: &quot;text-sm&quot;}) {
+					{ footer }
+				}
+			}
+		}
+	&lt;/div&gt;
+}
+" data-copied-text="Imenakiliwa" data-failed-text="Imeshindikana kunakili" aria-label="Nakili msimbo: Eneo lenye mstari wa mwaka jana" title="Nakili msimbo: Eneo lenye mstari wa mwaka jana" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 gap-1.5 rounded-md has-[&gt;svg]:px-2.5 group/copy size-8 p-0">
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 group-data-copied/copy:hidden" aria-hidden="true">
+  
+  <rect phx-r width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
+  <path phx-r d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
+
+</svg>
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 hidden group-data-copied/copy:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+  
+</button>
+
+          </span>
           <div phx-r data-slot="separator" data-orientation="vertical" role="none" class="shrink-0 bg-border data-[orientation=vertical]:h-full data-[orientation=vertical]:w-px mx-1.5 h-4!"></div>
           <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50 gap-1.5 rounded-md has-[&gt;svg]:px-2.5 h-7 px-2.5 text-xs" data-slot="button" data-variant="outline" data-size="sm" id="code-composed_last_year" aria-label="Tazama msimbo: Eneo lenye mstari wa mwaka jana" phx-click="code" phx-value-name="composed_last_year">
   
@@ -1331,7 +1762,7 @@ end
   
   
   <div role="img" aria-label="Simu zilizopokelewa, dhidi ya mwaka jana" class="relative h-full w-full transition-opacity duration-(--motion-base) ">
-    <div id="chart-composed_last_year-chart-canvas" phx-hook="MojaUI.Components.Chart.Chart" phx-update="ignore" data-options="{&quot;series&quot;:[{&quot;data&quot;:[420,510,468,590,640,702],&quot;name&quot;:&quot;Mwaka huu&quot;,&quot;type&quot;:&quot;line&quot;,&quot;symbol&quot;:&quot;none&quot;,&quot;fill&quot;:&quot;gradient&quot;,&quot;smooth&quot;:true,&quot;areaStyle&quot;:{},&quot;lineStyle&quot;:{&quot;width&quot;:2}},{&quot;data&quot;:[440,525,481,498,520,552],&quot;name&quot;:&quot;Mwaka jana&quot;,&quot;type&quot;:&quot;line&quot;,&quot;symbol&quot;:&quot;none&quot;,&quot;stroke&quot;:&quot;dashed&quot;,&quot;smooth&quot;:true,&quot;lineStyle&quot;:{&quot;width&quot;:2}}],&quot;legend&quot;:{&quot;bottom&quot;:0},&quot;tooltip&quot;:{&quot;trigger&quot;:&quot;axis&quot;},&quot;grid&quot;:{&quot;left&quot;:16,&quot;right&quot;:16,&quot;top&quot;:12,&quot;bottom&quot;:32},&quot;xAxis&quot;:{&quot;data&quot;:[&quot;Jan&quot;,&quot;Feb&quot;,&quot;Mac&quot;,&quot;Apr&quot;,&quot;Mei&quot;,&quot;Jun&quot;],&quot;type&quot;:&quot;category&quot;,&quot;boundaryGap&quot;:false,&quot;axisLine&quot;:{&quot;show&quot;:false}},&quot;yAxis&quot;:{&quot;type&quot;:&quot;value&quot;,&quot;axisLabel&quot;:{&quot;show&quot;:false},&quot;splitNumber&quot;:3}}" data-look="{&quot;trace&quot;:false,&quot;group&quot;:null,&quot;loading&quot;:false,&quot;dots&quot;:null,&quot;fill&quot;:null,&quot;stroke&quot;:null,&quot;glow&quot;:false,&quot;reveal&quot;:&quot;none&quot;,&quot;highlight&quot;:false,&quot;legend&quot;:&quot;auto&quot;,&quot;tooltip&quot;:&quot;card&quot;,&quot;brush&quot;:false,&quot;legendShape&quot;:&quot;dot&quot;}" data-renderer="svg" data-missing="Chati haikuweza kuchorwa kwa sababu maktaba ya chati haijapakiwa." class="h-full w-full">
+    <div id="chart-composed_last_year-chart-canvas" phx-hook="MojaUI.Components.Chart.Chart" phx-update="ignore" data-options="{&quot;series&quot;:[{&quot;data&quot;:[420,510,468,590,640,702],&quot;name&quot;:&quot;Mwaka huu&quot;,&quot;type&quot;:&quot;line&quot;,&quot;symbol&quot;:&quot;none&quot;,&quot;fill&quot;:&quot;gradient&quot;,&quot;smooth&quot;:true,&quot;areaStyle&quot;:{},&quot;lineStyle&quot;:{&quot;width&quot;:2}},{&quot;data&quot;:[440,525,481,498,520,552],&quot;name&quot;:&quot;Mwaka jana&quot;,&quot;type&quot;:&quot;line&quot;,&quot;symbol&quot;:&quot;none&quot;,&quot;stroke&quot;:&quot;dashed&quot;,&quot;smooth&quot;:true,&quot;lineStyle&quot;:{&quot;width&quot;:2}}],&quot;legend&quot;:{&quot;bottom&quot;:0},&quot;tooltip&quot;:{&quot;trigger&quot;:&quot;axis&quot;},&quot;grid&quot;:{&quot;left&quot;:16,&quot;right&quot;:16,&quot;top&quot;:12,&quot;bottom&quot;:32},&quot;xAxis&quot;:{&quot;data&quot;:[&quot;Jan&quot;,&quot;Feb&quot;,&quot;Mac&quot;,&quot;Apr&quot;,&quot;Mei&quot;,&quot;Jun&quot;],&quot;type&quot;:&quot;category&quot;,&quot;boundaryGap&quot;:false,&quot;axisLine&quot;:{&quot;show&quot;:false}},&quot;yAxis&quot;:{&quot;type&quot;:&quot;value&quot;,&quot;axisLabel&quot;:{&quot;show&quot;:false},&quot;splitNumber&quot;:3}}" data-look="{&quot;trace&quot;:false,&quot;group&quot;:null,&quot;loading&quot;:false,&quot;dots&quot;:null,&quot;reveal&quot;:&quot;none&quot;,&quot;fill&quot;:null,&quot;stroke&quot;:null,&quot;glow&quot;:false,&quot;highlight&quot;:false,&quot;legend&quot;:&quot;auto&quot;,&quot;tooltip&quot;:&quot;card&quot;,&quot;brush&quot;:false,&quot;legendShape&quot;:&quot;dot&quot;}" data-renderer="svg" data-missing="Chati haikuweza kuchorwa kwa sababu maktaba ya chati haijapakiwa." class="h-full w-full">
     </div>
   </div>
   <div class="sr-only" data-slot="chart-table">
@@ -1406,6 +1837,15 @@ end
       
 </div>
       <div phx-r class="min-h-0 flex-1 overflow-auto px-4 pb-4">
+        <div phx-r id="chart-code-switch" role="group" aria-label="Msimbo wa" phx-hook="MojaUIDocsWeb.DocComponents.CodeSwitch" data-code-switch class="flex h-9 w-fit items-center gap-0.5 rounded-lg bg-muted p-[3px] text-muted-foreground mb-3">
+  <button type="button" data-choice="liveview" aria-pressed="true" phx-click="[[&quot;dispatch&quot;,{&quot;detail&quot;:{&quot;code&quot;:&quot;liveview&quot;},&quot;event&quot;:&quot;moja-docs:choose-code&quot;}]]" class="inline-flex h-full items-center rounded-md px-3 text-sm font-medium hover:text-foreground">
+    LiveView
+  </button><button type="button" data-choice="go" aria-pressed="false" phx-click="[[&quot;dispatch&quot;,{&quot;detail&quot;:{&quot;code&quot;:&quot;go&quot;},&quot;event&quot;:&quot;moja-docs:choose-code&quot;}]]" class="inline-flex h-full items-center rounded-md px-3 text-sm font-medium hover:text-foreground">
+    Go
+  </button>
+</div>
+
+        
         
       </div>
     
@@ -1688,5 +2128,5 @@ end
 </div>
 </div>
     
-  <script type="application/json" id="moja-static">{"code":true,"vsn":"1.2.18","search":["phx-page-1",["a","Elixir.MojaUIDocsWeb.SearchLive"]],"base":"/mojaui","backends":["Elixir.MojaUIDocs.Gettext","Elixir.MojaUI.Host.Gettext"],"files":{"search-en.json":"assets/search-en-10feb27749.json","search-sw.json":"assets/search-sw-f9261ad6fa.json"},"page":{"id":"phx-page-0","session":["m","locale","sw"],"title":"Chati mseto","parts":[],"paths":[["/charts/composed",["m","type","composed"]]],"own":true,"view":["a","Elixir.MojaUIDocsWeb.ChartsLive"]},"locale":"sw","bar":"<aside phx-r id=\"site-theme-bar\" aria-label=\"Mandhari inayojaribiwa\" class=\"fixed inset-x-0 bottom-4 z-50 mx-auto flex w-fit max-w-[calc(100vw-2rem)] items-center gap-2 rounded-lg border bg-popover py-1.5 ps-4 pe-1.5 text-sm text-popover-foreground shadow-lg [body:has(#theme-builder)_&]:hidden\">\n  <span class=\"truncate\">Unajaribu mandhari kwenye tovuti hii.<\/span>\n  <a phx-r href=\"/mojaui/sw/themes/?preset=\u0001\" class=\"inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5\" data-slot=\"button\" data-size=\"sm\" data-variant=\"ghost\">\n  \n    Ibadilishe\n  \n<\/a>\n  <form phx-r action=\"/mojaui/theme/stop\" method=\"post\" onsubmit=\"this.elements.to.value = location.pathname\">\n  \n  <input name=\"_csrf_token\" type=\"hidden\" hidden value=\"CF5pFjtVOwI0FEIHADodBRQAGyIWCyci883cz6ZfrSpjELp1lChfN3ww\">\n  \n  <input phx-r type=\"hidden\" name=\"to\" value=\"/\">\n  <button phx-r type=\"submit\" class=\"inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) bg-primary text-primary-foreground hover:bg-primary/90 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5\" data-slot=\"button\" data-variant=\"default\" data-size=\"sm\">\n  Rudi kwenye kawaida\n<\/button>\n\n<\/form>\n<\/aside>","recorded":[["Elixir.MojaUIDocs.Examples","for_component/1",["chart"],["l",["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.AreaAxes"],["a","name"],"area_axes",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.AreaBasic"],["a","name"],"area_basic",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.AreaBrush"],["a","name"],"area_brush",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.AreaFade"],["a","name"],"area_fade",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.AreaGap"],["a","name"],"area_gap",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.AreaGlow"],["a","name"],"area_glow",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.AreaGoal"],["a","name"],"area_goal",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.AreaGradient"],["a","name"],"area_gradient",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.AreaInteractive"],["a","name"],"area_interactive",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.AreaLegend"],["a","name"],"area_legend",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.AreaLinear"],["a","name"],"area_linear",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.AreaOutline"],["a","name"],"area_outline",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.AreaPatterns"],["a","name"],"area_patterns",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.AreaPending"],["a","name"],"area_pending",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.AreaPercent"],["a","name"],"area_percent",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.AreaStacked"],["a","name"],"area_stacked",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.AreaStep"],["a","name"],"area_step",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.Background"],["a","name"],"background",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.Bar"],["a","name"],"bar",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.BarActive"],["a","name"],"bar_active",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.BarBlocks"],["a","name"],"bar_blocks",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.BarBrush"],["a","name"],"bar_brush",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.BarDuotone"],["a","name"],"bar_duotone",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.BarGlow"],["a","name"],"bar_glow",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.BarGradient"],["a","name"],"bar_gradient",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.BarHatched"],["a","name"],"bar_hatched",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.BarHighest"],["a","name"],"bar_highest",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.BarHorizontal"],["a","name"],"bar_horizontal",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.BarInteractive"],["a","name"],"bar_interactive",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.BarLabels"],["a","name"],"bar_labels",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.BarLabelsInside"],["a","name"],"bar_labels_inside",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.BarMixed"],["a","name"],"bar_mixed",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.BarMultiple"],["a","name"],"bar_multiple",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.BarNegative"],["a","name"],"bar_negative",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.BarOutline"],["a","name"],"bar_outline",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.BarPending"],["a","name"],"bar_pending",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.BarStacked"],["a","name"],"bar_stacked",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.BarTrack"],["a","name"],"bar_track",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.BarVertical"],["a","name"],"bar_vertical",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.ComposedAverage"],["a","name"],"composed_average",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.ComposedGoal"],["a","name"],"composed_goal",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.ComposedLastYear"],["a","name"],"composed_last_year",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.Donut"],["a","name"],"donut",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.DonutActive"],["a","name"],"donut_active",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.DonutHalf"],["a","name"],"donut_half",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.DonutRounded"],["a","name"],"donut_rounded",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.DonutSweep"],["a","name"],"donut_sweep",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.DonutText"],["a","name"],"donut_text",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.Group"],["a","name"],"group",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.HeatmapHours"],["a","name"],"heatmap_hours",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.HeatmapSteps"],["a","name"],"heatmap_steps",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.HeatmapValues"],["a","name"],"heatmap_values",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.HeatmapYear"],["a","name"],"heatmap_year",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.Legend"],["a","name"],"legend",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.LineAverage"],["a","name"],"line_average",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.LineAxes"],["a","name"],"line_axes",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.LineBasic"],["a","name"],"line_basic",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.LineDotColors"],["a","name"],"line_dot_colors",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.LineDots"],["a","name"],"line_dots",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.LineFlowing"],["a","name"],"line_flowing",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.LineForecast"],["a","name"],"line_forecast",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.LineGlow"],["a","name"],"line_glow",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.LineHighlight"],["a","name"],"line_highlight",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.LineInteractive"],["a","name"],"line_interactive",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.LineLabels"],["a","name"],"line_labels",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.LineLinear"],["a","name"],"line_linear",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.LineMultiple"],["a","name"],"line_multiple",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.LinePending"],["a","name"],"line_pending",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.LineShapes"],["a","name"],"line_shapes",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.LineStep"],["a","name"],"line_step",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.LineTrace"],["a","name"],"line_trace",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.Live"],["a","name"],"live",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.Loading"],["a","name"],"loading",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.PieBasic"],["a","name"],"pie_basic",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.PieInteractive"],["a","name"],"pie_interactive",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.PieLabels"],["a","name"],"pie_labels",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.PieLegend"],["a","name"],"pie_legend",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.PieNames"],["a","name"],"pie_names",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.PiePatterns"],["a","name"],"pie_patterns",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.PiePlain"],["a","name"],"pie_plain",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.PieRose"],["a","name"],"pie_rose",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.PieStacked"],["a","name"],"pie_stacked",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.Playground"],["a","name"],"playground",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.RadarBasic"],["a","name"],"radar_basic",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.RadarCircle"],["a","name"],"radar_circle",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.RadarCircleFilled"],["a","name"],"radar_circle_filled",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.RadarCirclePlain"],["a","name"],"radar_circle_plain",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.RadarDots"],["a","name"],"radar_dots",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.RadarFilled"],["a","name"],"radar_filled",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.RadarGlow"],["a","name"],"radar_glow",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.RadarLegend"],["a","name"],"radar_legend",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.RadarLines"],["a","name"],"radar_lines",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.RadarMultiple"],["a","name"],"radar_multiple",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.RadarNumbers"],["a","name"],"radar_numbers",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.RadarPatterns"],["a","name"],"radar_patterns",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.RadarPlain"],["a","name"],"radar_plain",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.RadarScale"],["a","name"],"radar_scale",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.RadialBar"],["a","name"],"radial_bar",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.RadialDial"],["a","name"],"radial_dial",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.RadialGauge"],["a","name"],"radial_gauge",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.RadialGlow"],["a","name"],"radial_glow",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.RadialGradient"],["a","name"],"radial_gradient",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.RadialGrid"],["a","name"],"radial_grid",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.RadialHalf"],["a","name"],"radial_half",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.RadialLabels"],["a","name"],"radial_labels",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.RadialStacked"],["a","name"],"radial_stacked",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.Reveal"],["a","name"],"reveal",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.SankeyBudget"],["a","name"],"sankey_budget",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.SankeyColumns"],["a","name"],"sankey_columns",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.SankeyOrders"],["a","name"],"sankey_orders",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.Select"],["a","name"],"select",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.TooltipBasic"],["a","name"],"tooltip_basic",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.TooltipCrosshair"],["a","name"],"tooltip_crosshair",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.TooltipFormatted"],["a","name"],"tooltip_formatted",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.TooltipGlass"],["a","name"],"tooltip_glass",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.TooltipInverse"],["a","name"],"tooltip_inverse",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.TooltipItem"],["a","name"],"tooltip_item",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.TooltipLine"],["a","name"],"tooltip_line",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.TooltipPercent"],["a","name"],"tooltip_percent",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.TooltipPlain"],["a","name"],"tooltip_plain",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.TooltipPlainBox"],["a","name"],"tooltip_plain_box",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.TooltipText"],["a","name"],"tooltip_text",["a","source"],""]]],["Elixir.MojaUIDocsWeb.ChartsLive","charts/1",["composed"],["l",["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.ComposedAverage"],["a","name"],"composed_average",["a","source"],"defmodule MyAppWeb.ChartComposedAverage do\n  use MyAppWeb, :live_component\n\n  import MyAppWeb.Components.UI.Card\n  import MyAppWeb.Components.UI.Chart\n\n  @impl true\n  def render(assigns) do\n    months = [\n      \"Jan\",\n      \"Feb\",\n      \"Mar\",\n      \"Apr\",\n      \"May\",\n      \"Jun\",\n      \"Jul\",\n      \"Aug\"\n    ]\n\n    answered = [420, 510, 468, 590, 640, 702, 655, 760]\n    average = [nil, nil, 466, 523, 566, 644, 666, 706]\n\n    assigns =\n      assign(assigns,\n        headers: [\n          \"Month\",\n          \"Answered\",\n          \"Average\"\n        ],\n        rows: Enum.zip_with([months, answered, average], & &1),\n        options: %{\n          tooltip: %{trigger: \"axis\", axisPointer: %{type: \"shadow\"}},\n          grid: %{left: 16, right: 16, top: 12, bottom: 32},\n          legend: %{bottom: 0},\n          xAxis: %{type: \"category\", data: months, axisLine: %{show: false}},\n          yAxis: %{type: \"value\", splitNumber: 3, axisLabel: %{show: false}},\n          series: [\n            %{\n              name: \"Answered\",\n              type: \"bar\",\n              data: answered,\n              fill: \"gradient\",\n              barCategoryGap: \"30%\",\n              itemStyle: %{borderRadius: [6, 6, 0, 0]}\n            },\n            %{\n              name: \"Average\",\n              type: \"line\",\n              data: average,\n              smooth: true,\n              dots: \"ring\",\n              lineStyle: %{width: 2.5}\n            }\n          ]\n        }\n      )\n\n    ~H\"\"\"\n    <div id={@id} class=\"w-full max-w-xl p-6\">\n      <.card>\n        <.card_header>\n          <.card_title>{title()}<\/.card_title>\n          <.card_description>{description()}<\/.card_description>\n        <\/.card_header>\n        <.card_content>\n          <.chart\n            id={\"#{@id}-chart\"}\n            class=\"h-56\"\n            label={description()}\n            headers={@headers}\n            rows={@rows}\n            options={@options}\n          />\n        <\/.card_content>\n        <.card_footer class=\"text-sm\">\n          The average evens out good and bad months: the calls grow steadily.\n        <\/.card_footer>\n      <\/.card>\n    <\/div>\n    \"\"\"\n  end\nend\n"],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.ComposedGoal"],["a","name"],"composed_goal",["a","source"],"defmodule MyAppWeb.ChartComposedGoal do\n  use MyAppWeb, :live_component\n\n  import MyAppWeb.Components.UI.Card\n  import MyAppWeb.Components.UI.Chart\n\n  @impl true\n  def render(assigns) do\n    months = [\n      \"Jan\",\n      \"Feb\",\n      \"Mar\",\n      \"Apr\",\n      \"May\",\n      \"Jun\"\n    ]\n\n    staff = [290, 345, 258, 350, 335, 354]\n    assistant = [130, 165, 210, 240, 305, 348]\n    goal = [450, 475, 500, 525, 550, 575]\n\n    assigns =\n      assign(assigns,\n        headers: [\n          \"Month\",\n          \"Staff\",\n          \"Assistant\",\n          \"Goal\"\n        ],\n        rows: Enum.zip_with([months, staff, assistant, goal], & &1),\n        options: %{\n          tooltip: %{trigger: \"axis\", axisPointer: %{type: \"shadow\"}},\n          grid: %{left: 16, right: 16, top: 12, bottom: 32},\n          legend: %{bottom: 0},\n          xAxis: %{type: \"category\", data: months, axisLine: %{show: false}},\n          yAxis: %{type: \"value\", splitNumber: 3, axisLabel: %{show: false}},\n          series: [\n            %{\n              name: \"Staff\",\n              type: \"bar\",\n              data: staff,\n              stack: \"calls\",\n              barCategoryGap: \"30%\",\n              itemStyle: %{borderColor: \"var(--card)\", borderWidth: 1, borderRadius: 4}\n            },\n            %{\n              name: \"Assistant\",\n              type: \"bar\",\n              data: assistant,\n              stack: \"calls\",\n              fill: \"hatched\",\n              itemStyle: %{borderRadius: 4}\n            },\n            %{\n              name: \"Goal\",\n              type: \"line\",\n              data: goal,\n              color: \"var(--foreground)\",\n              step: \"middle\",\n              symbol: \"none\",\n              stroke: \"dashed\",\n              lineStyle: %{width: 1.5}\n            }\n          ]\n        }\n      )\n\n    ~H\"\"\"\n    <div id={@id} class=\"w-full max-w-xl p-6\">\n      <.card>\n        <.card_header>\n          <.card_title>{title()}<\/.card_title>\n          <.card_description>{description()}<\/.card_description>\n        <\/.card_header>\n        <.card_content>\n          <.chart\n            id={\"#{@id}-chart\"}\n            class=\"h-64\"\n            label={description()}\n            headers={@headers}\n            rows={@rows}\n            options={@options}\n          />\n        <\/.card_content>\n        <.card_footer class=\"text-sm\">\n          Over the goal since April, with the help of the assistant.\n        <\/.card_footer>\n      <\/.card>\n    <\/div>\n    \"\"\"\n  end\nend\n"],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.ComposedLastYear"],["a","name"],"composed_last_year",["a","source"],"defmodule MyAppWeb.ChartComposedLastYear do\n  use MyAppWeb, :live_component\n\n  import MyAppWeb.Components.UI.Card\n  import MyAppWeb.Components.UI.Chart\n\n  @impl true\n  def render(assigns) do\n    months = [\n      \"Jan\",\n      \"Feb\",\n      \"Mar\",\n      \"Apr\",\n      \"May\",\n      \"Jun\"\n    ]\n\n    this_year = [420, 510, 468, 590, 640, 702]\n    last_year = [440, 525, 481, 498, 520, 552]\n\n    assigns =\n      assign(assigns,\n        headers: [\n          \"Month\",\n          \"This year\",\n          \"Last year\"\n        ],\n        rows: Enum.zip_with([months, this_year, last_year], & &1),\n        options: %{\n          tooltip: %{trigger: \"axis\"},\n          grid: %{left: 16, right: 16, top: 12, bottom: 32},\n          legend: %{bottom: 0},\n          xAxis: %{type: \"category\", data: months, boundaryGap: false, axisLine: %{show: false}},\n          yAxis: %{type: \"value\", splitNumber: 3, axisLabel: %{show: false}},\n          series: [\n            %{\n              name: \"This year\",\n              type: \"line\",\n              data: this_year,\n              fill: \"gradient\",\n              smooth: true,\n              symbol: \"none\",\n              lineStyle: %{width: 2},\n              areaStyle: %{}\n            },\n            %{\n              name: \"Last year\",\n              type: \"line\",\n              data: last_year,\n              stroke: \"dashed\",\n              smooth: true,\n              symbol: \"none\",\n              lineStyle: %{width: 2}\n            }\n          ]\n        }\n      )\n\n    ~H\"\"\"\n    <div id={@id} class=\"w-full max-w-xl p-6\">\n      <.card>\n        <.card_header>\n          <.card_title>{title()}<\/.card_title>\n          <.card_description>{description()}<\/.card_description>\n        <\/.card_header>\n        <.card_content>\n          <.chart\n            id={\"#{@id}-chart\"}\n            class=\"h-56\"\n            label={description()}\n            headers={@headers}\n            rows={@rows}\n            options={@options}\n          />\n        <\/.card_content>\n        <.card_footer class=\"text-sm\">\n          Above last year since April.\n        <\/.card_footer>\n      <\/.card>\n    <\/div>\n    \"\"\"\n  end\nend\n"]]]],"shared":[]}</script></body>
+  <script type="application/json" id="moja-static">{"code":true,"vsn":"1.2.18","search":["phx-page-1",["a","Elixir.MojaUIDocsWeb.SearchLive"]],"base":"/mojaui","backends":["Elixir.MojaUIDocs.Gettext","Elixir.MojaUI.Host.Gettext"],"files":{"search-en.json":"assets/search-en-2cbb422152.json","search-sw.json":"assets/search-sw-ddc4b9b815.json"},"page":{"id":"phx-page-0","session":["m","locale","sw"],"title":"Chati mseto","parts":[],"paths":[["/charts/composed",["m","type","composed"]]],"own":true,"view":["a","Elixir.MojaUIDocsWeb.ChartsLive"]},"locale":"sw","bar":"<aside phx-r id=\"site-theme-bar\" aria-label=\"Mandhari inayojaribiwa\" class=\"fixed inset-x-0 bottom-4 z-50 mx-auto flex w-fit max-w-[calc(100vw-2rem)] items-center gap-2 rounded-lg border bg-popover py-1.5 ps-4 pe-1.5 text-sm text-popover-foreground shadow-lg [body:has(#theme-builder)_&]:hidden\">\n  <span class=\"truncate\">Unajaribu mandhari kwenye tovuti hii.<\/span>\n  <a phx-r href=\"/mojaui/sw/themes/?preset=\u0001\" class=\"inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5\" data-slot=\"button\" data-size=\"sm\" data-variant=\"ghost\">\n  \n    Ibadilishe\n  \n<\/a>\n  <form phx-r action=\"/mojaui/theme/stop\" method=\"post\" onsubmit=\"this.elements.to.value = location.pathname\">\n  \n  <input name=\"_csrf_token\" type=\"hidden\" hidden value=\"H10DNhQiF1hELzlzSE9mICUIEkAgHz9bm-hbbnynvJf01b1VjnQxHXl6\">\n  \n  <input phx-r type=\"hidden\" name=\"to\" value=\"/\">\n  <button phx-r type=\"submit\" class=\"inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) bg-primary text-primary-foreground hover:bg-primary/90 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5\" data-slot=\"button\" data-variant=\"default\" data-size=\"sm\">\n  Rudi kwenye kawaida\n<\/button>\n\n<\/form>\n<\/aside>","shared":[],"recorded":[["Elixir.MojaUIDocs.Examples","for_component/1",["chart"],["l",["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.AreaAxes"],["a","name"],"area_axes",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.AreaBasic"],["a","name"],"area_basic",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.AreaBrush"],["a","name"],"area_brush",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.AreaFade"],["a","name"],"area_fade",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.AreaGap"],["a","name"],"area_gap",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.AreaGlow"],["a","name"],"area_glow",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.AreaGoal"],["a","name"],"area_goal",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.AreaGradient"],["a","name"],"area_gradient",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.AreaInteractive"],["a","name"],"area_interactive",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.AreaLegend"],["a","name"],"area_legend",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.AreaLinear"],["a","name"],"area_linear",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.AreaOutline"],["a","name"],"area_outline",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.AreaPatterns"],["a","name"],"area_patterns",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.AreaPending"],["a","name"],"area_pending",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.AreaPercent"],["a","name"],"area_percent",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.AreaStacked"],["a","name"],"area_stacked",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.AreaStep"],["a","name"],"area_step",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.Background"],["a","name"],"background",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.Bar"],["a","name"],"bar",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.BarActive"],["a","name"],"bar_active",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.BarBlocks"],["a","name"],"bar_blocks",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.BarBrush"],["a","name"],"bar_brush",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.BarDuotone"],["a","name"],"bar_duotone",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.BarGlow"],["a","name"],"bar_glow",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.BarGradient"],["a","name"],"bar_gradient",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.BarHatched"],["a","name"],"bar_hatched",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.BarHighest"],["a","name"],"bar_highest",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.BarHorizontal"],["a","name"],"bar_horizontal",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.BarInteractive"],["a","name"],"bar_interactive",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.BarLabels"],["a","name"],"bar_labels",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.BarLabelsInside"],["a","name"],"bar_labels_inside",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.BarMixed"],["a","name"],"bar_mixed",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.BarMultiple"],["a","name"],"bar_multiple",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.BarNegative"],["a","name"],"bar_negative",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.BarOutline"],["a","name"],"bar_outline",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.BarPending"],["a","name"],"bar_pending",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.BarStacked"],["a","name"],"bar_stacked",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.BarTrack"],["a","name"],"bar_track",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.BarVertical"],["a","name"],"bar_vertical",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.ComposedAverage"],["a","name"],"composed_average",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.ComposedGoal"],["a","name"],"composed_goal",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.ComposedLastYear"],["a","name"],"composed_last_year",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.Donut"],["a","name"],"donut",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.DonutActive"],["a","name"],"donut_active",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.DonutHalf"],["a","name"],"donut_half",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.DonutRounded"],["a","name"],"donut_rounded",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.DonutSweep"],["a","name"],"donut_sweep",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.DonutText"],["a","name"],"donut_text",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.Group"],["a","name"],"group",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.HeatmapHours"],["a","name"],"heatmap_hours",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.HeatmapSteps"],["a","name"],"heatmap_steps",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.HeatmapValues"],["a","name"],"heatmap_values",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.HeatmapYear"],["a","name"],"heatmap_year",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.Legend"],["a","name"],"legend",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.LineAverage"],["a","name"],"line_average",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.LineAxes"],["a","name"],"line_axes",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.LineBasic"],["a","name"],"line_basic",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.LineDotColors"],["a","name"],"line_dot_colors",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.LineDots"],["a","name"],"line_dots",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.LineFlowing"],["a","name"],"line_flowing",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.LineForecast"],["a","name"],"line_forecast",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.LineGlow"],["a","name"],"line_glow",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.LineHighlight"],["a","name"],"line_highlight",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.LineInteractive"],["a","name"],"line_interactive",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.LineLabels"],["a","name"],"line_labels",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.LineLinear"],["a","name"],"line_linear",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.LineMultiple"],["a","name"],"line_multiple",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.LinePending"],["a","name"],"line_pending",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.LineShapes"],["a","name"],"line_shapes",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.LineStep"],["a","name"],"line_step",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.LineTrace"],["a","name"],"line_trace",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.Live"],["a","name"],"live",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.Loading"],["a","name"],"loading",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.PieBasic"],["a","name"],"pie_basic",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.PieInteractive"],["a","name"],"pie_interactive",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.PieLabels"],["a","name"],"pie_labels",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.PieLegend"],["a","name"],"pie_legend",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.PieNames"],["a","name"],"pie_names",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.PiePatterns"],["a","name"],"pie_patterns",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.PiePlain"],["a","name"],"pie_plain",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.PieRose"],["a","name"],"pie_rose",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.PieStacked"],["a","name"],"pie_stacked",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.Playground"],["a","name"],"playground",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.RadarBasic"],["a","name"],"radar_basic",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.RadarCircle"],["a","name"],"radar_circle",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.RadarCircleFilled"],["a","name"],"radar_circle_filled",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.RadarCirclePlain"],["a","name"],"radar_circle_plain",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.RadarDots"],["a","name"],"radar_dots",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.RadarFilled"],["a","name"],"radar_filled",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.RadarGlow"],["a","name"],"radar_glow",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.RadarLegend"],["a","name"],"radar_legend",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.RadarLines"],["a","name"],"radar_lines",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.RadarMultiple"],["a","name"],"radar_multiple",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.RadarNumbers"],["a","name"],"radar_numbers",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.RadarPatterns"],["a","name"],"radar_patterns",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.RadarPlain"],["a","name"],"radar_plain",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.RadarScale"],["a","name"],"radar_scale",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.RadialBar"],["a","name"],"radial_bar",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.RadialDial"],["a","name"],"radial_dial",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.RadialGauge"],["a","name"],"radial_gauge",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.RadialGlow"],["a","name"],"radial_glow",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.RadialGradient"],["a","name"],"radial_gradient",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.RadialGrid"],["a","name"],"radial_grid",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.RadialHalf"],["a","name"],"radial_half",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.RadialLabels"],["a","name"],"radial_labels",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.RadialStacked"],["a","name"],"radial_stacked",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.Reveal"],["a","name"],"reveal",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.SankeyBudget"],["a","name"],"sankey_budget",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.SankeyColumns"],["a","name"],"sankey_columns",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.SankeyOrders"],["a","name"],"sankey_orders",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.Select"],["a","name"],"select",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.TooltipBasic"],["a","name"],"tooltip_basic",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.TooltipCrosshair"],["a","name"],"tooltip_crosshair",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.TooltipFormatted"],["a","name"],"tooltip_formatted",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.TooltipGlass"],["a","name"],"tooltip_glass",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.TooltipInverse"],["a","name"],"tooltip_inverse",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.TooltipItem"],["a","name"],"tooltip_item",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.TooltipLine"],["a","name"],"tooltip_line",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.TooltipPercent"],["a","name"],"tooltip_percent",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.TooltipPlain"],["a","name"],"tooltip_plain",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.TooltipPlainBox"],["a","name"],"tooltip_plain_box",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chart.TooltipText"],["a","name"],"tooltip_text",["a","source"],""]]],["Elixir.MojaUIDocsWeb.ChartsLive","charts/1",["composed"],["l",["m",["a","go"],"package main\n\nimport (\n\t\"context\"\n\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\ntempl chartComposedAverage() {\n\t{{\n\t\tmonths := chartMonths(ctx, 8)\n\t\tanswered := []int{420, 510, 468, 590, 640, 702, 655, 760}\n\t\taverage := []any{nil, nil, 466, 523, 566, 644, 666, 706}\n\t\trows := make([][]any, len(months))\n\t\tfor i, m := range months {\n\t\t\trows[i] = []any{m, answered[i], average[i]}\n\t\t}\n\t\tdesc := \"Calls answered, and the average of three months\"\n\t\topts := map[string]any{\n\t\t\t\"tooltip\": map[string]any{\"trigger\": \"axis\", \"axisPointer\": map[string]any{\"type\": \"shadow\"}},\n\t\t\t\"grid\":    map[string]any{\"left\": 16, \"right\": 16, \"top\": 12, \"bottom\": 32},\n\t\t\t\"legend\":  map[string]any{\"bottom\": 0},\n\t\t\t\"xAxis\":   map[string]any{\"type\": \"category\", \"data\": months, \"axisLine\": map[string]any{\"show\": false}},\n\t\t\t\"yAxis\":   map[string]any{\"type\": \"value\", \"splitNumber\": 3, \"axisLabel\": map[string]any{\"show\": false}},\n\t\t\t\"series\": []map[string]any{\n\t\t\t\t{\n\t\t\t\t\t\"name\":           \"Answered\",\n\t\t\t\t\t\"type\":           \"bar\",\n\t\t\t\t\t\"data\":           answered,\n\t\t\t\t\t\"fill\":           \"gradient\",\n\t\t\t\t\t\"barCategoryGap\": \"30%\",\n\t\t\t\t\t\"itemStyle\":      map[string]any{\"borderRadius\": []int{6, 6, 0, 0}},\n\t\t\t\t},\n\t\t\t\t{\n\t\t\t\t\t\"name\":      \"Average\",\n\t\t\t\t\t\"type\":      \"line\",\n\t\t\t\t\t\"data\":      average,\n\t\t\t\t\t\"smooth\":    true,\n\t\t\t\t\t\"dots\":      \"ring\",\n\t\t\t\t\t\"lineStyle\": map[string]any{\"width\": 2.5},\n\t\t\t\t},\n\t\t\t},\n\t\t}\n\t}}\n\t@chartCard(\n\t\t\"Bars with their average\",\n\t\tdesc,\n\t\t\"The average evens out good and bad months: the calls grow steadily.\",\n\t\tui.ChartProps{\n\t\t\tID:      \"example-chart\",\n\t\t\tClass:   \"h-56\",\n\t\t\tLabel:   desc,\n\t\t\tHeaders: []string{\"Month\", \"Answered\", \"Average\"},\n\t\t\tRows:    rows,\n\t\t\tOptions: opts,\n\t\t},\n\t)\n}\n\nfunc chartMonths(ctx context.Context, n int) []string {\n\tall := []string{\n\t\t\"Jan\",\n\t\t\"Feb\",\n\t\t\"Mar\",\n\t\t\"Apr\",\n\t\t\"May\",\n\t\t\"Jun\",\n\t\t\"Jul\",\n\t\t\"Aug\",\n\t\t\"Sep\",\n\t\t\"Oct\",\n\t\t\"Nov\",\n\t\t\"Dec\",\n\t}\n\tif n > len(all) {\n\t\tn = len(all)\n\t}\n\treturn all[:n]\n}\n\ntempl chartCard(title, description, footer string, props ui.ChartProps) {\n\t<div id=\"example\" class=\"w-full max-w-xl p-6\">\n\t\t@ui.Card(ui.CardProps{}) {\n\t\t\t@ui.CardHeader(ui.PartProps{}) {\n\t\t\t\t@ui.CardTitle(ui.CardTitleProps{}) {\n\t\t\t\t\t{ title }\n\t\t\t\t}\n\t\t\t\t@ui.CardDescription(ui.PartProps{}) {\n\t\t\t\t\t{ description }\n\t\t\t\t}\n\t\t\t}\n\t\t\t@ui.CardContent(ui.PartProps{}) {\n\t\t\t\t@ui.Chart(props)\n\t\t\t}\n\t\t\tif footer != \"\" {\n\t\t\t\t@ui.CardFooter(ui.PartProps{Class: \"text-sm\"}) {\n\t\t\t\t\t{ footer }\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t<\/div>\n}\n",["a","module"],["a","Elixir.MojaUI.Examples.Chart.ComposedAverage"],["a","name"],"composed_average",["a","source"],"defmodule MyAppWeb.ChartComposedAverage do\n  use MyAppWeb, :live_component\n\n  import MyAppWeb.Components.UI.Card\n  import MyAppWeb.Components.UI.Chart\n\n  @impl true\n  def render(assigns) do\n    months = [\n      \"Jan\",\n      \"Feb\",\n      \"Mar\",\n      \"Apr\",\n      \"May\",\n      \"Jun\",\n      \"Jul\",\n      \"Aug\"\n    ]\n\n    answered = [420, 510, 468, 590, 640, 702, 655, 760]\n    average = [nil, nil, 466, 523, 566, 644, 666, 706]\n\n    assigns =\n      assign(assigns,\n        headers: [\n          \"Month\",\n          \"Answered\",\n          \"Average\"\n        ],\n        rows: Enum.zip_with([months, answered, average], & &1),\n        options: %{\n          tooltip: %{trigger: \"axis\", axisPointer: %{type: \"shadow\"}},\n          grid: %{left: 16, right: 16, top: 12, bottom: 32},\n          legend: %{bottom: 0},\n          xAxis: %{type: \"category\", data: months, axisLine: %{show: false}},\n          yAxis: %{type: \"value\", splitNumber: 3, axisLabel: %{show: false}},\n          series: [\n            %{\n              name: \"Answered\",\n              type: \"bar\",\n              data: answered,\n              fill: \"gradient\",\n              barCategoryGap: \"30%\",\n              itemStyle: %{borderRadius: [6, 6, 0, 0]}\n            },\n            %{\n              name: \"Average\",\n              type: \"line\",\n              data: average,\n              smooth: true,\n              dots: \"ring\",\n              lineStyle: %{width: 2.5}\n            }\n          ]\n        }\n      )\n\n    ~H\"\"\"\n    <div id={@id} class=\"w-full max-w-xl p-6\">\n      <.card>\n        <.card_header>\n          <.card_title>{title()}<\/.card_title>\n          <.card_description>{description()}<\/.card_description>\n        <\/.card_header>\n        <.card_content>\n          <.chart\n            id={\"#{@id}-chart\"}\n            class=\"h-56\"\n            label={description()}\n            headers={@headers}\n            rows={@rows}\n            options={@options}\n          />\n        <\/.card_content>\n        <.card_footer class=\"text-sm\">\n          The average evens out good and bad months: the calls grow steadily.\n        <\/.card_footer>\n      <\/.card>\n    <\/div>\n    \"\"\"\n  end\nend\n"],["m",["a","go"],"package main\n\nimport (\n\t\"context\"\n\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\ntempl chartComposedGoal() {\n\t{{\n\t\tmonths := chartMonths(ctx, 6)\n\t\tgoal := []int{450, 475, 500, 525, 550, 575}\n\t\tdesc := \"Answered calls, by staff and by the assistant\"\n\t\topts := map[string]any{\n\t\t\t\"tooltip\": map[string]any{\"trigger\": \"axis\", \"axisPointer\": map[string]any{\"type\": \"shadow\"}},\n\t\t\t\"grid\":    map[string]any{\"left\": 16, \"right\": 16, \"top\": 12, \"bottom\": 32},\n\t\t\t\"legend\":  map[string]any{\"bottom\": 0},\n\t\t\t\"xAxis\":   map[string]any{\"type\": \"category\", \"data\": months, \"axisLine\": map[string]any{\"show\": false}},\n\t\t\t\"yAxis\":   map[string]any{\"type\": \"value\", \"splitNumber\": 3, \"axisLabel\": map[string]any{\"show\": false}},\n\t\t\t\"series\": []map[string]any{\n\t\t\t\t{\n\t\t\t\t\t\"name\":           \"Staff\",\n\t\t\t\t\t\"type\":           \"bar\",\n\t\t\t\t\t\"data\":           chartStaff6,\n\t\t\t\t\t\"stack\":          \"calls\",\n\t\t\t\t\t\"barCategoryGap\": \"30%\",\n\t\t\t\t\t\"itemStyle\":      map[string]any{\"borderColor\": \"var(--card)\", \"borderWidth\": 1, \"borderRadius\": 4},\n\t\t\t\t},\n\t\t\t\t{\n\t\t\t\t\t\"name\":      \"Assistant\",\n\t\t\t\t\t\"type\":      \"bar\",\n\t\t\t\t\t\"data\":      chartAssistant6,\n\t\t\t\t\t\"stack\":     \"calls\",\n\t\t\t\t\t\"fill\":      \"hatched\",\n\t\t\t\t\t\"itemStyle\": map[string]any{\"borderRadius\": 4},\n\t\t\t\t},\n\t\t\t\t{\n\t\t\t\t\t\"name\":      \"Goal\",\n\t\t\t\t\t\"type\":      \"line\",\n\t\t\t\t\t\"data\":      goal,\n\t\t\t\t\t\"color\":     \"var(--foreground)\",\n\t\t\t\t\t\"step\":      \"middle\",\n\t\t\t\t\t\"symbol\":    \"none\",\n\t\t\t\t\t\"stroke\":    \"dashed\",\n\t\t\t\t\t\"lineStyle\": map[string]any{\"width\": 1.5},\n\t\t\t\t},\n\t\t\t},\n\t\t}\n\t}}\n\t@chartCard(\n\t\t\"Stacked bars with a goal\",\n\t\tdesc,\n\t\t\"Over the goal since April, with the help of the assistant.\",\n\t\tui.ChartProps{\n\t\t\tID:      \"example-chart\",\n\t\t\tClass:   \"h-64\",\n\t\t\tLabel:   desc,\n\t\t\tHeaders: []string{\"Month\", \"Staff\", \"Assistant\", \"Goal\"},\n\t\t\tRows:    chartRows(months, chartStaff6, chartAssistant6, goal),\n\t\t\tOptions: opts,\n\t\t},\n\t)\n}\n\nvar (\n\tchartAnswered6   = []int{420, 510, 468, 590, 640, 702}\n\tchartAnswered8   = []int{420, 510, 468, 590, 640, 702, 731, 690}\n\tchartMissed6     = []int{96, 142, 118, 71, 88, 52}\n\tchartMissedHigh6 = []int{196, 242, 218, 171, 158, 122}\n\tchartStaff6      = []int{290, 345, 258, 350, 335, 354}\n\tchartAssistant6  = []int{130, 165, 210, 240, 305, 348}\n\tchartPartners6   = []int{84, 72, 96, 118, 104, 131}\n\tchartVisitors6   = []int{1240, 1810, 1530, 2260, 2410, 2950}\n\tchartBarDayCalls = []int{12, 18, 9, 22, 27}\n)\n\nfunc chartMonths(ctx context.Context, n int) []string {\n\tall := []string{\n\t\t\"Jan\",\n\t\t\"Feb\",\n\t\t\"Mar\",\n\t\t\"Apr\",\n\t\t\"May\",\n\t\t\"Jun\",\n\t\t\"Jul\",\n\t\t\"Aug\",\n\t\t\"Sep\",\n\t\t\"Oct\",\n\t\t\"Nov\",\n\t\t\"Dec\",\n\t}\n\tif n > len(all) {\n\t\tn = len(all)\n\t}\n\treturn all[:n]\n}\n\nfunc chartRows(labels []string, cols ...[]int) [][]any {\n\trows := make([][]any, len(labels))\n\tfor i, label := range labels {\n\t\trow := make([]any, 1+len(cols))\n\t\trow[0] = label\n\t\tfor j, col := range cols {\n\t\t\tif i < len(col) {\n\t\t\t\trow[1+j] = col[i]\n\t\t\t}\n\t\t}\n\t\trows[i] = row\n\t}\n\treturn rows\n}\n\ntempl chartCard(title, description, footer string, props ui.ChartProps) {\n\t<div id=\"example\" class=\"w-full max-w-xl p-6\">\n\t\t@ui.Card(ui.CardProps{}) {\n\t\t\t@ui.CardHeader(ui.PartProps{}) {\n\t\t\t\t@ui.CardTitle(ui.CardTitleProps{}) {\n\t\t\t\t\t{ title }\n\t\t\t\t}\n\t\t\t\t@ui.CardDescription(ui.PartProps{}) {\n\t\t\t\t\t{ description }\n\t\t\t\t}\n\t\t\t}\n\t\t\t@ui.CardContent(ui.PartProps{}) {\n\t\t\t\t@ui.Chart(props)\n\t\t\t}\n\t\t\tif footer != \"\" {\n\t\t\t\t@ui.CardFooter(ui.PartProps{Class: \"text-sm\"}) {\n\t\t\t\t\t{ footer }\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t<\/div>\n}\n",["a","module"],["a","Elixir.MojaUI.Examples.Chart.ComposedGoal"],["a","name"],"composed_goal",["a","source"],"defmodule MyAppWeb.ChartComposedGoal do\n  use MyAppWeb, :live_component\n\n  import MyAppWeb.Components.UI.Card\n  import MyAppWeb.Components.UI.Chart\n\n  @impl true\n  def render(assigns) do\n    months = [\n      \"Jan\",\n      \"Feb\",\n      \"Mar\",\n      \"Apr\",\n      \"May\",\n      \"Jun\"\n    ]\n\n    staff = [290, 345, 258, 350, 335, 354]\n    assistant = [130, 165, 210, 240, 305, 348]\n    goal = [450, 475, 500, 525, 550, 575]\n\n    assigns =\n      assign(assigns,\n        headers: [\n          \"Month\",\n          \"Staff\",\n          \"Assistant\",\n          \"Goal\"\n        ],\n        rows: Enum.zip_with([months, staff, assistant, goal], & &1),\n        options: %{\n          tooltip: %{trigger: \"axis\", axisPointer: %{type: \"shadow\"}},\n          grid: %{left: 16, right: 16, top: 12, bottom: 32},\n          legend: %{bottom: 0},\n          xAxis: %{type: \"category\", data: months, axisLine: %{show: false}},\n          yAxis: %{type: \"value\", splitNumber: 3, axisLabel: %{show: false}},\n          series: [\n            %{\n              name: \"Staff\",\n              type: \"bar\",\n              data: staff,\n              stack: \"calls\",\n              barCategoryGap: \"30%\",\n              itemStyle: %{borderColor: \"var(--card)\", borderWidth: 1, borderRadius: 4}\n            },\n            %{\n              name: \"Assistant\",\n              type: \"bar\",\n              data: assistant,\n              stack: \"calls\",\n              fill: \"hatched\",\n              itemStyle: %{borderRadius: 4}\n            },\n            %{\n              name: \"Goal\",\n              type: \"line\",\n              data: goal,\n              color: \"var(--foreground)\",\n              step: \"middle\",\n              symbol: \"none\",\n              stroke: \"dashed\",\n              lineStyle: %{width: 1.5}\n            }\n          ]\n        }\n      )\n\n    ~H\"\"\"\n    <div id={@id} class=\"w-full max-w-xl p-6\">\n      <.card>\n        <.card_header>\n          <.card_title>{title()}<\/.card_title>\n          <.card_description>{description()}<\/.card_description>\n        <\/.card_header>\n        <.card_content>\n          <.chart\n            id={\"#{@id}-chart\"}\n            class=\"h-64\"\n            label={description()}\n            headers={@headers}\n            rows={@rows}\n            options={@options}\n          />\n        <\/.card_content>\n        <.card_footer class=\"text-sm\">\n          Over the goal since April, with the help of the assistant.\n        <\/.card_footer>\n      <\/.card>\n    <\/div>\n    \"\"\"\n  end\nend\n"],["m",["a","go"],"package main\n\nimport (\n\t\"context\"\n\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\ntempl chartComposedLastYear() {\n\t{{\n\t\tmonths := chartMonths(ctx, 6)\n\t\tlastYear := []int{440, 525, 481, 498, 520, 552}\n\t\tdesc := \"Calls answered, against last year\"\n\t\topts := map[string]any{\n\t\t\t\"tooltip\": map[string]any{\"trigger\": \"axis\"},\n\t\t\t\"grid\":    map[string]any{\"left\": 16, \"right\": 16, \"top\": 12, \"bottom\": 32},\n\t\t\t\"legend\":  map[string]any{\"bottom\": 0},\n\t\t\t\"xAxis\":   map[string]any{\"type\": \"category\", \"data\": months, \"boundaryGap\": false, \"axisLine\": map[string]any{\"show\": false}},\n\t\t\t\"yAxis\":   map[string]any{\"type\": \"value\", \"splitNumber\": 3, \"axisLabel\": map[string]any{\"show\": false}},\n\t\t\t\"series\": []map[string]any{\n\t\t\t\t{\n\t\t\t\t\t\"name\":      \"This year\",\n\t\t\t\t\t\"type\":      \"line\",\n\t\t\t\t\t\"data\":      chartAnswered6,\n\t\t\t\t\t\"fill\":      \"gradient\",\n\t\t\t\t\t\"smooth\":    true,\n\t\t\t\t\t\"symbol\":    \"none\",\n\t\t\t\t\t\"lineStyle\": map[string]any{\"width\": 2},\n\t\t\t\t\t\"areaStyle\": map[string]any{},\n\t\t\t\t},\n\t\t\t\t{\n\t\t\t\t\t\"name\":      \"Last year\",\n\t\t\t\t\t\"type\":      \"line\",\n\t\t\t\t\t\"data\":      lastYear,\n\t\t\t\t\t\"stroke\":    \"dashed\",\n\t\t\t\t\t\"smooth\":    true,\n\t\t\t\t\t\"symbol\":    \"none\",\n\t\t\t\t\t\"lineStyle\": map[string]any{\"width\": 2},\n\t\t\t\t},\n\t\t\t},\n\t\t}\n\t}}\n\t@chartCard(\n\t\t\"Area with a line for last year\",\n\t\tdesc,\n\t\t\"Above last year since April.\",\n\t\tui.ChartProps{\n\t\t\tID:      \"example-chart\",\n\t\t\tClass:   \"h-56\",\n\t\t\tLabel:   desc,\n\t\t\tHeaders: []string{\"Month\", \"This year\", \"Last year\"},\n\t\t\tRows:    chartRows(months, chartAnswered6, lastYear),\n\t\t\tOptions: opts,\n\t\t},\n\t)\n}\n\nvar (\n\tchartAnswered6   = []int{420, 510, 468, 590, 640, 702}\n\tchartAnswered8   = []int{420, 510, 468, 590, 640, 702, 731, 690}\n\tchartMissed6     = []int{96, 142, 118, 71, 88, 52}\n\tchartMissedHigh6 = []int{196, 242, 218, 171, 158, 122}\n\tchartStaff6      = []int{290, 345, 258, 350, 335, 354}\n\tchartAssistant6  = []int{130, 165, 210, 240, 305, 348}\n\tchartPartners6   = []int{84, 72, 96, 118, 104, 131}\n\tchartVisitors6   = []int{1240, 1810, 1530, 2260, 2410, 2950}\n\tchartBarDayCalls = []int{12, 18, 9, 22, 27}\n)\n\nfunc chartMonths(ctx context.Context, n int) []string {\n\tall := []string{\n\t\t\"Jan\",\n\t\t\"Feb\",\n\t\t\"Mar\",\n\t\t\"Apr\",\n\t\t\"May\",\n\t\t\"Jun\",\n\t\t\"Jul\",\n\t\t\"Aug\",\n\t\t\"Sep\",\n\t\t\"Oct\",\n\t\t\"Nov\",\n\t\t\"Dec\",\n\t}\n\tif n > len(all) {\n\t\tn = len(all)\n\t}\n\treturn all[:n]\n}\n\nfunc chartRows(labels []string, cols ...[]int) [][]any {\n\trows := make([][]any, len(labels))\n\tfor i, label := range labels {\n\t\trow := make([]any, 1+len(cols))\n\t\trow[0] = label\n\t\tfor j, col := range cols {\n\t\t\tif i < len(col) {\n\t\t\t\trow[1+j] = col[i]\n\t\t\t}\n\t\t}\n\t\trows[i] = row\n\t}\n\treturn rows\n}\n\ntempl chartCard(title, description, footer string, props ui.ChartProps) {\n\t<div id=\"example\" class=\"w-full max-w-xl p-6\">\n\t\t@ui.Card(ui.CardProps{}) {\n\t\t\t@ui.CardHeader(ui.PartProps{}) {\n\t\t\t\t@ui.CardTitle(ui.CardTitleProps{}) {\n\t\t\t\t\t{ title }\n\t\t\t\t}\n\t\t\t\t@ui.CardDescription(ui.PartProps{}) {\n\t\t\t\t\t{ description }\n\t\t\t\t}\n\t\t\t}\n\t\t\t@ui.CardContent(ui.PartProps{}) {\n\t\t\t\t@ui.Chart(props)\n\t\t\t}\n\t\t\tif footer != \"\" {\n\t\t\t\t@ui.CardFooter(ui.PartProps{Class: \"text-sm\"}) {\n\t\t\t\t\t{ footer }\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t<\/div>\n}\n",["a","module"],["a","Elixir.MojaUI.Examples.Chart.ComposedLastYear"],["a","name"],"composed_last_year",["a","source"],"defmodule MyAppWeb.ChartComposedLastYear do\n  use MyAppWeb, :live_component\n\n  import MyAppWeb.Components.UI.Card\n  import MyAppWeb.Components.UI.Chart\n\n  @impl true\n  def render(assigns) do\n    months = [\n      \"Jan\",\n      \"Feb\",\n      \"Mar\",\n      \"Apr\",\n      \"May\",\n      \"Jun\"\n    ]\n\n    this_year = [420, 510, 468, 590, 640, 702]\n    last_year = [440, 525, 481, 498, 520, 552]\n\n    assigns =\n      assign(assigns,\n        headers: [\n          \"Month\",\n          \"This year\",\n          \"Last year\"\n        ],\n        rows: Enum.zip_with([months, this_year, last_year], & &1),\n        options: %{\n          tooltip: %{trigger: \"axis\"},\n          grid: %{left: 16, right: 16, top: 12, bottom: 32},\n          legend: %{bottom: 0},\n          xAxis: %{type: \"category\", data: months, boundaryGap: false, axisLine: %{show: false}},\n          yAxis: %{type: \"value\", splitNumber: 3, axisLabel: %{show: false}},\n          series: [\n            %{\n              name: \"This year\",\n              type: \"line\",\n              data: this_year,\n              fill: \"gradient\",\n              smooth: true,\n              symbol: \"none\",\n              lineStyle: %{width: 2},\n              areaStyle: %{}\n            },\n            %{\n              name: \"Last year\",\n              type: \"line\",\n              data: last_year,\n              stroke: \"dashed\",\n              smooth: true,\n              symbol: \"none\",\n              lineStyle: %{width: 2}\n            }\n          ]\n        }\n      )\n\n    ~H\"\"\"\n    <div id={@id} class=\"w-full max-w-xl p-6\">\n      <.card>\n        <.card_header>\n          <.card_title>{title()}<\/.card_title>\n          <.card_description>{description()}<\/.card_description>\n        <\/.card_header>\n        <.card_content>\n          <.chart\n            id={\"#{@id}-chart\"}\n            class=\"h-56\"\n            label={description()}\n            headers={@headers}\n            rows={@rows}\n            options={@options}\n          />\n        <\/.card_content>\n        <.card_footer class=\"text-sm\">\n          Above last year since April.\n        <\/.card_footer>\n      <\/.card>\n    <\/div>\n    \"\"\"\n  end\nend\n"]]]]}</script></body>
 </html>

@@ -1,0 +1,29 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ iconTileTones() {
+	<div id="example" class="flex flex-wrap items-center gap-4 p-6">
+		@ui.IconTile(ui.IconTileProps{Variant: "soft", Tone: "primary"}) {
+			@ui.Icon(ui.IconProps{Name: "star"})
+		}
+		@ui.IconTile(ui.IconTileProps{Variant: "soft", Tone: "success"}) {
+			@ui.Icon(ui.IconProps{Name: "circle-check"})
+		}
+		@ui.IconTile(ui.IconTileProps{Variant: "soft", Tone: "warning"}) {
+			@ui.Icon(ui.IconProps{Name: "triangle-alert"})
+		}
+		@ui.IconTile(ui.IconTileProps{Variant: "soft", Tone: "info"}) {
+			@ui.Icon(ui.IconProps{Name: "info"})
+		}
+		@ui.IconTile(ui.IconTileProps{Variant: "soft", Tone: "destructive"}) {
+			@ui.Icon(ui.IconProps{Name: "circle-x"})
+		}
+		@ui.IconTile(ui.IconTileProps{Variant: "solid", Tone: "success"}) {
+			@ui.Icon(ui.IconProps{Name: "check"})
+		}
+		@ui.IconTile(ui.IconTileProps{Variant: "solid", Tone: "destructive"}) {
+			@ui.Icon(ui.IconProps{Name: "x"})
+		}
+	</div>
+}

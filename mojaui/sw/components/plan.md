@@ -83,10 +83,128 @@ defmodule MyAppWeb.PlanDemo do
 end
 ```
 
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"fmt"
+	"time"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openPlanDemo() Example { return &planDemo{step: 2} }
+
+type planDemo struct {
+	step    int
+	running bool
+}
+
+func (p *planDemo) handle(e *Event) {
+	switch e.Name {
+	case "start":
+		if p.running {
+			return
+		}
+		p.step = 1
+		p.running = true
+		e.after(1100*time.Millisecond, "step", map[string]any{"step": 2})
+	case "step":
+		s := e.int("step")
+		p.step = s
+		p.running = s < 5
+		if s < 5 {
+			e.after(1100*time.Millisecond, "step", map[string]any{"step": s + 1})
+		}
+	}
+}
+
+templ (p *planDemo) view() {
+	{{
+		status := "pending"
+		if p.step == 5 {
+			status = "done"
+		}
+	}}
+	<div id="example" class="flex w-full max-w-md flex-col gap-4">
+		@ui.Trace(ui.TraceProps{}) {
+			@ui.TraceStep(ui.TraceStepProps{
+				ID:       "example-plan",
+				Icon:     "route",
+				Status:   status,
+				Title:    "Plan: tidy the customer list",
+				Duration: fmt.Sprintf("%v of %v", p.step-1, 4),
+				Open:     true,
+				Content:  planDemoBody(p.step, p.running),
+			})
+		}
+		@ui.Button(ui.ButtonProps{
+			Variant: "outline",
+			Size:    "sm",
+			Class:   "self-start",
+			Attrs:   planDemoButtonAttrs(p.running),
+		}) {
+			Carry it out
+		}
+		<p role="status" class="sr-only">
+			if p.step == 5 {
+				The plan is done.
+			}
+		</p>
+	</div>
+}
+
+func planDemoStatus(step, n int, running bool) string {
+	switch {
+	case n < step:
+		return "done"
+	case n == step && running:
+		return "running"
+	default:
+		return "pending"
+	}
+}
+
+templ planDemoBody(step int, running bool) {
+	{{
+		steps := []string{
+			"Copy the customer list",
+			"Join the customers that are in it twice",
+			"Fill in the missing regions",
+			"Send the new list to the team",
+		}
+	}}
+	<p class="mb-3">
+		The old list stays as it is until the new one has been checked.
+	</p>
+	@ui.Trace(ui.TraceProps{}) {
+		for i, title := range steps {
+			@ui.TraceStep(ui.TraceStepProps{Title: title, Status: planDemoStatus(step, i+1, running)})
+		}
+	}
+}
+
+func planDemoButtonAttrs(running bool) templ.Attributes {
+	if running {
+		return templ.Attributes{"aria-disabled": "true"}
+	}
+	return moja.OnClick(moja.Post("start"))
+}
+```
+
 ## Usakinishaji
 
 ```bash
 mix moja_ui.add trace
+```
+
+Go:
+
+```bash
+go get github.com/algolab-cloud/mojaui/go@main
 ```
 
 ## Matumizi

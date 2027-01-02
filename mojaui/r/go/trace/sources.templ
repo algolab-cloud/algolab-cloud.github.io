@@ -1,0 +1,28 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ traceSources() {
+	<div id="example" class="w-full max-w-md">
+		@ui.Trace(ui.TraceProps{Label: "Research"}) {
+			@ui.TraceStep(ui.TraceStepProps{
+				ID:      "example-sources",
+				Title:   "Read two pages",
+				Open:    true,
+				Content: traceSourcesLinks(),
+			})
+			@ui.TraceStep(ui.TraceStepProps{Title: "Wrote the answer"})
+		}
+	</div>
+}
+
+templ traceSourcesLinks() {
+	<ul class="grid gap-1">
+		<li>
+			<a class="underline underline-offset-4" href="#hours">Opening hours</a>
+		</li>
+		<li>
+			<a class="underline underline-offset-4" href="#returns">Returns</a>
+		</li>
+	</ul>
+}

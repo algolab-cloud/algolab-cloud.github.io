@@ -1,0 +1,42 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ hoverCardBasic() {
+	<div id="example" class="text-sm">
+		<div class="flex items-center gap-1">
+			<span>Written by</span>
+			@ui.HoverCard(ui.HoverCardProps{ID: "hover-card-basic"}) {
+				@ui.HoverCardTrigger(ui.PartProps{}) {
+					<a
+						id="hover-card-basic-link"
+						href="#amani"
+						class="font-medium underline underline-offset-4"
+					>
+						{ "@amani" }
+					</a>
+				}
+				@ui.HoverCardContent(ui.HoverCardContentProps{Class: "w-80"}) {
+					<div class="flex justify-between gap-4">
+						<span
+							aria-hidden="true"
+							class="flex size-10 shrink-0 items-center justify-center rounded-full bg-muted text-sm font-medium"
+						>
+							AM
+						</span>
+						<div class="space-y-1">
+							<h4 class="text-sm font-semibold">{ "@amani" }</h4>
+							<p class="text-sm">
+								Amani Mushi designs forms and writes about them.
+							</p>
+							<div class="flex items-center gap-2 pt-2 text-xs text-muted-foreground">
+								@ui.Icon(ui.IconProps{Name: "calendar", Class: "size-4"})
+								<span>Joined December 2021</span>
+							</div>
+						</div>
+					</div>
+				}
+			}
+		</div>
+	</div>
+}

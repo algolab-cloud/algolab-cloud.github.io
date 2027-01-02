@@ -1,0 +1,134 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"regexp"
+	"strconv"
+	"strings"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openCodeBlockDemo() Example { return &codeBlockDemo{} }
+
+type codeBlockDemo struct{ wrap bool }
+
+func (d *codeBlockDemo) handle(e *Event) {
+	if e.Name == "wrap" {
+		d.wrap = !d.wrap
+	}
+}
+
+func (d *codeBlockDemo) view() templ.Component { return codeBlockDemoView(d.wrap) }
+
+const codeBlockDemoCode = `def handle_event("send", %{"text" => text}, socket) do
+  order = socket.assigns.order
+
+  case Orders.add_note(order, text) do
+    {:ok, note} ->
+      {:noreply, stream_insert(socket, :notes, note)}
+
+    {:error, changeset} ->
+      {:noreply, assign(socket, :form, to_form(changeset))}
+  end
+end`
+
+var (
+	codeBlockDemoWords = map[string]bool{
+		"def": true, "defp": true, "defmodule": true, "do": true, "end": true,
+		"fn": true, "if": true, "else": true, "case": true, "cond": true,
+		"with": true, "for": true, "when": true, "and": true, "or": true,
+		"not": true, "in": true, "nil": true, "true": true, "false": true,
+	}
+	codeBlockElixirSpace  = regexp.MustCompile(`^\s+`)
+	codeBlockElixirStr    = regexp.MustCompile(`^"(?:\\.|[^"\\])*"`)
+	codeBlockElixirAtom   = regexp.MustCompile(`^:[a-zA-Z_][\w@]*[?!]?`)
+	codeBlockElixirModule = regexp.MustCompile(`^[A-Z]\w*(?:\.[A-Z]\w*)*`)
+	codeBlockElixirIdent  = regexp.MustCompile(`^[a-z_]\w*[?!]?`)
+)
+
+func codeBlockHighlightElixir(code, _ string) [][]ui.CodeToken {
+	code = strings.ReplaceAll(code, "\r\n", "\n")
+	var raw []ui.CodeToken
+	for len(code) > 0 {
+		var tok ui.CodeToken
+		switch {
+		case codeBlockElixirSpace.FindString(code) != "":
+			tok = ui.CodeToken{Text: codeBlockElixirSpace.FindString(code)}
+		case codeBlockElixirStr.FindString(code) != "":
+			tok = ui.CodeToken{Class: "hl-s", Text: codeBlockElixirStr.FindString(code)}
+		case codeBlockElixirAtom.FindString(code) != "":
+			tok = ui.CodeToken{Class: "hl-n", Text: codeBlockElixirAtom.FindString(code)}
+		case codeBlockElixirModule.FindString(code) != "":
+			tok = ui.CodeToken{Class: "hl-n", Text: codeBlockElixirModule.FindString(code)}
+		case codeBlockElixirIdent.FindString(code) != "":
+			word := codeBlockElixirIdent.FindString(code)
+			rest := code[len(word):]
+			switch {
+			case codeBlockDemoWords[word]:
+				tok = ui.CodeToken{Class: "hl-k", Text: word}
+			case strings.HasPrefix(rest, "("):
+				tok = ui.CodeToken{Class: "hl-f", Text: word}
+			default:
+				tok = ui.CodeToken{Text: word}
+			}
+		default:
+			tok = ui.CodeToken{Text: code[:1]}
+		}
+		code = code[len(tok.Text):]
+		if len(raw) > 0 && raw[len(raw)-1].Class == tok.Class {
+			raw[len(raw)-1].Text += tok.Text
+		} else {
+			raw = append(raw, tok)
+		}
+	}
+	lines := [][]ui.CodeToken{{}}
+	for _, tok := range raw {
+		parts := strings.Split(tok.Text, "\n")
+		if parts[0] != "" {
+			lines[len(lines)-1] = append(lines[len(lines)-1], ui.CodeToken{Class: tok.Class, Text: parts[0]})
+		}
+		for _, part := range parts[1:] {
+			var next []ui.CodeToken
+			if part != "" {
+				next = []ui.CodeToken{{Class: tok.Class, Text: part}}
+			}
+			lines = append(lines, next)
+		}
+	}
+	return lines
+}
+
+templ codeBlockWrapButton(id string, wrap bool) {
+	@ui.Button(ui.ButtonProps{
+		ID:      id,
+		Variant: "ghost",
+		Size:    "icon-xs",
+		Label:   "Wrap long lines",
+		Attrs: moja.Attrs(
+			templ.Attributes{"aria-pressed": strconv.FormatBool(wrap)},
+			moja.OnClick(moja.Post("wrap")),
+		),
+	}) {
+		@ui.Icon(ui.IconProps{Name: "text-wrap"})
+	}
+}
+
+templ codeBlockDemoView(wrap bool) {
+	<div id="example" class="w-full max-w-xl p-6">
+		@ui.CodeBlock(ui.CodeBlockProps{
+			ID:             "example-block",
+			Code:           codeBlockDemoCode,
+			Language:       "elixir",
+			Title:          "order_live.ex",
+			Icon:           "file-code",
+			LineNumbers:    true,
+			HighlightLines: []int{4, 5, 6},
+			Highlight:      codeBlockHighlightElixir,
+			Wrap:           wrap,
+			Actions:        codeBlockWrapButton("example-wrap", wrap),
+		})
+	</div>
+}

@@ -1,0 +1,95 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"fmt"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openAlertDialogLiveAction() Example { return &alertDialogLiveAction{project: "garden"} }
+
+type alertDialogLiveAction struct {
+	count   int
+	open    bool
+	typed   string
+	deleted int
+	project string
+}
+
+func (a *alertDialogLiveAction) tick(n int) { a.count = n }
+
+func (a *alertDialogLiveAction) handle(e *Event) {
+	switch e.Name {
+	case "open-change":
+		a.open = e.get("open") == "true"
+		if a.open {
+			a.typed = ""
+		}
+	case "type":
+		a.typed = e.get("confirm[name]")
+	case "delete":
+		if a.typed == a.project {
+			a.deleted++
+		}
+	}
+}
+
+templ (a *alertDialogLiveAction) view() {
+	{{ matches := a.typed == a.project }}
+	{{ name := ui.FieldProps{ID: "alert-live-name", Name: "confirm[name]", Value: a.typed, Label: "Project name"} }}
+	<div id="example" class="flex flex-col items-start gap-3">
+		@ui.AlertDialog(ui.AlertDialogProps{ID: "alert-live", Open: a.open, OnOpenChange: moja.Post("open-change")}) {
+			@ui.AlertDialogTrigger(ui.AlertDialogTriggerProps{For: "alert-live", Variant: "destructive"}) {
+				Delete project
+			}
+			@ui.AlertDialogContent(ui.AlertDialogContentProps{For: "alert-live"}) {
+				@ui.AlertDialogHeader(ui.PartProps{}) {
+					@ui.AlertDialogTitle(ui.AlertDialogPartProps{For: "alert-live"}) {
+						{ fmt.Sprintf("Delete the project %v?", a.project) }
+					}
+					@ui.AlertDialogDescription(ui.AlertDialogPartProps{For: "alert-live"}) {
+						Its files are deleted for everyone. Type its name to confirm.
+					}
+				}
+				<form id="alert-live-form" { moja.On("change", moja.Post("type"))... }>
+					@ui.Field(name) {
+						@ui.Input(ui.InputProps{Control: name.Control(), Attrs: templ.Attributes{"autocomplete": "off"}})
+					}
+				</form>
+				<p id="alert-live-tick" class="text-xs text-muted-foreground">
+					{ fmt.Sprintf("Server updates: %v", a.count) }
+				</p>
+				@ui.AlertDialogFooter(ui.PartProps{}) {
+					@ui.AlertDialogCancel(ui.AlertDialogPartProps{For: "alert-live"}) {
+						@ui.Button(ui.ButtonProps{Variant: "outline"}) {
+							Cancel
+						}
+					}
+					@ui.AlertDialogAction(ui.AlertDialogPartProps{For: "alert-live"}) {
+						@ui.Button(ui.ButtonProps{
+							ID:       "alert-live-delete",
+							Variant:  "destructive",
+							Disabled: !matches,
+							Attrs:    moja.OnClick(moja.Post("delete")),
+						}) {
+							Delete
+						}
+					}
+				}
+			}
+		}
+		<p id="alert-live-state" class="text-sm text-muted-foreground">
+			if a.open {
+				The server sees the dialog open.
+			} else {
+				The server sees the dialog closed.
+			}
+		</p>
+		<p id="alert-live-deleted" class="text-sm text-muted-foreground">
+			{ fmt.Sprintf("Deleted on the server: %v", a.deleted) }
+		</p>
+	</div>
+}

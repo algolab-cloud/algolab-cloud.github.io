@@ -1,0 +1,59 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ itemAvatar() {
+	<div id="example" class="grid w-full max-w-md gap-4">
+		@ui.Item(ui.ItemProps{Variant: "outline"}) {
+			@ui.ItemMedia(ui.ItemMediaProps{}) {
+				@ui.Avatar(ui.AvatarProps{}) {
+					@ui.AvatarFallback(ui.PartProps{}) {
+						FD
+					}
+				}
+			}
+			@ui.ItemContent(ui.PartProps{}) {
+				@ui.ItemTitle(ui.PartProps{}) {
+					Front desk
+				}
+				@ui.ItemDescription(ui.PartProps{}) {
+					Answering calls until 18:00.
+				}
+			}
+			@ui.ItemActions(ui.PartProps{}) {
+				@ui.Button(ui.ButtonProps{Size: "icon-sm", Variant: "ghost", Label: "Add a person"}) {
+					@ui.Icon(ui.IconProps{Name: "plus"})
+				}
+			}
+		}
+		@ui.Item(ui.ItemProps{Variant: "outline"}) {
+			@ui.ItemMedia(ui.ItemMediaProps{}) {
+				@ui.AvatarGroup(ui.AvatarGroupProps{}) {
+					@ui.Avatar(ui.AvatarProps{}) {
+						@ui.AvatarFallback(ui.PartProps{}) {
+							SA
+						}
+					}
+					@ui.Avatar(ui.AvatarProps{}) {
+						@ui.AvatarFallback(ui.PartProps{}) {
+							DL
+						}
+					}
+					@ui.Avatar(ui.AvatarProps{}) {
+						@ui.AvatarFallback(ui.PartProps{}) {
+							AC
+						}
+					}
+				}
+			}
+			@ui.ItemContent(ui.PartProps{}) {
+				@ui.ItemTitle(ui.PartProps{}) {
+					Three teams
+				}
+				@ui.ItemDescription(ui.PartProps{}) {
+					Sales, delivery and accounts.
+				}
+			}
+		}
+	</div>
+}

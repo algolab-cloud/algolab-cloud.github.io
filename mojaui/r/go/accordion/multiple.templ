@@ -1,0 +1,36 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ accordionMultiple() {
+	{{ props := ui.AccordionProps{ID: "accordion-multiple", Type: "multiple", Values: []string{"notifications", "privacy"}, Class: "w-full max-w-lg"} }}
+	{{ grp := props.Group() }}
+	<div id="example" class="p-6">
+		@ui.Accordion(props) {
+			@ui.AccordionItem(ui.AccordionItemProps{AccordionGroup: grp, Value: "notifications"}) {
+				@ui.AccordionTrigger(ui.AccordionTriggerProps{}) {
+					Notifications
+				}
+				@ui.AccordionContent(ui.PartProps{}) {
+					Choose which events send you an email or an SMS.
+				}
+			}
+			@ui.AccordionItem(ui.AccordionItemProps{AccordionGroup: grp, Value: "privacy"}) {
+				@ui.AccordionTrigger(ui.AccordionTriggerProps{}) {
+					Privacy
+				}
+				@ui.AccordionContent(ui.PartProps{}) {
+					Decide who can see your name and your activity.
+				}
+			}
+			@ui.AccordionItem(ui.AccordionItemProps{AccordionGroup: grp, Value: "language"}) {
+				@ui.AccordionTrigger(ui.AccordionTriggerProps{}) {
+					Language
+				}
+				@ui.AccordionContent(ui.PartProps{}) {
+					Switch the app between English and Kiswahili.
+				}
+			}
+		}
+	</div>
+}

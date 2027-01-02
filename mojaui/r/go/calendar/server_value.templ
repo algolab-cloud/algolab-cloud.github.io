@@ -1,0 +1,65 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openCalendarServerValue() Example { return &calendarServer{value: "2026-10-16"} }
+
+type calendarServer struct {
+	value          string
+	changes, count int
+}
+
+func (c *calendarServer) tick(n int) { c.count = n }
+
+func (c *calendarServer) handle(e *Event) {
+	switch e.Name {
+	case "set":
+		c.value = e.get("date")
+	case "changed":
+		c.value = e.get("value")
+		c.changes++
+	}
+}
+
+templ (c *calendarServer) view() {
+	<div id="example" class="flex flex-col items-start gap-4 p-6">
+		@ui.Calendar(ui.CalendarProps{
+			ID:       "calendar-server",
+			Value:    c.value,
+			Month:    "2026-10",
+			OnChange: moja.Post("changed"),
+			Class:    "rounded-md border shadow-sm",
+		})
+		<div class="flex flex-wrap gap-2">
+			@ui.Button(ui.ButtonProps{
+				Variant: "outline",
+				Size:    "sm",
+				ID:      "calendar-server-set",
+				Attrs:   moja.Attrs(moja.OnClick(moja.Post("set")), templ.Attributes{"phx-value-date": "2026-10-31"}),
+			}) {
+				Choose October 31
+			}
+			@ui.Button(ui.ButtonProps{
+				Variant: "outline",
+				Size:    "sm",
+				ID:      "calendar-server-clear",
+				Attrs:   moja.Attrs(moja.OnClick(moja.Post("set")), templ.Attributes{"phx-value-date": ""}),
+			}) {
+				Clear
+			}
+		</div>
+		<p class="text-sm text-muted-foreground">
+			Value on the server:
+			<span id="calendar-server-value" class="font-medium text-foreground">{ c.value }</span>
+			<span id="calendar-server-changes" class="sr-only">{ strconv.Itoa(c.changes) }</span>
+			<span id="calendar-server-tick" class="sr-only">{ strconv.Itoa(c.count) }</span>
+		</p>
+	</div>
+}

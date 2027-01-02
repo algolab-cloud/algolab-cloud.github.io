@@ -90,10 +90,132 @@ defmodule MyAppWeb.QueueDemo do
 end
 ```
 
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"fmt"
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openQueueDemo() Example { return &queueDemo{done: 2} }
+
+type queueDemo struct {
+	done int
+}
+
+func (q *queueDemo) handle(e *Event) {
+	switch e.Name {
+	case "finish":
+		if q.done < 5 {
+			q.done++
+		}
+	case "reset":
+		q.done = 2
+	}
+}
+
+templ (q *queueDemo) view() {
+	{{
+		all := []queueDemoEntry{
+			{0, "Read the new price list", ""},
+			{1, "Find the prices that changed", ""},
+			{2, "Correct the shelf labels", "19 labels, all in the first two rows."},
+			{3, "Tell the shop floor", ""},
+			{4, "Check the tills", "Sell one item of each new price as a test."},
+		}
+		done := all[:q.done]
+		todo := all[q.done:]
+	}}
+	<div id="example" class="flex min-h-64 w-full max-w-md flex-col gap-4">
+		@ui.Trace(ui.TraceProps{Label: "The assistant's list"}) {
+			if len(todo) > 0 {
+				@ui.TraceStep(ui.TraceStepProps{
+					ID:       "example-todo",
+					Icon:     "scroll-text",
+					Status:   "pending",
+					Title:    "To do",
+					Duration: strconv.Itoa(len(todo)),
+					Open:     true,
+					Content:  queueDemoEntries(todo, "pending"),
+				})
+			}
+			@ui.TraceStep(ui.TraceStepProps{
+				ID:       "example-done",
+				Icon:     "list-checks",
+				Title:    "Done",
+				Duration: strconv.Itoa(len(done)),
+				Content:  queueDemoEntries(done, "done"),
+			})
+		}
+		@ui.Button(ui.ButtonProps{
+			Variant: "outline",
+			Size:    "sm",
+			Class:   "mt-auto self-start",
+			Attrs:   moja.OnClick(queueDemoAction(len(todo) == 0)),
+		}) {
+			if len(todo) == 0 {
+				Start over
+			} else {
+				Finish the next one
+			}
+		}
+	</div>
+}
+
+type queueDemoEntry struct {
+	index int
+	title string
+	note  string
+}
+
+templ queueDemoNote(note string) {
+	{ note }
+}
+
+templ queueDemoEntries(entries []queueDemoEntry, status string) {
+	@ui.Trace(ui.TraceProps{}) {
+		for _, item := range entries {
+			if item.note != "" {
+				@ui.TraceStep(ui.TraceStepProps{
+					ID:      fmt.Sprintf("example-item-%d", item.index),
+					Title:   item.title,
+					Status:  status,
+					Content: queueDemoNote(item.note),
+				})
+			} else {
+				@ui.TraceStep(ui.TraceStepProps{
+					Title:  item.title,
+					Status: status,
+				})
+			}
+		}
+	}
+}
+
+func queueDemoAction(empty bool) moja.JS {
+	if empty {
+		return moja.Post("reset")
+	}
+	return moja.Post("finish")
+}
+```
+
 ## Installation
 
 ```bash
 mix moja_ui.add trace button
+```
+
+Go:
+
+```bash
+go get github.com/algolab-cloud/mojaui/go@main
 ```
 
 ## Usage

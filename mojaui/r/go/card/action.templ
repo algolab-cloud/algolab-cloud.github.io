@@ -1,0 +1,33 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ cardAction() {
+	<div id="example" class="flex w-full justify-center p-6">
+		@ui.Card(ui.CardProps{Class: "w-full max-w-sm"}) {
+			@ui.CardHeader(ui.PartProps{Class: "border-b"}) {
+				@ui.CardTitle(ui.CardTitleProps{}) {
+					Team members
+				}
+				@ui.CardDescription(ui.PartProps{}) {
+					Three people can edit this account.
+				}
+				@ui.CardAction(ui.PartProps{}) {
+					@ui.Button(ui.ButtonProps{Variant: "link"}) {
+						Invite
+					}
+				}
+			}
+			@ui.CardContent(ui.PartProps{Class: "grid gap-2 text-sm"}) {
+				<p>Amina Juma</p>
+				<p>Baraka Mushi</p>
+				<p>Neema Kileo</p>
+			}
+			@ui.CardFooter(ui.PartProps{Class: "border-t"}) {
+				<p class="text-sm text-muted-foreground">
+					Updated today
+				</p>
+			}
+		}
+	</div>
+}

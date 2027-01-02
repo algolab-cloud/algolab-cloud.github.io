@@ -1,0 +1,63 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openDateInputServerValue() Example { return &dateInputServerValue{} }
+
+type dateInputServerValue struct {
+	value          string
+	changes, count int
+}
+
+func (d *dateInputServerValue) tick(n int) { d.count = n }
+
+func (d *dateInputServerValue) handle(e *Event) {
+	switch e.Name {
+	case "set":
+		d.value = e.get("to")
+	case "changed":
+		d.value = e.get("date")
+		d.changes++
+	}
+}
+
+templ (d *dateInputServerValue) view() {
+	<div id="example" class="flex w-full max-w-xs flex-col gap-4">
+		<form id="example-form" { moja.On("change", moja.Post("changed"))... } class="grid gap-2">
+			@ui.Label(ui.LabelProps{ID: "example-date-label", For: "example-date"}) {
+				Due date
+			}
+			@ui.DateInput(ui.DateInputProps{
+				Control:  ui.Control{ID: "example-date", Name: "date", Value: d.value},
+				Calendar: true,
+			})
+		</form>
+		<div class="flex flex-wrap gap-2">
+			@ui.Button(ui.ButtonProps{
+				Variant: "outline", Size: "sm", ID: "example-set",
+				Attrs: moja.Attrs(moja.OnClick(moja.Post("set")), templ.Attributes{"phx-value-to": "2027-02-15"}),
+			}) {
+				Set a date
+			}
+			@ui.Button(ui.ButtonProps{
+				Variant: "outline", Size: "sm", ID: "example-clear",
+				Attrs: moja.Attrs(moja.OnClick(moja.Post("set")), templ.Attributes{"phx-value-to": ""}),
+			}) {
+				Clear
+			}
+		</div>
+		<p class="text-sm text-muted-foreground">
+			Value on the server:
+			<span id="example-value" dir="ltr" class="font-medium text-foreground">{ d.value }</span>
+			<span id="example-changes" class="sr-only">{ strconv.Itoa(d.changes) }</span>
+			<span id="example-tick" class="sr-only">{ strconv.Itoa(d.count) }</span>
+		</p>
+	</div>
+}

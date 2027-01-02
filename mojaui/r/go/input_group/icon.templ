@@ -1,0 +1,36 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ inputGroupIcon() {
+	<div id="example" class="grid w-full max-w-sm gap-4">
+		@ui.InputGroup(ui.InputGroupProps{}) {
+			@ui.InputGroupAddon(ui.InputGroupAddonProps{}) {
+				@ui.Icon(ui.IconProps{Name: "search"})
+			}
+			@ui.InputGroupInput(ui.InputGroupInputProps{
+				Control: ui.Control{Name: "q"},
+				Attrs: templ.Attributes{
+					"aria-label":  "Search",
+					"placeholder": "Search…",
+				},
+			})
+		}
+		@ui.InputGroup(ui.InputGroupProps{}) {
+			@ui.InputGroupAddon(ui.InputGroupAddonProps{}) {
+				@ui.Icon(ui.IconProps{Name: "phone"})
+			}
+			@ui.InputGroupInput(ui.InputGroupInputProps{
+				Control: ui.Control{Name: "phone"},
+				Type:    "tel",
+				Attrs: templ.Attributes{
+					"aria-label":  "Phone number",
+					"placeholder": "Phone number",
+				},
+			})
+			@ui.InputGroupAddon(ui.InputGroupAddonProps{Align: "inline-end"}) {
+				@ui.Icon(ui.IconProps{Name: "circle-check"})
+			}
+		}
+	</div>
+}

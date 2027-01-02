@@ -48,6 +48,18 @@
     window.addEventListener("storage", (e) => {
       if (e.key === KEY && (e.newValue === "dark" || e.newValue === "light")) apply(e.newValue);
     });
+    // The code that the pages show: LiveView or Go.
+    const CODE = "moja-docs:code";
+    const choose = (code) => {
+      root.dataset.code = code === "go" ? "go" : "liveview";
+      window.dispatchEvent(new Event("moja-docs:code"));
+    };
+    try { choose(localStorage.getItem(CODE)); } catch (_) { choose(null); }
+    window.addEventListener("moja-docs:choose-code", (e) => {
+      choose(e.detail.code);
+      try { localStorage.setItem(CODE, root.dataset.code); } catch (_) {}
+    });
+    window.addEventListener("storage", (e) => { if (e.key === CODE) choose(e.newValue); });
     // The key of a shortcut is named as the machine names it.
     if (/Mac|iPhone|iPad/.test(navigator.platform)) root.setAttribute("data-mac", "");
     // The left navigation: back to where the reader left it, with the
@@ -67,9 +79,9 @@
   })();
 </script>
     <link rel="preload" as="font" type="font/woff2" href="/mojaui/fonts/inter-latin.woff2" crossorigin>
-    <link phx-track-static rel="stylesheet" href="/mojaui/assets/css/app-4e875b8286.css">
+    <link phx-track-static rel="stylesheet" href="/mojaui/assets/css/app-b9b3c684bc.css">
     
-    <script defer src="/mojaui/assets/js/static-1a147fdff1.js" data-echarts="/mojaui/assets/js/echarts-c7f1db78b2.js" data-rich-text="/mojaui/assets/js/rich_text-aec39e8490.js" data-emoji="/mojaui/assets/js/emoji-1ae38724a1.js"></script><script defer src="/mojaui/assets/js/site-ef30550353.js"></script><script defer src="/mojaui/assets/js/site-sw-51d025bbd7.js"></script><script defer src="/mojaui/assets/js/page-556-c367c98291.js"></script><script defer src="/mojaui/assets/js/page-556-sw-40b66d28ce.js"></script><script defer src="/mojaui/assets/js/page-1-0562b7196d.js"></script><script defer src="/mojaui/assets/js/page-1-sw-ddb2a087cd.js"></script>
+    <script defer src="/mojaui/assets/js/static-7264d75189.js" data-echarts="/mojaui/assets/js/echarts-c7f1db78b2.js" data-rich-text="/mojaui/assets/js/rich_text-aec39e8490.js" data-emoji="/mojaui/assets/js/emoji-1ae38724a1.js"></script><script defer src="/mojaui/assets/js/site-f3dded0fe6.js"></script><script defer src="/mojaui/assets/js/site-sw-51d025bbd7.js"></script><script defer src="/mojaui/assets/js/page-556-5efc537f92.js"></script><script defer src="/mojaui/assets/js/page-556-sw-40b66d28ce.js"></script><script defer src="/mojaui/assets/js/page-1-97827ee5a4.js"></script><script defer src="/mojaui/assets/js/page-1-sw-ddb2a087cd.js"></script>
   <script>
   try {
     const theme = JSON.parse(localStorage.getItem("moja-docs:site-theme"));
@@ -523,6 +535,8 @@
     <h2 class="mb-1.5 px-2 text-xs font-medium text-muted-foreground">Miongozo</h2>
     <ul class="space-y-0.5">
       <li>
+        <a phx-r href="/mojaui/sw/docs/go/" data-phx-link-state="push">Go na htmx</a>
+      </li><li>
         <a phx-r href="/mojaui/sw/docs/dark-mode/" data-phx-link-state="push">Hali ya giza</a>
       </li><li>
         <a phx-r href="/mojaui/sw/docs/rtl/" data-phx-link-state="push">Kulia kwenda kushoto</a>
@@ -1101,6 +1115,8 @@
     <h2 class="mb-1.5 px-2 text-xs font-medium text-muted-foreground">Miongozo</h2>
     <ul class="space-y-0.5">
       <li>
+        <a phx-r href="/mojaui/sw/docs/go/" data-phx-link-state="push">Go na htmx</a>
+      </li><li>
         <a phx-r href="/mojaui/sw/docs/dark-mode/" data-phx-link-state="push">Hali ya giza</a>
       </li><li>
         <a phx-r href="/mojaui/sw/docs/rtl/" data-phx-link-state="push">Kulia kwenda kushoto</a>
@@ -1250,6 +1266,14 @@
     <div class="mt-8">
     <div phx-r class="space-y-12">
       <section id="preview" aria-label="Onyesho">
+        <div phx-r id="edition-switch" role="group" aria-label="Msimbo wa" phx-hook="MojaUIDocsWeb.DocComponents.CodeSwitch" data-code-switch class="flex h-9 w-fit items-center gap-0.5 rounded-lg bg-muted p-[3px] text-muted-foreground mb-4">
+  <button type="button" data-choice="liveview" aria-pressed="true" phx-click="[[&quot;dispatch&quot;,{&quot;detail&quot;:{&quot;code&quot;:&quot;liveview&quot;},&quot;event&quot;:&quot;moja-docs:choose-code&quot;}]]" class="inline-flex h-full items-center rounded-md px-3 text-sm font-medium hover:text-foreground">
+    LiveView
+  </button><button type="button" data-choice="go" aria-pressed="false" phx-click="[[&quot;dispatch&quot;,{&quot;detail&quot;:{&quot;code&quot;:&quot;go&quot;},&quot;event&quot;:&quot;moja-docs:choose-code&quot;}]]" class="inline-flex h-full items-center rounded-md px-3 text-sm font-medium hover:text-foreground">
+    Go
+  </button>
+</div>
+
         <div id="example-basic">
           <div phx-r class="rounded-xl border " data-example-frame>
   
@@ -1314,8 +1338,8 @@
 </div>
 </div>
   </div>
-  <div class="border-t">
-    <div data-moja-part="0" phx-r id="code-basic" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
+  <div class="border-t" data-edition="liveview">
+    <div data-moja-part="2" phx-r id="code-basic" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
   
   <div id="code-basic-body" aria-hidden="true" inert class="h-28 overflow-hidden">
     
@@ -1358,15 +1382,59 @@
   </div>
 </div>
   </div>
+  <div class="border-t" data-edition="go">
+    <div data-moja-part="3" phx-r id="go-basic" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
+  
+  <div id="go-basic-body" aria-hidden="true" inert class="h-28 overflow-hidden">
+    
+    <figure phx-r id="go-basic-start" phx-hook="MojaUI.Components.CodeBlock.CodeBlock" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;data-copied&quot;,&quot;data-expanded&quot;,&quot;data-more-end&quot;]}]]" data-slot="code-block" data-copied-text="Msimbo umenakiliwa" data-failed-text="Haikuweza kunakili" class="group/code-block relative m-0 min-w-0 overflow-hidden text-foreground max-sm:[&amp;&gt;[data-slot=code-block-pre]]:me-12 max-sm:[&amp;&gt;[data-slot=code-block-pre]]:pe-2 rounded-none bg-transparent [&amp;_[data-code-block-copy]]:hidden [&amp;_pre]:overflow-hidden">
+  
+  <button phx-r type="button" aria-label="Nakili msimbo" class="inline-flex shrink-0 items-center justify-center gap-2 text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-6 rounded-sm [&amp;_svg:not([class*=&#39;size-&#39;])]:size-3 absolute end-2 z-10 bg-muted top-3" data-slot="button" data-variant="ghost" data-size="icon-xs" data-code="package main
+
+import &quot;github.com/algolab-cloud/mojaui/go/ui&quot;" data-code-block-copy>
+  
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 group-data-[copied=true]/code-block:hidden" aria-hidden="true">
+  
+  <rect phx-r width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
+  <path phx-r d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
+
+</svg>
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 hidden group-data-[copied=true]/code-block:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+
+</button>
+  <pre id="go-basic-start-code" dir="ltr" data-slot="code-block-pre" tabindex="0" style="" class="m-0 overflow-x-auto bg-transparent font-mono outline-none focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring py-4 text-sm leading-6 group-data-more-end/code-block:mask-r-from-[calc(100%-2.5rem)]"><code data-slot="code-block-code" data-line-numbers="true" data-language="templ" style="--gutter: 2ch; counter-reset: line 0" class="block min-w-full w-max"><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]"><span class="hl-k">package</span><span class=""> main</span>
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]">
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]"><span class="hl-k">import</span><span class=""> </span><span class="hl-s">&quot;github.com/algolab-cloud/mojaui/go/ui&quot;</span>
+</span></code></pre>
+  
+  <span data-slot="code-block-status" role="status" aria-live="polite" class="sr-only" phx-update="ignore" id="go-basic-start-status"></span>
+</figure>
+
+  </div>
+  <div id="go-basic-foot" class="flex justify-center absolute inset-0 items-center bg-linear-to-t from-background/90 to-transparent">
+    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="go-basic-toggle" aria-label="Tazama msimbo: Msingi" phx-click="toggle" phx-target="3" aria-expanded="false">
+  
+      Tazama msimbo
+    
+</button>
+  </div>
+</div>
+  </div>
 </div>
 
         </div>
       </section>
 
-      <section phx-r id="install" class="scroll-m-20">
-  <h2 class="scroll-m-20 font-semibold tracking-tight text-xl">
+      <section id="install" class="scroll-m-20">
+        <h2 class="scroll-m-20 font-semibold tracking-tight text-xl">
   <a phx-r href="#install" class="underline-offset-4 hover:underline">Usakinishaji</a>
 </h2>
+        <div data-edition="liveview">
+          <div phx-r>
   <div phx-r id="install-tabs" data-moja-id="install-tabs" class="contents" data-moja-root="attrs" data-moja-value="command" data-moja-open="false" data-moja-items="">
   
   <ui-tabs phx-r data-moja-el id="install-tabs-tabs" default-value="command" orientation="horizontal" activation="automatic" data-orientation="horizontal" class="group/tabs flex data-[orientation=horizontal]:flex-col mt-4 gap-4" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;role&quot;,&quot;aria-*&quot;,&quot;data-*&quot;,&quot;tabindex&quot;,&quot;popover&quot;,&quot;open&quot;,&quot;inert&quot;,&quot;hidden&quot;,&quot;style&quot;]}]]">
@@ -1443,7 +1511,7 @@
       Nakili msimbo kwenye <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">lib/my_app_web/components/ui/accordion.ex</code>, kisha weka jina la programu yako badala ya <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">MyAppWeb</code>:
     </p>
     <div class="mt-3 [&_[data-source-fold]]:rounded-xl">
-      <div data-moja-part="1" phx-r id="install-source" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
+      <div data-moja-part="4" phx-r id="install-source" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
   
   <div id="install-source-body" aria-hidden="true" inert class="h-28 overflow-hidden">
     
@@ -1476,7 +1544,7 @@
 
   </div>
   <div id="install-source-foot" class="flex justify-center absolute inset-0 items-center bg-linear-to-t from-background/90 to-transparent">
-    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="install-source-toggle" aria-label="Tazama msimbo: accordion.ex" phx-click="toggle" phx-target="3" aria-expanded="false">
+    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="install-source-toggle" aria-label="Tazama msimbo: accordion.ex" phx-click="toggle" phx-target="4" aria-expanded="false">
   
       Tazama msimbo
     
@@ -1522,17 +1590,74 @@
 </div>
   
   
-</section>
+</div>
+        </div>
+        <div id="install-go" data-edition="go" class="mt-4 grid grid-cols-1 gap-4">
+          <figure phx-r id="install-go-command" phx-hook="MojaUI.Components.CodeBlock.CodeBlock" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;data-copied&quot;,&quot;data-expanded&quot;,&quot;data-more-end&quot;]}]]" data-slot="code-block" data-copied-text="Msimbo umenakiliwa" data-failed-text="Haikuweza kunakili" class="group/code-block relative m-0 min-w-0 overflow-hidden rounded-lg bg-muted/60 text-foreground max-sm:[&amp;&gt;[data-slot=code-block-pre]]:me-12 max-sm:[&amp;&gt;[data-slot=code-block-pre]]:pe-2">
+  
+  <button phx-r type="button" aria-label="Nakili msimbo" class="inline-flex shrink-0 items-center justify-center gap-2 text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-6 rounded-sm [&amp;_svg:not([class*=&#39;size-&#39;])]:size-3 absolute end-2 z-10 bg-muted top-3" data-slot="button" data-variant="ghost" data-size="icon-xs" data-code="go get github.com/algolab-cloud/mojaui/go@main" data-code-block-copy>
+  
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 group-data-[copied=true]/code-block:hidden" aria-hidden="true">
+  
+  <rect phx-r width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
+  <path phx-r d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
 
-      <section id="usage-text">
-        <div phx-r class="wrap-break-word ">
+</svg>
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 hidden group-data-[copied=true]/code-block:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+
+</button>
+  <pre id="install-go-command-code" dir="ltr" data-slot="code-block-pre" tabindex="0" style="" class="m-0 overflow-x-auto bg-transparent font-mono outline-none focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring py-4 text-sm leading-6 group-data-more-end/code-block:mask-r-from-[calc(100%-2.5rem)]"><code data-slot="code-block-code" data-language="bash" style="--gutter: 2ch; counter-reset: line 0" class="block min-w-full w-max"><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-4 pe-12"><span class="hl-f">go</span><span class=""> get github.com/algolab-cloud/mojaui/go@main</span>
+</span></code></pre>
+  
+  <span data-slot="code-block-status" role="status" aria-live="polite" class="sr-only" phx-update="ignore" id="install-go-command-status"></span>
+</figure>
+
+          <p class="leading-7">
+            Mara moja kwa vijenzi vyote. Kingine ambacho programu inahitaji, na jinsi inavyojibu matukio, kipo kwenye mwongozo:
+            <a phx-r href="/mojaui/sw/docs/go/" data-phx-link-state="push" class="font-medium underline underline-offset-4">
+              Go na htmx
+            </a>
+          </p>
+          <figure phx-r id="install-go-import" phx-hook="MojaUI.Components.CodeBlock.CodeBlock" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;data-copied&quot;,&quot;data-expanded&quot;,&quot;data-more-end&quot;]}]]" data-slot="code-block" data-copied-text="Msimbo umenakiliwa" data-failed-text="Haikuweza kunakili" class="group/code-block relative m-0 min-w-0 overflow-hidden rounded-lg bg-muted/60 text-foreground max-sm:[&amp;&gt;[data-slot=code-block-pre]]:me-12 max-sm:[&amp;&gt;[data-slot=code-block-pre]]:pe-2">
+  
+  <button phx-r type="button" aria-label="Nakili msimbo" class="inline-flex shrink-0 items-center justify-center gap-2 text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-6 rounded-sm [&amp;_svg:not([class*=&#39;size-&#39;])]:size-3 absolute end-2 z-10 bg-muted top-3" data-slot="button" data-variant="ghost" data-size="icon-xs" data-code="import &quot;github.com/algolab-cloud/mojaui/go/ui&quot;" data-code-block-copy>
+  
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 group-data-[copied=true]/code-block:hidden" aria-hidden="true">
+  
+  <rect phx-r width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
+  <path phx-r d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
+
+</svg>
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 hidden group-data-[copied=true]/code-block:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+
+</button>
+  <pre id="install-go-import-code" dir="ltr" data-slot="code-block-pre" tabindex="0" style="" class="m-0 overflow-x-auto bg-transparent font-mono outline-none focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring py-4 text-sm leading-6 group-data-more-end/code-block:mask-r-from-[calc(100%-2.5rem)]"><code data-slot="code-block-code" data-language="go" style="--gutter: 2ch; counter-reset: line 0" class="block min-w-full w-max"><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-4 pe-12"><span class="hl-k">import</span><span class=""> </span><span class="hl-s">&quot;github.com/algolab-cloud/mojaui/go/ui&quot;</span>
+</span></code></pre>
+  
+  <span data-slot="code-block-status" role="status" aria-live="polite" class="sr-only" phx-update="ignore" id="install-go-import-status"></span>
+</figure>
+
+        </div>
+      </section>
+
+      <section id="usage-text" class="space-y-10">
+        <div data-edition="liveview">
+          <div phx-r class="wrap-break-word ">
   
     
         <h2 id="matumizi" class="scroll-m-20 text-xl font-semibold tracking-tight mt-10 first:mt-0"><a href="#matumizi" class="underline-offset-4 hover:underline">Matumizi</a></h2>
     
   
     
-        <figure phx-r id="usage-code-1" phx-hook="MojaUI.Components.CodeBlock.CodeBlock" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;data-copied&quot;,&quot;data-expanded&quot;,&quot;data-more-end&quot;]}]]" data-slot="code-block" data-copied-text="Msimbo umenakiliwa" data-failed-text="Haikuweza kunakili" class="group/code-block relative m-0 min-w-0 overflow-hidden rounded-lg bg-muted/60 text-foreground max-sm:[&amp;&gt;[data-slot=code-block-pre]]:me-12 max-sm:[&amp;&gt;[data-slot=code-block-pre]]:pe-2 mt-5">
+        <figure phx-r id="usage-part-0-code-1" phx-hook="MojaUI.Components.CodeBlock.CodeBlock" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;data-copied&quot;,&quot;data-expanded&quot;,&quot;data-more-end&quot;]}]]" data-slot="code-block" data-copied-text="Msimbo umenakiliwa" data-failed-text="Haikuweza kunakili" class="group/code-block relative m-0 min-w-0 overflow-hidden rounded-lg bg-muted/60 text-foreground max-sm:[&amp;&gt;[data-slot=code-block-pre]]:me-12 max-sm:[&amp;&gt;[data-slot=code-block-pre]]:pe-2 mt-5">
   
   <button phx-r type="button" aria-label="Nakili msimbo" class="inline-flex shrink-0 items-center justify-center gap-2 text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-6 rounded-sm [&amp;_svg:not([class*=&#39;size-&#39;])]:size-3 absolute end-2 z-10 bg-muted top-3" data-slot="button" data-variant="ghost" data-size="icon-xs" data-code="&lt;.accordion :let={a} id=&quot;help&quot; type=&quot;single&quot; value=&quot;delivery&quot;&gt;
   &lt;.accordion_item {a} value=&quot;delivery&quot;&gt;
@@ -1554,7 +1679,7 @@
 </svg>
 
 </button>
-  <pre id="usage-code-1-code" dir="ltr" data-slot="code-block-pre" tabindex="0" style="" class="m-0 overflow-x-auto bg-transparent font-mono outline-none focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring py-4 text-sm leading-6 group-data-more-end/code-block:mask-r-from-[calc(100%-2.5rem)]"><code data-slot="code-block-code" data-language="heex" style="--gutter: 2ch; counter-reset: line 0" class="block min-w-full w-max"><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-4 pe-12"><span class="hl-t">&lt;.accordion</span><span class=""> </span><span class="hl-f">:let</span><span class="">={a} </span><span class="hl-f">id</span><span class="">=</span><span class="hl-s">&quot;help&quot;</span><span class=""> </span><span class="hl-f">type</span><span class="">=</span><span class="hl-s">&quot;single&quot;</span><span class=""> </span><span class="hl-f">value</span><span class="">=</span><span class="hl-s">&quot;delivery&quot;</span><span class="hl-t">&gt;</span>
+  <pre id="usage-part-0-code-1-code" dir="ltr" data-slot="code-block-pre" tabindex="0" style="" class="m-0 overflow-x-auto bg-transparent font-mono outline-none focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring py-4 text-sm leading-6 group-data-more-end/code-block:mask-r-from-[calc(100%-2.5rem)]"><code data-slot="code-block-code" data-language="heex" style="--gutter: 2ch; counter-reset: line 0" class="block min-w-full w-max"><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-4 pe-12"><span class="hl-t">&lt;.accordion</span><span class=""> </span><span class="hl-f">:let</span><span class="">={a} </span><span class="hl-f">id</span><span class="">=</span><span class="hl-s">&quot;help&quot;</span><span class=""> </span><span class="hl-f">type</span><span class="">=</span><span class="hl-s">&quot;single&quot;</span><span class=""> </span><span class="hl-f">value</span><span class="">=</span><span class="hl-s">&quot;delivery&quot;</span><span class="hl-t">&gt;</span>
 </span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-4 pe-12"><span class="">  </span><span class="hl-t">&lt;.accordion_item</span><span class=""> {a} </span><span class="hl-f">value</span><span class="">=</span><span class="hl-s">&quot;delivery&quot;</span><span class="hl-t">&gt;</span>
 </span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-4 pe-12"><span class="">    </span><span class="hl-t">&lt;.accordion_trigger&gt;</span><span class="">Uwasilishaji huchukua muda gani?</span><span class="hl-t">&lt;/.accordion_trigger&gt;</span>
 </span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-4 pe-12"><span class="">    </span><span class="hl-t">&lt;.accordion_content&gt;</span><span class="">Siku tatu hadi tano za kazi.</span><span class="hl-t">&lt;/.accordion_content&gt;</span>
@@ -1562,7 +1687,7 @@
 </span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-4 pe-12"><span class="hl-t">&lt;/.accordion&gt;</span>
 </span></code></pre>
   
-  <span data-slot="code-block-status" role="status" aria-live="polite" class="sr-only" phx-update="ignore" id="usage-code-1-status"></span>
+  <span data-slot="code-block-status" role="status" aria-live="polite" class="sr-only" phx-update="ignore" id="usage-part-0-code-1-status"></span>
 </figure>
 
       
@@ -1576,7 +1701,7 @@
     
   
     
-        <figure phx-r id="usage-code-4" phx-hook="MojaUI.Components.CodeBlock.CodeBlock" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;data-copied&quot;,&quot;data-expanded&quot;,&quot;data-more-end&quot;]}]]" data-slot="code-block" data-copied-text="Msimbo umenakiliwa" data-failed-text="Haikuweza kunakili" class="group/code-block relative m-0 min-w-0 overflow-hidden rounded-lg bg-muted/60 text-foreground max-sm:[&amp;&gt;[data-slot=code-block-pre]]:me-12 max-sm:[&amp;&gt;[data-slot=code-block-pre]]:pe-2 mt-5">
+        <figure phx-r id="usage-part-0-code-4" phx-hook="MojaUI.Components.CodeBlock.CodeBlock" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;data-copied&quot;,&quot;data-expanded&quot;,&quot;data-more-end&quot;]}]]" data-slot="code-block" data-copied-text="Msimbo umenakiliwa" data-failed-text="Haikuweza kunakili" class="group/code-block relative m-0 min-w-0 overflow-hidden rounded-lg bg-muted/60 text-foreground max-sm:[&amp;&gt;[data-slot=code-block-pre]]:me-12 max-sm:[&amp;&gt;[data-slot=code-block-pre]]:pe-2 mt-5">
   
   <button phx-r type="button" aria-label="Nakili msimbo" class="inline-flex shrink-0 items-center justify-center gap-2 text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-6 rounded-sm [&amp;_svg:not([class*=&#39;size-&#39;])]:size-3 absolute end-2 z-10 bg-muted top-3" data-slot="button" data-variant="ghost" data-size="icon-xs" data-code="accordion
 └─ accordion_item
@@ -1596,13 +1721,13 @@
 </svg>
 
 </button>
-  <pre id="usage-code-4-code" dir="ltr" data-slot="code-block-pre" tabindex="0" style="" class="m-0 overflow-x-auto bg-transparent font-mono outline-none focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring py-4 text-sm leading-6 group-data-more-end/code-block:mask-r-from-[calc(100%-2.5rem)]"><code data-slot="code-block-code" data-language="text" style="--gutter: 2ch; counter-reset: line 0" class="block min-w-full w-max"><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-4 pe-12"><span class="">accordion</span>
+  <pre id="usage-part-0-code-4-code" dir="ltr" data-slot="code-block-pre" tabindex="0" style="" class="m-0 overflow-x-auto bg-transparent font-mono outline-none focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring py-4 text-sm leading-6 group-data-more-end/code-block:mask-r-from-[calc(100%-2.5rem)]"><code data-slot="code-block-code" data-language="text" style="--gutter: 2ch; counter-reset: line 0" class="block min-w-full w-max"><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-4 pe-12"><span class="">accordion</span>
 </span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-4 pe-12"><span class="">└─ accordion_item</span>
 </span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-4 pe-12"><span class="">   ├─ accordion_trigger</span>
 </span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-4 pe-12"><span class="">   └─ accordion_content</span>
 </span></code></pre>
   
-  <span data-slot="code-block-status" role="status" aria-live="polite" class="sr-only" phx-update="ignore" id="usage-code-4-status"></span>
+  <span data-slot="code-block-status" role="status" aria-live="polite" class="sr-only" phx-update="ignore" id="usage-part-0-code-4-status"></span>
 </figure>
 
       
@@ -1610,6 +1735,10 @@
     
         <p class="mt-5 leading-7 first:mt-0">Pitisha <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">{a}</code> kutoka <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">:let</code> kwa kila kipengee, ili kundi moja lifungue kimoja kwa wakati.</p>
     
+  
+</div>
+        </div><div>
+          <div phx-r class="wrap-break-word ">
   
     
         <h2 id="ufikikaji" class="scroll-m-20 text-xl font-semibold tracking-tight mt-10 first:mt-0"><a href="#ufikikaji" class="underline-offset-4 hover:underline">Ufikikaji</a></h2>
@@ -1628,6 +1757,7 @@
     
   
 </div>
+        </div>
       </section>
 
       <section id="examples" class="scroll-m-20 space-y-10">
@@ -1722,8 +1852,8 @@
 </div>
 </div>
   </div>
-  <div class="border-t">
-    <div data-moja-part="2" phx-r id="code-card" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
+  <div class="border-t" data-edition="liveview">
+    <div data-moja-part="5" phx-r id="code-card" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
   
   <div id="code-card-body" aria-hidden="true" inert class="h-28 overflow-hidden">
     
@@ -1758,7 +1888,49 @@
 
   </div>
   <div id="code-card-foot" class="flex justify-center absolute inset-0 items-center bg-linear-to-t from-background/90 to-transparent">
-    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="code-card-toggle" aria-label="Tazama msimbo: Ndani ya kadi" phx-click="toggle" phx-target="5" aria-expanded="false">
+    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="code-card-toggle" aria-label="Tazama msimbo: Ndani ya kadi" phx-click="toggle" phx-target="6" aria-expanded="false">
+  
+      Tazama msimbo
+    
+</button>
+  </div>
+</div>
+  </div>
+  <div class="border-t" data-edition="go">
+    <div data-moja-part="6" phx-r id="go-card" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
+  
+  <div id="go-card-body" aria-hidden="true" inert class="h-28 overflow-hidden">
+    
+    <figure phx-r id="go-card-start" phx-hook="MojaUI.Components.CodeBlock.CodeBlock" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;data-copied&quot;,&quot;data-expanded&quot;,&quot;data-more-end&quot;]}]]" data-slot="code-block" data-copied-text="Msimbo umenakiliwa" data-failed-text="Haikuweza kunakili" class="group/code-block relative m-0 min-w-0 overflow-hidden text-foreground max-sm:[&amp;&gt;[data-slot=code-block-pre]]:me-12 max-sm:[&amp;&gt;[data-slot=code-block-pre]]:pe-2 rounded-none bg-transparent [&amp;_[data-code-block-copy]]:hidden [&amp;_pre]:overflow-hidden">
+  
+  <button phx-r type="button" aria-label="Nakili msimbo" class="inline-flex shrink-0 items-center justify-center gap-2 text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-6 rounded-sm [&amp;_svg:not([class*=&#39;size-&#39;])]:size-3 absolute end-2 z-10 bg-muted top-3" data-slot="button" data-variant="ghost" data-size="icon-xs" data-code="package main
+
+import &quot;github.com/algolab-cloud/mojaui/go/ui&quot;" data-code-block-copy>
+  
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 group-data-[copied=true]/code-block:hidden" aria-hidden="true">
+  
+  <rect phx-r width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
+  <path phx-r d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
+
+</svg>
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 hidden group-data-[copied=true]/code-block:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+
+</button>
+  <pre id="go-card-start-code" dir="ltr" data-slot="code-block-pre" tabindex="0" style="" class="m-0 overflow-x-auto bg-transparent font-mono outline-none focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring py-4 text-sm leading-6 group-data-more-end/code-block:mask-r-from-[calc(100%-2.5rem)]"><code data-slot="code-block-code" data-line-numbers="true" data-language="templ" style="--gutter: 2ch; counter-reset: line 0" class="block min-w-full w-max"><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]"><span class="hl-k">package</span><span class=""> main</span>
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]">
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]"><span class="hl-k">import</span><span class=""> </span><span class="hl-s">&quot;github.com/algolab-cloud/mojaui/go/ui&quot;</span>
+</span></code></pre>
+  
+  <span data-slot="code-block-status" role="status" aria-live="polite" class="sr-only" phx-update="ignore" id="go-card-start-status"></span>
+</figure>
+
+  </div>
+  <div id="go-card-foot" class="flex justify-center absolute inset-0 items-center bg-linear-to-t from-background/90 to-transparent">
+    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="go-card-toggle" aria-label="Tazama msimbo: Ndani ya kadi" phx-click="toggle" phx-target="7" aria-expanded="false">
   
       Tazama msimbo
     
@@ -1836,8 +2008,8 @@
 </div>
 </div>
   </div>
-  <div class="border-t">
-    <div data-moja-part="3" phx-r id="code-borders" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
+  <div class="border-t" data-edition="liveview">
+    <div data-moja-part="7" phx-r id="code-borders" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
   
   <div id="code-borders-body" aria-hidden="true" inert class="h-28 overflow-hidden">
     
@@ -1872,7 +2044,49 @@
 
   </div>
   <div id="code-borders-foot" class="flex justify-center absolute inset-0 items-center bg-linear-to-t from-background/90 to-transparent">
-    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="code-borders-toggle" aria-label="Tazama msimbo: Na mipaka" phx-click="toggle" phx-target="7" aria-expanded="false">
+    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="code-borders-toggle" aria-label="Tazama msimbo: Na mipaka" phx-click="toggle" phx-target="9" aria-expanded="false">
+  
+      Tazama msimbo
+    
+</button>
+  </div>
+</div>
+  </div>
+  <div class="border-t" data-edition="go">
+    <div data-moja-part="8" phx-r id="go-borders" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
+  
+  <div id="go-borders-body" aria-hidden="true" inert class="h-28 overflow-hidden">
+    
+    <figure phx-r id="go-borders-start" phx-hook="MojaUI.Components.CodeBlock.CodeBlock" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;data-copied&quot;,&quot;data-expanded&quot;,&quot;data-more-end&quot;]}]]" data-slot="code-block" data-copied-text="Msimbo umenakiliwa" data-failed-text="Haikuweza kunakili" class="group/code-block relative m-0 min-w-0 overflow-hidden text-foreground max-sm:[&amp;&gt;[data-slot=code-block-pre]]:me-12 max-sm:[&amp;&gt;[data-slot=code-block-pre]]:pe-2 rounded-none bg-transparent [&amp;_[data-code-block-copy]]:hidden [&amp;_pre]:overflow-hidden">
+  
+  <button phx-r type="button" aria-label="Nakili msimbo" class="inline-flex shrink-0 items-center justify-center gap-2 text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-6 rounded-sm [&amp;_svg:not([class*=&#39;size-&#39;])]:size-3 absolute end-2 z-10 bg-muted top-3" data-slot="button" data-variant="ghost" data-size="icon-xs" data-code="package main
+
+import &quot;github.com/algolab-cloud/mojaui/go/ui&quot;" data-code-block-copy>
+  
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 group-data-[copied=true]/code-block:hidden" aria-hidden="true">
+  
+  <rect phx-r width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
+  <path phx-r d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
+
+</svg>
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 hidden group-data-[copied=true]/code-block:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+
+</button>
+  <pre id="go-borders-start-code" dir="ltr" data-slot="code-block-pre" tabindex="0" style="" class="m-0 overflow-x-auto bg-transparent font-mono outline-none focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring py-4 text-sm leading-6 group-data-more-end/code-block:mask-r-from-[calc(100%-2.5rem)]"><code data-slot="code-block-code" data-line-numbers="true" data-language="templ" style="--gutter: 2ch; counter-reset: line 0" class="block min-w-full w-max"><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]"><span class="hl-k">package</span><span class=""> main</span>
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]">
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]"><span class="hl-k">import</span><span class=""> </span><span class="hl-s">&quot;github.com/algolab-cloud/mojaui/go/ui&quot;</span>
+</span></code></pre>
+  
+  <span data-slot="code-block-status" role="status" aria-live="polite" class="sr-only" phx-update="ignore" id="go-borders-start-status"></span>
+</figure>
+
+  </div>
+  <div id="go-borders-foot" class="flex justify-center absolute inset-0 items-center bg-linear-to-t from-background/90 to-transparent">
+    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="go-borders-toggle" aria-label="Tazama msimbo: Na mipaka" phx-click="toggle" phx-target="10" aria-expanded="false">
   
       Tazama msimbo
     
@@ -1948,8 +2162,8 @@
 </div>
 </div>
   </div>
-  <div class="border-t">
-    <div data-moja-part="4" phx-r id="code-multiple" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
+  <div class="border-t" data-edition="liveview">
+    <div data-moja-part="9" phx-r id="code-multiple" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
   
   <div id="code-multiple-body" aria-hidden="true" inert class="h-28 overflow-hidden">
     
@@ -1984,7 +2198,49 @@
 
   </div>
   <div id="code-multiple-foot" class="flex justify-center absolute inset-0 items-center bg-linear-to-t from-background/90 to-transparent">
-    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="code-multiple-toggle" aria-label="Tazama msimbo: Kadhaa zimefunguliwa kwa wakati mmoja" phx-click="toggle" phx-target="9" aria-expanded="false">
+    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="code-multiple-toggle" aria-label="Tazama msimbo: Kadhaa zimefunguliwa kwa wakati mmoja" phx-click="toggle" phx-target="12" aria-expanded="false">
+  
+      Tazama msimbo
+    
+</button>
+  </div>
+</div>
+  </div>
+  <div class="border-t" data-edition="go">
+    <div data-moja-part="10" phx-r id="go-multiple" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
+  
+  <div id="go-multiple-body" aria-hidden="true" inert class="h-28 overflow-hidden">
+    
+    <figure phx-r id="go-multiple-start" phx-hook="MojaUI.Components.CodeBlock.CodeBlock" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;data-copied&quot;,&quot;data-expanded&quot;,&quot;data-more-end&quot;]}]]" data-slot="code-block" data-copied-text="Msimbo umenakiliwa" data-failed-text="Haikuweza kunakili" class="group/code-block relative m-0 min-w-0 overflow-hidden text-foreground max-sm:[&amp;&gt;[data-slot=code-block-pre]]:me-12 max-sm:[&amp;&gt;[data-slot=code-block-pre]]:pe-2 rounded-none bg-transparent [&amp;_[data-code-block-copy]]:hidden [&amp;_pre]:overflow-hidden">
+  
+  <button phx-r type="button" aria-label="Nakili msimbo" class="inline-flex shrink-0 items-center justify-center gap-2 text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-6 rounded-sm [&amp;_svg:not([class*=&#39;size-&#39;])]:size-3 absolute end-2 z-10 bg-muted top-3" data-slot="button" data-variant="ghost" data-size="icon-xs" data-code="package main
+
+import &quot;github.com/algolab-cloud/mojaui/go/ui&quot;" data-code-block-copy>
+  
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 group-data-[copied=true]/code-block:hidden" aria-hidden="true">
+  
+  <rect phx-r width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
+  <path phx-r d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
+
+</svg>
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 hidden group-data-[copied=true]/code-block:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+
+</button>
+  <pre id="go-multiple-start-code" dir="ltr" data-slot="code-block-pre" tabindex="0" style="" class="m-0 overflow-x-auto bg-transparent font-mono outline-none focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring py-4 text-sm leading-6 group-data-more-end/code-block:mask-r-from-[calc(100%-2.5rem)]"><code data-slot="code-block-code" data-line-numbers="true" data-language="templ" style="--gutter: 2ch; counter-reset: line 0" class="block min-w-full w-max"><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]"><span class="hl-k">package</span><span class=""> main</span>
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]">
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]"><span class="hl-k">import</span><span class=""> </span><span class="hl-s">&quot;github.com/algolab-cloud/mojaui/go/ui&quot;</span>
+</span></code></pre>
+  
+  <span data-slot="code-block-status" role="status" aria-live="polite" class="sr-only" phx-update="ignore" id="go-multiple-start-status"></span>
+</figure>
+
+  </div>
+  <div id="go-multiple-foot" class="flex justify-center absolute inset-0 items-center bg-linear-to-t from-background/90 to-transparent">
+    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="go-multiple-toggle" aria-label="Tazama msimbo: Kadhaa zimefunguliwa kwa wakati mmoja" phx-click="toggle" phx-target="13" aria-expanded="false">
   
       Tazama msimbo
     
@@ -2062,8 +2318,8 @@
 </div>
 </div>
   </div>
-  <div class="border-t">
-    <div data-moja-part="5" phx-r id="code-disabled" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
+  <div class="border-t" data-edition="liveview">
+    <div data-moja-part="11" phx-r id="code-disabled" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
   
   <div id="code-disabled-body" aria-hidden="true" inert class="h-28 overflow-hidden">
     
@@ -2098,7 +2354,49 @@
 
   </div>
   <div id="code-disabled-foot" class="flex justify-center absolute inset-0 items-center bg-linear-to-t from-background/90 to-transparent">
-    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="code-disabled-toggle" aria-label="Tazama msimbo: Kipengee kilichozimwa" phx-click="toggle" phx-target="11" aria-expanded="false">
+    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="code-disabled-toggle" aria-label="Tazama msimbo: Kipengee kilichozimwa" phx-click="toggle" phx-target="15" aria-expanded="false">
+  
+      Tazama msimbo
+    
+</button>
+  </div>
+</div>
+  </div>
+  <div class="border-t" data-edition="go">
+    <div data-moja-part="12" phx-r id="go-disabled" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
+  
+  <div id="go-disabled-body" aria-hidden="true" inert class="h-28 overflow-hidden">
+    
+    <figure phx-r id="go-disabled-start" phx-hook="MojaUI.Components.CodeBlock.CodeBlock" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;data-copied&quot;,&quot;data-expanded&quot;,&quot;data-more-end&quot;]}]]" data-slot="code-block" data-copied-text="Msimbo umenakiliwa" data-failed-text="Haikuweza kunakili" class="group/code-block relative m-0 min-w-0 overflow-hidden text-foreground max-sm:[&amp;&gt;[data-slot=code-block-pre]]:me-12 max-sm:[&amp;&gt;[data-slot=code-block-pre]]:pe-2 rounded-none bg-transparent [&amp;_[data-code-block-copy]]:hidden [&amp;_pre]:overflow-hidden">
+  
+  <button phx-r type="button" aria-label="Nakili msimbo" class="inline-flex shrink-0 items-center justify-center gap-2 text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-6 rounded-sm [&amp;_svg:not([class*=&#39;size-&#39;])]:size-3 absolute end-2 z-10 bg-muted top-3" data-slot="button" data-variant="ghost" data-size="icon-xs" data-code="package main
+
+import &quot;github.com/algolab-cloud/mojaui/go/ui&quot;" data-code-block-copy>
+  
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 group-data-[copied=true]/code-block:hidden" aria-hidden="true">
+  
+  <rect phx-r width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
+  <path phx-r d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
+
+</svg>
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 hidden group-data-[copied=true]/code-block:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+
+</button>
+  <pre id="go-disabled-start-code" dir="ltr" data-slot="code-block-pre" tabindex="0" style="" class="m-0 overflow-x-auto bg-transparent font-mono outline-none focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring py-4 text-sm leading-6 group-data-more-end/code-block:mask-r-from-[calc(100%-2.5rem)]"><code data-slot="code-block-code" data-line-numbers="true" data-language="templ" style="--gutter: 2ch; counter-reset: line 0" class="block min-w-full w-max"><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]"><span class="hl-k">package</span><span class=""> main</span>
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]">
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]"><span class="hl-k">import</span><span class=""> </span><span class="hl-s">&quot;github.com/algolab-cloud/mojaui/go/ui&quot;</span>
+</span></code></pre>
+  
+  <span data-slot="code-block-status" role="status" aria-live="polite" class="sr-only" phx-update="ignore" id="go-disabled-start-status"></span>
+</figure>
+
+  </div>
+  <div id="go-disabled-foot" class="flex justify-center absolute inset-0 items-center bg-linear-to-t from-background/90 to-transparent">
+    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="go-disabled-toggle" aria-label="Tazama msimbo: Kipengee kilichozimwa" phx-click="toggle" phx-target="16" aria-expanded="false">
   
       Tazama msimbo
     
@@ -2116,19 +2414,19 @@
           <div phx-r class="rounded-xl border mt-4" data-example-frame>
   
   <div id="preview-server_value" phx-hook="MojaUIDocsWeb.ExampleFrame.Reach" class="flex min-h-72 items-center justify-center-safe max-sm:overflow-x-auto p-4 sm:p-10">
-    <div data-moja-part="11" phx-r id="example-live-server_value" class="flex flex-col items-start gap-4 p-6">
+    <div data-moja-part="1" phx-r id="example-live-server_value" class="flex flex-col items-start gap-4 p-6">
   <div class="flex flex-wrap gap-2">
-    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5" data-slot="button" data-variant="outline" data-size="sm" id="accordion-open-returns" phx-click="open" phx-target="12" phx-value-item="returns">
+    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5" data-slot="button" data-variant="outline" data-size="sm" id="accordion-open-returns" phx-click="open" phx-target="17" phx-value-item="returns">
   
       Fungua marejesho
     
 </button>
-    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5" data-slot="button" data-variant="outline" data-size="sm" id="accordion-open-support" phx-click="open" phx-target="12" phx-value-item="support">
+    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5" data-slot="button" data-variant="outline" data-size="sm" id="accordion-open-support" phx-click="open" phx-target="17" phx-value-item="support">
   
       Fungua msaada
     
 </button>
-    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5" data-slot="button" data-variant="ghost" data-size="sm" id="accordion-close-all" phx-click="close-all" phx-target="12">
+    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5" data-slot="button" data-variant="ghost" data-size="sm" id="accordion-close-all" phx-click="close-all" phx-target="17">
   
       Funga zote
     
@@ -2196,8 +2494,8 @@
 </div>
 </div>
   </div>
-  <div class="border-t">
-    <div data-moja-part="6" phx-r id="code-server_value" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
+  <div class="border-t" data-edition="liveview">
+    <div data-moja-part="13" phx-r id="code-server_value" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
   
   <div id="code-server_value-body" aria-hidden="true" inert class="h-28 overflow-hidden">
     
@@ -2232,7 +2530,49 @@
 
   </div>
   <div id="code-server_value-foot" class="flex justify-center absolute inset-0 items-center bg-linear-to-t from-background/90 to-transparent">
-    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="code-server_value-toggle" aria-label="Tazama msimbo: Limefunguliwa na seva" phx-click="toggle" phx-target="13" aria-expanded="false">
+    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="code-server_value-toggle" aria-label="Tazama msimbo: Limefunguliwa na seva" phx-click="toggle" phx-target="18" aria-expanded="false">
+  
+      Tazama msimbo
+    
+</button>
+  </div>
+</div>
+  </div>
+  <div class="border-t" data-edition="go">
+    <div data-moja-part="14" phx-r id="go-server_value" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
+  
+  <div id="go-server_value-body" aria-hidden="true" inert class="h-28 overflow-hidden">
+    
+    <figure phx-r id="go-server_value-start" phx-hook="MojaUI.Components.CodeBlock.CodeBlock" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;data-copied&quot;,&quot;data-expanded&quot;,&quot;data-more-end&quot;]}]]" data-slot="code-block" data-copied-text="Msimbo umenakiliwa" data-failed-text="Haikuweza kunakili" class="group/code-block relative m-0 min-w-0 overflow-hidden text-foreground max-sm:[&amp;&gt;[data-slot=code-block-pre]]:me-12 max-sm:[&amp;&gt;[data-slot=code-block-pre]]:pe-2 rounded-none bg-transparent [&amp;_[data-code-block-copy]]:hidden [&amp;_pre]:overflow-hidden">
+  
+  <button phx-r type="button" aria-label="Nakili msimbo" class="inline-flex shrink-0 items-center justify-center gap-2 text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-6 rounded-sm [&amp;_svg:not([class*=&#39;size-&#39;])]:size-3 absolute end-2 z-10 bg-muted top-3" data-slot="button" data-variant="ghost" data-size="icon-xs" data-code="package main
+
+// Example and Event are in the guide &quot;Go and htmx&quot;, with what calls them." data-code-block-copy>
+  
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 group-data-[copied=true]/code-block:hidden" aria-hidden="true">
+  
+  <rect phx-r width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
+  <path phx-r d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
+
+</svg>
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 hidden group-data-[copied=true]/code-block:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+
+</button>
+  <pre id="go-server_value-start-code" dir="ltr" data-slot="code-block-pre" tabindex="0" style="" class="m-0 overflow-x-auto bg-transparent font-mono outline-none focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring py-4 text-sm leading-6 group-data-more-end/code-block:mask-r-from-[calc(100%-2.5rem)]"><code data-slot="code-block-code" data-line-numbers="true" data-language="templ" style="--gutter: 2ch; counter-reset: line 0" class="block min-w-full w-max"><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]"><span class="hl-k">package</span><span class=""> main</span>
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]">
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]"><span class="hl-c">// Example and Event are in the guide &quot;Go and htmx&quot;, with what calls them.</span>
+</span></code></pre>
+  
+  <span data-slot="code-block-status" role="status" aria-live="polite" class="sr-only" phx-update="ignore" id="go-server_value-start-status"></span>
+</figure>
+
+  </div>
+  <div id="go-server_value-foot" class="flex justify-center absolute inset-0 items-center bg-linear-to-t from-background/90 to-transparent">
+    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="go-server_value-toggle" aria-label="Tazama msimbo: Limefunguliwa na seva" phx-click="toggle" phx-target="19" aria-expanded="false">
   
       Tazama msimbo
     
@@ -2293,8 +2633,8 @@
 </div>
 </div>
   </div>
-  <div class="border-t">
-    <div data-moja-part="7" phx-r id="code-rtl" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
+  <div class="border-t" data-edition="liveview">
+    <div data-moja-part="15" phx-r id="code-rtl" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
   
   <div id="code-rtl-body" aria-hidden="true" inert class="h-28 overflow-hidden">
     
@@ -2329,7 +2669,49 @@
 
   </div>
   <div id="code-rtl-foot" class="flex justify-center absolute inset-0 items-center bg-linear-to-t from-background/90 to-transparent">
-    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="code-rtl-toggle" aria-label="Tazama msimbo: Kulia kwenda kushoto" phx-click="toggle" phx-target="15" aria-expanded="false">
+    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="code-rtl-toggle" aria-label="Tazama msimbo: Kulia kwenda kushoto" phx-click="toggle" phx-target="21" aria-expanded="false">
+  
+      Tazama msimbo
+    
+</button>
+  </div>
+</div>
+  </div>
+  <div class="border-t" data-edition="go">
+    <div data-moja-part="16" phx-r id="go-rtl" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
+  
+  <div id="go-rtl-body" aria-hidden="true" inert class="h-28 overflow-hidden">
+    
+    <figure phx-r id="go-rtl-start" phx-hook="MojaUI.Components.CodeBlock.CodeBlock" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;data-copied&quot;,&quot;data-expanded&quot;,&quot;data-more-end&quot;]}]]" data-slot="code-block" data-copied-text="Msimbo umenakiliwa" data-failed-text="Haikuweza kunakili" class="group/code-block relative m-0 min-w-0 overflow-hidden text-foreground max-sm:[&amp;&gt;[data-slot=code-block-pre]]:me-12 max-sm:[&amp;&gt;[data-slot=code-block-pre]]:pe-2 rounded-none bg-transparent [&amp;_[data-code-block-copy]]:hidden [&amp;_pre]:overflow-hidden">
+  
+  <button phx-r type="button" aria-label="Nakili msimbo" class="inline-flex shrink-0 items-center justify-center gap-2 text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-6 rounded-sm [&amp;_svg:not([class*=&#39;size-&#39;])]:size-3 absolute end-2 z-10 bg-muted top-3" data-slot="button" data-variant="ghost" data-size="icon-xs" data-code="package main
+
+import &quot;github.com/algolab-cloud/mojaui/go/ui&quot;" data-code-block-copy>
+  
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 group-data-[copied=true]/code-block:hidden" aria-hidden="true">
+  
+  <rect phx-r width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
+  <path phx-r d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
+
+</svg>
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 hidden group-data-[copied=true]/code-block:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+
+</button>
+  <pre id="go-rtl-start-code" dir="ltr" data-slot="code-block-pre" tabindex="0" style="" class="m-0 overflow-x-auto bg-transparent font-mono outline-none focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring py-4 text-sm leading-6 group-data-more-end/code-block:mask-r-from-[calc(100%-2.5rem)]"><code data-slot="code-block-code" data-line-numbers="true" data-language="templ" style="--gutter: 2ch; counter-reset: line 0" class="block min-w-full w-max"><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]"><span class="hl-k">package</span><span class=""> main</span>
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]">
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]"><span class="hl-k">import</span><span class=""> </span><span class="hl-s">&quot;github.com/algolab-cloud/mojaui/go/ui&quot;</span>
+</span></code></pre>
+  
+  <span data-slot="code-block-status" role="status" aria-live="polite" class="sr-only" phx-update="ignore" id="go-rtl-start-status"></span>
+</figure>
+
+  </div>
+  <div id="go-rtl-foot" class="flex justify-center absolute inset-0 items-center bg-linear-to-t from-background/90 to-transparent">
+    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="go-rtl-toggle" aria-label="Tazama msimbo: Kulia kwenda kushoto" phx-click="toggle" phx-target="22" aria-expanded="false">
   
       Tazama msimbo
     
@@ -2347,7 +2729,7 @@
           <div phx-r class="rounded-xl border mt-4" data-example-frame>
   
   <div id="preview-tick" phx-hook="MojaUIDocsWeb.ExampleFrame.Reach" class="flex min-h-72 items-center justify-center-safe max-sm:overflow-x-auto p-4 sm:p-10">
-    <div data-moja-part="10" phx-r id="example-live-tick" class="p-6" data-tick="0">
+    <div data-moja-part="0" phx-r id="example-live-tick" class="p-6" data-tick="0">
   <div phx-r id="accordion-tick" data-slot="accordion" data-type="single" class="w-full max-w-lg">
   
     <details phx-r id="accordion-tick-1VJ57Y-counter" name="accordion-tick-1VJ57Y" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;open&quot;]}]]" data-slot="accordion-item" data-value="counter" class="border-b last:border-b-0 [&amp;[open]&gt;summary&gt;svg[data-mark=chevron]]:rotate-180 [&amp;[open]&gt;summary&gt;svg[data-mark=plus]]:rotate-45">
@@ -2394,8 +2776,8 @@
 </div>
 </div>
   </div>
-  <div class="border-t">
-    <div data-moja-part="8" phx-r id="code-tick" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
+  <div class="border-t" data-edition="liveview">
+    <div data-moja-part="17" phx-r id="code-tick" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
   
   <div id="code-tick-body" aria-hidden="true" inert class="h-28 overflow-hidden">
     
@@ -2430,7 +2812,49 @@
 
   </div>
   <div id="code-tick-foot" class="flex justify-center absolute inset-0 items-center bg-linear-to-t from-background/90 to-transparent">
-    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="code-tick-toggle" aria-label="Tazama msimbo: Hubaki wazi seva ikisasisha" phx-click="toggle" phx-target="17" aria-expanded="false">
+    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="code-tick-toggle" aria-label="Tazama msimbo: Hubaki wazi seva ikisasisha" phx-click="toggle" phx-target="24" aria-expanded="false">
+  
+      Tazama msimbo
+    
+</button>
+  </div>
+</div>
+  </div>
+  <div class="border-t" data-edition="go">
+    <div data-moja-part="18" phx-r id="go-tick" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
+  
+  <div id="go-tick-body" aria-hidden="true" inert class="h-28 overflow-hidden">
+    
+    <figure phx-r id="go-tick-start" phx-hook="MojaUI.Components.CodeBlock.CodeBlock" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;data-copied&quot;,&quot;data-expanded&quot;,&quot;data-more-end&quot;]}]]" data-slot="code-block" data-copied-text="Msimbo umenakiliwa" data-failed-text="Haikuweza kunakili" class="group/code-block relative m-0 min-w-0 overflow-hidden text-foreground max-sm:[&amp;&gt;[data-slot=code-block-pre]]:me-12 max-sm:[&amp;&gt;[data-slot=code-block-pre]]:pe-2 rounded-none bg-transparent [&amp;_[data-code-block-copy]]:hidden [&amp;_pre]:overflow-hidden">
+  
+  <button phx-r type="button" aria-label="Nakili msimbo" class="inline-flex shrink-0 items-center justify-center gap-2 text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-6 rounded-sm [&amp;_svg:not([class*=&#39;size-&#39;])]:size-3 absolute end-2 z-10 bg-muted top-3" data-slot="button" data-variant="ghost" data-size="icon-xs" data-code="package main
+
+// Example and Event are in the guide &quot;Go and htmx&quot;, with what calls them." data-code-block-copy>
+  
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 group-data-[copied=true]/code-block:hidden" aria-hidden="true">
+  
+  <rect phx-r width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
+  <path phx-r d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
+
+</svg>
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 hidden group-data-[copied=true]/code-block:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+
+</button>
+  <pre id="go-tick-start-code" dir="ltr" data-slot="code-block-pre" tabindex="0" style="" class="m-0 overflow-x-auto bg-transparent font-mono outline-none focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring py-4 text-sm leading-6 group-data-more-end/code-block:mask-r-from-[calc(100%-2.5rem)]"><code data-slot="code-block-code" data-line-numbers="true" data-language="templ" style="--gutter: 2ch; counter-reset: line 0" class="block min-w-full w-max"><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]"><span class="hl-k">package</span><span class=""> main</span>
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]">
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]"><span class="hl-c">// Example and Event are in the guide &quot;Go and htmx&quot;, with what calls them.</span>
+</span></code></pre>
+  
+  <span data-slot="code-block-status" role="status" aria-live="polite" class="sr-only" phx-update="ignore" id="go-tick-start-status"></span>
+</figure>
+
+  </div>
+  <div id="go-tick-foot" class="flex justify-center absolute inset-0 items-center bg-linear-to-t from-background/90 to-transparent">
+    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="go-tick-toggle" aria-label="Tazama msimbo: Hubaki wazi seva ikisasisha" phx-click="toggle" phx-target="25" aria-expanded="false">
   
       Tazama msimbo
     
@@ -2495,8 +2919,8 @@
 </div>
 </div>
   </div>
-  <div class="border-t">
-    <div data-moja-part="9" phx-r id="code-separate" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
+  <div class="border-t" data-edition="liveview">
+    <div data-moja-part="19" phx-r id="code-separate" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
   
   <div id="code-separate-body" aria-hidden="true" inert class="h-28 overflow-hidden">
     
@@ -2531,7 +2955,49 @@
 
   </div>
   <div id="code-separate-foot" class="flex justify-center absolute inset-0 items-center bg-linear-to-t from-background/90 to-transparent">
-    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="code-separate-toggle" aria-label="Tazama msimbo: Visanduku tofauti" phx-click="toggle" phx-target="19" aria-expanded="false">
+    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="code-separate-toggle" aria-label="Tazama msimbo: Visanduku tofauti" phx-click="toggle" phx-target="27" aria-expanded="false">
+  
+      Tazama msimbo
+    
+</button>
+  </div>
+</div>
+  </div>
+  <div class="border-t" data-edition="go">
+    <div data-moja-part="20" phx-r id="go-separate" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
+  
+  <div id="go-separate-body" aria-hidden="true" inert class="h-28 overflow-hidden">
+    
+    <figure phx-r id="go-separate-start" phx-hook="MojaUI.Components.CodeBlock.CodeBlock" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;data-copied&quot;,&quot;data-expanded&quot;,&quot;data-more-end&quot;]}]]" data-slot="code-block" data-copied-text="Msimbo umenakiliwa" data-failed-text="Haikuweza kunakili" class="group/code-block relative m-0 min-w-0 overflow-hidden text-foreground max-sm:[&amp;&gt;[data-slot=code-block-pre]]:me-12 max-sm:[&amp;&gt;[data-slot=code-block-pre]]:pe-2 rounded-none bg-transparent [&amp;_[data-code-block-copy]]:hidden [&amp;_pre]:overflow-hidden">
+  
+  <button phx-r type="button" aria-label="Nakili msimbo" class="inline-flex shrink-0 items-center justify-center gap-2 text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-6 rounded-sm [&amp;_svg:not([class*=&#39;size-&#39;])]:size-3 absolute end-2 z-10 bg-muted top-3" data-slot="button" data-variant="ghost" data-size="icon-xs" data-code="package main
+
+import &quot;github.com/algolab-cloud/mojaui/go/ui&quot;" data-code-block-copy>
+  
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 group-data-[copied=true]/code-block:hidden" aria-hidden="true">
+  
+  <rect phx-r width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
+  <path phx-r d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
+
+</svg>
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 hidden group-data-[copied=true]/code-block:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+
+</button>
+  <pre id="go-separate-start-code" dir="ltr" data-slot="code-block-pre" tabindex="0" style="" class="m-0 overflow-x-auto bg-transparent font-mono outline-none focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring py-4 text-sm leading-6 group-data-more-end/code-block:mask-r-from-[calc(100%-2.5rem)]"><code data-slot="code-block-code" data-line-numbers="true" data-language="templ" style="--gutter: 2ch; counter-reset: line 0" class="block min-w-full w-max"><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]"><span class="hl-k">package</span><span class=""> main</span>
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]">
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]"><span class="hl-k">import</span><span class=""> </span><span class="hl-s">&quot;github.com/algolab-cloud/mojaui/go/ui&quot;</span>
+</span></code></pre>
+  
+  <span data-slot="code-block-status" role="status" aria-live="polite" class="sr-only" phx-update="ignore" id="go-separate-start-status"></span>
+</figure>
+
+  </div>
+  <div id="go-separate-foot" class="flex justify-center absolute inset-0 items-center bg-linear-to-t from-background/90 to-transparent">
+    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="go-separate-toggle" aria-label="Tazama msimbo: Visanduku tofauti" phx-click="toggle" phx-target="28" aria-expanded="false">
   
       Tazama msimbo
     
@@ -2635,7 +3101,7 @@
         <h2 class="scroll-m-20 font-semibold tracking-tight text-xl">
   <a phx-r href="#api" class="underline-offset-4 hover:underline">Marejeo ya API</a>
 </h2>
-        <div id="api-accordion" class="scroll-m-20 space-y-3">
+        <div id="api-accordion" data-edition="liveview" class="scroll-m-20 space-y-3">
           <h3 class="scroll-m-20 font-semibold tracking-tight font-mono text-[0.9375rem]">
   <a phx-r href="#api-accordion" class="underline-offset-4 hover:underline">
             &lt;.accordion&gt;
@@ -2726,7 +3192,7 @@
     </tr>
   </tbody>
 </table>
-        </div><div id="api-accordion_item" class="scroll-m-20 space-y-3">
+        </div><div id="api-accordion_item" data-edition="liveview" class="scroll-m-20 space-y-3">
           <h3 class="scroll-m-20 font-semibold tracking-tight font-mono text-[0.9375rem]">
   <a phx-r href="#api-accordion_item" class="underline-offset-4 hover:underline">
             &lt;.accordion_item&gt;
@@ -2844,7 +3310,7 @@
     </tr>
   </tbody>
 </table>
-        </div><div id="api-accordion_trigger" class="scroll-m-20 space-y-3">
+        </div><div id="api-accordion_trigger" data-edition="liveview" class="scroll-m-20 space-y-3">
           <h3 class="scroll-m-20 font-semibold tracking-tight font-mono text-[0.9375rem]">
   <a phx-r href="#api-accordion_trigger" class="underline-offset-4 hover:underline">
             &lt;.accordion_trigger&gt;
@@ -2908,7 +3374,7 @@
     </tr>
   </tbody>
 </table>
-        </div><div id="api-accordion_content" class="scroll-m-20 space-y-3">
+        </div><div id="api-accordion_content" data-edition="liveview" class="scroll-m-20 space-y-3">
           <h3 class="scroll-m-20 font-semibold tracking-tight font-mono text-[0.9375rem]">
   <a phx-r href="#api-accordion_content" class="underline-offset-4 hover:underline">
             &lt;.accordion_content&gt;
@@ -2964,6 +3430,221 @@
   </tbody>
 </table>
         </div>
+        <div phx-r id="go-Accordion" data-edition="go" class="scroll-m-20 space-y-3">
+  <h3 class="scroll-m-20 font-semibold tracking-tight font-mono text-[0.9375rem]">
+  <a phx-r href="#go-Accordion" class="underline-offset-4 hover:underline">
+    ui.Accordion
+  </a>
+</h3>
+  <p class="font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+    Accordion(p AccordionProps)
+  </p>
+  <p class="text-sm leading-6">Accordion is a stack of headings that each open and close a section of content.</p>
+  <table phx-r id="fields-Accordion" role="table" class="w-full text-sm max-sm:block">
+  <thead role="rowgroup" class="border-b max-sm:sr-only [&amp;_th]:py-2 [&amp;_th]:pe-4 [&amp;_th]:text-start [&amp;_th]:font-medium">
+    <tr role="row">
+      <th role="columnheader" class="w-[26%]">Sehemu</th>
+      <th role="columnheader" class="w-[28%]">Aina</th>
+      <th role="columnheader">Maelezo</th>
+    </tr>
+  </thead>
+  <tbody role="rowgroup" class="max-sm:block">
+    <tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="ID">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">ID</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        string
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">Hutangulia vitambulisho vya vipengee na, pamoja na tokeni, hutaja kikundi (<code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">name</code> ya kila <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">&lt;details&gt;</code>).</p></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Type">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Type</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        string
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0"><code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">single</code> huacha kipengee kimoja wazi kwa wakati mmoja; <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">multiple</code> huruhusu vingi.</p></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Value">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Value</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        string
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">Kipengee ambacho seva inakifungua (maandishi au atomi), au orodha yake kwa <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">multiple</code>. Mabadiliko hubadilisha vipengee ambavyo hali yake ilibadilika.</p></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Values">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Values</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        []string
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">Values are the open items for Type &quot;multiple&quot; (or overrides Value).</p></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Variant">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Variant</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        string
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0"><code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">line</code> (mstari kati ya vipengele) au <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">separate</code> (kila kimoja kisanduku chake).</p></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Class">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Class</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        string
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">Madarasa ya ziada, yanaunganishwa mwisho.</p></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Attrs">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Attrs</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        templ.Attributes
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">Sifa za ziada za elementi, kama <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">hx-get</code>.</p></td>
+    </tr>
+  </tbody>
+</table>
+</div><div phx-r id="go-AccordionItem" data-edition="go" class="scroll-m-20 space-y-3">
+  <h3 class="scroll-m-20 font-semibold tracking-tight font-mono text-[0.9375rem]">
+  <a phx-r href="#go-AccordionItem" class="underline-offset-4 hover:underline">
+    ui.AccordionItem
+  </a>
+</h3>
+  <p class="font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+    AccordionItem(p AccordionItemProps)
+  </p>
+  <p class="text-sm leading-6">AccordionItem is one collapsible item inside an Accordion.</p>
+  <table phx-r id="fields-AccordionItem" role="table" class="w-full text-sm max-sm:block">
+  <thead role="rowgroup" class="border-b max-sm:sr-only [&amp;_th]:py-2 [&amp;_th]:pe-4 [&amp;_th]:text-start [&amp;_th]:font-medium">
+    <tr role="row">
+      <th role="columnheader" class="w-[26%]">Sehemu</th>
+      <th role="columnheader" class="w-[28%]">Aina</th>
+      <th role="columnheader">Maelezo</th>
+    </tr>
+  </thead>
+  <tbody role="rowgroup" class="max-sm:block">
+    <tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="AccordionGroup.Name">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">AccordionGroup.Name</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        string
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="AccordionGroup.Group">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">AccordionGroup.Group</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        string
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="AccordionGroup.OpenValues">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">AccordionGroup.OpenValues</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        []string
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="AccordionGroup.Variant">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">AccordionGroup.Variant</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        string
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Value">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Value</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        string
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">Ufunguo wa kipengee, unaolinganishwa na <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">value</code> ya accordion.</p></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Open">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Open</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        *bool
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">Open overrides the open state from AccordionGroup.OpenValues when non-nil.</p></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="ID">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">ID</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        string
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">Kwa kawaida ni kitambulisho cha accordion, tokeni na <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">value</code>. Weka yako nje ya accordion tu.</p></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Class">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Class</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        string
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">Madarasa ya ziada, yanaunganishwa mwisho.</p></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Attrs">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Attrs</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        templ.Attributes
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">Sifa za ziada za elementi, kama <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">hx-get</code>.</p></td>
+    </tr>
+  </tbody>
+</table>
+</div><div phx-r id="go-AccordionTrigger" data-edition="go" class="scroll-m-20 space-y-3">
+  <h3 class="scroll-m-20 font-semibold tracking-tight font-mono text-[0.9375rem]">
+  <a phx-r href="#go-AccordionTrigger" class="underline-offset-4 hover:underline">
+    ui.AccordionTrigger
+  </a>
+</h3>
+  <p class="font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+    AccordionTrigger(p AccordionTriggerProps)
+  </p>
+  <p class="text-sm leading-6">AccordionTrigger is the summary heading of an AccordionItem.</p>
+  <table phx-r id="fields-AccordionTrigger" role="table" class="w-full text-sm max-sm:block">
+  <thead role="rowgroup" class="border-b max-sm:sr-only [&amp;_th]:py-2 [&amp;_th]:pe-4 [&amp;_th]:text-start [&amp;_th]:font-medium">
+    <tr role="row">
+      <th role="columnheader" class="w-[26%]">Sehemu</th>
+      <th role="columnheader" class="w-[28%]">Aina</th>
+      <th role="columnheader">Maelezo</th>
+    </tr>
+  </thead>
+  <tbody role="rowgroup" class="max-sm:block">
+    <tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Icon">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Icon</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        string
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">The mark at the end: a <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">chevron</code> that turns over, a <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">plus</code> that turns to a cross, or none.</p></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Class">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Class</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        string
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">Madarasa ya ziada, yanaunganishwa mwisho.</p></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Attrs">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Attrs</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        templ.Attributes
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">Sifa za ziada za elementi, kama <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">hx-get</code>.</p></td>
+    </tr>
+  </tbody>
+</table>
+</div><div phx-r id="go-AccordionContent" data-edition="go" class="scroll-m-20 space-y-3">
+  <h3 class="scroll-m-20 font-semibold tracking-tight font-mono text-[0.9375rem]">
+  <a phx-r href="#go-AccordionContent" class="underline-offset-4 hover:underline">
+    ui.AccordionContent
+  </a>
+</h3>
+  <p class="font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+    AccordionContent(p PartProps)
+  </p>
+  <p class="text-sm leading-6">AccordionContent is the body of an AccordionItem.</p>
+  <table phx-r id="fields-AccordionContent" role="table" class="w-full text-sm max-sm:block">
+  <thead role="rowgroup" class="border-b max-sm:sr-only [&amp;_th]:py-2 [&amp;_th]:pe-4 [&amp;_th]:text-start [&amp;_th]:font-medium">
+    <tr role="row">
+      <th role="columnheader" class="w-[26%]">Sehemu</th>
+      <th role="columnheader" class="w-[28%]">Aina</th>
+      <th role="columnheader">Maelezo</th>
+    </tr>
+  </thead>
+  <tbody role="rowgroup" class="max-sm:block">
+    <tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Class">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Class</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        string
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">Madarasa ya ziada, yanaunganishwa kwenye kipengele cha ndani chenye nafasi.</p></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Attrs">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Attrs</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        templ.Attributes
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">Sifa za ziada za elementi, kama <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">hx-get</code>.</p></td>
+    </tr>
+  </tbody>
+</table>
+</div>
       </section>
 
       <section id="keyboard" class="scroll-m-20 space-y-4">
@@ -3061,9 +3742,9 @@
   <ul id="toc-list" phx-update="ignore" class="[&amp;_a]:block [&amp;_a]:py-1 [&amp;_a]:text-[0.8125rem] [&amp;_a]:leading-5 [&amp;_a]:text-muted-foreground [&amp;_a]:transition-colors [&amp;_a:hover]:text-foreground [&amp;_a[aria-current]]:font-medium [&amp;_a[aria-current]]:text-foreground [&amp;_a[data-level=&#39;3&#39;]]:ps-4">
     <li>
       <a href="#install" data-level="2">Usakinishaji</a>
-    </li><li>
+    </li><li data-edition="liveview">
       <a href="#matumizi" data-level="2">Matumizi</a>
-    </li><li>
+    </li><li data-edition="liveview">
       <a href="#muundo" data-level="2">Muundo</a>
     </li><li>
       <a href="#ufikikaji" data-level="2">Ufikikaji</a>
@@ -3091,14 +3772,22 @@
       <a href="#about" data-level="2">Kuhusu</a>
     </li><li>
       <a href="#api" data-level="2">Marejeo ya API</a>
-    </li><li>
+    </li><li data-edition="liveview">
       <a href="#api-accordion" data-level="3">accordion</a>
-    </li><li>
+    </li><li data-edition="liveview">
       <a href="#api-accordion_item" data-level="3">accordion_item</a>
-    </li><li>
+    </li><li data-edition="liveview">
       <a href="#api-accordion_trigger" data-level="3">accordion_trigger</a>
-    </li><li>
+    </li><li data-edition="liveview">
       <a href="#api-accordion_content" data-level="3">accordion_content</a>
+    </li><li data-edition="go">
+      <a href="#go-Accordion" data-level="3">Accordion</a>
+    </li><li data-edition="go">
+      <a href="#go-AccordionItem" data-level="3">AccordionItem</a>
+    </li><li data-edition="go">
+      <a href="#go-AccordionTrigger" data-level="3">AccordionTrigger</a>
+    </li><li data-edition="go">
+      <a href="#go-AccordionContent" data-level="3">AccordionContent</a>
     </li><li>
       <a href="#keyboard" data-level="2">Kibodi</a>
     </li>
@@ -3287,5 +3976,5 @@
 </div>
 </div>
     
-  <script type="application/json" id="moja-static">{"code":true,"vsn":"1.2.18","search":["phx-page-1",["a","Elixir.MojaUIDocsWeb.SearchLive"]],"base":"/mojaui","backends":["Elixir.MojaUIDocs.Gettext","Elixir.MojaUI.Host.Gettext"],"files":{"search-en.json":"assets/search-en-10feb27749.json","search-sw.json":"assets/search-sw-f9261ad6fa.json"},"page":{"id":"phx-page-0","session":["m","locale","sw"],"title":"Accordion","parts":[["m",["a","assigns"],["m",["a","code"],"defmodule MyAppWeb.AccordionBasic do\n  use MyAppWeb, :live_component\n\n  import MyAppWeb.Components.UI.Accordion\n\n  def render(assigns) do\n    ~H\"\"\"\n    <div id={@id} class=\"p-6\">\n      <.accordion :let={a} id=\"accordion-basic\" type=\"single\" value=\"delivery\" class=\"w-full max-w-lg\">\n        <.accordion_item {a} value=\"delivery\">\n          <.accordion_trigger>\n            How long does delivery take?\n          <\/.accordion_trigger>\n          <.accordion_content>\n            Orders arrive within 3 to 5 working days. You get a tracking link by SMS the day your order ships.\n          <\/.accordion_content>\n        <\/.accordion_item>\n        <.accordion_item {a} value=\"returns\">\n          <.accordion_trigger>Can I return an item?<\/.accordion_trigger>\n          <.accordion_content>\n            Yes. You can return anything you have not used within 30 days, and we refund the full price.\n          <\/.accordion_content>\n        <\/.accordion_item>\n        <.accordion_item {a} value=\"support\">\n          <.accordion_trigger>How do I reach support?<\/.accordion_trigger>\n          <.accordion_content>\n            Write to the support team from your account, or call us on weekdays between 8:00 and 17:00.\n          <\/.accordion_content>\n        <\/.accordion_item>\n      <\/.accordion>\n    <\/div>\n    \"\"\"\n  end\nend\n",["a","file"],"basic.ex",["a","name"],"Msingi"],["a","id"],"code-basic",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"defmodule MyAppWeb.Components.UI.Accordion do\n  @moduledoc \"\"\"\n  A stack of headings that each open and close a section of content.\n\n  Markup only, no JavaScript. Every item is a native `<details>`, so the browser\n  opens, closes and (in `single` mode) keeps one item open at a time through the\n  shared `name` attribute of the group.\n\n      <.accordion :let={a} id=\"faq\" value=\"shipping\">\n        <.accordion_item {a} value=\"shipping\">\n          <.accordion_trigger>Is shipping free?<\/.accordion_trigger>\n          <.accordion_content>Orders over 50 USD ship free.<\/.accordion_content>\n        <\/.accordion_item>\n        <.accordion_item {a} value=\"returns\">\n          <.accordion_trigger>Can I return an item?<\/.accordion_trigger>\n          <.accordion_content>Within 30 days.<\/.accordion_content>\n        <\/.accordion_item>\n      <\/.accordion>\n\n  `type=\"multiple\"` drops the shared `name`, so any number of items can be open.\n  `value` is the item (a list of items for `multiple`) the server opens. Function\n  components share no context, so `accordion/1` hands the group's name and the\n  open values to its items through `:let`: spread them with `{a}` on each item.\n\n  ## The open state survives a server patch\n\n  The browser owns the open state of a `<details>`, and LiveView's DOM patch\n  would close an item the server did not render as open. Every item therefore\n  carries `phx-mounted={JS.ignore_attributes(\"open\")}`, which makes LiveView skip\n  the `open` attribute of that element in later patches. A counter that updates\n  inside an open item (the `tick` example) leaves the item open.\n\n  The server still sets the open items. The items' DOM ids and the group's\n  `name` carry a short token made from `value` (`faq-shipping-1x2y`, name\n  `faq-1x2y`), so when `value` changes, LiveView replaces the items and they\n  mount open or closed as the server says. The new items have a new group name\n  because the browser closes an open `<details>` that is inserted next to\n  another open one of the same group. When `value` does not change, nothing is\n  replaced and the items keep whatever the person did to them.\n\n  A browser without `<details name>` (Firefox before 130) opens items\n  independently in `single` mode.\n\n  ## Keyboard\n\n  Pattern: Accordion\n\n  | Key | Action |\n  |---|---|\n  | `Tab`, `Shift+Tab` | Moves focus to the next or the previous heading |\n  | `Enter`, `Space` | Opens or closes the focused item (in `single` mode, closes the open one) |\n  \"\"\"\n  use MojaUI.Component\n  import MyAppWeb.Components.UI.Icon, only: [icon: 1]\n\n  @moja_ui_name \"accordion\"\n\n  ## Root\n\n  attr :id, :string,\n    required: true,\n    doc:\n      \"Prefixes the ids of the items and, with a token, names the group (the `name` of every `<details>`).\"\n\n  attr :type, :string,\n    default: \"single\",\n    values: ~w(single multiple),\n    doc: \"`single` keeps one item open at a time; `multiple` lets any number be open.\"\n\n  attr :value, :any,\n    default: nil,\n    doc:\n      \"The item the server opens (a string or atom), or a list of them for `multiple`. \" <>\n        \"A change replaces the items whose state changed.\"\n\n  attr :variant, :string,\n    default: \"line\",\n    values: ~w(line separate),\n    doc: \"`line` puts a line between the items; `separate` makes each a box of its own.\"\n\n  attr :class, :any, default: nil\n  attr :rest, :global\n\n  slot :inner_block,\n    required: true,\n    doc:\n      \"The items. `:let` gives `%{name:, group:, open_values:, variant:}`: spread it on each item.\"\n\n  def accordion(assigns) do\n    type = assigns.type\n\n    unless type in ~w(single multiple) do\n      raise ArgumentError,\n            \"invalid value #{inspect(type)} for attribute type. \" <>\n              \"Allowed values: \\\"multiple\\\", \\\"single\\\"\"\n    end\n\n    open_values = open_values(assigns.value, type)\n\n    token = open_values |> :erlang.phash2() |> Integer.to_string(36)\n\n    assigns =\n      assign(assigns, :group, %{\n        name: if(type == \"single\", do: \"#{assigns.id}-#{token}\"),\n        group: \"#{assigns.id}-#{token}\",\n        open_values: open_values,\n        variant: assigns.variant\n      })\n\n    ~H\"\"\"\n    <div\n      id={@id}\n      data-slot=\"accordion\"\n      data-type={@type}\n      class={cn(@class)}\n      {@rest}\n    >\n      {render_slot(@inner_block, @group)}\n    <\/div>\n    \"\"\"\n  end\n\n  defp open_values(nil, _type), do: []\n\n  defp open_values(value, \"single\") do\n    value |> List.wrap() |> Enum.take(1) |> Enum.map(&to_string/1)\n  end\n\n  defp open_values(value, \"multiple\"), do: value |> List.wrap() |> Enum.map(&to_string/1)\n\n  ## Item\n\n  attr :value, :string,\n    required: true,\n    doc: \"The item's key, matched against the accordion's `value`.\"\n\n  attr :open, :boolean,\n    default: nil,\n    doc: \"Overrides the open state taken from `open_values`. Leave `nil` inside an accordion.\"\n\n  attr :name, :string,\n    default: nil,\n    doc: \"The `<details name>` group, from the accordion's `:let`.\"\n\n  attr :group, :string,\n    default: nil,\n    doc: \"The accordion's id and token, from the accordion's `:let`.\"\n\n  attr :open_values, :list,\n    default: [],\n    doc: \"The values the server opens, from the accordion's `:let`.\"\n\n  attr :variant, :string,\n    default: \"line\",\n    values: ~w(line separate),\n    doc: \"From the accordion's `:let`.\"\n\n  attr :id, :string,\n    default: nil,\n    doc:\n      \"Defaults to the accordion's id, the token and the `value`. Give one only outside an accordion.\"\n\n  attr :class, :any, default: nil\n  attr :rest, :global\n  slot :inner_block, required: true, doc: \"An `accordion_trigger` and an `accordion_content`.\"\n\n  def accordion_item(assigns) do\n    value = to_string(assigns.value)\n\n    open? =\n      case assigns.open do\n        nil -> value in assigns.open_values\n        open -> open\n      end\n\n    assigns =\n      assigns\n      |> assign(:value, value)\n      |> assign(:open?, open?)\n      |> assign(:dom_id, assigns.id || derived_id(assigns.group, value))\n\n    ~H\"\"\"\n    <details\n      id={@dom_id}\n      name={@name}\n      open={@open?}\n      phx-mounted={JS.ignore_attributes(\"open\")}\n      data-slot=\"accordion-item\"\n      data-value={@value}\n      class={\n        cn([\n          \"border-b last:border-b-0 [&[open]>summary>svg[data-mark=chevron]]:rotate-180 [&[open]>summary>svg[data-mark=plus]]:rotate-45\",\n          @variant == \"separate\" &&\n            \"mb-2 rounded-lg border bg-card px-4 text-card-foreground shadow-xs last:mb-0 last:border-b\",\n          @class\n        ])\n      }\n      {@rest}\n    >\n      {render_slot(@inner_block)}\n    <\/details>\n    \"\"\"\n  end\n\n  defp derived_id(nil, _value), do: nil\n\n  defp derived_id(group, value) do\n    slug = String.replace(value, ~r/[^\\w-]+/u, \"_\")\n    \"#{group}-#{slug}\"\n  end\n\n  ## Trigger\n\n  attr :class, :any, default: nil\n  attr :rest, :global\n\n  attr :icon, :string,\n    default: \"chevron\",\n    values: ~w(chevron plus none),\n    doc:\n      \"The mark at the end: a `chevron` that turns over, a `plus` that turns to a cross, or none.\"\n\n  slot :inner_block, required: true, doc: \"The heading text. The mark follows it.\"\n\n  def accordion_trigger(assigns) do\n    ~H\"\"\"\n    <summary\n      data-slot=\"accordion-trigger\"\n      class={\n        cn([\n          \"flex flex-1 cursor-pointer list-none items-start justify-between gap-4 rounded-md py-4 \" <>\n            \"text-start text-sm font-medium transition-colors hover:underline \" <>\n            \"[&::-webkit-details-marker]:hidden\",\n          @class\n        ])\n      }\n      {@rest}\n    >\n      {render_slot(@inner_block)}\n      <.icon\n        :if={@icon != \"none\"}\n        name={if @icon == \"plus\", do: \"plus\", else: \"chevron-down\"}\n        data-mark={@icon}\n        class=\"pointer-events-none size-4 shrink-0 translate-y-0.5 text-muted-foreground transition-transform duration-(--motion-base) ease-enter\"\n      />\n    <\/summary>\n    \"\"\"\n  end\n\n  ## Content\n\n  attr :class, :any, default: nil, doc: \"Merged onto the padded inner element.\"\n  attr :rest, :global\n  slot :inner_block, required: true\n\n  def accordion_content(assigns) do\n    ~H\"\"\"\n    <div data-slot=\"accordion-content\" class=\"overflow-hidden text-sm\" {@rest}>\n      <div class={cn([\"pt-0 pb-4\", @class])}>{render_slot(@inner_block)}<\/div>\n    <\/div>\n    \"\"\"\n  end\nend\n",["a","file"],"accordion.ex",["a","name"],"accordion.ex"],["a","id"],"install-source",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"defmodule MyAppWeb.AccordionCard do\n  use MyAppWeb, :live_component\n\n  import MyAppWeb.Components.UI.Accordion\n  import MyAppWeb.Components.UI.Card\n\n  def render(assigns) do\n    ~H\"\"\"\n    <div id={@id} class=\"w-full max-w-md p-6\">\n      <.card>\n        <.card_header>\n          <.card_title>Subscription and billing<\/.card_title>\n          <.card_description>Answers about your plan.<\/.card_description>\n        <\/.card_header>\n        <.card_content>\n          <.accordion :let={a} id=\"accordion-card\" value=\"plans\">\n            <.accordion_item {a} value=\"plans\">\n              <.accordion_trigger>\n                What plans do you offer?\n              <\/.accordion_trigger>\n              <.accordion_content>\n                Starter for one branch, Team for up to ten and Business for more.\n              <\/.accordion_content>\n            <\/.accordion_item>\n            <.accordion_item {a} value=\"change\">\n              <.accordion_trigger>Can I change my plan?<\/.accordion_trigger>\n              <.accordion_content>\n                At any time. The difference is added to your next bill.\n              <\/.accordion_content>\n            <\/.accordion_item>\n            <.accordion_item {a} value=\"cancel\">\n              <.accordion_trigger>How do I cancel?<\/.accordion_trigger>\n              <.accordion_content>\n                From billing settings. You keep access until the period ends.\n              <\/.accordion_content>\n            <\/.accordion_item>\n          <\/.accordion>\n        <\/.card_content>\n      <\/.card>\n    <\/div>\n    \"\"\"\n  end\nend\n",["a","file"],"card.ex",["a","name"],"Ndani ya kadi"],["a","id"],"code-card",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"defmodule MyAppWeb.AccordionBorders do\n  use MyAppWeb, :live_component\n\n  import MyAppWeb.Components.UI.Accordion\n\n  def render(assigns) do\n    ~H\"\"\"\n    <div id={@id} class=\"w-full max-w-lg p-6\">\n      <.accordion :let={a} id=\"accordion-borders\" value=\"billing\" class=\"rounded-lg border\">\n        <.accordion_item {a} value=\"billing\" class=\"px-4\">\n          <.accordion_trigger>How does billing work?<\/.accordion_trigger>\n          <.accordion_content>\n            You are billed on the first of each month for the seats you used.\n          <\/.accordion_content>\n        <\/.accordion_item>\n        <.accordion_item {a} value=\"security\" class=\"px-4\">\n          <.accordion_trigger>Is my data safe?<\/.accordion_trigger>\n          <.accordion_content>\n            Data is encrypted on the way and at rest, and backed up every night.\n          <\/.accordion_content>\n        <\/.accordion_item>\n        <.accordion_item {a} value=\"tools\" class=\"px-4\">\n          <.accordion_trigger>\n            Which tools does it connect to?\n          <\/.accordion_trigger>\n          <.accordion_content>\n            Calendars, email and mobile money, each switched on from the settings.\n          <\/.accordion_content>\n        <\/.accordion_item>\n      <\/.accordion>\n    <\/div>\n    \"\"\"\n  end\nend\n",["a","file"],"borders.ex",["a","name"],"Na mipaka"],["a","id"],"code-borders",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"defmodule MyAppWeb.AccordionMultiple do\n  use MyAppWeb, :live_component\n\n  import MyAppWeb.Components.UI.Accordion\n\n  def render(assigns) do\n    ~H\"\"\"\n    <div id={@id} class=\"p-6\">\n      <.accordion\n        :let={a}\n        id=\"accordion-multiple\"\n        type=\"multiple\"\n        value={[\"notifications\", \"privacy\"]}\n        class=\"w-full max-w-lg\"\n      >\n        <.accordion_item {a} value=\"notifications\">\n          <.accordion_trigger>Notifications<\/.accordion_trigger>\n          <.accordion_content>\n            Choose which events send you an email or an SMS.\n          <\/.accordion_content>\n        <\/.accordion_item>\n        <.accordion_item {a} value=\"privacy\">\n          <.accordion_trigger>Privacy<\/.accordion_trigger>\n          <.accordion_content>\n            Decide who can see your name and your activity.\n          <\/.accordion_content>\n        <\/.accordion_item>\n        <.accordion_item {a} value=\"language\">\n          <.accordion_trigger>Language<\/.accordion_trigger>\n          <.accordion_content>\n            Switch the app between English and Kiswahili.\n          <\/.accordion_content>\n        <\/.accordion_item>\n      <\/.accordion>\n    <\/div>\n    \"\"\"\n  end\nend\n",["a","file"],"multiple.ex",["a","name"],"Kadhaa zimefunguliwa kwa wakati mmoja"],["a","id"],"code-multiple",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"defmodule MyAppWeb.AccordionDisabled do\n  use MyAppWeb, :live_component\n\n  import MyAppWeb.Components.UI.Accordion\n\n  def render(assigns) do\n    ~H\"\"\"\n    <div id={@id} class=\"w-full max-w-lg p-6\">\n      <.accordion :let={a} id=\"accordion-disabled\">\n        <.accordion_item {a} value=\"history\">\n          <.accordion_trigger>Can I see my past orders?<\/.accordion_trigger>\n          <.accordion_content>\n            Yes. Every order from the last two years is in your account.\n          <\/.accordion_content>\n        <\/.accordion_item>\n        <.accordion_item {a} value=\"premium\" inert>\n          <.accordion_trigger aria-disabled=\"true\" class=\"pointer-events-none opacity-50\">\n            Premium reports (not in your plan)\n          <\/.accordion_trigger>\n          <.accordion_content>Upgrade to read them.<\/.accordion_content>\n        <\/.accordion_item>\n        <.accordion_item {a} value=\"email\">\n          <.accordion_trigger>\n            How do I change my email address?\n          <\/.accordion_trigger>\n          <.accordion_content>\n            Open your profile, type the new address and confirm the message we send there.\n          <\/.accordion_content>\n        <\/.accordion_item>\n      <\/.accordion>\n    <\/div>\n    \"\"\"\n  end\nend\n",["a","file"],"disabled.ex",["a","name"],"Kipengee kilichozimwa"],["a","id"],"code-disabled",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"defmodule MyAppWeb.AccordionServerValue do\n  use MyAppWeb, :live_component\n\n  import MyAppWeb.Components.UI.Accordion\n  import MyAppWeb.Components.UI.Button\n\n  def mount(socket), do: {:ok, assign(socket, tick: 0, open: \"delivery\")}\n\n  def handle_event(\"open\", %{\"item\" => item}, socket), do: {:noreply, assign(socket, :open, item)}\n  def handle_event(\"close-all\", _params, socket), do: {:noreply, assign(socket, :open, nil)}\n\n  def render(assigns) do\n    ~H\"\"\"\n    <div id={@id} class=\"flex flex-col items-start gap-4 p-6\">\n      <div class=\"flex flex-wrap gap-2\">\n        <.button\n          id=\"accordion-open-returns\"\n          variant=\"outline\"\n          size=\"sm\"\n          phx-click=\"open\"\n          phx-value-item=\"returns\"\n          phx-target={@myself}\n        >\n          Open returns\n        <\/.button>\n        <.button\n          id=\"accordion-open-support\"\n          variant=\"outline\"\n          size=\"sm\"\n          phx-click=\"open\"\n          phx-value-item=\"support\"\n          phx-target={@myself}\n        >\n          Open support\n        <\/.button>\n        <.button\n          id=\"accordion-close-all\"\n          variant=\"ghost\"\n          size=\"sm\"\n          phx-click=\"close-all\"\n          phx-target={@myself}\n        >\n          Close all\n        <\/.button>\n      <\/div>\n      <p id=\"accordion-server-state\" class=\"text-sm text-muted-foreground\">\n        {if @open,\n          do: gettext(\"The server opens: %{item}\", item: @open),\n          else: \"The server opens nothing.\"}\n      <\/p>\n      <.accordion :let={a} id=\"accordion-server\" type=\"single\" value={@open} class=\"w-full max-w-lg\">\n        <.accordion_item {a} value=\"delivery\">\n          <.accordion_trigger>\n            How long does delivery take?\n          <\/.accordion_trigger>\n          <.accordion_content>\n            Orders arrive within 3 to 5 working days. You get a tracking link by SMS the day your order ships.\n          <\/.accordion_content>\n        <\/.accordion_item>\n        <.accordion_item {a} value=\"returns\">\n          <.accordion_trigger>Can I return an item?<\/.accordion_trigger>\n          <.accordion_content>\n            Yes. You can return anything you have not used within 30 days, and we refund the full price.\n          <\/.accordion_content>\n        <\/.accordion_item>\n        <.accordion_item {a} value=\"support\">\n          <.accordion_trigger>How do I reach support?<\/.accordion_trigger>\n          <.accordion_content>\n            Write to the support team from your account, or call us on weekdays between 8:00 and 17:00.\n          <\/.accordion_content>\n        <\/.accordion_item>\n      <\/.accordion>\n    <\/div>\n    \"\"\"\n  end\nend\n",["a","file"],"server_value.ex",["a","name"],"Limefunguliwa na seva"],["a","id"],"code-server_value",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"defmodule MyAppWeb.AccordionRtl do\n  use MyAppWeb, :live_component\n\n  import MyAppWeb.Components.UI.Accordion\n\n  def render(assigns) do\n    ~H\"\"\"\n    <div id={@id} dir=\"rtl\" class=\"w-full max-w-lg p-6\">\n      <.accordion :let={a} id=\"accordion-rtl\" value=\"reset\">\n        <.accordion_item {a} value=\"reset\">\n          <.accordion_trigger>\n            How do I reset my password?\n          <\/.accordion_trigger>\n          <.accordion_content>\n            {\"Press \\\"Forgot password\\\" and follow the link we email you.\"}\n          <\/.accordion_content>\n        <\/.accordion_item>\n        <.accordion_item {a} value=\"pay\">\n          <.accordion_trigger>How can I pay?<\/.accordion_trigger>\n          <.accordion_content>\n            By mobile money, bank card or bank transfer.\n          <\/.accordion_content>\n        <\/.accordion_item>\n      <\/.accordion>\n    <\/div>\n    \"\"\"\n  end\nend\n",["a","file"],"rtl.ex",["a","name"],"Kulia kwenda kushoto"],["a","id"],"code-rtl",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"defmodule MyAppWeb.AccordionTick do\n  use MyAppWeb, :live_component\n\n  import MyAppWeb.Components.UI.Accordion\n\n  def render(assigns) do\n    ~H\"\"\"\n    <div id={@id} class=\"p-6\" data-tick={@tick}>\n      <.accordion :let={a} id=\"accordion-tick\" type=\"single\" class=\"w-full max-w-lg\">\n        <.accordion_item {a} value=\"counter\">\n          <.accordion_trigger>\n            A counter the server updates\n          <\/.accordion_trigger>\n          <.accordion_content>\n            <p id=\"accordion-tick-count\">\n              {gettext(\"Server updates: %{count}\", count: @tick)}\n            <\/p>\n          <\/.accordion_content>\n        <\/.accordion_item>\n        <.accordion_item {a} value=\"static\">\n          <.accordion_trigger>\n            A section that never changes\n          <\/.accordion_trigger>\n          <.accordion_content>\n            Open this one: the first closes by itself.\n          <\/.accordion_content>\n        <\/.accordion_item>\n      <\/.accordion>\n    <\/div>\n    \"\"\"\n  end\nend\n",["a","file"],"tick.ex",["a","name"],"Hubaki wazi seva ikisasisha"],["a","id"],"code-tick",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"defmodule MyAppWeb.AccordionSeparate do\n  use MyAppWeb, :live_component\n\n  import MyAppWeb.Components.UI.Accordion\n\n  @impl true\n  def render(assigns) do\n    ~H\"\"\"\n    <div id={@id} class=\"w-full max-w-lg p-6\">\n      <.accordion :let={a} id=\"accordion-separate\" value=\"billing\" variant=\"separate\">\n        <.accordion_item {a} value=\"billing\">\n          <.accordion_trigger icon=\"plus\">\n            How does billing work?\n          <\/.accordion_trigger>\n          <.accordion_content>\n            You are billed on the first of each month for the seats you used.\n          <\/.accordion_content>\n        <\/.accordion_item>\n        <.accordion_item {a} value=\"security\">\n          <.accordion_trigger icon=\"plus\">\n            Is my data safe?\n          <\/.accordion_trigger>\n          <.accordion_content>\n            Data is encrypted on the way and at rest, and backed up every night.\n          <\/.accordion_content>\n        <\/.accordion_item>\n      <\/.accordion>\n    <\/div>\n    \"\"\"\n  end\nend\n",["a","file"],"separate.ex",["a","name"],"Visanduku tofauti"],["a","id"],"code-separate",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","next_page"],"/components/accordion",["a","query"],["m","locale","sw"],["a","this_page"],"/components/accordion"],["a","id"],"example-live-tick",["a","module"],["a","Elixir.MojaUI.Examples.Accordion.Tick"]],["m",["a","assigns"],["m",["a","next_page"],"/components/accordion",["a","query"],["m","locale","sw"],["a","this_page"],"/components/accordion"],["a","id"],"example-live-server_value",["a","module"],["a","Elixir.MojaUI.Examples.Accordion.ServerValue"]]],"paths":[["/components/accordion",["m","name","accordion"]]],"own":false,"view":["a","Elixir.MojaUIDocs.Static.Page"]},"locale":"sw","bar":"<aside phx-r id=\"site-theme-bar\" aria-label=\"Mandhari inayojaribiwa\" class=\"fixed inset-x-0 bottom-4 z-50 mx-auto flex w-fit max-w-[calc(100vw-2rem)] items-center gap-2 rounded-lg border bg-popover py-1.5 ps-4 pe-1.5 text-sm text-popover-foreground shadow-lg [body:has(#theme-builder)_&]:hidden\">\n  <span class=\"truncate\">Unajaribu mandhari kwenye tovuti hii.<\/span>\n  <a phx-r href=\"/mojaui/sw/themes/?preset=\u0001\" class=\"inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5\" data-slot=\"button\" data-size=\"sm\" data-variant=\"ghost\">\n  \n    Ibadilishe\n  \n<\/a>\n  <form phx-r action=\"/mojaui/theme/stop\" method=\"post\" onsubmit=\"this.elements.to.value = location.pathname\">\n  \n  <input name=\"_csrf_token\" type=\"hidden\" hidden value=\"WA8kLA52DSIEGDcoPnErNyllDxRQETU46ybUcGwS3urgfHHtp66KhZvt\">\n  \n  <input phx-r type=\"hidden\" name=\"to\" value=\"/\">\n  <button phx-r type=\"submit\" class=\"inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) bg-primary text-primary-foreground hover:bg-primary/90 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5\" data-slot=\"button\" data-variant=\"default\" data-size=\"sm\">\n  Rudi kwenye kawaida\n<\/button>\n\n<\/form>\n<\/aside>","recorded":[["Elixir.MojaUIDocs.Examples","for_component/1",["accordion"],["l",["m",["a","module"],["a","Elixir.MojaUI.Examples.Accordion.Basic"],["a","name"],"basic",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Accordion.Borders"],["a","name"],"borders",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Accordion.Card"],["a","name"],"card",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Accordion.Disabled"],["a","name"],"disabled",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Accordion.Multiple"],["a","name"],"multiple",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Accordion.Rtl"],["a","name"],"rtl",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Accordion.Separate"],["a","name"],"separate",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Accordion.ServerValue"],["a","name"],"server_value",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Accordion.Tick"],["a","name"],"tick",["a","source"],""]]]],"shared":[]}</script></body>
+  <script type="application/json" id="moja-static">{"code":true,"vsn":"1.2.18","search":["phx-page-1",["a","Elixir.MojaUIDocsWeb.SearchLive"]],"base":"/mojaui","backends":["Elixir.MojaUIDocs.Gettext","Elixir.MojaUI.Host.Gettext"],"files":{"search-en.json":"assets/search-en-2cbb422152.json","search-sw.json":"assets/search-sw-ddc4b9b815.json"},"page":{"id":"phx-page-0","session":["m","locale","sw"],"title":"Accordion","parts":[["m",["a","assigns"],["m",["a","next_page"],"/components/accordion",["a","query"],["m","locale","sw"],["a","this_page"],"/components/accordion"],["a","id"],"example-live-tick",["a","module"],["a","Elixir.MojaUI.Examples.Accordion.Tick"]],["m",["a","assigns"],["m",["a","next_page"],"/components/accordion",["a","query"],["m","locale","sw"],["a","this_page"],"/components/accordion"],["a","id"],"example-live-server_value",["a","module"],["a","Elixir.MojaUI.Examples.Accordion.ServerValue"]],["m",["a","assigns"],["m",["a","code"],"defmodule MyAppWeb.AccordionBasic do\n  use MyAppWeb, :live_component\n\n  import MyAppWeb.Components.UI.Accordion\n\n  def render(assigns) do\n    ~H\"\"\"\n    <div id={@id} class=\"p-6\">\n      <.accordion :let={a} id=\"accordion-basic\" type=\"single\" value=\"delivery\" class=\"w-full max-w-lg\">\n        <.accordion_item {a} value=\"delivery\">\n          <.accordion_trigger>\n            How long does delivery take?\n          <\/.accordion_trigger>\n          <.accordion_content>\n            Orders arrive within 3 to 5 working days. You get a tracking link by SMS the day your order ships.\n          <\/.accordion_content>\n        <\/.accordion_item>\n        <.accordion_item {a} value=\"returns\">\n          <.accordion_trigger>Can I return an item?<\/.accordion_trigger>\n          <.accordion_content>\n            Yes. You can return anything you have not used within 30 days, and we refund the full price.\n          <\/.accordion_content>\n        <\/.accordion_item>\n        <.accordion_item {a} value=\"support\">\n          <.accordion_trigger>How do I reach support?<\/.accordion_trigger>\n          <.accordion_content>\n            Write to the support team from your account, or call us on weekdays between 8:00 and 17:00.\n          <\/.accordion_content>\n        <\/.accordion_item>\n      <\/.accordion>\n    <\/div>\n    \"\"\"\n  end\nend\n",["a","file"],"basic.ex",["a","name"],"Msingi"],["a","id"],"code-basic",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl accordionBasic() {\n\t{{ props := ui.AccordionProps{ID: \"accordion-basic\", Type: \"single\", Value: \"delivery\", Class: \"w-full max-w-lg\"} }}\n\t{{ grp := props.Group() }}\n\t<div id=\"example\" class=\"p-6\">\n\t\t@ui.Accordion(props) {\n\t\t\t@ui.AccordionItem(ui.AccordionItemProps{AccordionGroup: grp, Value: \"delivery\"}) {\n\t\t\t\t@ui.AccordionTrigger(ui.AccordionTriggerProps{}) {\n\t\t\t\t\tHow long does delivery take?\n\t\t\t\t}\n\t\t\t\t@ui.AccordionContent(ui.PartProps{}) {\n\t\t\t\t\tOrders arrive within 3 to 5 working days. You get a tracking link by SMS the day your order ships.\n\t\t\t\t}\n\t\t\t}\n\t\t\t@ui.AccordionItem(ui.AccordionItemProps{AccordionGroup: grp, Value: \"returns\"}) {\n\t\t\t\t@ui.AccordionTrigger(ui.AccordionTriggerProps{}) {\n\t\t\t\t\tCan I return an item?\n\t\t\t\t}\n\t\t\t\t@ui.AccordionContent(ui.PartProps{}) {\n\t\t\t\t\tYes. You can return anything you have not used within 30 days, and we refund the full price.\n\t\t\t\t}\n\t\t\t}\n\t\t\t@ui.AccordionItem(ui.AccordionItemProps{AccordionGroup: grp, Value: \"support\"}) {\n\t\t\t\t@ui.AccordionTrigger(ui.AccordionTriggerProps{}) {\n\t\t\t\t\tHow do I reach support?\n\t\t\t\t}\n\t\t\t\t@ui.AccordionContent(ui.PartProps{}) {\n\t\t\t\t\tWrite to the support team from your account, or call us on weekdays between 8:00 and 17:00.\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t<\/div>\n}\n",["a","file"],"basic.templ",["a","lang"],"templ",["a","name"],"Msingi"],["a","id"],"go-basic",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"defmodule MyAppWeb.Components.UI.Accordion do\n  @moduledoc \"\"\"\n  A stack of headings that each open and close a section of content.\n\n  Markup only, no JavaScript. Every item is a native `<details>`, so the browser\n  opens, closes and (in `single` mode) keeps one item open at a time through the\n  shared `name` attribute of the group.\n\n      <.accordion :let={a} id=\"faq\" value=\"shipping\">\n        <.accordion_item {a} value=\"shipping\">\n          <.accordion_trigger>Is shipping free?<\/.accordion_trigger>\n          <.accordion_content>Orders over 50 USD ship free.<\/.accordion_content>\n        <\/.accordion_item>\n        <.accordion_item {a} value=\"returns\">\n          <.accordion_trigger>Can I return an item?<\/.accordion_trigger>\n          <.accordion_content>Within 30 days.<\/.accordion_content>\n        <\/.accordion_item>\n      <\/.accordion>\n\n  `type=\"multiple\"` drops the shared `name`, so any number of items can be open.\n  `value` is the item (a list of items for `multiple`) the server opens. Function\n  components share no context, so `accordion/1` hands the group's name and the\n  open values to its items through `:let`: spread them with `{a}` on each item.\n\n  ## The open state survives a server patch\n\n  The browser owns the open state of a `<details>`, and LiveView's DOM patch\n  would close an item the server did not render as open. Every item therefore\n  carries `phx-mounted={JS.ignore_attributes(\"open\")}`, which makes LiveView skip\n  the `open` attribute of that element in later patches. A counter that updates\n  inside an open item (the `tick` example) leaves the item open.\n\n  The server still sets the open items. The items' DOM ids and the group's\n  `name` carry a short token made from `value` (`faq-shipping-1x2y`, name\n  `faq-1x2y`), so when `value` changes, LiveView replaces the items and they\n  mount open or closed as the server says. The new items have a new group name\n  because the browser closes an open `<details>` that is inserted next to\n  another open one of the same group. When `value` does not change, nothing is\n  replaced and the items keep whatever the person did to them.\n\n  A browser without `<details name>` (Firefox before 130) opens items\n  independently in `single` mode.\n\n  ## Keyboard\n\n  Pattern: Accordion\n\n  | Key | Action |\n  |---|---|\n  | `Tab`, `Shift+Tab` | Moves focus to the next or the previous heading |\n  | `Enter`, `Space` | Opens or closes the focused item (in `single` mode, closes the open one) |\n  \"\"\"\n  use MojaUI.Component\n  import MyAppWeb.Components.UI.Icon, only: [icon: 1]\n\n  @moja_ui_name \"accordion\"\n\n  ## Root\n\n  attr :id, :string,\n    required: true,\n    doc:\n      \"Prefixes the ids of the items and, with a token, names the group (the `name` of every `<details>`).\"\n\n  attr :type, :string,\n    default: \"single\",\n    values: ~w(single multiple),\n    doc: \"`single` keeps one item open at a time; `multiple` lets any number be open.\"\n\n  attr :value, :any,\n    default: nil,\n    doc:\n      \"The item the server opens (a string or atom), or a list of them for `multiple`. \" <>\n        \"A change replaces the items whose state changed.\"\n\n  attr :variant, :string,\n    default: \"line\",\n    values: ~w(line separate),\n    doc: \"`line` puts a line between the items; `separate` makes each a box of its own.\"\n\n  attr :class, :any, default: nil\n  attr :rest, :global\n\n  slot :inner_block,\n    required: true,\n    doc:\n      \"The items. `:let` gives `%{name:, group:, open_values:, variant:}`: spread it on each item.\"\n\n  def accordion(assigns) do\n    type = assigns.type\n\n    unless type in ~w(single multiple) do\n      raise ArgumentError,\n            \"invalid value #{inspect(type)} for attribute type. \" <>\n              \"Allowed values: \\\"multiple\\\", \\\"single\\\"\"\n    end\n\n    open_values = open_values(assigns.value, type)\n\n    token = open_values |> :erlang.phash2() |> Integer.to_string(36)\n\n    assigns =\n      assign(assigns, :group, %{\n        name: if(type == \"single\", do: \"#{assigns.id}-#{token}\"),\n        group: \"#{assigns.id}-#{token}\",\n        open_values: open_values,\n        variant: assigns.variant\n      })\n\n    ~H\"\"\"\n    <div\n      id={@id}\n      data-slot=\"accordion\"\n      data-type={@type}\n      class={cn(@class)}\n      {@rest}\n    >\n      {render_slot(@inner_block, @group)}\n    <\/div>\n    \"\"\"\n  end\n\n  defp open_values(nil, _type), do: []\n\n  defp open_values(value, \"single\") do\n    value |> List.wrap() |> Enum.take(1) |> Enum.map(&to_string/1)\n  end\n\n  defp open_values(value, \"multiple\"), do: value |> List.wrap() |> Enum.map(&to_string/1)\n\n  ## Item\n\n  attr :value, :string,\n    required: true,\n    doc: \"The item's key, matched against the accordion's `value`.\"\n\n  attr :open, :boolean,\n    default: nil,\n    doc: \"Overrides the open state taken from `open_values`. Leave `nil` inside an accordion.\"\n\n  attr :name, :string,\n    default: nil,\n    doc: \"The `<details name>` group, from the accordion's `:let`.\"\n\n  attr :group, :string,\n    default: nil,\n    doc: \"The accordion's id and token, from the accordion's `:let`.\"\n\n  attr :open_values, :list,\n    default: [],\n    doc: \"The values the server opens, from the accordion's `:let`.\"\n\n  attr :variant, :string,\n    default: \"line\",\n    values: ~w(line separate),\n    doc: \"From the accordion's `:let`.\"\n\n  attr :id, :string,\n    default: nil,\n    doc:\n      \"Defaults to the accordion's id, the token and the `value`. Give one only outside an accordion.\"\n\n  attr :class, :any, default: nil\n  attr :rest, :global\n  slot :inner_block, required: true, doc: \"An `accordion_trigger` and an `accordion_content`.\"\n\n  def accordion_item(assigns) do\n    value = to_string(assigns.value)\n\n    open? =\n      case assigns.open do\n        nil -> value in assigns.open_values\n        open -> open\n      end\n\n    assigns =\n      assigns\n      |> assign(:value, value)\n      |> assign(:open?, open?)\n      |> assign(:dom_id, assigns.id || derived_id(assigns.group, value))\n\n    ~H\"\"\"\n    <details\n      id={@dom_id}\n      name={@name}\n      open={@open?}\n      phx-mounted={JS.ignore_attributes(\"open\")}\n      data-slot=\"accordion-item\"\n      data-value={@value}\n      class={\n        cn([\n          \"border-b last:border-b-0 [&[open]>summary>svg[data-mark=chevron]]:rotate-180 [&[open]>summary>svg[data-mark=plus]]:rotate-45\",\n          @variant == \"separate\" &&\n            \"mb-2 rounded-lg border bg-card px-4 text-card-foreground shadow-xs last:mb-0 last:border-b\",\n          @class\n        ])\n      }\n      {@rest}\n    >\n      {render_slot(@inner_block)}\n    <\/details>\n    \"\"\"\n  end\n\n  defp derived_id(nil, _value), do: nil\n\n  defp derived_id(group, value) do\n    slug = String.replace(value, ~r/[^\\w-]+/u, \"_\")\n    \"#{group}-#{slug}\"\n  end\n\n  ## Trigger\n\n  attr :class, :any, default: nil\n  attr :rest, :global\n\n  attr :icon, :string,\n    default: \"chevron\",\n    values: ~w(chevron plus none),\n    doc:\n      \"The mark at the end: a `chevron` that turns over, a `plus` that turns to a cross, or none.\"\n\n  slot :inner_block, required: true, doc: \"The heading text. The mark follows it.\"\n\n  def accordion_trigger(assigns) do\n    ~H\"\"\"\n    <summary\n      data-slot=\"accordion-trigger\"\n      class={\n        cn([\n          \"flex flex-1 cursor-pointer list-none items-start justify-between gap-4 rounded-md py-4 \" <>\n            \"text-start text-sm font-medium transition-colors hover:underline \" <>\n            \"[&::-webkit-details-marker]:hidden\",\n          @class\n        ])\n      }\n      {@rest}\n    >\n      {render_slot(@inner_block)}\n      <.icon\n        :if={@icon != \"none\"}\n        name={if @icon == \"plus\", do: \"plus\", else: \"chevron-down\"}\n        data-mark={@icon}\n        class=\"pointer-events-none size-4 shrink-0 translate-y-0.5 text-muted-foreground transition-transform duration-(--motion-base) ease-enter\"\n      />\n    <\/summary>\n    \"\"\"\n  end\n\n  ## Content\n\n  attr :class, :any, default: nil, doc: \"Merged onto the padded inner element.\"\n  attr :rest, :global\n  slot :inner_block, required: true\n\n  def accordion_content(assigns) do\n    ~H\"\"\"\n    <div data-slot=\"accordion-content\" class=\"overflow-hidden text-sm\" {@rest}>\n      <div class={cn([\"pt-0 pb-4\", @class])}>{render_slot(@inner_block)}<\/div>\n    <\/div>\n    \"\"\"\n  end\nend\n",["a","file"],"accordion.ex",["a","name"],"accordion.ex"],["a","id"],"install-source",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"defmodule MyAppWeb.AccordionCard do\n  use MyAppWeb, :live_component\n\n  import MyAppWeb.Components.UI.Accordion\n  import MyAppWeb.Components.UI.Card\n\n  def render(assigns) do\n    ~H\"\"\"\n    <div id={@id} class=\"w-full max-w-md p-6\">\n      <.card>\n        <.card_header>\n          <.card_title>Subscription and billing<\/.card_title>\n          <.card_description>Answers about your plan.<\/.card_description>\n        <\/.card_header>\n        <.card_content>\n          <.accordion :let={a} id=\"accordion-card\" value=\"plans\">\n            <.accordion_item {a} value=\"plans\">\n              <.accordion_trigger>\n                What plans do you offer?\n              <\/.accordion_trigger>\n              <.accordion_content>\n                Starter for one branch, Team for up to ten and Business for more.\n              <\/.accordion_content>\n            <\/.accordion_item>\n            <.accordion_item {a} value=\"change\">\n              <.accordion_trigger>Can I change my plan?<\/.accordion_trigger>\n              <.accordion_content>\n                At any time. The difference is added to your next bill.\n              <\/.accordion_content>\n            <\/.accordion_item>\n            <.accordion_item {a} value=\"cancel\">\n              <.accordion_trigger>How do I cancel?<\/.accordion_trigger>\n              <.accordion_content>\n                From billing settings. You keep access until the period ends.\n              <\/.accordion_content>\n            <\/.accordion_item>\n          <\/.accordion>\n        <\/.card_content>\n      <\/.card>\n    <\/div>\n    \"\"\"\n  end\nend\n",["a","file"],"card.ex",["a","name"],"Ndani ya kadi"],["a","id"],"code-card",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl accordionCard() {\n\t{{ props := ui.AccordionProps{ID: \"accordion-card\", Value: \"plans\"} }}\n\t{{ grp := props.Group() }}\n\t<div id=\"example\" class=\"w-full max-w-md p-6\">\n\t\t@ui.Card(ui.CardProps{}) {\n\t\t\t@ui.CardHeader(ui.PartProps{}) {\n\t\t\t\t@ui.CardTitle(ui.CardTitleProps{}) {\n\t\t\t\t\tSubscription and billing\n\t\t\t\t}\n\t\t\t\t@ui.CardDescription(ui.PartProps{}) {\n\t\t\t\t\tAnswers about your plan.\n\t\t\t\t}\n\t\t\t}\n\t\t\t@ui.CardContent(ui.PartProps{}) {\n\t\t\t\t@ui.Accordion(props) {\n\t\t\t\t\t@ui.AccordionItem(ui.AccordionItemProps{AccordionGroup: grp, Value: \"plans\"}) {\n\t\t\t\t\t\t@ui.AccordionTrigger(ui.AccordionTriggerProps{}) {\n\t\t\t\t\t\t\tWhat plans do you offer?\n\t\t\t\t\t\t}\n\t\t\t\t\t\t@ui.AccordionContent(ui.PartProps{}) {\n\t\t\t\t\t\t\tStarter for one branch, Team for up to ten and Business for more.\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t\t@ui.AccordionItem(ui.AccordionItemProps{AccordionGroup: grp, Value: \"change\"}) {\n\t\t\t\t\t\t@ui.AccordionTrigger(ui.AccordionTriggerProps{}) {\n\t\t\t\t\t\t\tCan I change my plan?\n\t\t\t\t\t\t}\n\t\t\t\t\t\t@ui.AccordionContent(ui.PartProps{}) {\n\t\t\t\t\t\t\tAt any time. The difference is added to your next bill.\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t\t@ui.AccordionItem(ui.AccordionItemProps{AccordionGroup: grp, Value: \"cancel\"}) {\n\t\t\t\t\t\t@ui.AccordionTrigger(ui.AccordionTriggerProps{}) {\n\t\t\t\t\t\t\tHow do I cancel?\n\t\t\t\t\t\t}\n\t\t\t\t\t\t@ui.AccordionContent(ui.PartProps{}) {\n\t\t\t\t\t\t\tFrom billing settings. You keep access until the period ends.\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t<\/div>\n}\n",["a","file"],"card.templ",["a","lang"],"templ",["a","name"],"Ndani ya kadi"],["a","id"],"go-card",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"defmodule MyAppWeb.AccordionBorders do\n  use MyAppWeb, :live_component\n\n  import MyAppWeb.Components.UI.Accordion\n\n  def render(assigns) do\n    ~H\"\"\"\n    <div id={@id} class=\"w-full max-w-lg p-6\">\n      <.accordion :let={a} id=\"accordion-borders\" value=\"billing\" class=\"rounded-lg border\">\n        <.accordion_item {a} value=\"billing\" class=\"px-4\">\n          <.accordion_trigger>How does billing work?<\/.accordion_trigger>\n          <.accordion_content>\n            You are billed on the first of each month for the seats you used.\n          <\/.accordion_content>\n        <\/.accordion_item>\n        <.accordion_item {a} value=\"security\" class=\"px-4\">\n          <.accordion_trigger>Is my data safe?<\/.accordion_trigger>\n          <.accordion_content>\n            Data is encrypted on the way and at rest, and backed up every night.\n          <\/.accordion_content>\n        <\/.accordion_item>\n        <.accordion_item {a} value=\"tools\" class=\"px-4\">\n          <.accordion_trigger>\n            Which tools does it connect to?\n          <\/.accordion_trigger>\n          <.accordion_content>\n            Calendars, email and mobile money, each switched on from the settings.\n          <\/.accordion_content>\n        <\/.accordion_item>\n      <\/.accordion>\n    <\/div>\n    \"\"\"\n  end\nend\n",["a","file"],"borders.ex",["a","name"],"Na mipaka"],["a","id"],"code-borders",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl accordionBorders() {\n\t{{ props := ui.AccordionProps{ID: \"accordion-borders\", Value: \"billing\", Class: \"rounded-lg border\"} }}\n\t{{ grp := props.Group() }}\n\t<div id=\"example\" class=\"w-full max-w-lg p-6\">\n\t\t@ui.Accordion(props) {\n\t\t\t@ui.AccordionItem(ui.AccordionItemProps{AccordionGroup: grp, Value: \"billing\", Class: \"px-4\"}) {\n\t\t\t\t@ui.AccordionTrigger(ui.AccordionTriggerProps{}) {\n\t\t\t\t\tHow does billing work?\n\t\t\t\t}\n\t\t\t\t@ui.AccordionContent(ui.PartProps{}) {\n\t\t\t\t\tYou are billed on the first of each month for the seats you used.\n\t\t\t\t}\n\t\t\t}\n\t\t\t@ui.AccordionItem(ui.AccordionItemProps{AccordionGroup: grp, Value: \"security\", Class: \"px-4\"}) {\n\t\t\t\t@ui.AccordionTrigger(ui.AccordionTriggerProps{}) {\n\t\t\t\t\tIs my data safe?\n\t\t\t\t}\n\t\t\t\t@ui.AccordionContent(ui.PartProps{}) {\n\t\t\t\t\tData is encrypted on the way and at rest, and backed up every night.\n\t\t\t\t}\n\t\t\t}\n\t\t\t@ui.AccordionItem(ui.AccordionItemProps{AccordionGroup: grp, Value: \"tools\", Class: \"px-4\"}) {\n\t\t\t\t@ui.AccordionTrigger(ui.AccordionTriggerProps{}) {\n\t\t\t\t\tWhich tools does it connect to?\n\t\t\t\t}\n\t\t\t\t@ui.AccordionContent(ui.PartProps{}) {\n\t\t\t\t\tCalendars, email and mobile money, each switched on from the settings.\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t<\/div>\n}\n",["a","file"],"borders.templ",["a","lang"],"templ",["a","name"],"Na mipaka"],["a","id"],"go-borders",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"defmodule MyAppWeb.AccordionMultiple do\n  use MyAppWeb, :live_component\n\n  import MyAppWeb.Components.UI.Accordion\n\n  def render(assigns) do\n    ~H\"\"\"\n    <div id={@id} class=\"p-6\">\n      <.accordion\n        :let={a}\n        id=\"accordion-multiple\"\n        type=\"multiple\"\n        value={[\"notifications\", \"privacy\"]}\n        class=\"w-full max-w-lg\"\n      >\n        <.accordion_item {a} value=\"notifications\">\n          <.accordion_trigger>Notifications<\/.accordion_trigger>\n          <.accordion_content>\n            Choose which events send you an email or an SMS.\n          <\/.accordion_content>\n        <\/.accordion_item>\n        <.accordion_item {a} value=\"privacy\">\n          <.accordion_trigger>Privacy<\/.accordion_trigger>\n          <.accordion_content>\n            Decide who can see your name and your activity.\n          <\/.accordion_content>\n        <\/.accordion_item>\n        <.accordion_item {a} value=\"language\">\n          <.accordion_trigger>Language<\/.accordion_trigger>\n          <.accordion_content>\n            Switch the app between English and Kiswahili.\n          <\/.accordion_content>\n        <\/.accordion_item>\n      <\/.accordion>\n    <\/div>\n    \"\"\"\n  end\nend\n",["a","file"],"multiple.ex",["a","name"],"Kadhaa zimefunguliwa kwa wakati mmoja"],["a","id"],"code-multiple",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl accordionMultiple() {\n\t{{ props := ui.AccordionProps{ID: \"accordion-multiple\", Type: \"multiple\", Values: []string{\"notifications\", \"privacy\"}, Class: \"w-full max-w-lg\"} }}\n\t{{ grp := props.Group() }}\n\t<div id=\"example\" class=\"p-6\">\n\t\t@ui.Accordion(props) {\n\t\t\t@ui.AccordionItem(ui.AccordionItemProps{AccordionGroup: grp, Value: \"notifications\"}) {\n\t\t\t\t@ui.AccordionTrigger(ui.AccordionTriggerProps{}) {\n\t\t\t\t\tNotifications\n\t\t\t\t}\n\t\t\t\t@ui.AccordionContent(ui.PartProps{}) {\n\t\t\t\t\tChoose which events send you an email or an SMS.\n\t\t\t\t}\n\t\t\t}\n\t\t\t@ui.AccordionItem(ui.AccordionItemProps{AccordionGroup: grp, Value: \"privacy\"}) {\n\t\t\t\t@ui.AccordionTrigger(ui.AccordionTriggerProps{}) {\n\t\t\t\t\tPrivacy\n\t\t\t\t}\n\t\t\t\t@ui.AccordionContent(ui.PartProps{}) {\n\t\t\t\t\tDecide who can see your name and your activity.\n\t\t\t\t}\n\t\t\t}\n\t\t\t@ui.AccordionItem(ui.AccordionItemProps{AccordionGroup: grp, Value: \"language\"}) {\n\t\t\t\t@ui.AccordionTrigger(ui.AccordionTriggerProps{}) {\n\t\t\t\t\tLanguage\n\t\t\t\t}\n\t\t\t\t@ui.AccordionContent(ui.PartProps{}) {\n\t\t\t\t\tSwitch the app between English and Kiswahili.\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t<\/div>\n}\n",["a","file"],"multiple.templ",["a","lang"],"templ",["a","name"],"Kadhaa zimefunguliwa kwa wakati mmoja"],["a","id"],"go-multiple",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"defmodule MyAppWeb.AccordionDisabled do\n  use MyAppWeb, :live_component\n\n  import MyAppWeb.Components.UI.Accordion\n\n  def render(assigns) do\n    ~H\"\"\"\n    <div id={@id} class=\"w-full max-w-lg p-6\">\n      <.accordion :let={a} id=\"accordion-disabled\">\n        <.accordion_item {a} value=\"history\">\n          <.accordion_trigger>Can I see my past orders?<\/.accordion_trigger>\n          <.accordion_content>\n            Yes. Every order from the last two years is in your account.\n          <\/.accordion_content>\n        <\/.accordion_item>\n        <.accordion_item {a} value=\"premium\" inert>\n          <.accordion_trigger aria-disabled=\"true\" class=\"pointer-events-none opacity-50\">\n            Premium reports (not in your plan)\n          <\/.accordion_trigger>\n          <.accordion_content>Upgrade to read them.<\/.accordion_content>\n        <\/.accordion_item>\n        <.accordion_item {a} value=\"email\">\n          <.accordion_trigger>\n            How do I change my email address?\n          <\/.accordion_trigger>\n          <.accordion_content>\n            Open your profile, type the new address and confirm the message we send there.\n          <\/.accordion_content>\n        <\/.accordion_item>\n      <\/.accordion>\n    <\/div>\n    \"\"\"\n  end\nend\n",["a","file"],"disabled.ex",["a","name"],"Kipengee kilichozimwa"],["a","id"],"code-disabled",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl accordionDisabled() {\n\t{{ props := ui.AccordionProps{ID: \"accordion-disabled\"} }}\n\t{{ grp := props.Group() }}\n\t<div id=\"example\" class=\"w-full max-w-lg p-6\">\n\t\t@ui.Accordion(props) {\n\t\t\t@ui.AccordionItem(ui.AccordionItemProps{AccordionGroup: grp, Value: \"history\"}) {\n\t\t\t\t@ui.AccordionTrigger(ui.AccordionTriggerProps{}) {\n\t\t\t\t\tCan I see my past orders?\n\t\t\t\t}\n\t\t\t\t@ui.AccordionContent(ui.PartProps{}) {\n\t\t\t\t\tYes. Every order from the last two years is in your account.\n\t\t\t\t}\n\t\t\t}\n\t\t\t@ui.AccordionItem(ui.AccordionItemProps{AccordionGroup: grp, Value: \"premium\", Attrs: templ.Attributes{\"inert\": true}}) {\n\t\t\t\t@ui.AccordionTrigger(ui.AccordionTriggerProps{\n\t\t\t\t\tClass: \"pointer-events-none opacity-50\",\n\t\t\t\t\tAttrs: templ.Attributes{\"aria-disabled\": \"true\"},\n\t\t\t\t}) {\n\t\t\t\t\tPremium reports (not in your plan)\n\t\t\t\t}\n\t\t\t\t@ui.AccordionContent(ui.PartProps{}) {\n\t\t\t\t\tUpgrade to read them.\n\t\t\t\t}\n\t\t\t}\n\t\t\t@ui.AccordionItem(ui.AccordionItemProps{AccordionGroup: grp, Value: \"email\"}) {\n\t\t\t\t@ui.AccordionTrigger(ui.AccordionTriggerProps{}) {\n\t\t\t\t\tHow do I change my email address?\n\t\t\t\t}\n\t\t\t\t@ui.AccordionContent(ui.PartProps{}) {\n\t\t\t\t\tOpen your profile, type the new address and confirm the message we send there.\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t<\/div>\n}\n",["a","file"],"disabled.templ",["a","lang"],"templ",["a","name"],"Kipengee kilichozimwa"],["a","id"],"go-disabled",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"defmodule MyAppWeb.AccordionServerValue do\n  use MyAppWeb, :live_component\n\n  import MyAppWeb.Components.UI.Accordion\n  import MyAppWeb.Components.UI.Button\n\n  def mount(socket), do: {:ok, assign(socket, tick: 0, open: \"delivery\")}\n\n  def handle_event(\"open\", %{\"item\" => item}, socket), do: {:noreply, assign(socket, :open, item)}\n  def handle_event(\"close-all\", _params, socket), do: {:noreply, assign(socket, :open, nil)}\n\n  def render(assigns) do\n    ~H\"\"\"\n    <div id={@id} class=\"flex flex-col items-start gap-4 p-6\">\n      <div class=\"flex flex-wrap gap-2\">\n        <.button\n          id=\"accordion-open-returns\"\n          variant=\"outline\"\n          size=\"sm\"\n          phx-click=\"open\"\n          phx-value-item=\"returns\"\n          phx-target={@myself}\n        >\n          Open returns\n        <\/.button>\n        <.button\n          id=\"accordion-open-support\"\n          variant=\"outline\"\n          size=\"sm\"\n          phx-click=\"open\"\n          phx-value-item=\"support\"\n          phx-target={@myself}\n        >\n          Open support\n        <\/.button>\n        <.button\n          id=\"accordion-close-all\"\n          variant=\"ghost\"\n          size=\"sm\"\n          phx-click=\"close-all\"\n          phx-target={@myself}\n        >\n          Close all\n        <\/.button>\n      <\/div>\n      <p id=\"accordion-server-state\" class=\"text-sm text-muted-foreground\">\n        {if @open,\n          do: gettext(\"The server opens: %{item}\", item: @open),\n          else: \"The server opens nothing.\"}\n      <\/p>\n      <.accordion :let={a} id=\"accordion-server\" type=\"single\" value={@open} class=\"w-full max-w-lg\">\n        <.accordion_item {a} value=\"delivery\">\n          <.accordion_trigger>\n            How long does delivery take?\n          <\/.accordion_trigger>\n          <.accordion_content>\n            Orders arrive within 3 to 5 working days. You get a tracking link by SMS the day your order ships.\n          <\/.accordion_content>\n        <\/.accordion_item>\n        <.accordion_item {a} value=\"returns\">\n          <.accordion_trigger>Can I return an item?<\/.accordion_trigger>\n          <.accordion_content>\n            Yes. You can return anything you have not used within 30 days, and we refund the full price.\n          <\/.accordion_content>\n        <\/.accordion_item>\n        <.accordion_item {a} value=\"support\">\n          <.accordion_trigger>How do I reach support?<\/.accordion_trigger>\n          <.accordion_content>\n            Write to the support team from your account, or call us on weekdays between 8:00 and 17:00.\n          <\/.accordion_content>\n        <\/.accordion_item>\n      <\/.accordion>\n    <\/div>\n    \"\"\"\n  end\nend\n",["a","file"],"server_value.ex",["a","name"],"Limefunguliwa na seva"],["a","id"],"code-server_value",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"fmt\"\n\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openAccordionServerValue() Example { return &accordionServerValue{open: \"delivery\"} }\n\ntype accordionServerValue struct {\n\topen string\n}\n\nfunc (a *accordionServerValue) handle(e *Event) {\n\tswitch e.Name {\n\tcase \"open\":\n\t\ta.open = e.get(\"item\")\n\tcase \"close-all\":\n\t\ta.open = \"\"\n\t}\n}\n\ntempl (a *accordionServerValue) view() {\n\t{{ props := ui.AccordionProps{ID: \"accordion-server\", Type: \"single\", Value: a.open, Class: \"w-full max-w-lg\"} }}\n\t{{ grp := props.Group() }}\n\t<div id=\"example\" class=\"flex flex-col items-start gap-4 p-6\">\n\t\t<div class=\"flex flex-wrap gap-2\">\n\t\t\t@ui.Button(ui.ButtonProps{\n\t\t\t\tID:      \"accordion-open-returns\",\n\t\t\t\tVariant: \"outline\",\n\t\t\t\tSize:    \"sm\",\n\t\t\t\tAttrs:   moja.Attrs(moja.OnClick(moja.Post(\"open\")), templ.Attributes{\"phx-value-item\": \"returns\"}),\n\t\t\t}) {\n\t\t\t\tOpen returns\n\t\t\t}\n\t\t\t@ui.Button(ui.ButtonProps{\n\t\t\t\tID:      \"accordion-open-support\",\n\t\t\t\tVariant: \"outline\",\n\t\t\t\tSize:    \"sm\",\n\t\t\t\tAttrs:   moja.Attrs(moja.OnClick(moja.Post(\"open\")), templ.Attributes{\"phx-value-item\": \"support\"}),\n\t\t\t}) {\n\t\t\t\tOpen support\n\t\t\t}\n\t\t\t@ui.Button(ui.ButtonProps{\n\t\t\t\tID:      \"accordion-close-all\",\n\t\t\t\tVariant: \"ghost\",\n\t\t\t\tSize:    \"sm\",\n\t\t\t\tAttrs:   moja.OnClick(moja.Post(\"close-all\")),\n\t\t\t}) {\n\t\t\t\tClose all\n\t\t\t}\n\t\t<\/div>\n\t\t<p id=\"accordion-server-state\" class=\"text-sm text-muted-foreground\">\n\t\t\tif a.open != \"\" {\n\t\t\t\t{ fmt.Sprintf(\"The server opens: %v\", a.open) }\n\t\t\t} else {\n\t\t\t\tThe server opens nothing.\n\t\t\t}\n\t\t<\/p>\n\t\t@ui.Accordion(props) {\n\t\t\t@ui.AccordionItem(ui.AccordionItemProps{AccordionGroup: grp, Value: \"delivery\"}) {\n\t\t\t\t@ui.AccordionTrigger(ui.AccordionTriggerProps{}) {\n\t\t\t\t\tHow long does delivery take?\n\t\t\t\t}\n\t\t\t\t@ui.AccordionContent(ui.PartProps{}) {\n\t\t\t\t\tOrders arrive within 3 to 5 working days. You get a tracking link by SMS the day your order ships.\n\t\t\t\t}\n\t\t\t}\n\t\t\t@ui.AccordionItem(ui.AccordionItemProps{AccordionGroup: grp, Value: \"returns\"}) {\n\t\t\t\t@ui.AccordionTrigger(ui.AccordionTriggerProps{}) {\n\t\t\t\t\tCan I return an item?\n\t\t\t\t}\n\t\t\t\t@ui.AccordionContent(ui.PartProps{}) {\n\t\t\t\t\tYes. You can return anything you have not used within 30 days, and we refund the full price.\n\t\t\t\t}\n\t\t\t}\n\t\t\t@ui.AccordionItem(ui.AccordionItemProps{AccordionGroup: grp, Value: \"support\"}) {\n\t\t\t\t@ui.AccordionTrigger(ui.AccordionTriggerProps{}) {\n\t\t\t\t\tHow do I reach support?\n\t\t\t\t}\n\t\t\t\t@ui.AccordionContent(ui.PartProps{}) {\n\t\t\t\t\tWrite to the support team from your account, or call us on weekdays between 8:00 and 17:00.\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t<\/div>\n}\n",["a","file"],"server_value.templ",["a","lang"],"templ",["a","name"],"Limefunguliwa na seva"],["a","id"],"go-server_value",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"defmodule MyAppWeb.AccordionRtl do\n  use MyAppWeb, :live_component\n\n  import MyAppWeb.Components.UI.Accordion\n\n  def render(assigns) do\n    ~H\"\"\"\n    <div id={@id} dir=\"rtl\" class=\"w-full max-w-lg p-6\">\n      <.accordion :let={a} id=\"accordion-rtl\" value=\"reset\">\n        <.accordion_item {a} value=\"reset\">\n          <.accordion_trigger>\n            How do I reset my password?\n          <\/.accordion_trigger>\n          <.accordion_content>\n            {\"Press \\\"Forgot password\\\" and follow the link we email you.\"}\n          <\/.accordion_content>\n        <\/.accordion_item>\n        <.accordion_item {a} value=\"pay\">\n          <.accordion_trigger>How can I pay?<\/.accordion_trigger>\n          <.accordion_content>\n            By mobile money, bank card or bank transfer.\n          <\/.accordion_content>\n        <\/.accordion_item>\n      <\/.accordion>\n    <\/div>\n    \"\"\"\n  end\nend\n",["a","file"],"rtl.ex",["a","name"],"Kulia kwenda kushoto"],["a","id"],"code-rtl",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl accordionRTL() {\n\t{{ props := ui.AccordionProps{ID: \"accordion-rtl\", Value: \"reset\"} }}\n\t{{ grp := props.Group() }}\n\t<div id=\"example\" dir=\"rtl\" class=\"w-full max-w-lg p-6\">\n\t\t@ui.Accordion(props) {\n\t\t\t@ui.AccordionItem(ui.AccordionItemProps{AccordionGroup: grp, Value: \"reset\"}) {\n\t\t\t\t@ui.AccordionTrigger(ui.AccordionTriggerProps{}) {\n\t\t\t\t\tHow do I reset my password?\n\t\t\t\t}\n\t\t\t\t@ui.AccordionContent(ui.PartProps{}) {\n\t\t\t\t\t{ `Press \"Forgot password\" and follow the link we email you.` }\n\t\t\t\t}\n\t\t\t}\n\t\t\t@ui.AccordionItem(ui.AccordionItemProps{AccordionGroup: grp, Value: \"pay\"}) {\n\t\t\t\t@ui.AccordionTrigger(ui.AccordionTriggerProps{}) {\n\t\t\t\t\tHow can I pay?\n\t\t\t\t}\n\t\t\t\t@ui.AccordionContent(ui.PartProps{}) {\n\t\t\t\t\tBy mobile money, bank card or bank transfer.\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t<\/div>\n}\n",["a","file"],"rtl.templ",["a","lang"],"templ",["a","name"],"Kulia kwenda kushoto"],["a","id"],"go-rtl",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"defmodule MyAppWeb.AccordionTick do\n  use MyAppWeb, :live_component\n\n  import MyAppWeb.Components.UI.Accordion\n\n  def render(assigns) do\n    ~H\"\"\"\n    <div id={@id} class=\"p-6\" data-tick={@tick}>\n      <.accordion :let={a} id=\"accordion-tick\" type=\"single\" class=\"w-full max-w-lg\">\n        <.accordion_item {a} value=\"counter\">\n          <.accordion_trigger>\n            A counter the server updates\n          <\/.accordion_trigger>\n          <.accordion_content>\n            <p id=\"accordion-tick-count\">\n              {gettext(\"Server updates: %{count}\", count: @tick)}\n            <\/p>\n          <\/.accordion_content>\n        <\/.accordion_item>\n        <.accordion_item {a} value=\"static\">\n          <.accordion_trigger>\n            A section that never changes\n          <\/.accordion_trigger>\n          <.accordion_content>\n            Open this one: the first closes by itself.\n          <\/.accordion_content>\n        <\/.accordion_item>\n      <\/.accordion>\n    <\/div>\n    \"\"\"\n  end\nend\n",["a","file"],"tick.ex",["a","name"],"Hubaki wazi seva ikisasisha"],["a","id"],"code-tick",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"fmt\"\n\t\"strconv\"\n\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openAccordionTick() Example { return &accordionTick{} }\n\ntype accordionTick struct{ count int }\n\nfunc (a *accordionTick) tick(n int) { a.count = n }\n\ntempl (a *accordionTick) view() {\n\t{{ props := ui.AccordionProps{ID: \"accordion-tick\", Type: \"single\", Class: \"w-full max-w-lg\"} }}\n\t{{ grp := props.Group() }}\n\t<div id=\"example\" class=\"p-6\" data-tick={ strconv.Itoa(a.count) }>\n\t\t@ui.Accordion(props) {\n\t\t\t@ui.AccordionItem(ui.AccordionItemProps{AccordionGroup: grp, Value: \"counter\"}) {\n\t\t\t\t@ui.AccordionTrigger(ui.AccordionTriggerProps{}) {\n\t\t\t\t\tA counter the server updates\n\t\t\t\t}\n\t\t\t\t@ui.AccordionContent(ui.PartProps{}) {\n\t\t\t\t\t<p id=\"accordion-tick-count\">\n\t\t\t\t\t\t{ fmt.Sprintf(\"Server updates: %v\", a.count) }\n\t\t\t\t\t<\/p>\n\t\t\t\t}\n\t\t\t}\n\t\t\t@ui.AccordionItem(ui.AccordionItemProps{AccordionGroup: grp, Value: \"static\"}) {\n\t\t\t\t@ui.AccordionTrigger(ui.AccordionTriggerProps{}) {\n\t\t\t\t\tA section that never changes\n\t\t\t\t}\n\t\t\t\t@ui.AccordionContent(ui.PartProps{}) {\n\t\t\t\t\tOpen this one: the first closes by itself.\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t<\/div>\n}\n",["a","file"],"tick.templ",["a","lang"],"templ",["a","name"],"Hubaki wazi seva ikisasisha"],["a","id"],"go-tick",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"defmodule MyAppWeb.AccordionSeparate do\n  use MyAppWeb, :live_component\n\n  import MyAppWeb.Components.UI.Accordion\n\n  @impl true\n  def render(assigns) do\n    ~H\"\"\"\n    <div id={@id} class=\"w-full max-w-lg p-6\">\n      <.accordion :let={a} id=\"accordion-separate\" value=\"billing\" variant=\"separate\">\n        <.accordion_item {a} value=\"billing\">\n          <.accordion_trigger icon=\"plus\">\n            How does billing work?\n          <\/.accordion_trigger>\n          <.accordion_content>\n            You are billed on the first of each month for the seats you used.\n          <\/.accordion_content>\n        <\/.accordion_item>\n        <.accordion_item {a} value=\"security\">\n          <.accordion_trigger icon=\"plus\">\n            Is my data safe?\n          <\/.accordion_trigger>\n          <.accordion_content>\n            Data is encrypted on the way and at rest, and backed up every night.\n          <\/.accordion_content>\n        <\/.accordion_item>\n      <\/.accordion>\n    <\/div>\n    \"\"\"\n  end\nend\n",["a","file"],"separate.ex",["a","name"],"Visanduku tofauti"],["a","id"],"code-separate",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl accordionSeparate() {\n\t{{ props := ui.AccordionProps{ID: \"accordion-separate\", Value: \"billing\", Variant: \"separate\"} }}\n\t{{ grp := props.Group() }}\n\t<div id=\"example\" class=\"w-full max-w-lg p-6\">\n\t\t@ui.Accordion(props) {\n\t\t\t@ui.AccordionItem(ui.AccordionItemProps{AccordionGroup: grp, Value: \"billing\"}) {\n\t\t\t\t@ui.AccordionTrigger(ui.AccordionTriggerProps{Icon: \"plus\"}) {\n\t\t\t\t\tHow does billing work?\n\t\t\t\t}\n\t\t\t\t@ui.AccordionContent(ui.PartProps{}) {\n\t\t\t\t\tYou are billed on the first of each month for the seats you used.\n\t\t\t\t}\n\t\t\t}\n\t\t\t@ui.AccordionItem(ui.AccordionItemProps{AccordionGroup: grp, Value: \"security\"}) {\n\t\t\t\t@ui.AccordionTrigger(ui.AccordionTriggerProps{Icon: \"plus\"}) {\n\t\t\t\t\tIs my data safe?\n\t\t\t\t}\n\t\t\t\t@ui.AccordionContent(ui.PartProps{}) {\n\t\t\t\t\tData is encrypted on the way and at rest, and backed up every night.\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t<\/div>\n}\n",["a","file"],"separate.templ",["a","lang"],"templ",["a","name"],"Visanduku tofauti"],["a","id"],"go-separate",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]]],"paths":[["/components/accordion",["m","name","accordion"]]],"own":false,"view":["a","Elixir.MojaUIDocs.Static.Page"]},"locale":"sw","bar":"<aside phx-r id=\"site-theme-bar\" aria-label=\"Mandhari inayojaribiwa\" class=\"fixed inset-x-0 bottom-4 z-50 mx-auto flex w-fit max-w-[calc(100vw-2rem)] items-center gap-2 rounded-lg border bg-popover py-1.5 ps-4 pe-1.5 text-sm text-popover-foreground shadow-lg [body:has(#theme-builder)_&]:hidden\">\n  <span class=\"truncate\">Unajaribu mandhari kwenye tovuti hii.<\/span>\n  <a phx-r href=\"/mojaui/sw/themes/?preset=\u0001\" class=\"inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5\" data-slot=\"button\" data-size=\"sm\" data-variant=\"ghost\">\n  \n    Ibadilishe\n  \n<\/a>\n  <form phx-r action=\"/mojaui/theme/stop\" method=\"post\" onsubmit=\"this.elements.to.value = location.pathname\">\n  \n  <input name=\"_csrf_token\" type=\"hidden\" hidden value=\"Nyc7JiBiSCB8BxQ2Ag50b2MQHBtqKGgKvbccRVpn13uXzQ3_QelC3MYG\">\n  \n  <input phx-r type=\"hidden\" name=\"to\" value=\"/\">\n  <button phx-r type=\"submit\" class=\"inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) bg-primary text-primary-foreground hover:bg-primary/90 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5\" data-slot=\"button\" data-variant=\"default\" data-size=\"sm\">\n  Rudi kwenye kawaida\n<\/button>\n\n<\/form>\n<\/aside>","shared":[],"recorded":[["Elixir.MojaUIDocs.Examples","for_component/1",["accordion"],["l",["m",["a","module"],["a","Elixir.MojaUI.Examples.Accordion.Basic"],["a","name"],"basic",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Accordion.Borders"],["a","name"],"borders",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Accordion.Card"],["a","name"],"card",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Accordion.Disabled"],["a","name"],"disabled",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Accordion.Multiple"],["a","name"],"multiple",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Accordion.Rtl"],["a","name"],"rtl",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Accordion.Separate"],["a","name"],"separate",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Accordion.ServerValue"],["a","name"],"server_value",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Accordion.Tick"],["a","name"],"tick",["a","source"],""]]]]}</script></body>
 </html>

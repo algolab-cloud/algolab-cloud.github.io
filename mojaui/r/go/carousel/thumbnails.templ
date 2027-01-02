@@ -1,0 +1,38 @@
+package main
+
+import (
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+templ carouselThumbnails() {
+	<div id="example" class="w-full max-w-md p-6">
+		@ui.Carousel(ui.CarouselProps{
+			ID:     "carousel-thumbnails",
+			Label:  "Photos with small pictures",
+			Align:  "center",
+			Effect: "scale",
+			Class:  "[--per-view:1.5]",
+		}) {
+			@ui.CarouselContent(ui.PartProps{}) {
+				for n := 1; n <= 5; n++ {
+					@ui.CarouselItem(ui.CarouselItemProps{}) {
+						<div class="flex aspect-video items-center justify-center rounded-xl border bg-card text-card-foreground shadow-sm">
+							<span class="text-4xl font-semibold">{ strconv.Itoa(n) }</span>
+						</div>
+					}
+				}
+			}
+			@ui.CarouselThumbnails(ui.CarouselThumbnailsProps{}) {
+				for n := 1; n <= 5; n++ {
+					@ui.CarouselThumbnail(ui.CarouselThumbnailProps{Index: n - 1, Hover: "grow", Class: "size-10"}) {
+						<span class="flex size-full items-center justify-center bg-card text-sm font-medium">
+							{ strconv.Itoa(n) }
+						</span>
+					}
+				}
+			}
+		}
+	</div>
+}

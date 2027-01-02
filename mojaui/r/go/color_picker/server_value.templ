@@ -1,0 +1,57 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openColorPickerServerValue() Example { return &colorPickerServerValue{value: "#1d5c8a"} }
+
+type colorPickerServerValue struct {
+	value   string
+	answers int
+}
+
+func (c *colorPickerServerValue) handle(e *Event) {
+	switch e.Name {
+	case "change":
+		c.answers++
+		val := e.get("brand")
+		if ui.ColorValid(val) && ui.ColorContrast(val, "#ffffff") >= 4.5 {
+			c.value = val
+		}
+	case "set":
+		c.value = e.get("to")
+	}
+}
+
+templ (c *colorPickerServerValue) view() {
+	<div id="example" class="grid gap-4">
+		<form id="example-form" { moja.On("change", moja.Post("change"))... }>
+			@ui.ColorPicker(ui.ColorPickerProps{
+				Control: ui.Control{ID: "brand-colour", Name: "brand", Value: c.value},
+				Variant: "inline",
+				Formats: []string{},
+				Label:   "Colour of the brand",
+				Attrs:   templ.Attributes{"data-moja-controlled": true},
+			})
+		</form>
+		<div class="flex items-center gap-3">
+			@ui.Button(ui.ButtonProps{
+				Variant: "outline", Size: "sm",
+				Attrs: moja.Attrs(moja.OnClick(moja.Post("set")), templ.Attributes{"phx-value-to": "#1e6b3a"}),
+			}) {
+				Set green
+			}
+			<p class="text-sm text-muted-foreground">
+				On the server:
+				<code id="example-kept" class="text-foreground">{ c.value }</code>
+				<span id="example-answers" class="sr-only">{ strconv.Itoa(c.answers) }</span>
+			</p>
+		</div>
+	</div>
+}

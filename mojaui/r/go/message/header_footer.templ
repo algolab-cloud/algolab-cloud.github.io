@@ -1,0 +1,23 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ messageHeaderFooter() {
+	<div id="example" class="w-full max-w-md">
+		@ui.Message(ui.MessageProps{Align: "end"}) {
+			@ui.MessageContent(ui.PartProps{}) {
+				@ui.MessageHeader(ui.PartProps{}) {
+					Accounts · 14:05
+				}
+				@ui.Bubble(ui.BubbleProps{}) {
+					@ui.BubbleContent(ui.BubbleContentProps{}) {
+						Your statement is ready.
+					}
+				}
+				@ui.MessageFooter(ui.PartProps{}) {
+					Read
+				}
+			}
+		}
+	</div>
+}

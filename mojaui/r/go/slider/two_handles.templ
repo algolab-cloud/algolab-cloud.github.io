@@ -1,0 +1,48 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"fmt"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openSliderTwoHandles() Example { return &sliderTwoHandles{low: "20", high: "65"} }
+
+type sliderTwoHandles struct {
+	low, high string
+}
+
+func (s *sliderTwoHandles) handle(e *Event) {
+	if e.Name == "change" {
+		vals := e.all("filter[price][]")
+		if len(vals) >= 2 {
+			s.low, s.high = vals[0], vals[1]
+		}
+	}
+}
+
+templ (s *sliderTwoHandles) view() {
+	{{
+		field := ui.FieldProps{
+			ID:          "example-price",
+			Name:        "filter[price]",
+			Label:       "Price",
+			Description: fmt.Sprintf("From %v to %v thousand shillings.", s.low, s.high),
+		}
+	}}
+	<div id="example" class="w-full max-w-sm">
+		<form id="example-form" { moja.On("change", moja.Post("change"))... }>
+			@ui.Field(field) {
+				@ui.Slider(ui.SliderProps{
+					Control:     field.Control(),
+					Values:      []string{s.low, s.high},
+					Step:        5,
+					MinDistance: 10,
+				})
+			}
+		</form>
+	</div>
+}

@@ -1,0 +1,40 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ panelBasic() {
+	<div id="example" class="p-6">
+		@ui.Panel(ui.PanelProps{
+			ID:    "panel-boxed",
+			Class: "max-w-xl",
+			Header: &ui.PanelHeader{
+				Title:       "December estimate",
+				Description: "Up to 2 December",
+				Actions:     panelDetailsButton(),
+			},
+			Footer: panelText("Prices include VAT."),
+		}) {
+			@ui.Facts(ui.FactsProps{
+				Rows: []ui.FactsRow{
+					{Label: "Plan", Value: "TZS 350,000"},
+					{Label: "Calls", Value: "TZS 63,142"},
+					{Label: "Total", Content: panelBold("TZS 413,142")},
+				},
+			})
+		}
+	</div>
+}
+
+templ panelText(s string) {
+	{ s }
+}
+
+templ panelBold(s string) {
+	<b>{ s }</b>
+}
+
+templ panelDetailsButton() {
+	@ui.Button(ui.ButtonProps{Size: "sm", Variant: "outline"}) {
+		Details
+	}
+}

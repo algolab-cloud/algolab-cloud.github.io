@@ -29,10 +29,40 @@ defmodule MyAppWeb.ListStateEmpty do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ listStateEmpty() {
+	<div id="example" class="w-full p-6">
+		@ui.ListEmpty(ui.ListEmptyProps{
+			Class:       "border",
+			Icon:        "phone",
+			Title:       "No calls yet",
+			Description: "Calls to your number will show up here.",
+			Action:      listStateEmptyAction(),
+		})
+	</div>
+}
+
+templ listStateEmptyAction() {
+	@ui.Button(ui.ButtonProps{Variant: "outline"}) {
+		Make a test call
+	}
+}
+```
+
 ## Usakinishaji
 
 ```bash
 mix moja_ui.add list_state
+```
+
+Go:
+
+```bash
+go get github.com/algolab-cloud/mojaui/go@main
 ```
 
 ## Matumizi
@@ -72,6 +102,18 @@ defmodule MyAppWeb.ListStateLoading do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ listStateLoading() {
+	<div id="example" class="w-full p-6">
+		@ui.ListSkeleton(ui.ListSkeletonProps{Class: "rounded-md border"})
+	</div>
+}
+```
+
 ### Imeshindwa kupakia
 
 Upakiaji ulioshindikana wenye kitufe cha kuiomba seva tena.
@@ -101,6 +143,41 @@ defmodule MyAppWeb.ListStateError do
     """
   end
 end
+```
+
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openListStateError() Example { return &listStateError{} }
+
+type listStateError struct {
+	loading bool
+}
+
+func (l *listStateError) handle(e *Event) {
+	if e.Name == "reload" {
+		l.loading = true
+	}
+}
+
+templ (l *listStateError) view() {
+	<div id="example" class="w-full p-6">
+		<div class="rounded-md border">
+			if l.loading {
+				@ui.ListSkeleton(ui.ListSkeletonProps{Rows: 3})
+			} else {
+				@ui.ListError(ui.ListErrorProps{OnRetry: moja.Post("reload")})
+			}
+		</div>
+	</div>
+}
 ```
 
 ## Kuhusu
@@ -157,6 +234,51 @@ Hazina mpaka wake: orodha, kadi au jedwali linalozizunguka ndilo lenye mpaka. Ki
 | `label` | `string` | `nil` | maandishi yaliyofichwa. Kawaida ni "Inapakia" iliyotafsiriwa. |
 | `class` | `any` | `nil` | madarasa ya ziada. |
 | `rest` | `global` | `—` | sifa nyingine zinazopelekwa kwenye kipengee cha nje. |
+
+## Marejeo ya API (Go)
+
+### `ui.ListEmpty`
+
+`ListEmpty(p ListEmptyProps)`
+
+ListEmpty renders an icon tile, a title, an optional description and an action.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `Icon` | `string` | Icon is the name of the Icon in the tile. Defaults to "inbox". |
+| `Title` | `string` | kichwa. Kawaida ni "Hakuna kitu hapa bado" iliyotafsiriwa. |
+| `Description` | `string` | mstari chini ya kichwa. |
+| `Size` | `string` | `sm` huchukua nafasi ndogo, kwa orodha iliyo ndani ya kadi au safu wima. |
+| `Action` | `templ.Component` | kitufe chini ya maandishi, kama "Futa vichujio" au "Ongeza cha kwanza". |
+| `Class` | `string` | madarasa ya ziada. Yanaunganishwa na ya kijenzi, na yako yanashinda. |
+| `Attrs` | `templ.Attributes` | Sifa za ziada za elementi, kama `hx-get`. |
+
+### `ui.ListError`
+
+`ListError(p ListErrorProps)`
+
+ListError renders an alert message with an optional "Try again" button.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `Message` | `string` | ujumbe. Kawaida ni "Imeshindwa kupakia. Angalia mtandao kisha ujaribu tena." iliyotafsiriwa. |
+| `OnRetry` | `moja.JS` | Kinachofanyika hapo, kama `moja.Post("/save")`. |
+| `Class` | `string` | madarasa ya ziada. |
+| `Attrs` | `templ.Attributes` | Sifa za ziada za elementi, kama `hx-get`. |
+
+### `ui.ListSkeleton`
+
+`ListSkeleton(p ListSkeletonProps)`
+
+ListSkeleton renders placeholder rows with a screen-reader status label.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `Rows` | `int` | idadi ya safu za muda. |
+| `Cols` | `int` | mistari ya muda kwa kila safu. Skrini nyembamba inaonyesha miwili. |
+| `Label` | `string` | maandishi yaliyofichwa. Kawaida ni "Inapakia" iliyotafsiriwa. |
+| `Class` | `string` | madarasa ya ziada. |
+| `Attrs` | `templ.Attributes` | Sifa za ziada za elementi, kama `hx-get`. |
 
 ## Kibodi
 

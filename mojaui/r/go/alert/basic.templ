@@ -1,0 +1,24 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ alertBasic() {
+	<div id="example" class="grid w-full max-w-xl items-start gap-4 p-6">
+		@ui.Alert(ui.AlertProps{Icon: ui.Icon(ui.IconProps{Name: "circle-check"})}) {
+			@ui.AlertTitle(ui.PartProps{}) {
+				Payment received
+			}
+			@ui.AlertDescription(ui.PartProps{}) {
+				The invoice was marked as paid and a receipt was sent.
+			}
+		}
+		@ui.Alert(ui.AlertProps{Icon: ui.Icon(ui.IconProps{Name: "info"})}) {
+			@ui.AlertTitle(ui.PartProps{}) {
+				Heads up
+			}
+			@ui.AlertDescription(ui.PartProps{}) {
+				You can change the currency of an account in its settings.
+			}
+		}
+	</div>
+}

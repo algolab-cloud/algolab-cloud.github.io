@@ -1,0 +1,26 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ inputOtpPattern() {
+	<div id="example" class="flex flex-col items-center gap-6">
+		<div class="grid justify-items-center gap-2">
+			<p class="text-sm font-medium">Digits only</p>
+			@ui.InputOtp(ui.InputOtpProps{
+				Control: ui.Control{ID: "example-digits", Name: "digits"},
+				Length:  4,
+				Pattern: "digits",
+				Label:   "Digits only",
+			})
+		</div>
+		<div class="grid justify-items-center gap-2">
+			<p class="text-sm font-medium">Letters and digits</p>
+			@ui.InputOtp(ui.InputOtpProps{
+				Control: ui.Control{ID: "example-mixed", Name: "mixed"},
+				Length:  4,
+				Pattern: "alphanumeric",
+				Label:   "Letters and digits",
+			})
+		</div>
+	</div>
+}

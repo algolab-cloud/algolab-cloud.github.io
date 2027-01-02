@@ -1,0 +1,30 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ kbdInputGroup() {
+	<div id="example" class="w-full max-w-xs">
+		@ui.InputGroup(ui.InputGroupProps{}) {
+			@ui.InputGroupAddon(ui.InputGroupAddonProps{}) {
+				@ui.Icon(ui.IconProps{Name: "search"})
+			}
+			@ui.InputGroupInput(ui.InputGroupInputProps{
+				Control: ui.Control{Name: "q"},
+				Attrs: templ.Attributes{
+					"aria-label":  "Search",
+					"placeholder": "Search…",
+				},
+			})
+			@ui.InputGroupAddon(ui.InputGroupAddonProps{Align: "inline-end"}) {
+				@ui.KbdGroup(ui.PartProps{}) {
+					@ui.Kbd(ui.KbdProps{}) {
+						Ctrl
+					}
+					@ui.Kbd(ui.KbdProps{}) {
+						K
+					}
+				}
+			}
+		}
+	</div>
+}

@@ -1,0 +1,78 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"fmt"
+	"net/url"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openColorPickerForm() Example { return &colorPickerForm{} }
+
+type colorPickerForm struct {
+	colour, saved string
+	submitted     bool
+	used          url.Values
+}
+
+func (c *colorPickerForm) handle(e *Event) {
+	c.used = e.Form
+	switch e.Name {
+	case "change":
+		c.colour = e.get("shop[colour]")
+		c.saved = ""
+	case "save":
+		c.colour = e.get("shop[colour]")
+		c.submitted = true
+		if ui.ColorValid(c.colour) && ui.ColorContrast(c.colour, "#ffffff") >= 4.5 {
+			c.saved = ui.ColorToHex(c.colour)
+		} else {
+			c.saved = ""
+		}
+	}
+}
+
+templ (c *colorPickerForm) view() {
+	{{
+		field := ui.FieldProps{
+			ID:          "shop_colour",
+			Name:        "shop[colour]",
+			Value:       c.colour,
+			Label:       "Colour of the shop",
+			Description: "Your name stands on it in white.",
+		}
+		if c.submitted || moja.Used(c.used, "shop[colour]") {
+			if !ui.ColorValid(c.colour) {
+				field.Errors = []string{"can't be blank"}
+			} else if ui.ColorContrast(c.colour, "#ffffff") < 4.5 {
+				field.Errors = []string{"is invalid"}
+			}
+		}
+	}}
+	<div id="example" class="w-full max-w-sm">
+		<form
+			id="example-form"
+			{ moja.On("change", moja.Post("change"))... }
+			{ moja.On("submit", moja.Post("save"))... }
+			class="grid gap-6"
+		>
+			@ui.Field(field) {
+				@ui.ColorPicker(ui.ColorPickerProps{
+					Control:  field.Control(),
+					Contrast: "#ffffff",
+				})
+			}
+			@ui.Button(ui.ButtonProps{Type: "submit", Class: "w-fit"}) {
+				Save
+			}
+			if c.saved != "" {
+				<p id="example-saved" role="status" class="text-sm font-medium">
+					{ fmt.Sprintf("Saved: %v", c.saved) }
+				</p>
+			}
+		</form>
+	</div>
+}

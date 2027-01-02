@@ -1,0 +1,16 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ nativeSelectRtl() {
+	<div id="example" dir="rtl" lang="ar" class="w-full max-w-xs">
+		@ui.NativeSelect(ui.NativeSelectProps{
+			Control: ui.Control{ID: "example-city", Name: "city_ar"},
+			Attrs:   templ.Attributes{"aria-label": "المدينة"},
+			Options: []ui.SelectOption{
+				{Label: "دار السلام", Value: "dar"},
+				{Label: "أروشا", Value: "arusha"},
+			},
+		})
+	</div>
+}

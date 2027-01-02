@@ -95,10 +95,104 @@ defmodule MyAppWeb.SidebarFloatingBasic do
 end
 ```
 
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"context"
+	"net/url"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openSidebarFloatingBasic() Example { return &sidebarFloatingBasic{page: "overview"} }
+
+type sidebarFloatingBasic struct{ page string }
+
+func (s *sidebarFloatingBasic) params(query url.Values) {
+	if p := query.Get("page"); p != "" {
+		s.page = p
+	} else {
+		s.page = "overview"
+	}
+}
+
+templ (s *sidebarFloatingBasic) view() {
+	<div id="example" class="relative h-160 w-full transform-gpu overflow-hidden rounded-xl border">
+		@ui.SidebarFloating(ui.SidebarFloatingProps{
+			ID:           "example-app",
+			Current:      s.page,
+			Brand:        "Workspace",
+			BrandNote:    "Main branch",
+			User:         sidebarFloatingUser(ctx),
+			Items:        sidebarFloatingItems(ctx),
+			AccountMenu:  sidebarFloatingAccountMenu(),
+			Class:        "h-full min-h-0 [&>main]:overflow-auto",
+			SidebarClass: "absolute h-full",
+		}) {
+			@sidebarFloatingStats()
+			<div aria-hidden="true" class="grid gap-4 md:grid-cols-3">
+				for range 3 {
+					<div class="aspect-video rounded-xl bg-muted/60"></div>
+				}
+			</div>
+			<div aria-hidden="true" class="h-80 rounded-xl bg-muted/60"></div>
+		}
+	</div>
+}
+
+func sidebarFloatingUser(ctx context.Context) *ui.SidebarUser {
+	return &ui.SidebarUser{Name: "Alex Morgan", Email: "alex@example.com"}
+}
+
+func sidebarFloatingItems(ctx context.Context) []ui.SidebarNavItem {
+	return []ui.SidebarNavItem{
+		{ID: "overview", Label: "Overview", Icon: "layout-dashboard", Patch: "?page=overview"},
+		{ID: "orders", Label: "Orders", Icon: "list-checks", Patch: "?page=orders", Count: "3"},
+		{ID: "customers", Label: "Customers", Icon: "users", Patch: "?page=customers"},
+		{ID: "messages", Label: "Messages", Icon: "mail", Patch: "?page=messages", Count: "5"},
+		{ID: "reports", Label: "Reports", Icon: "scroll-text", Patch: "?page=reports"},
+	}
+}
+
+templ sidebarFloatingAccountMenu() {
+	@ui.DropdownMenuItem(ui.DropdownMenuItemProps{Patch: "?page=settings"}) {
+		@ui.Icon(ui.IconProps{Name: "settings"})
+		Settings
+	}
+	@ui.DropdownMenuItem(ui.DropdownMenuItemProps{}) {
+		@ui.Icon(ui.IconProps{Name: "log-out"})
+		Sign out
+	}
+}
+
+templ sidebarFloatingStats() {
+	<p class="text-sm text-muted-foreground">The page goes here.</p>
+	<dl class="max-w-md divide-y text-sm">
+		<div class="flex justify-between gap-4 py-2">
+			<dt class="text-muted-foreground">Open orders</dt>
+			<dd class="font-medium tabular-nums">12</dd>
+		</div>
+		<div class="flex justify-between gap-4 py-2">
+			<dt class="text-muted-foreground">Unread messages</dt>
+			<dd class="font-medium tabular-nums">5</dd>
+		</div>
+	</dl>
+}
+```
+
 ## Usakinishaji
 
 ```bash
 mix moja_ui.add sidebar_floating
+```
+
+Go:
+
+```bash
+go get github.com/algolab-cloud/mojaui/go@main
 ```
 
 ## Mifano
@@ -197,6 +291,91 @@ defmodule MyAppWeb.SidebarFloatingRail do
 end
 ```
 
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"context"
+	"net/url"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openSidebarFloatingRail() Example { return &sidebarFloatingRail{page: "overview"} }
+
+type sidebarFloatingRail struct{ page string }
+
+func (s *sidebarFloatingRail) params(query url.Values) {
+	if p := query.Get("page"); p != "" {
+		s.page = p
+	} else {
+		s.page = "overview"
+	}
+}
+
+templ (s *sidebarFloatingRail) view() {
+	<div id="example" class="relative h-160 w-full transform-gpu overflow-hidden rounded-xl border">
+		@ui.SidebarFloating(ui.SidebarFloatingProps{
+			ID:           "example-app",
+			Current:      s.page,
+			Brand:        "Workspace",
+			BrandNote:    "Main branch",
+			User:         sidebarFloatingUser(ctx),
+			Items:        sidebarFloatingItems(ctx),
+			Collapsible:  "icon",
+			NoShortcut:   true,
+			NoCookie:     true,
+			AccountMenu:  sidebarFloatingAccountMenu(),
+			Class:        "h-full min-h-0 [&>main]:overflow-auto",
+			SidebarClass: "absolute h-full",
+		}) {
+			@sidebarFloatingStats()
+		}
+	</div>
+}
+
+func sidebarFloatingUser(ctx context.Context) *ui.SidebarUser {
+	return &ui.SidebarUser{Name: "Alex Morgan", Email: "alex@example.com"}
+}
+
+func sidebarFloatingItems(ctx context.Context) []ui.SidebarNavItem {
+	return []ui.SidebarNavItem{
+		{ID: "overview", Label: "Overview", Icon: "layout-dashboard", Patch: "?page=overview"},
+		{ID: "orders", Label: "Orders", Icon: "list-checks", Patch: "?page=orders", Count: "3"},
+		{ID: "customers", Label: "Customers", Icon: "users", Patch: "?page=customers"},
+		{ID: "messages", Label: "Messages", Icon: "mail", Patch: "?page=messages", Count: "5"},
+		{ID: "reports", Label: "Reports", Icon: "scroll-text", Patch: "?page=reports"},
+	}
+}
+
+templ sidebarFloatingAccountMenu() {
+	@ui.DropdownMenuItem(ui.DropdownMenuItemProps{Patch: "?page=settings"}) {
+		@ui.Icon(ui.IconProps{Name: "settings"})
+		Settings
+	}
+	@ui.DropdownMenuItem(ui.DropdownMenuItemProps{}) {
+		@ui.Icon(ui.IconProps{Name: "log-out"})
+		Sign out
+	}
+}
+
+templ sidebarFloatingStats() {
+	<p class="text-sm text-muted-foreground">The page goes here.</p>
+	<dl class="max-w-md divide-y text-sm">
+		<div class="flex justify-between gap-4 py-2">
+			<dt class="text-muted-foreground">Open orders</dt>
+			<dd class="font-medium tabular-nums">12</dd>
+		</div>
+		<div class="flex justify-between gap-4 py-2">
+			<dt class="text-muted-foreground">Unread messages</dt>
+			<dd class="font-medium tabular-nums">5</dd>
+		</div>
+	</dl>
+}
+```
+
 ### Bila jina wala akaunti
 
 ```elixir
@@ -257,6 +436,70 @@ defmodule MyAppWeb.SidebarFloatingPlain do
 end
 ```
 
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"context"
+	"net/url"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openSidebarFloatingPlain() Example { return &sidebarFloatingPlain{page: "overview"} }
+
+type sidebarFloatingPlain struct{ page string }
+
+func (s *sidebarFloatingPlain) params(query url.Values) {
+	if p := query.Get("page"); p != "" {
+		s.page = p
+	} else {
+		s.page = "overview"
+	}
+}
+
+templ (s *sidebarFloatingPlain) view() {
+	<div id="example" class="relative h-160 w-full transform-gpu overflow-hidden rounded-xl border">
+		@ui.SidebarFloating(ui.SidebarFloatingProps{
+			ID:           "example-app",
+			Current:      s.page,
+			Items:        sidebarFloatingPlainItems(ctx),
+			NoShortcut:   true,
+			NoCookie:     true,
+			Class:        "h-full min-h-0 [&>main]:overflow-auto",
+			SidebarClass: "absolute h-full",
+		}) {
+			@sidebarFloatingStats()
+		}
+	</div>
+}
+
+func sidebarFloatingPlainItems(ctx context.Context) []ui.SidebarNavItem {
+	return []ui.SidebarNavItem{
+		{ID: "overview", Label: "Overview", Icon: "layout-dashboard", Patch: "?page=overview"},
+		{ID: "calls", Label: "Calls", Icon: "phone", Patch: "?page=calls"},
+		{ID: "team", Label: "Team", Icon: "contact", Patch: "?page=team"},
+		{ID: "settings", Label: "Settings", Icon: "settings", Patch: "?page=settings"},
+	}
+}
+
+templ sidebarFloatingStats() {
+	<p class="text-sm text-muted-foreground">The page goes here.</p>
+	<dl class="max-w-md divide-y text-sm">
+		<div class="flex justify-between gap-4 py-2">
+			<dt class="text-muted-foreground">Open orders</dt>
+			<dd class="font-medium tabular-nums">12</dd>
+		</div>
+		<div class="flex justify-between gap-4 py-2">
+			<dt class="text-muted-foreground">Unread messages</dt>
+			<dd class="font-medium tabular-nums">5</dd>
+		</div>
+	</dl>
+}
+```
+
 ## Kuhusu
 
 Sehemu tayari. Ni `sidebar_simple` yenye menyu inayoelea. Kitufe kinaiondoa nje ya ukurasa; `collapsible="icon"` inabakiza safu ya aikoni badala yake.
@@ -291,6 +534,72 @@ Sehemu tayari. Ni `sidebar_simple` yenye menyu inayoelea. Kitufe kinaiondoa nje 
 | `account_menu` |  | `dropdown_menu_item` za kitufe cha akaunti. |
 | `actions` |  | vitufe mwishoni mwa kichwa. |
 | `inner_block` (Inahitajika) |  | ukurasa. |
+
+## Marejeo ya API (Go)
+
+### `ui.SidebarFloating`
+
+`SidebarFloating(p SidebarFloatingProps)`
+
+SidebarFloating renders an app page with a floating sidebar panel.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `ID` | `string` | vitambulisho vya sehemu zake vinatokana nayo. Menyu ya pembeni ni `<id>-sidebar`. |
+| `Current` | `string` | `id` ya kipengele cha ukurasa unaoonyeshwa. |
+| `Items` | `[]SidebarNavItem` |  |
+| `Collapsible` | `string` | jinsi inavyojikunja: nje ya ukurasa, au kuwa safu ya aikoni. |
+| `Brand` | `string` | jina juu ya menyu ya pembeni. |
+| `BrandNote` | `string` | mstari mdogo chini ya `brand`. |
+| `BrandIcon` | `string` | aikoni kando ya `brand`. |
+| `User` | `*SidebarUser` |  |
+| `Breadcrumb` | `[]PagePathItem` |  |
+| `Collapsed` | `bool` |  |
+| `OnOpenChange` | `moja.JS` | kama kwenye `sidebar`. |
+| `Cookie` | `string` |  |
+| `NoCookie` | `bool` |  |
+| `Shortcut` | `string` |  |
+| `NoShortcut` | `bool` |  |
+| `Label` | `string` | jina la urambazaji. Chaguo-msingi ni "Menyu kuu". |
+| `SidebarClass` | `string` | madarasa ya ziada ya chombo cha menyu ya pembeni. |
+| `AccountMenu` | `templ.Component` |  |
+| `Actions` | `templ.Component` | vitufe mwishoni mwa kichwa. |
+| `Class` | `string` | madarasa ya ziada, yanaunganishwa mwisho. |
+| `Attrs` | `templ.Attributes` | Sifa za ziada za elementi, kama `hx-get`. |
+
+### `ui.SidebarNavItem`
+
+SidebarNavItem is one item in a sidebar navigation menu.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `ID` | `string` | Id ya elementi. |
+| `Label` | `string` |  |
+| `Icon` | `string` |  |
+| `Href` | `string` | Kinakoelekeza. |
+| `Patch` | `string` |  |
+| `Count` | `string` |  |
+| `Open` | `bool` |  |
+| `Children` | `[]SidebarNavItem` |  |
+
+### `ui.SidebarUser`
+
+SidebarUser is the signed-in person shown in the account menu.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `Name` | `string` |  |
+| `Email` | `string` |  |
+
+### `ui.PagePathItem`
+
+PagePathItem is one level in the header breadcrumb path.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `Label` | `string` |  |
+| `Href` | `string` | Kinakoelekeza. |
+| `Patch` | `string` |  |
 
 ## Kibodi
 

@@ -1,0 +1,58 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"fmt"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openBubbleLink() Example { return &bubbleLink{} }
+
+type bubbleLink struct {
+	picked string
+}
+
+func (b *bubbleLink) handle(e *Event) {
+	if e.Name == "pick" {
+		b.picked = e.get("reply")
+	}
+}
+
+templ (b *bubbleLink) view() {
+	<div id="example" class="flex w-full max-w-lg flex-col gap-8 p-6">
+		@ui.Bubble(ui.BubbleProps{Variant: "muted"}) {
+			@ui.BubbleContent(ui.BubbleContentProps{}) {
+				Where should we meet?
+			}
+		}
+		@ui.Bubble(ui.BubbleProps{Variant: "outline", Align: "end"}) {
+			@ui.BubbleContent(ui.BubbleContentProps{
+				Type:  "button",
+				Attrs: moja.Attrs(moja.OnClick(moja.Post("pick")), templ.Attributes{"phx-value-reply": "office"}),
+			}) {
+				The office
+			}
+		}
+		@ui.Bubble(ui.BubbleProps{Variant: "outline", Align: "end"}) {
+			@ui.BubbleContent(ui.BubbleContentProps{
+				Type:  "button",
+				Attrs: moja.Attrs(moja.OnClick(moja.Post("pick")), templ.Attributes{"phx-value-reply": "online"}),
+			}) {
+				A call
+			}
+		}
+		@ui.Bubble(ui.BubbleProps{Variant: "outline", Align: "end"}) {
+			@ui.BubbleContent(ui.BubbleContentProps{Href: "#"}) {
+				The shared document
+			}
+		}
+		if b.picked != "" {
+			<p id="bubble-picked" class="text-xs text-muted-foreground">
+				{ fmt.Sprintf("Picked: %v", b.picked) }
+			</p>
+		}
+	</div>
+}

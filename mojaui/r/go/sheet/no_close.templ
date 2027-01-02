@@ -1,0 +1,23 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ sheetNoClose() {
+	<div id="example">
+		@ui.Sheet(ui.SheetProps{ID: "example-sheet"}) {
+			@ui.SheetTrigger(ui.SheetTriggerProps{For: "example-sheet", Variant: "outline"}) {
+				Show opening hours
+			}
+			@ui.SheetContent(ui.SheetContentProps{For: "example-sheet", HideClose: true}) {
+				@ui.SheetHeader(ui.PartProps{}) {
+					@ui.SheetTitle(ui.SheetPartProps{For: "example-sheet"}) {
+						Opening hours
+					}
+					@ui.SheetDescription(ui.SheetPartProps{For: "example-sheet"}) {
+						Monday to Saturday, 08:00 to 18:00.
+					}
+				}
+			}
+		}
+	</div>
+}

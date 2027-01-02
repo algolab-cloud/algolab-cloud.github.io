@@ -1,0 +1,24 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ dateInputBasic() {
+	<div id="example" class="grid w-full max-w-xs gap-6">
+		<div class="grid gap-2">
+			@ui.Label(ui.LabelProps{ID: "example-birth-label", For: "example-birth"}) {
+				Date of birth
+			}
+			@ui.DateInput(ui.DateInputProps{
+				Control: ui.Control{ID: "example-birth", Name: "birth", Value: "1994-03-08"},
+			})
+		</div>
+		<div class="grid gap-2">
+			@ui.Label(ui.LabelProps{ID: "example-issued-label", For: "example-issued"}) {
+				Date of issue
+			}
+			@ui.DateInput(ui.DateInputProps{
+				Control: ui.Control{ID: "example-issued", Name: "issued"},
+			})
+		</div>
+	</div>
+}

@@ -1,0 +1,66 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"fmt"
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openCarouselStart() Example { return &carouselStart{slide: 2} }
+
+type carouselStart struct{ slide, count int }
+
+func (c *carouselStart) tick(n int) { c.count = n }
+
+func (c *carouselStart) handle(e *Event) {
+	switch e.Name {
+	case "moved":
+		c.slide = e.int("value")
+	case "first":
+		c.slide = 0
+	}
+}
+
+templ (c *carouselStart) view() {
+	<div id="example" data-tick={ strconv.Itoa(c.count) } class="flex w-full min-w-0 flex-col items-center gap-4 p-6 px-16">
+		@ui.Carousel(ui.CarouselProps{
+			ID:       "carousel-start",
+			Label:    "Strip of photos",
+			Value:    new(c.slide),
+			Align:    "center",
+			OnChange: moja.Post("moved"),
+			Class:    "w-full min-w-0 max-w-sm",
+		}) {
+			@ui.CarouselContent(ui.PartProps{}) {
+				for n := 1; n <= 5; n++ {
+					@ui.CarouselItem(ui.CarouselItemProps{Class: "basis-3/5"}) {
+						<div class="p-1">
+							<div class="flex aspect-square items-center justify-center rounded-xl border bg-card p-6 text-card-foreground shadow-sm">
+								<span class="text-3xl font-semibold">{ strconv.Itoa(n) }</span>
+							</div>
+						</div>
+					}
+				}
+			}
+			@ui.CarouselPrevious(ui.CarouselNavProps{})
+			@ui.CarouselNext(ui.CarouselNavProps{})
+		}
+		<div class="flex items-center gap-3">
+			<p id="carousel-start-slide" class="text-sm text-muted-foreground tabular-nums">
+				{ fmt.Sprintf("Slide %v of 5", c.slide+1) }
+			</p>
+			@ui.Button(ui.ButtonProps{
+				ID:      "carousel-start-first",
+				Variant: "outline",
+				Size:    "sm",
+				Attrs:   moja.OnClick(moja.Post("first")),
+			}) {
+				Back to the first
+			}
+		</div>
+	</div>
+}

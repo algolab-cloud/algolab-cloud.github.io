@@ -56,10 +56,65 @@ defmodule MyAppWeb.StatOpen do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ statOpen() {
+	<div id="example" class="w-full p-6">
+		@ui.StatBand(ui.StatBandProps{ID: "example-band", Cols: 4}) {
+			@ui.Stat(ui.StatProps{
+				ID:         "example-calls",
+				Label:      "Calls today",
+				Value:      "128",
+				Delta:      "12%",
+				DeltaDir:   "up",
+				Spark:      []any{12, 18, 15, 22, 30, 28, 34},
+				SparkLabel: "Calls, last seven days",
+				Note:       "Answered by the line",
+			})
+			@ui.Stat(ui.StatProps{
+				ID:         "example-missed",
+				Label:      "Missed",
+				Value:      "9",
+				Delta:      "3%",
+				DeltaDir:   "down",
+				DeltaGood:  "down",
+				Spark:      []any{14, 12, 13, 10, 11, 9, 9},
+				SparkLabel: "Missed calls, last seven days",
+			})
+			@ui.Stat(ui.StatProps{
+				ID:    "example-answer",
+				Label: "Answer rate",
+				Value: "94.2",
+				Unit:  "%",
+				Tone:  "accent",
+				Spark: []any{88, 90, 91, 90, 93, 94, 94},
+			})
+			@ui.Stat(ui.StatProps{
+				ID:       "example-busy",
+				Label:    "Lines busy",
+				Value:    "12",
+				Of:       "16",
+				Delta:    "1",
+				DeltaDir: "flat",
+			})
+		}
+	</div>
+}
+```
+
 ## Usakinishaji
 
 ```bash
 mix moja_ui.add stat
+```
+
+Go:
+
+```bash
+go get github.com/algolab-cloud/mojaui/go@main
 ```
 
 ## Matumizi
@@ -127,6 +182,40 @@ defmodule MyAppWeb.StatFramed do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ statFramed() {
+	<div id="example" class="w-full p-6">
+		@ui.StatBand(ui.StatBandProps{ID: "example-band", Cols: 3, Framed: true}) {
+			@ui.Stat(ui.StatProps{
+				Label:    "Revenue",
+				Prefix:   "TZS",
+				Value:    "4,210,000",
+				Delta:    "8%",
+				DeltaDir: "up",
+			})
+			@ui.Stat(ui.StatProps{
+				Label:     "Refunds",
+				Prefix:    "TZS",
+				Value:     "120,000",
+				Delta:     "2%",
+				DeltaDir:  "up",
+				DeltaGood: "down",
+				Tone:      "alert",
+			})
+			@ui.Stat(ui.StatProps{
+				Label: "Average call",
+				Value: "3.4",
+				Unit:  "min",
+			})
+		}
+	</div>
+}
+```
+
 ### Grafu ndogo peke yake
 
 Chati ndogo ya mstari isiyo na mihimili.
@@ -166,6 +255,38 @@ defmodule MyAppWeb.StatSparkline do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ statSparkline() {
+	<div id="example" class="flex w-full flex-col gap-4 p-6">
+		<div class="flex items-center gap-4 text-sm">
+			<span class="w-32 text-muted-foreground">With area</span>
+			@ui.Sparkline(ui.SparklineProps{
+				Points: []any{3, 5, 4, 8, 6, 9, 12},
+				Width:  160,
+				Label:  "Rising, from 3 to 12",
+				Class:  "text-chart-1",
+				Attrs:  templ.Attributes{"id": "example-area"},
+			})
+		</div>
+		<div class="flex items-center gap-4 text-sm">
+			<span class="w-32 text-muted-foreground">Line only</span>
+			@ui.Sparkline(ui.SparklineProps{
+				Points:   []any{9, 7, 8, 4, 5, 2},
+				Width:    160,
+				HideArea: true,
+				Label:    "Falling, from 9 to 2",
+				Class:    "text-destructive",
+				Attrs:    templ.Attributes{"id": "example-line"},
+			})
+		</div>
+	</div>
+}
 ```
 
 ### Takwimu za moja kwa moja
@@ -225,6 +346,61 @@ defmodule MyAppWeb.StatLive do
 end
 ```
 
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openStatLive() Example { return &statLive{calls: 128} }
+
+type statLive struct{ calls int }
+
+func (s *statLive) handle(e *Event) {
+	if e.Name == "call" {
+		s.calls += 17
+	}
+}
+
+func (s *statLive) view() templ.Component { return statLiveView(s.calls) }
+
+templ statLiveView(calls int) {
+	<div id="example" class="grid w-full max-w-xl gap-4 p-6">
+		@ui.StatBand(ui.StatBandProps{ID: "example-band", Cols: 2}) {
+			@ui.Stat(ui.StatProps{
+				ID:       "example-calls",
+				Animate:  true,
+				Label:    "Calls today",
+				Value:    calls,
+				Delta:    "12%",
+				DeltaDir: "up",
+				Spark:    []any{12, 18, 15, 22, 30, 28, 34},
+			})
+			@ui.Stat(ui.StatProps{
+				ID:      "example-revenue",
+				Animate: true,
+				Label:   "Revenue",
+				Prefix:  "TZS",
+				Value:   calls * 2350,
+				Spark:   []any{30, 28, 34, 31, 40, 44, 52},
+			})
+		}
+		@ui.Button(ui.ButtonProps{
+			Variant: "outline",
+			Size:    "sm",
+			Class:   "justify-self-start",
+			Attrs:   moja.OnClick(moja.Post("call")),
+		}) {
+			Add calls
+		}
+	</div>
+}
+```
+
 ### Mwendo chini ya kielekezi
 
 Namba iliyo chini ya kielekezi inakua kidogo.
@@ -254,6 +430,22 @@ defmodule MyAppWeb.StatHover do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ statHover() {
+	<div id="example" class="w-full max-w-xl p-6">
+		@ui.StatBand(ui.StatBandProps{ID: "example-band", Cols: 3, Framed: true}) {
+			@ui.Stat(ui.StatProps{Label: "Calls today", Value: "128", Hover: "grow"})
+			@ui.Stat(ui.StatProps{Label: "Missed", Value: "9", Hover: "grow"})
+			@ui.Stat(ui.StatProps{Label: "Answer rate", Value: "94.2", Unit: "%", Tone: "accent", Hover: "grow"})
+		}
+	</div>
+}
 ```
 
 ## Kuhusu
@@ -332,6 +524,67 @@ Badiliko hupakwa rangi kulingana na kama ni habari njema: `delta_dir` husema nam
 | `label` | `string` | `nil` | Gives the graph a name. Without it the graph is decorative. |
 | `class` | `any` | `nil` |  |
 | `rest` | `global` | `—` |  |
+
+## Marejeo ya API (Go)
+
+### `ui.StatBand`
+
+`StatBand(p StatBandProps)`
+
+StatBand is the dl container for one or more Stat items.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `ID` | `string` | Id ya elementi. |
+| `Cols` | `int` | Columns from the md width up. |
+| `Framed` | `bool` | Draw a border and thin dividers around the stats. |
+| `Class` | `string` | Klasi za ziada. Zinashinda zake mwenyewe. |
+| `Attrs` | `templ.Attributes` | Sifa za ziada za elementi, kama `hx-get`. |
+
+### `ui.Stat`
+
+`Stat(p StatProps)`
+
+Stat renders one figure inside a StatBand.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `ID` | `string` | Id ya elementi. |
+| `Label` | `string` |  |
+| `Value` | `any` | Value is a string, an integer (grouped with commas), or nil (em dash). |
+| `Prefix` | `string` | Set small before the number, such as a currency. |
+| `Unit` | `string` |  |
+| `Of` | `string` | A limit, set small after the number ("of 16"). |
+| `OfLabel` | `string` | The word before the limit. Defaults to "of". |
+| `Note` | `string` | One quiet line that puts the number in context. |
+| `Delta` | `string` |  |
+| `DeltaDir` | `string` | flat (default), up or down. |
+| `DeltaGood` | `string` | Which direction is good news, so the change gets the right colour. |
+| `DeltaLabel` | `string` |  |
+| `Spark` | `[]any` | Numbers for a small graph beside the figure. |
+| `SparkLabel` | `string` | Names the graph for screen readers. |
+| `Tone` | `string` | `accent` colours the one figure that matters, `alert` marks a problem. |
+| `Animate` | `bool` | tarakimu zinazunguka thamani inapobadilika, na grafu inajichora. Inahitaji `id`. |
+| `Hover` | `string` | none (default) or grow. |
+| `Action` | `templ.Component` | A small link under the figure. |
+| `Class` | `string` | Klasi za ziada. Zinashinda zake mwenyewe. |
+| `Attrs` | `templ.Attributes` | Sifa za ziada za elementi, kama `hx-get`. |
+
+### `ui.Sparkline`
+
+`Sparkline(p SparklineProps)`
+
+Sparkline draws a thin inline line chart scaled to its own range.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `Points` | `[]any` | Points are numbers, with nil for missing values. |
+| `Width` | `int` | Width in pixels; defaults to 120. |
+| `Height` | `int` | Height in pixels; defaults to 32. |
+| `HideArea` | `bool` | HideArea omits the faint fill under the line. |
+| `Label` | `string` | Gives the graph a name. Without it the graph is decorative. |
+| `Class` | `string` | Klasi za ziada. Zinashinda zake mwenyewe. |
+| `Attrs` | `templ.Attributes` | Sifa za ziada za elementi, kama `hx-get`. |
 
 ## Kibodi
 

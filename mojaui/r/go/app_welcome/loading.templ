@@ -1,0 +1,14 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ appWelcomeLoading() {
+	<div id="example" class="w-full">
+		@ui.AppWelcome(ui.AppWelcomeProps{
+			ID:          "example-block",
+			Title:       "Welcome, Asha",
+			Description: "Four short steps, and the shop is open.",
+			Loading:     true,
+		})
+	</div>
+}

@@ -55,10 +55,65 @@ defmodule MyAppWeb.SourcesDemo do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ sourcesDemo() {
+	<div id="example" class="grid w-full max-w-md gap-4">
+		<p class="text-sm leading-relaxed">
+			Sow in the second week of March, when the rain has come for three days in a row. Put the seed 5 cm deep.
+		</p>
+		@ui.Trace(ui.TraceProps{}) {
+			@ui.TraceStep(ui.TraceStepProps{
+				ID:      "example-sources",
+				Icon:    "globe",
+				Title:   "Used 3 sources",
+				Open:    true,
+				Content: sourcesDemoList(),
+			})
+		}
+	</div>
+}
+
+templ sourcesDemoList() {
+	{{
+		sources := [][2]string{
+			{"Planting calendar for the highlands", "planting"},
+			{"Rain in March, ten years", "rain"},
+			{"Maize seed and how deep to sow it", "seeds"},
+		}
+	}}
+	<ul class="grid gap-2">
+		for _, s := range sources {
+			<li>
+				<a
+					href={ templ.URL("https://example.com/?page=" + s[1]) }
+					target="_blank"
+					rel="noreferrer"
+					class="inline-flex max-w-full items-center gap-1.5 rounded-sm hover:text-foreground hover:underline hover:underline-offset-4"
+				>
+					<span class="truncate">{ s[0] }</span>
+					<span class="shrink-0 max-sm:sr-only">example.com</span>
+					@ui.Icon(ui.IconProps{Name: "external-link", Class: "size-3.5"})
+				</a>
+			</li>
+		}
+	</ul>
+}
+```
+
 ## Installation
 
 ```bash
 mix moja_ui.add trace
+```
+
+Go:
+
+```bash
+go get github.com/algolab-cloud/mojaui/go@main
 ```
 
 ## Usage

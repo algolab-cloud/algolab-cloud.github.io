@@ -1,0 +1,14 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ buttonGhost() {
+	<div id="example" class="flex flex-wrap items-center justify-center gap-3 p-6">
+		@ui.Button(ui.ButtonProps{Variant: "ghost"}) {
+			Skip for now
+		}
+		@ui.Button(ui.ButtonProps{Variant: "ghost", Disabled: true}) {
+			Disabled
+		}
+	</div>
+}

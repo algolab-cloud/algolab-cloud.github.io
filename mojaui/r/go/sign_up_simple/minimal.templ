@@ -1,0 +1,40 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openSignUpSimpleMinimal() Example { return &signUpSimpleMinimal{} }
+
+type signUpSimpleMinimal struct {
+	email    string
+	password string
+	errMsg   string
+}
+
+func (s *signUpSimpleMinimal) handle(e *Event) {
+	s.email = e.get("short[email]")
+	s.password = e.get("short[password]")
+	if e.Name == "create" {
+		s.errMsg = "An account with this email already exists."
+	}
+}
+
+templ (s *signUpSimpleMinimal) view() {
+	<div id="example" class="w-full">
+		@ui.SignUpSimple(ui.SignUpSimpleProps{
+			ID:          "example-block",
+			FormName:    "short",
+			Email:       ui.SignInSimpleField{Value: s.email},
+			Password:    ui.SignInSimpleField{Value: s.password},
+			OnChange:    moja.Post("check"),
+			OnSubmit:    moja.Post("create"),
+			HideName:    true,
+			Error:       s.errMsg,
+			Description: "An account needs only an email and a password.",
+		})
+	</div>
+}

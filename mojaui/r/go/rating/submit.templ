@@ -1,0 +1,52 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openRatingSubmit() Example { return &ratingSubmit{} }
+
+type ratingSubmit struct {
+	sent    string
+	hasSent bool
+	count   int
+}
+
+func (r *ratingSubmit) tick(n int) { r.count = n }
+
+func (r *ratingSubmit) handle(e *Event) {
+	if e.Name == "send" {
+		r.sent = e.get("score")
+		r.hasSent = true
+	}
+}
+
+templ (r *ratingSubmit) view() {
+	<div id="example">
+		<form
+			id="example-form"
+			{ moja.On("submit", moja.Post("send"))... }
+			class="flex flex-col items-start gap-4"
+		>
+			@ui.Rating(ui.RatingProps{
+				Control:   ui.Control{ID: "example-score", Name: "score"},
+				Clearable: true,
+				Label:     "Your rating",
+			})
+			@ui.Button(ui.ButtonProps{Type: "submit", Size: "sm", Class: "max-sm:h-10"}) {
+				Send
+			}
+			if r.hasSent {
+				<p id="example-sent" role="status" class="text-sm text-muted-foreground">
+					Sent: { r.sent }
+				</p>
+			}
+			<span class="sr-only" id="example-tick">{ strconv.Itoa(r.count) }</span>
+		</form>
+	</div>
+}

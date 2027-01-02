@@ -35,10 +35,48 @@ defmodule MyAppWeb.SelectBasic do
 end
 ```
 
+```templ
+package main
+
+import (
+	"context"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+templ selectBasic() {
+	<div id="example" class="p-6">
+		@ui.Select(ui.SelectProps{
+			Control:     ui.Control{ID: "basic-fruit", Name: "fruit"},
+			Label:       "Fruit",
+			Placeholder: "Select a fruit",
+			Options:     fruits(ctx),
+			Class:       "w-[180px]",
+		})
+	</div>
+}
+
+func fruits(ctx context.Context) []ui.SelectOption {
+	return []ui.SelectOption{
+		{Label: "Apple", Value: "apple"},
+		{Label: "Banana", Value: "banana"},
+		{Label: "Mango", Value: "mango"},
+		{Label: "Orange", Value: "orange"},
+		{Label: "Pineapple", Value: "pineapple"},
+	}
+}
+```
+
 ## Usakinishaji
 
 ```bash
 mix moja_ui.add select
+```
+
+Go:
+
+```bash
+go get github.com/algolab-cloud/mojaui/go@main
 ```
 
 ## Matumizi
@@ -106,6 +144,53 @@ defmodule MyAppWeb.SelectGroups do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ selectGroups() {
+	<div id="example" class="p-6">
+		@ui.Select(ui.SelectProps{
+			Control:     ui.Control{ID: "groups-food", Name: "food"},
+			Label:       "Food",
+			Placeholder: "Select a food",
+			Class:       "w-[200px]",
+		}) {
+			@ui.SelectGroup(ui.PartProps{}) {
+				@ui.SelectLabel(ui.PartProps{}) {
+					Fruits
+				}
+				@ui.SelectItem(ui.SelectItemProps{Value: "apple"}) {
+					Apple
+				}
+				@ui.SelectItem(ui.SelectItemProps{Value: "banana"}) {
+					Banana
+				}
+				@ui.SelectItem(ui.SelectItemProps{Value: "mango", Disabled: true}) {
+					Mango
+				}
+			}
+			@ui.SelectSeparator(ui.PartProps{})
+			@ui.SelectGroup(ui.PartProps{}) {
+				@ui.SelectLabel(ui.PartProps{}) {
+					Vegetables
+				}
+				@ui.SelectItem(ui.SelectItemProps{Value: "carrot"}) {
+					Carrot
+				}
+				@ui.SelectItem(ui.SelectItemProps{Value: "spinach"}) {
+					Spinach
+				}
+				@ui.SelectItem(ui.SelectItemProps{Value: "tomato"}) {
+					Tomato
+				}
+			}
+		}
+	</div>
+}
+```
+
 ### Machaguo mengi
 
 Orodha ndefu inasogea ndani ya kisanduku chake.
@@ -139,6 +224,38 @@ defmodule MyAppWeb.SelectManyOptions do
     """
   end
 end
+```
+
+```templ
+package main
+
+import (
+	"context"
+	"fmt"
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+templ selectMany() {
+	<div id="example" class="p-6">
+		@ui.Select(ui.SelectProps{
+			Control:     ui.Control{ID: "many-item", Name: "item"},
+			Label:       "Item",
+			Placeholder: "Select an item",
+			Options:     manyOptions(ctx),
+			Class:       "w-[200px]",
+		})
+	</div>
+}
+
+func manyOptions(ctx context.Context) []ui.SelectOption {
+	options := make([]ui.SelectOption, 200)
+	for i := range options {
+		options[i] = ui.SelectOption{Label: fmt.Sprintf("Item %v", i+1), Value: "item-" + strconv.Itoa(i+1)}
+	}
+	return options
+}
 ```
 
 ### Imezimwa
@@ -182,6 +299,36 @@ defmodule MyAppWeb.SelectDisabled do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ selectDisabled() {
+	<div id="example" class="flex flex-wrap gap-4">
+		@ui.Select(ui.SelectProps{
+			Control:     ui.Control{ID: "example-off", Name: "off", Disabled: true},
+			Label:       "Branch",
+			Placeholder: "Branch",
+			Class:       "w-44",
+		})
+		@ui.Select(ui.SelectProps{
+			Control:     ui.Control{ID: "example-one", Name: "one"},
+			Label:       "Delivery",
+			Placeholder: "Delivery",
+			Class:       "w-44",
+		}) {
+			@ui.SelectItem(ui.SelectItemProps{Value: "standard"}) {
+				Standard
+			}
+			@ui.SelectItem(ui.SelectItemProps{Value: "express", Disabled: true}) {
+				Express, not available
+			}
+		}
+	</div>
+}
+```
+
 ### Si sahihi
 
 Chaguo lisilofanywa linapata mpaka wa hatari na ujumbe.
@@ -219,6 +366,37 @@ defmodule MyAppWeb.SelectInvalid do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ selectInvalid() {
+	{{
+		branch := ui.FieldProps{
+			ID:     "example-branch",
+			Name:   "branch",
+			Label:  "Branch",
+			Errors: []string{"Choose a branch."},
+		}
+	}}
+	<div id="example" class="w-full max-w-xs">
+		@ui.Field(branch) {
+			@ui.Select(ui.SelectProps{
+				Control:     branch.Control(),
+				Placeholder: "Choose a branch",
+				Options: []ui.SelectOption{
+					{Label: "Kariakoo", Value: "Kariakoo"},
+					{Label: "Mlimani", Value: "Mlimani"},
+					{Label: "Posta", Value: "Posta"},
+				},
+				Class: "w-full",
+			})
+		}
+	</div>
+}
 ```
 
 ### Orodha inapofunguka
@@ -262,6 +440,30 @@ defmodule MyAppWeb.SelectPosition do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ selectPosition() {
+	{{
+		zones := []ui.SelectOption{
+			{Label: "Dar es Salaam", Value: "dar"}, {Label: "Nairobi", Value: "nairobi"}, {Label: "Kampala", Value: "kampala"},
+		}
+	}}
+	<div id="example" class="flex flex-wrap items-center justify-center gap-4 p-6 py-40">
+		@ui.Select(ui.SelectProps{
+			Control: ui.Control{ID: "select-end"}, Label: "Ends together", Placeholder: "Ends together",
+			Options: zones, Align: "end", Class: "w-[180px]", ContentClass: "min-w-64",
+		})
+		@ui.Select(ui.SelectProps{
+			Control: ui.Control{ID: "select-top"}, Label: "Opens upwards", Placeholder: "Opens upwards",
+			Options: zones, Side: "top", Class: "w-[180px]",
+		})
+	</div>
+}
 ```
 
 ### Ndani ya fomu
@@ -342,6 +544,72 @@ defmodule MyAppWeb.SelectForm do
     """
   end
 end
+```
+
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"context"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openSelectForm() Example { return &selectForm{} }
+
+type selectForm struct{ name, fruit string }
+
+func (s *selectForm) handle(e *Event) {
+	s.name, s.fruit = e.get("name"), e.get("fruit")
+}
+
+templ (s *selectForm) view() {
+	<div id="example" class="p-6">
+		<form
+			id="fruit-form"
+			{ moja.On("change", moja.Post("validate"))... }
+			{ moja.On("submit", moja.Post("save"))... }
+			class="grid w-full max-w-sm gap-6"
+		>
+			<div class="grid gap-2">
+				@ui.Label(ui.LabelProps{ID: "form-name-label", For: "form-name"}) {
+					Name
+				}
+				@ui.Input(ui.InputProps{
+					Control: ui.Control{ID: "form-name", Name: "name", Value: s.name},
+					Attrs:   templ.Attributes{"placeholder": "Your name"},
+				})
+			</div>
+			<div class="grid gap-2">
+				@ui.Label(ui.LabelProps{ID: "form-fruit-label", For: "form-fruit"}) {
+					Favourite fruit
+				}
+				@ui.Select(ui.SelectProps{
+					Control:     ui.Control{ID: "form-fruit", Name: "fruit", Value: s.fruit},
+					Placeholder: "Select a fruit",
+					Options:     fruits(ctx),
+				})
+			</div>
+			<p class="text-sm text-muted-foreground">
+				Chosen on the server:
+				<span id="form-chosen" class="font-medium text-foreground">{ s.fruit }</span>
+			</p>
+		</form>
+	</div>
+}
+
+func fruits(ctx context.Context) []ui.SelectOption {
+	return []ui.SelectOption{
+		{Label: "Apple", Value: "apple"},
+		{Label: "Banana", Value: "banana"},
+		{Label: "Mango", Value: "mango"},
+		{Label: "Orange", Value: "orange"},
+		{Label: "Pineapple", Value: "pineapple"},
+	}
+}
 ```
 
 ### Thamani iliyowekwa na seva
@@ -426,6 +694,82 @@ defmodule MyAppWeb.SelectServerValue do
 end
 ```
 
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"context"
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openSelectServerValue() Example { return &selectServerValue{} }
+
+type selectServerValue struct {
+	value          string
+	changes, count int
+}
+
+func (s *selectServerValue) tick(n int) { s.count = n }
+
+func (s *selectServerValue) handle(e *Event) {
+	switch e.Name {
+	case "set":
+		s.value = e.get("fruit")
+	case "changed": // the person's choice
+		s.value = e.get("value")
+		s.changes++
+	}
+}
+
+templ (s *selectServerValue) view() {
+	<div id="example" class="flex flex-col gap-4 p-6">
+		@ui.Select(ui.SelectProps{
+			Control:     ui.Control{ID: "server-fruit", Name: "fruit", Value: s.value},
+			Label:       "Fruit",
+			Placeholder: "Select a fruit",
+			Options:     fruits(ctx),
+			OnChange:    moja.Post("changed"),
+			Class:       "w-[180px]",
+		})
+		<div class="flex flex-wrap gap-2">
+			@ui.Button(ui.ButtonProps{
+				Variant: "outline", Size: "sm", ID: "server-set-mango",
+				Attrs: moja.Attrs(moja.OnClick(moja.Post("set")), templ.Attributes{"phx-value-fruit": "mango"}),
+			}) {
+				Choose mango
+			}
+			@ui.Button(ui.ButtonProps{
+				Variant: "outline", Size: "sm", ID: "server-clear",
+				Attrs: moja.Attrs(moja.OnClick(moja.Post("set")), templ.Attributes{"phx-value-fruit": ""}),
+			}) {
+				Clear
+			}
+		</div>
+		<p class="text-sm text-muted-foreground">
+			Value on the server:
+			<span id="server-value" class="font-medium text-foreground">{ s.value }</span>
+			<span id="server-changes" class="sr-only">{ strconv.Itoa(s.changes) }</span>
+			<span id="server-tick" class="sr-only">{ strconv.Itoa(s.count) }</span>
+		</p>
+	</div>
+}
+
+func fruits(ctx context.Context) []ui.SelectOption {
+	return []ui.SelectOption{
+		{Label: "Apple", Value: "apple"},
+		{Label: "Banana", Value: "banana"},
+		{Label: "Mango", Value: "mango"},
+		{Label: "Orange", Value: "orange"},
+		{Label: "Pineapple", Value: "pineapple"},
+	}
+}
+```
+
 ### Chaguo la Zote, na kosa
 
 Orodha inayochuja vitu kwenye ukurasa.
@@ -508,6 +852,73 @@ defmodule MyAppWeb.SelectFilter do
 end
 ```
 
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"net/url"
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openSelectFilter() Example { return &selectFilter{status: "paid"} }
+
+type selectFilter struct {
+	status, method string
+	used           url.Values
+}
+
+func (s *selectFilter) handle(e *Event) {
+	s.used = e.Form
+	switch e.Name {
+	case "change":
+		s.status, s.method = e.get("status"), e.get("method")
+	case "reset":
+		s.status = ""
+	}
+}
+
+templ (s *selectFilter) view() {
+	{{ byStatus := ui.FieldProps{ID: "status", Name: "status", Value: s.status, Label: "Status"} }}
+	{{ byMethod := ui.FieldProps{ID: "method", Name: "method", Value: s.method, Label: "Payment"} }}
+	if s.method == "cash" && s.status != "paid" && moja.Used(s.used, "method") {
+		{{ byMethod.Errors = []string{"Cash is only for paid orders"} }}
+	}
+	<div id="example" class="p-6">
+		<form
+			id="filter-form"
+			{ moja.On("change", moja.Post("change"))... }
+			class="grid w-full max-w-sm gap-6"
+		>
+			@ui.Field(byStatus) {
+				@ui.Select(ui.SelectProps{Control: byStatus.Control(), Options: []ui.SelectOption{
+					{Label: "All"},
+					{Label: "Paid", Value: "paid"},
+					{Label: "Not paid", Value: "unpaid"},
+				}})
+			}
+			@ui.Field(byMethod) {
+				@ui.Select(ui.SelectProps{Control: byMethod.Control(), Options: []ui.SelectOption{
+					{Label: "Cash", Value: "cash"},
+					{Label: "Card", Value: "card"},
+				}})
+			}
+			<p class="text-sm text-muted-foreground">
+				Chosen on the server:
+				<span id="filter-chosen" class="font-medium text-foreground">{ strconv.Quote(s.status) }</span>
+			</p>
+			@ui.Button(ui.ButtonProps{ID: "filter-reset", Variant: "outline", Attrs: moja.OnClick(moja.Post("reset"))}) {
+				Show all
+			}
+		</form>
+	</div>
+}
+```
+
 ### Kulia kwenda kushoto
 
 Orodha inafunguka ikijipanga kulia.
@@ -534,6 +945,28 @@ defmodule MyAppWeb.SelectRtl do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ selectRTL() {
+	<div id="example" dir="rtl" lang="ar">
+		@ui.Select(ui.SelectProps{
+			Control:     ui.Control{ID: "example-city", Name: "city_ar"},
+			Label:       "المدينة",
+			Placeholder: "اختر المدينة",
+			Options: []ui.SelectOption{
+				{Label: "دار السلام", Value: "dar"},
+				{Label: "أروشا", Value: "arusha"},
+				{Label: "دودوما", Value: "dodoma"},
+			},
+			Class: "w-48",
+		})
+	</div>
+}
 ```
 
 ## Kuhusu
@@ -642,6 +1075,90 @@ change_value(view, "#order-form", "order[fruit]", "apple")
 | --- | --- | --- | --- |
 | `class` | `any` | `nil` | Madarasa ya ziada, yanaunganishwa mwisho. |
 | `rest` | `global` | `—` | Sifa nyingine, huwekwa kwenye `ui-select-separator`. |
+
+## Marejeo ya API (Go)
+
+### `ui.Select`
+
+`Select(p SelectProps)`
+
+Select is a button that opens a list of options to choose one from.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `Control.ID` | `string` | Control.ID is the id of the select itself: a Label's For names it. |
+| `Control.Name` | `string` | Jina la sehemu kwenye fomu. |
+| `Control.Value` | `string` | Thamani inayoonyesha. |
+| `Control.DescribedBy` | `string` | DescribedBy holds the ids of the description and of the error. |
+| `Control.Invalid` | `bool` | Kama thamani ina kosa. |
+| `Control.Disabled` | `bool` | Kama kimezimwa. |
+| `Options` | `[]SelectOption` | Options are drawn before the children, which may be SelectItem and SelectGroup parts. |
+| `Placeholder` | `string` | Huonyeshwa wakati hakuna kilichochaguliwa. Chaguo-msingi ni "Chagua chaguo" kwa lugha ya ukurasa. |
+| `Label` | `string` | Jina linalosomwa na visoma skrini, halionyeshwi. Liache ikiwa `<label for>` inayoonekana tayari inaipa jina. |
+| `Size` | `string` | `default` (urefu wa 36 px) au `sm` (32 px). |
+| `Side` | `string` | ukingo ambapo orodha hufunguka: `top`, `right`, `bottom` (kawaida) au `left`. Hugeuka upande wa pili nafasi ikikosekana. |
+| `Align` | `string` | jinsi inavyojipanga kwenye ukingo huo: `start` (kawaida), `center` au `end`. |
+| `Required` | `bool` | Fomu haitumwi mpaka kitu kichaguliwe. |
+| `OnChange` | `moja.JS` | OnChange is sent when the person chooses, with the parameters id and value. A form does not need it. |
+| `Class` | `string` | Huunganishwa na madarasa ya kitufe cha kufungua. |
+| `ContentClass` | `string` | Huunganishwa na madarasa ya orodha. |
+| `Attrs` | `templ.Attributes` | Sifa za ziada za elementi, kama `hx-get`. |
+
+### `ui.SelectItem`
+
+`SelectItem(p SelectItemProps)`
+
+SelectItem is one option.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `Value` | `string` | Thamani ya kidhibiti inakuwa hii. Hulinganishwa kama maandishi. |
+| `Label` | `string` | Maandishi ya kitufe na ya kutafuta kwa kuandika, pale maudhui si maandishi matupu. |
+| `Disabled` | `bool` | Chaguo hili haliwezi kuchaguliwa; kibodi na kipanya hukiruka. |
+| `Class` | `string` | Madarasa ya ziada, yanaunganishwa mwisho. |
+| `Attrs` | `templ.Attributes` | Sifa za ziada za elementi, kama `hx-get`. |
+
+### `ui.SelectGroup`
+
+`SelectGroup(p PartProps)`
+
+SelectGroup is a group of options, named by a SelectLabel inside it.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `Class` | `string` | Madarasa ya ziada. |
+| `Attrs` | `templ.Attributes` | Sifa za ziada za elementi, kama `hx-get`. |
+
+### `ui.SelectLabel`
+
+`SelectLabel(p PartProps)`
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `Class` | `string` | Madarasa ya ziada, yanaunganishwa mwisho. |
+| `Attrs` | `templ.Attributes` | Sifa za ziada za elementi, kama `hx-get`. |
+
+### `ui.SelectSeparator`
+
+`SelectSeparator(p PartProps)`
+
+SelectSeparator is a line between options or groups.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `Class` | `string` | Madarasa ya ziada, yanaunganishwa mwisho. |
+| `Attrs` | `templ.Attributes` | Sifa za ziada za elementi, kama `hx-get`. |
+
+### `ui.SelectOption`
+
+SelectOption is one choice, or with Options a group of them named by Label. An option with an empty Value ("All") is a choice like the others.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `Label` | `string` |  |
+| `Value` | `string` |  |
+| `Disabled` | `bool` | Kama kimezimwa. |
+| `Options` | `[]SelectOption` |  |
 
 ## Kibodi
 

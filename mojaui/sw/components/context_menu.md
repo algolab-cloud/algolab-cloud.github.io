@@ -51,10 +51,82 @@ defmodule MyAppWeb.ContextMenuBasic do
 end
 ```
 
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"fmt"
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openContextMenuBasic() Example { return &contextMenuBasic{} }
+
+type contextMenuBasic struct {
+	ticks  int
+	chosen string
+	count  int
+}
+
+func (c *contextMenuBasic) tick(n int) { c.ticks = n }
+
+func (c *contextMenuBasic) handle(e *Event) {
+	if e.Name == "choose" {
+		c.chosen = e.get("value")
+		c.count++
+	}
+}
+
+templ (c *contextMenuBasic) view() {
+	<div id="example" class="flex flex-col items-start gap-4" data-tick={ strconv.Itoa(c.ticks) }>
+		@ui.ContextMenu(ui.ContextMenuProps{ID: "page-menu"}) {
+			@ui.ContextMenuTrigger(ui.ContextMenuTriggerProps{
+				Class: "flex h-[150px] w-[300px] items-center justify-center rounded-md border border-dashed text-sm",
+				Attrs: templ.Attributes{"id": "page-menu-area"},
+			}) {
+				Right click here
+			}
+			@ui.ContextMenuContent(ui.ContextMenuContentProps{Class: "w-52"}) {
+				@ui.ContextMenuItem(ui.ContextMenuItemProps{OnSelect: moja.Post("choose"), Value: "back", Inset: true}) {
+					Back
+				}
+				@ui.ContextMenuItem(ui.ContextMenuItemProps{Disabled: true, Inset: true}) {
+					Forward
+				}
+				@ui.ContextMenuItem(ui.ContextMenuItemProps{OnSelect: moja.Post("choose"), Value: "reload", Inset: true}) {
+					Reload
+				}
+				@ui.ContextMenuSeparator(ui.PartProps{})
+				@ui.ContextMenuItem(ui.ContextMenuItemProps{OnSelect: moja.Post("choose"), Value: "print"}) {
+					Print
+				}
+			}
+		}
+		<p id="page-menu-chosen" class="text-sm text-muted-foreground" data-count={ strconv.Itoa(c.count) }>
+			if c.chosen != "" {
+				{ fmt.Sprintf("Chosen: %v", c.chosen) }
+			} else {
+				Nothing chosen yet
+			}
+		</p>
+	</div>
+}
+```
+
 ## Usakinishaji
 
 ```bash
 mix moja_ui.add context_menu
+```
+
+Go:
+
+```bash
+go get github.com/algolab-cloud/mojaui/go@main
 ```
 
 ## Matumizi
@@ -128,6 +200,46 @@ defmodule MyAppWeb.ContextMenuSubmenu do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ contextMenuSubmenu() {
+	<div id="example" class="w-full max-w-xs p-6">
+		@ui.ContextMenu(ui.ContextMenuProps{ID: "context-submenu"}) {
+			@ui.ContextMenuTrigger(ui.ContextMenuTriggerProps{
+				Class: "flex h-36 w-full items-center justify-center rounded-md border border-dashed text-sm",
+				Attrs: templ.Attributes{"id": "context-submenu-area"},
+			}) {
+				Right click here
+			}
+			@ui.ContextMenuContent(ui.ContextMenuContentProps{Class: "w-52"}) {
+				@ui.ContextMenuItem(ui.ContextMenuItemProps{}) {
+					Open
+				}
+				@ui.ContextMenuSub(ui.PartProps{}) {
+					@ui.ContextMenuSubTrigger(ui.ContextMenuSubTriggerProps{}) {
+						Move to
+					}
+					@ui.ContextMenuSubContent(ui.ContextMenuSubContentProps{Class: "w-44"}) {
+						@ui.ContextMenuItem(ui.ContextMenuItemProps{}) {
+							Inbox
+						}
+						@ui.ContextMenuItem(ui.ContextMenuItemProps{}) {
+							Archive
+						}
+					}
+				}
+				@ui.ContextMenuItem(ui.ContextMenuItemProps{}) {
+					Rename
+				}
+			}
+		}
+	</div>
+}
+```
+
 ### Njia za mkato na kipengee cha kufuta
 
 Njia za mkato zinazoonyeshwa mwishoni mwa vipengee.
@@ -179,6 +291,57 @@ defmodule MyAppWeb.ContextMenuWithShortcuts do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ contextMenuWithShortcuts() {
+	<div id="example">
+		@ui.ContextMenu(ui.ContextMenuProps{ID: "shortcuts-menu"}) {
+			@ui.ContextMenuTrigger(ui.ContextMenuTriggerProps{
+				Class: "flex h-[150px] w-[300px] items-center justify-center rounded-md border border-dashed text-sm",
+				Attrs: templ.Attributes{"id": "shortcuts-menu-area"},
+			}) {
+				Right click here
+			}
+			@ui.ContextMenuContent(ui.ContextMenuContentProps{Class: "w-56"}) {
+				@ui.ContextMenuGroup(ui.PartProps{}) {
+					@ui.ContextMenuLabel(ui.ContextMenuLabelProps{}) {
+						Edit
+					}
+					@ui.ContextMenuItem(ui.ContextMenuItemProps{}) {
+						Cut
+						@ui.ContextMenuShortcut(ui.PartProps{}) {
+							⌘X
+						}
+					}
+					@ui.ContextMenuItem(ui.ContextMenuItemProps{}) {
+						Copy
+						@ui.ContextMenuShortcut(ui.PartProps{}) {
+							⌘C
+						}
+					}
+					@ui.ContextMenuItem(ui.ContextMenuItemProps{}) {
+						Paste
+						@ui.ContextMenuShortcut(ui.PartProps{}) {
+							⌘V
+						}
+					}
+				}
+				@ui.ContextMenuSeparator(ui.PartProps{})
+				@ui.ContextMenuItem(ui.ContextMenuItemProps{Variant: "destructive"}) {
+					Delete
+					@ui.ContextMenuShortcut(ui.PartProps{}) {
+						⌫
+					}
+				}
+			}
+		}
+	</div>
+}
+```
+
 ### Makundi
 
 Lebo na mistari hugawanya menyu ndefu.
@@ -219,6 +382,50 @@ defmodule MyAppWeb.ContextMenuGroups do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ contextMenuGroups() {
+	<div id="example" class="w-full max-w-xs p-6">
+		@ui.ContextMenu(ui.ContextMenuProps{ID: "context-groups"}) {
+			@ui.ContextMenuTrigger(ui.ContextMenuTriggerProps{
+				Class: "flex h-36 w-full items-center justify-center rounded-md border border-dashed text-sm",
+				Attrs: templ.Attributes{"id": "context-groups-area"},
+			}) {
+				Right click here
+			}
+			@ui.ContextMenuContent(ui.ContextMenuContentProps{Class: "w-52"}) {
+				@ui.ContextMenuGroup(ui.PartProps{}) {
+					@ui.ContextMenuLabel(ui.ContextMenuLabelProps{}) {
+						File
+					}
+					@ui.ContextMenuItem(ui.ContextMenuItemProps{}) {
+						New
+					}
+					@ui.ContextMenuItem(ui.ContextMenuItemProps{}) {
+						Open
+					}
+				}
+				@ui.ContextMenuSeparator(ui.PartProps{})
+				@ui.ContextMenuGroup(ui.PartProps{}) {
+					@ui.ContextMenuLabel(ui.ContextMenuLabelProps{}) {
+						Edit
+					}
+					@ui.ContextMenuItem(ui.ContextMenuItemProps{}) {
+						Copy
+					}
+					@ui.ContextMenuItem(ui.ContextMenuItemProps{}) {
+						Paste
+					}
+				}
+			}
+		}
+	</div>
+}
+```
+
 ### Aikoni
 
 Ikoni mwanzoni mwa kila kipengee.
@@ -257,6 +464,43 @@ defmodule MyAppWeb.ContextMenuIcons do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ contextMenuIcons() {
+	<div id="example" class="w-full max-w-xs p-6">
+		@ui.ContextMenu(ui.ContextMenuProps{ID: "context-icons"}) {
+			@ui.ContextMenuTrigger(ui.ContextMenuTriggerProps{
+				Class: "flex h-36 w-full items-center justify-center rounded-md border border-dashed text-sm",
+				Attrs: templ.Attributes{"id": "context-icons-area"},
+			}) {
+				Right click here
+			}
+			@ui.ContextMenuContent(ui.ContextMenuContentProps{Class: "w-52"}) {
+				@ui.ContextMenuItem(ui.ContextMenuItemProps{}) {
+					@ui.Icon(ui.IconProps{Name: "copy"})
+					Copy
+				}
+				@ui.ContextMenuItem(ui.ContextMenuItemProps{}) {
+					@ui.Icon(ui.IconProps{Name: "download"})
+					Download
+				}
+				@ui.ContextMenuItem(ui.ContextMenuItemProps{}) {
+					@ui.Icon(ui.IconProps{Name: "upload"})
+					Upload
+				}
+				@ui.ContextMenuItem(ui.ContextMenuItemProps{}) {
+					@ui.Icon(ui.IconProps{Name: "external-link"})
+					Open in a new tab
+				}
+			}
+		}
+	</div>
+}
 ```
 
 ### Vipengee vya kisanduku cha kuteua, vya redio na menyu ndogo
@@ -380,6 +624,123 @@ defmodule MyAppWeb.ContextMenuWithOptions do
 end
 ```
 
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"fmt"
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openContextMenuWithOptions() Example {
+	return &contextMenuWithOptions{bookmarks: true, person: "amina"}
+}
+
+type contextMenuWithOptions struct {
+	bookmarks bool
+	urls      bool
+	person    string
+	chosen    string
+}
+
+func (c *contextMenuWithOptions) handle(e *Event) {
+	switch e.Name {
+	case "toggle":
+		checked := e.get("checked") == "true"
+		switch e.get("item") {
+		case "bookmarks":
+			c.bookmarks = checked
+		case "urls":
+			c.urls = checked
+		}
+	case "person":
+		c.person = e.get("value")
+	case "choose":
+		c.chosen = e.get("value")
+	case "reset":
+		c.bookmarks, c.urls, c.person = false, true, "juma"
+	}
+}
+
+templ (c *contextMenuWithOptions) view() {
+	<div id="example" class="flex flex-col items-start gap-4">
+		@ui.ContextMenu(ui.ContextMenuProps{
+			ID: "options-menu",
+			Attrs: ui.ContextMenuState(
+				map[string]bool{"bookmarks": c.bookmarks, "urls": c.urls},
+				map[string]string{"person": c.person},
+			),
+		}) {
+			@ui.ContextMenuTrigger(ui.ContextMenuTriggerProps{
+				Class: "flex h-[150px] w-[300px] items-center justify-center rounded-md border border-dashed text-sm",
+				Attrs: templ.Attributes{"id": "options-menu-area"},
+			}) {
+				Right click here
+			}
+			@ui.ContextMenuContent(ui.ContextMenuContentProps{Class: "w-64"}) {
+				@ui.ContextMenuSub(ui.PartProps{}) {
+					@ui.ContextMenuSubTrigger(ui.ContextMenuSubTriggerProps{Inset: true}) {
+						More Tools
+					}
+					@ui.ContextMenuSubContent(ui.ContextMenuSubContentProps{Class: "w-48"}) {
+						@ui.ContextMenuItem(ui.ContextMenuItemProps{OnSelect: moja.Post("choose"), Value: "save_page"}) {
+							Save Page...
+						}
+						@ui.ContextMenuItem(ui.ContextMenuItemProps{OnSelect: moja.Post("choose"), Value: "shortcut"}) {
+							Create Shortcut...
+						}
+						@ui.ContextMenuSeparator(ui.PartProps{})
+						@ui.ContextMenuItem(ui.ContextMenuItemProps{Variant: "destructive", OnSelect: moja.Post("choose"), Value: "delete"}) {
+							Delete
+						}
+					}
+				}
+				@ui.ContextMenuSeparator(ui.PartProps{})
+				@ui.ContextMenuCheckboxItem(ui.ContextMenuCheckboxItemProps{Value: "bookmarks", Checked: c.bookmarks, OnChange: moja.Post("toggle")}) {
+					Show Bookmarks
+				}
+				@ui.ContextMenuCheckboxItem(ui.ContextMenuCheckboxItemProps{Value: "urls", Checked: c.urls, OnChange: moja.Post("toggle")}) {
+					Show Full URLs
+				}
+				@ui.ContextMenuSeparator(ui.PartProps{})
+				@ui.ContextMenuLabel(ui.ContextMenuLabelProps{Inset: true}) {
+					People
+				}
+				@ui.ContextMenuRadioGroup(ui.ContextMenuRadioGroupProps{Name: "person", Value: c.person, OnChange: moja.Post("person")}) {
+					@ui.ContextMenuRadioItem(ui.ContextMenuRadioItemProps{Value: "amina"}) {
+						Amina Hassan
+					}
+					@ui.ContextMenuRadioItem(ui.ContextMenuRadioItemProps{Value: "juma"}) {
+						Juma Mwita
+					}
+				}
+			}
+		}
+		@ui.Button(ui.ButtonProps{
+			ID:      "options-reset",
+			Variant: "outline",
+			Size:    "sm",
+			Attrs:   moja.OnClick(moja.Post("reset")),
+		}) {
+			Reset the options
+		}
+		<p id="options-menu-state" class="text-sm text-muted-foreground">
+			{ fmt.Sprintf("Bookmarks: %v, full URLs: %v, person: %v", strconv.FormatBool(c.bookmarks), strconv.FormatBool(c.urls), c.person) }
+		</p>
+		<p id="options-menu-chosen" class="text-sm text-muted-foreground">
+			if c.chosen != "" {
+				{ fmt.Sprintf("Chosen: %v", c.chosen) }
+			}
+		</p>
+	</div>
+}
+```
+
 ### Ya hatari
 
 variant="destructive" inaweka alama kwa kisichoweza kutenduliwa.
@@ -415,6 +776,35 @@ defmodule MyAppWeb.ContextMenuDestructive do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ contextMenuDestructive() {
+	<div id="example" class="w-full max-w-xs p-6">
+		@ui.ContextMenu(ui.ContextMenuProps{ID: "context-destructive"}) {
+			@ui.ContextMenuTrigger(ui.ContextMenuTriggerProps{
+				Class: "flex h-36 w-full items-center justify-center rounded-md border border-dashed text-sm",
+				Attrs: templ.Attributes{"id": "context-destructive-area"},
+			}) {
+				Right click here
+			}
+			@ui.ContextMenuContent(ui.ContextMenuContentProps{Class: "w-52"}) {
+				@ui.ContextMenuItem(ui.ContextMenuItemProps{}) {
+					Archive
+				}
+				@ui.ContextMenuSeparator(ui.PartProps{})
+				@ui.ContextMenuItem(ui.ContextMenuItemProps{Variant: "destructive"}) {
+					@ui.Icon(ui.IconProps{Name: "circle-x"})
+					Delete
+				}
+			}
+		}
+	</div>
+}
+```
+
 ### Kulia kwenda kushoto
 
 Menyu inasomwa kutoka kulia.
@@ -445,6 +835,36 @@ defmodule MyAppWeb.ContextMenuRtl do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ contextMenuRTL() {
+	<div id="example" dir="rtl" class="w-full max-w-xs p-6">
+		@ui.ContextMenu(ui.ContextMenuProps{ID: "context-rtl"}) {
+			@ui.ContextMenuTrigger(ui.ContextMenuTriggerProps{
+				Class: "flex h-36 w-full items-center justify-center rounded-md border border-dashed text-sm",
+				Attrs: templ.Attributes{"id": "context-rtl-area"},
+			}) {
+				Right click here
+			}
+			@ui.ContextMenuContent(ui.ContextMenuContentProps{Class: "w-52"}) {
+				@ui.ContextMenuItem(ui.ContextMenuItemProps{}) {
+					Back
+				}
+				@ui.ContextMenuItem(ui.ContextMenuItemProps{}) {
+					Reload
+				}
+				@ui.ContextMenuItem(ui.ContextMenuItemProps{}) {
+					Print
+				}
+			}
+		}
+	</div>
+}
 ```
 
 ## Kuhusu
@@ -656,6 +1076,197 @@ Kipengee huendesha `on_select` (jina la tukio au `%JS{}`) kupitia `phx-click`, n
 | Nafasi | Sifa | Maelezo |
 | --- | --- | --- |
 | `inner_block` (Inahitajika) |  |  |
+
+## Marejeo ya API (Go)
+
+### `ui.ContextMenu`
+
+`ContextMenu(p ContextMenuProps)`
+
+ContextMenu is a menu opened at the pointer on a right-click or long press.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `ID` | `string` | Id ya elementi. |
+| `OnOpenChange` | `moja.JS` | OnOpenChange runs when the menu opens or closes, with id and open. |
+| `RemountOn` | `[]any` | RemountOn remounts the menu when any value in the slice changes. |
+| `Class` | `string` | Madarasa ya ziada ya kifuniko, yanaunganishwa mwisho. |
+| `Attrs` | `templ.Attributes` | Sifa za ziada za elementi, kama `hx-get`. |
+
+### `ui.ContextMenuTrigger`
+
+`ContextMenuTrigger(p ContextMenuTriggerProps)`
+
+ContextMenuTrigger is the area that opens the menu on right-click, long press, or keyboard context-menu request.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `Disabled` | `bool` | Huacha menyu ya kivinjari mahali pake kwa eneo hili. |
+| `TabIndex` | `string` | Kituo cha Tab cha eneo, kinachomwezesha mtumiaji wa kibodi kufungua menyu. Chaguo-msingi ni `"0"`. |
+| `Class` | `string` | Madarasa ya ziada, yanaunganishwa mwisho. |
+| `Attrs` | `templ.Attributes` | Sifa za ziada za elementi, kama `hx-get`. |
+
+### `ui.ContextMenuContent`
+
+`ContextMenuContent(p ContextMenuContentProps)`
+
+ContextMenuContent is the floating panel that holds the menu items.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `Side` | `string` | upande wa kielekezi ambapo menyu hufunguka: `top`, `right`, `bottom` (kawaida) au `left`. |
+| `Align` | `string` | jinsi inavyojipanga na kielekezi: `start` (kawaida), `center` au `end`. |
+| `SideOffset` | `int` | Nafasi kati ya kielekezi na menyu, kwa px. Chaguo-msingi ni 0. |
+| `AlignOffset` | `int` | huisogeza kando ya ukingo huo, kwa px. |
+| `Class` | `string` | Madarasa ya ziada, yanaunganishwa mwisho. |
+| `Attrs` | `templ.Attributes` | Sifa za ziada za elementi, kama `hx-get`. |
+
+### `ui.ContextMenuItem`
+
+`ContextMenuItem(p ContextMenuItemProps)`
+
+ContextMenuItem is one action or link inside ContextMenuContent.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `OnSelect` | `moja.JS` | Kinachofanyika hapo, kama `moja.Post("/save")`. |
+| `Value` | `string` |  |
+| `Variant` | `string` | `default`, au `destructive` kwa kitendo cha kufuta. |
+| `Disabled` | `bool` | Kipengee hakiwezi kuchaguliwa, lakini bado kinapatikana kwa kibodi. |
+| `Inset` | `bool` | Husogeza maandishi ndani, ili yajipange na vipengee vyenye aikoni. |
+| `Href` | `string` | Kiungo cha kawaida. |
+| `Patch` | `string` |  |
+| `Class` | `string` | Madarasa ya ziada, yanaunganishwa mwisho. |
+| `Attrs` | `templ.Attributes` | Sifa za ziada za elementi, kama `hx-get`. |
+
+### `ui.ContextMenuCheckboxItem`
+
+`ContextMenuCheckboxItem(p ContextMenuCheckboxItemProps)`
+
+ContextMenuCheckboxItem toggles on click or Enter/Space and keeps the menu open.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `Value` | `string` |  |
+| `Checked` | `bool` | Hali ya kuanzia: kama kipengee kimeteuliwa. |
+| `OnChange` | `moja.JS` | Kinachofanyika hapo, kama `moja.Post("/save")`. |
+| `Disabled` | `bool` | Kipengee hakiwezi kuchaguliwa, lakini bado kinapatikana kwa kibodi. |
+| `Class` | `string` | Madarasa ya ziada, yanaunganishwa mwisho. |
+| `Attrs` | `templ.Attributes` | Sifa za ziada za elementi, kama `hx-get`. |
+
+### `ui.ContextMenuRadioGroup`
+
+`ContextMenuRadioGroup(p ContextMenuRadioGroupProps)`
+
+ContextMenuRadioGroup holds radio items where one is chosen at a time.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `Name` | `string` |  |
+| `Value` | `string` | Hali ya kuanzia: thamani ya kipengee kilichochaguliwa. |
+| `OnChange` | `moja.JS` | Kinachofanyika hapo, kama `moja.Post("/save")`. |
+| `Class` | `string` | Madarasa ya ziada, yanaunganishwa mwisho. |
+| `Attrs` | `templ.Attributes` | Sifa za ziada za elementi, kama `hx-get`. |
+
+### `ui.ContextMenuRadioItem`
+
+`ContextMenuRadioItem(p ContextMenuRadioItemProps)`
+
+ContextMenuRadioItem is one choice in a ContextMenuRadioGroup.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `Value` | `string` | Thamani ya kipengee; huhitajika. |
+| `Disabled` | `bool` | Kipengee hakiwezi kuchaguliwa, lakini bado kinapatikana kwa kibodi. |
+| `Class` | `string` | Madarasa ya ziada, yanaunganishwa mwisho. |
+| `Attrs` | `templ.Attributes` | Sifa za ziada za elementi, kama `hx-get`. |
+
+### `ui.ContextMenuLabel`
+
+`ContextMenuLabel(p ContextMenuLabelProps)`
+
+ContextMenuLabel is a heading inside the menu.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `Inset` | `bool` | Husogeza maandishi ndani, ili yajipange na vipengee vyenye aikoni. |
+| `Class` | `string` | Madarasa ya ziada, yanaunganishwa mwisho. |
+| `Attrs` | `templ.Attributes` | Sifa za ziada za elementi, kama `hx-get`. |
+
+### `ui.ContextMenuSeparator`
+
+`ContextMenuSeparator(p PartProps)`
+
+ContextMenuSeparator is a line between groups of items.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `Class` | `string` | Madarasa ya ziada, yanaunganishwa mwisho. |
+| `Attrs` | `templ.Attributes` | Sifa za ziada za elementi, kama `hx-get`. |
+
+### `ui.ContextMenuShortcut`
+
+`ContextMenuShortcut(p PartProps)`
+
+ContextMenuShortcut is a keyboard hint at the end of an item.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `Class` | `string` | Madarasa ya ziada, yanaunganishwa mwisho. |
+| `Attrs` | `templ.Attributes` | Sifa za ziada za elementi, kama `hx-get`. |
+
+### `ui.ContextMenuGroup`
+
+`ContextMenuGroup(p PartProps)`
+
+ContextMenuGroup groups related items under a ContextMenuLabel.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `Class` | `string` | Madarasa ya ziada, yanaunganishwa mwisho. |
+| `Attrs` | `templ.Attributes` | Sifa za ziada za elementi, kama `hx-get`. |
+
+### `ui.ContextMenuSub`
+
+`ContextMenuSub(p PartProps)`
+
+ContextMenuSub wraps a ContextMenuSubTrigger and ContextMenuSubContent.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `Class` | `string` | Madarasa ya ziada, yanaunganishwa mwisho. |
+| `Attrs` | `templ.Attributes` | Sifa za ziada za elementi, kama `hx-get`. |
+
+### `ui.ContextMenuSubTrigger`
+
+`ContextMenuSubTrigger(p ContextMenuSubTriggerProps)`
+
+ContextMenuSubTrigger is the item that opens a ContextMenuSubContent.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `Inset` | `bool` | Husogeza maandishi ndani, ili yajipange na vipengee vyenye aikoni. |
+| `Disabled` | `bool` | Menyu ndogo haifunguki, lakini kipengee bado kinapatikana kwa kibodi. |
+| `Class` | `string` | Madarasa ya ziada, yanaunganishwa mwisho. |
+| `Attrs` | `templ.Attributes` | Sifa za ziada za elementi, kama `hx-get`. |
+
+### `ui.ContextMenuSubContent`
+
+`ContextMenuSubContent(p ContextMenuSubContentProps)`
+
+ContextMenuSubContent is the floating panel of a sub-menu.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `SideOffset` | `int` | Nafasi kati ya kipengee na menyu ndogo, kwa px. Chaguo-msingi ni 0. |
+| `Class` | `string` | Madarasa ya ziada, yanaunganishwa mwisho. |
+| `Attrs` | `templ.Attributes` | Sifa za ziada za elementi, kama `hx-get`. |
+
+### `ui.ContextMenuState`
+
+`ContextMenuState(checked map[string]bool, values map[string]string) templ.Attributes`
+
+ContextMenuState returns wrapper attributes that push server-owned checkbox and radio states into the menu without echoing change events back.
 
 ## Kibodi
 

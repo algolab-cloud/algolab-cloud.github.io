@@ -1,0 +1,196 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ navigationMenuBasic() {
+	{{
+		components := []struct{ title, href, text string }{
+			{
+				"Alert Dialog",
+				"#alert-dialog",
+				"A modal dialog that interrupts the user with important content and expects a response.",
+			},
+			{
+				"Hover Card",
+				"#hover-card",
+				"For sighted users to preview content available behind a link.",
+			},
+			{
+				"Progress",
+				"#progress",
+				"Displays an indicator showing the completion progress of a task, typically displayed as a progress bar.",
+			},
+			{
+				"Scroll Area",
+				"#scroll-area",
+				"Visually or semantically separates content.",
+			},
+			{
+				"Tabs",
+				"#tabs",
+				"A set of layered sections of content, known as tab panels, that are displayed one at a time.",
+			},
+			{
+				"Tooltip",
+				"#tooltip",
+				"A popup that displays information related to an element when the element receives keyboard focus or the mouse hovers over it.",
+			},
+		}
+	}}
+	<div id="example" class="flex min-h-80 w-full items-start justify-center">
+		@ui.NavigationMenu(ui.NavigationMenuProps{ID: "nav-basic", Label: "Site", Viewport: true}) {
+			@ui.NavigationMenuList(ui.NavigationMenuListProps{For: "nav-basic"}) {
+				@ui.NavigationMenuItem(ui.NavigationMenuItemProps{For: "nav-basic", Value: "home"}) {
+					@ui.NavigationMenuTrigger(ui.NavigationMenuTriggerProps{For: "nav-basic", Value: "home"}) {
+						Home
+					}
+					@ui.NavigationMenuContent(ui.NavigationMenuContentProps{For: "nav-basic", Value: "home"}) {
+						<ul class="grid gap-2 md:w-[400px] lg:w-[500px] lg:grid-cols-[.75fr_1fr]">
+							<li class="row-span-3">
+								@ui.NavigationMenuLink(ui.NavigationMenuLinkProps{
+									For:   "nav-basic",
+									Href:  "#welcome",
+									Class: "h-full w-full justify-end bg-linear-to-b from-muted/50 to-muted p-4 no-underline duration-200 select-none focus:shadow-md",
+								}) {
+									<div class="mt-4 mb-2 text-lg font-medium">
+										Welcome
+									</div>
+									<p class="text-sm leading-tight text-muted-foreground">
+										Beautifully designed components that you can copy and paste into your apps.
+									</p>
+								}
+							</li>
+							@navigationMenuBasicListItem("#introduction", "Introduction") {
+								Re-usable components built with Tailwind CSS.
+							}
+							@navigationMenuBasicListItem("#installation", "Installation") {
+								How to install dependencies and structure your app.
+							}
+							@navigationMenuBasicListItem("#typography", "Typography") {
+								Styles for headings, paragraphs, lists and more.
+							}
+						</ul>
+					}
+				}
+				@ui.NavigationMenuItem(ui.NavigationMenuItemProps{For: "nav-basic", Value: "components"}) {
+					@ui.NavigationMenuTrigger(ui.NavigationMenuTriggerProps{For: "nav-basic", Value: "components"}) {
+						Components
+					}
+					@ui.NavigationMenuContent(ui.NavigationMenuContentProps{For: "nav-basic", Value: "components"}) {
+						<ul class="grid w-[400px] gap-2 md:w-[500px] md:grid-cols-2 lg:w-[600px]">
+							for _, item := range components {
+								@navigationMenuBasicListItem(item.href, item.title) {
+									{ item.text }
+								}
+							}
+						</ul>
+					}
+				}
+				@ui.NavigationMenuItem(ui.NavigationMenuItemProps{For: "nav-basic", Value: "docs"}) {
+					@ui.NavigationMenuLink(ui.NavigationMenuLinkProps{
+						For:   "nav-basic",
+						Href:  "#docs",
+						Class: ui.NavigationMenuTriggerStyle(),
+					}) {
+						Docs
+					}
+				}
+				@ui.NavigationMenuItem(ui.NavigationMenuItemProps{For: "nav-basic", Value: "list", Class: "hidden md:block"}) {
+					@ui.NavigationMenuTrigger(ui.NavigationMenuTriggerProps{For: "nav-basic", Value: "list"}) {
+						List
+					}
+					@ui.NavigationMenuContent(ui.NavigationMenuContentProps{For: "nav-basic", Value: "list"}) {
+						<ul class="grid w-[300px] gap-4">
+							<li>
+								@ui.NavigationMenuLink(ui.NavigationMenuLinkProps{For: "nav-basic", Href: "#components-list"}) {
+									<div class="font-medium">Components</div>
+									<div class="text-muted-foreground">
+										Browse all components in the library.
+									</div>
+								}
+								@ui.NavigationMenuLink(ui.NavigationMenuLinkProps{For: "nav-basic", Href: "#documentation"}) {
+									<div class="font-medium">Documentation</div>
+									<div class="text-muted-foreground">
+										Learn how to use the library.
+									</div>
+								}
+								@ui.NavigationMenuLink(ui.NavigationMenuLinkProps{For: "nav-basic", Href: "#blog"}) {
+									<div class="font-medium">Blog</div>
+									<div class="text-muted-foreground">
+										Read our latest blog posts.
+									</div>
+								}
+							</li>
+						</ul>
+					}
+				}
+				@ui.NavigationMenuItem(ui.NavigationMenuItemProps{For: "nav-basic", Value: "simple", Class: "hidden md:block"}) {
+					@ui.NavigationMenuTrigger(ui.NavigationMenuTriggerProps{For: "nav-basic", Value: "simple"}) {
+						Simple
+					}
+					@ui.NavigationMenuContent(ui.NavigationMenuContentProps{For: "nav-basic", Value: "simple"}) {
+						<ul class="grid w-[200px] gap-4">
+							<li>
+								@ui.NavigationMenuLink(ui.NavigationMenuLinkProps{For: "nav-basic", Href: "#simple-components"}) {
+									Components
+								}
+								@ui.NavigationMenuLink(ui.NavigationMenuLinkProps{For: "nav-basic", Href: "#simple-documentation"}) {
+									Documentation
+								}
+								@ui.NavigationMenuLink(ui.NavigationMenuLinkProps{For: "nav-basic", Href: "#simple-blocks"}) {
+									Blocks
+								}
+							</li>
+						</ul>
+					}
+				}
+				@ui.NavigationMenuItem(ui.NavigationMenuItemProps{For: "nav-basic", Value: "icons", Class: "hidden md:block"}) {
+					@ui.NavigationMenuTrigger(ui.NavigationMenuTriggerProps{For: "nav-basic", Value: "icons"}) {
+						With icon
+					}
+					@ui.NavigationMenuContent(ui.NavigationMenuContentProps{For: "nav-basic", Value: "icons"}) {
+						<ul class="grid w-[200px] gap-4">
+							<li>
+								@ui.NavigationMenuLink(ui.NavigationMenuLinkProps{
+									For:   "nav-basic",
+									Href:  "#backlog",
+									Class: "flex-row items-center gap-2",
+								}) {
+									@ui.Icon(ui.IconProps{Name: "circle-question-mark"})
+									Backlog
+								}
+								@ui.NavigationMenuLink(ui.NavigationMenuLinkProps{
+									For:   "nav-basic",
+									Href:  "#todo",
+									Class: "flex-row items-center gap-2",
+								}) {
+									@ui.Icon(ui.IconProps{Name: "circle"})
+									To do
+								}
+								@ui.NavigationMenuLink(ui.NavigationMenuLinkProps{
+									For:   "nav-basic",
+									Href:  "#done",
+									Class: "flex-row items-center gap-2",
+								}) {
+									@ui.Icon(ui.IconProps{Name: "circle-check"})
+									Done
+								}
+							</li>
+						</ul>
+					}
+				}
+			}
+		}
+	</div>
+}
+
+templ navigationMenuBasicListItem(href, title string) {
+	<li>
+		@ui.NavigationMenuLink(ui.NavigationMenuLinkProps{For: "nav-basic", Href: href}) {
+			<div class="text-sm leading-none font-medium">{ title }</div>
+			<p class="line-clamp-2 text-sm leading-snug text-muted-foreground">
+				{ children... }
+			</p>
+		}
+	</li>
+}

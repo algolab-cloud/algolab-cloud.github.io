@@ -48,10 +48,66 @@ defmodule MyAppWeb.TimelineBasic do
 end
 ```
 
+```templ
+package main
+
+import (
+	"time"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+templ timelineBasic() {
+	<div id="example" class="w-full max-w-md">
+		@ui.Timeline(ui.TimelineProps{ID: "timeline-basic", Label: "Case history"}) {
+			@ui.TimelineItem(ui.TimelineItemProps{
+				At:      time.Date(2026, 12, 22, 14, 5, 0, 0, time.UTC),
+				Today:   timelineToday,
+				Icon:    "phone",
+				Title:   "Call answered",
+				Content: timelineText("Asked when the water comes back."),
+			})
+			@ui.TimelineItem(ui.TimelineItemProps{
+				At:      time.Date(2026, 12, 22, 9, 30, 0, 0, time.UTC),
+				Today:   timelineToday,
+				Icon:    "mail",
+				Title:   "Message sent",
+				Content: timelineText("The repair starts today."),
+			})
+			@ui.TimelineItem(ui.TimelineItemProps{
+				At:    time.Date(2026, 12, 21, 16, 48, 0, 0, time.UTC),
+				Today: timelineToday,
+				Icon:  "circle-alert",
+				Title: "Burst pipe reported",
+			})
+			@ui.TimelineItem(ui.TimelineItemProps{
+				At:       time.Date(2026, 12, 18, 0, 0, 0, 0, time.UTC),
+				DateOnly: true,
+				Today:    timelineToday,
+				Icon:     "circle-check",
+				Title:    "Account opened",
+			})
+		}
+	</div>
+}
+
+var timelineToday = time.Date(2026, 12, 22, 0, 0, 0, 0, time.UTC)
+
+templ timelineText(s string) {
+	{ s }
+}
+```
+
 ## Usakinishaji
 
 ```bash
 mix moja_ui.add timeline
+```
+
+Go:
+
+```bash
+go get github.com/algolab-cloud/mojaui/go@main
 ```
 
 ## Matumizi
@@ -120,6 +176,51 @@ defmodule MyAppWeb.TimelineAvatars do
     """
   end
 end
+```
+
+```templ
+package main
+
+import (
+	"time"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+templ timelineAvatars() {
+	<div id="example" class="w-full max-w-md">
+		@ui.Timeline(ui.TimelineProps{ID: "timeline-avatars", Label: "Team activity"}) {
+			@ui.TimelineItem(ui.TimelineItemProps{
+				At:      time.Date(2026, 12, 22, 11, 20, 0, 0, time.UTC),
+				Today:   timelineToday,
+				Title:   "A colleague closed the ticket",
+				Avatar:  timelineAvatar("AM"),
+				Content: timelineText("The part was replaced and tested."),
+			})
+			@ui.TimelineItem(ui.TimelineItemProps{
+				At:      time.Date(2026, 12, 22, 8, 2, 0, 0, time.UTC),
+				Today:   timelineToday,
+				Title:   "A colleague added a note",
+				Avatar:  timelineAvatar("JK"),
+				Content: timelineText("Please call before visiting."),
+			})
+		}
+	</div>
+}
+
+var timelineToday = time.Date(2026, 12, 22, 0, 0, 0, 0, time.UTC)
+
+templ timelineText(s string) {
+	{ s }
+}
+
+templ timelineAvatar(initials string) {
+	@ui.Avatar(ui.AvatarProps{Size: "default"}) {
+		@ui.AvatarFallback(ui.PartProps{}) {
+			{ initials }
+		}
+	}
+}
 ```
 
 ### Kwa mtiririko
@@ -195,6 +296,132 @@ defmodule MyAppWeb.TimelineStream do
 end
 ```
 
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"fmt"
+	"slices"
+	"time"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openTimelineStream() Example {
+	return &timelineStream{
+		next: 3,
+		events: []timelineStreamEvent{
+			{id: 2, at: time.Date(2026, 12, 22, 10, 15, 0, 0, time.UTC)},
+			{id: 1, at: time.Date(2026, 12, 21, 17, 40, 0, 0, time.UTC)},
+		},
+	}
+}
+
+type timelineStreamEvent struct {
+	id    int
+	at    time.Time
+	isNew bool
+}
+
+type timelineStream struct {
+	next    int
+	events  []timelineStreamEvent
+	added   []timelineStreamEvent
+	deleted []string
+}
+
+func (s *timelineStream) handle(e *Event) {
+	s.added = nil
+	s.deleted = nil
+	switch e.Name {
+	case "add":
+		n := s.next
+		s.next++
+		ev := timelineStreamEvent{
+			id:    n,
+			at:    time.Date(2026, 12, 22, 11, n%60, 0, 0, time.UTC),
+			isNew: true,
+		}
+		s.events = slices.Insert(s.events, 0, ev)
+		s.added = []timelineStreamEvent{ev}
+	case "remove":
+		target := e.get("id")
+		s.events = slices.DeleteFunc(s.events, func(ev timelineStreamEvent) bool {
+			return fmt.Sprintf("events-%d", ev.id) == target
+		})
+		s.deleted = []string{target}
+	}
+}
+
+func (s *timelineStream) view() templ.Component {
+	if len(s.added) > 0 || len(s.deleted) > 0 {
+		added, deleted := s.added, s.deleted
+		s.added, s.deleted = nil, nil
+		return timelineStreamView(added, deleted)
+	}
+	return timelineStreamView(s.events, nil)
+}
+
+var timelineToday = time.Date(2026, 12, 22, 0, 0, 0, 0, time.UTC)
+
+func timelineStreamItemAttrs(ev timelineStreamEvent) templ.Attributes {
+	if ev.isNew {
+		return moja.StreamAt(0)
+	}
+	return nil
+}
+
+templ timelineRemoveButton(domID string) {
+	<button
+		type="button"
+		class="min-h-6 rounded-md underline underline-offset-4"
+		{ moja.OnClick(moja.Post("remove"))... }
+		phx-value-id={ domID }
+	>
+		Remove
+	</button>
+}
+
+templ timelineStreamView(events []timelineStreamEvent, deleted []string) {
+	<div id="example" class="grid w-full max-w-md gap-4">
+		<div>
+			@ui.Button(ui.ButtonProps{
+				ID:      "timeline-add",
+				Variant: "outline",
+				Attrs:   moja.OnClick(moja.Post("add")),
+			}) {
+				Add a reading
+			}
+		</div>
+		@ui.Timeline(ui.TimelineProps{
+			ID:    "timeline-stream",
+			Label: "Readings",
+			Attrs: moja.Stream(moja.StreamOptions{}),
+		}) {
+			for _, ev := range events {
+				{{ domID := fmt.Sprintf("events-%d", ev.id) }}
+				@ui.TimelineItem(ui.TimelineItemProps{
+					ID:      domID,
+					At:      ev.at,
+					Today:   timelineToday,
+					Icon:    "check",
+					Animate: ev.id > 2,
+					Title:   fmt.Sprintf("Meter reading %v", ev.id),
+					Content: timelineRemoveButton(domID),
+					Attrs:   timelineStreamItemAttrs(ev),
+				})
+			}
+			for _, id := range deleted {
+				<li id={ id } { moja.StreamDelete()... }></li>
+			}
+		}
+	</div>
+}
+```
+
 ### Mistari mifupi tu
 
 Mstari mmoja mfupi kwa kila ingizo.
@@ -224,6 +451,44 @@ defmodule MyAppWeb.TimelineCompact do
     """
   end
 end
+```
+
+```templ
+package main
+
+import (
+	"time"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+templ timelineCompact() {
+	<div id="example" class="w-full max-w-sm">
+		@ui.Timeline(ui.TimelineProps{ID: "timeline-compact", Label: "Sign-ins"}) {
+			@ui.TimelineItem(ui.TimelineItemProps{
+				At:      time.Date(2026, 12, 22, 7, 58, 0, 0, time.UTC),
+				Today:   timelineToday,
+				Content: timelineText("Signed in on a phone"),
+			})
+			@ui.TimelineItem(ui.TimelineItemProps{
+				At:      time.Date(2026, 12, 21, 18, 3, 0, 0, time.UTC),
+				Today:   timelineToday,
+				Content: timelineText("Signed out"),
+			})
+			@ui.TimelineItem(ui.TimelineItemProps{
+				At:      time.Date(2026, 12, 21, 8, 11, 0, 0, time.UTC),
+				Today:   timelineToday,
+				Content: timelineText("Signed in on a computer"),
+			})
+		}
+	</div>
+}
+
+var timelineToday = time.Date(2026, 12, 22, 0, 0, 0, 0, time.UTC)
+
+templ timelineText(s string) {
+	{ s }
+}
 ```
 
 ## Kuhusu
@@ -276,6 +541,43 @@ Saa zinaonyeshwa kama zilivyotolewa: toa `at` kwa saa za eneo la msomaji, na `to
 | --- | --- | --- |
 | `avatar` |  | picha ya mtu badala ya aikoni. |
 | `inner_block` |  | maandishi ya tukio. |
+
+## Marejeo ya API (Go)
+
+### `ui.Timeline`
+
+`Timeline(p TimelineProps)`
+
+Timeline renders the ol container for TimelineItem entries.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `ID` | `string` | `id` ya orodha, inahitajika. |
+| `Label` | `string` | jina la orodha. Bila hiyo ni "Matukio kwa mfuatano". |
+| `Class` | `string` | madarasa ya ziada. |
+| `Attrs` | `templ.Attributes` | Sifa za ziada za elementi, kama `hx-get`. |
+
+### `ui.TimelineItem`
+
+`TimelineItem(p TimelineItemProps)`
+
+TimelineItem renders one event with its day heading, marker, time and body.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `ID` | `string` | inahitajika kwenye mtiririko. |
+| `At` | `time.Time` | `DateTime`, `NaiveDateTime` au `Date`. Tarehe haionyeshi saa. |
+| `DateOnly` | `bool` | DateOnly hides the time of day, matching an Elixir Date. |
+| `Today` | `time.Time` | tarehe ya msomaji, kwa "Leo" na "Jana". Bila hiyo ni leo kwa UTC. |
+| `DayLabel` | `string` | hubadilisha kichwa cha siku. |
+| `TimeLabel` | `string` | hubadilisha saa, kama "sasa hivi". |
+| `Icon` | `string` | jina la aikoni ya Lucide ya alama. |
+| `Title` | `string` | kichwa cha tukio. |
+| `Animate` | `bool` | tukio linapanda mahali pake linapowekwa kwenye ukurasa. Kwa tukio jipya tu, si ya mwanzo. |
+| `Avatar` | `templ.Component` | picha ya mtu badala ya aikoni. |
+| `Content` | `templ.Component` |  |
+| `Class` | `string` | madarasa ya ziada. |
+| `Attrs` | `templ.Attributes` | Sifa za ziada za elementi, kama `hx-get`. |
 
 ## Kibodi
 

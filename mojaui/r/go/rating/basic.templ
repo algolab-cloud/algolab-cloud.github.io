@@ -1,0 +1,39 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ ratingBasic() {
+	<div id="example" class="grid w-full max-w-sm gap-4">
+		<div class="grid gap-1">
+			<span class="text-sm font-medium">The room</span>
+			@ui.Rating(ui.RatingProps{
+				Control: ui.Control{ID: "example-room", Name: "room"},
+				Label:   "The room",
+			})
+		</div>
+		<div class="grid gap-1">
+			<span class="text-sm font-medium">The food</span>
+			@ui.Rating(ui.RatingProps{
+				Control:   ui.Control{ID: "example-food", Name: "food", Value: "3"},
+				Clearable: true,
+				Label:     "The food",
+			})
+		</div>
+		<div class="grid gap-1">
+			<span class="text-sm font-medium">Ease, 1 to 10</span>
+			@ui.Rating(ui.RatingProps{
+				Control: ui.Control{ID: "example-ease", Name: "ease", Value: "7"},
+				Max:     10,
+				Size:    "sm",
+				Label:   "Ease, 1 to 10",
+			})
+		</div>
+		<div class="grid gap-1">
+			<span class="text-sm font-medium">Disabled</span>
+			@ui.Rating(ui.RatingProps{
+				Control: ui.Control{ID: "example-off", Name: "off", Value: "2", Disabled: true},
+				Label:   "Disabled",
+			})
+		</div>
+	</div>
+}

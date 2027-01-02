@@ -85,10 +85,115 @@ defmodule MyAppWeb.ConfirmationDemo do
 end
 ```
 
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openConfirmationDemo() Example { return &confirmationDemo{} }
+
+type confirmationDemo struct {
+	answer string
+}
+
+func (c *confirmationDemo) handle(e *Event) {
+	switch e.Name {
+	case "answer":
+		a := e.get("answer")
+		if a == "yes" || a == "no" {
+			c.answer = a
+		}
+	case "again":
+		c.answer = ""
+	}
+}
+
+templ (c *confirmationDemo) view() {
+	{{
+		status := "skipped"
+		title := "Refused: nothing was sent"
+		if c.answer == "yes" {
+			status = "done"
+			title = "Sent 14 reminders"
+		}
+	}}
+	<div id="example" class="flex min-h-44 w-full max-w-lg flex-col justify-center gap-4">
+		if c.answer == "" {
+			@ui.Item(ui.ItemProps{
+				Variant: "outline",
+				Size:    "sm",
+				Attrs:   templ.Attributes{"role": "group", "aria-labelledby": "example-what"},
+			}) {
+				@ui.ItemMedia(ui.ItemMediaProps{Variant: "icon"}) {
+					@ui.Icon(ui.IconProps{Name: "mail"})
+				}
+				@ui.ItemContent(ui.PartProps{Class: "basis-52"}) {
+					@ui.ItemTitle(ui.PartProps{Attrs: templ.Attributes{"id": "example-what"}}) {
+						Send 14 reminders by e-mail?
+					}
+					@ui.ItemDescription(ui.PartProps{}) {
+						To customers with an invoice older than 30 days.
+					}
+				}
+				@ui.ItemActions(ui.PartProps{Class: "ms-auto"}) {
+					@ui.Button(ui.ButtonProps{
+						Variant: "outline",
+						Size:    "sm",
+						Attrs:   moja.Attrs(moja.OnClick(moja.Post("answer")), templ.Attributes{"phx-value-answer": "no"}),
+					}) {
+						Refuse
+					}
+					@ui.Button(ui.ButtonProps{
+						Size:  "sm",
+						Attrs: moja.Attrs(moja.OnClick(moja.Post("answer")), templ.Attributes{"phx-value-answer": "yes"}),
+					}) {
+						Allow
+					}
+				}
+			}
+		} else {
+			<div
+				id="example-answer"
+				tabindex="-1"
+				{ moja.On("mounted", moja.Focus(""))... }
+				class="w-fit rounded-md"
+			>
+				@ui.Trace(ui.TraceProps{}) {
+					@ui.TraceStep(ui.TraceStepProps{
+						Icon:   "mail",
+						Status: status,
+						Title:  title,
+					})
+				}
+			</div>
+			@ui.Button(ui.ButtonProps{
+				Variant: "ghost",
+				Size:    "sm",
+				Class:   "self-start",
+				Attrs:   moja.OnClick(moja.Post("again")),
+			}) {
+				Ask again
+			}
+		}
+	</div>
+}
+```
+
 ## Usakinishaji
 
 ```bash
 mix moja_ui.add item button trace
+```
+
+Go:
+
+```bash
+go get github.com/algolab-cloud/mojaui/go@main
 ```
 
 ## Matumizi
@@ -205,6 +310,102 @@ defmodule MyAppWeb.ConfirmationDetails do
     """
   end
 end
+```
+
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openConfirmationDetails() Example { return &confirmationDetails{} }
+
+type confirmationDetails struct {
+	said string
+}
+
+func (c *confirmationDetails) handle(e *Event) {
+	if e.Name != "answer" {
+		return
+	}
+	if e.get("answer") == "yes" {
+		if e.get("always") == "true" {
+			c.said = "Allowed, and it will not ask again here."
+		} else {
+			c.said = "Allowed this once."
+		}
+	} else {
+		c.said = "Refused. Nothing ran."
+	}
+}
+
+templ (c *confirmationDetails) view() {
+	<form id="example" { moja.On("submit", moja.Post("answer"))... } class="w-full max-w-lg space-y-3">
+		@ui.Item(ui.ItemProps{
+			Variant: "outline",
+			Size:    "sm",
+			Attrs:   templ.Attributes{"role": "group", "aria-labelledby": "example-what"},
+		}) {
+			@ui.ItemMedia(ui.ItemMediaProps{Variant: "icon"}) {
+				@ui.Icon(ui.IconProps{Name: "terminal"})
+			}
+			@ui.ItemContent(ui.PartProps{}) {
+				@ui.ItemTitle(ui.PartProps{Attrs: templ.Attributes{"id": "example-what"}}) {
+					Run this command?
+				}
+				@ui.ItemDescription(ui.PartProps{}) {
+					It removes the old exports, 214 files.
+				}
+			}
+			@ui.ItemFooter(ui.PartProps{Class: "flex-col items-stretch gap-3"}) {
+				@ui.CodeBlock(ui.CodeBlockProps{
+					ID:       "example-command",
+					Code:     "rm -r exports/2024",
+					Language: "bash",
+					Lines:    confirmationDetailsCommandLines,
+					HideCopy: true,
+				})
+				<div class="flex flex-wrap items-center gap-2">
+					@ui.Checkbox(ui.CheckboxProps{Control: ui.Control{ID: "example-always", Name: "always"}})
+					@ui.Label(ui.LabelProps{For: "example-always", Class: "me-auto font-normal"}) {
+						Do not ask again for this command
+					}
+					<div class="ms-auto flex gap-2">
+						@ui.Button(ui.ButtonProps{
+							Type:    "submit",
+							Variant: "outline",
+							Size:    "sm",
+							Attrs:   templ.Attributes{"name": "answer", "value": "no"},
+						}) {
+							Refuse
+						}
+						@ui.Button(ui.ButtonProps{
+							Type:    "submit",
+							Variant: "destructive",
+							Size:    "sm",
+							Attrs:   templ.Attributes{"name": "answer", "value": "yes"},
+						}) {
+							Run it
+						}
+					</div>
+				</div>
+			}
+		}
+		<p role="status" class="min-h-5 text-sm text-muted-foreground">{ c.said }</p>
+	</form>
+}
+
+var confirmationDetailsCommandLines = [][]ui.CodeToken{
+	{
+		{Class: "hl-f", Text: "rm"},
+		{Class: "hl-n", Text: " -r"},
+		{Text: " exports/2024"},
+	},
+}
 ```
 
 ## Kuhusu

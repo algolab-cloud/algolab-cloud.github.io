@@ -102,10 +102,145 @@ defmodule MyAppWeb.SidebarDropdownBasic do
 end
 ```
 
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"context"
+	"net/url"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openSidebarDropdownBasic() Example { return &sidebarDropdownExample{page: "first"} }
+
+type sidebarDropdownExample struct {
+	page    string
+	loading bool
+}
+
+func (s *sidebarDropdownExample) params(query url.Values) {
+	if p := query.Get("page"); p != "" {
+		s.page = p
+	} else {
+		s.page = "first"
+	}
+}
+
+templ (s *sidebarDropdownExample) view() {
+	{{
+		var items []ui.SidebarNavItem
+		var note func(ui.SidebarContext) templ.Component
+		if !s.loading {
+			items = sidebarDropdownItems(ctx)
+			note = sidebarDropdownNote
+		}
+	}}
+	<div id="example" class="relative h-160 w-full transform-gpu overflow-hidden rounded-xl border">
+		@ui.SidebarDropdown(ui.SidebarDropdownProps{
+			ID:           "example-app",
+			Brand:        "Handbook",
+			BrandNote:    "For the whole team",
+			BrandIcon:    "scroll-text",
+			Items:        items,
+			Current:      s.page,
+			Loading:      s.loading,
+			NoShortcut:   s.loading,
+			NoCookie:     s.loading,
+			Note:         note,
+			Class:        "h-full min-h-0 [&>main]:overflow-auto",
+			SidebarClass: "absolute h-full",
+		}) {
+			<article class="max-w-prose space-y-4 text-sm leading-relaxed">
+				<h1 class="text-xl font-semibold tracking-tight">First steps</h1>
+				<p class="text-muted-foreground">
+					Three things to do on your first day, in about ten minutes.
+				</p>
+				<h2 class="pt-2 font-medium">Add what you sell</h2>
+				<p>
+					Give each product a name and a price. You can add pictures later.
+				</p>
+				<h2 class="pt-2 font-medium">Invite the people you work with</h2>
+				<p>
+					Each person gets a sign-in of their own, so you always know who did what.
+				</p>
+				<h2 class="pt-2 font-medium">Make a first order</h2>
+				<p>Try it with a small one. A test order can be deleted.</p>
+			</article>
+		}
+	</div>
+}
+
+func sidebarDropdownItems(ctx context.Context) []ui.SidebarNavItem {
+	return []ui.SidebarNavItem{
+		{
+			ID:    "start",
+			Label: "Getting started",
+			Icon:  "folder",
+			Children: []ui.SidebarNavItem{
+				{ID: "install", Label: "Installation", Patch: "?page=install"},
+				{ID: "first", Label: "First steps", Patch: "?page=first"},
+				{ID: "import", Label: "Import data", Patch: "?page=import"},
+			},
+		},
+		{
+			ID:    "sales",
+			Label: "Sales",
+			Icon:  "shopping-cart",
+			Children: []ui.SidebarNavItem{
+				{ID: "new_order", Label: "New order", Patch: "?page=new_order"},
+				{ID: "returns", Label: "Returns", Patch: "?page=returns"},
+				{ID: "delivery", Label: "Delivery", Patch: "?page=delivery"},
+			},
+		},
+		{
+			ID:    "money",
+			Label: "Payments",
+			Icon:  "credit-card",
+			Children: []ui.SidebarNavItem{
+				{ID: "cash", Label: "Cash", Patch: "?page=cash"},
+				{ID: "phone_pay", Label: "By phone", Patch: "?page=phone_pay"},
+				{ID: "refunds", Label: "Refunds", Patch: "?page=refunds"},
+			},
+		},
+		{
+			ID:    "people",
+			Label: "People",
+			Icon:  "users",
+			Children: []ui.SidebarNavItem{
+				{ID: "roles", Label: "Roles", Patch: "?page=roles"},
+				{ID: "invites", Label: "Invitations", Patch: "?page=invites"},
+			},
+		},
+		{ID: "help", Label: "Help", Icon: "life-buoy", Patch: "?page=help"},
+	}
+}
+
+templ sidebarDropdownNote(_ ui.SidebarContext) {
+	<div class="grid gap-2 rounded-lg border bg-background p-3 text-sm">
+		<p class="font-medium">What is new</p>
+		<p class="text-xs text-muted-foreground">
+			Get one short email a month.
+		</p>
+		@ui.Button(ui.ButtonProps{Size: "sm", Class: "max-md:h-10"}) {
+			Sign me up
+		}
+	</div>
+}
+```
+
 ## Usakinishaji
 
 ```bash
 mix moja_ui.add sidebar_dropdown
+```
+
+Go:
+
+```bash
+go get github.com/algolab-cloud/mojaui/go@main
 ```
 
 ## Mifano
@@ -160,6 +295,137 @@ defmodule MyAppWeb.SidebarDropdownLoading do
 end
 ```
 
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"context"
+	"net/url"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openSidebarDropdownLoading() Example {
+	return &sidebarDropdownExample{page: "first", loading: true}
+}
+
+type sidebarDropdownExample struct {
+	page    string
+	loading bool
+}
+
+func (s *sidebarDropdownExample) params(query url.Values) {
+	if p := query.Get("page"); p != "" {
+		s.page = p
+	} else {
+		s.page = "first"
+	}
+}
+
+templ (s *sidebarDropdownExample) view() {
+	{{
+		var items []ui.SidebarNavItem
+		var note func(ui.SidebarContext) templ.Component
+		if !s.loading {
+			items = sidebarDropdownItems(ctx)
+			note = sidebarDropdownNote
+		}
+	}}
+	<div id="example" class="relative h-160 w-full transform-gpu overflow-hidden rounded-xl border">
+		@ui.SidebarDropdown(ui.SidebarDropdownProps{
+			ID:           "example-app",
+			Brand:        "Handbook",
+			BrandNote:    "For the whole team",
+			BrandIcon:    "scroll-text",
+			Items:        items,
+			Current:      s.page,
+			Loading:      s.loading,
+			NoShortcut:   s.loading,
+			NoCookie:     s.loading,
+			Note:         note,
+			Class:        "h-full min-h-0 [&>main]:overflow-auto",
+			SidebarClass: "absolute h-full",
+		}) {
+			<article class="max-w-prose space-y-4 text-sm leading-relaxed">
+				<h1 class="text-xl font-semibold tracking-tight">First steps</h1>
+				<p class="text-muted-foreground">
+					Three things to do on your first day, in about ten minutes.
+				</p>
+				<h2 class="pt-2 font-medium">Add what you sell</h2>
+				<p>
+					Give each product a name and a price. You can add pictures later.
+				</p>
+				<h2 class="pt-2 font-medium">Invite the people you work with</h2>
+				<p>
+					Each person gets a sign-in of their own, so you always know who did what.
+				</p>
+				<h2 class="pt-2 font-medium">Make a first order</h2>
+				<p>Try it with a small one. A test order can be deleted.</p>
+			</article>
+		}
+	</div>
+}
+
+func sidebarDropdownItems(ctx context.Context) []ui.SidebarNavItem {
+	return []ui.SidebarNavItem{
+		{
+			ID:    "start",
+			Label: "Getting started",
+			Icon:  "folder",
+			Children: []ui.SidebarNavItem{
+				{ID: "install", Label: "Installation", Patch: "?page=install"},
+				{ID: "first", Label: "First steps", Patch: "?page=first"},
+				{ID: "import", Label: "Import data", Patch: "?page=import"},
+			},
+		},
+		{
+			ID:    "sales",
+			Label: "Sales",
+			Icon:  "shopping-cart",
+			Children: []ui.SidebarNavItem{
+				{ID: "new_order", Label: "New order", Patch: "?page=new_order"},
+				{ID: "returns", Label: "Returns", Patch: "?page=returns"},
+				{ID: "delivery", Label: "Delivery", Patch: "?page=delivery"},
+			},
+		},
+		{
+			ID:    "money",
+			Label: "Payments",
+			Icon:  "credit-card",
+			Children: []ui.SidebarNavItem{
+				{ID: "cash", Label: "Cash", Patch: "?page=cash"},
+				{ID: "phone_pay", Label: "By phone", Patch: "?page=phone_pay"},
+				{ID: "refunds", Label: "Refunds", Patch: "?page=refunds"},
+			},
+		},
+		{
+			ID:    "people",
+			Label: "People",
+			Icon:  "users",
+			Children: []ui.SidebarNavItem{
+				{ID: "roles", Label: "Roles", Patch: "?page=roles"},
+				{ID: "invites", Label: "Invitations", Patch: "?page=invites"},
+			},
+		},
+		{ID: "help", Label: "Help", Icon: "life-buoy", Patch: "?page=help"},
+	}
+}
+
+templ sidebarDropdownNote(_ ui.SidebarContext) {
+	<div class="grid gap-2 rounded-lg border bg-background p-3 text-sm">
+		<p class="font-medium">What is new</p>
+		<p class="text-xs text-muted-foreground">
+			Get one short email a month.
+		</p>
+		@ui.Button(ui.ButtonProps{Size: "sm", Class: "max-md:h-10"}) {
+			Sign me up
+		}
+	</div>
+}
+```
+
 ## Kuhusu
 
 Sehemu tayari. Fremu ni ya `sidebar_simple`. Kila kipengele chenye `children` ni mstari mmoja unaofungua kurasa zake katika `dropdown_menu`: kando ya menyu ya pembeni, au chini yake kwenye simu. Menyu ya pembeni inabaki fupi hata kurasa zikiwa nyingi.
@@ -197,6 +463,82 @@ Vipengele ni kama kwenye `sidebar_submenus`. Mstari wa ukurasa wa sasa una alama
 | `actions` |  | vitufe mwishoni mwa kichwa. |
 | `inner_block` (Inahitajika) |  | ukurasa. |
 | `note` |  | kadi ndogo chini ya menyu ya pembeni. `:let` inatoa `%{mobile, suffix}` ya menyu ya pembeni. |
+
+## Marejeo ya API (Go)
+
+### `ui.SidebarDropdown`
+
+`SidebarDropdown(p SidebarDropdownProps)`
+
+SidebarDropdown renders an app page with a short sidebar whose sections open as dropdown menus.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `ID` | `string` | vitambulisho vya sehemu zake vinatokana nayo. Menyu ya pembeni ni `<id>-sidebar`. |
+| `Items` | `[]SidebarNavItem` |  |
+| `Current` | `string` | `id` ya kipengele cha ukurasa unaoonyeshwa. |
+| `Loading` | `bool` | vishika-nafasi mahali pa menyu. |
+| `Brand` | `string` | jina juu ya menyu ya pembeni. |
+| `BrandNote` | `string` | mstari mdogo chini ya `brand`. |
+| `BrandIcon` | `string` | aikoni kando ya `brand`. |
+| `User` | `*SidebarUser` |  |
+| `Breadcrumb` | `[]PagePathItem` |  |
+| `Collapsed` | `bool` |  |
+| `OnOpenChange` | `moja.JS` | kama kwenye `sidebar`. |
+| `Cookie` | `string` |  |
+| `NoCookie` | `bool` |  |
+| `Shortcut` | `string` |  |
+| `NoShortcut` | `bool` |  |
+| `Label` | `string` | jina la urambazaji. Chaguo-msingi ni "Menyu kuu". |
+| `SidebarClass` | `string` | madarasa ya ziada ya chombo cha menyu ya pembeni. |
+| `AccountMenu` | `templ.Component` |  |
+| `Actions` | `templ.Component` | vitufe mwishoni mwa kichwa. |
+| `Note` | `func(SidebarContext) templ.Component` | Note renders a small card at the bottom of the sidebar. |
+| `Class` | `string` | madarasa ya ziada, yanaunganishwa mwisho. |
+| `Attrs` | `templ.Attributes` | Sifa za ziada za elementi, kama `hx-get`. |
+
+### `ui.SidebarNavItem`
+
+SidebarNavItem is one item in a sidebar navigation menu.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `ID` | `string` | Id ya elementi. |
+| `Label` | `string` |  |
+| `Icon` | `string` |  |
+| `Href` | `string` | Kinakoelekeza. |
+| `Patch` | `string` |  |
+| `Count` | `string` |  |
+| `Open` | `bool` |  |
+| `Children` | `[]SidebarNavItem` |  |
+
+### `ui.SidebarUser`
+
+SidebarUser is the signed-in person shown in the account menu.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `Name` | `string` |  |
+| `Email` | `string` |  |
+
+### `ui.PagePathItem`
+
+PagePathItem is one level in the header breadcrumb path.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `Label` | `string` |  |
+| `Href` | `string` | Kinakoelekeza. |
+| `Patch` | `string` |  |
+
+### `ui.SidebarContext`
+
+SidebarContext is passed to SidebarProps.Content so desktop and mobile copies can build distinct element ids with Suffix ("" on desktop, "-mobile" in the sheet).
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `Mobile` | `bool` |  |
+| `Suffix` | `string` |  |
 
 ## Kibodi
 

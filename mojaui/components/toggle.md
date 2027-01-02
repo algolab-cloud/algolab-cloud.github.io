@@ -25,10 +25,35 @@ defmodule MyAppWeb.ToggleWithText do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ toggleWithText() {
+	<div id="example" class="flex items-center gap-2 p-6">
+		@ui.Toggle(ui.ToggleProps{ID: "toggle-text-italic"}) {
+			@ui.Icon(ui.IconProps{Name: "italic"})
+			Italic
+		}
+		@ui.Toggle(ui.ToggleProps{ID: "toggle-text-bold", Pressed: true}) {
+			@ui.Icon(ui.IconProps{Name: "bold"})
+			Bold
+		}
+	</div>
+}
+```
+
 ## Installation
 
 ```bash
 mix moja_ui.add toggle
+```
+
+Go:
+
+```bash
+go get github.com/algolab-cloud/mojaui/go@main
 ```
 
 ## Usage
@@ -76,6 +101,38 @@ defmodule MyAppWeb.ToggleIcon do
 end
 ```
 
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openToggleIcon() Example { return &toggleIcon{} }
+
+type toggleIcon struct{ count int }
+
+func (t *toggleIcon) tick(n int) { t.count = n }
+
+templ (t *toggleIcon) view() {
+	<div id="example" class="flex items-center gap-2 p-6" data-tick={ strconv.Itoa(t.count) }>
+		@ui.Toggle(ui.ToggleProps{ID: "toggle-bold", Label: "Bold"}) {
+			@ui.Icon(ui.IconProps{Name: "bold"})
+		}
+		@ui.Toggle(ui.ToggleProps{ID: "toggle-italic", Label: "Italic", Pressed: true}) {
+			@ui.Icon(ui.IconProps{Name: "italic"})
+		}
+		@ui.Toggle(ui.ToggleProps{ID: "toggle-underline", Label: "Underline"}) {
+			@ui.Icon(ui.IconProps{Name: "underline"})
+		}
+	</div>
+}
+```
+
 ### Outline
 
 With a border.
@@ -111,6 +168,27 @@ defmodule MyAppWeb.ToggleOutline do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ toggleOutline() {
+	<div id="example" class="flex items-center gap-2 p-6">
+		@ui.Toggle(ui.ToggleProps{ID: "toggle-outline-italic", Variant: "outline", Label: "Italic"}) {
+			@ui.Icon(ui.IconProps{Name: "italic"})
+		}
+		@ui.Toggle(ui.ToggleProps{ID: "toggle-outline-bold", Variant: "outline", Label: "Bold", Pressed: true}) {
+			@ui.Icon(ui.IconProps{Name: "bold"})
+		}
+		@ui.Toggle(ui.ToggleProps{ID: "toggle-outline-text", Variant: "outline"}) {
+			@ui.Icon(ui.IconProps{Name: "underline"})
+			Underline
+		}
+	</div>
+}
+```
+
 ### Sizes
 
 Small, default and large.
@@ -141,6 +219,26 @@ defmodule MyAppWeb.ToggleSizes do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ toggleSizes() {
+	<div id="example" class="flex items-center gap-2 p-6">
+		@ui.Toggle(ui.ToggleProps{ID: "toggle-size-sm", Size: "sm", Variant: "outline", Label: "Bold"}) {
+			@ui.Icon(ui.IconProps{Name: "bold"})
+		}
+		@ui.Toggle(ui.ToggleProps{ID: "toggle-size-default", Variant: "outline", Label: "Bold"}) {
+			@ui.Icon(ui.IconProps{Name: "bold"})
+		}
+		@ui.Toggle(ui.ToggleProps{ID: "toggle-size-lg", Size: "lg", Variant: "outline", Label: "Bold"}) {
+			@ui.Icon(ui.IconProps{Name: "bold"})
+		}
+	</div>
+}
+```
+
 ### Disabled
 
 A toggle that cannot be pressed.
@@ -166,6 +264,25 @@ defmodule MyAppWeb.ToggleDisabled do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ toggleDisabled() {
+	<div id="example" class="flex items-center gap-2 p-6">
+		@ui.Toggle(ui.ToggleProps{ID: "toggle-disabled", Disabled: true}) {
+			@ui.Icon(ui.IconProps{Name: "underline"})
+			Underline
+		}
+		@ui.Toggle(ui.ToggleProps{ID: "toggle-disabled-pressed", Variant: "outline", Disabled: true, Pressed: true}) {
+			@ui.Icon(ui.IconProps{Name: "underline"})
+			Underline
+		}
+	</div>
+}
 ```
 
 ### Owned by the server
@@ -242,6 +359,80 @@ defmodule MyAppWeb.ToggleServerSet do
 end
 ```
 
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"fmt"
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openToggleServerSet() Example { return &toggleServerSet{} }
+
+type toggleServerSet struct {
+	count, changes int
+	pressed        bool
+}
+
+func (t *toggleServerSet) tick(n int) { t.count = n }
+
+func (t *toggleServerSet) handle(e *Event) {
+	switch e.Name {
+	case "change":
+		if e.get("value") == "bold" {
+			t.pressed = e.get("pressed") == "true"
+			t.changes++
+		}
+	case "server-set":
+		t.pressed = e.get("pressed") == "true"
+	}
+}
+
+templ (t *toggleServerSet) view() {
+	<div id="example" class="flex flex-col items-start gap-3 p-6" data-tick={ strconv.Itoa(t.count) }>
+		@ui.Toggle(ui.ToggleProps{
+			ID:       "toggle-server",
+			Value:    "bold",
+			Pressed:  t.pressed,
+			OnChange: moja.Post("change"),
+			Variant:  "outline",
+			Label:    "Bold",
+		}) {
+			@ui.Icon(ui.IconProps{Name: "bold"})
+		}
+		<div class="flex flex-wrap gap-2">
+			@ui.Button(ui.ButtonProps{
+				ID: "toggle-server-on", Variant: "outline", Size: "sm",
+				Attrs: moja.Attrs(moja.OnClick(moja.Post("server-set")), templ.Attributes{"phx-value-pressed": "true"}),
+			}) {
+				Press from the server
+			}
+			@ui.Button(ui.ButtonProps{
+				ID: "toggle-server-off", Variant: "ghost", Size: "sm",
+				Attrs: moja.Attrs(moja.OnClick(moja.Post("server-set")), templ.Attributes{"phx-value-pressed": "false"}),
+			}) {
+				Release from the server
+			}
+		</div>
+		<p id="toggle-server-state" class="text-sm text-muted-foreground">
+			if t.pressed {
+				The server sees the toggle pressed.
+			} else {
+				The server sees the toggle not pressed.
+			}
+		</p>
+		<p id="toggle-server-changes" class="text-sm text-muted-foreground">
+			{ fmt.Sprintf("Changes by the person: %v", t.changes) }
+		</p>
+	</div>
+}
+```
+
 ### Right to left
 
 The icon sits to the right of its word.
@@ -262,6 +453,21 @@ defmodule MyAppWeb.ToggleRtl do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ toggleRtl() {
+	<div id="example" dir="rtl" lang="ar">
+		@ui.Toggle(ui.ToggleProps{ID: "example-bold", Variant: "outline"}) {
+			@ui.Icon(ui.IconProps{Name: "bold"})
+			عريض
+		}
+	</div>
+}
 ```
 
 ## About
@@ -312,6 +518,33 @@ can borrow them.
 | Slot | Attributes | Description |
 | --- | --- | --- |
 | `inner_block` (Required) |  |  |
+
+## API Reference (Go)
+
+### `ui.Toggle`
+
+`Toggle(p ToggleProps)`
+
+Toggle is a two-state button that is on or off.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `ID` | `string` | The id of the element. |
+| `Pressed` | `bool` |  |
+| `Value` | `string` |  |
+| `OnChange` | `moja.JS` | OnChange makes the server own Pressed; without it, clicks toggle aria-pressed in the browser. |
+| `Variant` | `string` | default or outline. |
+| `Size` | `string` | default, sm or lg. |
+| `Disabled` | `bool` | Whether it is switched off. |
+| `Label` | `string` | Label is the accessible name (aria-label), required when the toggle has no visible text. |
+| `Class` | `string` | More classes. They win over its own. |
+| `Attrs` | `templ.Attributes` | More attributes of the element, such as `hx-get`. |
+
+### `ui.ToggleVariants`
+
+`ToggleVariants(variant, size string) (string, error)`
+
+ToggleVariants returns the merged classes for a toggle variant and size.
 
 ## Keyboard
 

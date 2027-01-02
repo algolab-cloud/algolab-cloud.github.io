@@ -1,0 +1,53 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ nativeSelectGroups() {
+	{{
+		food := []ui.SelectOption{
+			{Label: "Fruit", Options: []ui.SelectOption{
+				{Label: "Apple", Value: "apple"},
+				{Label: "Banana", Value: "banana"},
+				{Label: "Mango", Value: "mango"},
+			}},
+			{Label: "Vegetables", Options: []ui.SelectOption{
+				{Label: "Carrot", Value: "carrot"},
+				{Label: "Spinach", Value: "spinach"},
+			}},
+		}
+	}}
+	<div id="example" class="grid w-full max-w-sm gap-6">
+		<div class="grid gap-2">
+			@ui.Label(ui.LabelProps{For: "example-options"}) {
+				Food, from options
+			}
+			@ui.NativeSelect(ui.NativeSelectProps{
+				Control: ui.Control{ID: "example-options", Name: "food"},
+				Options: food,
+				Prompt:  "Choose a food",
+			})
+		</div>
+		<div class="grid gap-2">
+			@ui.Label(ui.LabelProps{For: "example-parts"}) {
+				Food, from parts
+			}
+			@ui.NativeSelect(ui.NativeSelectProps{
+				Control: ui.Control{ID: "example-parts", Name: "food_parts"},
+			}) {
+				@ui.NativeSelectOptgroup(ui.NativeSelectOptgroupProps{Label: "Fruit"}) {
+					@ui.NativeSelectOption(ui.NativeSelectOptionProps{Value: "apple"}) {
+						Apple
+					}
+					@ui.NativeSelectOption(ui.NativeSelectOptionProps{Value: "banana", Disabled: true}) {
+						Banana, sold out
+					}
+				}
+				@ui.NativeSelectOptgroup(ui.NativeSelectOptgroupProps{Label: "Vegetables"}) {
+					@ui.NativeSelectOption(ui.NativeSelectOptionProps{Value: "carrot"}) {
+						Carrot
+					}
+				}
+			}
+		</div>
+	</div>
+}

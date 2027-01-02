@@ -1,0 +1,103 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"fmt"
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openCommandDialog() Example { return &commandDialog{} }
+
+type commandDialog struct {
+	ticks      int
+	open       bool
+	last       string
+	runs       int
+	openEvents int
+}
+
+func (c *commandDialog) tick(n int) { c.ticks = n }
+
+func (c *commandDialog) handle(e *Event) {
+	switch e.Name {
+	case "palette-open":
+		c.open = e.get("open") == "true"
+		c.openEvents++
+	case "run":
+		c.last = e.get("value")
+		c.runs++
+		c.open = false
+	}
+}
+
+templ (c *commandDialog) view() {
+	<div id="example" class="flex flex-col items-start gap-4 p-6">
+		@ui.Input(ui.InputProps{
+			Control: ui.Control{ID: "palette-other-field"},
+			Type:    "text",
+			Class:   "w-full max-w-80",
+			Attrs:   templ.Attributes{"placeholder": "Focus me, then press the shortcut"},
+		})
+		@ui.CommandDialog(ui.CommandDialogProps{
+			ID:           "palette",
+			Shortcut:     "mod+k",
+			Open:         c.open,
+			OnOpenChange: moja.Post("palette-open"),
+			OnSelect:     moja.Post("run"),
+			ContentClass: "sm:max-w-[425px]",
+			Trigger:      commandDialogTriggerLabel(),
+		}) {
+			@ui.CommandInput(ui.CommandInputProps{For: "palette", Autofocus: true})
+			@ui.CommandEmpty(ui.CommandPartProps{For: "palette"})
+			@ui.CommandList(ui.CommandPartProps{For: "palette"}) {
+				@ui.CommandGroup(ui.CommandGroupProps{For: "palette", Key: "suggestions", Heading: "Suggestions"}) {
+					@ui.CommandItem(ui.CommandItemProps{For: "palette", Value: "calendar", Icon: "calendar"}) {
+						Calendar
+					}
+					@ui.CommandItem(ui.CommandItemProps{For: "palette", Value: "search-emoji", Icon: "smile"}) {
+						Search Emoji
+					}
+					@ui.CommandItem(ui.CommandItemProps{For: "palette", Value: "calculator", Icon: "calculator"}) {
+						Calculator
+					}
+				}
+				@ui.CommandSeparator(ui.CommandSeparatorProps{For: "palette"})
+				@ui.CommandGroup(ui.CommandGroupProps{For: "palette", Key: "settings", Heading: "Settings"}) {
+					@ui.CommandItem(ui.CommandItemProps{For: "palette", Value: "profile", Icon: "user", Hint: "mod+p"}) {
+						Profile
+					}
+					@ui.CommandItem(ui.CommandItemProps{For: "palette", Value: "billing", Icon: "credit-card", Hint: "mod+b"}) {
+						Billing
+					}
+					@ui.CommandItem(ui.CommandItemProps{For: "palette", Value: "settings", Icon: "settings", Hint: "mod+s"}) {
+						Settings
+					}
+					@ui.CommandItem(ui.CommandItemProps{For: "palette", Value: "tick", Icon: "bell"}) {
+						{ fmt.Sprintf("Server updates: %v", c.ticks) }
+					}
+				}
+			}
+		}
+		<p class="text-sm text-muted-foreground">
+			Last command:
+			<span id="palette-last" class="font-medium text-foreground">{ c.last }</span>
+			<span id="palette-runs" class="sr-only">{ strconv.Itoa(c.runs) }</span>
+		</p>
+		<p id="palette-state" class="text-sm text-muted-foreground">
+			if c.open {
+				The server sees the dialog open.
+			} else {
+				The server sees the dialog closed.
+			}
+		</p>
+		<span id="palette-open-events" class="sr-only">{ strconv.Itoa(c.openEvents) }</span>
+	</div>
+}
+
+templ commandDialogTriggerLabel() {
+	Search commands…
+}

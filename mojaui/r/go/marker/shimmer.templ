@@ -1,0 +1,51 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openMarkerShimmer() Example { return &markerShimmer{working: true} }
+
+type markerShimmer struct {
+	working bool
+}
+
+func (m *markerShimmer) handle(e *Event) {
+	if e.Name == "toggle" {
+		m.working = !m.working
+	}
+}
+
+templ (m *markerShimmer) view() {
+	<div id="example" class="flex w-full max-w-lg flex-col items-start gap-4 p-6">
+		@ui.Marker(ui.MarkerProps{Attrs: templ.Attributes{"role": "status"}}) {
+			if !m.working {
+				@ui.MarkerIcon(ui.PartProps{}) {
+					@ui.Icon(ui.IconProps{Name: "check"})
+				}
+			}
+			@ui.MarkerContent(ui.MarkerContentProps{Shimmer: m.working}) {
+				if m.working {
+					Reading 12 invoices…
+				} else {
+					12 invoices read
+				}
+			}
+		}
+		@ui.Button(ui.ButtonProps{
+			ID:      "example-toggle",
+			Variant: "outline",
+			Size:    "sm",
+			Attrs:   moja.OnClick(moja.Post("toggle")),
+		}) {
+			if m.working {
+				Finish
+			} else {
+				Start again
+			}
+		}
+	</div>
+}

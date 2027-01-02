@@ -1,0 +1,39 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ dialogRTL() {
+	<div id="example" dir="rtl" class="p-6">
+		@ui.Dialog(ui.DialogProps{ID: "dialog-rtl"}) {
+			@ui.DialogTrigger(ui.DialogTriggerProps{For: "dialog-rtl", Variant: "outline"}) {
+				Rename
+			}
+			@ui.DialogContent(ui.DialogContentProps{For: "dialog-rtl", Attrs: templ.Attributes{"dir": "rtl"}}) {
+				@ui.DialogHeader(ui.PartProps{}) {
+					@ui.DialogTitle(ui.DialogPartProps{For: "dialog-rtl"}) {
+						Rename the file
+					}
+					@ui.DialogDescription(ui.DialogPartProps{For: "dialog-rtl"}) {
+						The link stays the same.
+					}
+				}
+				@ui.Input(ui.InputProps{
+					Control: ui.Control{Name: "name", Value: "report.pdf"},
+					Attrs:   templ.Attributes{"aria-label": "File name"},
+				})
+				@ui.DialogFooter(ui.PartProps{}) {
+					@ui.DialogClose(ui.DialogPartProps{For: "dialog-rtl"}) {
+						@ui.Button(ui.ButtonProps{Variant: "outline"}) {
+							Cancel
+						}
+					}
+					@ui.DialogClose(ui.DialogPartProps{For: "dialog-rtl", ID: "dialog-rtl-close-2"}) {
+						@ui.Button(ui.ButtonProps{}) {
+							Save
+						}
+					}
+				}
+			}
+		}
+	</div>
+}

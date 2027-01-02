@@ -28,10 +28,38 @@ defmodule MyAppWeb.BarListBasic do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ barListBasic() {
+	<div id="example" class="w-full max-w-xl p-6">
+		@ui.BarList(ui.BarListProps{
+			ID:    "example-list",
+			Title: "Who answered today",
+			Note:  "Calls",
+			Items: []ui.BarListItem{
+				{Label: "AI assistant", Value: new(42.0), Tone: "primary"},
+				{Label: "Neema Mushi", Value: new(31.0)},
+				{Label: "Juma Salim", Value: new(18.0)},
+				{Label: "Asha Komba", Value: new(9.0)},
+			},
+		})
+	</div>
+}
+```
+
 ## Installation
 
 ```bash
 mix moja_ui.add bar_list
+```
+
+Go:
+
+```bash
+go get github.com/algolab-cloud/mojaui/go@main
 ```
 
 ## Usage
@@ -85,6 +113,27 @@ defmodule MyAppWeb.BarListFramed do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ barListFramed() {
+	<div id="example" class="w-full max-w-xl p-6">
+		@ui.BarList(ui.BarListProps{
+			ID:     "example-list",
+			Framed: true,
+			Title:  "Revenue by line",
+			Items: []ui.BarListItem{
+				{Label: "Support", Value: new(1200000.0), Display: "TZS 1.2M"},
+				{Label: "Sales", Value: new(800000.0), Display: "TZS 0.8M"},
+				{Label: "Billing", Value: new(300000.0), Display: "TZS 0.3M"},
+			},
+		})
+	</div>
+}
+```
+
 ### Updated by the server
 
 Each press adds a call on the server, and the bars move to their new shares.
@@ -121,6 +170,51 @@ defmodule MyAppWeb.BarListLive do
 end
 ```
 
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openBarListLive() Example { return &barListLive{phone: 18} }
+
+type barListLive struct {
+	phone int
+}
+
+func (b *barListLive) handle(e *Event) {
+	if e.Name == "call" {
+		b.phone++
+	}
+}
+
+templ (b *barListLive) view() {
+	<div id="example" class="flex w-full max-w-xl flex-col gap-4 p-6">
+		@ui.BarList(ui.BarListProps{
+			ID:    "bar-list-live",
+			Title: "Calls by channel",
+			Items: []ui.BarListItem{
+				{Label: "Phone", Value: new(float64(b.phone)), Tone: "chart-1"},
+				{Label: "App", Value: new(12.0), Tone: "chart-2"},
+				{Label: "Web", Value: new(7.0), Tone: "chart-3"},
+			},
+		})
+		@ui.Button(ui.ButtonProps{
+			Variant: "outline",
+			Size:    "sm",
+			Class:   "self-start",
+			Attrs:   moja.OnClick(moja.Post("call")),
+		}) {
+			Add a phone call
+		}
+	</div>
+}
+```
+
 ### No data
 
 What shows when there is nothing to rank.
@@ -139,6 +233,21 @@ defmodule MyAppWeb.BarListEmpty do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ barListEmpty() {
+	<div id="example" class="w-full max-w-xl p-6">
+		@ui.BarList(ui.BarListProps{
+			ID:    "example-list",
+			Title: "Call topics",
+		})
+	</div>
+}
 ```
 
 ### Movement under the pointer
@@ -173,6 +282,29 @@ defmodule MyAppWeb.BarListHover do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ barListHover() {
+	<div id="example" class="w-full max-w-xl p-6">
+		@ui.BarList(ui.BarListProps{
+			ID:    "example-list",
+			Hover: "dim",
+			Title: "Who answered today",
+			Note:  "Calls",
+			Items: []ui.BarListItem{
+				{Label: "AI assistant", Value: new(42.0), Tone: "primary"},
+				{Label: "Neema Mushi", Value: new(31.0)},
+				{Label: "Juma Salim", Value: new(18.0)},
+				{Label: "Asha Komba", Value: new(9.0)},
+			},
+		})
+	</div>
+}
+```
+
 ### Right to left
 
 Bars grow from the right.
@@ -199,6 +331,26 @@ defmodule MyAppWeb.BarListRtl do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ barListRTL() {
+	<div id="example" dir="rtl" class="w-full max-w-xl p-6">
+		@ui.BarList(ui.BarListProps{
+			ID:    "bar-list-rtl",
+			Title: "Top pages",
+			Items: []ui.BarListItem{
+				{Label: "Prices", Value: new(120.0)},
+				{Label: "Contact", Value: new(74.0)},
+				{Label: "Help", Value: new(33.0)},
+			},
+		})
+	</div>
+}
 ```
 
 ## About
@@ -246,6 +398,39 @@ decorative: the value and the share are in the text beside them.
 | `animate` | `boolean` | `false` | The bars fill from nothing when the list first shows. A later change always moves. |
 | `hover` | `"none" \| "dim"` | `"none"` | `dim`: the other bars step back while the pointer is on a row. |
 | `rest` | `global` | `—` |  |
+
+## API Reference (Go)
+
+### `ui.BarList`
+
+`BarList(p BarListProps)`
+
+BarList renders a ranked list of horizontal bars with values and shares.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `ID` | `string` | The id of the element. |
+| `Title` | `string` | The heading, also the list's accessible name. |
+| `Note` | `string` | Text at the end of the heading, such as the unit. |
+| `Items` | `[]BarListItem` |  |
+| `HideShare` | `bool` | HideShare hides each row's share percentage. |
+| `Framed` | `bool` | Framed draws a border around the list. |
+| `Empty` | `string` | Empty is shown when Items is empty. Defaults to the translated "No data". |
+| `Animate` | `bool` | Animate fills the bars from zero when first shown. |
+| `Hover` | `string` | none (default) or dim. |
+| `Class` | `string` | More classes. They win over its own. |
+| `Attrs` | `templ.Attributes` | More attributes of the element, such as `hx-get`. |
+
+### `ui.BarListItem`
+
+BarListItem is one row in a BarList.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `Label` | `string` |  |
+| `Value` | `*float64` | Value is the numeric figure. Nil means missing (shown as an em dash). |
+| `Display` | `string` | Display overrides the formatted Value text (e.g. "TZS 1.2M"). |
+| `Tone` | `string` | chart-1 (default), chart-2, chart-3, chart-4, chart-5 or primary. |
 
 ## Keyboard
 

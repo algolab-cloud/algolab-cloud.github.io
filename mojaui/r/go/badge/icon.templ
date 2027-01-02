@@ -1,0 +1,22 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ badgeIcon() {
+	<div id="example" class="flex flex-wrap items-center gap-4 p-6">
+		@ui.Badge(ui.BadgeProps{Variant: "secondary"}) {
+			@ui.Icon(ui.IconProps{Name: "circle-check"})
+			Verified
+		}
+		@ui.Badge(ui.BadgeProps{Variant: "outline"}) {
+			@ui.Icon(ui.IconProps{Name: "info"})
+			Typography
+		}
+		@ui.Badge(ui.BadgeProps{}) {
+			Jogging
+		}
+		@ui.Badge(ui.BadgeProps{Variant: "destructive", Class: "tabular-nums"}) {
+			8
+		}
+	</div>
+}

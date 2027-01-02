@@ -1,0 +1,114 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"context"
+	"fmt"
+	"net/url"
+	"strings"
+	"unicode/utf8"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openFieldForm() Example { return &fieldForm{} }
+
+type fieldForm struct {
+	name, email, password string
+	saved                 string
+	form                  url.Values
+	submitted             bool
+}
+
+func (f *fieldForm) handle(e *Event) {
+	f.name = e.get("account[name]")
+	f.email = e.get("account[email]")
+	f.password = e.get("account[password]")
+	f.form = e.Form
+	switch e.Name {
+	case "validate":
+		f.submitted = false
+		f.saved = ""
+	case "save":
+		f.submitted = true
+		if len(f.errors(e.ctx, true)) == 0 {
+			f.saved = f.name
+			f.name, f.email, f.password = "", "", ""
+			f.form = nil
+			f.submitted = false
+		} else {
+			f.saved = ""
+		}
+	}
+}
+
+func (f *fieldForm) errors(ctx context.Context, all bool) map[string][]string {
+	errs := map[string][]string{}
+	used := func(name string) bool { return all || f.submitted || moja.Used(f.form, name) }
+	if used("account[name]") && f.name == "" {
+		errs["name"] = []string{"can't be blank"}
+	}
+	if used("account[email]") {
+		if f.email == "" {
+			errs["email"] = []string{"can't be blank"}
+		} else if !strings.Contains(f.email, "@") {
+			errs["email"] = []string{"has invalid format"}
+		}
+	}
+	if used("account[password]") {
+		if f.password == "" {
+			errs["password"] = []string{"can't be blank"}
+		} else if utf8.RuneCountInString(f.password) < 8 {
+			errs["password"] = []string{fmt.Sprintf("should be at least %v character(s)", 8)}
+		}
+	}
+	return errs
+}
+
+templ (f *fieldForm) view() {
+	{{
+		errs := f.errors(ctx, false)
+		name := ui.FieldProps{
+			ID: "account_name", Name: "account[name]", Value: f.name,
+			Label: "Name", Errors: errs["name"],
+		}
+		email := ui.FieldProps{
+			ID: "account_email", Name: "account[email]", Value: f.email,
+			Label:       "Email",
+			Description: "We use it to send your receipt.",
+			Errors:      errs["email"],
+		}
+		password := ui.FieldProps{
+			ID: "account_password", Name: "account[password]", Value: f.password,
+			Label: "Password", Errors: errs["password"],
+		}
+	}}
+	<div id="example" class="w-full max-w-sm">
+		<form
+			id="example-form"
+			{ moja.On("change", moja.Post("validate"))... }
+			{ moja.On("submit", moja.Post("save"))... }
+			class="grid gap-6"
+		>
+			@ui.Field(name) {
+				@ui.Input(ui.InputProps{Control: name.Control(), Attrs: templ.Attributes{"autocomplete": "name"}})
+			}
+			@ui.Field(email) {
+				@ui.Input(ui.InputProps{Control: email.Control(), Type: "email", Attrs: templ.Attributes{"autocomplete": "email"}})
+			}
+			@ui.Field(password) {
+				@ui.Input(ui.InputProps{Control: password.Control(), Type: "password", Attrs: templ.Attributes{"autocomplete": "new-password"}})
+			}
+			@ui.Button(ui.ButtonProps{Type: "submit"}) {
+				Create account
+			}
+			if f.saved != "" {
+				<p id="example-saved" role="status" class="text-sm text-muted-foreground">
+					{ fmt.Sprintf("Account created for %v.", f.saved) }
+				</p>
+			}
+		</form>
+	</div>
+}

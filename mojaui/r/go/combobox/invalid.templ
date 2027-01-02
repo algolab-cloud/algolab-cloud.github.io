@@ -1,0 +1,33 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ comboboxInvalid() {
+	{{
+		field := ui.FieldProps{
+			ID:     "combobox-invalid",
+			Name:   "owner",
+			Label:  "Owner",
+			Errors: []string{"Choose who owns this."},
+		}
+	}}
+	<div id="example" class="w-full max-w-xs p-6">
+		@ui.Field(field) {
+			@ui.Combobox(ui.ComboboxProps{
+				Control:     field.Control(),
+				Placeholder: "Choose a person",
+				Options:     comboboxOwners(),
+				Class:       "w-full",
+			})
+		}
+	</div>
+}
+
+func comboboxOwners() []ui.ComboboxOption {
+	return []ui.ComboboxOption{
+		{Label: "Amina Juma", Value: "amina"},
+		{Label: "Baraka Mushi", Value: "baraka"},
+		{Label: "Neema Kileo", Value: "neema"},
+		{Label: "Juma Salim", Value: "juma"},
+	}
+}

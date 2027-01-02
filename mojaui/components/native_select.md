@@ -46,10 +46,61 @@ defmodule MyAppWeb.NativeSelectBasic do
 end
 ```
 
+```templ
+package main
+
+import (
+	"context"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+templ nativeSelectBasic() {
+	{{ fruits := nativeSelectFruits(ctx) }}
+	<div id="example" class="grid w-full max-w-sm gap-6">
+		<div class="grid gap-2">
+			@ui.Label(ui.LabelProps{For: "example-fruit"}) {
+				Fruit
+			}
+			@ui.NativeSelect(ui.NativeSelectProps{
+				Control: ui.Control{ID: "example-fruit", Name: "fruit"},
+				Options: fruits,
+				Prompt:  "Choose a fruit",
+			})
+		</div>
+		<div class="grid gap-2">
+			@ui.Label(ui.LabelProps{For: "example-small"}) {
+				Small
+			}
+			@ui.NativeSelect(ui.NativeSelectProps{
+				Control: ui.Control{ID: "example-small", Name: "small", Value: "banana"},
+				Size:    "sm",
+				Options: fruits,
+			})
+		</div>
+	</div>
+}
+
+func nativeSelectFruits(ctx context.Context) []ui.SelectOption {
+	return []ui.SelectOption{
+		{Label: "Apple", Value: "apple"},
+		{Label: "Banana", Value: "banana"},
+		{Label: "Mango", Value: "mango"},
+		{Label: "Orange", Value: "orange"},
+	}
+}
+```
+
 ## Installation
 
 ```bash
 mix moja_ui.add native_select
+```
+
+Go:
+
+```bash
+go get github.com/algolab-cloud/mojaui/go@main
 ```
 
 ## Usage
@@ -138,6 +189,62 @@ defmodule MyAppWeb.NativeSelectGroups do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ nativeSelectGroups() {
+	{{
+		food := []ui.SelectOption{
+			{Label: "Fruit", Options: []ui.SelectOption{
+				{Label: "Apple", Value: "apple"},
+				{Label: "Banana", Value: "banana"},
+				{Label: "Mango", Value: "mango"},
+			}},
+			{Label: "Vegetables", Options: []ui.SelectOption{
+				{Label: "Carrot", Value: "carrot"},
+				{Label: "Spinach", Value: "spinach"},
+			}},
+		}
+	}}
+	<div id="example" class="grid w-full max-w-sm gap-6">
+		<div class="grid gap-2">
+			@ui.Label(ui.LabelProps{For: "example-options"}) {
+				Food, from options
+			}
+			@ui.NativeSelect(ui.NativeSelectProps{
+				Control: ui.Control{ID: "example-options", Name: "food"},
+				Options: food,
+				Prompt:  "Choose a food",
+			})
+		</div>
+		<div class="grid gap-2">
+			@ui.Label(ui.LabelProps{For: "example-parts"}) {
+				Food, from parts
+			}
+			@ui.NativeSelect(ui.NativeSelectProps{
+				Control: ui.Control{ID: "example-parts", Name: "food_parts"},
+			}) {
+				@ui.NativeSelectOptgroup(ui.NativeSelectOptgroupProps{Label: "Fruit"}) {
+					@ui.NativeSelectOption(ui.NativeSelectOptionProps{Value: "apple"}) {
+						Apple
+					}
+					@ui.NativeSelectOption(ui.NativeSelectOptionProps{Value: "banana", Disabled: true}) {
+						Banana, sold out
+					}
+				}
+				@ui.NativeSelectOptgroup(ui.NativeSelectOptgroupProps{Label: "Vegetables"}) {
+					@ui.NativeSelectOption(ui.NativeSelectOptionProps{Value: "carrot"}) {
+						Carrot
+					}
+				}
+			}
+		</div>
+	</div>
+}
+```
+
 ### Disabled
 
 A disabled select.
@@ -177,6 +284,37 @@ defmodule MyAppWeb.NativeSelectDisabled do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ nativeSelectDisabled() {
+	{{
+		fruits := []ui.SelectOption{
+			{Label: "Apple", Value: "apple"},
+			{Label: "Banana", Value: "banana"},
+		}
+	}}
+	<div id="example" class="grid w-full max-w-sm gap-6">
+		@ui.NativeSelect(ui.NativeSelectProps{
+			Control: ui.Control{ID: "example-bare", Disabled: true},
+			Options: fruits,
+			Attrs:   templ.Attributes{"aria-label": "Fruit"},
+		})
+		<div class="group grid gap-2" data-disabled="true">
+			@ui.Label(ui.LabelProps{For: "example-labelled"}) {
+				Fruit, dimmed with its select
+			}
+			@ui.NativeSelect(ui.NativeSelectProps{
+				Control: ui.Control{ID: "example-labelled", Value: "banana", Disabled: true},
+				Options: fruits,
+			})
+		</div>
+	</div>
+}
+```
+
 ### Invalid
 
 A missing choice shows the danger border and says what to pick.
@@ -213,6 +351,35 @@ defmodule MyAppWeb.NativeSelectInvalid do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ nativeSelectInvalid() {
+	{{
+		town := ui.FieldProps{
+			ID: "example-town", Name: "town", Label: "Town",
+			Errors: []string{"Choose a town."},
+		}
+	}}
+	<div id="example" class="w-full max-w-xs">
+		@ui.Field(town) {
+			@ui.NativeSelect(ui.NativeSelectProps{
+				Control: town.Control(),
+				Prompt:  "Choose a town",
+				Options: []ui.SelectOption{
+					{Label: "Arusha", Value: "Arusha"},
+					{Label: "Dodoma", Value: "Dodoma"},
+					{Label: "Mbeya", Value: "Mbeya"},
+					{Label: "Mwanza", Value: "Mwanza"},
+				},
+			})
+		}
+	</div>
+}
 ```
 
 ### In a field
@@ -272,6 +439,50 @@ defmodule MyAppWeb.NativeSelectWithField do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ nativeSelectWithField() {
+	{{
+		countries := []ui.SelectOption{
+			{Label: "Kenya", Value: "ke"},
+			{Label: "Tanzania", Value: "tz"},
+			{Label: "Uganda", Value: "ug"},
+		}
+	}}
+	{{ name := ui.FieldProps{ID: "example-name", Name: "name", Label: "Name"} }}
+	{{
+		home := ui.FieldProps{
+			ID: "example-home", Name: "home", Value: "tz",
+			Label: "Home country", Description: "Where you live now.",
+		}
+	}}
+	{{
+		work := ui.FieldProps{
+			ID: "example-work", Name: "work",
+			Label: "Work country", Errors: []string{"Choose a country."},
+		}
+	}}
+	<div id="example" class="grid w-full max-w-sm gap-8">
+		@ui.Field(name) {
+			@ui.Input(ui.InputProps{Control: name.Control()})
+		}
+		@ui.Field(home) {
+			@ui.NativeSelect(ui.NativeSelectProps{Control: home.Control(), Options: countries})
+		}
+		@ui.Field(work) {
+			@ui.NativeSelect(ui.NativeSelectProps{
+				Control: work.Control(),
+				Options: countries,
+				Prompt:  "Choose a country",
+			})
+		}
+	</div>
+}
+```
+
 ### Looks
 
 The looks of an input.
@@ -329,6 +540,53 @@ defmodule MyAppWeb.NativeSelectLooks do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ nativeSelectLooks() {
+	{{
+		methods := []ui.SelectOption{
+			{Label: "Cash", Value: "cash"},
+			{Label: "Card", Value: "card"},
+		}
+	}}
+	<div id="example" class="grid w-full max-w-sm gap-6">
+		<div class="grid gap-2">
+			@ui.Label(ui.LabelProps{For: "example-outline"}) {
+				Outline
+			}
+			@ui.NativeSelect(ui.NativeSelectProps{
+				Control: ui.Control{ID: "example-outline", Name: "outline"},
+				Variant: "outline",
+				Options: methods,
+			})
+		</div>
+		<div class="grid gap-2">
+			@ui.Label(ui.LabelProps{For: "example-filled"}) {
+				Filled
+			}
+			@ui.NativeSelect(ui.NativeSelectProps{
+				Control: ui.Control{ID: "example-filled", Name: "filled"},
+				Variant: "filled",
+				Options: methods,
+			})
+		</div>
+		<div class="grid gap-2">
+			@ui.Label(ui.LabelProps{For: "example-underline"}) {
+				Underline
+			}
+			@ui.NativeSelect(ui.NativeSelectProps{
+				Control: ui.Control{ID: "example-underline", Name: "underline"},
+				Variant: "underline",
+				Options: methods,
+			})
+		</div>
+	</div>
+}
+```
+
 ### Right to left
 
 The arrow moves to the left edge.
@@ -353,6 +611,25 @@ defmodule MyAppWeb.NativeSelectRtl do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ nativeSelectRtl() {
+	<div id="example" dir="rtl" lang="ar" class="w-full max-w-xs">
+		@ui.NativeSelect(ui.NativeSelectProps{
+			Control: ui.Control{ID: "example-city", Name: "city_ar"},
+			Attrs:   templ.Attributes{"aria-label": "المدينة"},
+			Options: []ui.SelectOption{
+				{Label: "دار السلام", Value: "dar"},
+				{Label: "أروشا", Value: "arusha"},
+			},
+		})
+	</div>
+}
 ```
 
 ## About
@@ -438,6 +715,71 @@ control.
 | Slot | Attributes | Description |
 | --- | --- | --- |
 | `inner_block` (Required) |  |  |
+
+## API Reference (Go)
+
+### `ui.NativeSelect`
+
+`NativeSelect(p NativeSelectProps)`
+
+NativeSelect is a native <select> with a Lucide chevron.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `Control.ID` | `string` | The id of the control, which its label points to. |
+| `Control.Name` | `string` | The name of the field in the form. |
+| `Control.Value` | `string` | The value it shows. |
+| `Control.DescribedBy` | `string` | DescribedBy holds the ids of the description and of the error. |
+| `Control.Invalid` | `bool` | Whether the value is wrong. |
+| `Control.Disabled` | `bool` | Whether it is switched off. |
+| `Values` | `[]string` | Values holds the chosen values when Multiple is true. |
+| `Options` | `[]SelectOption` | Options are rendered before children. Use SelectOption.Options for optgroups. |
+| `Prompt` | `string` | Prompt adds an empty first option with this text. |
+| `Variant` | `string` | outline, filled or underline. |
+| `Size` | `string` | default, sm or lg. |
+| `Multiple` | `bool` |  |
+| `Class` | `string` | Class goes to the <select>, WrapperClass to the outer div, Attrs to <select>. |
+| `WrapperClass` | `string` | Merged after the wrapper's classes. |
+| `Attrs` | `templ.Attributes` | More attributes of the element, such as `hx-get`. |
+
+### `ui.NativeSelectOption`
+
+`NativeSelectOption(p NativeSelectOptionProps)`
+
+NativeSelectOption is an option part for NativeSelect.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `Value` | `string` |  |
+| `Label` | `string` |  |
+| `Disabled` | `bool` | Whether it is switched off. |
+| `Selected` | `bool` |  |
+| `Class` | `string` | More classes. They win over its own. |
+| `Attrs` | `templ.Attributes` | More attributes of the element, such as `hx-get`. |
+
+### `ui.NativeSelectOptgroup`
+
+`NativeSelectOptgroup(p NativeSelectOptgroupProps)`
+
+NativeSelectOptgroup is a group of options for NativeSelect.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `Label` | `string` |  |
+| `Disabled` | `bool` | Whether it is switched off. |
+| `Class` | `string` | More classes. They win over its own. |
+| `Attrs` | `templ.Attributes` | More attributes of the element, such as `hx-get`. |
+
+### `ui.SelectOption`
+
+SelectOption is one choice, or with Options a group of them named by Label. An option with an empty Value ("All") is a choice like the others.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `Label` | `string` |  |
+| `Value` | `string` |  |
+| `Disabled` | `bool` | Whether it is switched off. |
+| `Options` | `[]SelectOption` |  |
 
 ## Keyboard
 

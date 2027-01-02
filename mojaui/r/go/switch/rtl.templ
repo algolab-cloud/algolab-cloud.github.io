@@ -1,0 +1,15 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ switchRtl() {
+	<div id="example" dir="rtl" lang="ar" class="flex items-center gap-2">
+		@ui.Switch(ui.SwitchProps{
+			Control: ui.Control{ID: "example-on", Name: "on_ar"},
+			Checked: true,
+		})
+		@ui.Label(ui.LabelProps{For: "example-on"}) {
+			تنبيهات الرسائل
+		}
+	</div>
+}

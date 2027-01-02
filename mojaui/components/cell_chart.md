@@ -39,10 +39,49 @@ defmodule MyAppWeb.CellChartBasic do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ cellChartBasic() {
+	<dl
+		id="example"
+		class="grid w-full max-w-md grid-cols-[auto_1fr] items-center gap-x-8 gap-y-4 p-6 text-sm"
+	>
+		<dt class="text-muted-foreground">Visits</dt>
+		<dd>
+			@ui.CellLine(ui.CellLineProps{
+				Points: []any{12, 18, 15, nil, 22, 30, 28},
+				Label:  "Visits, last 7 days",
+			})
+		</dd>
+		<dt class="text-muted-foreground">Budget used</dt>
+		<dd>@ui.CellBar(ui.CellBarProps{Value: 640, Max: 1000})</dd>
+		<dt class="text-muted-foreground">Done</dt>
+		<dd>@ui.CellRing(ui.CellRingProps{Value: 45})</dd>
+		<dt class="text-muted-foreground">Change</dt>
+		<dd>@ui.CellChange(ui.CellChangeProps{Value: 12.5})</dd>
+		<dt class="text-muted-foreground">Quality</dt>
+		<dd>@ui.CellScore(ui.CellScoreProps{Value: 4})</dd>
+		<dt class="text-muted-foreground">Orders</dt>
+		<dd>@ui.CellHeat(ui.CellHeatProps{Value: 1240, Max: 1500})</dd>
+		<dt class="text-muted-foreground">No value</dt>
+		<dd>@ui.CellRing(ui.CellRingProps{Value: nil})</dd>
+	</dl>
+}
+```
+
 ## Installation
 
 ```bash
 mix moja_ui.add cell_chart
+```
+
+Go:
+
+```bash
+go get github.com/algolab-cloud/mojaui/go@main
 ```
 
 ## Usage
@@ -103,6 +142,28 @@ defmodule MyAppWeb.CellChartBars do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ cellChartBars() {
+	<dl
+		id="example"
+		class="grid w-full max-w-md grid-cols-[auto_1fr] items-center gap-x-8 gap-y-4 p-6 text-sm"
+	>
+		<dt class="text-muted-foreground">Target reached</dt>
+		<dd>@ui.CellBar(ui.CellBarProps{Value: 86, Max: 100, Target: 75, Tone: "chart-3"})</dd>
+		<dt class="text-muted-foreground">Below the target</dt>
+		<dd>@ui.CellBar(ui.CellBarProps{Value: 52, Max: 100, Target: 75, Tone: "chart-3"})</dd>
+		<dt class="text-muted-foreground">Less is better</dt>
+		<dd>@ui.CellBar(ui.CellBarProps{Value: 52, Max: 100, Target: 75, Good: "under", Tone: "chart-3"})</dd>
+		<dt class="text-muted-foreground">Your own text</dt>
+		<dd>@ui.CellBar(ui.CellBarProps{Value: 1.2, Max: 2, Display: "TZS 1.2M", Tone: "primary"})</dd>
+	</dl>
+}
+```
+
 ### A heat table
 
 Give every cell the same largest value, so the grounds compare.
@@ -148,6 +209,59 @@ defmodule MyAppWeb.CellChartHeat do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ cellChartHeat() {
+	{{
+		hours := []cellChartHeatRow{
+			{"Mon", []int{4, 18, 31, 12}},
+			{"Tue", []int{6, 22, 27, 9}},
+			{"Wed", []int{3, 25, 38, 14}},
+			{"Thu", []int{0, 16, 29, 20}},
+		}
+		cols := []string{"08:00", "11:00", "14:00", "17:00"}
+	}}
+	<div id="example" class="w-full max-w-lg p-6">
+		@ui.Table(ui.TableProps{Label: "Orders by hour", Lines: "none"}) {
+			@ui.TableHeader(ui.PartProps{}) {
+				@ui.TableRow(ui.TableRowProps{}) {
+					@ui.TableHead(ui.PartProps{Attrs: templ.Attributes{"scope": "col"}}) {
+						Day
+					}
+					for _, hour := range cols {
+						@ui.TableHead(ui.PartProps{Class: "text-end", Attrs: templ.Attributes{"scope": "col"}}) {
+							{ hour }
+						}
+					}
+				}
+			}
+			@ui.TableBody(ui.PartProps{}) {
+				for _, row := range hours {
+					@ui.TableRow(ui.TableRowProps{Class: "hover:bg-transparent"}) {
+						@ui.TableCell(ui.PartProps{}) {
+							{ row.day }
+						}
+						for _, count := range row.counts {
+							@ui.TableCell(ui.PartProps{Class: "p-1"}) {
+								@ui.CellHeat(ui.CellHeatProps{Value: count, Max: 38, Class: "w-full"})
+							}
+						}
+					}
+				}
+			}
+		}
+	</div>
+}
+
+type cellChartHeatRow struct {
+	day    string
+	counts []int
+}
 ```
 
 ### In a plain table
@@ -198,6 +312,73 @@ defmodule MyAppWeb.CellChartTable do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ cellChartTable() {
+	<div id="example" class="w-full max-w-2xl p-6">
+		@ui.Table(ui.TableProps{Label: "Shops"}) {
+			@ui.TableHeader(ui.PartProps{}) {
+				@ui.TableRow(ui.TableRowProps{}) {
+					@ui.TableHead(ui.PartProps{Attrs: templ.Attributes{"scope": "col"}}) {
+						Shop
+					}
+					@ui.TableHead(ui.PartProps{Attrs: templ.Attributes{"scope": "col"}}) {
+						Orders
+					}
+					@ui.TableHead(ui.PartProps{Class: "text-end", Attrs: templ.Attributes{"scope": "col"}}) {
+						Change
+					}
+					@ui.TableHead(ui.PartProps{Attrs: templ.Attributes{"scope": "col"}}) {
+						Goal
+					}
+					@ui.TableHead(ui.PartProps{Attrs: templ.Attributes{"scope": "col"}}) {
+						Quality
+					}
+				}
+			}
+			@ui.TableBody(ui.PartProps{}) {
+				for _, shop := range cellChartShops {
+					@ui.TableRow(ui.TableRowProps{}) {
+						@ui.TableCell(ui.PartProps{Class: "font-medium"}) {
+							{ shop.name }
+						}
+						@ui.TableCell(ui.PartProps{}) {
+							@ui.CellLine(ui.CellLineProps{Points: shop.days, Label: "Orders, last 5 days"})
+						}
+						@ui.TableCell(ui.PartProps{Class: "text-end"}) {
+							@ui.CellChange(ui.CellChangeProps{Value: shop.change})
+						}
+						@ui.TableCell(ui.PartProps{}) {
+							@ui.CellBar(ui.CellBarProps{Value: shop.done, Max: 100, Target: 80})
+						}
+						@ui.TableCell(ui.PartProps{}) {
+							@ui.CellScore(ui.CellScoreProps{Value: shop.score})
+						}
+					}
+				}
+			}
+		}
+	</div>
+}
+
+type cellChartShop struct {
+	name   string
+	days   []any
+	change int
+	done   int
+	score  int
+}
+
+var cellChartShops = []cellChartShop{
+	{name: "Kariakoo", days: []any{30, 34, 31, 40, 44}, change: 12, done: 91, score: 5},
+	{name: "Mwanza", days: []any{22, 21, 19, 18, 15}, change: -8, done: 48, score: 2},
+	{name: "Arusha", days: []any{12, 12, 13, 12, 12}, change: 0, done: 70, score: 4},
+}
 ```
 
 ## About
@@ -302,6 +483,103 @@ a later value.
 | `tone` | `"chart-1" \| "chart-2" \| "chart-3" \| "chart-4" \| "chart-5" \| "primary" \| "success" \| "destructive"` | `"chart-1"` | The colour of the ground. At its strongest it is a tint, so the text stays readable. |
 | `class` | `any` | `nil` |  |
 | `rest` | `global` | `—` |  |
+
+## API Reference (Go)
+
+### `ui.CellLine`
+
+`CellLine(p CellLineProps)`
+
+CellLine renders a small inline line chart with the last value beside it.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `Points` | `[]any` |  |
+| `Label` | `string` | What the line shows, for a screen reader: "Visits, last 7 days". |
+| `Display` | `string` | The last number as text. |
+| `HideValue` | `bool` |  |
+| `Width` | `int` | Width in px. Defaults to 72. |
+| `Tone` | `string` | chart-1 (default) through chart-5, primary, success, destructive, muted. |
+| `Class` | `string` | More classes. They win over its own. |
+| `Attrs` | `templ.Attributes` | More attributes of the element, such as `hx-get`. |
+
+### `ui.CellBar`
+
+`CellBar(p CellBarProps)`
+
+CellBar renders a part of a whole as a bar, with an optional target mark.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `Value` | `any` |  |
+| `Max` | `any` | The whole, above 0. |
+| `Target` | `any` | Where the value should be: a mark on the bar. |
+| `Good` | `string` | over (default) or under. |
+| `Display` | `string` | The number as text. Defaults to the percentage. |
+| `Tone` | `string` |  |
+| `Class` | `string` | More classes. They win over its own. |
+| `Attrs` | `templ.Attributes` | More attributes of the element, such as `hx-get`. |
+
+### `ui.CellRing`
+
+`CellRing(p CellRingProps)`
+
+CellRing renders a part of a whole as a small ring.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `Value` | `any` |  |
+| `Max` | `any` | Max defaults to 100 when nil. |
+| `Display` | `string` | The number as text. Defaults to the percentage. |
+| `Tone` | `string` |  |
+| `Class` | `string` | More classes. They win over its own. |
+| `Attrs` | `templ.Attributes` | More attributes of the element, such as `hx-get`. |
+
+### `ui.CellChange`
+
+`CellChange(p CellChangeProps)`
+
+CellChange renders a rise, fall or flat value with an arrow and sign.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `Value` | `any` | The change. Below zero is a fall. |
+| `Unit` | `string` | Unit written after the number. Defaults to "%" unless NoUnit is true. |
+| `NoUnit` | `bool` |  |
+| `Display` | `string` | The change as text, with its sign. |
+| `Good` | `string` | up (default) or down. |
+| `Class` | `string` | More classes. They win over its own. |
+| `Attrs` | `templ.Attributes` | More attributes of the element, such as `hx-get`. |
+
+### `ui.CellScore`
+
+`CellScore(p CellScoreProps)`
+
+CellScore renders a mark out of a few dots with screen-reader text.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `Value` | `any` |  |
+| `Max` | `int` | Max is the number of dots. Defaults to 5. |
+| `Tone` | `string` |  |
+| `Class` | `string` | More classes. They win over its own. |
+| `Attrs` | `templ.Attributes` | More attributes of the element, such as `hx-get`. |
+
+### `ui.CellHeat`
+
+`CellHeat(p CellHeatProps)`
+
+CellHeat renders a number on a ground whose tint grows with its value.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `Value` | `any` |  |
+| `Max` | `any` | The largest value of the column. The strongest ground. |
+| `Min` | `any` | Min defaults to 0 when nil. |
+| `Display` | `string` | The number as text. |
+| `Tone` | `string` | chart-1 (default) through chart-5, primary, success, destructive. |
+| `Class` | `string` | More classes. They win over its own. |
+| `Attrs` | `templ.Attributes` | More attributes of the element, such as `hx-get`. |
 
 ## Keyboard
 

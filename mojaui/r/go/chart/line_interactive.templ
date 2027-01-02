@@ -1,0 +1,177 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"context"
+	"math"
+	"strconv"
+	"time"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openChartLineInteractive() Example { return &chartLineInteractive{shown: "answered"} }
+
+type chartLineInteractive struct {
+	shown string
+}
+
+func (c *chartLineInteractive) handle(e *Event) {
+	if e.Name == "show" {
+		if what := e.get("what"); what == "answered" || what == "missed" {
+			c.shown = what
+		}
+	}
+}
+
+templ (c *chartLineInteractive) view() {
+	{{
+		days := chartDailyCalls(ctx)
+		answeredTotal, missedTotal := 0, 0
+		labels := make([]string, len(days))
+		values := make([]int, len(days))
+		for i, d := range days {
+			answeredTotal += d.answered
+			missedTotal += d.missed
+			labels[i] = d.label
+			if c.shown == "missed" {
+				values[i] = d.missed
+			} else {
+				values[i] = d.answered
+			}
+		}
+		choices := []struct {
+			key, name string
+			total     int
+		}{
+			{"answered", "Answered", answeredTotal},
+			{"missed", "Missed", missedTotal},
+		}
+		name := choices[0].name
+		color := "var(--chart-1)"
+		if c.shown == "missed" {
+			name = choices[1].name
+			color = "var(--chart-2)"
+		}
+		desc := "Calls day by day, April to June"
+		opts := map[string]any{
+			"tooltip": map[string]any{"trigger": "axis"},
+			"grid":    map[string]any{"left": 16, "right": 24, "top": 12, "bottom": 0},
+			"xAxis": map[string]any{
+				"type":      "category",
+				"data":      labels,
+				"axisLine":  map[string]any{"show": false},
+				"axisLabel": map[string]any{"hideOverlap": true},
+			},
+			"yAxis": map[string]any{"type": "value", "splitNumber": 3, "axisLabel": map[string]any{"show": false}},
+			"series": []map[string]any{
+				{
+					"name":      name,
+					"type":      "line",
+					"data":      values,
+					"color":     color,
+					"symbol":    "none",
+					"lineStyle": map[string]any{"width": 2},
+				},
+			},
+		}
+	}}
+	<div id="example" class="w-full p-6">
+		@ui.Card(ui.CardProps{Class: "gap-0 overflow-hidden py-0"}) {
+			<div class="flex flex-col border-b sm:flex-row">
+				@ui.CardHeader(ui.PartProps{Class: "flex-1 content-center py-5"}) {
+					@ui.CardTitle(ui.CardTitleProps{}) {
+						Line with a choice of numbers
+					}
+					@ui.CardDescription(ui.PartProps{}) {
+						{ desc }
+					}
+				}
+				<div role="group" aria-label="What to show" class="flex">
+					for _, choice := range choices {
+						<button
+							type="button"
+							aria-pressed={ strconv.FormatBool(choice.key == c.shown) }
+							{ moja.OnClick(moja.Post("show"))... }
+							phx-value-what={ choice.key }
+							class="flex flex-1 flex-col gap-1 border-t px-6 py-4 text-start outline-none not-first:border-s hover:bg-muted/50 focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:ring-inset aria-pressed:bg-muted sm:border-s sm:border-t-0 sm:px-8"
+						>
+							<span class="text-xs text-muted-foreground">{ choice.name }</span>
+							<span class="text-2xl leading-none font-semibold tabular-nums">
+								{ chartThousands(choice.total) }
+							</span>
+						</button>
+					}
+				</div>
+			</div>
+			@ui.CardContent(ui.PartProps{Class: "py-6"}) {
+				@ui.Chart(ui.ChartProps{
+					ID:      "example-chart",
+					Class:   "h-64",
+					Label:   desc,
+					Headers: []string{"Day", name},
+					Rows:    chartRows(labels, values),
+					Options: opts,
+				})
+			}
+		}
+	</div>
+}
+
+type chartDailyCall struct {
+	label            string
+	answered, missed int
+}
+
+// chartDailyCalls returns 91 days of made-up call counts (April to June 2026).
+func chartDailyCalls(ctx context.Context) []chartDailyCall {
+	start := time.Date(2026, 4, 1, 0, 0, 0, 0, time.UTC)
+	end := time.Date(2026, 6, 30, 0, 0, 0, 0, time.UTC)
+	var out []chartDailyCall
+	for d, i := start, 0; !d.After(end); d, i = d.AddDate(0, 0, 1), i+1 {
+		weekend := 1.0
+		if d.Weekday() == time.Saturday || d.Weekday() == time.Sunday {
+			weekend = 0.55
+		}
+		var month string
+		switch d.Month() {
+		case 4:
+			month = "Apr"
+		case 5:
+			month = "May"
+		case 6:
+			month = "Jun"
+		}
+		out = append(out, chartDailyCall{
+			label:    strconv.Itoa(d.Day()) + " " + month,
+			answered: int(math.Round((60.0 + float64((i*i*7+i*13)%43) + float64(i)*0.6) * weekend)),
+			missed:   int(math.Round((34.0 + float64((i*i*5+i*11)%29) - float64(i)*0.2) * weekend)),
+		})
+	}
+	return out
+}
+
+func chartRows(labels []string, cols ...[]int) [][]any {
+	rows := make([][]any, len(labels))
+	for i, label := range labels {
+		row := make([]any, 1+len(cols))
+		row[0] = label
+		for j, col := range cols {
+			if i < len(col) {
+				row[1+j] = col[i]
+			}
+		}
+		rows[i] = row
+	}
+	return rows
+}
+
+func chartThousands(n int) string {
+	s := strconv.Itoa(n)
+	for at := len(s) - 3; at > 0; at -= 3 {
+		s = s[:at] + "," + s[at:]
+	}
+	return s
+}

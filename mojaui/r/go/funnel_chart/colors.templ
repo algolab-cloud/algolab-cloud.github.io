@@ -1,0 +1,18 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ funnelChartColors() {
+	<div id="example" class="w-full p-6">
+		@ui.FunnelChart(ui.FunnelChartProps{
+			ID:    "example-chart",
+			Class: "h-40",
+			Label: "Calls by outcome",
+			Stages: []ui.FunnelChartStage{
+				{Label: "Calls", Value: new(800.0), DisplayValue: "800"},
+				{Label: "Answered", Value: new(720.0), Color: "chart-2"},
+				{Label: "Resolved", Value: new(500.0), Color: "chart-3"},
+			},
+		})
+	</div>
+}

@@ -1,0 +1,47 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ scrollSpyRtl() {
+	{{
+		items := []ui.ScrollSpyItem{
+			{Label: "الإيجار", ID: "rtl-rent"},
+			{Label: "التأمين", ID: "rtl-deposit"},
+			{Label: "الإصلاحات", ID: "rtl-repairs"},
+			{Label: "الضيوف", ID: "rtl-guests"},
+		}
+	}}
+	<div id="example" dir="rtl" lang="ar" class="grid w-full max-w-lg gap-4">
+		@ui.ScrollSpy(ui.ScrollSpyProps{
+			ID:          "rtl-row",
+			Orientation: "horizontal",
+			Label:       "أقسام في صف",
+			Items:       items,
+			Root:        "#rtl-text",
+			Offset:      new(24),
+		})
+		<div class="grid grid-cols-[8rem_1fr] gap-4">
+			@ui.ScrollSpy(ui.ScrollSpyProps{
+				ID:     "rtl-list",
+				Label:  "الأقسام",
+				Items:  items,
+				Root:   "#rtl-text",
+				Offset: new(24),
+			})
+			<div
+				id="rtl-text"
+				tabindex="0"
+				role="region"
+				aria-label="النص"
+				class="h-56 overflow-y-auto rounded-lg border px-4"
+			>
+				for _, item := range items {
+					<section id={ item.ID } class="grid gap-2 py-4">
+						<h3 class="font-medium">{ item.Label }</h3>
+						<div class="h-32 rounded-md bg-muted"></div>
+					</section>
+				}
+			</div>
+		</div>
+	</div>
+}

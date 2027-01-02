@@ -1,0 +1,115 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"fmt"
+	"strconv"
+	"time"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openDataTableLog() Example {
+	return &dataTableLog{
+		last:  20,
+		more:  "ready",
+		delta: dataTableLogRows(1, 20),
+	}
+}
+
+func dataTableLogRows(from, to int) []ui.DataTableStreamRow[dataTableLogRow] {
+	statuses := []int{200, 200, 201, 200, 404, 200, 200, 500, 200}
+	paths := []string{"/orders", "/orders/14", "/prices", "/customers", "/login"}
+	base := time.Date(2026, 1, 1, 14, 30, 0, 0, time.UTC)
+	out := make([]ui.DataTableStreamRow[dataTableLogRow], 0, to-from+1)
+	for n := from; n <= to; n++ {
+		st := statuses[n%9]
+		method := "GET"
+		if st == 201 {
+			method = "POST"
+		}
+		t := base.Add(-time.Duration(n*7) * time.Second)
+		row := dataTableLogRow{
+			id:     n,
+			time:   t.Format("15:04:05"),
+			method: method,
+			path:   paths[(n*3)%5],
+			status: st,
+			ms:     (n*37)%180 + 12,
+		}
+		out = append(out, ui.DataTableStreamRow[dataTableLogRow]{
+			ID:  fmt.Sprintf("log-%d", n),
+			Row: row,
+		})
+	}
+	return out
+}
+
+type dataTableLog struct {
+	last  int
+	more  string
+	delta []ui.DataTableStreamRow[dataTableLogRow]
+}
+
+func (l *dataTableLog) handle(e *Event) {
+	if e.Name == "more" && l.last < 70 {
+		to := min(l.last+20, 70)
+		l.delta = dataTableLogRows(l.last+1, to)
+		l.last = to
+		if to == 70 {
+			l.more = "end"
+		} else {
+			l.more = "ready"
+		}
+	}
+}
+
+templ (l *dataTableLog) view() {
+	<div id="example" class="w-full p-6">
+		@ui.DataTable(ui.DataTableProps[dataTableLogRow]{
+			ID:          "log",
+			Label:       "Requests to the server",
+			Stream:      true,
+			StreamRows:  l.delta,
+			Size:        "sm",
+			ScrollClass: "max-h-80",
+			More:        l.more,
+			OnMore:      moja.Post("more"),
+			Columns: []ui.DataTableCol[dataTableLogRow]{
+				{Label: "Path", Mobile: "title", Class: "font-mono text-xs", Cell: func(r dataTableLogRow) templ.Component { return dataTableText(r.method + " " + r.path) }},
+				{Label: "Time", Class: "tabular-nums", Cell: func(r dataTableLogRow) templ.Component { return dataTableText(r.time) }},
+				{Label: "Status", Cell: func(r dataTableLogRow) templ.Component { return dataTableLogBadge(r.status) }},
+				{Label: "Milliseconds", Align: "end", Cell: func(r dataTableLogRow) templ.Component { return dataTableText(strconv.Itoa(r.ms)) }},
+			},
+		})
+	</div>
+}
+
+templ dataTableText(s string) {
+	{ s }
+}
+
+type dataTableLogRow struct {
+	id     int
+	time   string
+	method string
+	path   string
+	status int
+	ms     int
+}
+
+templ dataTableLogBadge(status int) {
+	{{
+		variant := "secondary"
+		if status >= 500 {
+			variant = "destructive-soft"
+		} else if status >= 400 {
+			variant = "warning"
+		}
+	}}
+	@ui.Badge(ui.BadgeProps{Variant: variant}) {
+		{ strconv.Itoa(status) }
+	}
+}

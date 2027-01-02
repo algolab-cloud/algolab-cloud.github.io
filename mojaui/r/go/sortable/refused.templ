@@ -1,0 +1,73 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"context"
+	"slices"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openSortableRefused() Example { return &sortableRefused{} }
+
+type sortableRefused struct {
+	steps   []sortableColumn
+	refused bool
+}
+
+func (s *sortableRefused) init(ctx context.Context) {
+	if s.steps != nil {
+		return
+	}
+	s.steps = []sortableColumn{
+		{id: "order", name: "Order placed"},
+		{id: "payment", name: "Payment"},
+		{id: "delivery", name: "Delivery"},
+	}
+}
+
+func (s *sortableRefused) handle(e *Event) {
+	s.init(e.ctx)
+	if e.Name == "reorder" {
+		next := ui.SortableReorder(s.steps, e.all("value"), func(c sortableColumn) string { return c.id })
+		pay := slices.IndexFunc(next, func(c sortableColumn) bool { return c.id == "payment" })
+		del := slices.IndexFunc(next, func(c sortableColumn) bool { return c.id == "delivery" })
+		if pay < del {
+			s.steps = next
+			s.refused = false
+		} else {
+			s.refused = true
+		}
+	}
+}
+
+templ (s *sortableRefused) view() {
+	{{
+		s.init(ctx)
+		items := make([]ui.SortableItem, len(s.steps))
+		for i, step := range s.steps {
+			items[i] = ui.SortableItem{Value: step.id, Label: step.name, Content: sortableTextContent(step.name)}
+		}
+	}}
+	<div id="example" class="mx-auto grid w-full max-w-md gap-3">
+		@ui.Sortable(ui.SortableProps{
+			ID:       "rules",
+			Label:    "Steps",
+			OnChange: moja.Post("reorder"),
+			Items:    items,
+		})
+		<p role="status" class="min-h-5 text-sm text-destructive">
+			if s.refused {
+				Payment comes before delivery.
+			}
+		</p>
+	</div>
+}
+
+type sortableColumn struct{ id, name string }
+
+templ sortableTextContent(text string) {
+	{ text }
+}

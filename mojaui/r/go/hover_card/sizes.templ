@@ -1,0 +1,34 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ hoverCardSizes() {
+	{{
+		sizes := []struct{ size, name string }{
+			{"sm", "Small"},
+			{"default", "Medium"},
+			{"lg", "Large"},
+		}
+	}}
+	<div id="example" class="flex flex-wrap items-center gap-8 text-sm">
+		for _, s := range sizes {
+			@ui.HoverCard(ui.HoverCardProps{ID: "hover-card-size-" + s.size, Delay: new(100)}) {
+				@ui.HoverCardTrigger(ui.PartProps{}) {
+					<a
+						id={ "hover-card-size-" + s.size + "-link" }
+						href="#amani"
+						class="font-medium underline underline-offset-4"
+					>
+						{ s.name }
+					</a>
+				}
+				@ui.HoverCardContent(ui.HoverCardContentProps{Size: s.size}) {
+					<p class="font-semibold">{ "@amani" }</p>
+					<p class="text-muted-foreground">
+						Amani Mushi designs forms and writes about them.
+					</p>
+				}
+			}
+		}
+	</div>
+}

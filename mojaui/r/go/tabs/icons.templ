@@ -1,0 +1,26 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ tabsIcons() {
+	<div id="example" class="w-full max-w-sm">
+		@ui.Tabs(ui.TabsProps{ID: "example-tabs", Value: "calls"}) {
+			@ui.TabsList(ui.TabsListProps{For: "example-tabs", Label: "Inbox"}) {
+				@ui.TabsTrigger(ui.TabsTriggerProps{For: "example-tabs", Value: "calls"}) {
+					@ui.Icon(ui.IconProps{Name: "phone"})
+					Calls
+				}
+				@ui.TabsTrigger(ui.TabsTriggerProps{For: "example-tabs", Value: "messages"}) {
+					@ui.Icon(ui.IconProps{Name: "mail"})
+					Messages
+				}
+			}
+			@ui.TabsContent(ui.TabsContentProps{For: "example-tabs", Value: "calls", Selected: true}) {
+				<p class="py-4 text-sm">Two missed calls.</p>
+			}
+			@ui.TabsContent(ui.TabsContentProps{For: "example-tabs", Value: "messages"}) {
+				<p class="py-4 text-sm">No new messages.</p>
+			}
+		}
+	</div>
+}

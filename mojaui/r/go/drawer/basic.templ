@@ -1,0 +1,93 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openDrawerBasic() Example { return &drawerBasic{goal: 350} }
+
+type drawerBasic struct {
+	goal int
+}
+
+func (d *drawerBasic) handle(e *Event) {
+	switch e.Name {
+	case "less":
+		d.goal = max(200, d.goal-10)
+	case "more":
+		d.goal = min(400, d.goal+10)
+	}
+}
+
+templ (d *drawerBasic) view() {
+	<div id="example">
+		@ui.Drawer(ui.DrawerProps{ID: "drawer-basic"}) {
+			@ui.DrawerTrigger(ui.DrawerTriggerProps{For: "drawer-basic", Variant: "outline"}) {
+				Open drawer
+			}
+			@ui.DrawerContent(ui.DrawerContentProps{For: "drawer-basic"}) {
+				<div class="mx-auto w-full max-w-sm">
+					@ui.DrawerHeader(ui.PartProps{}) {
+						@ui.DrawerTitle(ui.DrawerPartProps{For: "drawer-basic"}) {
+							Move goal
+						}
+						@ui.DrawerDescription(ui.DrawerPartProps{For: "drawer-basic"}) {
+							Set your daily activity goal.
+						}
+					}
+					<div class="p-4 pb-0">
+						<div class="flex items-center justify-center gap-2">
+							@ui.Button(ui.ButtonProps{
+								ID:       "drawer-basic-less",
+								Variant:  "outline",
+								Size:     "icon",
+								Class:    "size-8 shrink-0 rounded-full",
+								Label:    "Decrease",
+								Disabled: d.goal <= 200,
+								Attrs:    moja.OnClick(moja.Post("less")),
+							}) {
+								@ui.Icon(ui.IconProps{Name: "minus"})
+							}
+							<div class="flex-1 text-center">
+								<div id="drawer-basic-goal" class="text-7xl font-bold tracking-tighter">
+									{ strconv.Itoa(d.goal) }
+								</div>
+								<div class="text-[0.70rem] text-muted-foreground uppercase">
+									Calories a day
+								</div>
+							</div>
+							@ui.Button(ui.ButtonProps{
+								ID:       "drawer-basic-more",
+								Variant:  "outline",
+								Size:     "icon",
+								Class:    "size-8 shrink-0 rounded-full",
+								Label:    "Increase",
+								Disabled: d.goal >= 400,
+								Attrs:    moja.OnClick(moja.Post("more")),
+							}) {
+								@ui.Icon(ui.IconProps{Name: "plus"})
+							}
+						</div>
+					</div>
+					@ui.DrawerFooter(ui.PartProps{}) {
+						@ui.DrawerClose(ui.DrawerPartProps{For: "drawer-basic", ID: "drawer-basic-submit"}) {
+							@ui.Button(ui.ButtonProps{Class: "w-full"}) {
+								Submit
+							}
+						}
+						@ui.DrawerClose(ui.DrawerPartProps{For: "drawer-basic"}) {
+							@ui.Button(ui.ButtonProps{Variant: "outline", Class: "w-full"}) {
+								Cancel
+							}
+						}
+					}
+				</div>
+			}
+		}
+	</div>
+}

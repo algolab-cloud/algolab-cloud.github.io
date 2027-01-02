@@ -1,0 +1,17 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ checkboxDescription() {
+	{{
+		summary := ui.FieldProps{
+			ID: "checkbox-description", Name: "checkbox-description", Orientation: "horizontal",
+			Label: "Weekly summary", Description: "We email you the week's calls every Monday.",
+		}
+	}}
+	<div id="example" class="w-full max-w-sm p-6">
+		@ui.Field(summary) {
+			@ui.Checkbox(ui.CheckboxProps{Control: summary.Control(), Checked: true})
+		}
+	</div>
+}

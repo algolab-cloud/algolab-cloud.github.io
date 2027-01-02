@@ -1,0 +1,19 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ toggleGroupRtl() {
+	<div id="example" dir="rtl" lang="ar" class="flex justify-center">
+		@ui.ToggleGroup(ui.ToggleGroupProps{
+			ID:      "example-align",
+			Type:    "single",
+			Variant: "outline",
+			Value:   "one",
+			Label:   "العرض",
+			Items: []ui.ToggleGroupItem{
+				{Value: "one", Text: "يوم"},
+				{Value: "two", Text: "أسبوع"},
+			},
+		})
+	</div>
+}

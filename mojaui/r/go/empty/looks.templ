@@ -1,0 +1,39 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ emptyLooks() {
+	<div id="example" class="grid w-full max-w-2xl gap-4 sm:grid-cols-2">
+		@ui.Empty(ui.EmptyProps{Variant: "outline", Size: "sm", Animate: true}) {
+			@ui.EmptyHeader(ui.PartProps{}) {
+				@ui.EmptyMedia(ui.EmptyMediaProps{Variant: "stack"}) {
+					@ui.Icon(ui.IconProps{Name: "file-text", Class: "size-6"})
+				}
+				@ui.EmptyTitle(ui.PartProps{}) {
+					No files yet
+				}
+				@ui.EmptyDescription(ui.PartProps{}) {
+					Upload a file to share it with the team.
+				}
+			}
+			@ui.EmptyContent(ui.PartProps{}) {
+				@ui.Button(ui.ButtonProps{Variant: "outline", Size: "sm"}) {
+					Upload a file
+				}
+			}
+		}
+		@ui.Empty(ui.EmptyProps{Variant: "muted", Size: "sm"}) {
+			@ui.EmptyHeader(ui.PartProps{}) {
+				@ui.EmptyMedia(ui.EmptyMediaProps{Variant: "icon"}) {
+					@ui.Icon(ui.IconProps{Name: "bell", Class: "size-6"})
+				}
+				@ui.EmptyTitle(ui.PartProps{}) {
+					No reminders today
+				}
+				@ui.EmptyDescription(ui.PartProps{}) {
+					New ones show up here in the morning.
+				}
+			}
+		}
+	</div>
+}

@@ -1,0 +1,13 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ skeletonCard() {
+	<div id="example" aria-busy="true" class="flex items-center gap-4 p-6">
+		@ui.Skeleton(ui.SkeletonProps{Class: "size-12 shrink-0 rounded-full"})
+		<div class="min-w-0 flex-1 space-y-2">
+			@ui.Skeleton(ui.SkeletonProps{Class: "h-4 w-full max-w-[250px]"})
+			@ui.Skeleton(ui.SkeletonProps{Class: "h-4 w-4/5 max-w-[200px]"})
+		</div>
+	</div>
+}

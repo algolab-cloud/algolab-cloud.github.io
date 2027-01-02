@@ -1,0 +1,109 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"fmt"
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openDropdownMenuExtrasServerState() Example { return &dropdownExtrasServerState{theme: "system"} }
+
+type dropdownExtrasServerState struct {
+	ticks   int
+	ruler   bool
+	theme   string
+	changes int
+}
+
+func (d *dropdownExtrasServerState) tick(n int) { d.ticks = n }
+
+func (d *dropdownExtrasServerState) handle(e *Event) {
+	switch e.Name {
+	case "ruler":
+		d.ruler = e.get("checked") == "true"
+		d.changes++
+	case "theme":
+		d.theme = e.get("value")
+		d.changes++
+	case "set":
+		d.ruler = e.get("ruler") == "true"
+		d.theme = e.get("theme")
+	}
+}
+
+templ (d *dropdownExtrasServerState) view() {
+	<div id="example" class="flex flex-col items-start gap-4" data-tick={ strconv.Itoa(d.ticks) }>
+		@ui.DropdownMenu(ui.DropdownMenuProps{
+			ID: "server-menu",
+			Attrs: ui.DropdownMenuState(ui.DropdownMenuStateProps{
+				Checked: map[string]bool{"ruler": d.ruler},
+				Values:  map[string]string{"theme": d.theme},
+			}),
+		}) {
+			@ui.DropdownMenuTrigger(ui.DropdownMenuTriggerProps{}) {
+				@ui.Button(ui.ButtonProps{Variant: "outline", ID: "server-menu-button"}) {
+					View
+					@ui.Icon(ui.IconProps{Name: "chevron-down", Class: "size-4 opacity-50"})
+				}
+			}
+			@ui.DropdownMenuContent(ui.DropdownMenuContentProps{Class: "w-56"}) {
+				@ui.DropdownMenuCheckboxItem(ui.DropdownMenuCheckboxItemProps{
+					Value:    "ruler",
+					Checked:  d.ruler,
+					OnChange: moja.Post("ruler"),
+				}) {
+					Show Ruler
+				}
+				@ui.DropdownMenuSeparator(ui.PartProps{})
+				@ui.DropdownMenuLabel(ui.DropdownMenuLabelProps{}) {
+					Theme
+				}
+				@ui.DropdownMenuRadioGroup(ui.DropdownMenuRadioGroupProps{
+					Name:     "theme",
+					Value:    d.theme,
+					OnChange: moja.Post("theme"),
+				}) {
+					@ui.DropdownMenuRadioItem(ui.DropdownMenuRadioItemProps{Value: "light"}) {
+						Light
+					}
+					@ui.DropdownMenuRadioItem(ui.DropdownMenuRadioItemProps{Value: "dark"}) {
+						Dark
+					}
+					@ui.DropdownMenuRadioItem(ui.DropdownMenuRadioItemProps{Value: "system"}) {
+						System
+					}
+				}
+			}
+		}
+		<div class="flex flex-wrap gap-2">
+			@ui.Button(ui.ButtonProps{
+				ID: "server-set-on", Variant: "outline", Size: "sm",
+				Attrs: moja.Attrs(moja.OnClick(moja.Post("set")), templ.Attributes{
+					"phx-value-ruler": "true",
+					"phx-value-theme": "dark",
+				}),
+			}) {
+				Ruler on, theme dark
+			}
+			@ui.Button(ui.ButtonProps{
+				ID: "server-set-off", Variant: "outline", Size: "sm",
+				Attrs: moja.Attrs(moja.OnClick(moja.Post("set")), templ.Attributes{
+					"phx-value-ruler": "false",
+					"phx-value-theme": "light",
+				}),
+			}) {
+				Ruler off, theme light
+			}
+		</div>
+		<p id="server-state" class="text-sm text-muted-foreground">
+			{ fmt.Sprintf("Ruler: %v, theme: %v", strconv.FormatBool(d.ruler), d.theme) }
+		</p>
+		<p id="server-changes" class="text-sm text-muted-foreground" data-count={ strconv.Itoa(d.changes) }>
+			{ fmt.Sprintf("Changes made in the menu: %v", d.changes) }
+		</p>
+	</div>
+}

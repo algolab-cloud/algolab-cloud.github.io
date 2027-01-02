@@ -1,0 +1,112 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openDataTableStates() Example {
+	return &dataTableStates{
+		state: "empty",
+		table: moja.NewTableQuery(moja.TableQueryOptions{PageSize: 5}),
+	}
+}
+
+type dataTableStates struct {
+	state string
+	table moja.TableQuery
+}
+
+func (s *dataTableStates) handle(e *Event) {
+	switch e.Name {
+	case "show":
+		if st := e.get("state"); st != "" {
+			s.state = st
+		}
+	case "retry":
+		s.state = "rows"
+	}
+}
+
+templ (s *dataTableStates) view() {
+	{{
+		buttons := []struct{ key, name string }{
+			{"rows", "Rows"},
+			{"empty", "Empty"},
+			{"error", "Failed"},
+			{"loading", "Loading"},
+		}
+		var rows []dataTableStateCall
+		if s.state == "rows" {
+			rows = []dataTableStateCall{{id: 1, from: "Amina", length: "2:14"}}
+		}
+		q := s.table
+	}}
+	<div id="example" class="flex w-full flex-col gap-4 p-6">
+		<div class="flex flex-wrap gap-2">
+			for _, btn := range buttons {
+				@ui.Button(ui.ButtonProps{
+					ID:      "show-" + btn.key,
+					Size:    "sm",
+					Variant: dataTableBtnVariant(btn.key == s.state),
+					Attrs: moja.Attrs(
+						templ.Attributes{
+							"aria-pressed":    strconv.FormatBool(btn.key == s.state),
+							"phx-value-state": btn.key,
+						},
+						moja.OnClick(moja.Post("show")),
+					),
+				}) {
+					{ btn.name }
+				}
+			}
+		</div>
+		@ui.DataTable(ui.DataTableProps[dataTableStateCall]{
+			ID:       "state-calls",
+			Label:    "Calls",
+			Rows:     rows,
+			Query:    &q,
+			RowKey:   func(c dataTableStateCall) string { return strconv.Itoa(c.id) },
+			Loading:  s.state == "loading",
+			HasError: s.state == "error",
+			OnRetry:  moja.Post("retry"),
+			Columns: []ui.DataTableCol[dataTableStateCall]{
+				{Label: "Caller", Cell: func(c dataTableStateCall) templ.Component { return dataTableText(c.from) }},
+				{Label: "Length", Align: "end", Cell: func(c dataTableStateCall) templ.Component { return dataTableText(c.length) }},
+			},
+			Empty: &ui.DataTableEmpty{
+				Icon:        "phone",
+				Title:       "No calls yet",
+				Description: "Calls to your number will show up here.",
+				Action:      dataTableStatesEmptyAction(),
+			},
+		})
+	</div>
+}
+
+templ dataTableText(s string) {
+	{ s }
+}
+
+type dataTableStateCall struct {
+	id     int
+	from   string
+	length string
+}
+
+templ dataTableStatesEmptyAction() {
+	@ui.Button(ui.ButtonProps{Variant: "outline"}) {
+		Make a test call
+	}
+}
+
+func dataTableBtnVariant(active bool) string {
+	if active {
+		return "default"
+	}
+	return "outline"
+}

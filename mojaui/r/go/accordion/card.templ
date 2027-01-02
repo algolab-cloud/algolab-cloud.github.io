@@ -1,0 +1,48 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ accordionCard() {
+	{{ props := ui.AccordionProps{ID: "accordion-card", Value: "plans"} }}
+	{{ grp := props.Group() }}
+	<div id="example" class="w-full max-w-md p-6">
+		@ui.Card(ui.CardProps{}) {
+			@ui.CardHeader(ui.PartProps{}) {
+				@ui.CardTitle(ui.CardTitleProps{}) {
+					Subscription and billing
+				}
+				@ui.CardDescription(ui.PartProps{}) {
+					Answers about your plan.
+				}
+			}
+			@ui.CardContent(ui.PartProps{}) {
+				@ui.Accordion(props) {
+					@ui.AccordionItem(ui.AccordionItemProps{AccordionGroup: grp, Value: "plans"}) {
+						@ui.AccordionTrigger(ui.AccordionTriggerProps{}) {
+							What plans do you offer?
+						}
+						@ui.AccordionContent(ui.PartProps{}) {
+							Starter for one branch, Team for up to ten and Business for more.
+						}
+					}
+					@ui.AccordionItem(ui.AccordionItemProps{AccordionGroup: grp, Value: "change"}) {
+						@ui.AccordionTrigger(ui.AccordionTriggerProps{}) {
+							Can I change my plan?
+						}
+						@ui.AccordionContent(ui.PartProps{}) {
+							At any time. The difference is added to your next bill.
+						}
+					}
+					@ui.AccordionItem(ui.AccordionItemProps{AccordionGroup: grp, Value: "cancel"}) {
+						@ui.AccordionTrigger(ui.AccordionTriggerProps{}) {
+							How do I cancel?
+						}
+						@ui.AccordionContent(ui.PartProps{}) {
+							From billing settings. You keep access until the period ends.
+						}
+					}
+				}
+			}
+		}
+	</div>
+}

@@ -1,0 +1,32 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ inputGroupSpinner() {
+	<div id="example" class="grid w-full max-w-sm gap-4">
+		@ui.InputGroup(ui.InputGroupProps{}) {
+			@ui.InputGroupInput(ui.InputGroupInputProps{
+				Control: ui.Control{Name: "check", Value: "corner-supplies"},
+				Attrs: templ.Attributes{
+					"readonly":   true,
+					"aria-label": "Page address",
+				},
+			})
+			@ui.InputGroupAddon(ui.InputGroupAddonProps{Align: "inline-end"}) {
+				@ui.Spinner(ui.SpinnerProps{Label: "Checking"})
+			}
+		}
+		@ui.InputGroup(ui.InputGroupProps{}) {
+			@ui.InputGroupInput(ui.InputGroupInputProps{
+				Control: ui.Control{Name: "save", Disabled: true},
+				Attrs: templ.Attributes{
+					"aria-label":  "Note",
+					"placeholder": "Saving your note…",
+				},
+			})
+			@ui.InputGroupAddon(ui.InputGroupAddonProps{Align: "inline-end"}) {
+				@ui.Spinner(ui.SpinnerProps{Label: "Saving"})
+			}
+		}
+	</div>
+}

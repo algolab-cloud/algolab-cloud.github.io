@@ -1,0 +1,30 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ buttonGroupSelect() {
+	<div id="example" class="w-full max-w-sm p-6">
+		@ui.ButtonGroup(ui.ButtonGroupProps{Class: "w-full", Label: "Amount to send"}) {
+			@ui.ButtonGroupText(ui.PartProps{}) {
+				<label for="group-amount">Amount</label>
+			}
+			@ui.Input(ui.InputProps{
+				Control: ui.Control{ID: "group-amount", Name: "amount"},
+				Attrs: templ.Attributes{
+					"inputmode":   "numeric",
+					"placeholder": "45,000",
+				},
+			})
+			@ui.Select(ui.SelectProps{
+				Control: ui.Control{ID: "group-currency", Name: "currency", Value: "TZS"},
+				Label:   "Currency",
+				Options: []ui.SelectOption{
+					{Label: "TZS", Value: "TZS"},
+					{Label: "KES", Value: "KES"},
+					{Label: "UGX", Value: "UGX"},
+					{Label: "USD", Value: "USD"},
+				},
+			})
+		}
+	</div>
+}

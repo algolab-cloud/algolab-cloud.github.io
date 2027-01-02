@@ -1,0 +1,83 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"fmt"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openDialogServerOpen() Example { return &dialogServer{} }
+
+type dialogServer struct {
+	open          bool
+	closes, count int
+}
+
+func (d *dialogServer) tick(n int) { d.count = n }
+
+func (d *dialogServer) handle(e *Event) {
+	switch e.Name {
+	case "server-open":
+		d.open = true
+	case "server-close":
+		d.open = false
+	case "open-change":
+		d.open = e.get("open") == "true"
+		if !d.open {
+			d.closes++
+		}
+	}
+}
+
+templ (d *dialogServer) view() {
+	<div id="example" class="flex flex-col items-start gap-3">
+		<div class="flex flex-wrap gap-2">
+			@ui.Button(ui.ButtonProps{ID: "dialog-server-open", Variant: "outline", Attrs: moja.OnClick(moja.Post("server-open"))}) {
+				Open from the server
+			}
+			@ui.Button(ui.ButtonProps{ID: "dialog-server-open-client", Variant: "ghost", Attrs: moja.OnClick(moja.Open("dialog-server"))}) {
+				Open in the browser
+			}
+		</div>
+		@ui.Dialog(ui.DialogProps{ID: "dialog-server", Open: d.open, OnOpenChange: moja.Post("open-change")}) {
+			@ui.DialogTrigger(ui.DialogTriggerProps{For: "dialog-server", Variant: "outline"}) {
+				Open
+			}
+			@ui.DialogContent(ui.DialogContentProps{For: "dialog-server"}) {
+				@ui.DialogHeader(ui.PartProps{}) {
+					@ui.DialogTitle(ui.DialogPartProps{For: "dialog-server"}) {
+						Opened by the server
+					}
+					@ui.DialogDescription(ui.DialogPartProps{For: "dialog-server"}) {
+						{ fmt.Sprintf("Server updates: %v", d.count) }
+					}
+				}
+				@ui.DialogFooter(ui.PartProps{}) {
+					@ui.Button(ui.ButtonProps{ID: "dialog-server-close", Variant: "outline", Attrs: moja.OnClick(moja.Post("server-close"))}) {
+						Close from the server
+					}
+					@ui.Button(ui.ButtonProps{ID: "dialog-server-close-client", Attrs: moja.OnClick(moja.Close("dialog-server"))}) {
+						Close in the browser
+					}
+				}
+			}
+		}
+		<p id="dialog-server-state" class="text-sm text-muted-foreground">
+			@seen(d.open)
+		</p>
+		<p id="dialog-server-closes" class="text-sm text-muted-foreground">
+			{ fmt.Sprintf("Closed by the person: %v", d.closes) }
+		</p>
+	</div>
+}
+
+templ seen(open bool) {
+	if open {
+		The server sees the dialog open.
+	} else {
+		The server sees the dialog closed.
+	}
+}

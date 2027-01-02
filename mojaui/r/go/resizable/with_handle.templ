@@ -1,0 +1,38 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openResizableWithHandle() Example { return &resizableWithHandle{} }
+
+type resizableWithHandle struct{ count int }
+
+func (r *resizableWithHandle) tick(n int) { r.count = n }
+
+templ (r *resizableWithHandle) view() {
+	<div id="example" data-tick={ strconv.Itoa(r.count) } class="p-6">
+		@ui.ResizablePanelGroup(ui.ResizablePanelGroupProps{ID: "resizable-grip", Class: "min-h-[200px] max-w-md rounded-lg border"}) {
+			@ui.ResizablePanel(ui.ResizablePanelProps{
+				ID:          "resizable-grip-sidebar",
+				DefaultSize: new(30.0),
+				MinSize:     new(20.0),
+				MaxSize:     new(60.0),
+			}) {
+				<div class="flex h-full items-center justify-center p-6">
+					<span class="font-semibold">Sidebar</span>
+				</div>
+			}
+			@ui.ResizableHandle(ui.ResizableHandleProps{WithHandle: true})
+			@ui.ResizablePanel(ui.ResizablePanelProps{ID: "resizable-grip-content", DefaultSize: new(70.0)}) {
+				<div class="flex h-full items-center justify-center p-6">
+					<span class="font-semibold">Content</span>
+				</div>
+			}
+		}
+	</div>
+}

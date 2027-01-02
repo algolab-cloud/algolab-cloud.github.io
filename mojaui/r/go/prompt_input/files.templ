@@ -1,0 +1,143 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"strings"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openPromptInputFiles() Example {
+	return &promptInputFiles{
+		files: moja.NewUpload(moja.UploadOptions{
+			Name:        "files",
+			Accept:      []string{".png", ".jpg", ".jpeg", ".txt", ".pdf"},
+			MaxEntries:  3,
+			MaxFileSize: 200_000,
+			Auto:        true,
+		}),
+	}
+}
+
+type promptInputFiles struct {
+	files *moja.Upload
+	sent  string
+}
+
+func (p *promptInputFiles) uploads() []*moja.Upload { return []*moja.Upload{p.files} }
+
+func (p *promptInputFiles) handle(e *Event) {
+	switch e.Name {
+	case "remove":
+		p.files.Cancel(e.get("ref"))
+	case "ask":
+		var names []string
+		for _, f := range p.files.Files() {
+			names = append(names, f.Name)
+		}
+		p.files.Close()
+		if len(names) == 0 {
+			p.sent = "Sent without files."
+		} else {
+			p.sent = fmt.Sprintf("Sent with %v.", strings.Join(names, ", "))
+		}
+	}
+}
+
+templ (p *promptInputFiles) view() {
+	{{
+		var header templ.Component
+		if len(p.files.Entries) > 0 {
+			header = promptInputFilesHeader(p.files.Entries)
+		}
+	}}
+	<div id="example" class="grid w-full max-w-lg gap-3">
+		@ui.PromptInput(ui.PromptInputProps{
+			Control:    ui.Control{ID: "example-ask"},
+			OnSubmit:   moja.Post("ask"),
+			OnChange:   moja.Post("change"),
+			AllowEmpty: len(p.files.Entries) > 0,
+			Header:     header,
+			Tools:      promptInputFilesTools(p.files),
+			Attrs:      templ.Attributes{"phx-drop-target": p.files.ID},
+		})
+		<p role="status" class="min-h-5 text-sm wrap-break-word text-muted-foreground">
+			if p.files.Err() != nil {
+				Three files at most.
+			} else {
+				{ p.sent }
+			}
+		</p>
+	</div>
+}
+
+func promptInputFileState(e *moja.UploadEntry) string {
+	switch {
+	case e.Err != nil:
+		return "error"
+	case e.Done:
+		return "done"
+	default:
+		return "uploading"
+	}
+}
+
+func promptInputFileNote(ctx context.Context, e *moja.UploadEntry) string {
+	switch {
+	case errors.Is(e.Err, moja.ErrTooLarge):
+		return "The file is larger than 200 KB"
+	case e.Err != nil:
+		return "This kind of file is not allowed"
+	case e.Done:
+		return "Ready"
+	default:
+		return fmt.Sprintf("%d%%", e.Progress())
+	}
+}
+
+templ promptInputFilesHeader(entries []*moja.UploadEntry) {
+	for _, entry := range entries {
+		@ui.Attachment(ui.AttachmentProps{
+			ID:    "example-file-" + entry.Ref,
+			Size:  "xs",
+			State: promptInputFileState(entry),
+		}) {
+			@ui.AttachmentMedia(ui.AttachmentMediaProps{}) {
+				@ui.Icon(ui.IconProps{Name: "file-text"})
+			}
+			@ui.AttachmentContent(ui.PartProps{}) {
+				@ui.AttachmentTitle(ui.PartProps{}) {
+					{ entry.Name }
+				}
+				@ui.AttachmentDescription(ui.PartProps{}) {
+					{ promptInputFileNote(ctx, entry) }
+				}
+			}
+			@ui.AttachmentActions(ui.PartProps{}) {
+				@ui.AttachmentAction(ui.AttachmentActionProps{
+					Label: fmt.Sprintf("Remove %v", entry.Name),
+					Attrs: moja.Attrs(moja.OnClick(moja.Post("remove")), templ.Attributes{"phx-value-ref": entry.Ref}),
+				}) {
+					@ui.Icon(ui.IconProps{Name: "x"})
+				}
+			}
+		}
+	}
+}
+
+templ promptInputFilesTools(u *moja.Upload) {
+	{{ btnCls, _ := ui.ButtonClasses("ghost", "icon-sm") }}
+	@moja.FileInput(u, templ.Attributes{"class": "peer sr-only"})
+	<label
+		for={ u.ID }
+		class={ moja.CN(btnCls, "cursor-pointer peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ring") }
+	>
+		@ui.Icon(ui.IconProps{Name: "paperclip"})
+		<span class="sr-only">Add files</span>
+	</label>
+}

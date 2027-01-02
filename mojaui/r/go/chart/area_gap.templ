@@ -1,0 +1,92 @@
+package main
+
+import (
+	"context"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+templ chartAreaGap() {
+	{{
+		months := chartMonths(ctx, 6)
+		answered := []any{420, 510, nil, 590, 640, 702}
+		rows := make([][]any, len(months))
+		for i, m := range months {
+			rows[i] = []any{m, answered[i]}
+		}
+		desc := "Calls answered, no numbers for March"
+		opts := map[string]any{
+			"tooltip": map[string]any{"trigger": "axis"},
+			"grid":    map[string]any{"left": 16, "right": 16, "top": 12, "bottom": 0},
+			"xAxis":   map[string]any{"type": "category", "data": months, "boundaryGap": false, "axisLine": map[string]any{"show": false}},
+			"yAxis":   map[string]any{"type": "value", "splitNumber": 3, "axisLabel": map[string]any{"show": false}},
+			"series": []map[string]any{
+				{
+					"name":       "Answered",
+					"type":       "line",
+					"data":       answered,
+					"symbol":     "circle",
+					"symbolSize": 6,
+					"areaStyle":  map[string]any{"opacity": 0.25},
+				},
+			},
+		}
+	}}
+	@chartCard(
+		"Area with a gap",
+		desc,
+		"702 calls in June, 10% more than in May.",
+		ui.ChartProps{
+			ID:      "example-chart",
+			Class:   "h-56",
+			Label:   desc,
+			Headers: []string{"Month", "Answered"},
+			Rows:    rows,
+			Options: opts,
+		},
+	)
+}
+
+func chartMonths(ctx context.Context, n int) []string {
+	all := []string{
+		"Jan",
+		"Feb",
+		"Mar",
+		"Apr",
+		"May",
+		"Jun",
+		"Jul",
+		"Aug",
+		"Sep",
+		"Oct",
+		"Nov",
+		"Dec",
+	}
+	if n > len(all) {
+		n = len(all)
+	}
+	return all[:n]
+}
+
+templ chartCard(title, description, footer string, props ui.ChartProps) {
+	<div id="example" class="w-full max-w-xl p-6">
+		@ui.Card(ui.CardProps{}) {
+			@ui.CardHeader(ui.PartProps{}) {
+				@ui.CardTitle(ui.CardTitleProps{}) {
+					{ title }
+				}
+				@ui.CardDescription(ui.PartProps{}) {
+					{ description }
+				}
+			}
+			@ui.CardContent(ui.PartProps{}) {
+				@ui.Chart(props)
+			}
+			if footer != "" {
+				@ui.CardFooter(ui.PartProps{Class: "text-sm"}) {
+					{ footer }
+				}
+			}
+		}
+	</div>
+}

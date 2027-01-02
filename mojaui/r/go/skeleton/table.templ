@@ -1,0 +1,20 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ skeletonTable() {
+	<div
+		id="example"
+		class="grid w-full max-w-md gap-3"
+		role="status"
+		aria-label="Loading"
+	>
+		for range 5 {
+			<div class="grid grid-cols-[1fr_6rem_4rem] gap-4">
+				@ui.Skeleton(ui.SkeletonProps{Class: "h-4"})
+				@ui.Skeleton(ui.SkeletonProps{Class: "h-4"})
+				@ui.Skeleton(ui.SkeletonProps{Class: "h-4"})
+			</div>
+		}
+	</div>
+}

@@ -1,0 +1,113 @@
+package main
+
+import (
+	"context"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+templ chartTooltipFormatted() {
+	{{
+		months := chartMonths(ctx, 6)
+		desktop := []int{1860, 2050, 1790, 2190, 2410, 2520}
+		mobile := []int{1680, 1950, 2340, 2730, 3060, 3530}
+		desc := "Visitors by device, in thousands"
+		opts := map[string]any{
+			"tooltip": map[string]any{"trigger": "axis", "axisPointer": map[string]any{"type": "shadow"}, "valueKind": "compact"},
+			"grid":    map[string]any{"left": 12, "right": 16, "top": 12, "bottom": 32},
+			"legend":  map[string]any{"bottom": 0},
+			"xAxis":   map[string]any{"type": "category", "data": months, "axisLine": map[string]any{"show": false}},
+			"yAxis":   map[string]any{"type": "value", "axisLabel": map[string]any{"formatterKind": "compact"}},
+			"series": []map[string]any{
+				{
+					"name":           "Desktop",
+					"type":           "bar",
+					"data":           desktop,
+					"stack":          "calls",
+					"barCategoryGap": "25%",
+					"itemStyle":      map[string]any{"borderColor": "var(--card)", "borderWidth": 1, "borderRadius": 4},
+				},
+				{
+					"name":           "Mobile",
+					"type":           "bar",
+					"data":           mobile,
+					"stack":          "calls",
+					"barCategoryGap": "25%",
+					"itemStyle":      map[string]any{"borderColor": "var(--card)", "borderWidth": 1, "borderRadius": 4},
+				},
+			},
+		}
+	}}
+	@chartCard(
+		"Tooltip with short numbers",
+		desc,
+		"2.5K is short for 2,520.",
+		ui.ChartProps{
+			ID:      "example-chart",
+			Class:   "h-56",
+			Label:   desc,
+			Headers: []string{"Month", "Desktop", "Mobile"},
+			Rows:    chartRows(months, desktop, mobile),
+			Options: opts,
+		},
+	)
+}
+
+func chartMonths(ctx context.Context, n int) []string {
+	all := []string{
+		"Jan",
+		"Feb",
+		"Mar",
+		"Apr",
+		"May",
+		"Jun",
+		"Jul",
+		"Aug",
+		"Sep",
+		"Oct",
+		"Nov",
+		"Dec",
+	}
+	if n > len(all) {
+		n = len(all)
+	}
+	return all[:n]
+}
+
+func chartRows(labels []string, cols ...[]int) [][]any {
+	rows := make([][]any, len(labels))
+	for i, label := range labels {
+		row := make([]any, 1+len(cols))
+		row[0] = label
+		for j, col := range cols {
+			if i < len(col) {
+				row[1+j] = col[i]
+			}
+		}
+		rows[i] = row
+	}
+	return rows
+}
+
+templ chartCard(title, description, footer string, props ui.ChartProps) {
+	<div id="example" class="w-full max-w-xl p-6">
+		@ui.Card(ui.CardProps{}) {
+			@ui.CardHeader(ui.PartProps{}) {
+				@ui.CardTitle(ui.CardTitleProps{}) {
+					{ title }
+				}
+				@ui.CardDescription(ui.PartProps{}) {
+					{ description }
+				}
+			}
+			@ui.CardContent(ui.PartProps{}) {
+				@ui.Chart(props)
+			}
+			if footer != "" {
+				@ui.CardFooter(ui.PartProps{Class: "text-sm"}) {
+					{ footer }
+				}
+			}
+		}
+	</div>
+}

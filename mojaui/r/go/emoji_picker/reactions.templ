@@ -1,0 +1,68 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"slices"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openEmojiPickerReactions() Example { return emojiPickerNewReactions() }
+
+func emojiPickerNewReactions() *emojiPickerReactions {
+	return &emojiPickerReactions{
+		reactions: []ui.EmojiReactionsItem{
+			{Emoji: "👍", Count: 4, Mine: true},
+			{Emoji: "🎉", Count: 2, Mine: false},
+			{Emoji: "❤️", Count: 1, Mine: false},
+		},
+	}
+}
+
+type emojiPickerReactions struct {
+	reactions []ui.EmojiReactionsItem
+}
+
+func (r *emojiPickerReactions) handle(e *Event) {
+	if e.Name != "react" {
+		return
+	}
+	emoji := e.get("emoji")
+	if emoji == "" {
+		return
+	}
+	idx := slices.IndexFunc(r.reactions, func(one ui.EmojiReactionsItem) bool {
+		return one.Emoji == emoji
+	})
+	if idx < 0 {
+		r.reactions = append(r.reactions, ui.EmojiReactionsItem{Emoji: emoji, Count: 1, Mine: true})
+		return
+	}
+	one := r.reactions[idx]
+	if one.Mine && one.Count == 1 {
+		r.reactions = slices.Delete(r.reactions, idx, idx+1)
+		return
+	}
+	if one.Mine {
+		one.Count--
+	} else {
+		one.Count++
+	}
+	one.Mine = !one.Mine
+	r.reactions[idx] = one
+}
+
+templ (r *emojiPickerReactions) view() {
+	<div id="example" class="grid w-full max-w-md gap-2">
+		<p class="w-fit rounded-lg bg-muted px-3 py-2 text-sm">
+			The new kitchen opens on Monday. Breakfast is on us!
+		</p>
+		@ui.EmojiReactions(ui.EmojiReactionsProps{
+			ID:        "example-reactions",
+			Reactions: r.reactions,
+			OnToggle:  moja.Post("react"),
+		})
+	</div>
+}

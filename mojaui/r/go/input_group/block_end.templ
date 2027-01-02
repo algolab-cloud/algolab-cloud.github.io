@@ -1,0 +1,26 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ inputGroupBlockEnd() {
+	<div id="example" class="w-full max-w-sm">
+		@ui.InputGroup(ui.InputGroupProps{}) {
+			@ui.InputGroupTextarea(ui.InputGroupTextareaProps{
+				Control: ui.Control{Name: "reply"},
+				Attrs: templ.Attributes{
+					"rows":        "3",
+					"aria-label":  "Reply",
+					"placeholder": "Write a reply…",
+				},
+			})
+			@ui.InputGroupAddon(ui.InputGroupAddonProps{Align: "block-end"}) {
+				@ui.InputGroupText(ui.PartProps{}) {
+					Up to 160 characters
+				}
+				@ui.InputGroupButton(ui.InputGroupButtonProps{Variant: "default", Size: "sm", Class: "ms-auto"}) {
+					Send
+				}
+			}
+		}
+	</div>
+}

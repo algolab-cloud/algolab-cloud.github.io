@@ -1,0 +1,9 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ listStateLoading() {
+	<div id="example" class="w-full p-6">
+		@ui.ListSkeleton(ui.ListSkeletonProps{Class: "rounded-md border"})
+	</div>
+}

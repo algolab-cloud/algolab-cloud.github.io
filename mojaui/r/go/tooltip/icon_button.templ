@@ -1,0 +1,27 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ tooltipIconButton() {
+	{{
+		buttons := []struct{ name, label string }{
+			{"plus", "Add item"},
+			{"copy", "Copy link"},
+			{"search", "Search the library"},
+		}
+	}}
+	<div id="example" class="flex items-center justify-center gap-2 p-16">
+		for _, b := range buttons {
+			@ui.Tooltip(ui.TooltipProps{ID: "icon-button-" + b.name, Type: "label"}) {
+				@ui.TooltipTrigger(ui.PartProps{}) {
+					@ui.Button(ui.ButtonProps{Variant: "outline", Size: "icon", Label: b.label}) {
+						@ui.Icon(ui.IconProps{Name: b.name})
+					}
+				}
+				@ui.TooltipContent(ui.TooltipContentProps{}) {
+					{ b.label }
+				}
+			}
+		}
+	</div>
+}

@@ -1,0 +1,39 @@
+package main
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+templ richTextLooks() {
+	{{
+		looks := []struct {
+			variant string
+			label   string
+			tools   []string
+		}{
+			{"outline", "Outline", []string{"block", "|", "bold", "italic", "|", "bullets", "numbers"}},
+			{"filled", "Filled", []string{"bold", "italic", "strike", "|", "quote", "code"}},
+			{"plain", "Plain", []string{"bold", "italic", "|", "start", "center", "end"}},
+		}
+	}}
+	<div id="example" class="grid w-full max-w-lg gap-6">
+		for _, item := range looks {
+			@ui.RichText(ui.RichTextProps{
+				Control:      ui.Control{ID: "example-" + item.variant, Name: item.variant},
+				Label:        item.label,
+				Placeholder:  item.label,
+				Variant:      item.variant,
+				Tools:        item.tools,
+				ContentClass: "min-h-20",
+			})
+		}
+		@ui.RichText(ui.RichTextProps{
+			Control:      ui.Control{ID: "example-disabled", Name: "disabled", Disabled: true},
+			Label:        "Disabled",
+			Doc:          moja.NewRichText("This text cannot be changed."),
+			Tools:        []string{"bold", "italic", "link"},
+			ContentClass: "min-h-0",
+		})
+	</div>
+}

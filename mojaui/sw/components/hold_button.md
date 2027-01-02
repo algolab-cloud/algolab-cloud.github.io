@@ -32,10 +32,57 @@ defmodule MyAppWeb.HoldButtonBasic do
 end
 ```
 
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openHoldButtonBasic() Example { return &holdButtonBasic{} }
+
+type holdButtonBasic struct {
+	deleted int
+}
+
+func (h *holdButtonBasic) handle(e *Event) {
+	if e.Name == "delete" {
+		h.deleted++
+	}
+}
+
+templ (h *holdButtonBasic) view() {
+	<div id="example" class="grid justify-items-start gap-3">
+		@ui.HoldButton(ui.HoldButtonProps{
+			ID:        "example-hold",
+			OnConfirm: moja.Post("delete"),
+		}) {
+			@ui.Icon(ui.IconProps{Name: "trash-2"})
+			{ " " }
+			Hold to delete
+		}
+		<p role="status" class="text-sm text-muted-foreground tabular-nums">
+			Deleted: { strconv.Itoa(h.deleted) }
+		</p>
+	</div>
+}
+```
+
 ## Usakinishaji
 
 ```bash
 mix moja_ui.add hold_button
+```
+
+Go:
+
+```bash
+go get github.com/algolab-cloud/mojaui/go@main
 ```
 
 ## Kuhusu
@@ -72,6 +119,27 @@ Ujazo unaonyesha muda uliobaki, kwa hiyo unabaki hata chini ya `prefers-reduced-
 | Nafasi | Sifa | Maelezo |
 | --- | --- | --- |
 | `inner_block` (Inahitajika) |  | maandishi, kama "Shikilia kufuta". |
+
+## Marejeo ya API (Go)
+
+### `ui.HoldButton`
+
+`HoldButton(p HoldButtonProps)`
+
+HoldButton is a button that acts only after it has been held.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `ID` | `string` | inahitajika na hook. |
+| `OnConfirm` | `moja.JS` | OnConfirm runs once when held to the end. |
+| `Duration` | `int` | muda wa kushikilia, kwa milisekunde. Kawaida ni 1200. |
+| `Variant` | `string` | Variant is as on Button, outline by default. |
+| `Size` | `string` | Size is as on Button, default by default. |
+| `Tone` | `string` | rangi ya kujaza: `destructive` au `primary`. |
+| `AgainText` | `string` | husemwa baada ya mbofyo wa kawaida. |
+| `Disabled` | `bool` | Kama kimezimwa. |
+| `Class` | `string` | madarasa ya ziada. |
+| `Attrs` | `templ.Attributes` | Sifa za ziada za elementi, kama `hx-get`. |
 
 ## Kibodi
 

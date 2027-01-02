@@ -1,0 +1,94 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"fmt"
+	"net/url"
+	"slices"
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openPaginationPatch() Example { return &paginationPatch{page: 1} }
+
+type paginationPatch struct {
+	query url.Values
+	page  int
+}
+
+func (p *paginationPatch) params(query url.Values) {
+	p.query = query
+	n, err := strconv.Atoi(query.Get("page"))
+	if err != nil || n < 1 || n > 10 {
+		p.page = 1
+	} else {
+		p.page = n
+	}
+}
+
+func (p *paginationPatch) urlFor(page int) string {
+	q := url.Values{}
+	if theme := p.query.Get("theme"); theme != "" {
+		q.Set("theme", theme)
+	}
+	if locale := p.query.Get("locale"); locale != "" {
+		q.Set("locale", locale)
+	}
+	q.Set("page", strconv.Itoa(page))
+	return "?" + q.Encode()
+}
+
+templ (p *paginationPatch) view() {
+	<div id="example" class="flex flex-col gap-4 p-6">
+		<p id="patch-status" class="text-center text-sm text-muted-foreground" aria-live="polite">
+			{ fmt.Sprintf("Page %v of %v", p.page, 10) }
+		</p>
+		@ui.Pagination(ui.PaginationProps{}) {
+			@ui.PaginationContent(ui.PartProps{}) {
+				@ui.PaginationItem(ui.PartProps{}) {
+					@ui.PaginationPrevious(ui.PaginationNavProps{Patch: p.urlFor(p.page - 1), Disabled: p.page <= 1})
+				}
+				for _, entry := range paginationWindow(p.page, 10) {
+					@ui.PaginationItem(ui.PartProps{}) {
+						if entry == 0 {
+							@ui.PaginationEllipsis(ui.PaginationEllipsisProps{})
+						} else {
+							@ui.PaginationLink(ui.PaginationLinkProps{Patch: p.urlFor(entry), Current: entry == p.page}) {
+								{ strconv.Itoa(entry) }
+							}
+						}
+					}
+				}
+				@ui.PaginationItem(ui.PartProps{}) {
+					@ui.PaginationNext(ui.PaginationNavProps{Patch: p.urlFor(p.page + 1), Disabled: p.page >= 10})
+				}
+			}
+		}
+	</div>
+}
+
+func paginationWindow(page, total int) []int {
+	raw := []int{1, page - 1, page, page + 1, total}
+	var pages []int
+	for _, n := range raw {
+		if n >= 1 && n <= total && !slices.Contains(pages, n) {
+			pages = append(pages, n)
+		}
+	}
+	slices.Sort(pages)
+	var out []int
+	for i, a := range pages {
+		out = append(out, a)
+		if i+1 < len(pages) {
+			b := pages[i+1]
+			if b-a > 2 {
+				out = append(out, 0)
+			} else if b-a == 2 {
+				out = append(out, a+1)
+			}
+		}
+	}
+	return out
+}

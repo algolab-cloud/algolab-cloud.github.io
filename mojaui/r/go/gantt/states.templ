@@ -1,0 +1,31 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ ganttStates() {
+	<div id="example" class="grid w-full gap-6">
+		@ui.Gantt(ui.GanttProps{
+			ID:    "gantt-empty",
+			Label: "An empty plan",
+			Empty: ganttStatesEmpty(),
+		})
+		@ui.Gantt(ui.GanttProps{
+			ID:      "gantt-loading",
+			Label:   "A plan on its way",
+			Loading: true,
+		})
+	</div>
+}
+
+// -- states -------------------------------------------------------------------
+templ ganttStatesEmpty() {
+	<div class="grid justify-items-center gap-3 py-8 text-center">
+		<p class="font-medium">No tasks yet</p>
+		<p class="text-muted-foreground">
+			Add the first one and the time line appears.
+		</p>
+		@ui.Button(ui.ButtonProps{Size: "sm"}) {
+			Add a task
+		}
+	</div>
+}

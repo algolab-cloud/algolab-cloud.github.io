@@ -38,10 +38,46 @@ defmodule MyAppWeb.TooltipIconButton do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ tooltipIconButton() {
+	{{
+		buttons := []struct{ name, label string }{
+			{"plus", "Add item"},
+			{"copy", "Copy link"},
+			{"search", "Search the library"},
+		}
+	}}
+	<div id="example" class="flex items-center justify-center gap-2 p-16">
+		for _, b := range buttons {
+			@ui.Tooltip(ui.TooltipProps{ID: "icon-button-" + b.name, Type: "label"}) {
+				@ui.TooltipTrigger(ui.PartProps{}) {
+					@ui.Button(ui.ButtonProps{Variant: "outline", Size: "icon", Label: b.label}) {
+						@ui.Icon(ui.IconProps{Name: b.name})
+					}
+				}
+				@ui.TooltipContent(ui.TooltipContentProps{}) {
+					{ b.label }
+				}
+			}
+		}
+	</div>
+}
+```
+
 ## Usakinishaji
 
 ```bash
 mix moja_ui.add tooltip
+```
+
+Go:
+
+```bash
+go get github.com/algolab-cloud/mojaui/go@main
 ```
 
 ## Matumizi
@@ -101,6 +137,39 @@ defmodule MyAppWeb.TooltipBasic do
 end
 ```
 
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openTooltipBasic() Example { return &tooltipBasic{} }
+
+type tooltipBasic struct{ count int }
+
+func (t *tooltipBasic) tick(n int) { t.count = n }
+
+templ (t *tooltipBasic) view() {
+	<div id="example" data-tick={ strconv.Itoa(t.count) } class="flex items-center justify-center p-16">
+		@ui.Tooltip(ui.TooltipProps{ID: "basic-tooltip"}) {
+			@ui.TooltipTrigger(ui.PartProps{}) {
+				@ui.Button(ui.ButtonProps{Variant: "outline"}) {
+					Hover here
+				}
+			}
+			@ui.TooltipContent(ui.TooltipContentProps{}) {
+				<p>Add to library</p>
+			}
+		}
+	</div>
+}
+```
+
 ### Pande
 
 Upande wowote kati ya minne.
@@ -141,6 +210,37 @@ defmodule MyAppWeb.TooltipSides do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ tooltipSides() {
+	{{
+		sides := []struct{ side, label string }{
+			{"left", "Left"},
+			{"top", "Top"},
+			{"bottom", "Bottom"},
+			{"right", "Right"},
+		}
+	}}
+	<div id="example" class="flex flex-wrap items-center justify-center gap-4 p-20">
+		for _, s := range sides {
+			@ui.Tooltip(ui.TooltipProps{ID: "sides-" + s.side}) {
+				@ui.TooltipTrigger(ui.PartProps{}) {
+					@ui.Button(ui.ButtonProps{Variant: "outline"}) {
+						{ s.label }
+					}
+				}
+				@ui.TooltipContent(ui.TooltipContentProps{Side: s.side}) {
+					<p>Add to library</p>
+				}
+			}
+		}
+	</div>
+}
+```
+
 ### Pamoja na njia ya mkato
 
 Taja kitendo na uonyeshe vitufe vyake.
@@ -173,6 +273,30 @@ defmodule MyAppWeb.TooltipShortcut do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ tooltipShortcut() {
+	<div id="example" class="flex justify-center p-12">
+		@ui.Tooltip(ui.TooltipProps{ID: "example-tip"}) {
+			@ui.TooltipTrigger(ui.PartProps{}) {
+				@ui.Button(ui.ButtonProps{Variant: "outline", Size: "icon", Label: "Save"}) {
+					@ui.Icon(ui.IconProps{Name: "download"})
+				}
+			}
+			@ui.TooltipContent(ui.TooltipContentProps{}) {
+				Save
+				@ui.Kbd(ui.KbdProps{}) {
+					Ctrl S
+				}
+			}
+		}
+	</div>
+}
+```
+
 ### Kitufe kilichozimwa
 
 Kitufe kilichozimwa hakipokei matukio, kwa hiyo kizungushie kipengee kinachoweza kulengwa.
@@ -200,6 +324,29 @@ defmodule MyAppWeb.TooltipDisabledButton do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ tooltipDisabledButton() {
+	<div id="example" class="flex justify-center p-12">
+		@ui.Tooltip(ui.TooltipProps{ID: "example-tip"}) {
+			@ui.TooltipTrigger(ui.PartProps{}) {
+				<span tabindex="0" class="inline-block rounded-md">
+					@ui.Button(ui.ButtonProps{Disabled: true}) {
+						Send
+					}
+				</span>
+			}
+			@ui.TooltipContent(ui.TooltipContentProps{}) {
+				Add a phone number first.
+			}
+		}
+	</div>
+}
 ```
 
 ### Ukubwa na rangi zake
@@ -245,6 +392,47 @@ defmodule MyAppWeb.TooltipLooks do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ tooltipLooks() {
+	<div id="example" class="flex flex-wrap items-center justify-center gap-4 p-16">
+		@ui.Tooltip(ui.TooltipProps{ID: "tooltip-looks-small"}) {
+			@ui.TooltipTrigger(ui.PartProps{}) {
+				@ui.Button(ui.ButtonProps{Variant: "outline"}) {
+					Small
+				}
+			}
+			@ui.TooltipContent(ui.TooltipContentProps{Size: "sm"}) {
+				Add to library
+			}
+		}
+		@ui.Tooltip(ui.TooltipProps{ID: "tooltip-looks-popover"}) {
+			@ui.TooltipTrigger(ui.PartProps{}) {
+				@ui.Button(ui.ButtonProps{Variant: "outline"}) {
+					Quiet
+				}
+			}
+			@ui.TooltipContent(ui.TooltipContentProps{Variant: "popover"}) {
+				Add to library
+			}
+		}
+		@ui.Tooltip(ui.TooltipProps{ID: "tooltip-looks-large"}) {
+			@ui.TooltipTrigger(ui.PartProps{}) {
+				@ui.Button(ui.ButtonProps{Variant: "outline"}) {
+					Long
+				}
+			}
+			@ui.TooltipContent(ui.TooltipContentProps{Variant: "popover", Size: "lg", HideArrow: true}) {
+				Orders you place today keep the old price.
+			}
+		}
+	</div>
+}
+```
+
 ### Kulia kwenda kushoto
 
 Maneno yanasomwa kutoka kulia.
@@ -268,6 +456,27 @@ defmodule MyAppWeb.TooltipRtl do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ tooltipRTL() {
+	<div id="example" dir="rtl" lang="ar" class="flex justify-center p-12">
+		@ui.Tooltip(ui.TooltipProps{ID: "example-tip"}) {
+			@ui.TooltipTrigger(ui.PartProps{}) {
+				@ui.Button(ui.ButtonProps{Variant: "outline"}) {
+					مرر هنا
+				}
+			}
+			@ui.TooltipContent(ui.TooltipContentProps{}) {
+				إضافة إلى القائمة
+			}
+		}
+	</div>
+}
 ```
 
 ## Kuhusu
@@ -341,6 +550,51 @@ Kidokezo hakiwezi kupokea kitovu, na hakionyeshi chochote kwenye skrini ya kugus
 | Nafasi | Sifa | Maelezo |
 | --- | --- | --- |
 | `inner_block` (Inahitajika) |  | Maandishi matupu. |
+
+## Marejeo ya API (Go)
+
+### `ui.Tooltip`
+
+`Tooltip(p TooltipProps)`
+
+Tooltip wraps a trigger and its hint bubble.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `ID` | `string` | Kitambulisho cha kidokezo. Kijenzi kinabaki nacho; kiambatanishi kinaongeza muhtasari. |
+| `Delay` | `int` | Milisekunde ambazo kielekezi kinakaa juu ya kichochezi kabla kidokezo hakijaonekana (chaguo-msingi la mtoaji wa shadcn ni 0). Kitovu cha kibodi kinakionyesha mara moja. |
+| `Type` | `string` | "", "label" (aria-labelledby) or "description" (aria-describedby). |
+| `Class` | `string` | Huunganishwa baada ya `inline-flex` kwenye kiambatanishi. |
+| `Attrs` | `templ.Attributes` | Sifa za ziada za elementi, kama `hx-get`. |
+
+### `ui.TooltipTrigger`
+
+`TooltipTrigger(p PartProps)`
+
+TooltipTrigger wraps the caller's button or link.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `Class` | `string` | Madarasa ya ziada. |
+| `Attrs` | `templ.Attributes` | Sifa za ziada za elementi, kama `hx-get`. |
+
+### `ui.TooltipContent`
+
+`TooltipContent(p TooltipContentProps)`
+
+TooltipContent is the bubble shown on hover or focus.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `Side` | `string` | Mahali kiputo kinapofunguka. Kinahamia upande wa pili pasipo nafasi, na mshale unafuata. |
+| `Align` | `string` | jinsi inavyojipanga kwenye ukingo huo: `start`, `center` (kawaida) au `end`. |
+| `AlignOffset` | `int` | huisogeza kando ya ukingo huo, kwa px. |
+| `Variant` | `string` | default or popover. |
+| `Size` | `string` | Nafasi na maandishi: `sm`, `default` au `lg`, ambayo ni ya sentensi. |
+| `HideArrow` | `bool` | HideArrow omits the arrow pointing at the trigger. |
+| `SideOffset` | `int` | Pikseli kati ya ncha ya mshale na kichochezi, kama `sideOffset` ya shadcn. |
+| `Class` | `string` | Madarasa ya ziada. Yanaunganishwa na ya kijenzi, na yako yanashinda. |
+| `Attrs` | `templ.Attributes` | Sifa za ziada za elementi, kama `hx-get`. |
 
 ## Kibodi
 

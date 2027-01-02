@@ -1,0 +1,26 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ cardSpacing() {
+	<div id="example" class="flex w-full justify-center p-6">
+		@ui.Card(ui.CardProps{Class: "w-full max-w-xs [--card-spacing:0.75rem]"}) {
+			@ui.CardHeader(ui.PartProps{}) {
+				@ui.CardTitle(ui.CardTitleProps{}) {
+					Compact card
+				}
+				@ui.CardDescription(ui.PartProps{}) {
+					Less space, more rows.
+				}
+			}
+			@ui.CardContent(ui.PartProps{Class: "grid gap-1 text-sm"}) {
+				<p class="flex justify-between">
+					<span>Open calls</span><span class="tabular-nums">12</span>
+				</p>
+				<p class="flex justify-between">
+					<span>Missed calls</span><span class="tabular-nums">3</span>
+				</p>
+			}
+		}
+	</div>
+}

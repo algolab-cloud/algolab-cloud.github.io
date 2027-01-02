@@ -1,0 +1,60 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ toolInputOutput() {
+	<div id="example" class="w-full max-w-md">
+		@ui.Trace(ui.TraceProps{}) {
+			@ui.TraceStep(ui.TraceStepProps{
+				ID:       "example-call",
+				Icon:     "search",
+				Title:    "Looked up the weather",
+				Duration: "0.4 s",
+				Open:     true,
+				Content:  toolInputOutputBody(),
+			})
+		}
+	</div>
+}
+
+var (
+	toolInputLines = [][]ui.CodeToken{
+		{
+			{Text: "{"},
+			{Class: "hl-n", Text: `"place"`},
+			{Text: ": "},
+			{Class: "hl-s", Text: `"Mbeya"`},
+			{Text: ", "},
+			{Class: "hl-n", Text: `"days"`},
+			{Text: ": "},
+			{Class: "hl-n", Text: "1"},
+			{Text: "}"},
+		},
+	}
+	toolOutputLines = [][]ui.CodeToken{
+		{{Text: "{"}},
+		{{Text: "  "}, {Class: "hl-n", Text: `"rain_mm"`}, {Text: ": "}, {Class: "hl-n", Text: "14"}, {Text: ","}},
+		{{Text: "  "}, {Class: "hl-n", Text: `"high"`}, {Text: ": "}, {Class: "hl-n", Text: "21"}, {Text: ","}},
+		{{Text: "  "}, {Class: "hl-n", Text: `"low"`}, {Text: ": "}, {Class: "hl-n", Text: "12"}},
+		{{Text: "}"}},
+	}
+)
+
+templ toolInputOutputBody() {
+	<div class="grid gap-3">
+		@ui.CodeBlock(ui.CodeBlockProps{
+			ID:       "example-input",
+			Title:    "What it was given",
+			Language: "json",
+			Lines:    toolInputLines,
+			Code:     `{"place": "Mbeya", "days": 1}`,
+		})
+		@ui.CodeBlock(ui.CodeBlockProps{
+			ID:       "example-output",
+			Title:    "What it gave back",
+			Language: "json",
+			Lines:    toolOutputLines,
+			Code:     "{\n  \"rain_mm\": 14,\n  \"high\": 21,\n  \"low\": 12\n}",
+		})
+	</div>
+}

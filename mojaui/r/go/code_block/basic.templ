@@ -1,0 +1,20 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ codeBlockBasic() {
+	<div id="example" class="flex w-full max-w-xl flex-col gap-6 p-6">
+		@ui.CodeBlock(ui.CodeBlockProps{
+			ID:       "example-titled",
+			Code:     codeBlockBasicCode,
+			Language: "elixir",
+			Title:    "greeter.ex",
+		})
+		@ui.CodeBlock(ui.CodeBlockProps{
+			ID:   "example-plain",
+			Code: "mix moja_ui.add button",
+		})
+	</div>
+}
+
+const codeBlockBasicCode = "defmodule Greeter do\n  def hello(name), do: \"Hello, #{name}!\"\nend"

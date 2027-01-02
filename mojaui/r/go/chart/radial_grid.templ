@@ -1,0 +1,114 @@
+package main
+
+import (
+	"context"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+templ chartRadialGrid() {
+	{{
+		names := chartChannelNames(ctx)
+		series := make([]map[string]any, len(names))
+		for i, name := range names {
+			data := make([]any, len(names))
+			data[i] = chartChannelValues[i]
+			series[i] = map[string]any{
+				"name":             name,
+				"type":             "bar",
+				"stack":            "ring",
+				"coordinateSystem": "polar",
+				"roundCap":         true,
+				"barWidth":         10,
+				"data":             data,
+				"showBackground":   false,
+				"backgroundStyle":  map[string]any{"color": "var(--muted)"},
+			}
+		}
+		desc := "900 calls in June, by channel"
+		opts := map[string]any{
+			"tooltip": map[string]any{"trigger": "item"},
+			"legend":  map[string]any{"bottom": 0, "itemGap": 8},
+			"angleAxis": map[string]any{
+				"type":      "value",
+				"max":       360,
+				"axisLabel": map[string]any{"show": false},
+				"splitLine": map[string]any{"show": true},
+				"axisLine":  map[string]any{"show": false},
+			},
+			"radiusAxis": map[string]any{
+				"type":      "category",
+				"data":      names,
+				"inverse":   true,
+				"axisLabel": map[string]any{"show": false},
+				"axisLine":  map[string]any{"show": false},
+				"splitLine": map[string]any{"show": true},
+			},
+			"polar":  map[string]any{"radius": []string{"22%", "78%"}, "center": []string{"50%", "43%"}},
+			"series": series,
+		}
+	}}
+	@chartCard(
+		"Radial bar on a grid",
+		desc,
+		"The phone brings 35% of the calls.",
+		ui.ChartProps{
+			ID:      "example-chart",
+			Class:   "h-64",
+			Label:   desc,
+			Headers: []string{"Channel", "Calls"},
+			Rows:    chartRows(names, chartChannelValues),
+			Options: opts,
+		},
+	)
+}
+
+func chartRows(labels []string, cols ...[]int) [][]any {
+	rows := make([][]any, len(labels))
+	for i, label := range labels {
+		row := make([]any, 1+len(cols))
+		row[0] = label
+		for j, col := range cols {
+			if i < len(col) {
+				row[1+j] = col[i]
+			}
+		}
+		rows[i] = row
+	}
+	return rows
+}
+
+templ chartCard(title, description, footer string, props ui.ChartProps) {
+	<div id="example" class="w-full max-w-xl p-6">
+		@ui.Card(ui.CardProps{}) {
+			@ui.CardHeader(ui.PartProps{}) {
+				@ui.CardTitle(ui.CardTitleProps{}) {
+					{ title }
+				}
+				@ui.CardDescription(ui.PartProps{}) {
+					{ description }
+				}
+			}
+			@ui.CardContent(ui.PartProps{}) {
+				@ui.Chart(props)
+			}
+			if footer != "" {
+				@ui.CardFooter(ui.PartProps{Class: "text-sm"}) {
+					{ footer }
+				}
+			}
+		}
+	</div>
+}
+
+var chartChannelValues = []int{312, 268, 174, 96, 50}
+
+func chartChannelNames(ctx context.Context) []string {
+	return []string{
+		"Phone",
+		"Chat",
+		"Web chat",
+		"SMS",
+		"Other",
+	}
+}

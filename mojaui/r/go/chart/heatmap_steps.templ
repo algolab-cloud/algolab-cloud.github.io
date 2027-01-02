@@ -1,0 +1,124 @@
+package main
+
+import (
+	"context"
+	"fmt"
+	"math"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+templ chartHeatmapSteps() {
+	{{
+		days, hours, rows, data := chartHeatmapWeekData(ctx)
+		headers := append([]string{"Day"}, hours...)
+		desc := "Calls by day and hour"
+		opts := map[string]any{
+			"tooltip": map[string]any{"trigger": "item"},
+			"grid":    map[string]any{"left": 8, "right": 0, "top": 8, "bottom": 44},
+			"xAxis":   map[string]any{"type": "category", "data": hours, "axisLine": map[string]any{"show": false}, "splitLine": map[string]any{"show": false}},
+			"yAxis":   map[string]any{"type": "category", "data": days, "inverse": true, "axisLine": map[string]any{"show": false}, "splitLine": map[string]any{"show": false}},
+			"visualMap": map[string]any{
+				"type":       "piecewise",
+				"itemWidth":  12,
+				"itemHeight": 12,
+				"itemGap":    10,
+				"text":       nil,
+				"showLabel":  true,
+				"pieces": []map[string]any{
+					{"lt": 15, "label": "0–14"},
+					{"gte": 15, "lt": 25, "label": "15–24"},
+					{"gte": 25, "lt": 35, "label": "25–34"},
+					{"gte": 35, "label": "35+"},
+				},
+			},
+			"series": []map[string]any{
+				{"name": "Calls", "type": "heatmap", "data": data, "color": "var(--chart-3)"},
+			},
+		}
+	}}
+	@chartCard(
+		"Heatmap in steps",
+		desc,
+		"Four steps are easier to name than a sliding scale.",
+		ui.ChartProps{
+			ID:      "example-chart",
+			Class:   "h-72",
+			Label:   desc,
+			Headers: headers,
+			Rows:    rows,
+			Options: opts,
+		},
+	)
+}
+
+templ chartCard(title, description, footer string, props ui.ChartProps) {
+	<div id="example" class="w-full max-w-xl p-6">
+		@ui.Card(ui.CardProps{}) {
+			@ui.CardHeader(ui.PartProps{}) {
+				@ui.CardTitle(ui.CardTitleProps{}) {
+					{ title }
+				}
+				@ui.CardDescription(ui.PartProps{}) {
+					{ description }
+				}
+			}
+			@ui.CardContent(ui.PartProps{}) {
+				@ui.Chart(props)
+			}
+			if footer != "" {
+				@ui.CardFooter(ui.PartProps{Class: "text-sm"}) {
+					{ footer }
+				}
+			}
+		}
+	</div>
+}
+
+func chartHeatmapWeekDays(ctx context.Context) []string {
+	return []string{
+		"Mon",
+		"Tue",
+		"Wed",
+		"Thu",
+		"Fri",
+		"Sat",
+		"Sun",
+	}
+}
+
+func chartHeatmapWeekData(ctx context.Context) ([]string, []string, [][]any, [][]any) {
+	days := chartHeatmapWeekDays(ctx)
+	hours := make([]string, 11)
+	for i := range hours {
+		hours[i] = fmt.Sprintf("%02d", 8+i)
+	}
+	rows := make([][]any, len(days))
+	data := make([][]any, 0, len(days)*len(hours))
+	for d, day := range days {
+		row := make([]any, 1+len(hours))
+		row[0] = day
+		factor := 1.0
+		if d > 4 {
+			factor = 0.35
+		}
+		for i, hour := range hours {
+			h := 8 + i
+			d1 := h - 10
+			if d1 < 0 {
+				d1 = -d1
+			}
+			d2 := h - 16
+			if d2 < 0 {
+				d2 = -d2
+			}
+			peak := 34 - 5*min(d1, d2)
+			base := max(peak+(d*7+h*5)%9, 2)
+			val := int(math.Round(float64(base) * factor))
+			row[1+i] = val
+			data = append(data, []any{hour, day, val})
+		}
+		rows[d] = row
+	}
+	return days, hours, rows, data
+}

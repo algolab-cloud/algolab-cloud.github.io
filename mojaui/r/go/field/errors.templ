@@ -1,0 +1,36 @@
+package main
+
+import (
+	"fmt"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+templ fieldErrors() {
+	{{
+		name := ui.FieldProps{
+			ID:     "example-name",
+			Label:  "Name",
+			Errors: []string{"can't be blank"},
+		}
+		email := ui.FieldProps{
+			ID:          "example-email",
+			Label:       "Email",
+			Description: "We use it to send your receipt.",
+			Errors: []string{
+				"has invalid format",
+				fmt.Sprintf("should be at least %v character(s)", 8),
+			},
+		}
+		emailControl := email.Control()
+		emailControl.Value = "amina"
+	}}
+	<div id="example" class="grid w-full max-w-sm gap-8">
+		@ui.Field(name) {
+			@ui.Input(ui.InputProps{Control: name.Control()})
+		}
+		@ui.Field(email) {
+			@ui.Input(ui.InputProps{Control: emailControl, Type: "email"})
+		}
+	</div>
+}

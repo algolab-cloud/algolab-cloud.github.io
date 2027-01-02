@@ -1,0 +1,56 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openMenubarCheckbox() Example {
+	return &menubarCheckbox{columns: map[string]bool{"total": true, "paid": false}}
+}
+
+type menubarCheckbox struct {
+	columns map[string]bool
+}
+
+func (m *menubarCheckbox) handle(e *Event) {
+	if e.Name == "column" {
+		key := e.get("value")
+		if checked := e.get("checked"); checked != "" {
+			m.columns[key] = checked == "true"
+		} else {
+			m.columns[key] = !m.columns[key]
+		}
+	}
+}
+
+templ (m *menubarCheckbox) view() {
+	{{
+		items := []struct{ key, label string }{
+			{"total", "Show total"},
+			{"paid", "Show paid"},
+		}
+	}}
+	<div id="example" class="flex justify-center">
+		@ui.Menubar(ui.MenubarProps{ID: "example-bar", Label: "Table options", Class: "w-fit"}) {
+			@ui.MenubarMenu(ui.PartProps{}) {
+				@ui.MenubarTrigger(ui.MenubarTriggerProps{Attrs: templ.Attributes{"id": "example-view"}}) {
+					View
+				}
+				@ui.MenubarContent(ui.MenubarContentProps{}) {
+					for _, item := range items {
+						@ui.MenubarCheckboxItem(ui.MenubarCheckboxItemProps{
+							Value:    item.key,
+							Checked:  m.columns[item.key],
+							OnChange: moja.Post("column"),
+						}) {
+							{ item.label }
+						}
+					}
+				}
+			}
+		}
+	</div>
+}

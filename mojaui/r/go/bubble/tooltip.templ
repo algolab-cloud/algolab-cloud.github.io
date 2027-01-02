@@ -1,0 +1,27 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ bubbleTooltip() {
+	<div id="example" class="w-full max-w-md p-6 pb-10">
+		@ui.Bubble(ui.BubbleProps{Variant: "muted"}) {
+			@ui.BubbleContent(ui.BubbleContentProps{}) {
+				The invoice is paid.
+			}
+			@ui.BubbleReactions(ui.BubbleReactionsProps{}) {
+				@ui.Tooltip(ui.TooltipProps{ID: "bubble-tip"}) {
+					@ui.TooltipTrigger(ui.PartProps{}) {
+						<button
+							type="button"
+							aria-label={ "👍 2 · " + "Thumbs up from two people" }
+							class="rounded-sm px-1.5 py-0.5 text-sm hover:bg-accent"
+						>👍 2</button>
+					}
+					@ui.TooltipContent(ui.TooltipContentProps{}) {
+						Amina and Baraka
+					}
+				}
+			}
+		}
+	</div>
+}

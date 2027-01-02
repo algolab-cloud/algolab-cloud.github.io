@@ -1,0 +1,58 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"strings"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openToolbarSearch() Example { return &toolbarSearch{} }
+
+type toolbarSearch struct {
+	q string
+}
+
+func (t *toolbarSearch) handle(e *Event) {
+	switch e.Name {
+	case "filter":
+		t.q = e.get("f[q]")
+	case "clear":
+		t.q = ""
+	}
+}
+
+func (t *toolbarSearch) view() templ.Component { return toolbarSearchView(t) }
+
+var toolbarTowns = []string{"Arusha", "Dodoma", "Mbeya", "Morogoro", "Mwanza", "Tanga"}
+
+templ toolbarSearchView(t *toolbarSearch) {
+	<div id="example" class="grid w-full max-w-md gap-3">
+		@ui.Toolbar(ui.ToolbarProps{
+			ID:       "example-bar",
+			OnChange: moja.Post("filter"),
+			Active:   t.q != "",
+			OnClear:  moja.Post("clear"),
+		}) {
+			@ui.ToolbarSearch(ui.ToolbarSearchProps{
+				ID:          "example-q",
+				Name:        "f[q]",
+				Value:       t.q,
+				Label:       "Search towns",
+				Placeholder: "Search towns",
+				OnClear:     moja.Post("clear"),
+			})
+		}
+		<div role="status">
+			<ul class="grid gap-1 text-sm">
+				for _, town := range toolbarTowns {
+					if strings.Contains(strings.ToLower(town), strings.ToLower(t.q)) {
+						<li>{ town }</li>
+					}
+				}
+			</ul>
+		</div>
+	</div>
+}

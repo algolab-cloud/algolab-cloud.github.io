@@ -1,0 +1,41 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ tableCaption() {
+	<div id="example" class="w-full max-w-lg">
+		@ui.Table(ui.TableProps{Label: "Recent invoices"}) {
+			@ui.TableCaption(ui.PartProps{}) {
+				A list of your recent invoices
+			}
+			@ui.TableHeader(ui.PartProps{}) {
+				@ui.TableRow(ui.TableRowProps{}) {
+					@ui.TableHead(ui.PartProps{Class: "w-[100px]"}) {
+						Invoice
+					}
+					@ui.TableHead(ui.PartProps{Class: "text-end"}) {
+						Amount
+					}
+				}
+			}
+			@ui.TableBody(ui.PartProps{}) {
+				for _, line := range tableLines {
+					@ui.TableRow(ui.TableRowProps{}) {
+						@ui.TableCell(ui.PartProps{Class: "font-medium"}) {
+							{ line[0] }
+						}
+						@ui.TableCell(ui.PartProps{Class: "text-end tabular-nums"}) {
+							{ line[1] }
+						}
+					}
+				}
+			}
+		}
+	</div>
+}
+
+var tableLines = [][2]string{
+	{"INV001", "250.00"},
+	{"INV002", "150.00"},
+	{"INV003", "350.00"},
+}

@@ -1,0 +1,42 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openFileUploadRtl() Example {
+	return &fileUploadRTL{
+		files: moja.NewUpload(moja.UploadOptions{
+			Name:       "files",
+			Accept:     []string{".jpg", ".png", ".pdf"},
+			MaxEntries: 3,
+		}),
+	}
+}
+
+type fileUploadRTL struct {
+	files *moja.Upload
+}
+
+func (f *fileUploadRTL) uploads() []*moja.Upload { return []*moja.Upload{f.files} }
+
+func (f *fileUploadRTL) handle(e *Event) {
+	if e.Name == "cancel" {
+		f.files.Cancel(e.get("ref"))
+	}
+}
+
+templ (f *fileUploadRTL) view() {
+	<div id="example" dir="rtl" class="w-full max-w-md p-6">
+		<form id="upload-rtl-form" { moja.On("change", moja.Post("validate"))... }>
+			@ui.FileUpload(ui.FileUploadProps{
+				ID:       "upload-rtl",
+				Upload:   f.files,
+				OnCancel: moja.Post("cancel"),
+			})
+		</form>
+	</div>
+}

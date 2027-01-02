@@ -1,0 +1,41 @@
+package main
+
+import (
+	"time"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+// --- readonly ----------------------------------------------------------------
+templ schedulerReadonly() {
+	<div id="example" class="w-full p-4">
+		@ui.Scheduler(ui.SchedulerProps{
+			ID:           "example-board",
+			Label:        "Shifts",
+			Date:         schedDate(2026, 12, 29),
+			View:         "week",
+			WeekStartsOn: new(1),
+			HideWeekends: true,
+			Now:          schedAt(2026, 12, 29, 10, 40),
+			TimeFormat:   "12",
+			Resources: []ui.SchedulerResource{
+				{Value: "asha", Label: "Asha K.", Avatar: true},
+				{Value: "juma", Label: "Juma R.", Avatar: true},
+			},
+			Events: []ui.SchedulerEvent{
+				{Value: "a", Label: "Shop", Resource: "asha", Tone: "chart-1", Start: schedAt(2026, 12, 28, 8, 0), End: schedAt(2026, 12, 28, 16, 0)},
+				{Value: "b", Label: "Office", Resource: "asha", Tone: "chart-2", Start: schedAt(2026, 12, 29, 8, 0), End: schedAt(2026, 12, 29, 15, 0)},
+				{Value: "c", Label: "Shop", Resource: "asha", Tone: "chart-1", Start: schedAt(2026, 12, 29, 12, 0), End: schedAt(2026, 12, 29, 18, 0)},
+				{Value: "d", Label: "Leave", Resource: "juma", Tone: "muted", Start: schedDate(2026, 12, 29), End: schedDate(2026, 12, 31), AllDay: true},
+			},
+		})
+	</div>
+}
+
+func schedDate(y, m, d int) time.Time {
+	return time.Date(y, time.Month(m), d, 0, 0, 0, 0, time.UTC)
+}
+
+func schedAt(y, m, d, hh, mm int) time.Time {
+	return time.Date(y, time.Month(m), d, hh, mm, 0, 0, time.UTC)
+}

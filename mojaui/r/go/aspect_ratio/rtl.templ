@@ -1,0 +1,14 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ aspectRatioRTL() {
+	<div id="example" dir="rtl" class="w-full max-w-sm p-6">
+		@ui.AspectRatio(ui.AspectRatioProps{Ratio: "16/9", Class: "overflow-hidden rounded-lg bg-muted"}) {
+			<div class="flex size-full items-center justify-center gap-2 text-sm text-muted-foreground">
+				@ui.Icon(ui.IconProps{Name: "image"})
+				Cover picture
+			</div>
+		}
+	</div>
+}

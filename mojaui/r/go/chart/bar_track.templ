@@ -1,0 +1,82 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ chartBarTrack() {
+	{{
+		days := []string{
+			"Mon", "Tue", "Wed",
+			"Thu", "Fri", "Sat", "Sun",
+		}
+		hours := []int{18, 20, 19, 22, 24, 14, 10}
+		desc := "Hours covered, out of 24"
+		opts := map[string]any{
+			"tooltip": map[string]any{"trigger": "axis", "axisPointer": map[string]any{"type": "shadow"}},
+			"grid":    map[string]any{"left": 16, "right": 16, "top": 12, "bottom": 0},
+			"xAxis":   map[string]any{"type": "category", "data": days, "axisLine": map[string]any{"show": false}},
+			"yAxis":   map[string]any{"type": "value", "max": 24, "axisLabel": map[string]any{"show": false}, "splitLine": map[string]any{"show": false}},
+			"series": []map[string]any{
+				{
+					"name":            "Hours",
+					"type":            "bar",
+					"data":            hours,
+					"barWidth":        16,
+					"itemStyle":       map[string]any{"borderRadius": 8},
+					"showBackground":  true,
+					"backgroundStyle": map[string]any{"color": "var(--muted)", "borderRadius": 8},
+				},
+			},
+		}
+	}}
+	@chartCard(
+		"Bar on a track",
+		desc,
+		"Only Friday is covered day and night.",
+		ui.ChartProps{
+			ID:      "example-chart",
+			Class:   "h-56",
+			Label:   desc,
+			Headers: []string{"Day", "Hours"},
+			Rows:    chartRows(days, hours),
+			Options: opts,
+		},
+	)
+}
+
+func chartRows(labels []string, cols ...[]int) [][]any {
+	rows := make([][]any, len(labels))
+	for i, label := range labels {
+		row := make([]any, 1+len(cols))
+		row[0] = label
+		for j, col := range cols {
+			if i < len(col) {
+				row[1+j] = col[i]
+			}
+		}
+		rows[i] = row
+	}
+	return rows
+}
+
+templ chartCard(title, description, footer string, props ui.ChartProps) {
+	<div id="example" class="w-full max-w-xl p-6">
+		@ui.Card(ui.CardProps{}) {
+			@ui.CardHeader(ui.PartProps{}) {
+				@ui.CardTitle(ui.CardTitleProps{}) {
+					{ title }
+				}
+				@ui.CardDescription(ui.PartProps{}) {
+					{ description }
+				}
+			}
+			@ui.CardContent(ui.PartProps{}) {
+				@ui.Chart(props)
+			}
+			if footer != "" {
+				@ui.CardFooter(ui.PartProps{Class: "text-sm"}) {
+					{ footer }
+				}
+			}
+		}
+	</div>
+}

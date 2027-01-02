@@ -1,0 +1,19 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ radioGroupFieldset() {
+	<fieldset id="example" class="grid w-full max-w-sm gap-3">
+		<legend class="mb-1 text-sm font-medium">
+			How do you want your receipt?
+		</legend>
+		@ui.RadioGroup(ui.RadioGroupProps{
+			Control: ui.Control{ID: "example-receipt", Name: "receipt", Value: "sms"},
+			Items: []ui.RadioGroupOption{
+				{Value: "sms", Label: "Text message"},
+				{Value: "email", Label: "Email"},
+				{Value: "none", Label: "No receipt"},
+			},
+		})
+	</fieldset>
+}

@@ -1,0 +1,30 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ menubarIcons() {
+	<div id="example" class="flex justify-center">
+		@ui.Menubar(ui.MenubarProps{ID: "example-bar", Label: "Order actions", Class: "w-fit"}) {
+			@ui.MenubarMenu(ui.PartProps{}) {
+				@ui.MenubarTrigger(ui.MenubarTriggerProps{Attrs: templ.Attributes{"id": "example-order"}}) {
+					Order
+				}
+				@ui.MenubarContent(ui.MenubarContentProps{}) {
+					@ui.MenubarItem(ui.MenubarItemProps{}) {
+						@ui.Icon(ui.IconProps{Name: "copy"})
+						Duplicate
+					}
+					@ui.MenubarItem(ui.MenubarItemProps{}) {
+						@ui.Icon(ui.IconProps{Name: "download"})
+						Download
+					}
+					@ui.MenubarSeparator(ui.PartProps{})
+					@ui.MenubarItem(ui.MenubarItemProps{Variant: "destructive"}) {
+						@ui.Icon(ui.IconProps{Name: "circle-x"})
+						Cancel order
+					}
+				}
+			}
+		}
+	</div>
+}

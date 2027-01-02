@@ -48,6 +48,18 @@
     window.addEventListener("storage", (e) => {
       if (e.key === KEY && (e.newValue === "dark" || e.newValue === "light")) apply(e.newValue);
     });
+    // The code that the pages show: LiveView or Go.
+    const CODE = "moja-docs:code";
+    const choose = (code) => {
+      root.dataset.code = code === "go" ? "go" : "liveview";
+      window.dispatchEvent(new Event("moja-docs:code"));
+    };
+    try { choose(localStorage.getItem(CODE)); } catch (_) { choose(null); }
+    window.addEventListener("moja-docs:choose-code", (e) => {
+      choose(e.detail.code);
+      try { localStorage.setItem(CODE, root.dataset.code); } catch (_) {}
+    });
+    window.addEventListener("storage", (e) => { if (e.key === CODE) choose(e.newValue); });
     // The key of a shortcut is named as the machine names it.
     if (/Mac|iPhone|iPad/.test(navigator.platform)) root.setAttribute("data-mac", "");
     // The left navigation: back to where the reader left it, with the
@@ -67,9 +79,9 @@
   })();
 </script>
     <link rel="preload" as="font" type="font/woff2" href="/mojaui/fonts/inter-latin.woff2" crossorigin>
-    <link phx-track-static rel="stylesheet" href="/mojaui/assets/css/app-4e875b8286.css">
+    <link phx-track-static rel="stylesheet" href="/mojaui/assets/css/app-b9b3c684bc.css">
     
-    <script defer src="/mojaui/assets/js/static-1a147fdff1.js" data-echarts="/mojaui/assets/js/echarts-c7f1db78b2.js" data-rich-text="/mojaui/assets/js/rich_text-aec39e8490.js" data-emoji="/mojaui/assets/js/emoji-1ae38724a1.js"></script><script defer src="/mojaui/assets/js/site-ef30550353.js"></script><script defer src="/mojaui/assets/js/page-556-c367c98291.js"></script><script defer src="/mojaui/assets/js/page-237-89caa8a01a.js"></script>
+    <script defer src="/mojaui/assets/js/static-7264d75189.js" data-echarts="/mojaui/assets/js/echarts-c7f1db78b2.js" data-rich-text="/mojaui/assets/js/rich_text-aec39e8490.js" data-emoji="/mojaui/assets/js/emoji-1ae38724a1.js"></script><script defer src="/mojaui/assets/js/site-f3dded0fe6.js"></script><script defer src="/mojaui/assets/js/page-556-5efc537f92.js"></script><script defer src="/mojaui/assets/js/page-237-e29cad0bd5.js"></script>
   <script>
   try {
     const theme = JSON.parse(localStorage.getItem("moja-docs:site-theme"));
@@ -523,6 +535,8 @@
     <h2 class="mb-1.5 px-2 text-xs font-medium text-muted-foreground">Guides</h2>
     <ul class="space-y-0.5">
       <li>
+        <a phx-r href="/mojaui/docs/go/" data-phx-link-state="push">Go and htmx</a>
+      </li><li>
         <a phx-r href="/mojaui/docs/dark-mode/" data-phx-link-state="push">Dark mode</a>
       </li><li>
         <a phx-r href="/mojaui/docs/rtl/" data-phx-link-state="push">Right to left</a>
@@ -1101,6 +1115,8 @@
     <h2 class="mb-1.5 px-2 text-xs font-medium text-muted-foreground">Guides</h2>
     <ul class="space-y-0.5">
       <li>
+        <a phx-r href="/mojaui/docs/go/" data-phx-link-state="push">Go and htmx</a>
+      </li><li>
         <a phx-r href="/mojaui/docs/dark-mode/" data-phx-link-state="push">Dark mode</a>
       </li><li>
         <a phx-r href="/mojaui/docs/rtl/" data-phx-link-state="push">Right to left</a>
@@ -1250,11 +1266,19 @@
     <div class="mt-8">
     <div phx-r class="space-y-12">
       <section id="preview" aria-label="Preview">
+        <div phx-r id="edition-switch" role="group" aria-label="Code for" phx-hook="MojaUIDocsWeb.DocComponents.CodeSwitch" data-code-switch class="flex h-9 w-fit items-center gap-0.5 rounded-lg bg-muted p-[3px] text-muted-foreground mb-4">
+  <button type="button" data-choice="liveview" aria-pressed="true" phx-click="[[&quot;dispatch&quot;,{&quot;detail&quot;:{&quot;code&quot;:&quot;liveview&quot;},&quot;event&quot;:&quot;moja-docs:choose-code&quot;}]]" class="inline-flex h-full items-center rounded-md px-3 text-sm font-medium hover:text-foreground">
+    LiveView
+  </button><button type="button" data-choice="go" aria-pressed="false" phx-click="[[&quot;dispatch&quot;,{&quot;detail&quot;:{&quot;code&quot;:&quot;go&quot;},&quot;event&quot;:&quot;moja-docs:choose-code&quot;}]]" class="inline-flex h-full items-center rounded-md px-3 text-sm font-medium hover:text-foreground">
+    Go
+  </button>
+</div>
+
         <div id="example-basic">
           <div phx-r class="rounded-xl border " data-example-frame>
   
   <div id="preview-basic" phx-hook="MojaUIDocsWeb.ExampleFrame.Reach" class="flex min-h-72 items-center justify-center-safe max-sm:overflow-x-auto p-4 sm:p-10">
-    <div data-moja-part="6" phx-r id="example-live-basic" class="flex flex-wrap items-center gap-2 p-6">
+    <div data-moja-part="0" phx-r id="example-live-basic" class="flex flex-wrap items-center gap-2 p-6">
   <button phx-r type="button" data-slot="filter-chip" data-active="false" class="inline-flex h-8 items-center gap-1.5 rounded-sm border px-3 text-sm font-medium transition-colors disabled:pointer-events-none disabled:opacity-50 border-input bg-background text-muted-foreground hover:bg-accent hover:text-foreground" id="chip-status" phx-click="toggle" phx-target="1">
   Status
   
@@ -1284,8 +1308,8 @@
 </button>
 </div>
   </div>
-  <div class="border-t">
-    <div data-moja-part="1" phx-r id="code-basic" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
+  <div class="border-t" data-edition="liveview">
+    <div data-moja-part="2" phx-r id="code-basic" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
   
   <div id="code-basic-body" aria-hidden="true" inert class="h-28 overflow-hidden">
     
@@ -1328,15 +1352,59 @@
   </div>
 </div>
   </div>
+  <div class="border-t" data-edition="go">
+    <div data-moja-part="3" phx-r id="go-basic" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
+  
+  <div id="go-basic-body" aria-hidden="true" inert class="h-28 overflow-hidden">
+    
+    <figure phx-r id="go-basic-start" phx-hook="MojaUI.Components.CodeBlock.CodeBlock" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;data-copied&quot;,&quot;data-expanded&quot;,&quot;data-more-end&quot;]}]]" data-slot="code-block" data-copied-text="Code copied" data-failed-text="Could not copy" class="group/code-block relative m-0 min-w-0 overflow-hidden text-foreground max-sm:[&amp;&gt;[data-slot=code-block-pre]]:me-12 max-sm:[&amp;&gt;[data-slot=code-block-pre]]:pe-2 rounded-none bg-transparent [&amp;_[data-code-block-copy]]:hidden [&amp;_pre]:overflow-hidden">
+  
+  <button phx-r type="button" aria-label="Copy code" class="inline-flex shrink-0 items-center justify-center gap-2 text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-6 rounded-sm [&amp;_svg:not([class*=&#39;size-&#39;])]:size-3 absolute end-2 z-10 bg-muted top-3" data-slot="button" data-variant="ghost" data-size="icon-xs" data-code="package main
+
+// Example and Event are in the guide &quot;Go and htmx&quot;, with what calls them." data-code-block-copy>
+  
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 group-data-[copied=true]/code-block:hidden" aria-hidden="true">
+  
+  <rect phx-r width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
+  <path phx-r d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
+
+</svg>
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 hidden group-data-[copied=true]/code-block:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+
+</button>
+  <pre id="go-basic-start-code" dir="ltr" data-slot="code-block-pre" tabindex="0" style="" class="m-0 overflow-x-auto bg-transparent font-mono outline-none focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring py-4 text-sm leading-6 group-data-more-end/code-block:mask-r-from-[calc(100%-2.5rem)]"><code data-slot="code-block-code" data-line-numbers="true" data-language="templ" style="--gutter: 2ch; counter-reset: line 0" class="block min-w-full w-max"><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]"><span class="hl-k">package</span><span class=""> main</span>
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]">
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]"><span class="hl-c">// Example and Event are in the guide &quot;Go and htmx&quot;, with what calls them.</span>
+</span></code></pre>
+  
+  <span data-slot="code-block-status" role="status" aria-live="polite" class="sr-only" phx-update="ignore" id="go-basic-start-status"></span>
+</figure>
+
+  </div>
+  <div id="go-basic-foot" class="flex justify-center absolute inset-0 items-center bg-linear-to-t from-background/90 to-transparent">
+    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="go-basic-toggle" aria-label="View code: Chips" phx-click="toggle" phx-target="3" aria-expanded="false">
+  
+      View code
+    
+</button>
+  </div>
+</div>
+  </div>
 </div>
 
         </div>
       </section>
 
-      <section phx-r id="install" class="scroll-m-20">
-  <h2 class="scroll-m-20 font-semibold tracking-tight text-xl">
+      <section id="install" class="scroll-m-20">
+        <h2 class="scroll-m-20 font-semibold tracking-tight text-xl">
   <a phx-r href="#install" class="underline-offset-4 hover:underline">Installation</a>
 </h2>
+        <div data-edition="liveview">
+          <div phx-r>
   <div phx-r id="install-tabs" data-moja-id="install-tabs" class="contents" data-moja-root="attrs" data-moja-value="command" data-moja-open="false" data-moja-items="">
   
   <ui-tabs phx-r data-moja-el id="install-tabs-tabs" default-value="command" orientation="horizontal" activation="automatic" data-orientation="horizontal" class="group/tabs flex data-[orientation=horizontal]:flex-col mt-4 gap-4" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;role&quot;,&quot;aria-*&quot;,&quot;data-*&quot;,&quot;tabindex&quot;,&quot;popover&quot;,&quot;open&quot;,&quot;inert&quot;,&quot;hidden&quot;,&quot;style&quot;]}]]">
@@ -1413,7 +1481,7 @@
       Copy the source into <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">lib/my_app_web/components/ui/filter_chip.ex</code>, and put your app&#39;s name in place of <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">MyAppWeb</code>:
     </p>
     <div class="mt-3 [&_[data-source-fold]]:rounded-xl">
-      <div data-moja-part="2" phx-r id="install-source" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
+      <div data-moja-part="4" phx-r id="install-source" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
   
   <div id="install-source-body" aria-hidden="true" inert class="h-28 overflow-hidden">
     
@@ -1446,7 +1514,7 @@
 
   </div>
   <div id="install-source-foot" class="flex justify-center absolute inset-0 items-center bg-linear-to-t from-background/90 to-transparent">
-    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="install-source-toggle" aria-label="View code: filter_chip.ex" phx-click="toggle" phx-target="3" aria-expanded="false">
+    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="install-source-toggle" aria-label="View code: filter_chip.ex" phx-click="toggle" phx-target="4" aria-expanded="false">
   
       View code
     
@@ -1492,17 +1560,74 @@
 </div>
   
   
-</section>
+</div>
+        </div>
+        <div id="install-go" data-edition="go" class="mt-4 grid grid-cols-1 gap-4">
+          <figure phx-r id="install-go-command" phx-hook="MojaUI.Components.CodeBlock.CodeBlock" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;data-copied&quot;,&quot;data-expanded&quot;,&quot;data-more-end&quot;]}]]" data-slot="code-block" data-copied-text="Code copied" data-failed-text="Could not copy" class="group/code-block relative m-0 min-w-0 overflow-hidden rounded-lg bg-muted/60 text-foreground max-sm:[&amp;&gt;[data-slot=code-block-pre]]:me-12 max-sm:[&amp;&gt;[data-slot=code-block-pre]]:pe-2">
+  
+  <button phx-r type="button" aria-label="Copy code" class="inline-flex shrink-0 items-center justify-center gap-2 text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-6 rounded-sm [&amp;_svg:not([class*=&#39;size-&#39;])]:size-3 absolute end-2 z-10 bg-muted top-3" data-slot="button" data-variant="ghost" data-size="icon-xs" data-code="go get github.com/algolab-cloud/mojaui/go@main" data-code-block-copy>
+  
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 group-data-[copied=true]/code-block:hidden" aria-hidden="true">
+  
+  <rect phx-r width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
+  <path phx-r d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
 
-      <section id="usage-text">
-        <div phx-r class="wrap-break-word ">
+</svg>
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 hidden group-data-[copied=true]/code-block:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+
+</button>
+  <pre id="install-go-command-code" dir="ltr" data-slot="code-block-pre" tabindex="0" style="" class="m-0 overflow-x-auto bg-transparent font-mono outline-none focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring py-4 text-sm leading-6 group-data-more-end/code-block:mask-r-from-[calc(100%-2.5rem)]"><code data-slot="code-block-code" data-language="bash" style="--gutter: 2ch; counter-reset: line 0" class="block min-w-full w-max"><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-4 pe-12"><span class="hl-f">go</span><span class=""> get github.com/algolab-cloud/mojaui/go@main</span>
+</span></code></pre>
+  
+  <span data-slot="code-block-status" role="status" aria-live="polite" class="sr-only" phx-update="ignore" id="install-go-command-status"></span>
+</figure>
+
+          <p class="leading-7">
+            Once for all components. What else an app needs, and how it answers events, is in the guide:
+            <a phx-r href="/mojaui/docs/go/" data-phx-link-state="push" class="font-medium underline underline-offset-4">
+              Go and htmx
+            </a>
+          </p>
+          <figure phx-r id="install-go-import" phx-hook="MojaUI.Components.CodeBlock.CodeBlock" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;data-copied&quot;,&quot;data-expanded&quot;,&quot;data-more-end&quot;]}]]" data-slot="code-block" data-copied-text="Code copied" data-failed-text="Could not copy" class="group/code-block relative m-0 min-w-0 overflow-hidden rounded-lg bg-muted/60 text-foreground max-sm:[&amp;&gt;[data-slot=code-block-pre]]:me-12 max-sm:[&amp;&gt;[data-slot=code-block-pre]]:pe-2">
+  
+  <button phx-r type="button" aria-label="Copy code" class="inline-flex shrink-0 items-center justify-center gap-2 text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-6 rounded-sm [&amp;_svg:not([class*=&#39;size-&#39;])]:size-3 absolute end-2 z-10 bg-muted top-3" data-slot="button" data-variant="ghost" data-size="icon-xs" data-code="import &quot;github.com/algolab-cloud/mojaui/go/ui&quot;" data-code-block-copy>
+  
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 group-data-[copied=true]/code-block:hidden" aria-hidden="true">
+  
+  <rect phx-r width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
+  <path phx-r d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
+
+</svg>
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 hidden group-data-[copied=true]/code-block:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+
+</button>
+  <pre id="install-go-import-code" dir="ltr" data-slot="code-block-pre" tabindex="0" style="" class="m-0 overflow-x-auto bg-transparent font-mono outline-none focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring py-4 text-sm leading-6 group-data-more-end/code-block:mask-r-from-[calc(100%-2.5rem)]"><code data-slot="code-block-code" data-language="go" style="--gutter: 2ch; counter-reset: line 0" class="block min-w-full w-max"><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-4 pe-12"><span class="hl-k">import</span><span class=""> </span><span class="hl-s">&quot;github.com/algolab-cloud/mojaui/go/ui&quot;</span>
+</span></code></pre>
+  
+  <span data-slot="code-block-status" role="status" aria-live="polite" class="sr-only" phx-update="ignore" id="install-go-import-status"></span>
+</figure>
+
+        </div>
+      </section>
+
+      <section id="usage-text" class="space-y-10">
+        <div data-edition="liveview">
+          <div phx-r class="wrap-break-word ">
   
     
         <h2 id="usage" class="scroll-m-20 text-xl font-semibold tracking-tight mt-10 first:mt-0"><a href="#usage" class="underline-offset-4 hover:underline">Usage</a></h2>
     
   
     
-        <figure phx-r id="usage-code-1" phx-hook="MojaUI.Components.CodeBlock.CodeBlock" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;data-copied&quot;,&quot;data-expanded&quot;,&quot;data-more-end&quot;]}]]" data-slot="code-block" data-copied-text="Code copied" data-failed-text="Could not copy" class="group/code-block relative m-0 min-w-0 overflow-hidden rounded-lg bg-muted/60 text-foreground max-sm:[&amp;&gt;[data-slot=code-block-pre]]:me-12 max-sm:[&amp;&gt;[data-slot=code-block-pre]]:pe-2 mt-5">
+        <figure phx-r id="usage-part-0-code-1" phx-hook="MojaUI.Components.CodeBlock.CodeBlock" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;data-copied&quot;,&quot;data-expanded&quot;,&quot;data-more-end&quot;]}]]" data-slot="code-block" data-copied-text="Code copied" data-failed-text="Could not copy" class="group/code-block relative m-0 min-w-0 overflow-hidden rounded-lg bg-muted/60 text-foreground max-sm:[&amp;&gt;[data-slot=code-block-pre]]:me-12 max-sm:[&amp;&gt;[data-slot=code-block-pre]]:pe-2 mt-5">
   
   <button phx-r type="button" aria-label="Copy code" class="inline-flex shrink-0 items-center justify-center gap-2 text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-6 rounded-sm [&amp;_svg:not([class*=&#39;size-&#39;])]:size-3 absolute end-2 z-10 bg-muted top-3" data-slot="button" data-variant="ghost" data-size="icon-xs" data-code="&lt;.filter_chip id=&quot;status&quot; label=&quot;Status&quot; value=&quot;Paid&quot; active /&gt;" data-code-block-copy>
   
@@ -1519,10 +1644,10 @@
 </svg>
 
 </button>
-  <pre id="usage-code-1-code" dir="ltr" data-slot="code-block-pre" tabindex="0" style="" class="m-0 overflow-x-auto bg-transparent font-mono outline-none focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring py-4 text-sm leading-6 group-data-more-end/code-block:mask-r-from-[calc(100%-2.5rem)]"><code data-slot="code-block-code" data-language="heex" style="--gutter: 2ch; counter-reset: line 0" class="block min-w-full w-max"><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-4 pe-12"><span class="hl-t">&lt;.filter_chip</span><span class=""> </span><span class="hl-f">id</span><span class="">=</span><span class="hl-s">&quot;status&quot;</span><span class=""> </span><span class="hl-f">label</span><span class="">=</span><span class="hl-s">&quot;Status&quot;</span><span class=""> </span><span class="hl-f">value</span><span class="">=</span><span class="hl-s">&quot;Paid&quot;</span><span class=""> </span><span class="hl-f">active</span><span class=""> </span><span class="hl-t">/&gt;</span>
+  <pre id="usage-part-0-code-1-code" dir="ltr" data-slot="code-block-pre" tabindex="0" style="" class="m-0 overflow-x-auto bg-transparent font-mono outline-none focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring py-4 text-sm leading-6 group-data-more-end/code-block:mask-r-from-[calc(100%-2.5rem)]"><code data-slot="code-block-code" data-language="heex" style="--gutter: 2ch; counter-reset: line 0" class="block min-w-full w-max"><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-4 pe-12"><span class="hl-t">&lt;.filter_chip</span><span class=""> </span><span class="hl-f">id</span><span class="">=</span><span class="hl-s">&quot;status&quot;</span><span class=""> </span><span class="hl-f">label</span><span class="">=</span><span class="hl-s">&quot;Status&quot;</span><span class=""> </span><span class="hl-f">value</span><span class="">=</span><span class="hl-s">&quot;Paid&quot;</span><span class=""> </span><span class="hl-f">active</span><span class=""> </span><span class="hl-t">/&gt;</span>
 </span></code></pre>
   
-  <span data-slot="code-block-status" role="status" aria-live="polite" class="sr-only" phx-update="ignore" id="usage-code-1-status"></span>
+  <span data-slot="code-block-status" role="status" aria-live="polite" class="sr-only" phx-update="ignore" id="usage-part-0-code-1-status"></span>
 </figure>
 
       
@@ -1530,6 +1655,10 @@
     
         <p class="mt-5 leading-7 first:mt-0"><code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">active_filters</code> lists the filters in force with a way to clear them.</p>
     
+  
+</div>
+        </div><div>
+          <div phx-r class="wrap-break-word ">
   
     
         <h2 id="accessibility" class="scroll-m-20 text-xl font-semibold tracking-tight mt-10 first:mt-0"><a href="#accessibility" class="underline-offset-4 hover:underline">Accessibility</a></h2>
@@ -1540,6 +1669,7 @@
     
   
 </div>
+        </div>
       </section>
 
       <section id="examples" class="scroll-m-20 space-y-10">
@@ -1554,8 +1684,8 @@
           <div phx-r class="rounded-xl border mt-4" data-example-frame>
   
   <div id="preview-toggles" phx-hook="MojaUIDocsWeb.ExampleFrame.Reach" class="flex min-h-72 items-center justify-center-safe max-sm:overflow-x-auto p-4 sm:p-10">
-    <div data-moja-part="0" phx-r id="example-live-toggles" class="flex flex-wrap items-center gap-2 p-6">
-  <button phx-r type="button" data-slot="filter-chip" data-active="true" class="inline-flex h-8 items-center gap-1.5 rounded-sm border px-3 text-sm font-medium transition-colors disabled:pointer-events-none disabled:opacity-50 border-foreground/20 bg-accent text-foreground" id="chip-toggle-missed" phx-click="toggle" phx-target="4" phx-value-key="missed">
+    <div data-moja-part="1" phx-r id="example-live-toggles" class="flex flex-wrap items-center gap-2 p-6">
+  <button phx-r type="button" data-slot="filter-chip" data-active="true" class="inline-flex h-8 items-center gap-1.5 rounded-sm border px-3 text-sm font-medium transition-colors disabled:pointer-events-none disabled:opacity-50 border-foreground/20 bg-accent text-foreground" id="chip-toggle-missed" phx-click="toggle" phx-target="5" phx-value-key="missed">
   Missed
   
   <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 size-3.5 opacity-50" aria-hidden="true">
@@ -1563,7 +1693,7 @@
   <path phx-r d="m6 9 6 6 6-6"></path>
 
 </svg>
-</button><button phx-r type="button" data-slot="filter-chip" data-active="false" class="inline-flex h-8 items-center gap-1.5 rounded-sm border px-3 text-sm font-medium transition-colors disabled:pointer-events-none disabled:opacity-50 border-input bg-background text-muted-foreground hover:bg-accent hover:text-foreground" id="chip-toggle-mine" phx-click="toggle" phx-target="4" phx-value-key="mine">
+</button><button phx-r type="button" data-slot="filter-chip" data-active="false" class="inline-flex h-8 items-center gap-1.5 rounded-sm border px-3 text-sm font-medium transition-colors disabled:pointer-events-none disabled:opacity-50 border-input bg-background text-muted-foreground hover:bg-accent hover:text-foreground" id="chip-toggle-mine" phx-click="toggle" phx-target="5" phx-value-key="mine">
   Mine
   
   <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 size-3.5 opacity-50" aria-hidden="true">
@@ -1571,7 +1701,7 @@
   <path phx-r d="m6 9 6 6 6-6"></path>
 
 </svg>
-</button><button phx-r type="button" data-slot="filter-chip" data-active="false" class="inline-flex h-8 items-center gap-1.5 rounded-sm border px-3 text-sm font-medium transition-colors disabled:pointer-events-none disabled:opacity-50 border-input bg-background text-muted-foreground hover:bg-accent hover:text-foreground" id="chip-toggle-today" phx-click="toggle" phx-target="4" phx-value-key="today">
+</button><button phx-r type="button" data-slot="filter-chip" data-active="false" class="inline-flex h-8 items-center gap-1.5 rounded-sm border px-3 text-sm font-medium transition-colors disabled:pointer-events-none disabled:opacity-50 border-input bg-background text-muted-foreground hover:bg-accent hover:text-foreground" id="chip-toggle-today" phx-click="toggle" phx-target="5" phx-value-key="today">
   Today
   
   <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 size-3.5 opacity-50" aria-hidden="true">
@@ -1582,8 +1712,8 @@
 </button>
 </div>
   </div>
-  <div class="border-t">
-    <div data-moja-part="3" phx-r id="code-toggles" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
+  <div class="border-t" data-edition="liveview">
+    <div data-moja-part="5" phx-r id="code-toggles" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
   
   <div id="code-toggles-body" aria-hidden="true" inert class="h-28 overflow-hidden">
     
@@ -1618,7 +1748,49 @@
 
   </div>
   <div id="code-toggles-foot" class="flex justify-center absolute inset-0 items-center bg-linear-to-t from-background/90 to-transparent">
-    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="code-toggles-toggle" aria-label="View code: Quick filters" phx-click="toggle" phx-target="5" aria-expanded="false">
+    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="code-toggles-toggle" aria-label="View code: Quick filters" phx-click="toggle" phx-target="6" aria-expanded="false">
+  
+      View code
+    
+</button>
+  </div>
+</div>
+  </div>
+  <div class="border-t" data-edition="go">
+    <div data-moja-part="6" phx-r id="go-toggles" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
+  
+  <div id="go-toggles-body" aria-hidden="true" inert class="h-28 overflow-hidden">
+    
+    <figure phx-r id="go-toggles-start" phx-hook="MojaUI.Components.CodeBlock.CodeBlock" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;data-copied&quot;,&quot;data-expanded&quot;,&quot;data-more-end&quot;]}]]" data-slot="code-block" data-copied-text="Code copied" data-failed-text="Could not copy" class="group/code-block relative m-0 min-w-0 overflow-hidden text-foreground max-sm:[&amp;&gt;[data-slot=code-block-pre]]:me-12 max-sm:[&amp;&gt;[data-slot=code-block-pre]]:pe-2 rounded-none bg-transparent [&amp;_[data-code-block-copy]]:hidden [&amp;_pre]:overflow-hidden">
+  
+  <button phx-r type="button" aria-label="Copy code" class="inline-flex shrink-0 items-center justify-center gap-2 text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-6 rounded-sm [&amp;_svg:not([class*=&#39;size-&#39;])]:size-3 absolute end-2 z-10 bg-muted top-3" data-slot="button" data-variant="ghost" data-size="icon-xs" data-code="package main
+
+// Example and Event are in the guide &quot;Go and htmx&quot;, with what calls them." data-code-block-copy>
+  
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 group-data-[copied=true]/code-block:hidden" aria-hidden="true">
+  
+  <rect phx-r width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
+  <path phx-r d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
+
+</svg>
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 hidden group-data-[copied=true]/code-block:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+
+</button>
+  <pre id="go-toggles-start-code" dir="ltr" data-slot="code-block-pre" tabindex="0" style="" class="m-0 overflow-x-auto bg-transparent font-mono outline-none focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring py-4 text-sm leading-6 group-data-more-end/code-block:mask-r-from-[calc(100%-2.5rem)]"><code data-slot="code-block-code" data-line-numbers="true" data-language="templ" style="--gutter: 2ch; counter-reset: line 0" class="block min-w-full w-max"><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]"><span class="hl-k">package</span><span class=""> main</span>
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]">
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]"><span class="hl-c">// Example and Event are in the guide &quot;Go and htmx&quot;, with what calls them.</span>
+</span></code></pre>
+  
+  <span data-slot="code-block-status" role="status" aria-live="polite" class="sr-only" phx-update="ignore" id="go-toggles-start-status"></span>
+</figure>
+
+  </div>
+  <div id="go-toggles-foot" class="flex justify-center absolute inset-0 items-center bg-linear-to-t from-background/90 to-transparent">
+    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="go-toggles-toggle" aria-label="View code: Quick filters" phx-click="toggle" phx-target="7" aria-expanded="false">
   
       View code
     
@@ -1664,8 +1836,8 @@
 </div>
 </div>
   </div>
-  <div class="border-t">
-    <div data-moja-part="4" phx-r id="code-active_filters" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
+  <div class="border-t" data-edition="liveview">
+    <div data-moja-part="7" phx-r id="code-active_filters" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
   
   <div id="code-active_filters-body" aria-hidden="true" inert class="h-28 overflow-hidden">
     
@@ -1700,7 +1872,49 @@
 
   </div>
   <div id="code-active_filters-foot" class="flex justify-center absolute inset-0 items-center bg-linear-to-t from-background/90 to-transparent">
-    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="code-active_filters-toggle" aria-label="View code: Filters in force" phx-click="toggle" phx-target="7" aria-expanded="false">
+    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="code-active_filters-toggle" aria-label="View code: Filters in force" phx-click="toggle" phx-target="9" aria-expanded="false">
+  
+      View code
+    
+</button>
+  </div>
+</div>
+  </div>
+  <div class="border-t" data-edition="go">
+    <div data-moja-part="8" phx-r id="go-active_filters" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
+  
+  <div id="go-active_filters-body" aria-hidden="true" inert class="h-28 overflow-hidden">
+    
+    <figure phx-r id="go-active_filters-start" phx-hook="MojaUI.Components.CodeBlock.CodeBlock" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;data-copied&quot;,&quot;data-expanded&quot;,&quot;data-more-end&quot;]}]]" data-slot="code-block" data-copied-text="Code copied" data-failed-text="Could not copy" class="group/code-block relative m-0 min-w-0 overflow-hidden text-foreground max-sm:[&amp;&gt;[data-slot=code-block-pre]]:me-12 max-sm:[&amp;&gt;[data-slot=code-block-pre]]:pe-2 rounded-none bg-transparent [&amp;_[data-code-block-copy]]:hidden [&amp;_pre]:overflow-hidden">
+  
+  <button phx-r type="button" aria-label="Copy code" class="inline-flex shrink-0 items-center justify-center gap-2 text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-6 rounded-sm [&amp;_svg:not([class*=&#39;size-&#39;])]:size-3 absolute end-2 z-10 bg-muted top-3" data-slot="button" data-variant="ghost" data-size="icon-xs" data-code="package main
+
+import &quot;github.com/algolab-cloud/mojaui/go/ui&quot;" data-code-block-copy>
+  
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 group-data-[copied=true]/code-block:hidden" aria-hidden="true">
+  
+  <rect phx-r width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
+  <path phx-r d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
+
+</svg>
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 hidden group-data-[copied=true]/code-block:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+
+</button>
+  <pre id="go-active_filters-start-code" dir="ltr" data-slot="code-block-pre" tabindex="0" style="" class="m-0 overflow-x-auto bg-transparent font-mono outline-none focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring py-4 text-sm leading-6 group-data-more-end/code-block:mask-r-from-[calc(100%-2.5rem)]"><code data-slot="code-block-code" data-line-numbers="true" data-language="templ" style="--gutter: 2ch; counter-reset: line 0" class="block min-w-full w-max"><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]"><span class="hl-k">package</span><span class=""> main</span>
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]">
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]"><span class="hl-k">import</span><span class=""> </span><span class="hl-s">&quot;github.com/algolab-cloud/mojaui/go/ui&quot;</span>
+</span></code></pre>
+  
+  <span data-slot="code-block-status" role="status" aria-live="polite" class="sr-only" phx-update="ignore" id="go-active_filters-start-status"></span>
+</figure>
+
+  </div>
+  <div id="go-active_filters-foot" class="flex justify-center absolute inset-0 items-center bg-linear-to-t from-background/90 to-transparent">
+    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="go-active_filters-toggle" aria-label="View code: Filters in force" phx-click="toggle" phx-target="10" aria-expanded="false">
   
       View code
     
@@ -1739,8 +1953,8 @@
 </button>
 </div>
   </div>
-  <div class="border-t">
-    <div data-moja-part="5" phx-r id="code-rtl" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
+  <div class="border-t" data-edition="liveview">
+    <div data-moja-part="9" phx-r id="code-rtl" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
   
   <div id="code-rtl-body" aria-hidden="true" inert class="h-28 overflow-hidden">
     
@@ -1775,7 +1989,49 @@
 
   </div>
   <div id="code-rtl-foot" class="flex justify-center absolute inset-0 items-center bg-linear-to-t from-background/90 to-transparent">
-    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="code-rtl-toggle" aria-label="View code: Right to left" phx-click="toggle" phx-target="9" aria-expanded="false">
+    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="code-rtl-toggle" aria-label="View code: Right to left" phx-click="toggle" phx-target="12" aria-expanded="false">
+  
+      View code
+    
+</button>
+  </div>
+</div>
+  </div>
+  <div class="border-t" data-edition="go">
+    <div data-moja-part="10" phx-r id="go-rtl" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
+  
+  <div id="go-rtl-body" aria-hidden="true" inert class="h-28 overflow-hidden">
+    
+    <figure phx-r id="go-rtl-start" phx-hook="MojaUI.Components.CodeBlock.CodeBlock" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;data-copied&quot;,&quot;data-expanded&quot;,&quot;data-more-end&quot;]}]]" data-slot="code-block" data-copied-text="Code copied" data-failed-text="Could not copy" class="group/code-block relative m-0 min-w-0 overflow-hidden text-foreground max-sm:[&amp;&gt;[data-slot=code-block-pre]]:me-12 max-sm:[&amp;&gt;[data-slot=code-block-pre]]:pe-2 rounded-none bg-transparent [&amp;_[data-code-block-copy]]:hidden [&amp;_pre]:overflow-hidden">
+  
+  <button phx-r type="button" aria-label="Copy code" class="inline-flex shrink-0 items-center justify-center gap-2 text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-6 rounded-sm [&amp;_svg:not([class*=&#39;size-&#39;])]:size-3 absolute end-2 z-10 bg-muted top-3" data-slot="button" data-variant="ghost" data-size="icon-xs" data-code="package main
+
+import &quot;github.com/algolab-cloud/mojaui/go/ui&quot;" data-code-block-copy>
+  
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 group-data-[copied=true]/code-block:hidden" aria-hidden="true">
+  
+  <rect phx-r width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
+  <path phx-r d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
+
+</svg>
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 hidden group-data-[copied=true]/code-block:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+
+</button>
+  <pre id="go-rtl-start-code" dir="ltr" data-slot="code-block-pre" tabindex="0" style="" class="m-0 overflow-x-auto bg-transparent font-mono outline-none focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring py-4 text-sm leading-6 group-data-more-end/code-block:mask-r-from-[calc(100%-2.5rem)]"><code data-slot="code-block-code" data-line-numbers="true" data-language="templ" style="--gutter: 2ch; counter-reset: line 0" class="block min-w-full w-max"><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]"><span class="hl-k">package</span><span class=""> main</span>
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]">
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]"><span class="hl-k">import</span><span class=""> </span><span class="hl-s">&quot;github.com/algolab-cloud/mojaui/go/ui&quot;</span>
+</span></code></pre>
+  
+  <span data-slot="code-block-status" role="status" aria-live="polite" class="sr-only" phx-update="ignore" id="go-rtl-start-status"></span>
+</figure>
+
+  </div>
+  <div id="go-rtl-foot" class="flex justify-center absolute inset-0 items-center bg-linear-to-t from-background/90 to-transparent">
+    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="go-rtl-toggle" aria-label="View code: Right to left" phx-click="toggle" phx-target="13" aria-expanded="false">
   
       View code
     
@@ -1873,7 +2129,7 @@
         <h2 class="scroll-m-20 font-semibold tracking-tight text-xl">
   <a phx-r href="#api" class="underline-offset-4 hover:underline">API Reference</a>
 </h2>
-        <div id="api-filter_chip" class="scroll-m-20 space-y-3">
+        <div id="api-filter_chip" data-edition="liveview" class="scroll-m-20 space-y-3">
           <h3 class="scroll-m-20 font-semibold tracking-tight font-mono text-[0.9375rem]">
   <a phx-r href="#api-filter_chip" class="underline-offset-4 hover:underline">
             &lt;.filter_chip&gt;
@@ -1938,7 +2194,7 @@
   </tbody>
 </table>
           
-        </div><div id="api-active_filters" class="scroll-m-20 space-y-3">
+        </div><div id="api-active_filters" data-edition="liveview" class="scroll-m-20 space-y-3">
           <h3 class="scroll-m-20 font-semibold tracking-tight font-mono text-[0.9375rem]">
   <a phx-r href="#api-active_filters" class="underline-offset-4 hover:underline">
             &lt;.active_filters&gt;
@@ -2022,6 +2278,173 @@
 </table>
           
         </div>
+        <div phx-r id="go-FilterChip" data-edition="go" class="scroll-m-20 space-y-3">
+  <h3 class="scroll-m-20 font-semibold tracking-tight font-mono text-[0.9375rem]">
+  <a phx-r href="#go-FilterChip" class="underline-offset-4 hover:underline">
+    ui.FilterChip
+  </a>
+</h3>
+  <p class="font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+    FilterChip(p FilterChipProps)
+  </p>
+  <p class="text-sm leading-6">FilterChip renders one filter as a button.</p>
+  <table phx-r id="fields-FilterChip" role="table" class="w-full text-sm max-sm:block">
+  <thead role="rowgroup" class="border-b max-sm:sr-only [&amp;_th]:py-2 [&amp;_th]:pe-4 [&amp;_th]:text-start [&amp;_th]:font-medium">
+    <tr role="row">
+      <th role="columnheader" class="w-[26%]">Field</th>
+      <th role="columnheader" class="w-[28%]">Type</th>
+      <th role="columnheader">Description</th>
+    </tr>
+  </thead>
+  <tbody role="rowgroup" class="max-sm:block">
+    <tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="ID">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">ID</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        string
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">The id of the element.</p></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Label">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Label</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        string
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">The filter&#39;s name.</p></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Value">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Value</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        string
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">The chosen value, shown after the label.</p></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Active">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Active</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        bool
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">A filter is set: the selected look.</p></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Disabled">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Disabled</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        bool
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">Whether it is switched off.</p></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Class">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Class</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        string
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">More classes. They win over its own.</p></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Attrs">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Attrs</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        templ.Attributes
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">More attributes of the element, such as <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">hx-get</code>.</p></td>
+    </tr>
+  </tbody>
+</table>
+</div><div phx-r id="go-ActiveFilters" data-edition="go" class="scroll-m-20 space-y-3">
+  <h3 class="scroll-m-20 font-semibold tracking-tight font-mono text-[0.9375rem]">
+  <a phx-r href="#go-ActiveFilters" class="underline-offset-4 hover:underline">
+    ui.ActiveFilters
+  </a>
+</h3>
+  <p class="font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+    ActiveFilters(p ActiveFiltersProps)
+  </p>
+  <p class="text-sm leading-6">ActiveFilters renders the filters in force, or nothing when Filters is empty and Count is nil.</p>
+  <table phx-r id="fields-ActiveFilters" role="table" class="w-full text-sm max-sm:block">
+  <thead role="rowgroup" class="border-b max-sm:sr-only [&amp;_th]:py-2 [&amp;_th]:pe-4 [&amp;_th]:text-start [&amp;_th]:font-medium">
+    <tr role="row">
+      <th role="columnheader" class="w-[26%]">Field</th>
+      <th role="columnheader" class="w-[28%]">Type</th>
+      <th role="columnheader">Description</th>
+    </tr>
+  </thead>
+  <tbody role="rowgroup" class="max-sm:block">
+    <tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="ID">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">ID</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        string
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">The id of the element.</p></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Filters">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Filters</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        []ActiveFilter
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="ClearPath">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">ClearPath</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        string
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Count">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Count</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        *int
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">The number of results.</p></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Noun">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Noun</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        string
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">Noun is what is counted; defaults to translated &quot;results&quot;.</p></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Class">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Class</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        string
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">More classes. They win over its own.</p></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Attrs">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Attrs</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        templ.Attributes
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">More attributes of the element, such as <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">hx-get</code>.</p></td>
+    </tr>
+  </tbody>
+</table>
+</div><div phx-r id="go-ActiveFilter" data-edition="go" class="scroll-m-20 space-y-3">
+  <h3 class="scroll-m-20 font-semibold tracking-tight font-mono text-[0.9375rem]">
+  <a phx-r href="#go-ActiveFilter" class="underline-offset-4 hover:underline">
+    ui.ActiveFilter
+  </a>
+</h3>
+  
+  <p class="text-sm leading-6">ActiveFilter is one active filter chip in ActiveFilters.</p>
+  <table phx-r id="fields-ActiveFilter" role="table" class="w-full text-sm max-sm:block">
+  <thead role="rowgroup" class="border-b max-sm:sr-only [&amp;_th]:py-2 [&amp;_th]:pe-4 [&amp;_th]:text-start [&amp;_th]:font-medium">
+    <tr role="row">
+      <th role="columnheader" class="w-[26%]">Field</th>
+      <th role="columnheader" class="w-[28%]">Type</th>
+      <th role="columnheader">Description</th>
+    </tr>
+  </thead>
+  <tbody role="rowgroup" class="max-sm:block">
+    <tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Label">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Label</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        string
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Value">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Value</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        string
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Path">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Path</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        string
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"></td>
+    </tr>
+  </tbody>
+</table>
+</div>
       </section>
 
       <section id="keyboard" class="scroll-m-20 space-y-4">
@@ -2075,7 +2498,7 @@
   <ul id="toc-list" phx-update="ignore" class="[&amp;_a]:block [&amp;_a]:py-1 [&amp;_a]:text-[0.8125rem] [&amp;_a]:leading-5 [&amp;_a]:text-muted-foreground [&amp;_a]:transition-colors [&amp;_a:hover]:text-foreground [&amp;_a[aria-current]]:font-medium [&amp;_a[aria-current]]:text-foreground [&amp;_a[data-level=&#39;3&#39;]]:ps-4">
     <li>
       <a href="#install" data-level="2">Installation</a>
-    </li><li>
+    </li><li data-edition="liveview">
       <a href="#usage" data-level="2">Usage</a>
     </li><li>
       <a href="#accessibility" data-level="2">Accessibility</a>
@@ -2091,10 +2514,16 @@
       <a href="#about" data-level="2">About</a>
     </li><li>
       <a href="#api" data-level="2">API Reference</a>
-    </li><li>
+    </li><li data-edition="liveview">
       <a href="#api-filter_chip" data-level="3">filter_chip</a>
-    </li><li>
+    </li><li data-edition="liveview">
       <a href="#api-active_filters" data-level="3">active_filters</a>
+    </li><li data-edition="go">
+      <a href="#go-FilterChip" data-level="3">FilterChip</a>
+    </li><li data-edition="go">
+      <a href="#go-ActiveFilters" data-level="3">ActiveFilters</a>
+    </li><li data-edition="go">
+      <a href="#go-ActiveFilter" data-level="3">ActiveFilter</a>
     </li><li>
       <a href="#keyboard" data-level="2">Keyboard</a>
     </li>
@@ -2283,5 +2712,5 @@
 </div>
 </div>
     
-  <script type="application/json" id="moja-static">{"code":true,"vsn":"1.2.18","search":["phx-page-1",["a","Elixir.MojaUIDocsWeb.SearchLive"]],"base":"/mojaui","backends":["Elixir.MojaUIDocs.Gettext","Elixir.MojaUI.Host.Gettext"],"files":{"search-en.json":"assets/search-en-10feb27749.json","search-sw.json":"assets/search-sw-f9261ad6fa.json"},"page":{"id":"phx-page-0","session":["m","locale","en"],"title":"Filter Chip","parts":[["m",["a","assigns"],["m",["a","next_page"],"/components/filter_chip",["a","query"],["m","locale","en"],["a","this_page"],"/components/filter_chip"],["a","id"],"example-live-toggles",["a","module"],["a","Elixir.MojaUI.Examples.FilterChip.Toggles"]],["m",["a","assigns"],["m",["a","code"],"defmodule MyAppWeb.FilterChipBasic do\n  use MyAppWeb, :live_component\n\n  import MyAppWeb.Components.UI.FilterChip\n\n  def mount(socket), do: {:ok, assign(socket, tick: 0, status: nil)}\n\n  def handle_event(\"toggle\", _params, socket) do\n    {:noreply, assign(socket, :status, if(socket.assigns.status, do: nil, else: \"Paid\"))}\n  end\n\n  def render(assigns) do\n    ~H\"\"\"\n    <div id={@id} class=\"flex flex-wrap items-center gap-2 p-6\">\n      <.filter_chip\n        id=\"chip-status\"\n        label=\"Status\"\n        value={@status && \"Paid\"}\n        active={@status != nil}\n        phx-click=\"toggle\"\n        phx-target={@myself}\n      />\n      <.filter_chip id=\"chip-date\" label=\"Date range\" />\n      <.filter_chip id=\"chip-off\" label=\"Disabled\" disabled />\n    <\/div>\n    \"\"\"\n  end\nend\n",["a","file"],"basic.ex",["a","name"],"Chips"],["a","id"],"code-basic",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"defmodule MyAppWeb.Components.UI.FilterChip do\n  @moduledoc \"\"\"\n  A button that shows one filter and its current value, and the filters in force.\n\n  Markup only, no JavaScript. `filter_chip/1` is a control, so it is a\n  `rounded-md` button like the others and not a pill. It has a label, the\n  current value when there is one and a chevron; `active` gives it the selected\n  look. It does not open anything itself: wire it with `phx-click`, or put it in\n  a `dropdown_menu_trigger`, and pass `aria-expanded` and `aria-haspopup` in\n  `rest`.\n\n      <.filter_chip label=\"Status\" value=\"Successful\" active phx-click=\"open_status\" />\n\n  `active_filters/1` lists the filters in force as removable chips, with the number\n  of results and a clear link. `filters` is `[{label, value, path}]`; each chip\n  patches to `path`, the URL without that filter. It renders nothing when no filter\n  is set and no `count` is given.\n\n      <.active_filters id=\"calls-filters\" count={42} filters={[{\"Status\", \"Missed\", \"?\"}]}\n        clear_path=\"?\" />\n\n  ## Keyboard\n\n  Pattern: none\n\n  No keys of its own. `Tab` moves between the chips, `Enter` and `Space` press one.\n  \"\"\"\n  use MojaUI.Component\n  use Gettext, backend: MyAppWeb.Gettext\n  import MyAppWeb.Components.UI.Icon, only: [icon: 1]\n\n  @moja_ui_name \"filter_chip\"\n\n  @doc \"One filter as a button.\"\n  attr :label, :string, required: true, doc: \"The filter's name.\"\n  attr :value, :string, default: nil, doc: \"The chosen value, shown after the label.\"\n  attr :active, :boolean, default: false, doc: \"A filter is set: the selected look.\"\n  attr :class, :any, default: nil\n\n  attr :rest, :global,\n    include: ~w(disabled name form),\n    doc: \"Spread on the button: `phx-click`, `aria-expanded`, `aria-haspopup`.\"\n\n  def filter_chip(assigns) do\n    ~H\"\"\"\n    <button\n      type=\"button\"\n      data-slot=\"filter-chip\"\n      data-active={to_string(@active)}\n      class={\n        cn([\n          \"inline-flex h-8 items-center gap-1.5 rounded-sm border px-3 text-sm font-medium\",\n          \"transition-colors disabled:pointer-events-none disabled:opacity-50\",\n          (@active && \"border-foreground/20 bg-accent text-foreground\") ||\n            \"border-input bg-background text-muted-foreground hover:bg-accent hover:text-foreground\",\n          @class\n        ])\n      }\n      {@rest}\n    >\n      {@label}\n      <span :if={@value} class=\"text-muted-foreground\">{@value}<\/span>\n      <.icon name=\"chevron-down\" class=\"size-3.5 opacity-50\" />\n    <\/button>\n    \"\"\"\n  end\n\n  @doc \"The filters in force as removable chips, with a result count and a clear link.\"\n  attr :id, :string, required: true\n\n  attr :filters, :list,\n    default: [],\n    doc: \"`{label, value, path}` for each filter. Each chip patches to `path`.\"\n\n  attr :clear_path, :string, default: nil, doc: \"Where the Clear filters link patches to.\"\n  attr :count, :integer, default: nil, doc: \"The number of results.\"\n\n  attr :noun, :string,\n    default: nil,\n    doc: ~s(What is counted. Defaults to the translated \"results\".)\n\n  attr :class, :any, default: nil\n  attr :rest, :global\n\n  def active_filters(assigns) do\n    ~H\"\"\"\n    <div\n      :if={@filters != [] or @count}\n      id={@id}\n      data-slot=\"active-filters\"\n      class={cn([\"flex flex-wrap items-center gap-2 text-xs\", @class])}\n      {@rest}\n    >\n      <span :if={@count} class=\"me-1 text-muted-foreground tabular-nums\">\n        {@count} {@noun || dgettext(\"moja_ui\", \"results\")}\n      <\/span>\n      <.link\n        :for={{label, value, path} <- @filters}\n        patch={path}\n        data-filter={label}\n        aria-label={\n          dgettext(\"moja_ui\", \"Remove filter %{label}: %{value}\", label: label, value: value)\n        }\n        class=\"inline-flex items-center gap-1 rounded-sm border border-input bg-background py-0.5 ps-2.5 pe-1.5 text-foreground transition-colors hover:bg-accent\"\n      >\n        <span class=\"text-muted-foreground\">{label}<\/span> {value}\n        <.icon name=\"x\" class=\"size-3 text-muted-foreground\" />\n      <\/.link>\n      <.link\n        :if={@filters != [] and @clear_path}\n        id={\"#{@id}-clear\"}\n        patch={@clear_path}\n        class=\"rounded-sm px-1 font-medium text-muted-foreground hover:text-foreground\"\n      >\n        {dgettext(\"moja_ui\", \"Clear filters\")}\n      <\/.link>\n    <\/div>\n    \"\"\"\n  end\nend\n",["a","file"],"filter_chip.ex",["a","name"],"filter_chip.ex"],["a","id"],"install-source",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"defmodule MyAppWeb.FilterChipToggles do\n  use MyAppWeb, :live_component\n\n  import MyAppWeb.Components.UI.FilterChip\n\n  def mount(socket), do: {:ok, assign(socket, tick: 0, on: [\"missed\"])}\n\n  def handle_event(\"toggle\", %{\"key\" => key}, socket) do\n    on = socket.assigns.on\n    {:noreply, assign(socket, :on, if(key in on, do: List.delete(on, key), else: [key | on]))}\n  end\n\n  def render(assigns) do\n    ~H\"\"\"\n    <div id={@id} class=\"flex flex-wrap items-center gap-2 p-6\">\n      <.filter_chip\n        :for={\n          {key, label} <- [\n            {\"missed\", \"Missed\"},\n            {\"mine\", \"Mine\"},\n            {\"today\", \"Today\"}\n          ]\n        }\n        id={\"chip-toggle-\" <> key}\n        label={label}\n        active={key in @on}\n        phx-click=\"toggle\"\n        phx-value-key={key}\n        phx-target={@myself}\n      />\n    <\/div>\n    \"\"\"\n  end\nend\n",["a","file"],"toggles.ex",["a","name"],"Quick filters"],["a","id"],"code-toggles",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"defmodule MyAppWeb.FilterChipActiveFilters do\n  use MyAppWeb, :live_component\n\n  import MyAppWeb.Components.UI.FilterChip\n\n  def render(assigns) do\n    ~H\"\"\"\n    <div id={@id} class=\"p-6\">\n      <.active_filters\n        id=\"active-filters\"\n        count={42}\n        noun=\"calls\"\n        filters={[\n          {\"Status\", \"Missed\", \"?status=missed\"},\n          {\"Phone line\", \"Sales\", \"?line=sales\"}\n        ]}\n        clear_path=\"?\"\n      />\n    <\/div>\n    \"\"\"\n  end\nend\n",["a","file"],"active_filters.ex",["a","name"],"Filters in force"],["a","id"],"code-active_filters",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"defmodule MyAppWeb.FilterChipRtl do\n  use MyAppWeb, :live_component\n\n  import MyAppWeb.Components.UI.FilterChip\n\n  def render(assigns) do\n    ~H\"\"\"\n    <div id={@id} dir=\"rtl\" class=\"flex flex-wrap items-center gap-2 p-6\">\n      <.filter_chip\n        id=\"chip-rtl-status\"\n        label=\"Status\"\n        value=\"Paid\"\n        active\n      />\n      <.filter_chip id=\"chip-rtl-branch\" label=\"Branch\" />\n    <\/div>\n    \"\"\"\n  end\nend\n",["a","file"],"rtl.ex",["a","name"],"Right to left"],["a","id"],"code-rtl",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","next_page"],"/components/filter_chip",["a","query"],["m","locale","en"],["a","this_page"],"/components/filter_chip"],["a","id"],"example-live-basic",["a","module"],["a","Elixir.MojaUI.Examples.FilterChip.Basic"]]],"paths":[["/components/filter_chip",["m","name","filter_chip"]]],"own":false,"view":["a","Elixir.MojaUIDocs.Static.Page"]},"locale":"en","bar":"<aside phx-r id=\"site-theme-bar\" aria-label=\"Theme on trial\" class=\"fixed inset-x-0 bottom-4 z-50 mx-auto flex w-fit max-w-[calc(100vw-2rem)] items-center gap-2 rounded-lg border bg-popover py-1.5 ps-4 pe-1.5 text-sm text-popover-foreground shadow-lg [body:has(#theme-builder)_&]:hidden\">\n  <span class=\"truncate\">You are trying a theme on this site.<\/span>\n  <a phx-r href=\"/mojaui/themes/?preset=\u0001\" class=\"inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5\" data-slot=\"button\" data-size=\"sm\" data-variant=\"ghost\">\n  \n    Change it\n  \n<\/a>\n  <form phx-r action=\"/mojaui/theme/stop\" method=\"post\" onsubmit=\"this.elements.to.value = location.pathname\">\n  \n  <input name=\"_csrf_token\" type=\"hidden\" hidden value=\"NWJaJH8BfS9FBQU6FiswXxoLJTwlXBYQsTmM5v1pppi_wFJ8UldWuieu\">\n  \n  <input phx-r type=\"hidden\" name=\"to\" value=\"/\">\n  <button phx-r type=\"submit\" class=\"inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) bg-primary text-primary-foreground hover:bg-primary/90 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5\" data-slot=\"button\" data-variant=\"default\" data-size=\"sm\">\n  Back to normal\n<\/button>\n\n<\/form>\n<\/aside>","recorded":[["Elixir.MojaUIDocs.Examples","for_component/1",["filter_chip"],["l",["m",["a","module"],["a","Elixir.MojaUI.Examples.FilterChip.Basic"],["a","name"],"basic",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.FilterChip.ActiveFilters"],["a","name"],"active_filters",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.FilterChip.Rtl"],["a","name"],"rtl",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.FilterChip.Toggles"],["a","name"],"toggles",["a","source"],""]]]],"shared":[]}</script></body>
+  <script type="application/json" id="moja-static">{"code":true,"vsn":"1.2.18","search":["phx-page-1",["a","Elixir.MojaUIDocsWeb.SearchLive"]],"base":"/mojaui","backends":["Elixir.MojaUIDocs.Gettext","Elixir.MojaUI.Host.Gettext"],"files":{"search-en.json":"assets/search-en-2cbb422152.json","search-sw.json":"assets/search-sw-ddc4b9b815.json"},"page":{"id":"phx-page-0","session":["m","locale","en"],"title":"Filter Chip","parts":[["m",["a","assigns"],["m",["a","next_page"],"/components/filter_chip",["a","query"],["m","locale","en"],["a","this_page"],"/components/filter_chip"],["a","id"],"example-live-basic",["a","module"],["a","Elixir.MojaUI.Examples.FilterChip.Basic"]],["m",["a","assigns"],["m",["a","next_page"],"/components/filter_chip",["a","query"],["m","locale","en"],["a","this_page"],"/components/filter_chip"],["a","id"],"example-live-toggles",["a","module"],["a","Elixir.MojaUI.Examples.FilterChip.Toggles"]],["m",["a","assigns"],["m",["a","code"],"defmodule MyAppWeb.FilterChipBasic do\n  use MyAppWeb, :live_component\n\n  import MyAppWeb.Components.UI.FilterChip\n\n  def mount(socket), do: {:ok, assign(socket, tick: 0, status: nil)}\n\n  def handle_event(\"toggle\", _params, socket) do\n    {:noreply, assign(socket, :status, if(socket.assigns.status, do: nil, else: \"Paid\"))}\n  end\n\n  def render(assigns) do\n    ~H\"\"\"\n    <div id={@id} class=\"flex flex-wrap items-center gap-2 p-6\">\n      <.filter_chip\n        id=\"chip-status\"\n        label=\"Status\"\n        value={@status && \"Paid\"}\n        active={@status != nil}\n        phx-click=\"toggle\"\n        phx-target={@myself}\n      />\n      <.filter_chip id=\"chip-date\" label=\"Date range\" />\n      <.filter_chip id=\"chip-off\" label=\"Disabled\" disabled />\n    <\/div>\n    \"\"\"\n  end\nend\n",["a","file"],"basic.ex",["a","name"],"Chips"],["a","id"],"code-basic",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openFilterChipBasic() Example { return &filterChipBasic{} }\n\ntype filterChipBasic struct{ status string }\n\nfunc (f *filterChipBasic) handle(e *Event) {\n\tif e.Name == \"toggle\" {\n\t\tif f.status != \"\" {\n\t\t\tf.status = \"\"\n\t\t} else {\n\t\t\tf.status = \"Paid\"\n\t\t}\n\t}\n}\n\ntempl (f *filterChipBasic) view() {\n\t{{ value := \"\" }}\n\tif f.status != \"\" {\n\t\t{{ value = \"Paid\" }}\n\t}\n\t<div id=\"example\" class=\"flex flex-wrap items-center gap-2 p-6\">\n\t\t@ui.FilterChip(ui.FilterChipProps{\n\t\t\tID:     \"chip-status\",\n\t\t\tLabel:  \"Status\",\n\t\t\tValue:  value,\n\t\t\tActive: f.status != \"\",\n\t\t\tAttrs:  moja.OnClick(moja.Post(\"toggle\")),\n\t\t})\n\t\t@ui.FilterChip(ui.FilterChipProps{ID: \"chip-date\", Label: \"Date range\"})\n\t\t@ui.FilterChip(ui.FilterChipProps{ID: \"chip-off\", Label: \"Disabled\", Disabled: true})\n\t<\/div>\n}\n",["a","file"],"basic.templ",["a","lang"],"templ",["a","name"],"Chips"],["a","id"],"go-basic",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"defmodule MyAppWeb.Components.UI.FilterChip do\n  @moduledoc \"\"\"\n  A button that shows one filter and its current value, and the filters in force.\n\n  Markup only, no JavaScript. `filter_chip/1` is a control, so it is a\n  `rounded-md` button like the others and not a pill. It has a label, the\n  current value when there is one and a chevron; `active` gives it the selected\n  look. It does not open anything itself: wire it with `phx-click`, or put it in\n  a `dropdown_menu_trigger`, and pass `aria-expanded` and `aria-haspopup` in\n  `rest`.\n\n      <.filter_chip label=\"Status\" value=\"Successful\" active phx-click=\"open_status\" />\n\n  `active_filters/1` lists the filters in force as removable chips, with the number\n  of results and a clear link. `filters` is `[{label, value, path}]`; each chip\n  patches to `path`, the URL without that filter. It renders nothing when no filter\n  is set and no `count` is given.\n\n      <.active_filters id=\"calls-filters\" count={42} filters={[{\"Status\", \"Missed\", \"?\"}]}\n        clear_path=\"?\" />\n\n  ## Keyboard\n\n  Pattern: none\n\n  No keys of its own. `Tab` moves between the chips, `Enter` and `Space` press one.\n  \"\"\"\n  use MojaUI.Component\n  use Gettext, backend: MyAppWeb.Gettext\n  import MyAppWeb.Components.UI.Icon, only: [icon: 1]\n\n  @moja_ui_name \"filter_chip\"\n\n  @doc \"One filter as a button.\"\n  attr :label, :string, required: true, doc: \"The filter's name.\"\n  attr :value, :string, default: nil, doc: \"The chosen value, shown after the label.\"\n  attr :active, :boolean, default: false, doc: \"A filter is set: the selected look.\"\n  attr :class, :any, default: nil\n\n  attr :rest, :global,\n    include: ~w(disabled name form),\n    doc: \"Spread on the button: `phx-click`, `aria-expanded`, `aria-haspopup`.\"\n\n  def filter_chip(assigns) do\n    ~H\"\"\"\n    <button\n      type=\"button\"\n      data-slot=\"filter-chip\"\n      data-active={to_string(@active)}\n      class={\n        cn([\n          \"inline-flex h-8 items-center gap-1.5 rounded-sm border px-3 text-sm font-medium\",\n          \"transition-colors disabled:pointer-events-none disabled:opacity-50\",\n          (@active && \"border-foreground/20 bg-accent text-foreground\") ||\n            \"border-input bg-background text-muted-foreground hover:bg-accent hover:text-foreground\",\n          @class\n        ])\n      }\n      {@rest}\n    >\n      {@label}\n      <span :if={@value} class=\"text-muted-foreground\">{@value}<\/span>\n      <.icon name=\"chevron-down\" class=\"size-3.5 opacity-50\" />\n    <\/button>\n    \"\"\"\n  end\n\n  @doc \"The filters in force as removable chips, with a result count and a clear link.\"\n  attr :id, :string, required: true\n\n  attr :filters, :list,\n    default: [],\n    doc: \"`{label, value, path}` for each filter. Each chip patches to `path`.\"\n\n  attr :clear_path, :string, default: nil, doc: \"Where the Clear filters link patches to.\"\n  attr :count, :integer, default: nil, doc: \"The number of results.\"\n\n  attr :noun, :string,\n    default: nil,\n    doc: ~s(What is counted. Defaults to the translated \"results\".)\n\n  attr :class, :any, default: nil\n  attr :rest, :global\n\n  def active_filters(assigns) do\n    ~H\"\"\"\n    <div\n      :if={@filters != [] or @count}\n      id={@id}\n      data-slot=\"active-filters\"\n      class={cn([\"flex flex-wrap items-center gap-2 text-xs\", @class])}\n      {@rest}\n    >\n      <span :if={@count} class=\"me-1 text-muted-foreground tabular-nums\">\n        {@count} {@noun || dgettext(\"moja_ui\", \"results\")}\n      <\/span>\n      <.link\n        :for={{label, value, path} <- @filters}\n        patch={path}\n        data-filter={label}\n        aria-label={\n          dgettext(\"moja_ui\", \"Remove filter %{label}: %{value}\", label: label, value: value)\n        }\n        class=\"inline-flex items-center gap-1 rounded-sm border border-input bg-background py-0.5 ps-2.5 pe-1.5 text-foreground transition-colors hover:bg-accent\"\n      >\n        <span class=\"text-muted-foreground\">{label}<\/span> {value}\n        <.icon name=\"x\" class=\"size-3 text-muted-foreground\" />\n      <\/.link>\n      <.link\n        :if={@filters != [] and @clear_path}\n        id={\"#{@id}-clear\"}\n        patch={@clear_path}\n        class=\"rounded-sm px-1 font-medium text-muted-foreground hover:text-foreground\"\n      >\n        {dgettext(\"moja_ui\", \"Clear filters\")}\n      <\/.link>\n    <\/div>\n    \"\"\"\n  end\nend\n",["a","file"],"filter_chip.ex",["a","name"],"filter_chip.ex"],["a","id"],"install-source",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"defmodule MyAppWeb.FilterChipToggles do\n  use MyAppWeb, :live_component\n\n  import MyAppWeb.Components.UI.FilterChip\n\n  def mount(socket), do: {:ok, assign(socket, tick: 0, on: [\"missed\"])}\n\n  def handle_event(\"toggle\", %{\"key\" => key}, socket) do\n    on = socket.assigns.on\n    {:noreply, assign(socket, :on, if(key in on, do: List.delete(on, key), else: [key | on]))}\n  end\n\n  def render(assigns) do\n    ~H\"\"\"\n    <div id={@id} class=\"flex flex-wrap items-center gap-2 p-6\">\n      <.filter_chip\n        :for={\n          {key, label} <- [\n            {\"missed\", \"Missed\"},\n            {\"mine\", \"Mine\"},\n            {\"today\", \"Today\"}\n          ]\n        }\n        id={\"chip-toggle-\" <> key}\n        label={label}\n        active={key in @on}\n        phx-click=\"toggle\"\n        phx-value-key={key}\n        phx-target={@myself}\n      />\n    <\/div>\n    \"\"\"\n  end\nend\n",["a","file"],"toggles.ex",["a","name"],"Quick filters"],["a","id"],"code-toggles",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openFilterChipToggles() Example { return &filterChipToggles{on: map[string]bool{\"missed\": true}} }\n\ntype filterChipToggles struct{ on map[string]bool }\n\nfunc (f *filterChipToggles) handle(e *Event) {\n\tif e.Name == \"toggle\" {\n\t\tkey := e.get(\"key\")\n\t\tif f.on[key] {\n\t\t\tdelete(f.on, key)\n\t\t} else if key != \"\" {\n\t\t\tf.on[key] = true\n\t\t}\n\t}\n}\n\ntempl (f *filterChipToggles) view() {\n\t{{\n\t\titems := []struct{ key, label string }{\n\t\t\t{\"missed\", \"Missed\"},\n\t\t\t{\"mine\", \"Mine\"},\n\t\t\t{\"today\", \"Today\"},\n\t\t}\n\t}}\n\t<div id=\"example\" class=\"flex flex-wrap items-center gap-2 p-6\">\n\t\tfor _, item := range items {\n\t\t\t@ui.FilterChip(ui.FilterChipProps{\n\t\t\t\tID:     \"chip-toggle-\" + item.key,\n\t\t\t\tLabel:  item.label,\n\t\t\t\tActive: f.on[item.key],\n\t\t\t\tAttrs:  moja.Attrs(moja.OnClick(moja.Post(\"toggle\")), templ.Attributes{\"phx-value-key\": item.key}),\n\t\t\t})\n\t\t}\n\t<\/div>\n}\n",["a","file"],"toggles.templ",["a","lang"],"templ",["a","name"],"Quick filters"],["a","id"],"go-toggles",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"defmodule MyAppWeb.FilterChipActiveFilters do\n  use MyAppWeb, :live_component\n\n  import MyAppWeb.Components.UI.FilterChip\n\n  def render(assigns) do\n    ~H\"\"\"\n    <div id={@id} class=\"p-6\">\n      <.active_filters\n        id=\"active-filters\"\n        count={42}\n        noun=\"calls\"\n        filters={[\n          {\"Status\", \"Missed\", \"?status=missed\"},\n          {\"Phone line\", \"Sales\", \"?line=sales\"}\n        ]}\n        clear_path=\"?\"\n      />\n    <\/div>\n    \"\"\"\n  end\nend\n",["a","file"],"active_filters.ex",["a","name"],"Filters in force"],["a","id"],"code-active_filters",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl filterChipActiveFilters() {\n\t<div id=\"example\" class=\"p-6\">\n\t\t@ui.ActiveFilters(ui.ActiveFiltersProps{\n\t\t\tID:        \"active-filters\",\n\t\t\tCount:     new(42),\n\t\t\tNoun:      \"calls\",\n\t\t\tClearPath: \"?\",\n\t\t\tFilters: []ui.ActiveFilter{\n\t\t\t\t{Label: \"Status\", Value: \"Missed\", Path: \"?status=missed\"},\n\t\t\t\t{Label: \"Phone line\", Value: \"Sales\", Path: \"?line=sales\"},\n\t\t\t},\n\t\t})\n\t<\/div>\n}\n",["a","file"],"active_filters.templ",["a","lang"],"templ",["a","name"],"Filters in force"],["a","id"],"go-active_filters",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"defmodule MyAppWeb.FilterChipRtl do\n  use MyAppWeb, :live_component\n\n  import MyAppWeb.Components.UI.FilterChip\n\n  def render(assigns) do\n    ~H\"\"\"\n    <div id={@id} dir=\"rtl\" class=\"flex flex-wrap items-center gap-2 p-6\">\n      <.filter_chip\n        id=\"chip-rtl-status\"\n        label=\"Status\"\n        value=\"Paid\"\n        active\n      />\n      <.filter_chip id=\"chip-rtl-branch\" label=\"Branch\" />\n    <\/div>\n    \"\"\"\n  end\nend\n",["a","file"],"rtl.ex",["a","name"],"Right to left"],["a","id"],"code-rtl",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl filterChipRtl() {\n\t<div id=\"example\" dir=\"rtl\" class=\"flex flex-wrap items-center gap-2 p-6\">\n\t\t@ui.FilterChip(ui.FilterChipProps{\n\t\t\tID:     \"chip-rtl-status\",\n\t\t\tLabel:  \"Status\",\n\t\t\tValue:  \"Paid\",\n\t\t\tActive: true,\n\t\t})\n\t\t@ui.FilterChip(ui.FilterChipProps{ID: \"chip-rtl-branch\", Label: \"Branch\"})\n\t<\/div>\n}\n",["a","file"],"rtl.templ",["a","lang"],"templ",["a","name"],"Right to left"],["a","id"],"go-rtl",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]]],"paths":[["/components/filter_chip",["m","name","filter_chip"]]],"own":false,"view":["a","Elixir.MojaUIDocs.Static.Page"]},"locale":"en","bar":"<aside phx-r id=\"site-theme-bar\" aria-label=\"Theme on trial\" class=\"fixed inset-x-0 bottom-4 z-50 mx-auto flex w-fit max-w-[calc(100vw-2rem)] items-center gap-2 rounded-lg border bg-popover py-1.5 ps-4 pe-1.5 text-sm text-popover-foreground shadow-lg [body:has(#theme-builder)_&]:hidden\">\n  <span class=\"truncate\">You are trying a theme on this site.<\/span>\n  <a phx-r href=\"/mojaui/themes/?preset=\u0001\" class=\"inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5\" data-slot=\"button\" data-size=\"sm\" data-variant=\"ghost\">\n  \n    Change it\n  \n<\/a>\n  <form phx-r action=\"/mojaui/theme/stop\" method=\"post\" onsubmit=\"this.elements.to.value = location.pathname\">\n  \n  <input name=\"_csrf_token\" type=\"hidden\" hidden value=\"AhVYYw4WPXsjO1AiIAgyHixEZQEVOVI6ItaV9fOIDA7AdMgdO2H7-lbH\">\n  \n  <input phx-r type=\"hidden\" name=\"to\" value=\"/\">\n  <button phx-r type=\"submit\" class=\"inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) bg-primary text-primary-foreground hover:bg-primary/90 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5\" data-slot=\"button\" data-variant=\"default\" data-size=\"sm\">\n  Back to normal\n<\/button>\n\n<\/form>\n<\/aside>","shared":[],"recorded":[["Elixir.MojaUIDocs.Examples","for_component/1",["filter_chip"],["l",["m",["a","module"],["a","Elixir.MojaUI.Examples.FilterChip.Basic"],["a","name"],"basic",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.FilterChip.ActiveFilters"],["a","name"],"active_filters",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.FilterChip.Rtl"],["a","name"],"rtl",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.FilterChip.Toggles"],["a","name"],"toggles",["a","source"],""]]]]}</script></body>
 </html>

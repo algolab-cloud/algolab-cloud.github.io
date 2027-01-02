@@ -1,0 +1,178 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"context"
+	"strconv"
+	"strings"
+	"time"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openEventCalendarAppointments() Example {
+	return &eventCalendarAppointments{date: ecDay(2026, 12, 29), shown: "day"}
+}
+
+func ecDay(y int, m time.Month, d int) time.Time {
+	return time.Date(y, m, d, 0, 0, 0, 0, time.UTC)
+}
+
+type eventCalendarAppointments struct {
+	events []ui.EventCalendarEvent
+	date   time.Time
+	shown  string
+}
+
+func (a *eventCalendarAppointments) handle(e *Event) {
+	if a.events == nil {
+		a.events = ecAppointmentsEvents(e.ctx)
+	}
+	switch e.Name {
+	case "show":
+		a.date = ecParseDateOr(e.get("date"), a.date)
+		if v := e.get("view"); v != "" {
+			a.shown = v
+		}
+	case "book":
+		startStr := e.get("start")
+		if startStr == "" {
+			startStr = "2026-12-29T13:00:00"
+		}
+		endStr := e.get("end")
+		if endStr == "" {
+			endStr = "2026-12-29T13:45:00"
+		}
+		start, ok1 := ecParseISO(startStr, false)
+		finish, ok2 := ecParseISO(endStr, false)
+		if !ok1 || !ok2 {
+			return
+		}
+		for _, ev := range a.events {
+			if ev.Start.Before(finish) && start.Before(ev.End) {
+				return
+			}
+		}
+		a.events = append(a.events, ui.EventCalendarEvent{
+			Value: "new-" + strconv.Itoa(len(a.events)),
+			Label: "New appointment",
+			Extra: "First visit",
+			Tone:  "chart-3",
+			Start: start,
+			End:   finish,
+		})
+	}
+}
+
+func (a *eventCalendarAppointments) view() templ.Component { return eventCalendarAppointmentsView(a) }
+
+func ecDT(y int, m time.Month, d, hh, mm int) time.Time {
+	return time.Date(y, m, d, hh, mm, 0, 0, time.UTC)
+}
+
+func ecParseDateOr(s string, fallback time.Time) time.Time {
+	if len(s) >= 10 {
+		if t, err := time.Parse("2006-01-02", s[:10]); err == nil {
+			return t
+		}
+	}
+	return fallback
+}
+
+func ecParseISO(s string, whole bool) (time.Time, bool) {
+	if whole {
+		t, err := time.Parse("2006-01-02", s)
+		return t, err == nil
+	}
+	t, err := time.Parse("2006-01-02T15:04:05", s)
+	return t, err == nil
+}
+
+func ecAppointmentsEvents(ctx context.Context) []ui.EventCalendarEvent {
+	return []ui.EventCalendarEvent{
+		{Value: "one", Label: "Amina Juma", Extra: "First visit", Tone: "chart-5", Start: ecDT(2026, 12, 29, 9, 0), End: ecDT(2026, 12, 29, 9, 45)},
+		{Value: "two", Label: "Baraka Mushi", Extra: "Follow-up", Tone: "chart-1", Start: ecDT(2026, 12, 29, 11, 0), End: ecDT(2026, 12, 29, 11, 45)},
+		{Value: "three", Label: "Neema Kileo", Extra: "Eye test", Tone: "chart-2", Start: ecDT(2026, 12, 29, 14, 0), End: ecDT(2026, 12, 29, 15, 0)},
+		{Value: "four", Label: "Juma Ally", Extra: "Exercise", Tone: "chart-4", Start: ecDT(2026, 12, 29, 16, 0), End: ecDT(2026, 12, 29, 17, 0)},
+	}
+}
+
+func ecAppointmentInitials(name string) string {
+	var b strings.Builder
+	for _, f := range strings.Fields(name) {
+		for _, r := range f {
+			b.WriteRune(r)
+			break
+		}
+	}
+	return b.String()
+}
+
+templ eventCalendarAppointmentsActions(date time.Time) {
+	@ui.Button(ui.ButtonProps{
+		Size:    "sm",
+		Variant: "outline",
+		Attrs: moja.Attrs(
+			moja.OnClick(moja.Post("show")),
+			templ.Attributes{"phx-value-date": date.Format("2006-01-02"), "phx-value-view": "agenda"},
+		),
+	}) {
+		@ui.Icon(ui.IconProps{Name: "list-checks"})
+		{ " " + "Agenda" }
+	}
+	@ui.Button(ui.ButtonProps{Size: "sm", Attrs: moja.OnClick(moja.Post("book"))}) {
+		@ui.Icon(ui.IconProps{Name: "plus"})
+		{ " " + "New appointment" }
+	}
+}
+
+templ eventCalendarAppointmentsSlot(ev ui.EventCalendarEvent) {
+	{{ what, _ := ev.Extra.(string) }}
+	<span class="flex min-w-0 items-start gap-1.5">
+		@ui.Avatar(ui.AvatarProps{Size: "sm", Class: "size-5!", Attrs: templ.Attributes{"aria-hidden": "true"}}) {
+			@ui.AvatarFallback(ui.PartProps{Class: "bg-[color-mix(in_oklab,var(--tone)_65%,var(--foreground))] text-[0.5rem]! font-semibold text-background"}) {
+				{ ecAppointmentInitials(ev.Label) }
+			}
+		}
+		<span class="min-w-0">
+			<span class="block truncate font-medium">{ ev.Label }</span>
+			<span class="block truncate text-[0.6875rem] text-foreground/70">{ what }</span>
+		</span>
+	</span>
+}
+
+templ eventCalendarAppointmentsFooter() {
+	Drag over free time to book an appointment. A time that is taken is refused.
+}
+
+templ eventCalendarAppointmentsView(a *eventCalendarAppointments) {
+	{{
+		if a.events == nil {
+			a.events = ecAppointmentsEvents(ctx)
+		}
+	}}
+	<div id="example" class="w-full">
+		@ui.EventCalendar(ui.EventCalendarProps{
+			ID:           "diary-appointments",
+			Label:        "Appointments",
+			Events:       a.events,
+			Date:         a.date,
+			View:         a.shown,
+			Views:        []string{"day", "week", "month", "agenda"},
+			Now:          ecDT(2026, 12, 29, 7, 42),
+			TimeFormat:   "12",
+			FirstHour:    new(9),
+			LastHour:     18,
+			Interval:     30,
+			SlotMinutes:  15,
+			NoOverlap:    true,
+			OnNavigate:   moja.Post("show"),
+			OnSlotSelect: moja.Post("book"),
+			Actions:      eventCalendarAppointmentsActions(a.date),
+			EventSlot:    eventCalendarAppointmentsSlot,
+			Footer:       eventCalendarAppointmentsFooter(),
+		})
+	</div>
+}

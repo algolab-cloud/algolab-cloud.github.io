@@ -1,0 +1,25 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ messageActions() {
+	<div id="example" class="w-full max-w-md">
+		@ui.Message(ui.MessageProps{}) {
+			@ui.MessageContent(ui.PartProps{}) {
+				@ui.Bubble(ui.BubbleProps{Variant: "ghost"}) {
+					@ui.BubbleContent(ui.BubbleContentProps{}) {
+						Your order can be changed until 17:00 today.
+					}
+				}
+				@ui.MessageFooter(ui.PartProps{}) {
+					@ui.Button(ui.ButtonProps{Variant: "ghost", Size: "icon-sm", Label: "Copy reply"}) {
+						@ui.Icon(ui.IconProps{Name: "copy"})
+					}
+					@ui.Button(ui.ButtonProps{Variant: "ghost", Size: "icon-sm", Label: "Write it again"}) {
+						@ui.Icon(ui.IconProps{Name: "rotate-ccw"})
+					}
+				}
+			}
+		}
+	</div>
+}

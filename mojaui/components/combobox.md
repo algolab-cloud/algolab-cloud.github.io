@@ -37,10 +37,51 @@ defmodule MyAppWeb.ComboboxStatic do
 end
 ```
 
+```templ
+package main
+
+import (
+	"context"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+templ comboboxStatic() {
+	<div id="example" class="p-6">
+		@ui.Combobox(ui.ComboboxProps{
+			Control:           ui.Control{ID: "static-fruit", Name: "fruit"},
+			Label:             "Fruit",
+			Placeholder:       "Select a fruit",
+			SearchPlaceholder: "Search fruits…",
+			EmptyText:         "No fruit found.",
+			Options:           comboboxFruits(ctx),
+			Class:             "w-[200px]",
+		})
+	</div>
+}
+
+func comboboxFruits(ctx context.Context) []ui.ComboboxOption {
+	return []ui.ComboboxOption{
+		{Label: "Apple", Value: "apple"},
+		{Label: "Banana", Value: "banana"},
+		{Label: "Mango", Value: "mango"},
+		{Label: "Orange", Value: "orange"},
+		{Label: "Passion fruit", Value: "passion"},
+		{Label: "Pineapple", Value: "pineapple"},
+	}
+}
+```
+
 ## Installation
 
 ```bash
 mix moja_ui.add combobox
+```
+
+Go:
+
+```bash
+go get github.com/algolab-cloud/mojaui/go@main
 ```
 
 ## Usage
@@ -141,6 +182,76 @@ defmodule MyAppWeb.ComboboxTyped do
 end
 ```
 
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openComboboxTyped() Example { return &comboboxTyped{value: "arusha"} }
+
+type comboboxTyped struct {
+	count int
+	value string
+}
+
+func (c *comboboxTyped) tick(n int) { c.count = n }
+
+func (c *comboboxTyped) handle(e *Event) {
+	switch e.Name {
+	case "changed":
+		c.value = e.get("value")
+	case "home":
+		c.value = "mwanza"
+	}
+}
+
+templ (c *comboboxTyped) view() {
+	{{
+		field := ui.FieldProps{ID: "typed-town", Name: "town", Value: c.value, Label: "Town"}
+		shown := c.value
+		if shown == "" {
+			shown = "-"
+		}
+	}}
+	<div id="example" class="flex w-full max-w-xs flex-col items-start gap-4 p-6" data-tick={ strconv.Itoa(c.count) }>
+		@ui.Field(field) {
+			@ui.Combobox(ui.ComboboxProps{
+				Control:     field.Control(),
+				Variant:     "input",
+				Clearable:   true,
+				OnChange:    moja.Post("changed"),
+				Placeholder: "Choose a town",
+				Leading:     comboboxSearchLeading(),
+				Options: []ui.ComboboxOption{
+					{Label: "Arusha", Value: "arusha"},
+					{Label: "Dar es Salaam", Value: "dar"},
+					{Label: "Dodoma", Value: "dodoma"},
+					{Label: "Mbeya", Value: "mbeya"},
+					{Label: "Morogoro", Value: "morogoro"},
+					{Label: "Mwanza", Value: "mwanza"},
+					{Label: "Tanga", Value: "tanga"},
+				},
+			})
+		}
+		@ui.Button(ui.ButtonProps{ID: "typed-town-home", Variant: "outline", Size: "sm", Attrs: moja.OnClick(moja.Post("home"))}) {
+			Choose Mwanza
+		}
+		<span id="typed-town-value" class="sr-only">{ shown }</span>
+	</div>
+}
+
+templ comboboxSearchLeading() {
+	@ui.Icon(ui.IconProps{Name: "search", Class: "size-4 text-muted-foreground"})
+}
+```
+
 ### Choices as chips
 
 Each choice is a chip in the field. Backspace in the empty field removes the last one.
@@ -189,6 +300,54 @@ defmodule MyAppWeb.ComboboxChips do
     """
   end
 end
+```
+
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"strings"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openComboboxChips() Example { return &comboboxChips{values: []string{"swahili", "english"}} }
+
+type comboboxChips struct{ values []string }
+
+func (c *comboboxChips) handle(e *Event) {
+	if e.Name == "changed" {
+		c.values = e.all("value")
+	}
+}
+
+templ (c *comboboxChips) view() {
+	{{ field := ui.FieldProps{ID: "chips-languages", Name: "languages", Label: "Languages you speak"} }}
+	<div id="example" class="w-full max-w-sm p-6">
+		@ui.Field(field) {
+			@ui.Combobox(ui.ComboboxProps{
+				Control:     field.Control(),
+				Variant:     "input",
+				Multiple:    true,
+				Values:      c.values,
+				OnChange:    moja.Post("changed"),
+				Placeholder: "Add a language",
+				Options: []ui.ComboboxOption{
+					{Label: "Kiswahili", Value: "swahili"},
+					{Label: "English", Value: "english"},
+					{Label: "French", Value: "french"},
+					{Label: "Arabic", Value: "arabic"},
+					{Label: "Portuguese", Value: "portuguese"},
+					{Label: "Hindi", Value: "hindi"},
+				},
+			})
+		}
+		<span id="chips-value" class="sr-only">{ strings.Join(c.values, ",") }</span>
+	</div>
+}
 ```
 
 ### Several values
@@ -243,6 +402,61 @@ defmodule MyAppWeb.ComboboxMultiple do
 end
 ```
 
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"context"
+	"strings"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openComboboxMultiple() Example { return &comboboxMultiple{values: []string{"mango"}} }
+
+type comboboxMultiple struct{ values []string }
+
+func (c *comboboxMultiple) handle(e *Event) {
+	if e.Name == "changed" {
+		c.values = e.all("value")
+	}
+}
+
+templ (c *comboboxMultiple) view() {
+	<div id="example" class="flex flex-col gap-4 p-6">
+		@ui.Combobox(ui.ComboboxProps{
+			Control:           ui.Control{ID: "multiple-fruit", Name: "fruits"},
+			Multiple:          true,
+			Values:            c.values,
+			OnChange:          moja.Post("changed"),
+			Label:             "Fruits",
+			Placeholder:       "Select fruits",
+			SearchPlaceholder: "Search fruits…",
+			Options:           comboboxFruits(ctx),
+			Class:             "w-[280px]",
+		})
+		<p class="text-sm text-muted-foreground">
+			Chosen on the server:
+			<span id="multiple-value" class="font-medium text-foreground">{ strings.Join(c.values, ", ") }</span>
+		</p>
+	</div>
+}
+
+func comboboxFruits(ctx context.Context) []ui.ComboboxOption {
+	return []ui.ComboboxOption{
+		{Label: "Apple", Value: "apple"},
+		{Label: "Banana", Value: "banana"},
+		{Label: "Mango", Value: "mango"},
+		{Label: "Orange", Value: "orange"},
+		{Label: "Passion fruit", Value: "passion"},
+		{Label: "Pineapple", Value: "pineapple"},
+	}
+}
+```
+
 ### Clear button
 
 A cross removes the choice, and the focus stays on the button.
@@ -285,6 +499,53 @@ defmodule MyAppWeb.ComboboxClear do
 end
 ```
 
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openComboboxClear() Example { return &comboboxClear{value: "monthly"} }
+
+type comboboxClear struct{ value string }
+
+func (c *comboboxClear) handle(e *Event) {
+	if e.Name == "changed" {
+		c.value = e.get("value")
+	}
+}
+
+templ (c *comboboxClear) view() {
+	{{
+		shown := c.value
+		if shown == "" {
+			shown = "-"
+		}
+	}}
+	<div id="example" class="flex flex-col gap-4 p-6">
+		@ui.Combobox(ui.ComboboxProps{
+			Control:     ui.Control{ID: "clear-interval", Name: "interval", Value: c.value},
+			Clearable:   true,
+			OnChange:    moja.Post("changed"),
+			Label:       "Repeat",
+			Placeholder: "Does not repeat",
+			Options: []ui.ComboboxOption{
+				{Label: "Every day", Value: "daily"},
+				{Label: "Every week", Value: "weekly"},
+				{Label: "Every month", Value: "monthly"},
+				{Label: "Every year", Value: "yearly"},
+			},
+			Class: "w-[240px]",
+		})
+		<span id="clear-value" class="sr-only">{ shown }</span>
+	</div>
+}
+```
+
 ### Groups
 
 Options under headings, from the same shapes options_for_select takes.
@@ -315,6 +576,41 @@ defmodule MyAppWeb.ComboboxGroups do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ comboboxGroups() {
+	<div id="example" class="w-full max-w-xs p-6">
+		@ui.Combobox(ui.ComboboxProps{
+			Control:     ui.Control{ID: "combobox-groups", Name: "city"},
+			Separators:  true,
+			Label:       "City",
+			Placeholder: "Choose a city",
+			Class:       "w-full",
+			Options: []ui.ComboboxOption{
+				{
+					Label: "Tanzania",
+					Options: []ui.ComboboxOption{
+						{Label: "Dar es Salaam", Value: "dar"},
+						{Label: "Arusha", Value: "arusha"},
+						{Label: "Dodoma", Value: "dodoma"},
+					},
+				},
+				{
+					Label: "Kenya",
+					Options: []ui.ComboboxOption{
+						{Label: "Nairobi", Value: "nairobi"},
+						{Label: "Mombasa", Value: "mombasa"},
+					},
+				},
+			},
+		})
+	</div>
+}
 ```
 
 ### Options with more than text
@@ -367,6 +663,72 @@ defmodule MyAppWeb.ComboboxPeople do
     %{label: name, value: user, role: role, initials: initials, keywords: [user]}
   end
 end
+```
+
+```templ
+package main
+
+import (
+	"strings"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+templ comboboxPeople() {
+	{{
+		people := []ui.ComboboxOption{
+			comboboxPersonOption("Amina Juma", "amina", "Owner"),
+			comboboxPersonOption("Baraka Mushi", "baraka", "Editor"),
+			comboboxPersonOption("Neema Kileo", "neema.k", "Editor"),
+			comboboxPersonOption("Juma Salim", "jsalim", "Viewer"),
+		}
+	}}
+	<div id="example" class="p-6">
+		@ui.Combobox(ui.ComboboxProps{
+			Control:     ui.Control{ID: "people-assignee", Name: "assignee"},
+			Label:       "Assignee",
+			Placeholder: "Choose a person",
+			Options:     people,
+			Item:        comboboxPersonItem,
+			Class:       "w-[280px]",
+		})
+	</div>
+}
+
+type comboboxPersonData struct {
+	Role     string
+	Initials string
+}
+
+func comboboxPersonOption(name, user, role string) ui.ComboboxOption {
+	var initials strings.Builder
+	for _, part := range strings.Fields(name) {
+		for _, r := range part {
+			initials.WriteRune(r)
+			break
+		}
+	}
+	return ui.ComboboxOption{
+		Label:    name,
+		Value:    user,
+		Keywords: []string{user},
+		Data:     comboboxPersonData{Role: role, Initials: initials.String()},
+	}
+}
+
+templ comboboxPersonItem(opt ui.ComboboxOption) {
+	{{ data := opt.Data.(comboboxPersonData) }}
+	@ui.Avatar(ui.AvatarProps{Class: "size-7"}) {
+		@ui.AvatarFallback(ui.PartProps{Class: "text-xs"}) {
+			{ data.Initials }
+		}
+	}
+	<span class="flex min-w-0 flex-col">
+		<span class="truncate">{ opt.Label }</span>
+		<span class="truncate text-xs text-muted-foreground">{ "@" + opt.Value }</span>
+	</span>
+	<span class="ms-auto text-xs text-muted-foreground">{ data.Role }</span>
+}
 ```
 
 ### Searched on the server
@@ -549,6 +911,134 @@ defmodule MyAppWeb.ComboboxServerSearch do
 end
 ```
 
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"strconv"
+	"strings"
+	"time"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openComboboxServerSearch() Example {
+	return &comboboxServerSearch{
+		results: &ui.ComboboxResults{Seq: new(0), Items: comboboxSearchTowns("")},
+	}
+}
+
+func comboboxSearchTowns(query string) []ui.ComboboxItem {
+	q := strings.ToLower(strings.TrimSpace(query))
+	out := []ui.ComboboxItem{}
+	for _, town := range comboboxAllTowns {
+		if strings.Contains(strings.ToLower(town), q) {
+			val := strings.ReplaceAll(strings.ToLower(town), " ", "-")
+			out = append(out, ui.ComboboxItem{Value: val, Label: town})
+		}
+	}
+	return out
+}
+
+type comboboxServerSearch struct {
+	tickCount         int
+	value, valueLabel string
+	results           *ui.ComboboxResults
+	searches, replies int
+	changes           int
+}
+
+func (c *comboboxServerSearch) tick(n int) { c.tickCount = n }
+
+func (c *comboboxServerSearch) handle(e *Event) {
+	switch e.Name {
+	case "search":
+		// A shorter query matches more towns, so this pretend server answers it
+		// later. The replies come back newest first, and the older ones are dropped.
+		q := e.get("q")
+		c.searches++
+		e.after(time.Duration(max(0, 5-len([]rune(q)))*600)*time.Millisecond, "found", map[string]any{"q": q, "seq": e.int("seq")})
+	case "found":
+		seq := e.int("seq")
+		c.replies++
+		c.results = &ui.ComboboxResults{Seq: &seq, Items: comboboxSearchTowns(e.get("q"))}
+	case "changed":
+		v := e.get("value")
+		c.value = v
+		c.valueLabel = comboboxTownLabel(v)
+		c.changes++
+	case "set":
+		v := e.get("town")
+		c.value = v
+		c.valueLabel = comboboxTownLabel(v)
+	}
+}
+
+templ (c *comboboxServerSearch) view() {
+	<div id="example" class="flex flex-col gap-4 p-6">
+		@ui.Combobox(ui.ComboboxProps{
+			Control:           ui.Control{ID: "search-town", Name: "town", Value: c.value},
+			ValueLabel:        c.valueLabel,
+			Items:             c.results,
+			OnSearch:          moja.Post("search"),
+			OnChange:          moja.Post("changed"),
+			Label:             "Town",
+			Placeholder:       "Select a town",
+			SearchPlaceholder: "Search towns…",
+			Class:             "w-[240px]",
+		})
+		<div class="flex flex-wrap gap-2">
+			@ui.Button(ui.ButtonProps{
+				Variant: "outline", Size: "sm", ID: "search-set-wete",
+				Attrs: moja.Attrs(moja.OnClick(moja.Post("set")), templ.Attributes{"phx-value-town": "wete"}),
+			}) {
+				Choose Wete
+			}
+			@ui.Button(ui.ButtonProps{
+				Variant: "outline", Size: "sm", ID: "search-clear",
+				Attrs: moja.Attrs(moja.OnClick(moja.Post("set")), templ.Attributes{"phx-value-town": ""}),
+			}) {
+				Clear
+			}
+		</div>
+		<p class="text-sm text-muted-foreground">
+			Value on the server:
+			<span id="search-value" class="font-medium text-foreground">{ c.value }</span>
+			<span id="search-changes" class="sr-only">{ strconv.Itoa(c.changes) }</span>
+			<span id="search-searches" class="sr-only">{ strconv.Itoa(c.searches) }</span>
+			<span id="search-replies" class="sr-only">{ strconv.Itoa(c.replies) }</span>
+			<span id="search-tick" class="sr-only">{ strconv.Itoa(c.tickCount) }</span>
+		</p>
+	</div>
+}
+
+var comboboxAllTowns = []string{
+	"Arusha", "Babati", "Bagamoyo", "Bariadi", "Bukoba", "Chake", "Chato",
+	"Dar es Salaam", "Dodoma", "Geita", "Handeni", "Ifakara", "Iringa", "Kahama",
+	"Kasulu", "Katavi", "Kibaha", "Kibondo", "Kigoma", "Kilosa", "Kilwa",
+	"Kondoa", "Korogwe", "Lindi", "Mafinga", "Makambako", "Masasi", "Mbeya",
+	"Mbinga", "Morogoro", "Moshi", "Mpanda", "Mtwara", "Musoma", "Mwanza",
+	"Nachingwea", "Newala", "Njombe", "Nzega", "Pangani", "Same", "Shinyanga",
+	"Singida", "Songea", "Sumbawanga", "Tabora", "Tanga", "Tarime", "Tunduma",
+	"Tunduru", "Ujiji", "Unguja", "Urambo", "Usa River", "Wete",
+}
+
+func comboboxTownLabel(val string) string {
+	if val == "" {
+		return ""
+	}
+	for _, item := range comboboxSearchTowns("") {
+		if item.Value == val {
+			return item.Label
+		}
+	}
+	return ""
+}
+```
+
 ### First match
 
 The first field marks the first match, so Enter takes it. The second waits for the arrow keys.
@@ -589,6 +1079,40 @@ defmodule MyAppWeb.ComboboxAutoHighlight do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ comboboxAutoHighlight() {
+	{{
+		drinks := []ui.ComboboxOption{
+			{Label: "Coffee", Value: "coffee"},
+			{Label: "Tea", Value: "tea"},
+			{Label: "Water", Value: "water"},
+			{Label: "Juice", Value: "juice"},
+		}
+	}}
+	<div id="example" class="flex w-full max-w-xs flex-col gap-4 p-6">
+		@ui.Combobox(ui.ComboboxProps{
+			Control:     ui.Control{ID: "highlight-on", Name: "highlight-on"},
+			Variant:     "input",
+			Label:       "Marks the first match",
+			Placeholder: "Marks the first match",
+			Options:     drinks,
+		})
+		@ui.Combobox(ui.ComboboxProps{
+			Control:         ui.Control{ID: "highlight-off", Name: "highlight-off"},
+			Variant:         "input",
+			NoAutoHighlight: true,
+			Label:           "Marks nothing by itself",
+			Placeholder:     "Marks nothing by itself",
+			Options:         drinks,
+		})
+	</div>
+}
 ```
 
 ### A filter with an All option
@@ -643,6 +1167,70 @@ defmodule MyAppWeb.ComboboxFilter do
     """
   end
 end
+```
+
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"strconv"
+	"strings"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openComboboxFilter() Example { return &comboboxFilter{} }
+
+type comboboxFilter struct{ town string }
+
+func (c *comboboxFilter) handle(e *Event) {
+	switch e.Name {
+	case "change":
+		if e.has("town") {
+			c.town = e.get("town")
+		}
+	case "reset":
+		c.town = ""
+	}
+}
+
+templ (c *comboboxFilter) view() {
+	{{
+		opts := make([]ui.ComboboxOption, 0, len(comboboxFilterTowns)+1)
+		opts = append(opts, ui.ComboboxOption{Label: "All towns", Value: ""})
+		for _, t := range comboboxFilterTowns {
+			opts = append(opts, ui.ComboboxOption{Label: t, Value: strings.ToLower(t)})
+		}
+	}}
+	<div id="example" class="w-full max-w-sm">
+		<form
+			id="town-form"
+			{ moja.On("change", moja.Post("change"))... }
+			phx-auto-recover="ignore"
+			class="grid gap-4"
+		>
+			@ui.Combobox(ui.ComboboxProps{
+				Control: ui.Control{ID: "filter-town", Name: "town", Value: c.town},
+				Label:   "Town",
+				Options: opts,
+			})
+			<p class="text-sm text-muted-foreground">
+				Chosen on the server:
+				<span id="filter-chosen" class="font-medium text-foreground">{ strconv.Quote(c.town) }</span>
+			</p>
+			@ui.Button(ui.ButtonProps{ID: "filter-reset", Variant: "outline", Attrs: moja.OnClick(moja.Post("reset"))}) {
+				Show all
+			}
+		</form>
+	</div>
+}
+
+var comboboxFilterTowns = []string{
+	"Arusha", "Dodoma", "Iringa", "Kigoma", "Mbeya", "Morogoro", "Moshi", "Mwanza", "Tabora", "Tanga",
+}
 ```
 
 ### In a form
@@ -743,6 +1331,110 @@ defmodule MyAppWeb.ComboboxForm do
 end
 ```
 
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"context"
+	"net/url"
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openComboboxForm() Example { return &comboboxForm{} }
+
+type comboboxForm struct {
+	name, fruit, saved string
+	submitted          bool
+	used               url.Values
+	tickCount          int
+}
+
+func (c *comboboxForm) tick(n int) { c.tickCount = n }
+
+func (c *comboboxForm) handle(e *Event) {
+	c.used = e.Form
+	switch e.Name {
+	case "validate":
+		c.name = e.get("order[name]")
+		c.fruit = e.get("order[fruit]")
+		c.saved = ""
+	case "save":
+		c.name = e.get("order[name]")
+		c.fruit = e.get("order[fruit]")
+		c.submitted = true
+		if c.fruit != "" {
+			c.saved = c.fruit
+		} else {
+			c.saved = ""
+		}
+	}
+}
+
+templ (c *comboboxForm) view() {
+	{{
+		nameField := ui.FieldProps{ID: "order_name", Name: "order[name]", Value: c.name, Label: "Name"}
+		fruitField := ui.FieldProps{
+			ID:          "order_fruit",
+			Name:        "order[fruit]",
+			Value:       c.fruit,
+			Label:       "Favourite fruit",
+			Description: "We deliver it every week.",
+		}
+		if c.fruit == "" && (c.submitted || moja.Used(c.used, "order[fruit]")) {
+			fruitField.Errors = []string{"can't be blank"}
+		}
+	}}
+	<div id="example" class="w-full max-w-sm">
+		<form
+			id="order-form"
+			{ moja.On("change", moja.Post("validate"))... }
+			{ moja.On("submit", moja.Post("save"))... }
+			class="grid gap-6"
+		>
+			@ui.Field(nameField) {
+				@ui.Input(ui.InputProps{
+					Control: nameField.Control(),
+					Attrs:   templ.Attributes{"placeholder": "Your name"},
+				})
+			}
+			@ui.Field(fruitField) {
+				@ui.Combobox(ui.ComboboxProps{
+					Control:           fruitField.Control(),
+					Placeholder:       "Select a fruit",
+					SearchPlaceholder: "Search fruits…",
+					Options:           comboboxFruits(ctx),
+				})
+			}
+			@ui.Button(ui.ButtonProps{Type: "submit"}) {
+				Save
+			}
+			<p class="text-sm text-muted-foreground">
+				Chosen on the server:
+				<span id="order-chosen" class="font-medium text-foreground">{ c.fruit }</span>
+				<span id="order-saved" class="sr-only">{ c.saved }</span>
+				<span id="order-tick" class="sr-only">{ strconv.Itoa(c.tickCount) }</span>
+			</p>
+		</form>
+	</div>
+}
+
+func comboboxFruits(ctx context.Context) []ui.ComboboxOption {
+	return []ui.ComboboxOption{
+		{Label: "Apple", Value: "apple"},
+		{Label: "Banana", Value: "banana"},
+		{Label: "Mango", Value: "mango"},
+		{Label: "Orange", Value: "orange"},
+		{Label: "Passion fruit", Value: "passion"},
+		{Label: "Pineapple", Value: "pineapple"},
+	}
+}
+```
+
 ### Invalid
 
 The error of a field shows under the button and marks it.
@@ -786,6 +1478,42 @@ defmodule MyAppWeb.ComboboxInvalid do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ comboboxInvalid() {
+	{{
+		field := ui.FieldProps{
+			ID:     "combobox-invalid",
+			Name:   "owner",
+			Label:  "Owner",
+			Errors: []string{"Choose who owns this."},
+		}
+	}}
+	<div id="example" class="w-full max-w-xs p-6">
+		@ui.Field(field) {
+			@ui.Combobox(ui.ComboboxProps{
+				Control:     field.Control(),
+				Placeholder: "Choose a person",
+				Options:     comboboxOwners(),
+				Class:       "w-full",
+			})
+		}
+	</div>
+}
+
+func comboboxOwners() []ui.ComboboxOption {
+	return []ui.ComboboxOption{
+		{Label: "Amina Juma", Value: "amina"},
+		{Label: "Baraka Mushi", Value: "baraka"},
+		{Label: "Neema Kileo", Value: "neema"},
+		{Label: "Juma Salim", Value: "juma"},
+	}
+}
+```
+
 ### Disabled
 
 A combobox that cannot be opened.
@@ -821,6 +1549,32 @@ defmodule MyAppWeb.ComboboxDisabled do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ comboboxDisabled() {
+	<div id="example" class="w-full max-w-xs p-6">
+		@ui.Combobox(ui.ComboboxProps{
+			Control: ui.Control{ID: "combobox-disabled", Name: "owner", Value: "amina", Disabled: true},
+			Label:   "Owner",
+			Options: comboboxOwners(),
+			Class:   "w-full",
+		})
+	</div>
+}
+
+func comboboxOwners() []ui.ComboboxOption {
+	return []ui.ComboboxOption{
+		{Label: "Amina Juma", Value: "amina"},
+		{Label: "Baraka Mushi", Value: "baraka"},
+		{Label: "Neema Kileo", Value: "neema"},
+		{Label: "Juma Salim", Value: "juma"},
+	}
+}
 ```
 
 ### Small
@@ -860,6 +1614,34 @@ defmodule MyAppWeb.ComboboxSmall do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ comboboxSmall() {
+	<div id="example" class="w-full max-w-xs p-6">
+		@ui.Combobox(ui.ComboboxProps{
+			Control:     ui.Control{ID: "combobox-small", Name: "owner"},
+			Size:        "sm",
+			Label:       "Owner",
+			Placeholder: "Assign to",
+			Options:     comboboxOwners(),
+			Class:       "w-full",
+		})
+	</div>
+}
+
+func comboboxOwners() []ui.ComboboxOption {
+	return []ui.ComboboxOption{
+		{Label: "Amina Juma", Value: "amina"},
+		{Label: "Baraka Mushi", Value: "baraka"},
+		{Label: "Neema Kileo", Value: "neema"},
+		{Label: "Juma Salim", Value: "juma"},
+	}
+}
+```
+
 ### Right to left
 
 The list and the chevron follow the direction.
@@ -889,6 +1671,28 @@ defmodule MyAppWeb.ComboboxRtl do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ comboboxRTL() {
+	<div id="example" dir="rtl" class="w-full max-w-xs p-6">
+		@ui.Combobox(ui.ComboboxProps{
+			Control:     ui.Control{ID: "combobox-rtl", Name: "fruit"},
+			Label:       "Fruit",
+			Placeholder: "Select a fruit",
+			Class:       "w-full",
+			Options: []ui.ComboboxOption{
+				{Label: "Mango", Value: "mango"},
+				{Label: "Banana", Value: "banana"},
+				{Label: "Orange", Value: "orange"},
+			},
+		})
+	</div>
+}
 ```
 
 ## About
@@ -1015,6 +1819,80 @@ custom element. Send its value with `MojaUI.Test.change_value/4`.
 | --- | --- | --- |
 | `item` |  | Draws an option, given with `:let` as you passed it. Not for a server search. |
 | `leading` |  | Before the text of `variant="input"`, such as an icon. |
+
+## API Reference (Go)
+
+### `ui.Combobox`
+
+`Combobox(p ComboboxProps)`
+
+Combobox is a searchable list of options, opened from a button or typed into directly.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `Control.ID` | `string` | Control.ID is the id of the combobox element: a Label's For names it. |
+| `Control.Name` | `string` | The name of the field in the form. |
+| `Control.Value` | `string` | The value it shows. |
+| `Control.DescribedBy` | `string` | DescribedBy holds the ids of the description and of the error. |
+| `Control.Invalid` | `bool` | Whether the value is wrong. |
+| `Control.Disabled` | `bool` | Whether it is switched off. |
+| `Values` | `[]string` | Values holds the chosen values when Multiple is true. |
+| `ValueLabel` | `string` | ValueLabel is the label of Value when its item is not in Options or Items. |
+| `Options` | `[]ComboboxOption` | Options are filtered in the browser. |
+| `Items` | `*ComboboxResults` | Items are results from a server search. |
+| `OnSearch` | `moja.JS` | OnSearch runs while the person types, with id, q and seq. With it, the server filters instead of the browser. |
+| `Debounce` | `int` | Debounce is milliseconds without typing before OnSearch runs (250 when 0). |
+| `Placeholder` | `string` | Placeholder shows while nothing is chosen. |
+| `SearchPlaceholder` | `string` | SearchPlaceholder shows in the empty search field. |
+| `EmptyText` | `string` | EmptyText shows when nothing matches. |
+| `Label` | `string` | Label is the accessible name when no visible Label or Field gives one. |
+| `Variant` | `string` | button (the default) or input. |
+| `Size` | `string` | default or sm. |
+| `Side` | `string` | bottom (the default), top, right or left. |
+| `Align` | `string` | start (the default), center or end. |
+| `Clearable` | `bool` | Clearable adds a button that clears the choice. |
+| `NoAutoHighlight` | `bool` | NoAutoHighlight turns off highlighting the first match while typing. |
+| `Separators` | `bool` | Separators draws a line between groups. |
+| `Multiple` | `bool` | Multiple allows several values. |
+| `Required` | `bool` |  |
+| `OnChange` | `moja.JS` | OnChange runs when the choice changes, with id and value. |
+| `Item` | `func(ComboboxOption) templ.Component` | Item draws each static option instead of its plain Label. |
+| `Leading` | `templ.Component` | Leading renders before the text of Variant "input", such as an icon. |
+| `Class` | `string` | Class goes to the button or field box, ContentClass to the popup, Attrs to the wrapper. |
+| `ContentClass` | `string` | Merged into the popup's classes. |
+| `Attrs` | `templ.Attributes` | More attributes of the element, such as `hx-get`. |
+
+### `ui.ComboboxOption`
+
+ComboboxOption is one choice, or with Options a group of them named by Label. An option with an empty Value ("All") is a choice like the others.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `Label` | `string` |  |
+| `Value` | `string` |  |
+| `Disabled` | `bool` | Whether it is switched off. |
+| `Keywords` | `[]string` |  |
+| `Data` | `any` | Data holds extra values for the Item renderer. |
+| `Options` | `[]ComboboxOption` |  |
+
+### `ui.ComboboxResults`
+
+ComboboxResults is a server search reply, with an optional sequence number so stale replies are dropped.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `Items` | `[]ComboboxItem` |  |
+| `Seq` | `*int` |  |
+
+### `ui.ComboboxItem`
+
+ComboboxItem is one option returned by a server search.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `Value` | `string` |  |
+| `Label` | `string` |  |
+| `Disabled` | `bool` | Whether it is switched off. |
 
 ## Keyboard
 

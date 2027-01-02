@@ -53,10 +53,61 @@ defmodule MyAppWeb.HoverCardBasic do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ hoverCardBasic() {
+	<div id="example" class="text-sm">
+		<div class="flex items-center gap-1">
+			<span>Written by</span>
+			@ui.HoverCard(ui.HoverCardProps{ID: "hover-card-basic"}) {
+				@ui.HoverCardTrigger(ui.PartProps{}) {
+					<a
+						id="hover-card-basic-link"
+						href="#amani"
+						class="font-medium underline underline-offset-4"
+					>
+						{ "@amani" }
+					</a>
+				}
+				@ui.HoverCardContent(ui.HoverCardContentProps{Class: "w-80"}) {
+					<div class="flex justify-between gap-4">
+						<span
+							aria-hidden="true"
+							class="flex size-10 shrink-0 items-center justify-center rounded-full bg-muted text-sm font-medium"
+						>
+							AM
+						</span>
+						<div class="space-y-1">
+							<h4 class="text-sm font-semibold">{ "@amani" }</h4>
+							<p class="text-sm">
+								Amani Mushi designs forms and writes about them.
+							</p>
+							<div class="flex items-center gap-2 pt-2 text-xs text-muted-foreground">
+								@ui.Icon(ui.IconProps{Name: "calendar", Class: "size-4"})
+								<span>Joined December 2021</span>
+							</div>
+						</div>
+					</div>
+				}
+			}
+		</div>
+	</div>
+}
+```
+
 ## Usakinishaji
 
 ```bash
 mix moja_ui.add hover_card
+```
+
+Go:
+
+```bash
+go get github.com/algolab-cloud/mojaui/go@main
 ```
 
 ## Matumizi
@@ -198,6 +249,124 @@ defmodule MyAppWeb.HoverCardDelays do
 end
 ```
 
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"fmt"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openHoverCardDelays() Example { return &hoverCardDelays{} }
+
+type hoverCardDelays struct {
+	count int
+	open  bool
+}
+
+func (h *hoverCardDelays) tick(n int) { h.count = n }
+
+func (h *hoverCardDelays) handle(e *Event) {
+	switch e.Name {
+	case "server-open":
+		h.open = true
+	case "server-close":
+		h.open = false
+	case "open-change":
+		h.open = e.get("open") == "true"
+	}
+}
+
+templ (h *hoverCardDelays) view() {
+	{{
+		cards := []struct {
+			key, label        string
+			delay, closeDelay int
+		}{
+			{"instant", "No delay", 0, 0},
+			{"default", "Default delay", 700, 300},
+			{"slow", "Long delay", 1200, 600},
+		}
+	}}
+	<div id="example" class="grid gap-6 text-sm">
+		<div class="flex flex-wrap items-center gap-6">
+			for _, c := range cards {
+				@ui.HoverCard(ui.HoverCardProps{
+					ID:         "hover-card-" + c.key,
+					Delay:      new(c.delay),
+					CloseDelay: new(c.closeDelay),
+				}) {
+					@ui.HoverCardTrigger(ui.PartProps{}) {
+						<a
+							id={ "hover-card-" + c.key + "-link" }
+							href={ "#" + c.key }
+							class="font-medium underline underline-offset-4"
+						>
+							{ c.label }
+						</a>
+					}
+					@ui.HoverCardContent(ui.HoverCardContentProps{}) {
+						<p>
+							{ fmt.Sprintf("Opens after %v ms, closes %v ms after you leave.", c.delay, c.closeDelay) }
+						</p>
+					}
+				}
+			}
+		</div>
+		<div class="flex flex-wrap items-center gap-4">
+			@ui.HoverCard(ui.HoverCardProps{
+				ID:           "hover-card-server",
+				Open:         h.open,
+				OnOpenChange: moja.Post("open-change"),
+			}) {
+				@ui.HoverCardTrigger(ui.PartProps{}) {
+					<a
+						id="hover-card-server-link"
+						href="#server"
+						class="font-medium underline underline-offset-4"
+					>
+						Server card
+					</a>
+				}
+				@ui.HoverCardContent(ui.HoverCardContentProps{}) {
+					<p>The server can open this card too.</p>
+				}
+			}
+			@ui.Button(ui.ButtonProps{
+				ID:      "hover-card-server-open",
+				Variant: "outline",
+				Size:    "sm",
+				Attrs:   moja.OnClick(moja.Post("server-open")),
+			}) {
+				Open from the server
+			}
+			@ui.Button(ui.ButtonProps{
+				ID:      "hover-card-server-close",
+				Variant: "outline",
+				Size:    "sm",
+				Attrs:   moja.OnClick(moja.Post("server-close")),
+			}) {
+				Close from the server
+			}
+		</div>
+		<p id="hover-card-server-state" class="text-muted-foreground">
+			if h.open {
+				The server sees the card open.
+			} else {
+				The server sees the card closed.
+			}
+		</p>
+		<p id="hover-card-tick" class="text-xs text-muted-foreground">
+			{ fmt.Sprintf("Server updates: %v", h.count) }
+		</p>
+	</div>
+}
+```
+
 ### Mahali inapofunguka
 
 Kadi inaweza kufunguka upande wowote na kujipanga mwanzoni, katikati au mwishoni mwa kichochezi.
@@ -235,6 +404,36 @@ defmodule MyAppWeb.HoverCardPositioning do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ hoverCardPositioning() {
+	{{
+		items := []struct{ align, label string }{
+			{"start", "Align start"},
+			{"center", "Align centre"},
+			{"end", "Align end"},
+		}
+	}}
+	<div id="example" class="flex flex-wrap items-center justify-center gap-3 p-20">
+		for _, item := range items {
+			@ui.HoverCard(ui.HoverCardProps{ID: "example-" + item.align, Delay: new(100)}) {
+				@ui.HoverCardTrigger(ui.PartProps{}) {
+					@ui.Button(ui.ButtonProps{Variant: "outline"}) {
+						{ item.label }
+					}
+				}
+				@ui.HoverCardContent(ui.HoverCardContentProps{Align: item.align, Side: "top"}) {
+					<p class="text-sm">This card sits above its button.</p>
+				}
+			}
+		}
+	</div>
+}
 ```
 
 ### Pande
@@ -280,6 +479,40 @@ defmodule MyAppWeb.HoverCardSides do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ hoverCardSides() {
+	{{
+		items := []struct{ side, label string }{
+			{"left", "Left"},
+			{"top", "Top"},
+			{"bottom", "Bottom"},
+			{"right", "Right"},
+		}
+	}}
+	<div id="example" class="flex flex-wrap items-center justify-center gap-3 p-24">
+		for _, item := range items {
+			@ui.HoverCard(ui.HoverCardProps{ID: "example-" + item.side, Delay: new(100)}) {
+				@ui.HoverCardTrigger(ui.PartProps{}) {
+					@ui.Button(ui.ButtonProps{Variant: "outline"}) {
+						{ item.label }
+					}
+				}
+				@ui.HoverCardContent(ui.HoverCardContentProps{Side: item.side, Class: "w-48"}) {
+					<p class="text-sm font-medium">Delivery window</p>
+					<p class="text-sm text-muted-foreground">
+						Between 9:00 and 12:00.
+					</p>
+				}
+			}
+		}
+	</div>
+}
+```
+
 ### Imesogezwa kando ya kichochezi
 
 Mwisho wa kadi umejipanga na mwisho wa kiungo, kisha umesogezwa kwa px 8.
@@ -310,6 +543,30 @@ defmodule MyAppWeb.HoverCardPosition do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ hoverCardPosition() {
+	<div id="example" class="flex justify-center p-6 pt-40">
+		@ui.HoverCard(ui.HoverCardProps{ID: "hover-position"}) {
+			@ui.HoverCardTrigger(ui.PartProps{}) {
+				<a href="#arusha" class="text-sm font-medium underline underline-offset-4">
+					Branch in Arusha
+				</a>
+			}
+			@ui.HoverCardContent(ui.HoverCardContentProps{Side: "top", Align: "end", AlignOffset: 8, Class: "w-60"}) {
+				<p class="text-sm font-medium">Branch in Arusha</p>
+				<p class="text-sm text-muted-foreground">
+					Open from 08:00 to 17:00.
+				</p>
+			}
+		}
+	</div>
+}
 ```
 
 ### Ukubwa
@@ -359,6 +616,43 @@ defmodule MyAppWeb.HoverCardSizes do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ hoverCardSizes() {
+	{{
+		sizes := []struct{ size, name string }{
+			{"sm", "Small"},
+			{"default", "Medium"},
+			{"lg", "Large"},
+		}
+	}}
+	<div id="example" class="flex flex-wrap items-center gap-8 text-sm">
+		for _, s := range sizes {
+			@ui.HoverCard(ui.HoverCardProps{ID: "hover-card-size-" + s.size, Delay: new(100)}) {
+				@ui.HoverCardTrigger(ui.PartProps{}) {
+					<a
+						id={ "hover-card-size-" + s.size + "-link" }
+						href="#amani"
+						class="font-medium underline underline-offset-4"
+					>
+						{ s.name }
+					</a>
+				}
+				@ui.HoverCardContent(ui.HoverCardContentProps{Size: s.size}) {
+					<p class="font-semibold">{ "@amani" }</p>
+					<p class="text-muted-foreground">
+						Amani Mushi designs forms and writes about them.
+					</p>
+				}
+			}
+		}
+	</div>
+}
+```
+
 ### Kulia kwenda kushoto
 
 Ndani ya sehemu ya kulia kwenda kushoto, kadi na maandishi yake hufuata mwelekeo wa kusoma.
@@ -387,6 +681,28 @@ defmodule MyAppWeb.HoverCardRtl do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ hoverCardRTL() {
+	<div id="example" dir="rtl" lang="ar" class="flex justify-center p-16">
+		@ui.HoverCard(ui.HoverCardProps{ID: "example-card"}) {
+			@ui.HoverCardTrigger(ui.PartProps{}) {
+				@ui.Button(ui.ButtonProps{Variant: "link"}) {
+					مركز المساعدة
+				}
+			}
+			@ui.HoverCardContent(ui.HoverCardContentProps{Class: "w-64"}) {
+				<p class="text-sm font-semibold">مركز المساعدة</p>
+				<p class="text-sm text-muted-foreground">إجابات قصيرة عن الأسئلة الأكثر تكرارًا.</p>
+			}
+		}
+	</div>
+}
 ```
 
 ## Kuhusu
@@ -460,6 +776,51 @@ Kadi ya kuelea huongeza muhtasari tu. Skrini za kugusa hazina kuelea, na kisoma 
 | Nafasi | Sifa | Maelezo |
 | --- | --- | --- |
 | `inner_block` (Inahitajika) |  | maudhui ya kadi. |
+
+## Marejeo ya API (Go)
+
+### `ui.HoverCard`
+
+`HoverCard(p HoverCardProps)`
+
+HoverCard wraps a link trigger and its preview card.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `ID` | `string` | `id` ya kadi. Kipengele kinaibaki nayo; kifuniko huongeza alama. |
+| `Open` | `bool` | kama kadi iko wazi. Seva ndiyo inayoimiliki; ikibadilisha, hakuna tukio linalorudi. |
+| `OnOpenChange` | `moja.JS` | Kinachofanyika hapo, kama `moja.Post("/save")`. |
+| `Delay` | `*int` | milisekunde ambazo kiashiria hukaa juu ya kiungo, au kitovu hukaa juu yake, kabla kadi haijafunguka (700 kama shadcn). |
+| `CloseDelay` | `*int` | milisekunde kabla kadi haijafungwa baada ya kiashiria kuondoka kwenye kiungo na kadi. |
+| `Class` | `string` | madarasa ya ziada kwenye kifuniko, baada ya `inline-flex`. |
+| `Attrs` | `templ.Attributes` | Sifa za ziada za elementi, kama `hx-get`. |
+
+### `ui.HoverCardTrigger`
+
+`HoverCardTrigger(p PartProps)`
+
+HoverCardTrigger wraps the caller's link.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `Class` | `string` | madarasa ya ziada. |
+| `Attrs` | `templ.Attributes` | Sifa za ziada za elementi, kama `hx-get`. |
+
+### `ui.HoverCardContent`
+
+`HoverCardContent(p HoverCardContentProps)`
+
+HoverCardContent is the floating preview panel.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `Side` | `string` | ukingo wa kiungo ambapo hufunguka. Hugeukia upande mwingine pasipo nafasi. |
+| `Align` | `string` | jinsi inavyojipanga na kiungo kwenye ukingo huo. `start` na `end` hufuata `dir`. |
+| `SideOffset` | `*int` | pikseli kati ya kiungo na kadi. |
+| `AlignOffset` | `int` | huisogeza kando ya ukingo huo, kwa px. |
+| `Size` | `string` | upana na nafasi ya ndani: `sm` (13rem), `default` (16rem) au `lg` (20rem). |
+| `Class` | `string` | madarasa ya ziada. Yanaunganishwa na ya kadi, na yako yanashinda (`w-80`). |
+| `Attrs` | `templ.Attributes` | Sifa za ziada za elementi, kama `hx-get`. |
 
 ## Kibodi
 

@@ -1,0 +1,49 @@
+package main
+
+import (
+	"fmt"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+templ sheetScroll() {
+	<div id="example">
+		@ui.Sheet(ui.SheetProps{ID: "sheet-scroll"}) {
+			@ui.SheetTrigger(ui.SheetTriggerProps{For: "sheet-scroll", Variant: "outline"}) {
+				Read the terms
+			}
+			@ui.SheetContent(ui.SheetContentProps{For: "sheet-scroll"}) {
+				@ui.SheetHeader(ui.PartProps{}) {
+					@ui.SheetTitle(ui.SheetPartProps{For: "sheet-scroll"}) {
+						Terms of use
+					}
+					@ui.SheetDescription(ui.SheetPartProps{For: "sheet-scroll"}) {
+						The text scrolls; the title and the buttons stay.
+					}
+				}
+				<div id="sheet-scroll-body" tabindex="0" class="min-h-0 flex-1 overflow-y-auto px-4">
+					for n := range 12 {
+						<section class="mb-4">
+							<h3 class="mb-1 text-sm font-medium">{ fmt.Sprintf("Section %v", n+1) }</h3>
+							<p class="text-sm leading-relaxed text-muted-foreground">
+								Keep your account details correct and up to date. Tell us at once if someone else uses your account. We keep a record of changes so that you can see who did what and when.
+							</p>
+						</section>
+					}
+				</div>
+				@ui.SheetFooter(ui.PartProps{}) {
+					@ui.SheetClose(ui.SheetPartProps{For: "sheet-scroll", ID: "sheet-scroll-accept"}) {
+						@ui.Button(ui.ButtonProps{Class: "w-full"}) {
+							Accept
+						}
+					}
+					@ui.SheetClose(ui.SheetPartProps{For: "sheet-scroll"}) {
+						@ui.Button(ui.ButtonProps{Variant: "outline", Class: "w-full"}) {
+							Decline
+						}
+					}
+				}
+			}
+		}
+	</div>
+}

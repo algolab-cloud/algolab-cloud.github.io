@@ -1,0 +1,19 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ fieldTextarea() {
+	{{
+		msg := ui.FieldProps{
+			ID:          "field-textarea",
+			Name:        "field-textarea",
+			Label:       "What happened?",
+			Description: "A few sentences are enough.",
+		}
+	}}
+	<div id="example" class="grid w-full max-w-sm gap-6 p-6">
+		@ui.Field(msg) {
+			@ui.Textarea(ui.TextareaProps{Control: msg.Control(), Attrs: templ.Attributes{"rows": "4"}})
+		}
+	</div>
+}

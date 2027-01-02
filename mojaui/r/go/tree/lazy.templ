@@ -1,0 +1,72 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"context"
+	"fmt"
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openTreeLazy() Example { return &treeLazy{loaded: map[string]bool{}, failed: map[string]int{}} }
+
+type treeLazy struct {
+	loaded map[string]bool
+	failed map[string]int
+	asked  int
+}
+
+func (t *treeLazy) handle(e *Event) {
+	if e.Name == "load" {
+		value := e.get("value")
+		t.asked++
+		if value == "west" && t.failed[value] == 0 {
+			t.failed[value] = t.asked
+		} else {
+			t.loaded[value] = true
+			delete(t.failed, value)
+		}
+	}
+}
+
+func (t *treeLazy) items(ctx context.Context) []ui.TreeItem {
+	regions := []struct{ value, label string }{
+		{"north", "Northern region"},
+		{"south", "Southern region"},
+		{"west", "Western region"},
+	}
+	out := make([]ui.TreeItem, len(regions))
+	for i, r := range regions {
+		if t.loaded[r.value] {
+			villages := make([]ui.TreeItem, 3)
+			for n := 1; n <= 3; n++ {
+				villages[n-1] = ui.TreeItem{
+					Value: r.value + "-" + strconv.Itoa(n),
+					Label: fmt.Sprintf("Village %v", n),
+				}
+			}
+			out[i] = ui.TreeItem{Value: r.value, Label: r.label, Children: villages}
+		} else {
+			failed := ""
+			if n := t.failed[r.value]; n > 0 {
+				failed = strconv.Itoa(n)
+			}
+			out[i] = ui.TreeItem{Value: r.value, Label: r.label, Lazy: true, Failed: failed}
+		}
+	}
+	return out
+}
+
+templ (t *treeLazy) view() {
+	<div id="example" class="w-full max-w-xs">
+		@ui.Tree(ui.TreeProps{
+			Control: ui.Control{ID: "tree-lazy"},
+			Label:   "Regions",
+			Items:   t.items(ctx),
+			OnLoad:  moja.Post("load"),
+		})
+	</div>
+}

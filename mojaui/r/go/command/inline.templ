@@ -1,0 +1,67 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openCommandInline() Example { return &commandInline{} }
+
+type commandInline struct {
+	last string
+	runs int
+}
+
+func (c *commandInline) handle(e *Event) {
+	if e.Name == "run" {
+		c.last = e.get("value")
+		c.runs++
+	}
+}
+
+templ (c *commandInline) view() {
+	<div id="example" class="flex flex-col items-start gap-4 p-6">
+		@ui.Command(ui.CommandProps{
+			ID:       "inline",
+			OnSelect: moja.Post("run"),
+			Class:    "max-w-[450px] rounded-lg border shadow-md",
+		}) {
+			@ui.CommandInput(ui.CommandInputProps{For: "inline"})
+			@ui.CommandEmpty(ui.CommandPartProps{For: "inline"})
+			@ui.CommandList(ui.CommandPartProps{For: "inline"}) {
+				@ui.CommandGroup(ui.CommandGroupProps{For: "inline", Key: "suggestions", Heading: "Suggestions"}) {
+					@ui.CommandItem(ui.CommandItemProps{For: "inline", Value: "calendar", Icon: "calendar"}) {
+						Calendar
+					}
+					@ui.CommandItem(ui.CommandItemProps{For: "inline", Value: "search-emoji", Icon: "smile"}) {
+						Search Emoji
+					}
+					@ui.CommandItem(ui.CommandItemProps{For: "inline", Value: "calculator", Icon: "calculator"}) {
+						Calculator
+					}
+				}
+				@ui.CommandSeparator(ui.CommandSeparatorProps{For: "inline"})
+				@ui.CommandGroup(ui.CommandGroupProps{For: "inline", Key: "settings", Heading: "Settings"}) {
+					@ui.CommandItem(ui.CommandItemProps{For: "inline", Value: "profile", Icon: "user", Shortcut: "mod+p"}) {
+						Profile
+					}
+					@ui.CommandItem(ui.CommandItemProps{For: "inline", Value: "billing", Icon: "credit-card", Hint: "mod+b"}) {
+						Billing
+					}
+					@ui.CommandItem(ui.CommandItemProps{For: "inline", Value: "settings", Icon: "settings", Hint: "mod+s"}) {
+						Settings
+					}
+				}
+			}
+		}
+		<p class="text-sm text-muted-foreground">
+			Last command:
+			<span id="inline-last" class="font-medium text-foreground">{ c.last }</span>
+			<span id="inline-runs" class="sr-only">{ strconv.Itoa(c.runs) }</span>
+		</p>
+	</div>
+}

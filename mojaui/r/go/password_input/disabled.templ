@@ -1,0 +1,14 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ passwordInputDisabled() {
+	<div id="example" class="grid w-full max-w-sm gap-2">
+		@ui.Label(ui.LabelProps{For: "example-password"}) {
+			Password
+		}
+		@ui.PasswordInput(ui.PasswordInputProps{
+			Control: ui.Control{ID: "example-password", Name: "password", Value: "acacia", Disabled: true},
+		})
+	</div>
+}

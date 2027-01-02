@@ -1,0 +1,42 @@
+package main
+
+import (
+	"time"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+templ timelineAvatars() {
+	<div id="example" class="w-full max-w-md">
+		@ui.Timeline(ui.TimelineProps{ID: "timeline-avatars", Label: "Team activity"}) {
+			@ui.TimelineItem(ui.TimelineItemProps{
+				At:      time.Date(2026, 12, 22, 11, 20, 0, 0, time.UTC),
+				Today:   timelineToday,
+				Title:   "A colleague closed the ticket",
+				Avatar:  timelineAvatar("AM"),
+				Content: timelineText("The part was replaced and tested."),
+			})
+			@ui.TimelineItem(ui.TimelineItemProps{
+				At:      time.Date(2026, 12, 22, 8, 2, 0, 0, time.UTC),
+				Today:   timelineToday,
+				Title:   "A colleague added a note",
+				Avatar:  timelineAvatar("JK"),
+				Content: timelineText("Please call before visiting."),
+			})
+		}
+	</div>
+}
+
+var timelineToday = time.Date(2026, 12, 22, 0, 0, 0, 0, time.UTC)
+
+templ timelineText(s string) {
+	{ s }
+}
+
+templ timelineAvatar(initials string) {
+	@ui.Avatar(ui.AvatarProps{Size: "default"}) {
+		@ui.AvatarFallback(ui.PartProps{}) {
+			{ initials }
+		}
+	}
+}

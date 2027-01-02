@@ -1,0 +1,29 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ alertCustomColors() {
+	<div id="example" class="grid w-full max-w-xl gap-4 p-6">
+		@ui.Alert(ui.AlertProps{Variant: "success", Icon: ui.Icon(ui.IconProps{Name: "circle-check"})}) {
+			@ui.AlertTitle(ui.PartProps{Class: "line-clamp-none"}) {
+				Payment received
+			}
+			@ui.AlertDescription(ui.PartProps{}) {
+				TZS 45,000 is now on your account.
+			}
+		}
+		@ui.Alert(ui.AlertProps{Variant: "warning", Icon: ui.Icon(ui.IconProps{Name: "triangle-alert"})}) {
+			@ui.AlertTitle(ui.PartProps{Class: "line-clamp-none"}) {
+				Your trial ends in three days
+			}
+			@ui.AlertDescription(ui.PartProps{}) {
+				Add a way to pay to keep your numbers.
+			}
+		}
+		@ui.Alert(ui.AlertProps{Variant: "info", Icon: ui.Icon(ui.IconProps{Name: "info"})}) {
+			@ui.AlertTitle(ui.PartProps{Class: "line-clamp-none"}) {
+				Scheduled maintenance on Sunday
+			}
+		}
+	</div>
+}

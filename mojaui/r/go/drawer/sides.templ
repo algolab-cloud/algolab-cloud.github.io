@@ -1,0 +1,53 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ drawerSides() {
+	{{
+		sides := []struct{ side, label string }{
+			{"top", "Top"},
+			{"end", "End"},
+			{"bottom", "Bottom"},
+			{"start", "Start"},
+		}
+		hours := []struct{ days, hours string }{
+			{"Monday to Friday", "08:00–18:00"},
+			{"Saturday", "09:00–14:00"},
+			{"Sunday", "Closed"},
+		}
+	}}
+	<div id="example" class="flex flex-wrap justify-center gap-2 p-6">
+		for _, s := range sides {
+			@ui.Drawer(ui.DrawerProps{ID: "drawer-side-" + s.side, Side: s.side}) {
+				@ui.DrawerTrigger(ui.DrawerTriggerProps{For: "drawer-side-" + s.side, Variant: "outline"}) {
+					{ s.label }
+				}
+				@ui.DrawerContent(ui.DrawerContentProps{For: "drawer-side-" + s.side}) {
+					@ui.DrawerHeader(ui.PartProps{}) {
+						@ui.DrawerTitle(ui.DrawerPartProps{For: "drawer-side-" + s.side}) {
+							Opening hours
+						}
+						@ui.DrawerDescription(ui.DrawerPartProps{For: "drawer-side-" + s.side}) {
+							When someone answers the phone.
+						}
+					}
+					<dl class="grid gap-3 overflow-y-auto p-4 text-sm">
+						for _, h := range hours {
+							<div class="flex justify-between gap-4">
+								<dt class="text-muted-foreground">{ h.days }</dt>
+								<dd class="tabular-nums">{ h.hours }</dd>
+							</div>
+						}
+					</dl>
+					@ui.DrawerFooter(ui.PartProps{}) {
+						@ui.DrawerClose(ui.DrawerPartProps{For: "drawer-side-" + s.side}) {
+							@ui.Button(ui.ButtonProps{Variant: "outline", Class: "w-full"}) {
+								Close
+							}
+						}
+					}
+				}
+			}
+		}
+	</div>
+}

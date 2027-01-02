@@ -1,0 +1,14 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ buttonOutline() {
+	<div id="example" class="flex flex-wrap items-center justify-center gap-3 p-6">
+		@ui.Button(ui.ButtonProps{Variant: "outline"}) {
+			Export
+		}
+		@ui.Button(ui.ButtonProps{Variant: "outline", Disabled: true}) {
+			Disabled
+		}
+	</div>
+}

@@ -1,0 +1,20 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ calendarMinMax() {
+	<div id="example" class="flex flex-col items-start gap-4 p-6">
+		<p id="calendar-bounds-hint" class="max-w-sm text-sm text-muted-foreground">
+			Only dates from October 5 to November 20 can be chosen; weekend bookings on October 17 and 18 are full.
+		</p>
+		@ui.Calendar(ui.CalendarProps{
+			ID:          "calendar-bounds",
+			Value:       "2026-10-16",
+			Min:         "2026-10-05",
+			Max:         "2026-11-20",
+			Unavailable: []string{"2026-10-17", "2026-10-18"},
+			Attrs:       templ.Attributes{"aria-describedby": "calendar-bounds-hint"},
+			Class:       "rounded-md border shadow-sm",
+		})
+	</div>
+}

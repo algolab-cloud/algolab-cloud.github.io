@@ -1,0 +1,76 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ tabsBasic() {
+	<div id="example" class="flex w-full max-w-sm flex-col gap-6">
+		@ui.Tabs(ui.TabsProps{ID: "tabs-basic", Value: "account"}) {
+			@ui.TabsList(ui.TabsListProps{For: "tabs-basic", Label: "Account settings"}) {
+				@ui.TabsTrigger(ui.TabsTriggerProps{For: "tabs-basic", Value: "account"}) {
+					Account
+				}
+				@ui.TabsTrigger(ui.TabsTriggerProps{For: "tabs-basic", Value: "password"}) {
+					Password
+				}
+			}
+			@ui.TabsContent(ui.TabsContentProps{For: "tabs-basic", Value: "account", Selected: true}) {
+				<div class="flex flex-col gap-6 rounded-xl border bg-card py-6 text-card-foreground shadow-sm">
+					<div class="grid gap-1.5 px-6">
+						<h3 class="leading-none font-semibold">Account</h3>
+						<p class="text-sm text-muted-foreground">
+							Make changes to your account here. Click save when you're done.
+						</p>
+					</div>
+					<div class="grid gap-6 px-6">
+						<div class="grid gap-3">
+							@ui.Label(ui.LabelProps{For: "tabs-basic-name"}) {
+								Name
+							}
+							@ui.Input(ui.InputProps{Control: ui.Control{ID: "tabs-basic-name", Name: "name"}})
+						</div>
+						<div class="grid gap-3">
+							@ui.Label(ui.LabelProps{For: "tabs-basic-username"}) {
+								Username
+							}
+							@ui.Input(ui.InputProps{Control: ui.Control{ID: "tabs-basic-username", Name: "username"}})
+						</div>
+					</div>
+					<div class="flex items-center px-6">
+						@ui.Button(ui.ButtonProps{}) {
+							Save changes
+						}
+					</div>
+				</div>
+			}
+			@ui.TabsContent(ui.TabsContentProps{For: "tabs-basic", Value: "password"}) {
+				<div class="flex flex-col gap-6 rounded-xl border bg-card py-6 text-card-foreground shadow-sm">
+					<div class="grid gap-1.5 px-6">
+						<h3 class="leading-none font-semibold">Password</h3>
+						<p class="text-sm text-muted-foreground">
+							Change your password here. After saving, you'll be logged out.
+						</p>
+					</div>
+					<div class="grid gap-6 px-6">
+						<div class="grid gap-3">
+							@ui.Label(ui.LabelProps{For: "tabs-basic-current"}) {
+								Current password
+							}
+							@ui.Input(ui.InputProps{Control: ui.Control{ID: "tabs-basic-current", Name: "current"}, Type: "password"})
+						</div>
+						<div class="grid gap-3">
+							@ui.Label(ui.LabelProps{For: "tabs-basic-new"}) {
+								New password
+							}
+							@ui.Input(ui.InputProps{Control: ui.Control{ID: "tabs-basic-new", Name: "new"}, Type: "password"})
+						</div>
+					</div>
+					<div class="flex items-center px-6">
+						@ui.Button(ui.ButtonProps{}) {
+							Save password
+						}
+					</div>
+				</div>
+			}
+		}
+	</div>
+}

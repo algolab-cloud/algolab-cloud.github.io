@@ -1,0 +1,17 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ checkboxRtl() {
+	{{
+		remember := ui.FieldProps{
+			ID: "checkbox-rtl", Name: "checkbox-rtl", Orientation: "horizontal",
+			Label: "Remember me", Description: "Stay signed in on this device.",
+		}
+	}}
+	<div id="example" dir="rtl" class="w-full max-w-sm p-6">
+		@ui.Field(remember) {
+			@ui.Checkbox(ui.CheckboxProps{Control: remember.Control()})
+		}
+	</div>
+}

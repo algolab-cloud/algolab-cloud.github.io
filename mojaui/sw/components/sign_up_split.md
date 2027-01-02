@@ -71,10 +71,97 @@ defmodule MyAppWeb.SignUpSplitBasic do
 end
 ```
 
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"context"
+	"fmt"
+	"net/url"
+	"unicode/utf8"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openSignUpSplitBasic() Example { return &signUpSplitBasic{} }
+
+type signUpSplitBasic struct {
+	name      string
+	email     string
+	password  string
+	form      url.Values
+	submitted bool
+	done      bool
+}
+
+func (s *signUpSplitBasic) passwordErrors(ctx context.Context) []string {
+	if !s.submitted && !moja.Used(s.form, "joined[password]") {
+		return nil
+	}
+	if utf8.RuneCountInString(s.password) < 8 {
+		return []string{fmt.Sprintf("should be at least %v character(s)", 8)}
+	}
+	return nil
+}
+
+func (s *signUpSplitBasic) handle(e *Event) {
+	s.form = e.Form
+	s.name = e.get("joined[name]")
+	s.email = e.get("joined[email]")
+	s.password = e.get("joined[password]")
+	if e.Name == "create" {
+		s.submitted = true
+		s.done = utf8.RuneCountInString(s.password) >= 8
+	} else {
+		s.done = false
+	}
+}
+
+templ (s *signUpSplitBasic) view() {
+	<div id="example" class="w-full">
+		@ui.SignUpSplit(ui.SignUpSplitProps{
+			ID:           "example-block",
+			Class:        "min-h-144",
+			FormName:     "joined",
+			Name:         ui.SignInSimpleField{Value: s.name},
+			Email:        ui.SignInSimpleField{Value: s.email},
+			Password:     ui.SignInSimpleField{Value: s.password, Errors: s.passwordErrors(ctx)},
+			OnChange:     moja.Post("check"),
+			OnSubmit:     moja.Post("create"),
+			PasswordHint: "At least 8 characters.",
+			Aside:        signUpSplitAsideMessage(),
+		})
+		if s.done {
+			<p id="example-done" role="status" class="mt-4 text-center text-sm font-medium">
+				That is where the host makes the account.
+			</p>
+		}
+	</div>
+}
+
+templ signUpSplitAsideMessage() {
+	<p class="text-2xl font-semibold tracking-tight">
+		Invoices, quotes and receipts in one place.
+	</p>
+	<p class="text-sm text-muted-foreground">
+		See what is paid and what is still owed.
+	</p>
+}
+```
+
 ## Usakinishaji
 
 ```bash
 mix moja_ui.add sign_up_split
+```
+
+Go:
+
+```bash
+go get github.com/algolab-cloud/mojaui/go@main
 ```
 
 ## Mifano
@@ -162,6 +249,103 @@ defmodule MyAppWeb.SignUpSplitPoints do
 end
 ```
 
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"context"
+	"fmt"
+	"net/url"
+	"unicode/utf8"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openSignUpSplitPoints() Example { return &signUpSplitPoints{} }
+
+type signUpSplitPoints struct {
+	name      string
+	email     string
+	password  string
+	terms     bool
+	form      url.Values
+	submitted bool
+	done      bool
+}
+
+func (s *signUpSplitPoints) fieldErrors(ctx context.Context) (pwErr, termsErr []string) {
+	if (s.submitted || moja.Used(s.form, "points[password]")) && utf8.RuneCountInString(s.password) < 8 {
+		pwErr = []string{fmt.Sprintf("should be at least %v character(s)", 8)}
+	}
+	if (s.submitted || moja.Used(s.form, "points[terms]")) && !s.terms {
+		termsErr = []string{"Tick this box to go on."}
+	}
+	return pwErr, termsErr
+}
+
+func (s *signUpSplitPoints) handle(e *Event) {
+	s.form = e.Form
+	s.name = e.get("points[name]")
+	s.email = e.get("points[email]")
+	s.password = e.get("points[password]")
+	s.terms = e.get("points[terms]") == "true"
+	if e.Name == "create" {
+		s.submitted = true
+		s.done = utf8.RuneCountInString(s.password) >= 8 && s.terms
+	} else {
+		s.done = false
+	}
+}
+
+templ (s *signUpSplitPoints) view() {
+	{{ pwErr, termsErr := s.fieldErrors(ctx) }}
+	<div id="example" class="w-full">
+		@ui.SignUpSplit(ui.SignUpSplitProps{
+			ID:           "example-block",
+			Class:        "min-h-144",
+			AsideSide:    "end",
+			FormName:     "points",
+			Name:         ui.SignInSimpleField{Value: s.name},
+			Email:        ui.SignInSimpleField{Value: s.email},
+			Password:     ui.SignInSimpleField{Value: s.password, Errors: pwErr},
+			TermsField:   ui.SignInSimpleField{Errors: termsErr},
+			TermsChecked: s.terms,
+			OnChange:     moja.Post("check"),
+			OnSubmit:     moja.Post("create"),
+			PasswordHint: "At least 8 characters.",
+			Terms:        "I accept the terms of use",
+			Aside:        signUpSplitPointsAside(),
+		})
+		if s.done {
+			<p id="example-done" role="status" class="mt-4 text-center text-sm font-medium">
+				That is where the host makes the account.
+			</p>
+		}
+	</div>
+}
+
+templ signUpSplitPointsAside() {
+	{{
+		points := []string{
+			"Send an invoice in a minute",
+			"Remind late payers",
+			"Works on a phone",
+		}
+	}}
+	<ul class="space-y-3 text-sm">
+		for _, point := range points {
+			<li class="flex items-center gap-3">
+				@ui.Icon(ui.IconProps{Name: "check"})
+				{ point }
+			</li>
+		}
+	</ul>
+}
+```
+
 ### Picha na fomu
 
 ```elixir
@@ -237,6 +421,91 @@ defmodule MyAppWeb.SignUpSplitPicture do
 end
 ```
 
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"context"
+	"fmt"
+	"net/url"
+	"unicode/utf8"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openSignUpSplitPicture() Example { return &signUpSplitPicture{} }
+
+type signUpSplitPicture struct {
+	name      string
+	email     string
+	password  string
+	form      url.Values
+	submitted bool
+	done      bool
+}
+
+func (s *signUpSplitPicture) passwordErrors(ctx context.Context) []string {
+	if !s.submitted && !moja.Used(s.form, "pictured[password]") {
+		return nil
+	}
+	if utf8.RuneCountInString(s.password) < 8 {
+		return []string{fmt.Sprintf("should be at least %v character(s)", 8)}
+	}
+	return nil
+}
+
+func (s *signUpSplitPicture) handle(e *Event) {
+	s.form = e.Form
+	s.name = e.get("pictured[name]")
+	s.email = e.get("pictured[email]")
+	s.password = e.get("pictured[password]")
+	if e.Name == "create" {
+		s.submitted = true
+		s.done = utf8.RuneCountInString(s.password) >= 8
+	} else {
+		s.done = false
+	}
+}
+
+templ (s *signUpSplitPicture) view() {
+	<div id="example" class="w-full">
+		@ui.SignUpSplit(ui.SignUpSplitProps{
+			ID:       "example-block",
+			Class:    "min-h-144",
+			FormName: "pictured",
+			Name:     ui.SignInSimpleField{Value: s.name},
+			Email:    ui.SignInSimpleField{Value: s.email},
+			Password: ui.SignInSimpleField{Value: s.password, Errors: s.passwordErrors(ctx)},
+			OnChange: moja.Post("check"),
+			OnSubmit: moja.Post("create"),
+			Aside:    signUpSplitPictureSVG(),
+		})
+		if s.done {
+			<p id="example-done" role="status" class="mt-4 text-center text-sm font-medium">
+				That is where the host makes the account.
+			</p>
+		}
+	</div>
+}
+
+templ signUpSplitPictureSVG() {
+	<svg
+		viewBox="0 0 400 600"
+		preserveAspectRatio="xMidYMid slice"
+		aria-hidden="true"
+		class="absolute inset-0 size-full"
+	>
+		<circle cx="290" cy="150" r="60" class="fill-chart-4"></circle>
+		<path d="M0 420 L120 260 L230 420 Z" class="fill-chart-2"></path>
+		<path d="M80 440 L250 230 L420 440 Z" class="fill-chart-3"></path>
+		<path d="M0 400 Q100 370 200 410 T400 390 V600 H0 Z" class="fill-chart-1"></path>
+	</svg>
+}
+```
+
 ## Kuhusu
 
 Sehemu tayari. Fomu ni `sign_up_simple`, na sifa zake zote na matukio; nusu mbili ni zile za `sign_in_split`, `:aside` ikiwa ya kwanza. Haiundi chochote.
@@ -284,6 +553,56 @@ Chini ya 48rem kuna safu moja, na `:aside` inafichwa. Inajaza urefu wa skrini; `
 | `logo` |  | alama juu ya kichwa. |
 | `providers` |  | njia nyingine za kujisajili, chini ya fomu, baada ya "au". |
 | `footer` |  | mstari wa mwisho, kama kiungo cha kuingia. |
+
+## Marejeo ya API (Go)
+
+### `ui.SignUpSplit`
+
+`SignUpSplit(p SignUpSplitProps)`
+
+SignUpSplit renders a sign-up form in one half and an optional aside in the other.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `ID` | `string` | vitambulisho vya sehemu zake vinatokana nayo. |
+| `FormName` | `string` |  |
+| `Name` | `SignInSimpleField` |  |
+| `Email` | `SignInSimpleField` |  |
+| `Password` | `SignInSimpleField` |  |
+| `TermsField` | `SignInSimpleField` |  |
+| `TermsChecked` | `bool` |  |
+| `OnSubmit` | `moja.JS` | OnSubmit or Action is required. |
+| `OnChange` | `moja.JS` | Kinachofanyika hapo, kama `moja.Post("/save")`. |
+| `Action` | `string` | ambako kivinjari kinatuma fomu. |
+| `TriggerAction` | `bool` |  |
+| `Error` | `string` | kilichoharibika kwa jaribio zima. |
+| `Loading` | `bool` | kitufe kinaonyesha kwamba mfumo unafanya kazi. |
+| `Disabled` | `bool` | inazima fomu nzima. |
+| `Title` | `string` | chaguo-msingi ni "Fungua akaunti". |
+| `Description` | `string` | mstari chini ya kichwa. |
+| `SubmitLabel` | `string` | chaguo-msingi ni "Fungua akaunti". |
+| `HideName` | `bool` |  |
+| `PasswordHint` | `string` | sheria za nenosiri, chini ya sehemu yake. |
+| `Terms` | `string` | maneno kando ya kisanduku ambacho mtu lazima akiweke alama. Bila yake hakuna kisanduku. |
+| `TermsHref` | `string` | mahali masharti yanaposomwa. |
+| `AsideSide` | `string` | "start" (default) or "end". |
+| `Aside` | `templ.Component` | picha au maneno machache kando ya fomu. Hufichwa pale sehemu ni nyembamba kuliko 48rem. |
+| `Logo` | `templ.Component` | alama juu ya kichwa. |
+| `Providers` | `templ.Component` | njia nyingine za kujisajili, chini ya fomu, baada ya "au". |
+| `Footer` | `templ.Component` | mstari wa mwisho, kama kiungo cha kuingia. |
+| `Class` | `string` | madarasa ya ziada, yanaunganishwa mwisho. |
+| `Attrs` | `templ.Attributes` | Sifa za ziada za elementi, kama `hx-get`. |
+
+### `ui.SignInSimpleField`
+
+SignInSimpleField holds one field's value, validation errors, and optional id/name overrides.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `ID` | `string` | Id ya elementi. |
+| `Name` | `string` |  |
+| `Value` | `string` |  |
+| `Errors` | `[]string` |  |
 
 ## Kibodi
 

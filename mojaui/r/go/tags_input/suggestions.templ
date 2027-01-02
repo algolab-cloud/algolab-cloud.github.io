@@ -1,0 +1,54 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"context"
+	"strings"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openTagsInputSuggestions() Example { return &tagsInputSuggestions{} }
+
+type tagsInputSuggestions struct {
+	typed string
+}
+
+func (t *tagsInputSuggestions) handle(e *Event) {
+	if e.Name == "search" {
+		t.typed = e.get("q")
+	}
+}
+
+templ (t *tagsInputSuggestions) view() {
+	<div id="example" class="grid w-full max-w-sm gap-2">
+		@ui.Label(ui.LabelProps{For: "example-crops"}) {
+			Crops
+		}
+		@ui.TagsInput(ui.TagsInputProps{
+			Control:     ui.Control{ID: "example-crops", Name: "crops"},
+			Suggestions: tagsInputFilterCrops(ctx, t.typed),
+			OnSearch:    moja.Post("search"),
+		})
+	</div>
+}
+
+func tagsInputFilterCrops(ctx context.Context, query string) []string {
+	all := []string{
+		"Maize",
+		"Rice",
+		"Beans",
+		"Cassava",
+		"Bananas",
+	}
+	q := strings.ToLower(query)
+	var out []string
+	for _, crop := range all {
+		if strings.Contains(strings.ToLower(crop), q) {
+			out = append(out, crop)
+		}
+	}
+	return out
+}

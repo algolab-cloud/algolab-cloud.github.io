@@ -1,0 +1,162 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"fmt"
+	"slices"
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openKanbanColumns() Example { return newKanbanColumns() }
+
+func newKanbanColumns() *kanbanColumns {
+	makeCards := func(nums ...int) []kanbanExCard {
+		out := make([]kanbanExCard, 0, len(nums))
+		for _, n := range nums {
+			out = append(out, kanbanExCard{value: strconv.Itoa(n), num: n})
+		}
+		return out
+	}
+	return &kanbanColumns{
+		next: 6,
+		cols: []kanbanExCol{
+			{value: "new", label: "New", tone: "chart-1", cards: makeCards(1, 2)},
+			{value: "called", label: "Called", tone: "chart-2", cards: makeCards(3)},
+			{value: "quoted", label: "Quoted", tone: "chart-3", cards: makeCards(4)},
+			{value: "lost", label: "Lost", tone: "muted", collapsed: true, cards: makeCards(5)},
+		},
+	}
+}
+
+type kanbanExCard struct {
+	value  string
+	label  string // the text in English
+	num    int    // when > 0, label is formatted with number
+	who    string
+	urgent string
+	sum    int
+	start  int
+	paid   bool
+}
+
+type kanbanExCol struct {
+	value     string
+	label     string
+	tone      string
+	limit     *int
+	collapsed bool
+	cards     []kanbanExCard
+}
+
+func kanbanMoveCard(cols []kanbanExCol, item, to string, index int) {
+	var found *kanbanExCard
+	toIdx := -1
+	for i := range cols {
+		if cols[i].value == to {
+			toIdx = i
+		}
+		for j := range cols[i].cards {
+			if cols[i].cards[j].value == item {
+				c := cols[i].cards[j]
+				found = &c
+			}
+		}
+	}
+	if found == nil || toIdx < 0 {
+		return
+	}
+	for i := range cols {
+		cols[i].cards = slices.DeleteFunc(cols[i].cards, func(c kanbanExCard) bool { return c.value == item })
+	}
+	idx := max(index, 0)
+	if idx > len(cols[toIdx].cards) {
+		idx = len(cols[toIdx].cards)
+	}
+	cols[toIdx].cards = slices.Insert(cols[toIdx].cards, idx, *found)
+}
+
+type kanbanColumns struct {
+	cols []kanbanExCol
+	next int
+}
+
+func (k *kanbanColumns) handle(e *Event) {
+	switch e.Name {
+	case "move":
+		kanbanMoveCard(k.cols, e.get("item"), e.get("to"), e.int("index"))
+	case "move_column":
+		k.cols = ui.SortableReorder(k.cols, e.all("value"), func(c kanbanExCol) string { return c.value })
+	case "fold":
+		val := e.get("value")
+		open := e.get("open") == "true"
+		for i := range k.cols {
+			if k.cols[i].value == val {
+				k.cols[i].collapsed = !open
+			}
+		}
+	case "add":
+		val := e.get("column")
+		for i := range k.cols {
+			if k.cols[i].value == val {
+				k.cols[i].cards = append(k.cols[i].cards, kanbanExCard{value: strconv.Itoa(k.next), num: k.next})
+				k.next++
+			}
+		}
+	}
+}
+
+templ kanbanText(s string) {
+	{ s }
+}
+
+templ kanbanColumnsAction(colValue, colLabel string) {
+	@ui.Button(ui.ButtonProps{
+		Variant: "ghost",
+		Size:    "icon-sm",
+		Label:   fmt.Sprintf("Add to %v", colLabel),
+		Attrs:   moja.Attrs(moja.OnClick(moja.Post("add")), templ.Attributes{"phx-value-column": colValue}),
+	}) {
+		@ui.Icon(ui.IconProps{Name: "plus"})
+	}
+}
+
+templ (k *kanbanColumns) view() {
+	{{
+		cols := make([]ui.KanbanColumn, 0, len(k.cols))
+		for _, c := range k.cols {
+			colLabel := c.label
+			cards := make([]ui.KanbanCard, 0, len(c.cards))
+			for _, card := range c.cards {
+				lbl := fmt.Sprintf("Customer %v", card.num)
+				cards = append(cards, ui.KanbanCard{
+					Value:   card.value,
+					Label:   lbl,
+					Content: kanbanText(lbl),
+				})
+			}
+			cols = append(cols, ui.KanbanColumn{
+				Value:     c.value,
+				Label:     colLabel,
+				Tone:      c.tone,
+				Collapsed: c.collapsed,
+				Cards:     cards,
+				Action:    kanbanColumnsAction(c.value, colLabel),
+			})
+		}
+	}}
+	<div id="example" class="w-full">
+		@ui.Kanban(ui.KanbanProps{
+			ID:             "sales",
+			Label:          "Customers",
+			Columns:        cols,
+			ColumnWidth:    "sm",
+			OnChange:       moja.Post("move"),
+			OnColumnChange: moja.Post("move_column"),
+			OnOpenChange:   moja.Post("fold"),
+		})
+	</div>
+}

@@ -1,0 +1,24 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ radioGroupInvalid() {
+	{{
+		pay := ui.FieldProps{
+			ID: "example-pay", Label: "Payment",
+			Errors: []string{"Choose how to pay."},
+		}
+	}}
+	<div id="example" class="w-full max-w-sm">
+		@ui.Field(pay) {
+			@ui.RadioGroup(ui.RadioGroupProps{
+				Control: pay.Control(),
+				Attrs:   templ.Attributes{"aria-labelledby": pay.ID + "-label"},
+				Items: []ui.RadioGroupOption{
+					{Value: "cash", Label: "Cash on delivery"},
+					{Value: "mobile", Label: "Mobile money"},
+				},
+			})
+		}
+	</div>
+}

@@ -1,0 +1,68 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"context"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openFilterBuilderOptions() Example {
+	return &filterBuilderOptions{
+		filter: ui.FilterState{
+			Match: "all",
+			Filters: []ui.FilterRule{
+				{Field: "task", Operator: "contains", Value: "roof"},
+				{Field: "done", Operator: "is", Value: "false"},
+			},
+		},
+	}
+}
+
+type filterBuilderOptions struct{ filter ui.FilterState }
+
+func (f *filterBuilderOptions) handle(e *Event) {
+	if e.Name == "filter" {
+		f.filter = ui.CastFilters(filterBuilderEventState(e), filterBuilderOptionFields(e.ctx))
+	}
+}
+
+templ (f *filterBuilderOptions) view() {
+	{{ fields := filterBuilderOptionFields(ctx) }}
+	<div id="example" class="grid w-full max-w-2xl gap-6">
+		@ui.FilterBuilder(ui.FilterBuilderProps{
+			ID:           "tasks-small",
+			Fields:       fields,
+			Value:        f.filter,
+			OnChange:     moja.Post("filter"),
+			Size:         "sm",
+			HideMatch:    true,
+			NotClearable: true,
+			AddText:      "Narrow down",
+			Label:        "Small",
+		})
+		@ui.FilterBuilder(ui.FilterBuilderProps{
+			ID:       "tasks-off",
+			Fields:   fields,
+			Value:    f.filter,
+			OnChange: moja.Post("filter"),
+			Disabled: true,
+			Label:    "Disabled",
+		})
+	</div>
+}
+
+func filterBuilderEventState(e *Event) ui.FilterState {
+	var rules []ui.FilterRule
+	_ = e.json("filters", &rules)
+	return ui.FilterState{Match: e.get("match"), Filters: rules}
+}
+
+func filterBuilderOptionFields(ctx context.Context) []ui.FilterField {
+	return []ui.FilterField{
+		{ID: "task", Label: "Task", Type: "text", Operators: []string{"contains"}},
+		{ID: "done", Label: "Finished", Type: "boolean"},
+	}
+}

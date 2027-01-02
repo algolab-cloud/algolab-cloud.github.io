@@ -1,0 +1,138 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"context"
+	"fmt"
+	"net/url"
+	"unicode/utf8"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openFormSettings() Example { return &formSettings{notifications: "true", volume: "40"} }
+
+type formSettings struct {
+	username, bio, notifications, volume string
+	saved                                string
+	form                                 url.Values
+	submitted                            bool
+}
+
+func (f *formSettings) handle(e *Event) {
+	f.username = e.get("settings[username]")
+	f.bio = e.get("settings[bio]")
+	f.notifications = e.get("settings[notifications]")
+	f.volume = e.get("settings[volume]")
+	f.form = e.Form
+	switch e.Name {
+	case "validate":
+		f.submitted = false
+		f.saved = ""
+	case "save":
+		f.submitted = true
+		if len(f.errors(e.ctx, true)) == 0 {
+			f.saved = f.username
+			f.submitted = false
+		} else {
+			f.saved = ""
+		}
+	}
+}
+
+func (f *formSettings) errors(ctx context.Context, all bool) map[string][]string {
+	errs := map[string][]string{}
+	used := func(name string) bool { return all || f.submitted || moja.Used(f.form, name) }
+	if used("settings[username]") {
+		if f.username == "" {
+			errs["username"] = []string{"can't be blank"}
+		} else if utf8.RuneCountInString(f.username) < 3 {
+			errs["username"] = []string{fmt.Sprintf("should be at least %v character(s)", 3)}
+		}
+	}
+	if used("settings[bio]") && f.bio != "" && utf8.RuneCountInString(f.bio) > 160 {
+		errs["bio"] = []string{"Keep the bio under 160 characters."}
+	}
+	return errs
+}
+
+templ (f *formSettings) view() {
+	{{
+		errs := f.errors(ctx, false)
+		username := ui.FieldProps{
+			ID: "settings_username", Name: "settings[username]", Value: f.username,
+			Label:       "Username",
+			Description: "This is your public name. You can change it later.",
+			Errors:      errs["username"],
+		}
+		bio := ui.FieldProps{
+			ID: "settings_bio", Name: "settings[bio]", Value: f.bio,
+			Label:       "Bio",
+			Description: "A few words about you.",
+			Errors:      errs["bio"],
+		}
+		notifications := ui.FieldProps{
+			ID: "settings_notifications", Name: "settings[notifications]", Value: f.notifications,
+			Orientation: "horizontal",
+			Label:       "Notifications",
+			Description: "Get an email when someone signs in.",
+		}
+		volume := ui.FieldProps{
+			ID: "settings_volume", Name: "settings[volume]", Value: f.volume,
+			Label:       "Volume",
+			Description: "How loud the alarm rings.",
+		}
+	}}
+	<div id="example" class="w-full max-w-xl">
+		<form
+			id="example-form"
+			{ moja.On("change", moja.Post("validate"))... }
+			{ moja.On("submit", moja.Post("save"))... }
+			class="grid gap-6"
+		>
+			@ui.Field(username) {
+				@ui.InputGroup(ui.InputGroupProps{}) {
+					@ui.InputGroupAddon(ui.InputGroupAddonProps{}) {
+						@ui.InputGroupText(ui.PartProps{}) {
+							{ "@" }
+						}
+					}
+					@ui.InputGroupInput(ui.InputGroupInputProps{
+						Control: username.Control(),
+						Attrs:   templ.Attributes{"autocomplete": "username"},
+					})
+				}
+			}
+			@ui.Field(bio) {
+				@ui.Textarea(ui.TextareaProps{
+					Control: bio.Control(),
+					Attrs: templ.Attributes{
+						"rows":        "4",
+						"placeholder": "Tell us about yourself.",
+					},
+				})
+			}
+			@ui.Field(notifications) {
+				@ui.Switch(ui.SwitchProps{Control: notifications.Control()})
+			}
+			@ui.Field(volume) {
+				<div class="grid gap-2">
+					@ui.Slider(ui.SliderProps{Control: volume.Control(), Min: new(0.0), Max: new(100.0), Step: 1})
+					<output for={ volume.ID } class="text-sm text-muted-foreground tabular-nums">
+						{ f.volume }
+					</output>
+				</div>
+			}
+			@ui.Button(ui.ButtonProps{Type: "submit"}) {
+				Save settings
+			}
+			if f.saved != "" {
+				<p id="settings-saved" role="status" class="text-sm text-muted-foreground">
+					{ fmt.Sprintf("Settings saved for %v.", f.saved) }
+				</p>
+			}
+		</form>
+	</div>
+}

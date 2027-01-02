@@ -26,10 +26,39 @@ defmodule MyAppWeb.SwitchDescription do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ switchDescription() {
+	<div id="example" class="flex w-full max-w-sm items-start justify-between gap-4">
+		<div class="grid gap-1">
+			@ui.Label(ui.LabelProps{For: "example-sms"}) {
+				Text message alerts
+			}
+			<p id="example-help" class="text-sm text-muted-foreground">
+				We tell you when a call is missed.
+			</p>
+		</div>
+		@ui.Switch(ui.SwitchProps{
+			Control: ui.Control{ID: "example-sms", Name: "sms", DescribedBy: "example-help"},
+			Checked: true,
+		})
+	</div>
+}
+```
+
 ## Usakinishaji
 
 ```bash
 mix moja_ui.add switch
+```
+
+Go:
+
+```bash
+go get github.com/algolab-cloud/mojaui/go@main
 ```
 
 ## Matumizi
@@ -74,6 +103,32 @@ defmodule MyAppWeb.SwitchBasic do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ switchBasic() {
+	<div id="example" class="flex w-full max-w-sm items-center gap-6">
+		@ui.Switch(ui.SwitchProps{
+			Control: ui.Control{ID: "example-off", Name: "off"},
+			Attrs:   templ.Attributes{"aria-label": "Airplane mode"},
+		})
+		@ui.Switch(ui.SwitchProps{
+			Control: ui.Control{ID: "example-on", Name: "on"},
+			Checked: true,
+			Attrs:   templ.Attributes{"aria-label": "Wi-Fi"},
+		})
+		@ui.Switch(ui.SwitchProps{
+			Control: ui.Control{ID: "example-small", Name: "small"},
+			Size:    "sm",
+			Checked: true,
+			Attrs:   templ.Attributes{"aria-label": "Bluetooth"},
+		})
+	</div>
+}
+```
+
 ### Pamoja na lebo
 
 Swichi na maneno yanayoitaja.
@@ -112,6 +167,37 @@ defmodule MyAppWeb.SwitchWithLabel do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ switchWithLabel() {
+	<div id="example" class="grid w-full max-w-sm gap-6">
+		<div class="flex items-center gap-3">
+			@ui.Switch(ui.SwitchProps{Control: ui.Control{ID: "example-airplane", Name: "airplane"}})
+			@ui.Label(ui.LabelProps{For: "example-airplane"}) {
+				Airplane mode
+			}
+		</div>
+		<div class="flex items-center justify-between gap-4 rounded-lg border p-4">
+			<div class="grid gap-1.5">
+				@ui.Label(ui.LabelProps{For: "example-emails"}) {
+					Marketing emails
+				}
+				<p id="example-emails-description" class="text-sm text-muted-foreground">
+					Receive news about new features.
+				</p>
+			</div>
+			@ui.Switch(ui.SwitchProps{
+				Control: ui.Control{ID: "example-emails", Name: "emails", DescribedBy: "example-emails-description"},
+				Checked: true,
+			})
+		</div>
+	</div>
+}
 ```
 
 ### Kadi za kuchagua
@@ -153,6 +239,41 @@ defmodule MyAppWeb.SwitchChoiceCard do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ switchChoiceCard() {
+	{{
+		items := []struct {
+			key, name, note string
+			on              bool
+		}{
+			{"calls", "Record calls", "Callers are told first.", false},
+			{"hours", "Office hours only", "Ring outside hours is off.", true},
+		}
+	}}
+	<div id="example" class="grid w-full max-w-sm gap-3">
+		for _, item := range items {
+			@ui.Label(ui.LabelProps{
+				For:   "example-" + item.key,
+				Class: "flex items-start gap-4 rounded-lg border p-4 has-[:checked]:border-primary",
+			}) {
+				<span class="grid flex-1 gap-1">
+					<span class="text-sm font-medium">{ item.name }</span>
+					<span class="text-sm font-normal text-muted-foreground">{ item.note }</span>
+				</span>
+				@ui.Switch(ui.SwitchProps{
+					Control: ui.Control{ID: "example-" + item.key, Name: item.key},
+					Checked: item.on,
+				})
+			}
+		}
+	</div>
+}
+```
+
 ### Ukubwa
 
 Ukubwa mdogo kwa safu zilizobana.
@@ -184,6 +305,29 @@ defmodule MyAppWeb.SwitchSize do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ switchSize() {
+	<div id="example" class="grid gap-3">
+		<div class="flex items-center gap-2">
+			@ui.Switch(ui.SwitchProps{Control: ui.Control{ID: "example-sm", Name: "sm"}, Size: "sm", Checked: true})
+			@ui.Label(ui.LabelProps{For: "example-sm"}) {
+				Small
+			}
+		</div>
+		<div class="flex items-center gap-2">
+			@ui.Switch(ui.SwitchProps{Control: ui.Control{ID: "example-md", Name: "md"}, Checked: true})
+			@ui.Label(ui.LabelProps{For: "example-md"}) {
+				Default
+			}
+		</div>
+	</div>
+}
+```
+
 ### Imezimwa
 
 Swichi isiyobadilishwa.
@@ -211,6 +355,29 @@ defmodule MyAppWeb.SwitchDisabled do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ switchDisabled() {
+	<div id="example" class="grid w-full max-w-sm gap-6">
+		<div class="group flex items-center gap-3" data-disabled="true">
+			@ui.Switch(ui.SwitchProps{Control: ui.Control{ID: "example-off", Disabled: true}})
+			@ui.Label(ui.LabelProps{For: "example-off"}) {
+				Not available
+			}
+		</div>
+		<div class="group flex items-center gap-3" data-disabled="true">
+			@ui.Switch(ui.SwitchProps{Control: ui.Control{ID: "example-on", Disabled: true}, Checked: true})
+			@ui.Label(ui.LabelProps{For: "example-on"}) {
+				Always on
+			}
+		</div>
+	</div>
+}
 ```
 
 ### Si sahihi
@@ -250,6 +417,27 @@ defmodule MyAppWeb.SwitchInvalid do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ switchInvalid() {
+	{{
+		terms := ui.FieldProps{
+			ID: "example-terms", Name: "terms", Orientation: "horizontal",
+			Label:  "I accept the terms",
+			Errors: []string{"Turn this on to continue."},
+		}
+	}}
+	<div id="example" class="w-full max-w-sm">
+		@ui.Field(terms) {
+			@ui.Switch(ui.SwitchProps{Control: terms.Control()})
+		}
+	</div>
+}
 ```
 
 ### Ndani ya uga
@@ -295,6 +483,38 @@ defmodule MyAppWeb.SwitchWithField do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ switchWithField() {
+	{{
+		alerts := ui.FieldProps{
+			ID: "example-alerts", Name: "alerts", Orientation: "horizontal",
+			Label:       "Security alerts",
+			Description: "Get an email when someone signs in.",
+		}
+	}}
+	{{
+		consent := ui.FieldProps{
+			ID: "example-consent", Name: "consent", Orientation: "horizontal",
+			Label:       "Share usage data",
+			Description: "It helps us fix problems sooner.",
+			Errors:      []string{"Turn this on to continue."},
+		}
+	}}
+	<div id="example" class="grid w-full max-w-sm gap-8">
+		@ui.Field(alerts) {
+			@ui.Switch(ui.SwitchProps{Control: alerts.Control(), Checked: true})
+		}
+		@ui.Field(consent) {
+			@ui.Switch(ui.SwitchProps{Control: consent.Control()})
+		}
+	</div>
+}
+```
+
 ### Aikoni na ukubwa mkubwa
 
 Aikoni kwenye kitufe inaonyesha kuwashwa na kuzimwa bila kutegemea rangi.
@@ -328,6 +548,44 @@ defmodule MyAppWeb.SwitchIcons do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ switchIcons() {
+	<div id="example" class="grid gap-4">
+		<div class="flex items-center gap-3">
+			@ui.Switch(ui.SwitchProps{
+				Control: ui.Control{ID: "example-a", Name: "a"},
+				Size:    "lg", OnIcon: "check", OffIcon: "x", Checked: true,
+			})
+			@ui.Label(ui.LabelProps{For: "example-a"}) {
+				Send receipts
+			}
+		</div>
+		<div class="flex items-center gap-3">
+			@ui.Switch(ui.SwitchProps{
+				Control: ui.Control{ID: "example-b", Name: "b"},
+				Size:    "lg", OnIcon: "check", OffIcon: "x",
+			})
+			@ui.Label(ui.LabelProps{For: "example-b"}) {
+				Weekly summary
+			}
+		</div>
+		<div class="flex items-center gap-3">
+			@ui.Switch(ui.SwitchProps{
+				Control: ui.Control{ID: "example-c", Name: "c"},
+				OnIcon:  "check", OffIcon: "x", Checked: true,
+			})
+			@ui.Label(ui.LabelProps{For: "example-c"}) {
+				Low stock alerts
+			}
+		</div>
+	</div>
+}
+```
+
 ### Kulia kwenda kushoto
 
 Kitufe kinasogea kushoto kikiwashwa.
@@ -349,6 +607,24 @@ defmodule MyAppWeb.SwitchRtl do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ switchRtl() {
+	<div id="example" dir="rtl" lang="ar" class="flex items-center gap-2">
+		@ui.Switch(ui.SwitchProps{
+			Control: ui.Control{ID: "example-on", Name: "on_ar"},
+			Checked: true,
+		})
+		@ui.Label(ui.LabelProps{For: "example-on"}) {
+			تنبيهات الرسائل
+		}
+	</div>
+}
 ```
 
 ## Kuhusu
@@ -387,6 +663,30 @@ Swichi isiyo na maandishi yanayoonekana karibu nayo inahitaji jina: `<.label for
 | `disabled` | `boolean` | `false` | inazima swichi. |
 | `class` | `any` | `nil` | madarasa ya ziada. Yanaunganishwa baada ya madarasa ya msingi, kwenye `input`. |
 | `rest` | `global` | `—` | sifa nyingine zinazopelekwa kwenye `input`: `aria-*` (kama `aria-label`), `phx-*`. |
+
+## Marejeo ya API (Go)
+
+### `ui.Switch`
+
+`Switch(p SwitchProps)`
+
+Switch is a native toggle switch.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `Control.ID` | `string` | Id ya kidhibiti, ambayo lebo yake inaielekezea. |
+| `Control.Name` | `string` | Jina la sehemu kwenye fomu. |
+| `Control.Value` | `string` | Thamani inayoonyesha. |
+| `Control.DescribedBy` | `string` | DescribedBy holds the ids of the description and of the error. |
+| `Control.Invalid` | `bool` | Kama thamani ina kosa. |
+| `Control.Disabled` | `bool` | Kama kimezimwa. |
+| `Checked` | `bool` | Checked sets the on/off state. When false, Value "true" or "on" also turns it on. |
+| `Size` | `string` | `sm`, `default` au `lg`. |
+| `OnIcon` | `string` | OnIcon and OffIcon draw Lucide icons on the thumb when on or off. |
+| `OffIcon` | `string` |  |
+| `NoHiddenInput` | `bool` | NoHiddenInput omits the hidden "false" input emitted by default when Name is set. |
+| `Class` | `string` | madarasa ya ziada. Yanaunganishwa baada ya madarasa ya msingi, kwenye `input`. |
+| `Attrs` | `templ.Attributes` | Sifa za ziada za elementi, kama `hx-get`. |
 
 ## Kibodi
 

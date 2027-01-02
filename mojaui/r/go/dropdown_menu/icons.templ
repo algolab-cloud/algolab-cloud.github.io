@@ -1,0 +1,34 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ dropdownMenuIcons() {
+	<div id="example" class="flex justify-center p-6">
+		@ui.DropdownMenu(ui.DropdownMenuProps{ID: "menu-icons"}) {
+			@ui.DropdownMenuTrigger(ui.DropdownMenuTriggerProps{}) {
+				@ui.Button(ui.ButtonProps{Variant: "outline"}) {
+					Account
+				}
+			}
+			@ui.DropdownMenuContent(ui.DropdownMenuContentProps{Align: "start", Class: "w-52"}) {
+				@ui.DropdownMenuItem(ui.DropdownMenuItemProps{}) {
+					@ui.Icon(ui.IconProps{Name: "user"})
+					Profile
+				}
+				@ui.DropdownMenuItem(ui.DropdownMenuItemProps{}) {
+					@ui.Icon(ui.IconProps{Name: "credit-card"})
+					Billing
+				}
+				@ui.DropdownMenuItem(ui.DropdownMenuItemProps{}) {
+					@ui.Icon(ui.IconProps{Name: "settings"})
+					Settings
+				}
+				@ui.DropdownMenuSeparator(ui.PartProps{})
+				@ui.DropdownMenuItem(ui.DropdownMenuItemProps{}) {
+					@ui.Icon(ui.IconProps{Name: "log-out"})
+					Sign out
+				}
+			}
+		}
+	</div>
+}

@@ -1,0 +1,140 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"math"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openAttachmentUpload() Example {
+	return &attachmentUpload{
+		files: moja.NewUpload(moja.UploadOptions{
+			Name:        "files",
+			Accept:      []string{".png", ".jpg", ".jpeg", ".txt", ".pdf"},
+			MaxEntries:  3,
+			MaxFileSize: 200_000,
+			Auto:        true,
+		}),
+	}
+}
+
+type attachmentUpload struct {
+	files *moja.Upload
+}
+
+func (u *attachmentUpload) uploads() []*moja.Upload { return []*moja.Upload{u.files} }
+
+func (u *attachmentUpload) handle(e *Event) {
+	if e.Name == "cancel" {
+		u.files.Cancel(e.get("ref"))
+	}
+}
+
+templ (u *attachmentUpload) view() {
+	{{ btnCls, _ := ui.ButtonClasses("outline", "") }}
+	<div id="example" class="flex w-full max-w-md flex-col gap-4 p-6">
+		<form id="example-form" { moja.On("change", moja.Post("validate"))... } class="flex flex-col gap-3">
+			@moja.FileInput(u.files, templ.Attributes{"class": "peer sr-only"})
+			<label
+				for={ u.files.ID }
+				class={ moja.CN(btnCls, "peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ring") }
+				data-testid="pick-file"
+			>
+				@ui.Icon(ui.IconProps{Name: "plus"})
+				Choose files
+			</label>
+			<p class="text-xs text-muted-foreground">
+				Images, text or PDF, up to 200 KB each.
+			</p>
+		</form>
+		if u.files.Err() != nil {
+			<p class="text-sm text-destructive" role="alert" data-testid="upload-error">
+				{ attachmentUploadErrorText(ctx, u.files.Err()) }
+			</p>
+		}
+		<div id="example-list" class="flex flex-col items-start gap-3">
+			for _, entry := range u.files.Entries {
+				{{ state := attachmentUploadState(entry) }}
+				@ui.Attachment(ui.AttachmentProps{ID: "example-" + entry.Ref, State: state}) {
+					@ui.AttachmentMedia(ui.AttachmentMediaProps{}) {
+						if state == "uploading" {
+							@ui.Spinner(ui.SpinnerProps{})
+						}
+						if state == "error" {
+							@ui.Icon(ui.IconProps{Name: "circle-alert"})
+						}
+						if state == "done" {
+							@ui.Icon(ui.IconProps{Name: "scroll-text"})
+						}
+					}
+					@ui.AttachmentContent(ui.PartProps{}) {
+						@ui.AttachmentTitle(ui.PartProps{}) {
+							{ entry.Name }
+						}
+						@ui.AttachmentDescription(ui.PartProps{Attrs: attachmentUploadRoleAttrs(state)}) {
+							{ attachmentUploadDescribe(ctx, entry) }
+						}
+					}
+					@ui.AttachmentActions(ui.PartProps{}) {
+						@ui.AttachmentAction(ui.AttachmentActionProps{
+							Label: fmt.Sprintf("Remove %v", entry.Name),
+							Attrs: moja.Attrs(moja.OnClick(moja.Post("cancel")), templ.Attributes{"phx-value-ref": entry.Ref}),
+						}) {
+							@ui.Icon(ui.IconProps{Name: "x"})
+						}
+					}
+				}
+			}
+		</div>
+	</div>
+}
+
+func attachmentUploadErrorText(ctx context.Context, err error) string {
+	switch {
+	case errors.Is(err, moja.ErrTooLarge):
+		return "The file is larger than 200 KB"
+	case errors.Is(err, moja.ErrNotAccepted):
+		return "This kind of file is not allowed"
+	case errors.Is(err, moja.ErrTooManyFiles):
+		return "Too many files"
+	default:
+		return "The file could not be uploaded"
+	}
+}
+
+func attachmentUploadState(e *moja.UploadEntry) string {
+	switch {
+	case e.Err != nil:
+		return "error"
+	case e.Done:
+		return "done"
+	default:
+		return "uploading"
+	}
+}
+
+func attachmentUploadDescribe(ctx context.Context, e *moja.UploadEntry) string {
+	if e.Err != nil {
+		return attachmentUploadErrorText(ctx, e.Err)
+	}
+	if e.Done {
+		if e.Size < 1000 {
+			return fmt.Sprintf("%d B", e.Size)
+		}
+		return fmt.Sprintf("%.1f KB", math.Round(float64(e.Size)/100.0)/10.0)
+	}
+	return fmt.Sprintf("%d%%", e.Progress())
+}
+
+func attachmentUploadRoleAttrs(state string) templ.Attributes {
+	if state == "error" {
+		return templ.Attributes{"role": "alert"}
+	}
+	return nil
+}

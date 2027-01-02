@@ -1,0 +1,35 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ phoneInputLooks() {
+	<div id="example" class="grid w-full max-w-sm gap-6">
+		<div class="grid gap-2">
+			@ui.Label(ui.LabelProps{For: "example-outline"}) {
+				Outline
+			}
+			@ui.PhoneInput(ui.PhoneInputProps{
+				Control: ui.Control{ID: "example-outline", Name: "outline"},
+				Variant: "outline",
+			})
+		</div>
+		<div class="grid gap-2">
+			@ui.Label(ui.LabelProps{For: "example-filled"}) {
+				Filled
+			}
+			@ui.PhoneInput(ui.PhoneInputProps{
+				Control: ui.Control{ID: "example-filled", Name: "filled"},
+				Variant: "filled",
+			})
+		</div>
+		<div class="grid gap-2">
+			@ui.Label(ui.LabelProps{For: "example-underline"}) {
+				Underline
+			}
+			@ui.PhoneInput(ui.PhoneInputProps{
+				Control: ui.Control{ID: "example-underline", Name: "underline"},
+				Variant: "underline",
+			})
+		</div>
+	</div>
+}

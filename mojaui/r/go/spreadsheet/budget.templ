@@ -1,0 +1,163 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"context"
+	"errors"
+	"strconv"
+	"strings"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openSpreadsheetBudget() Example {
+	return &spreadsheetBudget{table: moja.NewTableQuery(moja.TableQueryOptions{})}
+}
+
+type spreadsheetBudget struct {
+	table moja.TableQuery
+}
+
+func (b *spreadsheetBudget) handle(e *Event) {
+	check := func(_id, month, text string) (any, error) {
+		found := false
+		for _, m := range spreadsheetBudgetMonths {
+			if m == month {
+				found = true
+				break
+			}
+		}
+		if !found {
+			return nil, errors.New("This cannot be changed.")
+		}
+		if text == "" {
+			return nil, nil
+		}
+		n, err := strconv.Atoi(strings.ReplaceAll(text, ",", ""))
+		if err != nil {
+			return nil, errors.New("Write a whole number.")
+		}
+		return n, nil
+	}
+	switch e.Name {
+	case "edit":
+		b.table = b.table.Edit(e.Form, check)
+	case "undo":
+		b.table = b.table.Undo(e.Form, check)
+	}
+}
+
+templ (b *spreadsheetBudget) view() {
+	{{
+		monthNames := []string{
+			"January",
+			"February",
+			"March",
+			"April",
+			"May",
+			"June",
+		}
+		cols := make([]ui.SpreadsheetCol[spreadsheetBudgetRow], 0, len(spreadsheetBudgetMonths)+2)
+		cols = append(cols, ui.SpreadsheetCol[spreadsheetBudgetRow]{
+			Label: "Cost",
+			Width: 150,
+			Cell:  func(r spreadsheetBudgetRow) templ.Component { return spreadsheetTextCell(r.name) },
+		})
+		for i, key := range spreadsheetBudgetMonths {
+			k := key
+			cols = append(cols, ui.SpreadsheetCol[spreadsheetBudgetRow]{
+				Label: monthNames[i],
+				Key:   k,
+				Kind:  "number",
+				Width: 92,
+				Value: func(r spreadsheetBudgetRow) any { return r.months[k] },
+			})
+		}
+		cols = append(cols, ui.SpreadsheetCol[spreadsheetBudgetRow]{
+			Label: "Total",
+			Align: "end",
+			Width: 96,
+			Cell:  func(r spreadsheetBudgetRow) templ.Component { return spreadsheetBoldCell(spreadsheetBudgetTotal(r)) },
+		})
+	}}
+	<div id="example" class="w-full p-6">
+		@ui.Spreadsheet(ui.SpreadsheetProps[spreadsheetBudgetRow]{
+			ID:          "budget",
+			Label:       "Budget in thousands",
+			Rows:        spreadsheetBudgetRows(ctx),
+			RowKey:      func(r spreadsheetBudgetRow) string { return r.id },
+			ApplyDrafts: spreadsheetApplyBudgetDrafts,
+			Query:       b.table,
+			OnEdit:      moja.Post("edit"),
+			OnUndo:      moja.Post("undo"),
+			Columns:     cols,
+		})
+	</div>
+}
+
+templ spreadsheetTextCell(s string) {
+	{ s }
+}
+
+templ spreadsheetBoldCell(s string) {
+	<span class="font-medium text-foreground">{ s }</span>
+}
+
+var spreadsheetBudgetMonths = []string{"jan", "feb", "mar", "apr", "may", "jun"}
+
+type spreadsheetBudgetRow struct {
+	id     string
+	name   string
+	months map[string]*int
+}
+
+func spreadsheetBudgetRows(ctx context.Context) []spreadsheetBudgetRow {
+	items := [][2]string{
+		{"rent", "Rent"},
+		{"wages", "Wages"},
+		{"power", "Power and water"},
+		{"travel", "Travel"},
+		{"other", "Other costs"},
+	}
+	rows := make([]spreadsheetBudgetRow, len(items))
+	for n, it := range items {
+		costs := make(map[string]*int, len(spreadsheetBudgetMonths))
+		for m, month := range spreadsheetBudgetMonths {
+			v := 600
+			if n != 0 {
+				v = (n*137+m*53)%400 + 80
+			}
+			costs[month] = new(v)
+		}
+		rows[n] = spreadsheetBudgetRow{id: it[0], name: it[1], months: costs}
+	}
+	return rows
+}
+
+func spreadsheetApplyBudgetDrafts(row spreadsheetBudgetRow, drafts map[string]any) spreadsheetBudgetRow {
+	copied := make(map[string]*int, len(row.months))
+	for k, v := range row.months {
+		copied[k] = v
+	}
+	for col, val := range drafts {
+		if val == nil {
+			copied[col] = nil
+		} else if n, ok := val.(int); ok {
+			copied[col] = new(n)
+		}
+	}
+	row.months = copied
+	return row
+}
+
+func spreadsheetBudgetTotal(row spreadsheetBudgetRow) string {
+	sum := 0
+	for _, m := range spreadsheetBudgetMonths {
+		if v := row.months[m]; v != nil {
+			sum += *v
+		}
+	}
+	return strconv.Itoa(sum)
+}

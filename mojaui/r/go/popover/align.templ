@@ -1,0 +1,25 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ popoverAlign() {
+	{{
+		aligns := []struct{ align, label string }{
+			{"start", "Start"},
+			{"center", "Centre"},
+			{"end", "End"},
+		}
+	}}
+	<div id="example" class="flex flex-wrap items-center justify-center gap-4 py-24">
+		for _, a := range aligns {
+			@ui.Popover(ui.PopoverProps{ID: "example-" + a.align}) {
+				@ui.PopoverTrigger(ui.PopoverTriggerProps{For: "example-" + a.align}) {
+					{ a.label }
+				}
+				@ui.PopoverContent(ui.PopoverContentProps{For: "example-" + a.align, Align: a.align, Class: "w-48 text-sm"}) {
+					Lined up with its button.
+				}
+			}
+		}
+	</div>
+}

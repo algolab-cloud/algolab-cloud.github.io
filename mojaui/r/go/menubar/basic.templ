@@ -1,0 +1,145 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"fmt"
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openMenubarBasic() Example { return &menubarBasic{} }
+
+type menubarBasic struct {
+	ticks  int
+	chosen string
+	count  int
+}
+
+func (m *menubarBasic) tick(n int) { m.ticks = n }
+
+func (m *menubarBasic) handle(e *Event) {
+	if e.Name == "choose" {
+		m.chosen = e.get("value")
+		m.count++
+	}
+}
+
+templ (m *menubarBasic) view() {
+	<div id="example" class="flex flex-col items-start gap-4" data-tick={ strconv.Itoa(m.ticks) }>
+		@ui.Menubar(ui.MenubarProps{ID: "app-bar", Label: "Application", Class: "w-fit"}) {
+			@ui.MenubarMenu(ui.PartProps{}) {
+				@ui.MenubarTrigger(ui.MenubarTriggerProps{Attrs: templ.Attributes{"id": "app-bar-file"}}) {
+					File
+				}
+				@ui.MenubarContent(ui.MenubarContentProps{}) {
+					@ui.MenubarItem(ui.MenubarItemProps{OnSelect: moja.Post("choose"), Value: "new_tab"}) {
+						New Tab
+						@ui.MenubarShortcut(ui.PartProps{}) {
+							⌘T
+						}
+					}
+					@ui.MenubarItem(ui.MenubarItemProps{OnSelect: moja.Post("choose"), Value: "new_window"}) {
+						New Window
+						@ui.MenubarShortcut(ui.PartProps{}) {
+							⌘N
+						}
+					}
+					@ui.MenubarItem(ui.MenubarItemProps{Disabled: true}) {
+						New Incognito Window
+					}
+					@ui.MenubarSeparator(ui.PartProps{})
+					@ui.MenubarSub(ui.PartProps{}) {
+						@ui.MenubarSubTrigger(ui.MenubarSubTriggerProps{}) {
+							Share
+						}
+						@ui.MenubarSubContent(ui.MenubarSubContentProps{}) {
+							@ui.MenubarItem(ui.MenubarItemProps{OnSelect: moja.Post("choose"), Value: "email"}) {
+								Email link
+							}
+							@ui.MenubarItem(ui.MenubarItemProps{OnSelect: moja.Post("choose"), Value: "messages"}) {
+								Messages
+							}
+							@ui.MenubarItem(ui.MenubarItemProps{OnSelect: moja.Post("choose"), Value: "notes"}) {
+								Notes
+							}
+						}
+					}
+					@ui.MenubarSeparator(ui.PartProps{})
+					@ui.MenubarItem(ui.MenubarItemProps{OnSelect: moja.Post("choose"), Value: "print"}) {
+						Print...
+						@ui.MenubarShortcut(ui.PartProps{}) {
+							⌘P
+						}
+					}
+				}
+			}
+			@ui.MenubarMenu(ui.PartProps{}) {
+				@ui.MenubarTrigger(ui.MenubarTriggerProps{Attrs: templ.Attributes{"id": "app-bar-edit"}}) {
+					Edit
+				}
+				@ui.MenubarContent(ui.MenubarContentProps{}) {
+					@ui.MenubarItem(ui.MenubarItemProps{OnSelect: moja.Post("choose"), Value: "undo"}) {
+						Undo
+						@ui.MenubarShortcut(ui.PartProps{}) {
+							⌘Z
+						}
+					}
+					@ui.MenubarItem(ui.MenubarItemProps{OnSelect: moja.Post("choose"), Value: "redo"}) {
+						Redo
+						@ui.MenubarShortcut(ui.PartProps{}) {
+							⇧⌘Z
+						}
+					}
+					@ui.MenubarSeparator(ui.PartProps{})
+					@ui.MenubarSub(ui.PartProps{}) {
+						@ui.MenubarSubTrigger(ui.MenubarSubTriggerProps{}) {
+							Find
+						}
+						@ui.MenubarSubContent(ui.MenubarSubContentProps{}) {
+							@ui.MenubarItem(ui.MenubarItemProps{OnSelect: moja.Post("choose"), Value: "search_web"}) {
+								Search the web
+							}
+							@ui.MenubarSeparator(ui.PartProps{})
+							@ui.MenubarItem(ui.MenubarItemProps{OnSelect: moja.Post("choose"), Value: "find"}) {
+								Find...
+							}
+							@ui.MenubarItem(ui.MenubarItemProps{OnSelect: moja.Post("choose"), Value: "find_next"}) {
+								Find Next
+							}
+						}
+					}
+					@ui.MenubarSeparator(ui.PartProps{})
+					@ui.MenubarItem(ui.MenubarItemProps{OnSelect: moja.Post("choose"), Value: "cut"}) {
+						Cut
+					}
+					@ui.MenubarItem(ui.MenubarItemProps{OnSelect: moja.Post("choose"), Value: "copy"}) {
+						Copy
+					}
+					@ui.MenubarItem(ui.MenubarItemProps{OnSelect: moja.Post("choose"), Value: "paste"}) {
+						Paste
+					}
+				}
+			}
+			@ui.MenubarMenu(ui.PartProps{}) {
+				@ui.MenubarTrigger(ui.MenubarTriggerProps{Disabled: true, Attrs: templ.Attributes{"id": "app-bar-help"}}) {
+					Help
+				}
+				@ui.MenubarContent(ui.MenubarContentProps{}) {
+					@ui.MenubarItem(ui.MenubarItemProps{}) {
+						Documentation
+					}
+				}
+			}
+		}
+		<p id="app-bar-chosen" class="text-sm text-muted-foreground" data-count={ strconv.Itoa(m.count) }>
+			if m.chosen != "" {
+				{ fmt.Sprintf("Chosen: %v", m.chosen) }
+			} else {
+				Nothing chosen yet
+			}
+		</p>
+	</div>
+}

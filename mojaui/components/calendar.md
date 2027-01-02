@@ -34,10 +34,52 @@ defmodule MyAppWeb.CalendarBasic do
 end
 ```
 
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openCalendarBasic() Example { return &calendarBasic{value: "2026-10-16"} }
+
+type calendarBasic struct{ value string }
+
+func (c *calendarBasic) handle(e *Event) {
+	if e.Name == "changed" {
+		c.value = e.get("value")
+	}
+}
+
+templ (c *calendarBasic) view() {
+	<div id="example" class="flex flex-col items-start gap-4 p-6">
+		@ui.Calendar(ui.CalendarProps{
+			ID:       "calendar-basic",
+			Value:    c.value,
+			OnChange: moja.Post("changed"),
+			Class:    "rounded-md border shadow-sm",
+		})
+		<p class="text-sm text-muted-foreground">
+			Due date:
+			<span id="calendar-basic-value" class="font-medium text-foreground">{ c.value }</span>
+		</p>
+	</div>
+}
+```
+
 ## Installation
 
 ```bash
 mix moja_ui.add calendar
+```
+
+Go:
+
+```bash
+go get github.com/algolab-cloud/mojaui/go@main
 ```
 
 ## Usage
@@ -110,6 +152,68 @@ defmodule MyAppWeb.CalendarRange do
 end
 ```
 
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"strconv"
+	"time"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openCalendarRange() Example {
+	return &calendarRange{value: []string{"2026-10-12", "2026-11-06"}}
+}
+
+type calendarRange struct {
+	value []string
+	count int
+}
+
+func (c *calendarRange) tick(n int) { c.count = n }
+
+func (c *calendarRange) handle(e *Event) {
+	if e.Name == "changed" {
+		c.value = e.all("value")
+	}
+}
+
+templ (c *calendarRange) view() {
+	<div id="example" class="flex flex-col items-center gap-4 p-6">
+		@ui.Calendar(ui.CalendarProps{
+			ID:       "calendar-range",
+			Mode:     "range",
+			Months:   2,
+			Values:   c.value,
+			OnChange: moja.Post("changed"),
+			Class:    "rounded-md border shadow-sm",
+		})
+		<p class="text-sm text-muted-foreground" data-tick={ strconv.Itoa(c.count) }>
+			Nights:
+			<span id="calendar-range-value" class="font-medium text-foreground tabular-nums">
+				{ strconv.Itoa(calendarNights(c.value)) }
+			</span>
+		</p>
+	</div>
+}
+
+func calendarNights(value []string) int {
+	if len(value) != 2 {
+		return 0
+	}
+	from, err1 := time.Parse("2006-01-02", value[0])
+	to, err2 := time.Parse("2006-01-02", value[1])
+	if err1 != nil || err2 != nil {
+		return 0
+	}
+	return int(to.Sub(from).Hours() / 24)
+}
+```
+
 ### Several days
 
 Each press turns a day on or off. The value is a list of dates.
@@ -164,6 +268,63 @@ defmodule MyAppWeb.CalendarMultiple do
 end
 ```
 
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openCalendarMultiple() Example {
+	return &calendarMultiple{days: []string{"2026-10-06", "2026-10-08", "2026-10-13"}}
+}
+
+type calendarMultiple struct{ days []string }
+
+func (c *calendarMultiple) handle(e *Event) {
+	switch e.Name {
+	case "changed":
+		c.days = e.all("value")
+	case "clear":
+		c.days = nil
+	}
+}
+
+templ (c *calendarMultiple) view() {
+	<div id="example" class="flex flex-col items-center gap-4 p-6">
+		@ui.Calendar(ui.CalendarProps{
+			ID:       "calendar-multiple",
+			Mode:     "multiple",
+			Month:    "2026-10",
+			Values:   c.days,
+			OnChange: moja.Post("changed"),
+			Class:    "rounded-md border shadow-sm",
+		})
+		<div class="flex items-center gap-4 text-sm text-muted-foreground">
+			<p>
+				Shifts this month:
+				<span id="calendar-multiple-count" class="font-medium text-foreground tabular-nums">
+					{ strconv.Itoa(len(c.days)) }
+				</span>
+			</p>
+			@ui.Button(ui.ButtonProps{
+				ID:      "calendar-multiple-clear",
+				Variant: "outline",
+				Size:    "sm",
+				Attrs:   moja.OnClick(moja.Post("clear")),
+			}) {
+				Clear all
+			}
+		</div>
+	</div>
+}
+```
+
 ### Month and year
 
 caption="dropdown" gives lists of months and years, for dates far away.
@@ -189,6 +350,25 @@ defmodule MyAppWeb.CalendarMonthYear do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ calendarMonthYear() {
+	<div id="example" class="flex justify-center p-6">
+		@ui.Calendar(ui.CalendarProps{
+			ID:      "calendar-month-year",
+			Value:   "1994-06-14",
+			Caption: "dropdown",
+			Min:     "1930-01-01",
+			Max:     "2012-12-31",
+			Class:   "rounded-md border shadow-sm",
+		})
+	</div>
+}
 ```
 
 ### Presets
@@ -245,6 +425,68 @@ defmodule MyAppWeb.CalendarPresets do
 end
 ```
 
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openCalendarPresets() Example { return &calendarPresets{} }
+
+type calendarPresets struct{ value string }
+
+func (c *calendarPresets) handle(e *Event) {
+	switch e.Name {
+	case "changed":
+		c.value = e.get("value")
+	case "jump":
+		date := moja.Now(e.ctx).AddDate(0, 0, e.int("days"))
+		c.value = date.Format("2006-01-02")
+	}
+}
+
+templ (c *calendarPresets) view() {
+	{{
+		presets := []struct {
+			label string
+			days  int
+		}{
+			{"Today", 0},
+			{"Tomorrow", 1},
+			{"In a week", 7},
+		}
+	}}
+	<div id="example" class="flex justify-center p-6">
+		@ui.Card(ui.CardProps{Class: "w-fit gap-3 py-3"}) {
+			@ui.CardContent(ui.PartProps{Class: "px-3"}) {
+				@ui.Calendar(ui.CalendarProps{
+					ID:       "calendar-presets",
+					Value:    c.value,
+					OnChange: moja.Post("changed"),
+				})
+			}
+			@ui.CardFooter(ui.PartProps{Class: "flex max-w-64 flex-wrap gap-2 border-t px-3 pt-3"}) {
+				for _, preset := range presets {
+					@ui.Button(ui.ButtonProps{
+						Variant: "outline",
+						Size:    "sm",
+						Attrs:   moja.Attrs(moja.OnClick(moja.Post("jump")), templ.Attributes{"phx-value-days": strconv.Itoa(preset.days)}),
+					}) {
+						{ preset.label }
+					}
+				}
+			}
+		}
+	</div>
+}
+```
+
 ### Date and time
 
 A day from the calendar and a time from a native time field.
@@ -290,6 +532,34 @@ defmodule MyAppWeb.CalendarDateTime do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ calendarDateTime() {
+	{{
+		start := ui.FieldProps{ID: "calendar-date-time-start", Name: "start", Label: "Starts at"}
+		end := ui.FieldProps{ID: "calendar-date-time-end", Name: "end", Label: "Ends at"}
+	}}
+	<div id="example" class="flex justify-center p-6">
+		@ui.Card(ui.CardProps{Class: "w-fit gap-3 py-3"}) {
+			@ui.CardContent(ui.PartProps{Class: "px-3"}) {
+				@ui.Calendar(ui.CalendarProps{ID: "calendar-date-time"})
+			}
+			@ui.CardFooter(ui.PartProps{Class: "grid gap-3 border-t px-3 pt-3"}) {
+				@ui.Field(start) {
+					@ui.Input(ui.InputProps{Control: ui.Control{ID: start.ID, Name: start.Name, Value: "09:00"}, Type: "time"})
+				}
+				@ui.Field(end) {
+					@ui.Input(ui.InputProps{Control: ui.Control{ID: end.ID, Name: end.Name, Value: "11:00"}, Type: "time"})
+				}
+			}
+		}
+	</div>
+}
+```
+
 ### Booked days
 
 unavailable lists days that are shown struck through and cannot be chosen.
@@ -314,6 +584,24 @@ defmodule MyAppWeb.CalendarBooked do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ calendarBooked() {
+	<div id="example" class="flex justify-center p-6">
+		@ui.Calendar(ui.CalendarProps{
+			ID:          "calendar-booked",
+			Month:       "2027-03",
+			Value:       "2027-03-10",
+			Unavailable: []string{"2027-03-15", "2027-03-16", "2027-03-17", "2027-03-22", "2027-03-23"},
+			Class:       "rounded-md border shadow-sm",
+		})
+	</div>
+}
 ```
 
 ### Range with limits
@@ -345,6 +633,27 @@ defmodule MyAppWeb.CalendarRangeLimits do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ calendarRangeLimits() {
+	<div id="example" class="flex justify-center p-6">
+		@ui.Calendar(ui.CalendarProps{
+			ID:          "calendar-limits",
+			Mode:        "range",
+			Month:       "2027-03",
+			Values:      []string{"2027-03-09", "2027-03-12"},
+			MinDays:     new(2),
+			MaxDays:     new(7),
+			Unavailable: []string{"2027-03-15", "2027-03-16", "2027-03-17", "2027-03-26"},
+			Class:       "rounded-md border shadow-sm",
+		})
+	</div>
+}
+```
+
 ### Week numbers
 
 The ISO week number stands before each week.
@@ -370,6 +679,25 @@ defmodule MyAppWeb.CalendarWeekNumbers do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ calendarWeekNumbers() {
+	<div id="example" class="flex justify-center p-6">
+		@ui.Calendar(ui.CalendarProps{
+			ID:              "calendar-weeks",
+			Month:           "2026-12",
+			Value:           "2026-12-16",
+			WeekStartsOn:    new(1),
+			ShowWeekNumbers: true,
+			Class:           "rounded-md border shadow-sm",
+		})
+	</div>
+}
 ```
 
 ### Bounds and unavailable dates
@@ -403,6 +731,29 @@ defmodule MyAppWeb.CalendarMinMax do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ calendarMinMax() {
+	<div id="example" class="flex flex-col items-start gap-4 p-6">
+		<p id="calendar-bounds-hint" class="max-w-sm text-sm text-muted-foreground">
+			Only dates from October 5 to November 20 can be chosen; weekend bookings on October 17 and 18 are full.
+		</p>
+		@ui.Calendar(ui.CalendarProps{
+			ID:          "calendar-bounds",
+			Value:       "2026-10-16",
+			Min:         "2026-10-05",
+			Max:         "2026-11-20",
+			Unavailable: []string{"2026-10-17", "2026-10-18"},
+			Attrs:       templ.Attributes{"aria-describedby": "calendar-bounds-hint"},
+			Class:       "rounded-md border shadow-sm",
+		})
+	</div>
+}
+```
+
 ### Larger cells
 
 The cell size is one CSS variable, --cell-size.
@@ -424,6 +775,21 @@ defmodule MyAppWeb.CalendarCellSize do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ calendarCellSize() {
+	<div id="example" class="flex justify-center-safe overflow-x-auto p-6">
+		@ui.Calendar(ui.CalendarProps{
+			ID:    "calendar-cell-size",
+			Class: "rounded-md border shadow-sm [--cell-size:--spacing(9)] sm:[--cell-size:--spacing(10)]",
+		})
+	</div>
+}
 ```
 
 ### Value set by the server
@@ -493,6 +859,74 @@ defmodule MyAppWeb.CalendarServerValue do
 end
 ```
 
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openCalendarServerValue() Example { return &calendarServer{value: "2026-10-16"} }
+
+type calendarServer struct {
+	value          string
+	changes, count int
+}
+
+func (c *calendarServer) tick(n int) { c.count = n }
+
+func (c *calendarServer) handle(e *Event) {
+	switch e.Name {
+	case "set":
+		c.value = e.get("date")
+	case "changed":
+		c.value = e.get("value")
+		c.changes++
+	}
+}
+
+templ (c *calendarServer) view() {
+	<div id="example" class="flex flex-col items-start gap-4 p-6">
+		@ui.Calendar(ui.CalendarProps{
+			ID:       "calendar-server",
+			Value:    c.value,
+			Month:    "2026-10",
+			OnChange: moja.Post("changed"),
+			Class:    "rounded-md border shadow-sm",
+		})
+		<div class="flex flex-wrap gap-2">
+			@ui.Button(ui.ButtonProps{
+				Variant: "outline",
+				Size:    "sm",
+				ID:      "calendar-server-set",
+				Attrs:   moja.Attrs(moja.OnClick(moja.Post("set")), templ.Attributes{"phx-value-date": "2026-10-31"}),
+			}) {
+				Choose October 31
+			}
+			@ui.Button(ui.ButtonProps{
+				Variant: "outline",
+				Size:    "sm",
+				ID:      "calendar-server-clear",
+				Attrs:   moja.Attrs(moja.OnClick(moja.Post("set")), templ.Attributes{"phx-value-date": ""}),
+			}) {
+				Clear
+			}
+		</div>
+		<p class="text-sm text-muted-foreground">
+			Value on the server:
+			<span id="calendar-server-value" class="font-medium text-foreground">{ c.value }</span>
+			<span id="calendar-server-changes" class="sr-only">{ strconv.Itoa(c.changes) }</span>
+			<span id="calendar-server-tick" class="sr-only">{ strconv.Itoa(c.count) }</span>
+		</p>
+	</div>
+}
+```
+
 ### Round days
 
 The days as circles, for one date and for a range.
@@ -526,6 +960,30 @@ defmodule MyAppWeb.CalendarRound do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ calendarRound() {
+	<div id="example" class="flex flex-wrap items-start gap-6 p-6">
+		@ui.Calendar(ui.CalendarProps{
+			ID:       "calendar-round",
+			Value:    "2026-10-16",
+			DayShape: "round",
+			Class:    "rounded-md border shadow-sm",
+		})
+		@ui.Calendar(ui.CalendarProps{
+			ID:       "calendar-round-range",
+			Mode:     "range",
+			Values:   []string{"2026-10-13", "2026-10-22"},
+			DayShape: "round",
+			Class:    "rounded-md border shadow-sm",
+		})
+	</div>
+}
+```
+
 ### Right to left
 
 The week runs from right to left.
@@ -549,6 +1007,23 @@ defmodule MyAppWeb.CalendarRtl do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ calendarRtl() {
+	<div id="example" dir="rtl" class="flex justify-center p-6">
+		@ui.Calendar(ui.CalendarProps{
+			ID:    "calendar-rtl",
+			Month: "2027-03",
+			Value: "2027-03-10",
+			Class: "rounded-md border shadow-sm",
+		})
+	</div>
+}
 ```
 
 ## About
@@ -670,6 +1145,42 @@ lists, so a phone shows its own wheel.
 | `today` | `string` | `nil` |  |
 | `class` | `any` | `nil` |  |
 | `rest` | `global` | `—` |  |
+
+## API Reference (Go)
+
+### `ui.Calendar`
+
+`Calendar(p CalendarProps)`
+
+Calendar is a month grid to choose a date, several dates, or a range from.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `ID` | `string` | ID is required. Part ids are derived from it. |
+| `Mode` | `string` | single (default), multiple, or range. |
+| `Value` | `string` | Value is the chosen ISO date ("2026-10-16") for single mode. |
+| `Values` | `[]string` | Values are the chosen ISO dates for multiple or range mode. |
+| `Month` | `string` | Month is the first month shown ("2026-10" or an ISO date). Defaults to the value's month, else today's. |
+| `Months` | `int` | Months is how many months are shown side by side (default 1). |
+| `PageBy` | `string` | month (default) or page. |
+| `Min` | `string` | Min and Max bound the selectable dates (ISO dates). |
+| `Max` | `string` | The latest date that can be chosen. |
+| `Unavailable` | `[]string` | Unavailable lists ISO dates that cannot be chosen. |
+| `MinDays` | `*int` | MinDays and MaxDays limit the length of a range, both ends counted. |
+| `MaxDays` | `*int` | The most days a range has, both ends counted. |
+| `AllowUnavailable` | `bool` | AllowUnavailable lets a range run over unavailable days. |
+| `Disabled` | `bool` | Nothing can be focused or chosen. |
+| `HideOutsideDays` | `bool` | HideOutsideDays hides days of the months before and after at the edges. |
+| `FixedWeeks` | `bool` | FixedWeeks always draws six week rows. |
+| `DayShape` | `string` | square (default) or round. |
+| `ShowWeekNumbers` | `bool` | ShowWeekNumbers writes the ISO 8601 week number before each week. |
+| `Caption` | `string` | label (default) or dropdown. |
+| `WeekStartsOn` | `*int` | WeekStartsOn is 0 for Sunday through 6 for Saturday. Nil defaults to Sunday in English, Monday otherwise. |
+| `Locale` | `string` | Locale overrides the language for screen-reader day labels. Defaults to moja.Locale(ctx). |
+| `Today` | `string` | Today pins today's ISO date. |
+| `OnChange` | `moja.JS` | What is done then, such as `moja.Post("/save")`. |
+| `Class` | `string` | Class is merged onto <ui-calendar>; Attrs are spread on the wrapper. |
+| `Attrs` | `templ.Attributes` | More attributes of the element, such as `hx-get`. |
 
 ## Keyboard
 

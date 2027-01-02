@@ -48,6 +48,18 @@
     window.addEventListener("storage", (e) => {
       if (e.key === KEY && (e.newValue === "dark" || e.newValue === "light")) apply(e.newValue);
     });
+    // The code that the pages show: LiveView or Go.
+    const CODE = "moja-docs:code";
+    const choose = (code) => {
+      root.dataset.code = code === "go" ? "go" : "liveview";
+      window.dispatchEvent(new Event("moja-docs:code"));
+    };
+    try { choose(localStorage.getItem(CODE)); } catch (_) { choose(null); }
+    window.addEventListener("moja-docs:choose-code", (e) => {
+      choose(e.detail.code);
+      try { localStorage.setItem(CODE, root.dataset.code); } catch (_) {}
+    });
+    window.addEventListener("storage", (e) => { if (e.key === CODE) choose(e.newValue); });
     // The key of a shortcut is named as the machine names it.
     if (/Mac|iPhone|iPad/.test(navigator.platform)) root.setAttribute("data-mac", "");
     // The left navigation: back to where the reader left it, with the
@@ -67,9 +79,9 @@
   })();
 </script>
     <link rel="preload" as="font" type="font/woff2" href="/mojaui/fonts/inter-latin.woff2" crossorigin>
-    <link phx-track-static rel="stylesheet" href="/mojaui/assets/css/app-4e875b8286.css">
+    <link phx-track-static rel="stylesheet" href="/mojaui/assets/css/app-b9b3c684bc.css">
     
-    <script defer src="/mojaui/assets/js/static-1a147fdff1.js" data-echarts="/mojaui/assets/js/echarts-c7f1db78b2.js" data-rich-text="/mojaui/assets/js/rich_text-aec39e8490.js" data-emoji="/mojaui/assets/js/emoji-1ae38724a1.js"></script><script defer src="/mojaui/assets/js/site-ef30550353.js"></script><script defer src="/mojaui/assets/js/site-sw-51d025bbd7.js"></script><script defer src="/mojaui/assets/js/page-556-c367c98291.js"></script><script defer src="/mojaui/assets/js/page-556-sw-40b66d28ce.js"></script><script defer src="/mojaui/assets/js/page-561-ec32a442f6.js"></script><script defer src="/mojaui/assets/js/page-561-sw-b13c7d8820.js"></script>
+    <script defer src="/mojaui/assets/js/static-7264d75189.js" data-echarts="/mojaui/assets/js/echarts-c7f1db78b2.js" data-rich-text="/mojaui/assets/js/rich_text-aec39e8490.js" data-emoji="/mojaui/assets/js/emoji-1ae38724a1.js"></script><script defer src="/mojaui/assets/js/site-f3dded0fe6.js"></script><script defer src="/mojaui/assets/js/site-sw-51d025bbd7.js"></script><script defer src="/mojaui/assets/js/page-556-5efc537f92.js"></script><script defer src="/mojaui/assets/js/page-556-sw-40b66d28ce.js"></script><script defer src="/mojaui/assets/js/page-561-95fa3f4091.js"></script><script defer src="/mojaui/assets/js/page-561-sw-b13c7d8820.js"></script>
   <script>
   try {
     const theme = JSON.parse(localStorage.getItem("moja-docs:site-theme"));
@@ -523,6 +535,8 @@
     <h2 class="mb-1.5 px-2 text-xs font-medium text-muted-foreground">Miongozo</h2>
     <ul class="space-y-0.5">
       <li>
+        <a phx-r href="/mojaui/sw/docs/go/" data-phx-link-state="push">Go na htmx</a>
+      </li><li>
         <a phx-r href="/mojaui/sw/docs/dark-mode/" data-phx-link-state="push">Hali ya giza</a>
       </li><li>
         <a phx-r href="/mojaui/sw/docs/rtl/" data-phx-link-state="push">Kulia kwenda kushoto</a>
@@ -1101,6 +1115,8 @@
     <h2 class="mb-1.5 px-2 text-xs font-medium text-muted-foreground">Miongozo</h2>
     <ul class="space-y-0.5">
       <li>
+        <a phx-r href="/mojaui/sw/docs/go/" data-phx-link-state="push">Go na htmx</a>
+      </li><li>
         <a phx-r href="/mojaui/sw/docs/dark-mode/" data-phx-link-state="push">Hali ya giza</a>
       </li><li>
         <a phx-r href="/mojaui/sw/docs/rtl/" data-phx-link-state="push">Kulia kwenda kushoto</a>
@@ -1250,6 +1266,14 @@
     <div class="mt-8">
     <div phx-r class="space-y-12">
       <section id="preview" aria-label="Onyesho">
+        <div phx-r id="edition-switch" role="group" aria-label="Msimbo wa" phx-hook="MojaUIDocsWeb.DocComponents.CodeSwitch" data-code-switch class="flex h-9 w-fit items-center gap-0.5 rounded-lg bg-muted p-[3px] text-muted-foreground mb-4">
+  <button type="button" data-choice="liveview" aria-pressed="true" phx-click="[[&quot;dispatch&quot;,{&quot;detail&quot;:{&quot;code&quot;:&quot;liveview&quot;},&quot;event&quot;:&quot;moja-docs:choose-code&quot;}]]" class="inline-flex h-full items-center rounded-md px-3 text-sm font-medium hover:text-foreground">
+    LiveView
+  </button><button type="button" data-choice="go" aria-pressed="false" phx-click="[[&quot;dispatch&quot;,{&quot;detail&quot;:{&quot;code&quot;:&quot;go&quot;},&quot;event&quot;:&quot;moja-docs:choose-code&quot;}]]" class="inline-flex h-full items-center rounded-md px-3 text-sm font-medium hover:text-foreground">
+    Go
+  </button>
+</div>
+
         <div id="example-basic">
           <div phx-r class="rounded-xl border " data-example-frame>
   
@@ -1297,7 +1321,7 @@
 </section>
 </div>
   </div>
-  <div class="border-t">
+  <div class="border-t" data-edition="liveview">
     <div data-moja-part="0" phx-r id="code-basic" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
   
   <div id="code-basic-body" aria-hidden="true" inert class="h-28 overflow-hidden">
@@ -1341,15 +1365,59 @@
   </div>
 </div>
   </div>
+  <div class="border-t" data-edition="go">
+    <div data-moja-part="1" phx-r id="go-basic" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
+  
+  <div id="go-basic-body" aria-hidden="true" inert class="h-28 overflow-hidden">
+    
+    <figure phx-r id="go-basic-start" phx-hook="MojaUI.Components.CodeBlock.CodeBlock" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;data-copied&quot;,&quot;data-expanded&quot;,&quot;data-more-end&quot;]}]]" data-slot="code-block" data-copied-text="Msimbo umenakiliwa" data-failed-text="Haikuweza kunakili" class="group/code-block relative m-0 min-w-0 overflow-hidden text-foreground max-sm:[&amp;&gt;[data-slot=code-block-pre]]:me-12 max-sm:[&amp;&gt;[data-slot=code-block-pre]]:pe-2 rounded-none bg-transparent [&amp;_[data-code-block-copy]]:hidden [&amp;_pre]:overflow-hidden">
+  
+  <button phx-r type="button" aria-label="Nakili msimbo" class="inline-flex shrink-0 items-center justify-center gap-2 text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-6 rounded-sm [&amp;_svg:not([class*=&#39;size-&#39;])]:size-3 absolute end-2 z-10 bg-muted top-3" data-slot="button" data-variant="ghost" data-size="icon-xs" data-code="package main
+
+import &quot;github.com/algolab-cloud/mojaui/go/ui&quot;" data-code-block-copy>
+  
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 group-data-[copied=true]/code-block:hidden" aria-hidden="true">
+  
+  <rect phx-r width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
+  <path phx-r d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
+
+</svg>
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 hidden group-data-[copied=true]/code-block:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+
+</button>
+  <pre id="go-basic-start-code" dir="ltr" data-slot="code-block-pre" tabindex="0" style="" class="m-0 overflow-x-auto bg-transparent font-mono outline-none focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring py-4 text-sm leading-6 group-data-more-end/code-block:mask-r-from-[calc(100%-2.5rem)]"><code data-slot="code-block-code" data-line-numbers="true" data-language="templ" style="--gutter: 2ch; counter-reset: line 0" class="block min-w-full w-max"><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]"><span class="hl-k">package</span><span class=""> main</span>
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]">
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]"><span class="hl-k">import</span><span class=""> </span><span class="hl-s">&quot;github.com/algolab-cloud/mojaui/go/ui&quot;</span>
+</span></code></pre>
+  
+  <span data-slot="code-block-status" role="status" aria-live="polite" class="sr-only" phx-update="ignore" id="go-basic-start-status"></span>
+</figure>
+
+  </div>
+  <div id="go-basic-foot" class="flex justify-center absolute inset-0 items-center bg-linear-to-t from-background/90 to-transparent">
+    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="go-basic-toggle" aria-label="Tazama msimbo: Sehemu yenye fremu" phx-click="toggle" phx-target="3" aria-expanded="false">
+  
+      Tazama msimbo
+    
+</button>
+  </div>
+</div>
+  </div>
 </div>
 
         </div>
       </section>
 
-      <section phx-r id="install" class="scroll-m-20">
-  <h2 class="scroll-m-20 font-semibold tracking-tight text-xl">
+      <section id="install" class="scroll-m-20">
+        <h2 class="scroll-m-20 font-semibold tracking-tight text-xl">
   <a phx-r href="#install" class="underline-offset-4 hover:underline">Usakinishaji</a>
 </h2>
+        <div data-edition="liveview">
+          <div phx-r>
   <div phx-r id="install-tabs" data-moja-id="install-tabs" class="contents" data-moja-root="attrs" data-moja-value="command" data-moja-open="false" data-moja-items="">
   
   <ui-tabs phx-r data-moja-el id="install-tabs-tabs" default-value="command" orientation="horizontal" activation="automatic" data-orientation="horizontal" class="group/tabs flex data-[orientation=horizontal]:flex-col mt-4 gap-4" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;role&quot;,&quot;aria-*&quot;,&quot;data-*&quot;,&quot;tabindex&quot;,&quot;popover&quot;,&quot;open&quot;,&quot;inert&quot;,&quot;hidden&quot;,&quot;style&quot;]}]]">
@@ -1419,7 +1487,7 @@
       Nakili msimbo kwenye <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">lib/my_app_web/components/ui/panel.ex</code>, kisha weka jina la programu yako badala ya <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">MyAppWeb</code>:
     </p>
     <div class="mt-3 [&_[data-source-fold]]:rounded-xl">
-      <div data-moja-part="1" phx-r id="install-source" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
+      <div data-moja-part="2" phx-r id="install-source" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
   
   <div id="install-source-body" aria-hidden="true" inert class="h-28 overflow-hidden">
     
@@ -1452,7 +1520,7 @@
 
   </div>
   <div id="install-source-foot" class="flex justify-center absolute inset-0 items-center bg-linear-to-t from-background/90 to-transparent">
-    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="install-source-toggle" aria-label="Tazama msimbo: panel.ex" phx-click="toggle" phx-target="3" aria-expanded="false">
+    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="install-source-toggle" aria-label="Tazama msimbo: panel.ex" phx-click="toggle" phx-target="4" aria-expanded="false">
   
       Tazama msimbo
     
@@ -1498,17 +1566,74 @@
 </div>
   
   
-</section>
+</div>
+        </div>
+        <div id="install-go" data-edition="go" class="mt-4 grid grid-cols-1 gap-4">
+          <figure phx-r id="install-go-command" phx-hook="MojaUI.Components.CodeBlock.CodeBlock" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;data-copied&quot;,&quot;data-expanded&quot;,&quot;data-more-end&quot;]}]]" data-slot="code-block" data-copied-text="Msimbo umenakiliwa" data-failed-text="Haikuweza kunakili" class="group/code-block relative m-0 min-w-0 overflow-hidden rounded-lg bg-muted/60 text-foreground max-sm:[&amp;&gt;[data-slot=code-block-pre]]:me-12 max-sm:[&amp;&gt;[data-slot=code-block-pre]]:pe-2">
+  
+  <button phx-r type="button" aria-label="Nakili msimbo" class="inline-flex shrink-0 items-center justify-center gap-2 text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-6 rounded-sm [&amp;_svg:not([class*=&#39;size-&#39;])]:size-3 absolute end-2 z-10 bg-muted top-3" data-slot="button" data-variant="ghost" data-size="icon-xs" data-code="go get github.com/algolab-cloud/mojaui/go@main" data-code-block-copy>
+  
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 group-data-[copied=true]/code-block:hidden" aria-hidden="true">
+  
+  <rect phx-r width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
+  <path phx-r d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
 
-      <section id="usage-text">
-        <div phx-r class="wrap-break-word ">
+</svg>
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 hidden group-data-[copied=true]/code-block:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+
+</button>
+  <pre id="install-go-command-code" dir="ltr" data-slot="code-block-pre" tabindex="0" style="" class="m-0 overflow-x-auto bg-transparent font-mono outline-none focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring py-4 text-sm leading-6 group-data-more-end/code-block:mask-r-from-[calc(100%-2.5rem)]"><code data-slot="code-block-code" data-language="bash" style="--gutter: 2ch; counter-reset: line 0" class="block min-w-full w-max"><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-4 pe-12"><span class="hl-f">go</span><span class=""> get github.com/algolab-cloud/mojaui/go@main</span>
+</span></code></pre>
+  
+  <span data-slot="code-block-status" role="status" aria-live="polite" class="sr-only" phx-update="ignore" id="install-go-command-status"></span>
+</figure>
+
+          <p class="leading-7">
+            Mara moja kwa vijenzi vyote. Kingine ambacho programu inahitaji, na jinsi inavyojibu matukio, kipo kwenye mwongozo:
+            <a phx-r href="/mojaui/sw/docs/go/" data-phx-link-state="push" class="font-medium underline underline-offset-4">
+              Go na htmx
+            </a>
+          </p>
+          <figure phx-r id="install-go-import" phx-hook="MojaUI.Components.CodeBlock.CodeBlock" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;data-copied&quot;,&quot;data-expanded&quot;,&quot;data-more-end&quot;]}]]" data-slot="code-block" data-copied-text="Msimbo umenakiliwa" data-failed-text="Haikuweza kunakili" class="group/code-block relative m-0 min-w-0 overflow-hidden rounded-lg bg-muted/60 text-foreground max-sm:[&amp;&gt;[data-slot=code-block-pre]]:me-12 max-sm:[&amp;&gt;[data-slot=code-block-pre]]:pe-2">
+  
+  <button phx-r type="button" aria-label="Nakili msimbo" class="inline-flex shrink-0 items-center justify-center gap-2 text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-6 rounded-sm [&amp;_svg:not([class*=&#39;size-&#39;])]:size-3 absolute end-2 z-10 bg-muted top-3" data-slot="button" data-variant="ghost" data-size="icon-xs" data-code="import &quot;github.com/algolab-cloud/mojaui/go/ui&quot;" data-code-block-copy>
+  
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 group-data-[copied=true]/code-block:hidden" aria-hidden="true">
+  
+  <rect phx-r width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
+  <path phx-r d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
+
+</svg>
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 hidden group-data-[copied=true]/code-block:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+
+</button>
+  <pre id="install-go-import-code" dir="ltr" data-slot="code-block-pre" tabindex="0" style="" class="m-0 overflow-x-auto bg-transparent font-mono outline-none focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring py-4 text-sm leading-6 group-data-more-end/code-block:mask-r-from-[calc(100%-2.5rem)]"><code data-slot="code-block-code" data-language="go" style="--gutter: 2ch; counter-reset: line 0" class="block min-w-full w-max"><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-4 pe-12"><span class="hl-k">import</span><span class=""> </span><span class="hl-s">&quot;github.com/algolab-cloud/mojaui/go/ui&quot;</span>
+</span></code></pre>
+  
+  <span data-slot="code-block-status" role="status" aria-live="polite" class="sr-only" phx-update="ignore" id="install-go-import-status"></span>
+</figure>
+
+        </div>
+      </section>
+
+      <section id="usage-text" class="space-y-10">
+        <div data-edition="liveview">
+          <div phx-r class="wrap-break-word ">
   
     
         <h2 id="matumizi" class="scroll-m-20 text-xl font-semibold tracking-tight mt-10 first:mt-0"><a href="#matumizi" class="underline-offset-4 hover:underline">Matumizi</a></h2>
     
   
     
-        <figure phx-r id="usage-code-1" phx-hook="MojaUI.Components.CodeBlock.CodeBlock" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;data-copied&quot;,&quot;data-expanded&quot;,&quot;data-more-end&quot;]}]]" data-slot="code-block" data-copied-text="Msimbo umenakiliwa" data-failed-text="Haikuweza kunakili" class="group/code-block relative m-0 min-w-0 overflow-hidden rounded-lg bg-muted/60 text-foreground max-sm:[&amp;&gt;[data-slot=code-block-pre]]:me-12 max-sm:[&amp;&gt;[data-slot=code-block-pre]]:pe-2 mt-5">
+        <figure phx-r id="usage-part-0-code-1" phx-hook="MojaUI.Components.CodeBlock.CodeBlock" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;data-copied&quot;,&quot;data-expanded&quot;,&quot;data-more-end&quot;]}]]" data-slot="code-block" data-copied-text="Msimbo umenakiliwa" data-failed-text="Haikuweza kunakili" class="group/code-block relative m-0 min-w-0 overflow-hidden rounded-lg bg-muted/60 text-foreground max-sm:[&amp;&gt;[data-slot=code-block-pre]]:me-12 max-sm:[&amp;&gt;[data-slot=code-block-pre]]:pe-2 mt-5">
   
   <button phx-r type="button" aria-label="Nakili msimbo" class="inline-flex shrink-0 items-center justify-center gap-2 text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-6 rounded-sm [&amp;_svg:not([class*=&#39;size-&#39;])]:size-3 absolute end-2 z-10 bg-muted top-3" data-slot="button" data-variant="ghost" data-size="icon-xs" data-code="&lt;.panel&gt;
   &lt;:header title=&quot;Mwezi huu&quot; description=&quot;Hadi leo&quot; /&gt;
@@ -1531,7 +1656,7 @@
 </svg>
 
 </button>
-  <pre id="usage-code-1-code" dir="ltr" data-slot="code-block-pre" tabindex="0" style="" class="m-0 overflow-x-auto bg-transparent font-mono outline-none focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring py-4 text-sm leading-6 group-data-more-end/code-block:mask-r-from-[calc(100%-2.5rem)]"><code data-slot="code-block-code" data-language="heex" style="--gutter: 2ch; counter-reset: line 0" class="block min-w-full w-max"><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-4 pe-12"><span class="hl-t">&lt;.panel&gt;</span>
+  <pre id="usage-part-0-code-1-code" dir="ltr" data-slot="code-block-pre" tabindex="0" style="" class="m-0 overflow-x-auto bg-transparent font-mono outline-none focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring py-4 text-sm leading-6 group-data-more-end/code-block:mask-r-from-[calc(100%-2.5rem)]"><code data-slot="code-block-code" data-language="heex" style="--gutter: 2ch; counter-reset: line 0" class="block min-w-full w-max"><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-4 pe-12"><span class="hl-t">&lt;.panel&gt;</span>
 </span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-4 pe-12"><span class="">  </span><span class="hl-t">&lt;:header</span><span class=""> </span><span class="hl-f">title</span><span class="">=</span><span class="hl-s">&quot;Mwezi huu&quot;</span><span class=""> </span><span class="hl-f">description</span><span class="">=</span><span class="hl-s">&quot;Hadi leo&quot;</span><span class=""> </span><span class="hl-t">/&gt;</span>
 </span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-4 pe-12"><span class="">  </span><span class="hl-t">&lt;.facts&gt;</span>
 </span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-4 pe-12"><span class="">    </span><span class="hl-t">&lt;:row</span><span class=""> </span><span class="hl-f">label</span><span class="">=</span><span class="hl-s">&quot;Kifurushi&quot;</span><span class="hl-t">&gt;</span><span class="">Kawaida</span><span class="hl-t">&lt;/:row&gt;</span>
@@ -1540,7 +1665,7 @@
 </span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-4 pe-12"><span class="hl-t">&lt;/.panel&gt;</span>
 </span></code></pre>
   
-  <span data-slot="code-block-status" role="status" aria-live="polite" class="sr-only" phx-update="ignore" id="usage-code-1-status"></span>
+  <span data-slot="code-block-status" role="status" aria-live="polite" class="sr-only" phx-update="ignore" id="usage-part-0-code-1-status"></span>
 </figure>
 
       
@@ -1550,7 +1675,7 @@
     
   
     
-        <figure phx-r id="usage-code-3" phx-hook="MojaUI.Components.CodeBlock.CodeBlock" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;data-copied&quot;,&quot;data-expanded&quot;,&quot;data-more-end&quot;]}]]" data-slot="code-block" data-copied-text="Msimbo umenakiliwa" data-failed-text="Haikuweza kunakili" class="group/code-block relative m-0 min-w-0 overflow-hidden rounded-lg bg-muted/60 text-foreground max-sm:[&amp;&gt;[data-slot=code-block-pre]]:me-12 max-sm:[&amp;&gt;[data-slot=code-block-pre]]:pe-2 mt-5">
+        <figure phx-r id="usage-part-0-code-3" phx-hook="MojaUI.Components.CodeBlock.CodeBlock" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;data-copied&quot;,&quot;data-expanded&quot;,&quot;data-more-end&quot;]}]]" data-slot="code-block" data-copied-text="Msimbo umenakiliwa" data-failed-text="Haikuweza kunakili" class="group/code-block relative m-0 min-w-0 overflow-hidden rounded-lg bg-muted/60 text-foreground max-sm:[&amp;&gt;[data-slot=code-block-pre]]:me-12 max-sm:[&amp;&gt;[data-slot=code-block-pre]]:pe-2 mt-5">
   
   <button phx-r type="button" aria-label="Nakili msimbo" class="inline-flex shrink-0 items-center justify-center gap-2 text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-6 rounded-sm [&amp;_svg:not([class*=&#39;size-&#39;])]:size-3 absolute end-2 z-10 bg-muted top-3" data-slot="button" data-variant="ghost" data-size="icon-xs" data-code="panel (:header, :footer)
 ├── facts (:row)
@@ -1574,7 +1699,7 @@ frame
 </svg>
 
 </button>
-  <pre id="usage-code-3-code" dir="ltr" data-slot="code-block-pre" tabindex="0" style="" class="m-0 overflow-x-auto bg-transparent font-mono outline-none focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring py-4 text-sm leading-6 group-data-more-end/code-block:mask-r-from-[calc(100%-2.5rem)]"><code data-slot="code-block-code" data-language="text" style="--gutter: 2ch; counter-reset: line 0" class="block min-w-full w-max"><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-4 pe-12"><span class="">panel (:header, :footer)</span>
+  <pre id="usage-part-0-code-3-code" dir="ltr" data-slot="code-block-pre" tabindex="0" style="" class="m-0 overflow-x-auto bg-transparent font-mono outline-none focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring py-4 text-sm leading-6 group-data-more-end/code-block:mask-r-from-[calc(100%-2.5rem)]"><code data-slot="code-block-code" data-language="text" style="--gutter: 2ch; counter-reset: line 0" class="block min-w-full w-max"><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-4 pe-12"><span class="">panel (:header, :footer)</span>
 </span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-4 pe-12"><span class="">├── facts (:row)</span>
 </span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-4 pe-12"><span class="">└── band</span>
 </span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-4 pe-12">
@@ -1584,10 +1709,14 @@ frame
 </span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-4 pe-12"><span class="">    └── frame_footer</span>
 </span></code></pre>
   
-  <span data-slot="code-block-status" role="status" aria-live="polite" class="sr-only" phx-update="ignore" id="usage-code-3-status"></span>
+  <span data-slot="code-block-status" role="status" aria-live="polite" class="sr-only" phx-update="ignore" id="usage-part-0-code-3-status"></span>
 </figure>
 
       
+  
+</div>
+        </div><div>
+          <div phx-r class="wrap-break-word ">
   
     
         <h2 id="panel-au-card" class="scroll-m-20 text-xl font-semibold tracking-tight mt-10 first:mt-0"><a href="#panel-au-card" class="underline-offset-4 hover:underline">Panel au card</a></h2>
@@ -1598,6 +1727,7 @@ frame
     
   
 </div>
+        </div>
       </section>
 
       <section id="examples" class="scroll-m-20 space-y-10">
@@ -1651,8 +1781,8 @@ frame
 </section>
 </div>
   </div>
-  <div class="border-t">
-    <div data-moja-part="2" phx-r id="code-open" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
+  <div class="border-t" data-edition="liveview">
+    <div data-moja-part="3" phx-r id="code-open" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
   
   <div id="code-open-body" aria-hidden="true" inert class="h-28 overflow-hidden">
     
@@ -1687,7 +1817,49 @@ frame
 
   </div>
   <div id="code-open-foot" class="flex justify-center absolute inset-0 items-center bg-linear-to-t from-background/90 to-transparent">
-    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="code-open-toggle" aria-label="Tazama msimbo: Wazi, bila fremu" phx-click="toggle" phx-target="5" aria-expanded="false">
+    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="code-open-toggle" aria-label="Tazama msimbo: Wazi, bila fremu" phx-click="toggle" phx-target="6" aria-expanded="false">
+  
+      Tazama msimbo
+    
+</button>
+  </div>
+</div>
+  </div>
+  <div class="border-t" data-edition="go">
+    <div data-moja-part="4" phx-r id="go-open" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
+  
+  <div id="go-open-body" aria-hidden="true" inert class="h-28 overflow-hidden">
+    
+    <figure phx-r id="go-open-start" phx-hook="MojaUI.Components.CodeBlock.CodeBlock" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;data-copied&quot;,&quot;data-expanded&quot;,&quot;data-more-end&quot;]}]]" data-slot="code-block" data-copied-text="Msimbo umenakiliwa" data-failed-text="Haikuweza kunakili" class="group/code-block relative m-0 min-w-0 overflow-hidden text-foreground max-sm:[&amp;&gt;[data-slot=code-block-pre]]:me-12 max-sm:[&amp;&gt;[data-slot=code-block-pre]]:pe-2 rounded-none bg-transparent [&amp;_[data-code-block-copy]]:hidden [&amp;_pre]:overflow-hidden">
+  
+  <button phx-r type="button" aria-label="Nakili msimbo" class="inline-flex shrink-0 items-center justify-center gap-2 text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-6 rounded-sm [&amp;_svg:not([class*=&#39;size-&#39;])]:size-3 absolute end-2 z-10 bg-muted top-3" data-slot="button" data-variant="ghost" data-size="icon-xs" data-code="package main
+
+import &quot;github.com/algolab-cloud/mojaui/go/ui&quot;" data-code-block-copy>
+  
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 group-data-[copied=true]/code-block:hidden" aria-hidden="true">
+  
+  <rect phx-r width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
+  <path phx-r d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
+
+</svg>
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 hidden group-data-[copied=true]/code-block:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+
+</button>
+  <pre id="go-open-start-code" dir="ltr" data-slot="code-block-pre" tabindex="0" style="" class="m-0 overflow-x-auto bg-transparent font-mono outline-none focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring py-4 text-sm leading-6 group-data-more-end/code-block:mask-r-from-[calc(100%-2.5rem)]"><code data-slot="code-block-code" data-line-numbers="true" data-language="templ" style="--gutter: 2ch; counter-reset: line 0" class="block min-w-full w-max"><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]"><span class="hl-k">package</span><span class=""> main</span>
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]">
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]"><span class="hl-k">import</span><span class=""> </span><span class="hl-s">&quot;github.com/algolab-cloud/mojaui/go/ui&quot;</span>
+</span></code></pre>
+  
+  <span data-slot="code-block-status" role="status" aria-live="polite" class="sr-only" phx-update="ignore" id="go-open-start-status"></span>
+</figure>
+
+  </div>
+  <div id="go-open-foot" class="flex justify-center absolute inset-0 items-center bg-linear-to-t from-background/90 to-transparent">
+    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="go-open-toggle" aria-label="Tazama msimbo: Wazi, bila fremu" phx-click="toggle" phx-target="7" aria-expanded="false">
   
       Tazama msimbo
     
@@ -1747,8 +1919,8 @@ frame
 </div>
 </div>
   </div>
-  <div class="border-t">
-    <div data-moja-part="3" phx-r id="code-frame" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
+  <div class="border-t" data-edition="liveview">
+    <div data-moja-part="5" phx-r id="code-frame" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
   
   <div id="code-frame-body" aria-hidden="true" inert class="h-28 overflow-hidden">
     
@@ -1783,7 +1955,49 @@ frame
 
   </div>
   <div id="code-frame-foot" class="flex justify-center absolute inset-0 items-center bg-linear-to-t from-background/90 to-transparent">
-    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="code-frame-toggle" aria-label="Tazama msimbo: Fremu kuzunguka sehemu" phx-click="toggle" phx-target="7" aria-expanded="false">
+    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="code-frame-toggle" aria-label="Tazama msimbo: Fremu kuzunguka sehemu" phx-click="toggle" phx-target="9" aria-expanded="false">
+  
+      Tazama msimbo
+    
+</button>
+  </div>
+</div>
+  </div>
+  <div class="border-t" data-edition="go">
+    <div data-moja-part="6" phx-r id="go-frame" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
+  
+  <div id="go-frame-body" aria-hidden="true" inert class="h-28 overflow-hidden">
+    
+    <figure phx-r id="go-frame-start" phx-hook="MojaUI.Components.CodeBlock.CodeBlock" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;data-copied&quot;,&quot;data-expanded&quot;,&quot;data-more-end&quot;]}]]" data-slot="code-block" data-copied-text="Msimbo umenakiliwa" data-failed-text="Haikuweza kunakili" class="group/code-block relative m-0 min-w-0 overflow-hidden text-foreground max-sm:[&amp;&gt;[data-slot=code-block-pre]]:me-12 max-sm:[&amp;&gt;[data-slot=code-block-pre]]:pe-2 rounded-none bg-transparent [&amp;_[data-code-block-copy]]:hidden [&amp;_pre]:overflow-hidden">
+  
+  <button phx-r type="button" aria-label="Nakili msimbo" class="inline-flex shrink-0 items-center justify-center gap-2 text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-6 rounded-sm [&amp;_svg:not([class*=&#39;size-&#39;])]:size-3 absolute end-2 z-10 bg-muted top-3" data-slot="button" data-variant="ghost" data-size="icon-xs" data-code="package main
+
+import &quot;github.com/algolab-cloud/mojaui/go/ui&quot;" data-code-block-copy>
+  
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 group-data-[copied=true]/code-block:hidden" aria-hidden="true">
+  
+  <rect phx-r width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
+  <path phx-r d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
+
+</svg>
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 hidden group-data-[copied=true]/code-block:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+
+</button>
+  <pre id="go-frame-start-code" dir="ltr" data-slot="code-block-pre" tabindex="0" style="" class="m-0 overflow-x-auto bg-transparent font-mono outline-none focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring py-4 text-sm leading-6 group-data-more-end/code-block:mask-r-from-[calc(100%-2.5rem)]"><code data-slot="code-block-code" data-line-numbers="true" data-language="templ" style="--gutter: 2ch; counter-reset: line 0" class="block min-w-full w-max"><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]"><span class="hl-k">package</span><span class=""> main</span>
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]">
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]"><span class="hl-k">import</span><span class=""> </span><span class="hl-s">&quot;github.com/algolab-cloud/mojaui/go/ui&quot;</span>
+</span></code></pre>
+  
+  <span data-slot="code-block-status" role="status" aria-live="polite" class="sr-only" phx-update="ignore" id="go-frame-start-status"></span>
+</figure>
+
+  </div>
+  <div id="go-frame-foot" class="flex justify-center absolute inset-0 items-center bg-linear-to-t from-background/90 to-transparent">
+    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="go-frame-toggle" aria-label="Tazama msimbo: Fremu kuzunguka sehemu" phx-click="toggle" phx-target="10" aria-expanded="false">
   
       Tazama msimbo
     
@@ -1835,8 +2049,8 @@ frame
 </section>
 </div>
   </div>
-  <div class="border-t">
-    <div data-moja-part="4" phx-r id="code-columns" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
+  <div class="border-t" data-edition="liveview">
+    <div data-moja-part="7" phx-r id="code-columns" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
   
   <div id="code-columns-body" aria-hidden="true" inert class="h-28 overflow-hidden">
     
@@ -1871,7 +2085,49 @@ frame
 
   </div>
   <div id="code-columns-foot" class="flex justify-center absolute inset-0 items-center bg-linear-to-t from-background/90 to-transparent">
-    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="code-columns-toggle" aria-label="Tazama msimbo: Taarifa kwa safu wima" phx-click="toggle" phx-target="9" aria-expanded="false">
+    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="code-columns-toggle" aria-label="Tazama msimbo: Taarifa kwa safu wima" phx-click="toggle" phx-target="12" aria-expanded="false">
+  
+      Tazama msimbo
+    
+</button>
+  </div>
+</div>
+  </div>
+  <div class="border-t" data-edition="go">
+    <div data-moja-part="8" phx-r id="go-columns" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
+  
+  <div id="go-columns-body" aria-hidden="true" inert class="h-28 overflow-hidden">
+    
+    <figure phx-r id="go-columns-start" phx-hook="MojaUI.Components.CodeBlock.CodeBlock" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;data-copied&quot;,&quot;data-expanded&quot;,&quot;data-more-end&quot;]}]]" data-slot="code-block" data-copied-text="Msimbo umenakiliwa" data-failed-text="Haikuweza kunakili" class="group/code-block relative m-0 min-w-0 overflow-hidden text-foreground max-sm:[&amp;&gt;[data-slot=code-block-pre]]:me-12 max-sm:[&amp;&gt;[data-slot=code-block-pre]]:pe-2 rounded-none bg-transparent [&amp;_[data-code-block-copy]]:hidden [&amp;_pre]:overflow-hidden">
+  
+  <button phx-r type="button" aria-label="Nakili msimbo" class="inline-flex shrink-0 items-center justify-center gap-2 text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-6 rounded-sm [&amp;_svg:not([class*=&#39;size-&#39;])]:size-3 absolute end-2 z-10 bg-muted top-3" data-slot="button" data-variant="ghost" data-size="icon-xs" data-code="package main
+
+import &quot;github.com/algolab-cloud/mojaui/go/ui&quot;" data-code-block-copy>
+  
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 group-data-[copied=true]/code-block:hidden" aria-hidden="true">
+  
+  <rect phx-r width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
+  <path phx-r d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
+
+</svg>
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 hidden group-data-[copied=true]/code-block:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+
+</button>
+  <pre id="go-columns-start-code" dir="ltr" data-slot="code-block-pre" tabindex="0" style="" class="m-0 overflow-x-auto bg-transparent font-mono outline-none focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring py-4 text-sm leading-6 group-data-more-end/code-block:mask-r-from-[calc(100%-2.5rem)]"><code data-slot="code-block-code" data-line-numbers="true" data-language="templ" style="--gutter: 2ch; counter-reset: line 0" class="block min-w-full w-max"><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]"><span class="hl-k">package</span><span class=""> main</span>
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]">
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]"><span class="hl-k">import</span><span class=""> </span><span class="hl-s">&quot;github.com/algolab-cloud/mojaui/go/ui&quot;</span>
+</span></code></pre>
+  
+  <span data-slot="code-block-status" role="status" aria-live="polite" class="sr-only" phx-update="ignore" id="go-columns-start-status"></span>
+</figure>
+
+  </div>
+  <div id="go-columns-foot" class="flex justify-center absolute inset-0 items-center bg-linear-to-t from-background/90 to-transparent">
+    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="go-columns-toggle" aria-label="Tazama msimbo: Taarifa kwa safu wima" phx-click="toggle" phx-target="13" aria-expanded="false">
   
       Tazama msimbo
     
@@ -1953,7 +2209,7 @@ frame
         <h2 class="scroll-m-20 font-semibold tracking-tight text-xl">
   <a phx-r href="#api" class="underline-offset-4 hover:underline">Marejeo ya API</a>
 </h2>
-        <div id="api-panel" class="scroll-m-20 space-y-3">
+        <div id="api-panel" data-edition="liveview" class="scroll-m-20 space-y-3">
           <h3 class="scroll-m-20 font-semibold tracking-tight font-mono text-[0.9375rem]">
   <a phx-r href="#api-panel" class="underline-offset-4 hover:underline">
             &lt;.panel&gt;
@@ -2047,7 +2303,7 @@ frame
     </tr>
   </tbody>
 </table>
-        </div><div id="api-band" class="scroll-m-20 space-y-3">
+        </div><div id="api-band" data-edition="liveview" class="scroll-m-20 space-y-3">
           <h3 class="scroll-m-20 font-semibold tracking-tight font-mono text-[0.9375rem]">
   <a phx-r href="#api-band" class="underline-offset-4 hover:underline">
             &lt;.band&gt;
@@ -2103,7 +2359,7 @@ frame
   </tbody>
 </table>
           
-        </div><div id="api-facts" class="scroll-m-20 space-y-3">
+        </div><div id="api-facts" data-edition="liveview" class="scroll-m-20 space-y-3">
           <h3 class="scroll-m-20 font-semibold tracking-tight font-mono text-[0.9375rem]">
   <a phx-r href="#api-facts" class="underline-offset-4 hover:underline">
             &lt;.facts&gt;
@@ -2167,7 +2423,7 @@ frame
     </tr>
   </tbody>
 </table>
-        </div><div id="api-frame" class="scroll-m-20 space-y-3">
+        </div><div id="api-frame" data-edition="liveview" class="scroll-m-20 space-y-3">
           <h3 class="scroll-m-20 font-semibold tracking-tight font-mono text-[0.9375rem]">
   <a phx-r href="#api-frame" class="underline-offset-4 hover:underline">
             &lt;.frame&gt;
@@ -2222,7 +2478,7 @@ frame
     </tr>
   </tbody>
 </table>
-        </div><div id="api-frame_panel" class="scroll-m-20 space-y-3">
+        </div><div id="api-frame_panel" data-edition="liveview" class="scroll-m-20 space-y-3">
           <h3 class="scroll-m-20 font-semibold tracking-tight font-mono text-[0.9375rem]">
   <a phx-r href="#api-frame_panel" class="underline-offset-4 hover:underline">
             &lt;.frame_panel&gt;
@@ -2277,7 +2533,7 @@ frame
     </tr>
   </tbody>
 </table>
-        </div><div id="api-frame_header" class="scroll-m-20 space-y-3">
+        </div><div id="api-frame_header" data-edition="liveview" class="scroll-m-20 space-y-3">
           <h3 class="scroll-m-20 font-semibold tracking-tight font-mono text-[0.9375rem]">
   <a phx-r href="#api-frame_header" class="underline-offset-4 hover:underline">
             &lt;.frame_header&gt;
@@ -2332,7 +2588,7 @@ frame
     </tr>
   </tbody>
 </table>
-        </div><div id="api-frame_title" class="scroll-m-20 space-y-3">
+        </div><div id="api-frame_title" data-edition="liveview" class="scroll-m-20 space-y-3">
           <h3 class="scroll-m-20 font-semibold tracking-tight font-mono text-[0.9375rem]">
   <a phx-r href="#api-frame_title" class="underline-offset-4 hover:underline">
             &lt;.frame_title&gt;
@@ -2387,7 +2643,7 @@ frame
     </tr>
   </tbody>
 </table>
-        </div><div id="api-frame_description" class="scroll-m-20 space-y-3">
+        </div><div id="api-frame_description" data-edition="liveview" class="scroll-m-20 space-y-3">
           <h3 class="scroll-m-20 font-semibold tracking-tight font-mono text-[0.9375rem]">
   <a phx-r href="#api-frame_description" class="underline-offset-4 hover:underline">
             &lt;.frame_description&gt;
@@ -2442,7 +2698,7 @@ frame
     </tr>
   </tbody>
 </table>
-        </div><div id="api-frame_footer" class="scroll-m-20 space-y-3">
+        </div><div id="api-frame_footer" data-edition="liveview" class="scroll-m-20 space-y-3">
           <h3 class="scroll-m-20 font-semibold tracking-tight font-mono text-[0.9375rem]">
   <a phx-r href="#api-frame_footer" class="underline-offset-4 hover:underline">
             &lt;.frame_footer&gt;
@@ -2498,6 +2754,455 @@ frame
   </tbody>
 </table>
         </div>
+        <div phx-r id="go-Panel" data-edition="go" class="scroll-m-20 space-y-3">
+  <h3 class="scroll-m-20 font-semibold tracking-tight font-mono text-[0.9375rem]">
+  <a phx-r href="#go-Panel" class="underline-offset-4 hover:underline">
+    ui.Panel
+  </a>
+</h3>
+  <p class="font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+    Panel(p PanelProps)
+  </p>
+  <p class="text-sm leading-6">Panel renders a page section with an optional header, body and footer.</p>
+  <table phx-r id="fields-Panel" role="table" class="w-full text-sm max-sm:block">
+  <thead role="rowgroup" class="border-b max-sm:sr-only [&amp;_th]:py-2 [&amp;_th]:pe-4 [&amp;_th]:text-start [&amp;_th]:font-medium">
+    <tr role="row">
+      <th role="columnheader" class="w-[26%]">Sehemu</th>
+      <th role="columnheader" class="w-[28%]">Aina</th>
+      <th role="columnheader">Maelezo</th>
+    </tr>
+  </thead>
+  <tbody role="rowgroup" class="max-sm:block">
+    <tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="ID">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">ID</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        string
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">Id ya elementi.</p></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Unframed">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Unframed</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        bool
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">Unframed removes the outer border and card surface, leaving rules under the header and over the footer.</p></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Flush">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Flush</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        bool
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">hakuna nafasi kuzunguka mwili, kwa jedwali au orodha.</p></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Heading">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Heading</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        string
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">kipengele cha kichwa. Kawaida <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">h2</code>.</p></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Header">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Header</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        *PanelHeader
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">kichwa. <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">title</code> na <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">description</code> ni sifa; yaliyomo ni vitendo mwishoni.</p></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Footer">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Footer</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        templ.Component
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">sehemu ya chini.</p></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Class">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Class</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        string
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">madarasa ya ziada.</p></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Attrs">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Attrs</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        templ.Attributes
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">Sifa za ziada za elementi, kama <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">hx-get</code>.</p></td>
+    </tr>
+  </tbody>
+</table>
+</div><div phx-r id="go-Band" data-edition="go" class="scroll-m-20 space-y-3">
+  <h3 class="scroll-m-20 font-semibold tracking-tight font-mono text-[0.9375rem]">
+  <a phx-r href="#go-Band" class="underline-offset-4 hover:underline">
+    ui.Band
+  </a>
+</h3>
+  <p class="font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+    Band(p BandProps)
+  </p>
+  <p class="text-sm leading-6">Band renders an uppercase label followed by a rule and an optional trailing note.</p>
+  <table phx-r id="fields-Band" role="table" class="w-full text-sm max-sm:block">
+  <thead role="rowgroup" class="border-b max-sm:sr-only [&amp;_th]:py-2 [&amp;_th]:pe-4 [&amp;_th]:text-start [&amp;_th]:font-medium">
+    <tr role="row">
+      <th role="columnheader" class="w-[26%]">Sehemu</th>
+      <th role="columnheader" class="w-[28%]">Aina</th>
+      <th role="columnheader">Maelezo</th>
+    </tr>
+  </thead>
+  <tbody role="rowgroup" class="max-sm:block">
+    <tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Title">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Title</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        string
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">jina.</p></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Note">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Note</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        string
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">maelezo mwishoni.</p></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Class">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Class</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        string
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">madarasa ya ziada.</p></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Attrs">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Attrs</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        templ.Attributes
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">Sifa za ziada za elementi, kama <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">hx-get</code>.</p></td>
+    </tr>
+  </tbody>
+</table>
+</div><div phx-r id="go-Facts" data-edition="go" class="scroll-m-20 space-y-3">
+  <h3 class="scroll-m-20 font-semibold tracking-tight font-mono text-[0.9375rem]">
+  <a phx-r href="#go-Facts" class="underline-offset-4 hover:underline">
+    ui.Facts
+  </a>
+</h3>
+  <p class="font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+    Facts(p FactsProps)
+  </p>
+  <p class="text-sm leading-6">Facts renders a definition list of labels and values.</p>
+  <table phx-r id="fields-Facts" role="table" class="w-full text-sm max-sm:block">
+  <thead role="rowgroup" class="border-b max-sm:sr-only [&amp;_th]:py-2 [&amp;_th]:pe-4 [&amp;_th]:text-start [&amp;_th]:font-medium">
+    <tr role="row">
+      <th role="columnheader" class="w-[26%]">Sehemu</th>
+      <th role="columnheader" class="w-[28%]">Aina</th>
+      <th role="columnheader">Maelezo</th>
+    </tr>
+  </thead>
+  <tbody role="rowgroup" class="max-sm:block">
+    <tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Layout">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Layout</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        string
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0"><code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">rows</code> (jina mwanzoni, thamani mwishoni) au <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">columns</code> (jina juu ya thamani, kwa safu wima zinazotosha).</p></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Rows">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Rows</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        []FactsRow
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Class">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Class</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        string
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">madarasa ya ziada.</p></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Attrs">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Attrs</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        templ.Attributes
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">Sifa za ziada za elementi, kama <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">hx-get</code>.</p></td>
+    </tr>
+  </tbody>
+</table>
+</div><div phx-r id="go-Frame" data-edition="go" class="scroll-m-20 space-y-3">
+  <h3 class="scroll-m-20 font-semibold tracking-tight font-mono text-[0.9375rem]">
+  <a phx-r href="#go-Frame" class="underline-offset-4 hover:underline">
+    ui.Frame
+  </a>
+</h3>
+  <p class="font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+    Frame(p FrameProps)
+  </p>
+  <p class="text-sm leading-6">Frame renders a muted shell that holds FramePanel boxes between a header and a footer.</p>
+  <table phx-r id="fields-Frame" role="table" class="w-full text-sm max-sm:block">
+  <thead role="rowgroup" class="border-b max-sm:sr-only [&amp;_th]:py-2 [&amp;_th]:pe-4 [&amp;_th]:text-start [&amp;_th]:font-medium">
+    <tr role="row">
+      <th role="columnheader" class="w-[26%]">Sehemu</th>
+      <th role="columnheader" class="w-[28%]">Aina</th>
+      <th role="columnheader">Maelezo</th>
+    </tr>
+  </thead>
+  <tbody role="rowgroup" class="max-sm:block">
+    <tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="ID">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">ID</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        string
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">Id ya elementi.</p></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Class">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Class</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        string
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">madarasa ya ziada.</p></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Attrs">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Attrs</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        templ.Attributes
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">Sifa za ziada za elementi, kama <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">hx-get</code>.</p></td>
+    </tr>
+  </tbody>
+</table>
+</div><div phx-r id="go-FramePanel" data-edition="go" class="scroll-m-20 space-y-3">
+  <h3 class="scroll-m-20 font-semibold tracking-tight font-mono text-[0.9375rem]">
+  <a phx-r href="#go-FramePanel" class="underline-offset-4 hover:underline">
+    ui.FramePanel
+  </a>
+</h3>
+  <p class="font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+    FramePanel(p PartProps)
+  </p>
+  <p class="text-sm leading-6">FramePanel renders an inset box inside a Frame.</p>
+  <table phx-r id="fields-FramePanel" role="table" class="w-full text-sm max-sm:block">
+  <thead role="rowgroup" class="border-b max-sm:sr-only [&amp;_th]:py-2 [&amp;_th]:pe-4 [&amp;_th]:text-start [&amp;_th]:font-medium">
+    <tr role="row">
+      <th role="columnheader" class="w-[26%]">Sehemu</th>
+      <th role="columnheader" class="w-[28%]">Aina</th>
+      <th role="columnheader">Maelezo</th>
+    </tr>
+  </thead>
+  <tbody role="rowgroup" class="max-sm:block">
+    <tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Class">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Class</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        string
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">madarasa ya ziada.</p></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Attrs">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Attrs</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        templ.Attributes
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">Sifa za ziada za elementi, kama <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">hx-get</code>.</p></td>
+    </tr>
+  </tbody>
+</table>
+</div><div phx-r id="go-FrameHeader" data-edition="go" class="scroll-m-20 space-y-3">
+  <h3 class="scroll-m-20 font-semibold tracking-tight font-mono text-[0.9375rem]">
+  <a phx-r href="#go-FrameHeader" class="underline-offset-4 hover:underline">
+    ui.FrameHeader
+  </a>
+</h3>
+  <p class="font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+    FrameHeader(p PartProps)
+  </p>
+  <p class="text-sm leading-6">FrameHeader renders the header band of a Frame.</p>
+  <table phx-r id="fields-FrameHeader" role="table" class="w-full text-sm max-sm:block">
+  <thead role="rowgroup" class="border-b max-sm:sr-only [&amp;_th]:py-2 [&amp;_th]:pe-4 [&amp;_th]:text-start [&amp;_th]:font-medium">
+    <tr role="row">
+      <th role="columnheader" class="w-[26%]">Sehemu</th>
+      <th role="columnheader" class="w-[28%]">Aina</th>
+      <th role="columnheader">Maelezo</th>
+    </tr>
+  </thead>
+  <tbody role="rowgroup" class="max-sm:block">
+    <tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Class">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Class</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        string
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">madarasa ya ziada.</p></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Attrs">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Attrs</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        templ.Attributes
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">Sifa za ziada za elementi, kama <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">hx-get</code>.</p></td>
+    </tr>
+  </tbody>
+</table>
+</div><div phx-r id="go-FrameTitle" data-edition="go" class="scroll-m-20 space-y-3">
+  <h3 class="scroll-m-20 font-semibold tracking-tight font-mono text-[0.9375rem]">
+  <a phx-r href="#go-FrameTitle" class="underline-offset-4 hover:underline">
+    ui.FrameTitle
+  </a>
+</h3>
+  <p class="font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+    FrameTitle(p PartProps)
+  </p>
+  <p class="text-sm leading-6">FrameTitle renders the title inside a FrameHeader.</p>
+  <table phx-r id="fields-FrameTitle" role="table" class="w-full text-sm max-sm:block">
+  <thead role="rowgroup" class="border-b max-sm:sr-only [&amp;_th]:py-2 [&amp;_th]:pe-4 [&amp;_th]:text-start [&amp;_th]:font-medium">
+    <tr role="row">
+      <th role="columnheader" class="w-[26%]">Sehemu</th>
+      <th role="columnheader" class="w-[28%]">Aina</th>
+      <th role="columnheader">Maelezo</th>
+    </tr>
+  </thead>
+  <tbody role="rowgroup" class="max-sm:block">
+    <tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Class">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Class</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        string
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">madarasa ya ziada.</p></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Attrs">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Attrs</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        templ.Attributes
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">Sifa za ziada za elementi, kama <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">hx-get</code>.</p></td>
+    </tr>
+  </tbody>
+</table>
+</div><div phx-r id="go-FrameDescription" data-edition="go" class="scroll-m-20 space-y-3">
+  <h3 class="scroll-m-20 font-semibold tracking-tight font-mono text-[0.9375rem]">
+  <a phx-r href="#go-FrameDescription" class="underline-offset-4 hover:underline">
+    ui.FrameDescription
+  </a>
+</h3>
+  <p class="font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+    FrameDescription(p PartProps)
+  </p>
+  <p class="text-sm leading-6">FrameDescription renders the subtitle inside a FrameHeader.</p>
+  <table phx-r id="fields-FrameDescription" role="table" class="w-full text-sm max-sm:block">
+  <thead role="rowgroup" class="border-b max-sm:sr-only [&amp;_th]:py-2 [&amp;_th]:pe-4 [&amp;_th]:text-start [&amp;_th]:font-medium">
+    <tr role="row">
+      <th role="columnheader" class="w-[26%]">Sehemu</th>
+      <th role="columnheader" class="w-[28%]">Aina</th>
+      <th role="columnheader">Maelezo</th>
+    </tr>
+  </thead>
+  <tbody role="rowgroup" class="max-sm:block">
+    <tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Class">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Class</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        string
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">madarasa ya ziada.</p></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Attrs">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Attrs</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        templ.Attributes
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">Sifa za ziada za elementi, kama <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">hx-get</code>.</p></td>
+    </tr>
+  </tbody>
+</table>
+</div><div phx-r id="go-FrameFooter" data-edition="go" class="scroll-m-20 space-y-3">
+  <h3 class="scroll-m-20 font-semibold tracking-tight font-mono text-[0.9375rem]">
+  <a phx-r href="#go-FrameFooter" class="underline-offset-4 hover:underline">
+    ui.FrameFooter
+  </a>
+</h3>
+  <p class="font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+    FrameFooter(p PartProps)
+  </p>
+  <p class="text-sm leading-6">FrameFooter renders the footer band of a Frame.</p>
+  <table phx-r id="fields-FrameFooter" role="table" class="w-full text-sm max-sm:block">
+  <thead role="rowgroup" class="border-b max-sm:sr-only [&amp;_th]:py-2 [&amp;_th]:pe-4 [&amp;_th]:text-start [&amp;_th]:font-medium">
+    <tr role="row">
+      <th role="columnheader" class="w-[26%]">Sehemu</th>
+      <th role="columnheader" class="w-[28%]">Aina</th>
+      <th role="columnheader">Maelezo</th>
+    </tr>
+  </thead>
+  <tbody role="rowgroup" class="max-sm:block">
+    <tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Class">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Class</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        string
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">madarasa ya ziada.</p></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Attrs">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Attrs</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        templ.Attributes
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">Sifa za ziada za elementi, kama <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">hx-get</code>.</p></td>
+    </tr>
+  </tbody>
+</table>
+</div><div phx-r id="go-PanelHeader" data-edition="go" class="scroll-m-20 space-y-3">
+  <h3 class="scroll-m-20 font-semibold tracking-tight font-mono text-[0.9375rem]">
+  <a phx-r href="#go-PanelHeader" class="underline-offset-4 hover:underline">
+    ui.PanelHeader
+  </a>
+</h3>
+  
+  <p class="text-sm leading-6">PanelHeader holds the title, optional description and optional trailing actions of a Panel.</p>
+  <table phx-r id="fields-PanelHeader" role="table" class="w-full text-sm max-sm:block">
+  <thead role="rowgroup" class="border-b max-sm:sr-only [&amp;_th]:py-2 [&amp;_th]:pe-4 [&amp;_th]:text-start [&amp;_th]:font-medium">
+    <tr role="row">
+      <th role="columnheader" class="w-[26%]">Sehemu</th>
+      <th role="columnheader" class="w-[28%]">Aina</th>
+      <th role="columnheader">Maelezo</th>
+    </tr>
+  </thead>
+  <tbody role="rowgroup" class="max-sm:block">
+    <tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Title">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Title</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        string
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Description">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Description</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        string
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Actions">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Actions</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        templ.Component
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"></td>
+    </tr>
+  </tbody>
+</table>
+</div><div phx-r id="go-FactsRow" data-edition="go" class="scroll-m-20 space-y-3">
+  <h3 class="scroll-m-20 font-semibold tracking-tight font-mono text-[0.9375rem]">
+  <a phx-r href="#go-FactsRow" class="underline-offset-4 hover:underline">
+    ui.FactsRow
+  </a>
+</h3>
+  
+  <p class="text-sm leading-6">FactsRow is one label and value pair in Facts.</p>
+  <table phx-r id="fields-FactsRow" role="table" class="w-full text-sm max-sm:block">
+  <thead role="rowgroup" class="border-b max-sm:sr-only [&amp;_th]:py-2 [&amp;_th]:pe-4 [&amp;_th]:text-start [&amp;_th]:font-medium">
+    <tr role="row">
+      <th role="columnheader" class="w-[26%]">Sehemu</th>
+      <th role="columnheader" class="w-[28%]">Aina</th>
+      <th role="columnheader">Maelezo</th>
+    </tr>
+  </thead>
+  <tbody role="rowgroup" class="max-sm:block">
+    <tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Label">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Label</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        string
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Value">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Value</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        string
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Content">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Content</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        templ.Component
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"></td>
+    </tr>
+  </tbody>
+</table>
+</div>
       </section>
 
       <section id="keyboard" class="scroll-m-20 space-y-4">
@@ -2551,9 +3256,9 @@ frame
   <ul id="toc-list" phx-update="ignore" class="[&amp;_a]:block [&amp;_a]:py-1 [&amp;_a]:text-[0.8125rem] [&amp;_a]:leading-5 [&amp;_a]:text-muted-foreground [&amp;_a]:transition-colors [&amp;_a:hover]:text-foreground [&amp;_a[aria-current]]:font-medium [&amp;_a[aria-current]]:text-foreground [&amp;_a[data-level=&#39;3&#39;]]:ps-4">
     <li>
       <a href="#install" data-level="2">Usakinishaji</a>
-    </li><li>
+    </li><li data-edition="liveview">
       <a href="#matumizi" data-level="2">Matumizi</a>
-    </li><li>
+    </li><li data-edition="liveview">
       <a href="#muundo" data-level="2">Muundo</a>
     </li><li>
       <a href="#panel-au-card" data-level="2">Panel au card</a>
@@ -2569,24 +3274,46 @@ frame
       <a href="#about" data-level="2">Kuhusu</a>
     </li><li>
       <a href="#api" data-level="2">Marejeo ya API</a>
-    </li><li>
+    </li><li data-edition="liveview">
       <a href="#api-panel" data-level="3">panel</a>
-    </li><li>
+    </li><li data-edition="liveview">
       <a href="#api-band" data-level="3">band</a>
-    </li><li>
+    </li><li data-edition="liveview">
       <a href="#api-facts" data-level="3">facts</a>
-    </li><li>
+    </li><li data-edition="liveview">
       <a href="#api-frame" data-level="3">frame</a>
-    </li><li>
+    </li><li data-edition="liveview">
       <a href="#api-frame_panel" data-level="3">frame_panel</a>
-    </li><li>
+    </li><li data-edition="liveview">
       <a href="#api-frame_header" data-level="3">frame_header</a>
-    </li><li>
+    </li><li data-edition="liveview">
       <a href="#api-frame_title" data-level="3">frame_title</a>
-    </li><li>
+    </li><li data-edition="liveview">
       <a href="#api-frame_description" data-level="3">frame_description</a>
-    </li><li>
+    </li><li data-edition="liveview">
       <a href="#api-frame_footer" data-level="3">frame_footer</a>
+    </li><li data-edition="go">
+      <a href="#go-Panel" data-level="3">Panel</a>
+    </li><li data-edition="go">
+      <a href="#go-Band" data-level="3">Band</a>
+    </li><li data-edition="go">
+      <a href="#go-Facts" data-level="3">Facts</a>
+    </li><li data-edition="go">
+      <a href="#go-Frame" data-level="3">Frame</a>
+    </li><li data-edition="go">
+      <a href="#go-FramePanel" data-level="3">FramePanel</a>
+    </li><li data-edition="go">
+      <a href="#go-FrameHeader" data-level="3">FrameHeader</a>
+    </li><li data-edition="go">
+      <a href="#go-FrameTitle" data-level="3">FrameTitle</a>
+    </li><li data-edition="go">
+      <a href="#go-FrameDescription" data-level="3">FrameDescription</a>
+    </li><li data-edition="go">
+      <a href="#go-FrameFooter" data-level="3">FrameFooter</a>
+    </li><li data-edition="go">
+      <a href="#go-PanelHeader" data-level="3">PanelHeader</a>
+    </li><li data-edition="go">
+      <a href="#go-FactsRow" data-level="3">FactsRow</a>
     </li><li>
       <a href="#keyboard" data-level="2">Kibodi</a>
     </li>
@@ -2775,5 +3502,5 @@ frame
 </div>
 </div>
     
-  <script type="application/json" id="moja-static">{"code":true,"vsn":"1.2.18","search":["phx-page-1",["a","Elixir.MojaUIDocsWeb.SearchLive"]],"base":"/mojaui","backends":["Elixir.MojaUIDocs.Gettext","Elixir.MojaUI.Host.Gettext"],"files":{"search-en.json":"assets/search-en-10feb27749.json","search-sw.json":"assets/search-sw-f9261ad6fa.json"},"page":{"id":"phx-page-0","session":["m","locale","sw"],"title":"Panel","parts":[["m",["a","assigns"],["m",["a","code"],"defmodule MyAppWeb.PanelBasic do\n  use MyAppWeb, :live_component\n\n  import MyAppWeb.Components.UI.Button\n  import MyAppWeb.Components.UI.Panel\n\n  @impl true\n  def render(assigns) do\n    ~H\"\"\"\n    <div id={@id} class=\"p-6\">\n      <.panel id=\"panel-boxed\" class=\"max-w-xl\">\n        <:header\n          title=\"December estimate\"\n          description=\"Up to 2 December\"\n        >\n          <.button size=\"sm\" variant=\"outline\">Details<\/.button>\n        <\/:header>\n        <.facts>\n          <:row label=\"Plan\">{\"TZS 350,000\"}<\/:row>\n          <:row label=\"Calls\">{\"TZS 63,142\"}<\/:row>\n          <:row label=\"Total\">\n            <b>{\"TZS 413,142\"}<\/b>\n          <\/:row>\n        <\/.facts>\n        <:footer>Prices include VAT.<\/:footer>\n      <\/.panel>\n    <\/div>\n    \"\"\"\n  end\nend\n",["a","file"],"basic.ex",["a","name"],"Sehemu yenye fremu"],["a","id"],"code-basic",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"defmodule MyAppWeb.Components.UI.Panel do\n  @moduledoc \"\"\"\n  A section of a page with a header, a body and a footer, with a box around it or without.\n\n  Markup only, no JavaScript. `panel/1` is the section; `band/1` is a label with\n  a rule; `facts/1` is a list of labels and values. `frame/1` and its parts are\n  a muted shell that holds panels as inset boxes.\n\n      <.panel>\n        <:header title=\"December estimate\" description=\"Up to 2 Dec\">\n          <.button size=\"sm\">Details<\/.button>\n        <\/:header>\n        <.facts>\n          <:row label=\"Plan\">TZS 350,000<\/:row>\n          <:row label=\"Total\">TZS 413,142<\/:row>\n        <\/.facts>\n        <:footer>Prices include VAT.<\/:footer>\n      <\/.panel>\n\n  `<.facts layout=\"columns\">` sets each label above its value, in as many columns as fit:\n  for a record with many short values.\n\n  `framed` (default `true`) draws the box: a border, the card colour and a\n  `rounded-xl` corner. With `framed={false}` the panel is open: no box, only a rule\n  under the header and over the footer, so a page can keep few boxed cards. It works\n  the same inside a `frame_panel`, or on the bare page.\n\n  The title is an `h2`; `heading` sets another level so the page keeps its outline.\n\n  ## Keyboard\n\n  Pattern: none\n\n  No keys of its own. It is not focusable.\n  \"\"\"\n  use MojaUI.Component\n\n  @moja_ui_name \"panel\"\n\n  @doc \"A section with an optional header and footer.\"\n  attr :framed, :boolean,\n    default: true,\n    doc: \"Draws the box: border, card colour and `rounded-xl`. `false` is the open layout.\"\n\n  attr :flush, :boolean,\n    default: false,\n    doc: \"No padding around the body, for a table or a list that fills the panel.\"\n\n  attr :heading, :string,\n    default: \"h2\",\n    values: ~w(h2 h3 h4 h5 h6),\n    doc: \"The element of the header title.\"\n\n  attr :class, :any, default: nil\n  attr :rest, :global\n\n  slot :header,\n    doc: \"The title and description are attributes; the slot content is the actions at the end.\" do\n    attr :title, :string\n    attr :description, :string\n  end\n\n  slot :inner_block, required: true\n  slot :footer\n\n  def panel(assigns) do\n    ~H\"\"\"\n    <section\n      data-slot=\"panel\"\n      data-framed={to_string(@framed)}\n      class={\n        cn([\n          \"min-w-0\",\n          @framed && \"overflow-hidden rounded-xl border bg-card text-card-foreground\",\n          @class\n        ])\n      }\n      {@rest}\n    >\n      <div\n        :for={header <- @header}\n        data-slot=\"panel-header\"\n        class={\n          cn([\n            \"flex items-center justify-between gap-3 border-b py-3.5\",\n            (@framed && \"px-5\") || \"pt-0\"\n          ])\n        }\n      >\n        <div class=\"min-w-0\">\n          <.dynamic_tag tag_name={@heading} class=\"text-sm font-semibold\">\n            {header[:title]}\n          <\/.dynamic_tag>\n          <p :if={header[:description]} class=\"mt-0.5 text-xs text-muted-foreground\">\n            {header[:description]}\n          <\/p>\n        <\/div>\n        <div :if={header[:inner_block]} class=\"flex shrink-0 items-center gap-2\">\n          {render_slot(header)}\n        <\/div>\n      <\/div>\n      <div\n        data-slot=\"panel-body\"\n        class={cn([!@flush && ((@framed && \"p-5\") || (@header != [] && \"pt-4\"))])}\n      >\n        {render_slot(@inner_block)}\n      <\/div>\n      <div\n        :for={footer <- @footer}\n        data-slot=\"panel-footer\"\n        class={\n          cn([\n            \"flex items-center justify-between gap-3 border-t py-2.5 text-xs text-muted-foreground\",\n            @framed && \"px-5\"\n          ])\n        }\n      >\n        {render_slot(footer)}\n      <\/div>\n    <\/section>\n    \"\"\"\n  end\n\n  @doc \"An uppercase label followed by a rule, and an optional note at the end.\"\n  attr :title, :string, required: true\n  attr :note, :string, default: nil\n  attr :class, :any, default: nil\n  attr :rest, :global\n\n  def band(assigns) do\n    ~H\"\"\"\n    <div\n      data-slot=\"band\"\n      class={\n        cn([\n          \"flex min-w-0 items-center gap-3 font-mono text-xs tracking-widest text-muted-foreground uppercase\",\n          @class\n        ])\n      }\n      {@rest}\n    >\n      <b class=\"font-semibold whitespace-nowrap text-foreground\">{@title}<\/b>\n      <span aria-hidden=\"true\" class=\"flex-1 border-t\"><\/span>\n      <span :if={@note} class=\"min-w-0 truncate whitespace-nowrap\">{@note}<\/span>\n    <\/div>\n    \"\"\"\n  end\n\n  @facts [\n    base: \"text-sm\",\n    variants: [\n      layout: %{\n        \"rows\" => \"\",\n        \"columns\" =>\n          \"grid grid-cols-[repeat(auto-fill,minmax(min(100%,9rem),1fr))] gap-x-6 gap-y-4\"\n      }\n    ],\n    defaults: [layout: \"rows\"]\n  ]\n\n  @doc \"A definition list: the label at the start and the value at the end, or in columns.\"\n  attr :layout, :string,\n    default: \"rows\",\n    values: ~w(rows columns),\n    doc: \"`columns` sets each label above its value, in as many columns as fit.\"\n\n  attr :class, :any, default: nil\n  attr :rest, :global\n\n  slot :row, required: true, doc: \"One label and value. The slot content is the value.\" do\n    attr :label, :string, required: true\n  end\n\n  def facts(assigns) do\n    assigns = assign(assigns, :styles, @facts)\n\n    ~H\"\"\"\n    <dl data-slot=\"facts\" class={cn([variants(@styles, %{layout: @layout}), @class])} {@rest}>\n      <div\n        :for={row <- @row}\n        class={\n          if(@layout == \"columns\",\n            do: \"grid min-w-0 content-start gap-1\",\n            else: \"flex justify-between gap-4 py-2.5 not-first:border-t\"\n          )\n        }\n      >\n        <dt class=\"flex-none text-muted-foreground\">{row.label}<\/dt>\n        <dd class={[\"min-w-0\", @layout == \"rows\" && \"text-end\"]}>{render_slot(row)}<\/dd>\n      <\/div>\n    <\/dl>\n    \"\"\"\n  end\n\n  @doc \"A muted shell that holds `frame_panel` boxes between a header and a footer.\"\n  attr :class, :any, default: nil\n  attr :rest, :global\n  slot :inner_block, required: true\n\n  def frame(assigns) do\n    ~H\"\"\"\n    <div\n      data-slot=\"frame\"\n      class={\n        cn([\n          \"relative flex flex-col overflow-hidden rounded-xl border bg-muted/70 text-card-foreground\",\n          @class\n        ])\n      }\n      {@rest}\n    >\n      {render_slot(@inner_block)}\n    <\/div>\n    \"\"\"\n  end\n\n  @doc \"A box inside a frame, with the shell showing around it.\"\n  attr :class, :any, default: nil\n  attr :rest, :global\n  slot :inner_block, required: true\n\n  def frame_panel(assigns) do\n    ~H\"\"\"\n    <div\n      data-slot=\"frame-panel\"\n      class={cn([\"mx-2 rounded-md border bg-background p-5 first:mt-2 last:mb-2\", @class])}\n      {@rest}\n    >\n      {render_slot(@inner_block)}\n    <\/div>\n    \"\"\"\n  end\n\n  @doc \"The header band of a frame.\"\n  attr :class, :any, default: nil\n  attr :rest, :global\n  slot :inner_block, required: true\n\n  def frame_header(assigns) do\n    ~H\"\"\"\n    <header data-slot=\"frame-header\" class={cn([\"flex flex-col px-5 py-4\", @class])} {@rest}>\n      {render_slot(@inner_block)}\n    <\/header>\n    \"\"\"\n  end\n\n  @doc \"The title in a frame header.\"\n  attr :class, :any, default: nil\n  attr :rest, :global\n  slot :inner_block, required: true\n\n  def frame_title(assigns) do\n    ~H\"\"\"\n    <div data-slot=\"frame-title\" class={cn([\"text-sm font-semibold\", @class])} {@rest}>\n      {render_slot(@inner_block)}\n    <\/div>\n    \"\"\"\n  end\n\n  @doc \"The line under the title in a frame header.\"\n  attr :class, :any, default: nil\n  attr :rest, :global\n  slot :inner_block, required: true\n\n  def frame_description(assigns) do\n    ~H\"\"\"\n    <div\n      data-slot=\"frame-description\"\n      class={cn([\"text-sm text-muted-foreground\", @class])}\n      {@rest}\n    >\n      {render_slot(@inner_block)}\n    <\/div>\n    \"\"\"\n  end\n\n  @doc \"The footer band of a frame.\"\n  attr :class, :any, default: nil\n  attr :rest, :global\n  slot :inner_block, required: true\n\n  def frame_footer(assigns) do\n    ~H\"\"\"\n    <footer data-slot=\"frame-footer\" class={cn([\"px-5 py-4\", @class])} {@rest}>\n      {render_slot(@inner_block)}\n    <\/footer>\n    \"\"\"\n  end\nend\n",["a","file"],"panel.ex",["a","name"],"panel.ex"],["a","id"],"install-source",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"defmodule MyAppWeb.PanelOpen do\n  use MyAppWeb, :live_component\n\n  import MyAppWeb.Components.UI.Panel\n\n  @impl true\n  def render(assigns) do\n    ~H\"\"\"\n    <div id={@id} class=\"flex max-w-xl flex-col gap-8 p-6\">\n      <.band\n        title=\"Today\"\n        note=\"Updated a minute ago\"\n      />\n      <.panel id=\"panel-open\" framed={false}>\n        <:header\n          title=\"December estimate\"\n          description=\"Up to 2 December\"\n        />\n        <.facts>\n          <:row label=\"Plan\">{\"TZS 350,000\"}<\/:row>\n          <:row label=\"Total\">\n            <b>{\"TZS 413,142\"}<\/b>\n          <\/:row>\n        <\/.facts>\n        <:footer>Prices include VAT.<\/:footer>\n      <\/.panel>\n    <\/div>\n    \"\"\"\n  end\nend\n",["a","file"],"open.ex",["a","name"],"Wazi, bila fremu"],["a","id"],"code-open",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"defmodule MyAppWeb.PanelFrame do\n  use MyAppWeb, :live_component\n\n  import MyAppWeb.Components.UI.Panel\n\n  @impl true\n  def render(assigns) do\n    ~H\"\"\"\n    <div id={@id} class=\"p-6\">\n      <.frame id=\"frame\" class=\"max-w-xl\">\n        <.frame_header>\n          <.frame_title>Create your account<\/.frame_title>\n          <.frame_description>\n            We will send you a code.\n          <\/.frame_description>\n        <\/.frame_header>\n        <.frame_panel>\n          <.panel framed={false}>\n            <.facts>\n              <:row label=\"Plan\">{\"TZS 350,000\"}<\/:row>\n            <\/.facts>\n          <\/.panel>\n        <\/.frame_panel>\n        <.frame_footer class=\"text-sm text-muted-foreground\">\n          You can change this later.\n        <\/.frame_footer>\n      <\/.frame>\n    <\/div>\n    \"\"\"\n  end\nend\n",["a","file"],"frame.ex",["a","name"],"Fremu kuzunguka sehemu"],["a","id"],"code-frame",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"defmodule MyAppWeb.PanelColumns do\n  use MyAppWeb, :live_component\n\n  import MyAppWeb.Components.UI.Panel\n\n  @impl true\n  def render(assigns) do\n    ~H\"\"\"\n    <div id={@id} class=\"w-full max-w-xl p-6\">\n      <.panel id=\"panel-columns\">\n        <:header title=\"December estimate\" />\n        <.facts layout=\"columns\">\n          <:row label=\"Plan\">{\"TZS 350,000\"}<\/:row>\n          <:row label=\"Total\">{\"TZS 413,142\"}<\/:row>\n          <:row label=\"Today\">{\"TZS 12,400\"}<\/:row>\n          <:row label=\"Calls\">{\"128\"}<\/:row>\n        <\/.facts>\n      <\/.panel>\n    <\/div>\n    \"\"\"\n  end\nend\n",["a","file"],"columns.ex",["a","name"],"Taarifa kwa safu wima"],["a","id"],"code-columns",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]]],"paths":[["/components/panel",["m","name","panel"]]],"own":false,"view":["a","Elixir.MojaUIDocs.Static.Page"]},"locale":"sw","bar":"<aside phx-r id=\"site-theme-bar\" aria-label=\"Mandhari inayojaribiwa\" class=\"fixed inset-x-0 bottom-4 z-50 mx-auto flex w-fit max-w-[calc(100vw-2rem)] items-center gap-2 rounded-lg border bg-popover py-1.5 ps-4 pe-1.5 text-sm text-popover-foreground shadow-lg [body:has(#theme-builder)_&]:hidden\">\n  <span class=\"truncate\">Unajaribu mandhari kwenye tovuti hii.<\/span>\n  <a phx-r href=\"/mojaui/sw/themes/?preset=\u0001\" class=\"inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5\" data-slot=\"button\" data-size=\"sm\" data-variant=\"ghost\">\n  \n    Ibadilishe\n  \n<\/a>\n  <form phx-r action=\"/mojaui/theme/stop\" method=\"post\" onsubmit=\"this.elements.to.value = location.pathname\">\n  \n  <input name=\"_csrf_token\" type=\"hidden\" hidden value=\"I0F9ZQIXBBMEBlg1KBkne3c3JncECi0iUvP1Ne5v5DnxMMtKORv0rOIQ\">\n  \n  <input phx-r type=\"hidden\" name=\"to\" value=\"/\">\n  <button phx-r type=\"submit\" class=\"inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) bg-primary text-primary-foreground hover:bg-primary/90 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5\" data-slot=\"button\" data-variant=\"default\" data-size=\"sm\">\n  Rudi kwenye kawaida\n<\/button>\n\n<\/form>\n<\/aside>","recorded":[["Elixir.MojaUIDocs.Examples","for_component/1",["panel"],["l",["m",["a","module"],["a","Elixir.MojaUI.Examples.Panel.Basic"],["a","name"],"basic",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Panel.Columns"],["a","name"],"columns",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Panel.Frame"],["a","name"],"frame",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Panel.Open"],["a","name"],"open",["a","source"],""]]]],"shared":[]}</script></body>
+  <script type="application/json" id="moja-static">{"code":true,"vsn":"1.2.18","search":["phx-page-1",["a","Elixir.MojaUIDocsWeb.SearchLive"]],"base":"/mojaui","backends":["Elixir.MojaUIDocs.Gettext","Elixir.MojaUI.Host.Gettext"],"files":{"search-en.json":"assets/search-en-2cbb422152.json","search-sw.json":"assets/search-sw-ddc4b9b815.json"},"page":{"id":"phx-page-0","session":["m","locale","sw"],"title":"Panel","parts":[["m",["a","assigns"],["m",["a","code"],"defmodule MyAppWeb.PanelBasic do\n  use MyAppWeb, :live_component\n\n  import MyAppWeb.Components.UI.Button\n  import MyAppWeb.Components.UI.Panel\n\n  @impl true\n  def render(assigns) do\n    ~H\"\"\"\n    <div id={@id} class=\"p-6\">\n      <.panel id=\"panel-boxed\" class=\"max-w-xl\">\n        <:header\n          title=\"December estimate\"\n          description=\"Up to 2 December\"\n        >\n          <.button size=\"sm\" variant=\"outline\">Details<\/.button>\n        <\/:header>\n        <.facts>\n          <:row label=\"Plan\">{\"TZS 350,000\"}<\/:row>\n          <:row label=\"Calls\">{\"TZS 63,142\"}<\/:row>\n          <:row label=\"Total\">\n            <b>{\"TZS 413,142\"}<\/b>\n          <\/:row>\n        <\/.facts>\n        <:footer>Prices include VAT.<\/:footer>\n      <\/.panel>\n    <\/div>\n    \"\"\"\n  end\nend\n",["a","file"],"basic.ex",["a","name"],"Sehemu yenye fremu"],["a","id"],"code-basic",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl panelBasic() {\n\t<div id=\"example\" class=\"p-6\">\n\t\t@ui.Panel(ui.PanelProps{\n\t\t\tID:    \"panel-boxed\",\n\t\t\tClass: \"max-w-xl\",\n\t\t\tHeader: &ui.PanelHeader{\n\t\t\t\tTitle:       \"December estimate\",\n\t\t\t\tDescription: \"Up to 2 December\",\n\t\t\t\tActions:     panelDetailsButton(),\n\t\t\t},\n\t\t\tFooter: panelText(\"Prices include VAT.\"),\n\t\t}) {\n\t\t\t@ui.Facts(ui.FactsProps{\n\t\t\t\tRows: []ui.FactsRow{\n\t\t\t\t\t{Label: \"Plan\", Value: \"TZS 350,000\"},\n\t\t\t\t\t{Label: \"Calls\", Value: \"TZS 63,142\"},\n\t\t\t\t\t{Label: \"Total\", Content: panelBold(\"TZS 413,142\")},\n\t\t\t\t},\n\t\t\t})\n\t\t}\n\t<\/div>\n}\n\ntempl panelText(s string) {\n\t{ s }\n}\n\ntempl panelBold(s string) {\n\t<b>{ s }<\/b>\n}\n\ntempl panelDetailsButton() {\n\t@ui.Button(ui.ButtonProps{Size: \"sm\", Variant: \"outline\"}) {\n\t\tDetails\n\t}\n}\n",["a","file"],"basic.templ",["a","lang"],"templ",["a","name"],"Sehemu yenye fremu"],["a","id"],"go-basic",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"defmodule MyAppWeb.Components.UI.Panel do\n  @moduledoc \"\"\"\n  A section of a page with a header, a body and a footer, with a box around it or without.\n\n  Markup only, no JavaScript. `panel/1` is the section; `band/1` is a label with\n  a rule; `facts/1` is a list of labels and values. `frame/1` and its parts are\n  a muted shell that holds panels as inset boxes.\n\n      <.panel>\n        <:header title=\"December estimate\" description=\"Up to 2 Dec\">\n          <.button size=\"sm\">Details<\/.button>\n        <\/:header>\n        <.facts>\n          <:row label=\"Plan\">TZS 350,000<\/:row>\n          <:row label=\"Total\">TZS 413,142<\/:row>\n        <\/.facts>\n        <:footer>Prices include VAT.<\/:footer>\n      <\/.panel>\n\n  `<.facts layout=\"columns\">` sets each label above its value, in as many columns as fit:\n  for a record with many short values.\n\n  `framed` (default `true`) draws the box: a border, the card colour and a\n  `rounded-xl` corner. With `framed={false}` the panel is open: no box, only a rule\n  under the header and over the footer, so a page can keep few boxed cards. It works\n  the same inside a `frame_panel`, or on the bare page.\n\n  The title is an `h2`; `heading` sets another level so the page keeps its outline.\n\n  ## Keyboard\n\n  Pattern: none\n\n  No keys of its own. It is not focusable.\n  \"\"\"\n  use MojaUI.Component\n\n  @moja_ui_name \"panel\"\n\n  @doc \"A section with an optional header and footer.\"\n  attr :framed, :boolean,\n    default: true,\n    doc: \"Draws the box: border, card colour and `rounded-xl`. `false` is the open layout.\"\n\n  attr :flush, :boolean,\n    default: false,\n    doc: \"No padding around the body, for a table or a list that fills the panel.\"\n\n  attr :heading, :string,\n    default: \"h2\",\n    values: ~w(h2 h3 h4 h5 h6),\n    doc: \"The element of the header title.\"\n\n  attr :class, :any, default: nil\n  attr :rest, :global\n\n  slot :header,\n    doc: \"The title and description are attributes; the slot content is the actions at the end.\" do\n    attr :title, :string\n    attr :description, :string\n  end\n\n  slot :inner_block, required: true\n  slot :footer\n\n  def panel(assigns) do\n    ~H\"\"\"\n    <section\n      data-slot=\"panel\"\n      data-framed={to_string(@framed)}\n      class={\n        cn([\n          \"min-w-0\",\n          @framed && \"overflow-hidden rounded-xl border bg-card text-card-foreground\",\n          @class\n        ])\n      }\n      {@rest}\n    >\n      <div\n        :for={header <- @header}\n        data-slot=\"panel-header\"\n        class={\n          cn([\n            \"flex items-center justify-between gap-3 border-b py-3.5\",\n            (@framed && \"px-5\") || \"pt-0\"\n          ])\n        }\n      >\n        <div class=\"min-w-0\">\n          <.dynamic_tag tag_name={@heading} class=\"text-sm font-semibold\">\n            {header[:title]}\n          <\/.dynamic_tag>\n          <p :if={header[:description]} class=\"mt-0.5 text-xs text-muted-foreground\">\n            {header[:description]}\n          <\/p>\n        <\/div>\n        <div :if={header[:inner_block]} class=\"flex shrink-0 items-center gap-2\">\n          {render_slot(header)}\n        <\/div>\n      <\/div>\n      <div\n        data-slot=\"panel-body\"\n        class={cn([!@flush && ((@framed && \"p-5\") || (@header != [] && \"pt-4\"))])}\n      >\n        {render_slot(@inner_block)}\n      <\/div>\n      <div\n        :for={footer <- @footer}\n        data-slot=\"panel-footer\"\n        class={\n          cn([\n            \"flex items-center justify-between gap-3 border-t py-2.5 text-xs text-muted-foreground\",\n            @framed && \"px-5\"\n          ])\n        }\n      >\n        {render_slot(footer)}\n      <\/div>\n    <\/section>\n    \"\"\"\n  end\n\n  @doc \"An uppercase label followed by a rule, and an optional note at the end.\"\n  attr :title, :string, required: true\n  attr :note, :string, default: nil\n  attr :class, :any, default: nil\n  attr :rest, :global\n\n  def band(assigns) do\n    ~H\"\"\"\n    <div\n      data-slot=\"band\"\n      class={\n        cn([\n          \"flex min-w-0 items-center gap-3 font-mono text-xs tracking-widest text-muted-foreground uppercase\",\n          @class\n        ])\n      }\n      {@rest}\n    >\n      <b class=\"font-semibold whitespace-nowrap text-foreground\">{@title}<\/b>\n      <span aria-hidden=\"true\" class=\"flex-1 border-t\"><\/span>\n      <span :if={@note} class=\"min-w-0 truncate whitespace-nowrap\">{@note}<\/span>\n    <\/div>\n    \"\"\"\n  end\n\n  @facts [\n    base: \"text-sm\",\n    variants: [\n      layout: %{\n        \"rows\" => \"\",\n        \"columns\" =>\n          \"grid grid-cols-[repeat(auto-fill,minmax(min(100%,9rem),1fr))] gap-x-6 gap-y-4\"\n      }\n    ],\n    defaults: [layout: \"rows\"]\n  ]\n\n  @doc \"A definition list: the label at the start and the value at the end, or in columns.\"\n  attr :layout, :string,\n    default: \"rows\",\n    values: ~w(rows columns),\n    doc: \"`columns` sets each label above its value, in as many columns as fit.\"\n\n  attr :class, :any, default: nil\n  attr :rest, :global\n\n  slot :row, required: true, doc: \"One label and value. The slot content is the value.\" do\n    attr :label, :string, required: true\n  end\n\n  def facts(assigns) do\n    assigns = assign(assigns, :styles, @facts)\n\n    ~H\"\"\"\n    <dl data-slot=\"facts\" class={cn([variants(@styles, %{layout: @layout}), @class])} {@rest}>\n      <div\n        :for={row <- @row}\n        class={\n          if(@layout == \"columns\",\n            do: \"grid min-w-0 content-start gap-1\",\n            else: \"flex justify-between gap-4 py-2.5 not-first:border-t\"\n          )\n        }\n      >\n        <dt class=\"flex-none text-muted-foreground\">{row.label}<\/dt>\n        <dd class={[\"min-w-0\", @layout == \"rows\" && \"text-end\"]}>{render_slot(row)}<\/dd>\n      <\/div>\n    <\/dl>\n    \"\"\"\n  end\n\n  @doc \"A muted shell that holds `frame_panel` boxes between a header and a footer.\"\n  attr :class, :any, default: nil\n  attr :rest, :global\n  slot :inner_block, required: true\n\n  def frame(assigns) do\n    ~H\"\"\"\n    <div\n      data-slot=\"frame\"\n      class={\n        cn([\n          \"relative flex flex-col overflow-hidden rounded-xl border bg-muted/70 text-card-foreground\",\n          @class\n        ])\n      }\n      {@rest}\n    >\n      {render_slot(@inner_block)}\n    <\/div>\n    \"\"\"\n  end\n\n  @doc \"A box inside a frame, with the shell showing around it.\"\n  attr :class, :any, default: nil\n  attr :rest, :global\n  slot :inner_block, required: true\n\n  def frame_panel(assigns) do\n    ~H\"\"\"\n    <div\n      data-slot=\"frame-panel\"\n      class={cn([\"mx-2 rounded-md border bg-background p-5 first:mt-2 last:mb-2\", @class])}\n      {@rest}\n    >\n      {render_slot(@inner_block)}\n    <\/div>\n    \"\"\"\n  end\n\n  @doc \"The header band of a frame.\"\n  attr :class, :any, default: nil\n  attr :rest, :global\n  slot :inner_block, required: true\n\n  def frame_header(assigns) do\n    ~H\"\"\"\n    <header data-slot=\"frame-header\" class={cn([\"flex flex-col px-5 py-4\", @class])} {@rest}>\n      {render_slot(@inner_block)}\n    <\/header>\n    \"\"\"\n  end\n\n  @doc \"The title in a frame header.\"\n  attr :class, :any, default: nil\n  attr :rest, :global\n  slot :inner_block, required: true\n\n  def frame_title(assigns) do\n    ~H\"\"\"\n    <div data-slot=\"frame-title\" class={cn([\"text-sm font-semibold\", @class])} {@rest}>\n      {render_slot(@inner_block)}\n    <\/div>\n    \"\"\"\n  end\n\n  @doc \"The line under the title in a frame header.\"\n  attr :class, :any, default: nil\n  attr :rest, :global\n  slot :inner_block, required: true\n\n  def frame_description(assigns) do\n    ~H\"\"\"\n    <div\n      data-slot=\"frame-description\"\n      class={cn([\"text-sm text-muted-foreground\", @class])}\n      {@rest}\n    >\n      {render_slot(@inner_block)}\n    <\/div>\n    \"\"\"\n  end\n\n  @doc \"The footer band of a frame.\"\n  attr :class, :any, default: nil\n  attr :rest, :global\n  slot :inner_block, required: true\n\n  def frame_footer(assigns) do\n    ~H\"\"\"\n    <footer data-slot=\"frame-footer\" class={cn([\"px-5 py-4\", @class])} {@rest}>\n      {render_slot(@inner_block)}\n    <\/footer>\n    \"\"\"\n  end\nend\n",["a","file"],"panel.ex",["a","name"],"panel.ex"],["a","id"],"install-source",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"defmodule MyAppWeb.PanelOpen do\n  use MyAppWeb, :live_component\n\n  import MyAppWeb.Components.UI.Panel\n\n  @impl true\n  def render(assigns) do\n    ~H\"\"\"\n    <div id={@id} class=\"flex max-w-xl flex-col gap-8 p-6\">\n      <.band\n        title=\"Today\"\n        note=\"Updated a minute ago\"\n      />\n      <.panel id=\"panel-open\" framed={false}>\n        <:header\n          title=\"December estimate\"\n          description=\"Up to 2 December\"\n        />\n        <.facts>\n          <:row label=\"Plan\">{\"TZS 350,000\"}<\/:row>\n          <:row label=\"Total\">\n            <b>{\"TZS 413,142\"}<\/b>\n          <\/:row>\n        <\/.facts>\n        <:footer>Prices include VAT.<\/:footer>\n      <\/.panel>\n    <\/div>\n    \"\"\"\n  end\nend\n",["a","file"],"open.ex",["a","name"],"Wazi, bila fremu"],["a","id"],"code-open",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl panelOpen() {\n\t<div id=\"example\" class=\"flex max-w-xl flex-col gap-8 p-6\">\n\t\t@ui.Band(ui.BandProps{\n\t\t\tTitle: \"Today\",\n\t\t\tNote:  \"Updated a minute ago\",\n\t\t})\n\t\t@ui.Panel(ui.PanelProps{\n\t\t\tID:       \"panel-open\",\n\t\t\tUnframed: true,\n\t\t\tHeader: &ui.PanelHeader{\n\t\t\t\tTitle:       \"December estimate\",\n\t\t\t\tDescription: \"Up to 2 December\",\n\t\t\t},\n\t\t\tFooter: panelText(\"Prices include VAT.\"),\n\t\t}) {\n\t\t\t@ui.Facts(ui.FactsProps{\n\t\t\t\tRows: []ui.FactsRow{\n\t\t\t\t\t{Label: \"Plan\", Value: \"TZS 350,000\"},\n\t\t\t\t\t{Label: \"Total\", Content: panelBold(\"TZS 413,142\")},\n\t\t\t\t},\n\t\t\t})\n\t\t}\n\t<\/div>\n}\n\ntempl panelText(s string) {\n\t{ s }\n}\n\ntempl panelBold(s string) {\n\t<b>{ s }<\/b>\n}\n",["a","file"],"open.templ",["a","lang"],"templ",["a","name"],"Wazi, bila fremu"],["a","id"],"go-open",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"defmodule MyAppWeb.PanelFrame do\n  use MyAppWeb, :live_component\n\n  import MyAppWeb.Components.UI.Panel\n\n  @impl true\n  def render(assigns) do\n    ~H\"\"\"\n    <div id={@id} class=\"p-6\">\n      <.frame id=\"frame\" class=\"max-w-xl\">\n        <.frame_header>\n          <.frame_title>Create your account<\/.frame_title>\n          <.frame_description>\n            We will send you a code.\n          <\/.frame_description>\n        <\/.frame_header>\n        <.frame_panel>\n          <.panel framed={false}>\n            <.facts>\n              <:row label=\"Plan\">{\"TZS 350,000\"}<\/:row>\n            <\/.facts>\n          <\/.panel>\n        <\/.frame_panel>\n        <.frame_footer class=\"text-sm text-muted-foreground\">\n          You can change this later.\n        <\/.frame_footer>\n      <\/.frame>\n    <\/div>\n    \"\"\"\n  end\nend\n",["a","file"],"frame.ex",["a","name"],"Fremu kuzunguka sehemu"],["a","id"],"code-frame",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl panelFrame() {\n\t<div id=\"example\" class=\"p-6\">\n\t\t@ui.Frame(ui.FrameProps{ID: \"frame\", Class: \"max-w-xl\"}) {\n\t\t\t@ui.FrameHeader(ui.PartProps{}) {\n\t\t\t\t@ui.FrameTitle(ui.PartProps{}) {\n\t\t\t\t\tCreate your account\n\t\t\t\t}\n\t\t\t\t@ui.FrameDescription(ui.PartProps{}) {\n\t\t\t\t\tWe will send you a code.\n\t\t\t\t}\n\t\t\t}\n\t\t\t@ui.FramePanel(ui.PartProps{}) {\n\t\t\t\t@ui.Panel(ui.PanelProps{Unframed: true}) {\n\t\t\t\t\t@ui.Facts(ui.FactsProps{\n\t\t\t\t\t\tRows: []ui.FactsRow{\n\t\t\t\t\t\t\t{Label: \"Plan\", Value: \"TZS 350,000\"},\n\t\t\t\t\t\t},\n\t\t\t\t\t})\n\t\t\t\t}\n\t\t\t}\n\t\t\t@ui.FrameFooter(ui.PartProps{Class: \"text-sm text-muted-foreground\"}) {\n\t\t\t\tYou can change this later.\n\t\t\t}\n\t\t}\n\t<\/div>\n}\n",["a","file"],"frame.templ",["a","lang"],"templ",["a","name"],"Fremu kuzunguka sehemu"],["a","id"],"go-frame",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"defmodule MyAppWeb.PanelColumns do\n  use MyAppWeb, :live_component\n\n  import MyAppWeb.Components.UI.Panel\n\n  @impl true\n  def render(assigns) do\n    ~H\"\"\"\n    <div id={@id} class=\"w-full max-w-xl p-6\">\n      <.panel id=\"panel-columns\">\n        <:header title=\"December estimate\" />\n        <.facts layout=\"columns\">\n          <:row label=\"Plan\">{\"TZS 350,000\"}<\/:row>\n          <:row label=\"Total\">{\"TZS 413,142\"}<\/:row>\n          <:row label=\"Today\">{\"TZS 12,400\"}<\/:row>\n          <:row label=\"Calls\">{\"128\"}<\/:row>\n        <\/.facts>\n      <\/.panel>\n    <\/div>\n    \"\"\"\n  end\nend\n",["a","file"],"columns.ex",["a","name"],"Taarifa kwa safu wima"],["a","id"],"code-columns",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl panelColumns() {\n\t<div id=\"example\" class=\"w-full max-w-xl p-6\">\n\t\t@ui.Panel(ui.PanelProps{\n\t\t\tID:     \"panel-columns\",\n\t\t\tHeader: &ui.PanelHeader{Title: \"December estimate\"},\n\t\t}) {\n\t\t\t@ui.Facts(ui.FactsProps{\n\t\t\t\tLayout: \"columns\",\n\t\t\t\tRows: []ui.FactsRow{\n\t\t\t\t\t{Label: \"Plan\", Value: \"TZS 350,000\"},\n\t\t\t\t\t{Label: \"Total\", Value: \"TZS 413,142\"},\n\t\t\t\t\t{Label: \"Today\", Value: \"TZS 12,400\"},\n\t\t\t\t\t{Label: \"Calls\", Value: \"128\"},\n\t\t\t\t},\n\t\t\t})\n\t\t}\n\t<\/div>\n}\n",["a","file"],"columns.templ",["a","lang"],"templ",["a","name"],"Taarifa kwa safu wima"],["a","id"],"go-columns",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]]],"paths":[["/components/panel",["m","name","panel"]]],"own":false,"view":["a","Elixir.MojaUIDocs.Static.Page"]},"locale":"sw","bar":"<aside phx-r id=\"site-theme-bar\" aria-label=\"Mandhari inayojaribiwa\" class=\"fixed inset-x-0 bottom-4 z-50 mx-auto flex w-fit max-w-[calc(100vw-2rem)] items-center gap-2 rounded-lg border bg-popover py-1.5 ps-4 pe-1.5 text-sm text-popover-foreground shadow-lg [body:has(#theme-builder)_&]:hidden\">\n  <span class=\"truncate\">Unajaribu mandhari kwenye tovuti hii.<\/span>\n  <a phx-r href=\"/mojaui/sw/themes/?preset=\u0001\" class=\"inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5\" data-slot=\"button\" data-size=\"sm\" data-variant=\"ghost\">\n  \n    Ibadilishe\n  \n<\/a>\n  <form phx-r action=\"/mojaui/theme/stop\" method=\"post\" onsubmit=\"this.elements.to.value = location.pathname\">\n  \n  <input name=\"_csrf_token\" type=\"hidden\" hidden value=\"MDMDUyFTC0YgAxo9IA5XYzE_CigcfzIXQTVbT5rkINttCo37KLbNN0tU\">\n  \n  <input phx-r type=\"hidden\" name=\"to\" value=\"/\">\n  <button phx-r type=\"submit\" class=\"inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) bg-primary text-primary-foreground hover:bg-primary/90 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5\" data-slot=\"button\" data-variant=\"default\" data-size=\"sm\">\n  Rudi kwenye kawaida\n<\/button>\n\n<\/form>\n<\/aside>","shared":[],"recorded":[["Elixir.MojaUIDocs.Examples","for_component/1",["panel"],["l",["m",["a","module"],["a","Elixir.MojaUI.Examples.Panel.Basic"],["a","name"],"basic",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Panel.Columns"],["a","name"],"columns",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Panel.Frame"],["a","name"],"frame",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Panel.Open"],["a","name"],"open",["a","source"],""]]]]}</script></body>
 </html>

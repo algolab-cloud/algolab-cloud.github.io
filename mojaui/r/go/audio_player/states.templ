@@ -1,0 +1,49 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openAudioPlayerStates() Example { return &audioPlayerStates{} }
+
+type audioPlayerStates struct {
+	asked int
+}
+
+func (a *audioPlayerStates) handle(e *Event) {
+	if e.Name == "retry" {
+		a.asked++
+	}
+}
+
+func (a *audioPlayerStates) view() templ.Component { return audioPlayerStatesView(a) }
+
+templ audioPlayerStatesView(a *audioPlayerStates) {
+	<div id="example" class="flex w-full max-w-xl flex-col gap-6 p-6">
+		@ui.AudioPlayer(ui.AudioPlayerProps{
+			ID:           "example-loading",
+			Label:        "Greeting",
+			Loading:      true,
+			HideDownload: true,
+		})
+		@ui.AudioPlayer(ui.AudioPlayerProps{
+			ID:           "example-server",
+			Label:        "Waiting music",
+			Error:        "The recording is not ready yet",
+			OnRetry:      moja.Post("retry"),
+			HideDownload: true,
+		})
+		<p class="sr-only" data-testid="asked">{ strconv.Itoa(a.asked) }</p>
+		@ui.AudioPlayer(ui.AudioPlayerProps{
+			ID:           "example-broken",
+			Src:          "/missing-recording.wav",
+			Label:        "Old message",
+			HideDownload: true,
+		})
+	</div>
+}

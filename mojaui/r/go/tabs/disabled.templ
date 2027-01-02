@@ -1,0 +1,24 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ tabsDisabled() {
+	<div id="example" class="w-full max-w-sm">
+		@ui.Tabs(ui.TabsProps{ID: "example-tabs", Value: "details"}) {
+			@ui.TabsList(ui.TabsListProps{For: "example-tabs", Label: "Order steps"}) {
+				@ui.TabsTrigger(ui.TabsTriggerProps{For: "example-tabs", Value: "details"}) {
+					Details
+				}
+				@ui.TabsTrigger(ui.TabsTriggerProps{For: "example-tabs", Value: "receipt", Disabled: true}) {
+					Receipt
+				}
+			}
+			@ui.TabsContent(ui.TabsContentProps{For: "example-tabs", Value: "details", Selected: true}) {
+				<p class="py-4 text-sm">The receipt opens after payment.</p>
+			}
+			@ui.TabsContent(ui.TabsContentProps{For: "example-tabs", Value: "receipt"}) {
+				<p class="py-4 text-sm">Receipt</p>
+			}
+		}
+	</div>
+}

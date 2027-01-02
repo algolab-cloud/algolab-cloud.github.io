@@ -39,10 +39,49 @@ defmodule MyAppWeb.CellChartBasic do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ cellChartBasic() {
+	<dl
+		id="example"
+		class="grid w-full max-w-md grid-cols-[auto_1fr] items-center gap-x-8 gap-y-4 p-6 text-sm"
+	>
+		<dt class="text-muted-foreground">Visits</dt>
+		<dd>
+			@ui.CellLine(ui.CellLineProps{
+				Points: []any{12, 18, 15, nil, 22, 30, 28},
+				Label:  "Visits, last 7 days",
+			})
+		</dd>
+		<dt class="text-muted-foreground">Budget used</dt>
+		<dd>@ui.CellBar(ui.CellBarProps{Value: 640, Max: 1000})</dd>
+		<dt class="text-muted-foreground">Done</dt>
+		<dd>@ui.CellRing(ui.CellRingProps{Value: 45})</dd>
+		<dt class="text-muted-foreground">Change</dt>
+		<dd>@ui.CellChange(ui.CellChangeProps{Value: 12.5})</dd>
+		<dt class="text-muted-foreground">Quality</dt>
+		<dd>@ui.CellScore(ui.CellScoreProps{Value: 4})</dd>
+		<dt class="text-muted-foreground">Orders</dt>
+		<dd>@ui.CellHeat(ui.CellHeatProps{Value: 1240, Max: 1500})</dd>
+		<dt class="text-muted-foreground">No value</dt>
+		<dd>@ui.CellRing(ui.CellRingProps{Value: nil})</dd>
+	</dl>
+}
+```
+
 ## Usakinishaji
 
 ```bash
 mix moja_ui.add cell_chart
+```
+
+Go:
+
+```bash
+go get github.com/algolab-cloud/mojaui/go@main
 ```
 
 ## Matumizi
@@ -103,6 +142,28 @@ defmodule MyAppWeb.CellChartBars do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ cellChartBars() {
+	<dl
+		id="example"
+		class="grid w-full max-w-md grid-cols-[auto_1fr] items-center gap-x-8 gap-y-4 p-6 text-sm"
+	>
+		<dt class="text-muted-foreground">Target reached</dt>
+		<dd>@ui.CellBar(ui.CellBarProps{Value: 86, Max: 100, Target: 75, Tone: "chart-3"})</dd>
+		<dt class="text-muted-foreground">Below the target</dt>
+		<dd>@ui.CellBar(ui.CellBarProps{Value: 52, Max: 100, Target: 75, Tone: "chart-3"})</dd>
+		<dt class="text-muted-foreground">Less is better</dt>
+		<dd>@ui.CellBar(ui.CellBarProps{Value: 52, Max: 100, Target: 75, Good: "under", Tone: "chart-3"})</dd>
+		<dt class="text-muted-foreground">Your own text</dt>
+		<dd>@ui.CellBar(ui.CellBarProps{Value: 1.2, Max: 2, Display: "TZS 1.2M", Tone: "primary"})</dd>
+	</dl>
+}
+```
+
 ### Jedwali la joto
 
 Toa thamani kubwa ileile kwa kila seli, ili rangi zilinganishwe.
@@ -148,6 +209,59 @@ defmodule MyAppWeb.CellChartHeat do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ cellChartHeat() {
+	{{
+		hours := []cellChartHeatRow{
+			{"Mon", []int{4, 18, 31, 12}},
+			{"Tue", []int{6, 22, 27, 9}},
+			{"Wed", []int{3, 25, 38, 14}},
+			{"Thu", []int{0, 16, 29, 20}},
+		}
+		cols := []string{"08:00", "11:00", "14:00", "17:00"}
+	}}
+	<div id="example" class="w-full max-w-lg p-6">
+		@ui.Table(ui.TableProps{Label: "Orders by hour", Lines: "none"}) {
+			@ui.TableHeader(ui.PartProps{}) {
+				@ui.TableRow(ui.TableRowProps{}) {
+					@ui.TableHead(ui.PartProps{Attrs: templ.Attributes{"scope": "col"}}) {
+						Day
+					}
+					for _, hour := range cols {
+						@ui.TableHead(ui.PartProps{Class: "text-end", Attrs: templ.Attributes{"scope": "col"}}) {
+							{ hour }
+						}
+					}
+				}
+			}
+			@ui.TableBody(ui.PartProps{}) {
+				for _, row := range hours {
+					@ui.TableRow(ui.TableRowProps{Class: "hover:bg-transparent"}) {
+						@ui.TableCell(ui.PartProps{}) {
+							{ row.day }
+						}
+						for _, count := range row.counts {
+							@ui.TableCell(ui.PartProps{Class: "p-1"}) {
+								@ui.CellHeat(ui.CellHeatProps{Value: count, Max: 38, Class: "w-full"})
+							}
+						}
+					}
+				}
+			}
+		}
+	</div>
+}
+
+type cellChartHeatRow struct {
+	day    string
+	counts []int
+}
 ```
 
 ### Kwenye jedwali la kawaida
@@ -198,6 +312,73 @@ defmodule MyAppWeb.CellChartTable do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ cellChartTable() {
+	<div id="example" class="w-full max-w-2xl p-6">
+		@ui.Table(ui.TableProps{Label: "Shops"}) {
+			@ui.TableHeader(ui.PartProps{}) {
+				@ui.TableRow(ui.TableRowProps{}) {
+					@ui.TableHead(ui.PartProps{Attrs: templ.Attributes{"scope": "col"}}) {
+						Shop
+					}
+					@ui.TableHead(ui.PartProps{Attrs: templ.Attributes{"scope": "col"}}) {
+						Orders
+					}
+					@ui.TableHead(ui.PartProps{Class: "text-end", Attrs: templ.Attributes{"scope": "col"}}) {
+						Change
+					}
+					@ui.TableHead(ui.PartProps{Attrs: templ.Attributes{"scope": "col"}}) {
+						Goal
+					}
+					@ui.TableHead(ui.PartProps{Attrs: templ.Attributes{"scope": "col"}}) {
+						Quality
+					}
+				}
+			}
+			@ui.TableBody(ui.PartProps{}) {
+				for _, shop := range cellChartShops {
+					@ui.TableRow(ui.TableRowProps{}) {
+						@ui.TableCell(ui.PartProps{Class: "font-medium"}) {
+							{ shop.name }
+						}
+						@ui.TableCell(ui.PartProps{}) {
+							@ui.CellLine(ui.CellLineProps{Points: shop.days, Label: "Orders, last 5 days"})
+						}
+						@ui.TableCell(ui.PartProps{Class: "text-end"}) {
+							@ui.CellChange(ui.CellChangeProps{Value: shop.change})
+						}
+						@ui.TableCell(ui.PartProps{}) {
+							@ui.CellBar(ui.CellBarProps{Value: shop.done, Max: 100, Target: 80})
+						}
+						@ui.TableCell(ui.PartProps{}) {
+							@ui.CellScore(ui.CellScoreProps{Value: shop.score})
+						}
+					}
+				}
+			}
+		}
+	</div>
+}
+
+type cellChartShop struct {
+	name   string
+	days   []any
+	change int
+	done   int
+	score  int
+}
+
+var cellChartShops = []cellChartShop{
+	{name: "Kariakoo", days: []any{30, 34, 31, 40, 44}, change: 12, done: 91, score: 5},
+	{name: "Mwanza", days: []any{22, 21, 19, 18, 15}, change: -8, done: 48, score: 2},
+	{name: "Arusha", days: []any{12, 12, 13, 12, 12}, change: 0, done: 70, score: 4},
+}
 ```
 
 ## Kuhusu
@@ -288,6 +469,103 @@ HTML tu, hakuna JavaScript. Kila moja ni function yake, kwa sababu kila moja ina
 | `tone` | `"chart-1" \| "chart-2" \| "chart-3" \| "chart-4" \| "chart-5" \| "primary" \| "success" \| "destructive"` | `"chart-1"` | rangi, kutoka tokeni za mandhari. |
 | `class` | `any` | `nil` | madarasa ya ziada. Yanaunganishwa, na yako yanashinda. |
 | `rest` | `global` | `—` | sifa nyingine zinazopelekwa kwenye kipengee cha nje. |
+
+## Marejeo ya API (Go)
+
+### `ui.CellLine`
+
+`CellLine(p CellLineProps)`
+
+CellLine renders a small inline line chart with the last value beside it.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `Points` | `[]any` |  |
+| `Label` | `string` | mstari unaonyesha nini, kwa msomaji wa skrini. |
+| `Display` | `string` | namba kama maandishi. |
+| `HideValue` | `bool` |  |
+| `Width` | `int` | upana wa mstari kwa px. |
+| `Tone` | `string` | rangi, kutoka tokeni za mandhari. |
+| `Class` | `string` | madarasa ya ziada. Yanaunganishwa, na yako yanashinda. |
+| `Attrs` | `templ.Attributes` | Sifa za ziada za elementi, kama `hx-get`. |
+
+### `ui.CellBar`
+
+`CellBar(p CellBarProps)`
+
+CellBar renders a part of a whole as a bar, with an optional target mark.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `Value` | `any` |  |
+| `Max` | `any` | kitu kizima, au thamani kubwa zaidi ya safu wima. |
+| `Target` | `any` | mahali thamani inapopaswa kuwa: alama kwenye pau. |
+| `Good` | `string` | upande au mwelekeo ulio habari njema. |
+| `Display` | `string` | namba kama maandishi. |
+| `Tone` | `string` | rangi, kutoka tokeni za mandhari. |
+| `Class` | `string` | madarasa ya ziada. Yanaunganishwa, na yako yanashinda. |
+| `Attrs` | `templ.Attributes` | Sifa za ziada za elementi, kama `hx-get`. |
+
+### `ui.CellRing`
+
+`CellRing(p CellRingProps)`
+
+CellRing renders a part of a whole as a small ring.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `Value` | `any` |  |
+| `Max` | `any` | kitu kizima, au thamani kubwa zaidi ya safu wima. |
+| `Display` | `string` | namba kama maandishi. |
+| `Tone` | `string` | rangi, kutoka tokeni za mandhari. |
+| `Class` | `string` | madarasa ya ziada. Yanaunganishwa, na yako yanashinda. |
+| `Attrs` | `templ.Attributes` | Sifa za ziada za elementi, kama `hx-get`. |
+
+### `ui.CellChange`
+
+`CellChange(p CellChangeProps)`
+
+CellChange renders a rise, fall or flat value with an arrow and sign.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `Value` | `any` |  |
+| `Unit` | `string` | kinachoandikwa baada ya namba. |
+| `NoUnit` | `bool` |  |
+| `Display` | `string` | namba kama maandishi. |
+| `Good` | `string` | upande au mwelekeo ulio habari njema. |
+| `Class` | `string` | madarasa ya ziada. Yanaunganishwa, na yako yanashinda. |
+| `Attrs` | `templ.Attributes` | Sifa za ziada za elementi, kama `hx-get`. |
+
+### `ui.CellScore`
+
+`CellScore(p CellScoreProps)`
+
+CellScore renders a mark out of a few dots with screen-reader text.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `Value` | `any` |  |
+| `Max` | `int` | kitu kizima, au thamani kubwa zaidi ya safu wima. |
+| `Tone` | `string` | rangi, kutoka tokeni za mandhari. |
+| `Class` | `string` | madarasa ya ziada. Yanaunganishwa, na yako yanashinda. |
+| `Attrs` | `templ.Attributes` | Sifa za ziada za elementi, kama `hx-get`. |
+
+### `ui.CellHeat`
+
+`CellHeat(p CellHeatProps)`
+
+CellHeat renders a number on a ground whose tint grows with its value.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `Value` | `any` |  |
+| `Max` | `any` | kitu kizima, au thamani kubwa zaidi ya safu wima. |
+| `Min` | `any` | thamani isiyo na rangi. |
+| `Display` | `string` | namba kama maandishi. |
+| `Tone` | `string` | rangi, kutoka tokeni za mandhari. |
+| `Class` | `string` | madarasa ya ziada. Yanaunganishwa, na yako yanashinda. |
+| `Attrs` | `templ.Attributes` | Sifa za ziada za elementi, kama `hx-get`. |
 
 ## Kibodi
 

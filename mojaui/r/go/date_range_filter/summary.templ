@@ -1,0 +1,63 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openDateRangeFilterSummary() Example {
+	return &dateRangeFilterSimple{
+		id:      "date-range-summary",
+		preset:  "month",
+		summary: true,
+	}
+}
+
+type dateRangeFilterSimple struct {
+	id      string
+	preset  string
+	rtl     bool
+	summary bool
+}
+
+func (d *dateRangeFilterSimple) handle(e *Event) {
+	if e.Name == "range" {
+		if v := e.get("date_range[range]"); v != "" {
+			d.preset = v
+		}
+	}
+}
+
+templ (d *dateRangeFilterSimple) view() {
+	{{
+		options := []ui.SelectOption{
+			{Label: "Today", Value: "today"},
+			{Label: "This week", Value: "week"},
+			{Label: "This month", Value: "month"},
+			{Label: "Custom", Value: "custom"},
+		}
+		summary := ""
+		if d.summary {
+			summary = "1 to 31 March 2027"
+		}
+	}}
+	<div
+		id="example"
+		if d.rtl {
+			dir="rtl"
+		}
+		class="p-6"
+	>
+		@ui.DateRangeFilter(ui.DateRangeFilterProps{
+			ID:       d.id,
+			Preset:   d.preset,
+			From:     "2027-03-01",
+			To:       "2027-03-31",
+			Options:  options,
+			Summary:  summary,
+			OnChange: moja.Post("range"),
+		})
+	</div>
+}

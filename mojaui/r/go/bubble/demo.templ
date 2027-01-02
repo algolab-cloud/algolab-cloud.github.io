@@ -1,0 +1,31 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ bubbleDemo() {
+	<div id="example" class="flex w-full max-w-md flex-col gap-3 p-6">
+		@ui.Bubble(ui.BubbleProps{Variant: "muted"}) {
+			@ui.BubbleContent(ui.BubbleContentProps{}) {
+				Hello, is the order still on the way?
+			}
+		}
+		@ui.Bubble(ui.BubbleProps{Align: "end"}) {
+			@ui.BubbleContent(ui.BubbleContentProps{}) {
+				Yes, the driver left ten minutes ago.
+			}
+		}
+		@ui.Bubble(ui.BubbleProps{Variant: "muted"}) {
+			@ui.BubbleContent(ui.BubbleContentProps{}) {
+				Great. Please ring the bell at the gate.
+			}
+		}
+		@ui.Bubble(ui.BubbleProps{Align: "end"}) {
+			@ui.BubbleContent(ui.BubbleContentProps{}) {
+				I will tell them now.
+			}
+			@ui.BubbleReactions(ui.BubbleReactionsProps{Align: "start"}) {
+				👍
+			}
+		}
+	</div>
+}

@@ -32,10 +32,43 @@ defmodule MyAppWeb.ScrollAreaTags do
 end
 ```
 
+```templ
+package main
+
+import (
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+templ scrollAreaTags() {
+	<div id="example" class="p-6">
+		@ui.ScrollArea(ui.ScrollAreaProps{
+			ID: "scroll-tags", Label: "Release tags", Class: "h-72 w-48 rounded-md border",
+		}) {
+			<div class="p-4">
+				<h2 class="mb-4 text-sm leading-none font-medium">Tags</h2>
+				<ul>
+					for n := 50; n >= 1; n-- {
+						<li class="border-b py-2 text-sm last:border-b-0">{ "v1.2.0-beta." + strconv.Itoa(n) }</li>
+					}
+				</ul>
+			</div>
+		}
+	</div>
+}
+```
+
 ## Installation
 
 ```bash
 mix moja_ui.add scroll_area
+```
+
+Go:
+
+```bash
+go get github.com/algolab-cloud/mojaui/go@main
 ```
 
 ## Usage
@@ -96,6 +129,42 @@ defmodule MyAppWeb.ScrollAreaImages do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ scrollAreaImages() {
+	{{
+		tiles := []struct{ name, color string }{
+			{"Sunrise", "bg-chart-1/40"},
+			{"Market", "bg-chart-2/40"},
+			{"Harbour", "bg-chart-3/40"},
+			{"Savanna", "bg-chart-4/40"},
+			{"Mountain", "bg-chart-5/40"},
+			{"Coast", "bg-accent"},
+		}
+	}}
+	<div id="example" class="p-6">
+		@ui.ScrollArea(ui.ScrollAreaProps{
+			ID:          "scroll-images",
+			Orientation: "horizontal",
+			Label:       "Pictures",
+			Class:       "w-96 max-w-full rounded-md border whitespace-nowrap",
+		}) {
+			<div class="flex w-max gap-4 p-4">
+				for _, tile := range tiles {
+					<figure class="shrink-0">
+						<div role="img" aria-label={ tile.name } class={ "h-40 w-32 rounded-md " + tile.color }></div>
+						<figcaption class="pt-2 text-xs text-muted-foreground">{ tile.name }</figcaption>
+					</figure>
+				}
+			</div>
+		}
+	</div>
+}
+```
+
 ### A panel of messages
 
 The header stays while the list under it scrolls.
@@ -123,6 +192,32 @@ defmodule MyAppWeb.ScrollAreaChat do
     """
   end
 end
+```
+
+```templ
+package main
+
+import (
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+templ scrollAreaChat() {
+	<div id="example" class="w-full max-w-sm rounded-xl border">
+		<p class="border-b px-4 py-3 text-sm font-medium">Call notes</p>
+		@ui.ScrollArea(ui.ScrollAreaProps{ID: "example-notes", Label: "Call notes", Class: "h-64"}) {
+			<ul class="grid gap-3 p-4 text-sm">
+				for n := 1; n <= 14; n++ {
+					<li class="flex justify-between gap-4">
+						<span>Asked about the delivery day</span>
+						<span class="text-muted-foreground tabular-nums">{ strconv.Itoa(n) }</span>
+					</li>
+				}
+			</ul>
+		}
+	</div>
+}
 ```
 
 ### A shade where there is more
@@ -168,6 +263,39 @@ defmodule MyAppWeb.ScrollAreaEdges do
 end
 ```
 
+```templ
+package main
+
+import (
+	"fmt"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+templ scrollAreaEdges() {
+	<div id="example" class="grid w-full max-w-md gap-6">
+		@ui.ScrollArea(ui.ScrollAreaProps{
+			ID: "example-rows", Edges: "shadow", Class: "h-48 rounded-md border", Label: "Orders",
+		}) {
+			<ul class="divide-y px-4 text-sm">
+				for n := 1040; n <= 1056; n++ {
+					<li class="py-2">{ fmt.Sprintf("Order %v", n) }</li>
+				}
+			</ul>
+		}
+		@ui.ScrollArea(ui.ScrollAreaProps{
+			ID: "example-row", Orientation: "horizontal", Edges: "shadow", Scrollbar: "none", Label: "Villages",
+		}) {
+			<ul class="flex w-max gap-6 px-2 py-3 text-sm">
+				for n := 1; n <= 16; n++ {
+					<li>{ fmt.Sprintf("Village %v", n) }</li>
+				}
+			</ul>
+		}
+	</div>
+}
+```
+
 ### Right to left
 
 The scroll bar moves to the left.
@@ -209,6 +337,25 @@ defmodule MyAppWeb.ScrollAreaRtl do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ scrollAreaRtl() {
+	{{ cities := []string{"دار السلام", "دودوما", "أروشا", "مبيا", "موانزا", "تانغا", "موروغورو", "كيغوما", "طابورا", "سينغيدا"} }}
+	<div id="example" dir="rtl" lang="ar">
+		@ui.ScrollArea(ui.ScrollAreaProps{ID: "example-list", Label: "المدن", Class: "h-56 w-48 rounded-md border"}) {
+			<ul class="p-4 text-sm">
+				for _, city := range cities {
+					<li class="border-b py-2">{ city }</li>
+				}
+			</ul>
+		}
+	</div>
+}
 ```
 
 ## About
@@ -258,6 +405,24 @@ specific name when the page has several.
 | Slot | Attributes | Description |
 | --- | --- | --- |
 | `inner_block` (Required) |  |  |
+
+## API Reference (Go)
+
+### `ui.ScrollArea`
+
+`ScrollArea(p ScrollAreaProps)`
+
+ScrollArea renders a focusable, named region that scrolls its content.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `ID` | `string` | The id of the element. |
+| `Orientation` | `string` | vertical (default), horizontal or both. |
+| `Edges` | `string` | none (default) or shadow. |
+| `Scrollbar` | `string` | thin (default), none or auto. |
+| `Label` | `string` | Label is aria-label; defaults to translated "Scrollable region". |
+| `Class` | `string` | Give the region a size here. |
+| `Attrs` | `templ.Attributes` | More attributes of the element, such as `hx-get`. |
 
 ## Keyboard
 

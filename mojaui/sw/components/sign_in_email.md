@@ -78,10 +78,103 @@ defmodule MyAppWeb.SignInEmailBasic do
 end
 ```
 
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"time"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openSignInEmailBasic() Example { return &signInEmailBasic{step: "email"} }
+
+type signInEmailBasic struct {
+	email   string
+	step    string
+	seconds int
+}
+
+func (s *signInEmailBasic) startWait(e *Event, seconds int) {
+	if seconds > 0 && seconds != s.seconds {
+		e.after(time.Second, "wait", map[string]any{"seconds": seconds - 1})
+	}
+	s.seconds = seconds
+}
+
+func (s *signInEmailBasic) handle(e *Event) {
+	switch e.Name {
+	case "change":
+		if e.has("signin[email]") {
+			s.email = e.get("signin[email]")
+		}
+	case "send":
+		if e.has("signin[email]") {
+			s.email = e.get("signin[email]")
+		}
+		s.step = "sent"
+		s.startWait(e, 30)
+	case "send_again":
+		s.startWait(e, 30)
+	case "wait":
+		s.startWait(e, e.int("seconds"))
+	case "back":
+		s.step = "email"
+	}
+}
+
+templ (s *signInEmailBasic) view() {
+	<div id="example" class="w-full">
+		@ui.SignInEmail(ui.SignInEmailProps{
+			ID:          "example-block",
+			FormName:    "signin",
+			Email:       ui.SignInSimpleField{Value: s.email},
+			Step:        s.step,
+			OnChange:    moja.Post("change"),
+			OnSubmit:    moja.Post("send"),
+			OnResend:    moja.Post("send_again"),
+			ResendIn:    s.seconds,
+			OnBack:      moja.Post("back"),
+			Description: "We send you a link. There is no password to remember.",
+			Logo:        signInEmailLogo(),
+			Providers:   signInEmailProviders(),
+			Note:        signInEmailNote(),
+		})
+	</div>
+}
+
+templ signInEmailLogo() {
+	<span class="flex size-9 items-center justify-center rounded-md bg-primary text-primary-foreground">
+		@ui.Icon(ui.IconProps{Name: "shopping-cart"})
+	</span>
+}
+
+templ signInEmailProviders() {
+	@ui.Button(ui.ButtonProps{Variant: "outline", Class: "max-sm:h-10"}) {
+		@ui.Icon(ui.IconProps{Name: "phone"})
+		Continue with your phone
+	}
+}
+
+templ signInEmailNote() {
+	By going on you accept the
+	<a href="#terms">terms of use</a>.
+}
+```
+
 ## Usakinishaji
 
 ```bash
 mix moja_ui.add sign_in_email
+```
+
+Go:
+
+```bash
+go get github.com/algolab-cloud/mojaui/go@main
 ```
 
 ## Mifano
@@ -116,6 +209,37 @@ defmodule MyAppWeb.SignInEmailSent do
     """
   end
 end
+```
+
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openSignInEmailSent() Example { return &signInEmailSent{} }
+
+type signInEmailSent struct{}
+
+func (s *signInEmailSent) handle(*Event) {}
+
+templ (s *signInEmailSent) view() {
+	<div id="example" class="w-full">
+		@ui.SignInEmail(ui.SignInEmailProps{
+			ID:       "example-block",
+			FormName: "sent",
+			Email:    ui.SignInSimpleField{Value: "asha@example.com"},
+			Step:     "sent",
+			OnSubmit: moja.Post("send"),
+			OnResend: moja.Post("send_again"),
+			OnBack:   moja.Post("back"),
+		})
+	</div>
+}
 ```
 
 ## Kuhusu
@@ -170,6 +294,64 @@ Sema vilevile iwe anwani ina akaunti au haina. Ukurasa unaojibu "hakuna akaunti 
 | `on_back` | `any` | `nil` | inaonyesha "Tumia barua pepe nyingine" na kutuma tukio hili. |
 | `target` | `any` | `nil` | `phx-target` ya matukio. |
 | `loading` | `boolean` | `false` | kitufe kinaonyesha kwamba mfumo unafanya kazi. |
+
+## Marejeo ya API (Go)
+
+### `ui.SignInEmail`
+
+`SignInEmail(p SignInEmailProps)`
+
+SignInEmail renders a passwordless sign-in form that asks for an email or confirms a link was sent.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `ID` | `string` | vitambulisho vya sehemu zake vinatokana nayo. |
+| `FormName` | `string` |  |
+| `Email` | `SignInSimpleField` |  |
+| `Step` | `string` | `sent` inasema kiungo kimetumwa wapi. |
+| `OnSubmit` | `moja.JS` | OnSubmit is required. |
+| `OnChange` | `moja.JS` | Kinachofanyika hapo, kama `moja.Post("/save")`. |
+| `OnResend` | `moja.JS` | inaonyesha "Tuma tena" na kutuma tukio hili. |
+| `ResendIn` | `int` | sekunde zilizobaki kabla ya kutuma tena. |
+| `OnBack` | `moja.JS` | inaonyesha "Tumia barua pepe nyingine" na kutuma tukio hili. |
+| `Error` | `string` | kilichoharibika kwa jaribio zima. |
+| `Loading` | `bool` | kitufe kinaonyesha kwamba mfumo unafanya kazi. |
+| `Disabled` | `bool` | inazima fomu nzima. |
+| `Description` | `string` | mstari chini ya kichwa. |
+| `Title` | `string` | chaguo-msingi ni "Ingia". |
+| `SubmitLabel` | `string` | chaguo-msingi ni "Endelea kwa barua pepe". |
+| `Logo` | `templ.Component` | alama juu ya kichwa. |
+| `Providers` | `templ.Component` | njia nyingine za kuingia, chini ya fomu, baada ya "au". |
+| `Note` | `templ.Component` | maandishi madogo mwishoni. |
+| `Class` | `string` | madarasa ya ziada, yanaunganishwa mwisho. |
+| `Attrs` | `templ.Attributes` | Sifa za ziada za elementi, kama `hx-get`. |
+
+### `ui.LinkSent`
+
+`LinkSent(p LinkSentProps)`
+
+LinkSent renders the "Look in your email" confirmation with optional resend and back buttons.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `ID` | `string` | id ya sehemu. |
+| `Email` | `string` | kiungo kimetumwa wapi. |
+| `Title` | `string` | chaguo-msingi ni "Angalia barua pepe yako". |
+| `OnResend` | `moja.JS` | inaonyesha "Tuma tena" na kutuma tukio hili. |
+| `ResendIn` | `int` | sekunde zilizobaki kabla ya kutuma tena. |
+| `OnBack` | `moja.JS` | inaonyesha "Tumia barua pepe nyingine" na kutuma tukio hili. |
+| `Loading` | `bool` | kitufe kinaonyesha kwamba mfumo unafanya kazi. |
+
+### `ui.SignInSimpleField`
+
+SignInSimpleField holds one field's value, validation errors, and optional id/name overrides.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `ID` | `string` | Id ya elementi. |
+| `Name` | `string` |  |
+| `Value` | `string` |  |
+| `Errors` | `[]string` |  |
 
 ## Kibodi
 

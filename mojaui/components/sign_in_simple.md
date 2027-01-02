@@ -63,10 +63,74 @@ defmodule MyAppWeb.SignInSimpleBasic do
 end
 ```
 
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openSignInSimpleBasic() Example { return &signInSimpleBasic{} }
+
+type signInSimpleBasic struct {
+	email    string
+	password string
+	remember bool
+	errMsg   string
+	done     bool
+}
+
+func (s *signInSimpleBasic) handle(e *Event) {
+	s.email = e.get("basic[email]")
+	s.password = e.get("basic[password]")
+	s.remember = e.get("basic[remember]") == "true"
+	if e.Name == "sign_in" {
+		if len([]rune(s.password)) < 8 {
+			s.done = false
+			s.errMsg = "Wrong email or password."
+		} else {
+			s.done = true
+			s.errMsg = ""
+		}
+	}
+}
+
+templ (s *signInSimpleBasic) view() {
+	<div id="example" class="w-full">
+		@ui.SignInSimple(ui.SignInSimpleProps{
+			ID:          "example-block",
+			FormName:    "basic",
+			Email:       ui.SignInSimpleField{Value: s.email},
+			Password:    ui.SignInSimpleField{Value: s.password},
+			Remember:    s.remember,
+			Error:       s.errMsg,
+			OnChange:    moja.Post("change"),
+			OnSubmit:    moja.Post("sign_in"),
+			ForgotHref:  "#forgot",
+			Description: "A password shorter than 8 characters is refused.",
+		})
+		if s.done {
+			<p id="example-done" role="status" class="mt-4 text-center text-sm font-medium">
+				That is where the host signs the person in.
+			</p>
+		}
+	</div>
+}
+```
+
 ## Installation
 
 ```bash
 mix moja_ui.add sign_in_simple
+```
+
+Go:
+
+```bash
+go get github.com/algolab-cloud/mojaui/go@main
 ```
 
 ## Examples
@@ -138,6 +202,103 @@ defmodule MyAppWeb.SignInSimpleCodeStep do
     """
   end
 end
+```
+
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openSignInSimpleCodeStep() Example { return &signInSimpleCodeStep{step: "credentials"} }
+
+type signInSimpleCodeStep struct {
+	step     string
+	email    string
+	password string
+	remember bool
+	code     string
+	errMsg   string
+	done     bool
+}
+
+func (s *signInSimpleCodeStep) handle(e *Event) {
+	switch e.Name {
+	case "change":
+		if e.has("two[email]") {
+			s.email = e.get("two[email]")
+		}
+		if e.has("two[password]") {
+			s.password = e.get("two[password]")
+		}
+		if e.has("two[remember]") {
+			s.remember = e.get("two[remember]") == "true"
+		}
+		if e.has("two[code]") {
+			s.code = e.get("two[code]")
+		}
+	case "sign_in":
+		if e.has("two[code]") {
+			s.code = e.get("two[code]")
+			if s.code == "123456" {
+				s.done = true
+				s.errMsg = ""
+			} else {
+				s.done = false
+				s.errMsg = "That code is not right."
+			}
+		} else {
+			s.step = "code"
+			s.email = ""
+			s.password = ""
+			s.remember = false
+			s.code = ""
+			s.errMsg = ""
+		}
+	case "back":
+		s.step = "credentials"
+		s.email = ""
+		s.password = ""
+		s.remember = false
+		s.code = ""
+		s.errMsg = ""
+		s.done = false
+	}
+}
+
+templ (s *signInSimpleCodeStep) view() {
+	{{
+		desc := ""
+		if s.step == "credentials" {
+			desc = "The code of this example is 123456."
+		}
+	}}
+	<div id="example" class="w-full">
+		@ui.SignInSimple(ui.SignInSimpleProps{
+			ID:          "example-block",
+			FormName:    "two",
+			Email:       ui.SignInSimpleField{Value: s.email},
+			Password:    ui.SignInSimpleField{Value: s.password},
+			Remember:    s.remember,
+			Code:        ui.SignInSimpleField{Value: s.code},
+			Step:        s.step,
+			Error:       s.errMsg,
+			OnChange:    moja.Post("change"),
+			OnSubmit:    moja.Post("sign_in"),
+			OnBack:      moja.Post("back"),
+			Description: desc,
+		})
+		if s.done {
+			<p id="example-done" role="status" class="mt-4 text-center text-sm font-medium">
+				That is where the host signs the person in.
+			</p>
+		}
+	</div>
+}
 ```
 
 ### Other ways to sign in
@@ -222,6 +383,86 @@ defmodule MyAppWeb.SignInSimpleProviders do
     """
   end
 end
+```
+
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openSignInSimpleProviders() Example { return &signInSimpleProviders{} }
+
+type signInSimpleProviders struct {
+	email    string
+	password string
+	errMsg   string
+	done     bool
+}
+
+func (s *signInSimpleProviders) handle(e *Event) {
+	s.email = e.get("other[email]")
+	s.password = e.get("other[password]")
+	if e.Name == "sign_in" {
+		if len([]rune(s.password)) < 8 {
+			s.done = false
+			s.errMsg = "Wrong email or password."
+		} else {
+			s.done = true
+			s.errMsg = ""
+		}
+	}
+}
+
+templ (s *signInSimpleProviders) view() {
+	<div id="example" class="w-full">
+		@ui.SignInSimple(ui.SignInSimpleProps{
+			ID:           "example-block",
+			FormName:     "other",
+			Email:        ui.SignInSimpleField{Value: s.email},
+			Password:     ui.SignInSimpleField{Value: s.password},
+			OnChange:     moja.Post("change"),
+			OnSubmit:     moja.Post("sign_in"),
+			HideRemember: true,
+			ForgotHref:   "#forgot",
+			Logo:         signInSimpleLogo(),
+			Providers:    signInSimpleProviderButtons(),
+			Footer:       signInSimpleFooter(),
+		})
+		if s.done {
+			<p id="example-done" role="status" class="mt-4 text-center text-sm font-medium">
+				That is where the host signs the person in.
+			</p>
+		}
+	</div>
+}
+
+templ signInSimpleLogo() {
+	<span class="flex size-9 items-center justify-center rounded-md bg-primary text-primary-foreground">
+		@ui.Icon(ui.IconProps{Name: "check"})
+	</span>
+}
+
+templ signInSimpleProviderButtons() {
+	@ui.Button(ui.ButtonProps{Variant: "outline", Class: "max-sm:h-10"}) {
+		@ui.Icon(ui.IconProps{Name: "mail"})
+		Email me a sign-in link
+	}
+}
+
+templ signInSimpleFooter() {
+	No account yet?
+	<a
+		href="#sign-up"
+		class="rounded-md font-medium text-link underline-offset-4 hover:underline"
+	>
+		Create one
+	</a>
+}
 ```
 
 ## About
@@ -317,6 +558,78 @@ form there, with its CSRF token.
 | Slot | Attributes | Description |
 | --- | --- | --- |
 | `inner_block` (Required) |  |  |
+
+## API Reference (Go)
+
+### `ui.SignInSimple`
+
+`SignInSimple(p SignInSimpleProps)`
+
+SignInSimple renders a sign-in form in one narrow column, with an optional second step.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `ID` | `string` | ID is required; part ids derive from it. |
+| `FormName` | `string` | FormName prefixes default field ids ("<FormName>_email") and names ("<FormName>[email]"). |
+| `Email` | `SignInSimpleField` |  |
+| `Password` | `SignInSimpleField` |  |
+| `Remember` | `bool` | Shows "Keep me signed in". |
+| `RememberField` | `SignInSimpleField` |  |
+| `Code` | `SignInSimpleField` |  |
+| `Step` | `string` | "credentials" (default) or "code". |
+| `OnSubmit` | `moja.JS` | OnSubmit or Action is required. |
+| `OnChange` | `moja.JS` | What is done then, such as `moja.Post("/save")`. |
+| `Action` | `string` | Where the browser posts the form, for a controller that sets the session. |
+| `TriggerAction` | `bool` |  |
+| `Error` | `string` | What went wrong with the whole attempt. |
+| `Loading` | `bool` | The button shows that the host is at work. |
+| `Disabled` | `bool` | Turns the whole form off. |
+| `Title` | `string` | Defaults to "Sign in". |
+| `Description` | `string` | A line under the title. |
+| `SubmitLabel` | `string` | Defaults to "Sign in". |
+| `HideRemember` | `bool` | HideRemember hides the "Keep me signed in" checkbox. |
+| `ForgotHref` | `string` | Shows "Forgot password?", linking there. |
+| `CodeLength` | `int` | CodeLength is the number of digits on the code step (default 6). |
+| `OnBack` | `moja.JS` | Shows "Back" on the second step and sends this event. |
+| `ProvidersFirst` | `bool` |  |
+| `Logo` | `templ.Component` | A mark above the title. |
+| `Providers` | `templ.Component` | Other ways to sign in, under the form, after "or". |
+| `Footer` | `templ.Component` | A last line, such as a link to sign up. |
+| `Class` | `string` | More classes. They win over its own. |
+| `Attrs` | `templ.Attributes` | More attributes of the element, such as `hx-get`. |
+
+### `ui.AuthHeader`
+
+`AuthHeader(p AuthHeaderProps)`
+
+AuthHeader renders the mark, heading, and optional description for an auth form.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `Title` | `string` |  |
+| `Description` | `string` |  |
+| `Logo` | `templ.Component` |  |
+
+### `ui.AuthProviders`
+
+`AuthProviders(p AuthProvidersProps)`
+
+AuthProviders renders alternative sign-in options separated by an "or" line.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `First` | `bool` | First places the buttons above the "or" divider instead of below it. |
+
+### `ui.SignInSimpleField`
+
+SignInSimpleField holds one field's value, validation errors, and optional id/name overrides.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `ID` | `string` | The id of the element. |
+| `Name` | `string` |  |
+| `Value` | `string` |  |
+| `Errors` | `[]string` |  |
 
 ## Keyboard
 

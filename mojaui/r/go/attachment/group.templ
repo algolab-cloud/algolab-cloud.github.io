@@ -1,0 +1,30 @@
+package main
+
+import (
+	"fmt"
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+templ attachmentGroup() {
+	<div id="example" class="w-full max-w-sm p-6">
+		@ui.AttachmentGroup(ui.PartProps{Attrs: templ.Attributes{"aria-label": "Monthly reports"}}) {
+			for n := 1; n <= 6; n++ {
+				@ui.Attachment(ui.AttachmentProps{Size: "sm", Class: "w-52 shrink-0"}) {
+					@ui.AttachmentMedia(ui.AttachmentMediaProps{}) {
+						@ui.Icon(ui.IconProps{Name: "file-text"})
+					}
+					@ui.AttachmentContent(ui.PartProps{}) {
+						@ui.AttachmentTitle(ui.PartProps{}) {
+							{ fmt.Sprintf("Report %v", n) + ".pdf" }
+						}
+						@ui.AttachmentDescription(ui.PartProps{}) {
+							{ strconv.Itoa(n*140) + " KB" }
+						}
+					}
+				}
+			}
+		}
+	</div>
+}

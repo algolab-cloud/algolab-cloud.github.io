@@ -1,0 +1,11 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ spinnerCustom() {
+	<div id="example" class="flex items-center gap-6">
+		@ui.Spinner(ui.SpinnerProps{Size: "lg"})
+		@ui.Spinner(ui.SpinnerProps{Size: "lg", Class: "text-muted-foreground"})
+		@ui.Spinner(ui.SpinnerProps{Size: "lg", Class: "text-success [animation-duration:2s]"})
+	</div>
+}

@@ -33,10 +33,48 @@ defmodule MyAppWeb.CardBasic do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ cardBasic() {
+	<div id="example" class="flex p-6">
+		@ui.Card(ui.CardProps{Class: "w-full max-w-sm"}) {
+			@ui.CardHeader(ui.PartProps{}) {
+				@ui.CardTitle(ui.CardTitleProps{}) {
+					Balance
+				}
+				@ui.CardDescription(ui.PartProps{}) {
+					Outstanding on the main account
+				}
+			}
+			@ui.CardContent(ui.PartProps{}) {
+				<p class="text-2xl font-semibold tabular-nums">TZS 1,240,000</p>
+			}
+			@ui.CardFooter(ui.PartProps{Class: "gap-2"}) {
+				@ui.Button(ui.ButtonProps{}) {
+					Pay now
+				}
+				@ui.Button(ui.ButtonProps{Variant: "outline"}) {
+					Statement
+				}
+			}
+		}
+	</div>
+}
+```
+
 ## Installation
 
 ```bash
 mix moja_ui.add card
+```
+
+Go:
+
+```bash
+go get github.com/algolab-cloud/mojaui/go@main
 ```
 
 ## Usage
@@ -110,6 +148,40 @@ defmodule MyAppWeb.CardVariants do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ cardVariants() {
+	{{
+		surfaces := []struct{ variant, title string }{
+			{"default", "Shadow"},
+			{"outline", "Line"},
+			{"muted", "Quiet"},
+			{"frame", "Frame"},
+		}
+	}}
+	<div id="example" class="grid w-full max-w-3xl gap-6 p-6 sm:grid-cols-2">
+		for _, s := range surfaces {
+			@ui.Card(ui.CardProps{Variant: s.variant}) {
+				@ui.CardHeader(ui.PartProps{}) {
+					@ui.CardTitle(ui.CardTitleProps{}) {
+						{ s.title }
+					}
+					@ui.CardDescription(ui.PartProps{}) {
+						Outstanding on the main account
+					}
+				}
+				@ui.CardContent(ui.PartProps{}) {
+					<p class="text-2xl font-semibold tabular-nums">TZS 1,240,000</p>
+				}
+			}
+		}
+	</div>
+}
+```
+
 ### Panels in a frame
 
 Every card_content is a panel of its own on a muted tray.
@@ -160,6 +232,57 @@ defmodule MyAppWeb.CardFrame do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ cardFrame() {
+	<div id="example" class="flex w-full justify-center p-6">
+		@ui.Card(ui.CardProps{Variant: "frame", Class: "w-full max-w-md"}) {
+			@ui.CardHeader(ui.PartProps{Class: "flex items-center justify-between"}) {
+				@ui.CardTitle(ui.CardTitleProps{}) {
+					Ways to pay
+				}
+				@ui.CardAction(ui.PartProps{}) {
+					@ui.Button(ui.ButtonProps{Variant: "outline", Size: "sm"}) {
+						@ui.Icon(ui.IconProps{Name: "plus"})
+						Add
+					}
+				}
+			}
+			@ui.CardContent(ui.PartProps{Class: "flex items-center gap-3 text-sm"}) {
+				@ui.IconTile(ui.IconTileProps{}) {
+					@ui.Icon(ui.IconProps{Name: "phone"})
+				}
+				<div class="min-w-0 flex-1">
+					<p class="font-medium">Mobile money</p>
+					<p class="text-muted-foreground">•••• 4821</p>
+				</div>
+				@ui.Badge(ui.BadgeProps{Variant: "success"}) {
+					Default
+				}
+			}
+			@ui.CardContent(ui.PartProps{Class: "flex items-center gap-3 text-sm"}) {
+				@ui.IconTile(ui.IconTileProps{}) {
+					@ui.Icon(ui.IconProps{Name: "credit-card"})
+				}
+				<div class="min-w-0 flex-1">
+					<p class="font-medium">Bank card</p>
+					<p class="text-muted-foreground">•••• 0934</p>
+				</div>
+				@ui.Badge(ui.BadgeProps{Variant: "warning"}) {
+					Expires soon
+				}
+			}
+			@ui.CardFooter(ui.PartProps{Class: "text-sm text-muted-foreground"}) {
+				Payments are taken on the first of the month.
+			}
+		}
+	</div>
+}
 ```
 
 ### Plan and usage
@@ -214,6 +337,52 @@ defmodule MyAppWeb.CardUsage do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ cardUsage() {
+	<div id="example" class="flex w-full justify-center p-6">
+		@ui.Card(ui.CardProps{Variant: "frame", Class: "w-full max-w-md"}) {
+			@ui.CardHeader(ui.PartProps{Class: "flex items-center justify-between"}) {
+				@ui.CardTitle(ui.CardTitleProps{}) {
+					Three days left this month
+				}
+				@ui.CardAction(ui.PartProps{}) {
+					@ui.Button(ui.ButtonProps{Variant: "outline", Size: "sm"}) {
+						Change plan
+					}
+				}
+			}
+			@ui.CardContent(ui.PartProps{Class: "grid gap-4"}) {
+				<div class="grid gap-2">
+					<div class="flex items-baseline justify-between gap-4">
+						<span class="text-sm text-muted-foreground">Messages sent</span>
+						<span class="font-semibold tabular-nums">9,040 / 10,000</span>
+					</div>
+					@ui.Progress(ui.ProgressProps{Value: new(90.4), Label: "Messages sent"})
+				</div>
+				<dl class="grid gap-2 border-t pt-4 text-sm">
+					<div class="flex justify-between gap-4">
+						<dt class="text-muted-foreground">Reminders</dt>
+						<dd class="tabular-nums">5,210</dd>
+					</div>
+					<div class="flex justify-between gap-4">
+						<dt class="text-muted-foreground">Receipts</dt>
+						<dd class="tabular-nums">2,730</dd>
+					</div>
+					<div class="flex justify-between gap-4">
+						<dt class="text-muted-foreground">Replies</dt>
+						<dd class="tabular-nums">1,100</dd>
+					</div>
+				</dl>
+			}
+		}
+	</div>
+}
+```
+
 ### Tile, text and a link
 
 A row of cards that each lead somewhere.
@@ -261,6 +430,47 @@ defmodule MyAppWeb.CardFeature do
 end
 ```
 
+```templ
+package main
+
+import (
+	"fmt"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+templ cardFeature() {
+	{{
+		features := []struct{ icon, title, text string }{
+			{"send", "Reminders", "A message goes out before an invoice is due."},
+			{"chart-column", "Reports", "See what came in, by week and by month."},
+			{"users", "Team", "Each person sees only what they need."},
+		}
+	}}
+	<div id="example" class="grid w-full max-w-3xl gap-4 p-6 sm:grid-cols-3">
+		for _, f := range features {
+			@ui.Card(ui.CardProps{Variant: "outline", Size: "sm"}) {
+				@ui.CardContent(ui.PartProps{Class: "flex h-full flex-col items-start gap-3 text-sm"}) {
+					@ui.IconTile(ui.IconTileProps{Variant: "soft"}) {
+						@ui.Icon(ui.IconProps{Name: f.icon})
+					}
+					<p class="font-medium">{ f.title }</p>
+					<p class="text-muted-foreground">{ f.text }</p>
+					<a
+						href="#"
+						aria-label={ fmt.Sprintf("Read more: %v", f.title) }
+						class="mt-auto inline-flex items-center gap-1 font-medium text-primary underline-offset-4 hover:underline"
+					>
+						Read more
+						@ui.Icon(ui.IconProps{Name: "chevron-right", Class: "size-3.5 rtl:-scale-x-100"})
+					</a>
+				}
+			}
+		}
+	</div>
+}
+```
+
 ### A deck of cards
 
 Two edges behind the card say that more follow.
@@ -298,6 +508,42 @@ defmodule MyAppWeb.CardDeck do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ cardDeck() {
+	<div id="example" class="flex w-full justify-center p-6 pb-10">
+		<div class="relative w-full max-w-sm">
+			<div aria-hidden="true" class="absolute inset-x-6 -bottom-4 h-12 rounded-xl border bg-card"></div>
+			<div aria-hidden="true" class="absolute inset-x-3 -bottom-2 h-12 rounded-xl border bg-card"></div>
+			@ui.Card(ui.CardProps{Class: "relative"}) {
+				@ui.CardHeader(ui.PartProps{}) {
+					@ui.CardTitle(ui.CardTitleProps{}) {
+						Approve a payment
+					}
+					@ui.CardDescription(ui.PartProps{}) {
+						1 of 3 waiting for you
+					}
+				}
+				@ui.CardContent(ui.PartProps{}) {
+					<p class="text-2xl font-semibold tabular-nums">TZS 350,000</p>
+				}
+				@ui.CardFooter(ui.PartProps{Class: "gap-2"}) {
+					@ui.Button(ui.ButtonProps{}) {
+						Approve
+					}
+					@ui.Button(ui.ButtonProps{Variant: "outline"}) {
+						Later
+					}
+				}
+			}
+		</div>
+	</div>
+}
 ```
 
 ### With an action
@@ -339,6 +585,42 @@ defmodule MyAppWeb.CardAction do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ cardAction() {
+	<div id="example" class="flex w-full justify-center p-6">
+		@ui.Card(ui.CardProps{Class: "w-full max-w-sm"}) {
+			@ui.CardHeader(ui.PartProps{Class: "border-b"}) {
+				@ui.CardTitle(ui.CardTitleProps{}) {
+					Team members
+				}
+				@ui.CardDescription(ui.PartProps{}) {
+					Three people can edit this account.
+				}
+				@ui.CardAction(ui.PartProps{}) {
+					@ui.Button(ui.ButtonProps{Variant: "link"}) {
+						Invite
+					}
+				}
+			}
+			@ui.CardContent(ui.PartProps{Class: "grid gap-2 text-sm"}) {
+				<p>Amina Juma</p>
+				<p>Baraka Mushi</p>
+				<p>Neema Kileo</p>
+			}
+			@ui.CardFooter(ui.PartProps{Class: "border-t"}) {
+				<p class="text-sm text-muted-foreground">
+					Updated today
+				</p>
+			}
+		}
+	</div>
+}
 ```
 
 ### With a picture
@@ -388,6 +670,56 @@ defmodule MyAppWeb.CardImage do
 end
 ```
 
+```templ
+package main
+
+import (
+	"net/url"
+	"strings"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+templ cardImage() {
+	<div id="example" class="flex justify-center p-6">
+		@ui.Card(ui.CardProps{Class: "w-full max-w-sm overflow-hidden pt-0"}) {
+			<img src={ cardImageScene() } alt="" class="aspect-video w-full object-cover"/>
+			@ui.CardHeader(ui.PartProps{}) {
+				@ui.CardTitle(ui.CardTitleProps{}) {
+					Field visit
+				}
+				@ui.CardDescription(ui.PartProps{}) {
+					Saturday, 9:00, at the north site.
+				}
+				@ui.CardAction(ui.PartProps{}) {
+					@ui.Badge(ui.BadgeProps{Variant: "secondary"}) {
+						New
+					}
+				}
+			}
+			@ui.CardFooter(ui.PartProps{}) {
+				@ui.Button(ui.ButtonProps{Class: "w-full"}) {
+					Join the visit
+				}
+			}
+		}
+	</div>
+}
+
+func cardImageScene() templ.SafeURL {
+	svg := `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 90">` +
+		`<rect width="160" height="90" fill="hsl(205 40% 82%)"/>` +
+		`<circle cx="122" cy="24" r="12" fill="hsl(45 80% 85%)"/>` +
+		`<path d="M0 90 48 36l34 36 24-22 54 40z" fill="hsl(150 25% 38%)"/></svg>`
+	return templ.SafeURL(drawing(svg))
+}
+
+// drawing is the address of an SVG picture that stands in the address itself.
+func drawing(svg string) string {
+	return "data:image/svg+xml," + strings.ReplaceAll(url.QueryEscape(svg), "+", "%20")
+}
+```
+
 ### Small card
 
 Less space and a smaller title, for a page with many cards.
@@ -420,6 +752,35 @@ defmodule MyAppWeb.CardSize do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ cardSize() {
+	<div id="example" class="flex w-full justify-center p-6">
+		@ui.Card(ui.CardProps{Size: "sm", Class: "w-full max-w-xs"}) {
+			@ui.CardHeader(ui.PartProps{}) {
+				@ui.CardTitle(ui.CardTitleProps{}) {
+					Small card
+				}
+				@ui.CardDescription(ui.PartProps{}) {
+					The same parts, closer together.
+				}
+			}
+			@ui.CardContent(ui.PartProps{Class: "text-sm"}) {
+				Use it where several cards share a row.
+			}
+			@ui.CardFooter(ui.PartProps{}) {
+				@ui.Button(ui.ButtonProps{Variant: "outline", Size: "sm", Class: "w-full"}) {
+					Open
+				}
+			}
+		}
+	</div>
+}
 ```
 
 ### Spacing
@@ -455,6 +816,35 @@ defmodule MyAppWeb.CardSpacing do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ cardSpacing() {
+	<div id="example" class="flex w-full justify-center p-6">
+		@ui.Card(ui.CardProps{Class: "w-full max-w-xs [--card-spacing:0.75rem]"}) {
+			@ui.CardHeader(ui.PartProps{}) {
+				@ui.CardTitle(ui.CardTitleProps{}) {
+					Compact card
+				}
+				@ui.CardDescription(ui.PartProps{}) {
+					Less space, more rows.
+				}
+			}
+			@ui.CardContent(ui.PartProps{Class: "grid gap-1 text-sm"}) {
+				<p class="flex justify-between">
+					<span>Open calls</span><span class="tabular-nums">12</span>
+				</p>
+				<p class="flex justify-between">
+					<span>Missed calls</span><span class="tabular-nums">3</span>
+				</p>
+			}
+		}
+	</div>
+}
+```
+
 ### Content only
 
 A card with content alone.
@@ -484,6 +874,29 @@ defmodule MyAppWeb.CardPlain do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ cardPlain() {
+	<div id="example" class="flex flex-wrap gap-4 p-6">
+		@ui.Card(ui.CardProps{Class: "w-56"}) {
+			@ui.CardContent(ui.PartProps{}) {
+				<p class="text-sm text-muted-foreground">Sales today</p>
+				<p class="text-2xl font-semibold tabular-nums">128</p>
+			}
+		}
+		@ui.Card(ui.CardProps{Class: "w-56"}) {
+			@ui.CardContent(ui.PartProps{}) {
+				<p class="text-sm text-muted-foreground">Open invoices</p>
+				<p class="text-2xl font-semibold tabular-nums">14</p>
+			}
+		}
+	</div>
+}
 ```
 
 ### A card that is a link
@@ -516,6 +929,49 @@ defmodule MyAppWeb.CardLink do
     """
   end
 end
+```
+
+```templ
+package main
+
+import (
+	"fmt"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+templ cardLink() {
+	<div id="example" class="grid w-full max-w-2xl gap-4 sm:grid-cols-2">
+		for _, n := range []int{1042, 1043} {
+			@ui.Card(ui.CardProps{Interactive: true, Size: "sm"}) {
+				@ui.CardHeader(ui.PartProps{}) {
+					@ui.CardTitle(ui.CardTitleProps{Href: "#order-" + cardItoa(n)}) {
+						{ fmt.Sprintf("Order %v", n) }
+					}
+					@ui.CardDescription(ui.PartProps{}) {
+						Order placed and paid.
+					}
+					@ui.CardAction(ui.PartProps{}) {
+						@ui.Button(ui.ButtonProps{Size: "sm", Variant: "outline"}) {
+							Track
+						}
+					}
+				}
+			}
+		}
+	</div>
+}
+
+func cardItoa(n int) string {
+	switch n {
+	case 1042:
+		return "1042"
+	case 1043:
+		return "1043"
+	default:
+		return ""
+	}
+}
 ```
 
 ### A card that stands out
@@ -555,6 +1011,36 @@ defmodule MyAppWeb.CardTones do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ cardTones() {
+	{{
+		tones := []struct{ tone, title, text string }{
+			{"primary", "Monthly", "Our suggestion"},
+			{"success", "Payment", "Paid"},
+			{"destructive", "Upload stopped", "Try again"},
+		}
+	}}
+	<div id="example" class="grid w-full max-w-3xl gap-4 sm:grid-cols-3">
+		for _, t := range tones {
+			@ui.Card(ui.CardProps{Tone: t.tone, Size: "sm", Animate: true}) {
+				@ui.CardHeader(ui.PartProps{}) {
+					@ui.CardTitle(ui.CardTitleProps{}) {
+						{ t.title }
+					}
+					@ui.CardDescription(ui.PartProps{}) {
+						{ t.text }
+					}
+				}
+			}
+		}
+	</div>
+}
+```
+
 ### Movement under the pointer
 
 The first goes up a little, and a light follows the pointer on the second. The keyboard does the same.
@@ -588,6 +1074,34 @@ defmodule MyAppWeb.CardHover do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ cardHover() {
+	<div id="example" class="grid w-full max-w-2xl gap-4 p-4 sm:grid-cols-2">
+		for _, hover := range []string{"lift", "light"} {
+			@ui.Card(ui.CardProps{ID: "card-" + hover, Hover: hover, Size: "sm"}) {
+				@ui.CardHeader(ui.PartProps{}) {
+					@ui.CardTitle(ui.CardTitleProps{Href: "#card-" + hover}) {
+						Order placed and paid.
+					}
+					@ui.CardDescription(ui.PartProps{}) {
+						Added to the main account
+					}
+					@ui.CardAction(ui.PartProps{}) {
+						@ui.IconTile(ui.IconTileProps{Hover: "tilt", Variant: "soft"}) {
+							@ui.Icon(ui.IconProps{Name: "package"})
+						}
+					}
+				}
+			}
+		}
+	</div>
+}
+```
+
 ### Right to left
 
 The header action moves to the left.
@@ -616,6 +1130,35 @@ defmodule MyAppWeb.CardRtl do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ cardRTL() {
+	<div id="example" dir="rtl" class="flex w-full justify-center p-6">
+		@ui.Card(ui.CardProps{Class: "w-full max-w-sm"}) {
+			@ui.CardHeader(ui.PartProps{}) {
+				@ui.CardTitle(ui.CardTitleProps{}) {
+					Balance
+				}
+				@ui.CardDescription(ui.PartProps{}) {
+					Owed on the account
+				}
+				@ui.CardAction(ui.PartProps{}) {
+					@ui.Button(ui.ButtonProps{Variant: "link"}) {
+						Details
+					}
+				}
+			}
+			@ui.CardContent(ui.PartProps{Class: "text-2xl font-semibold"}) {
+				TZS 1,240,000
+			}
+		}
+	</div>
+}
 ```
 
 ## About
@@ -776,6 +1319,87 @@ give it one: `<.card_title role="heading" aria-level="2">`.
 | Slot | Attributes | Description |
 | --- | --- | --- |
 | `inner_block` (Required) |  |  |
+
+## API Reference (Go)
+
+### `ui.Card`
+
+`Card(p CardProps)`
+
+Card is a bordered surface that groups related content.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `ID` | `string` | Needed by `hover="light"`. |
+| `Variant` | `string` | default, outline (no shadow), muted (a quiet fill) or frame (a tray in which every CardContent is a raised panel). |
+| `Size` | `string` | default, or sm for a dense page. |
+| `Tone` | `string` | Tone outlines a card that stands out: none, primary, success, destructive. |
+| `Hover` | `string` | Hover lets the card move under the pointer and with the focus in it: none, lift, or light (a soft light follows the pointer; for its script it needs ID). |
+| `Interactive` | `bool` | Interactive lets the line and the shadow answer the pointer. For a card whose title is a link. |
+| `Animate` | `bool` | Animate lets the card come in when it first shows. |
+| `Class` | `string` | More classes. They win over its own. |
+| `Attrs` | `templ.Attributes` | More attributes of the element, such as `hx-get`. |
+
+### `ui.CardHeader`
+
+`CardHeader(p PartProps)`
+
+CardHeader holds the title, the description and the action.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `Class` | `string` | More classes. They win over its own. |
+| `Attrs` | `templ.Attributes` | More attributes of the element, such as `hx-get`. |
+
+### `ui.CardTitle`
+
+`CardTitle(p CardTitleProps)`
+
+CardTitle is a div, as in shadcn. Where a heading level matters to the page, give it role and aria-level in Attrs.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `Href` | `string` | The title is a plain link. |
+| `Class` | `string` | More classes. They win over its own. |
+| `Attrs` | `templ.Attributes` | More attributes of the element, such as `hx-get`. |
+
+### `ui.CardDescription`
+
+`CardDescription(p PartProps)`
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `Class` | `string` | More classes. They win over its own. |
+| `Attrs` | `templ.Attributes` | More attributes of the element, such as `hx-get`. |
+
+### `ui.CardAction`
+
+`CardAction(p PartProps)`
+
+CardAction sits at the end of the header, beside the title.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `Class` | `string` | More classes. They win over its own. |
+| `Attrs` | `templ.Attributes` | More attributes of the element, such as `hx-get`. |
+
+### `ui.CardContent`
+
+`CardContent(p PartProps)`
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `Class` | `string` | More classes. They win over its own. |
+| `Attrs` | `templ.Attributes` | More attributes of the element, such as `hx-get`. |
+
+### `ui.CardFooter`
+
+`CardFooter(p PartProps)`
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `Class` | `string` | More classes. They win over its own. |
+| `Attrs` | `templ.Attributes` | More attributes of the element, such as `hx-get`. |
 
 ## Keyboard
 

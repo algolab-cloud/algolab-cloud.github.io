@@ -1,0 +1,63 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"fmt"
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openContextMenuBasic() Example { return &contextMenuBasic{} }
+
+type contextMenuBasic struct {
+	ticks  int
+	chosen string
+	count  int
+}
+
+func (c *contextMenuBasic) tick(n int) { c.ticks = n }
+
+func (c *contextMenuBasic) handle(e *Event) {
+	if e.Name == "choose" {
+		c.chosen = e.get("value")
+		c.count++
+	}
+}
+
+templ (c *contextMenuBasic) view() {
+	<div id="example" class="flex flex-col items-start gap-4" data-tick={ strconv.Itoa(c.ticks) }>
+		@ui.ContextMenu(ui.ContextMenuProps{ID: "page-menu"}) {
+			@ui.ContextMenuTrigger(ui.ContextMenuTriggerProps{
+				Class: "flex h-[150px] w-[300px] items-center justify-center rounded-md border border-dashed text-sm",
+				Attrs: templ.Attributes{"id": "page-menu-area"},
+			}) {
+				Right click here
+			}
+			@ui.ContextMenuContent(ui.ContextMenuContentProps{Class: "w-52"}) {
+				@ui.ContextMenuItem(ui.ContextMenuItemProps{OnSelect: moja.Post("choose"), Value: "back", Inset: true}) {
+					Back
+				}
+				@ui.ContextMenuItem(ui.ContextMenuItemProps{Disabled: true, Inset: true}) {
+					Forward
+				}
+				@ui.ContextMenuItem(ui.ContextMenuItemProps{OnSelect: moja.Post("choose"), Value: "reload", Inset: true}) {
+					Reload
+				}
+				@ui.ContextMenuSeparator(ui.PartProps{})
+				@ui.ContextMenuItem(ui.ContextMenuItemProps{OnSelect: moja.Post("choose"), Value: "print"}) {
+					Print
+				}
+			}
+		}
+		<p id="page-menu-chosen" class="text-sm text-muted-foreground" data-count={ strconv.Itoa(c.count) }>
+			if c.chosen != "" {
+				{ fmt.Sprintf("Chosen: %v", c.chosen) }
+			} else {
+				Nothing chosen yet
+			}
+		</p>
+	</div>
+}

@@ -27,10 +27,38 @@ defmodule MyAppWeb.LabelInField do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ labelInField() {
+	{{
+		ref := ui.FieldProps{
+			ID:          "example-ref",
+			Name:        "reference",
+			Label:       "Order reference",
+			Description: "Printed at the top of your receipt.",
+		}
+	}}
+	<div id="example" class="w-full max-w-sm">
+		@ui.Field(ref) {
+			@ui.Input(ui.InputProps{Control: ref.Control()})
+		}
+	</div>
+}
+```
+
 ## Installation
 
 ```bash
 mix moja_ui.add label
+```
+
+Go:
+
+```bash
+go get github.com/algolab-cloud/mojaui/go@main
 ```
 
 ## Usage
@@ -77,6 +105,35 @@ defmodule MyAppWeb.LabelBasic do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ labelBasic() {
+	<div id="example" class="grid w-full max-w-sm gap-6">
+		<div class="grid gap-2">
+			@ui.Label(ui.LabelProps{For: "example-name"}) {
+				Full name
+			}
+			@ui.Input(ui.InputProps{
+				Control: ui.Control{ID: "example-name"},
+				Attrs:   templ.Attributes{"placeholder": "Amina Juma"},
+			})
+		</div>
+		<div class="group grid gap-2" data-disabled="true">
+			@ui.Label(ui.LabelProps{For: "example-phone"}) {
+				Phone, dimmed in a disabled group
+			}
+			@ui.Input(ui.InputProps{
+				Control: ui.Control{ID: "example-phone", Disabled: true},
+				Type:    "tel",
+			})
+		</div>
+	</div>
+}
+```
+
 ### With a checkbox
 
 Pressing the label ticks the box.
@@ -100,6 +157,21 @@ defmodule MyAppWeb.LabelCheckbox do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ labelCheckbox() {
+	<div id="example" class="flex items-center gap-2">
+		@ui.Checkbox(ui.CheckboxProps{Control: ui.Control{ID: "example-news", Name: "news"}})
+		@ui.Label(ui.LabelProps{For: "example-news"}) {
+			Send me price changes
+		}
+	</div>
+}
+```
+
 ### Right to left
 
 The label aligns with the start of its control.
@@ -121,6 +193,21 @@ defmodule MyAppWeb.LabelRtl do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ labelRTL() {
+	<div id="example" dir="rtl" lang="ar" class="grid w-full max-w-sm gap-2">
+		@ui.Label(ui.LabelProps{For: "example-name"}) {
+			الاسم الكامل
+		}
+		@ui.Input(ui.InputProps{Control: ui.Control{ID: "example-name", Name: "name_ar"}})
+	</div>
+}
 ```
 
 ## About
@@ -149,6 +236,22 @@ A label dims itself next to a disabled control: give the control the
 | Slot | Attributes | Description |
 | --- | --- | --- |
 | `inner_block` (Required) |  |  |
+
+## API Reference (Go)
+
+### `ui.Label`
+
+`Label(p LabelProps)`
+
+Label is the text that names a form control.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `ID` | `string` | The id of the element. |
+| `For` | `string` | The `id` of the control this label names. |
+| `Slot` | `string` |  |
+| `Class` | `string` | Merged after the base classes, so the caller wins. |
+| `Attrs` | `templ.Attributes` | More attributes of the element, such as `hx-get`. |
 
 ## Keyboard
 

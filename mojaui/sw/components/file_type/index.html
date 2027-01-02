@@ -48,6 +48,18 @@
     window.addEventListener("storage", (e) => {
       if (e.key === KEY && (e.newValue === "dark" || e.newValue === "light")) apply(e.newValue);
     });
+    // The code that the pages show: LiveView or Go.
+    const CODE = "moja-docs:code";
+    const choose = (code) => {
+      root.dataset.code = code === "go" ? "go" : "liveview";
+      window.dispatchEvent(new Event("moja-docs:code"));
+    };
+    try { choose(localStorage.getItem(CODE)); } catch (_) { choose(null); }
+    window.addEventListener("moja-docs:choose-code", (e) => {
+      choose(e.detail.code);
+      try { localStorage.setItem(CODE, root.dataset.code); } catch (_) {}
+    });
+    window.addEventListener("storage", (e) => { if (e.key === CODE) choose(e.newValue); });
     // The key of a shortcut is named as the machine names it.
     if (/Mac|iPhone|iPad/.test(navigator.platform)) root.setAttribute("data-mac", "");
     // The left navigation: back to where the reader left it, with the
@@ -67,9 +79,9 @@
   })();
 </script>
     <link rel="preload" as="font" type="font/woff2" href="/mojaui/fonts/inter-latin.woff2" crossorigin>
-    <link phx-track-static rel="stylesheet" href="/mojaui/assets/css/app-4e875b8286.css">
+    <link phx-track-static rel="stylesheet" href="/mojaui/assets/css/app-b9b3c684bc.css">
     
-    <script defer src="/mojaui/assets/js/static-1a147fdff1.js" data-echarts="/mojaui/assets/js/echarts-c7f1db78b2.js" data-rich-text="/mojaui/assets/js/rich_text-aec39e8490.js" data-emoji="/mojaui/assets/js/emoji-1ae38724a1.js"></script><script defer src="/mojaui/assets/js/site-ef30550353.js"></script><script defer src="/mojaui/assets/js/site-sw-51d025bbd7.js"></script><script defer src="/mojaui/assets/js/page-556-c367c98291.js"></script><script defer src="/mojaui/assets/js/page-556-sw-40b66d28ce.js"></script><script defer src="/mojaui/assets/js/page-561-ec32a442f6.js"></script><script defer src="/mojaui/assets/js/page-561-sw-b13c7d8820.js"></script>
+    <script defer src="/mojaui/assets/js/static-7264d75189.js" data-echarts="/mojaui/assets/js/echarts-c7f1db78b2.js" data-rich-text="/mojaui/assets/js/rich_text-aec39e8490.js" data-emoji="/mojaui/assets/js/emoji-1ae38724a1.js"></script><script defer src="/mojaui/assets/js/site-f3dded0fe6.js"></script><script defer src="/mojaui/assets/js/site-sw-51d025bbd7.js"></script><script defer src="/mojaui/assets/js/page-556-5efc537f92.js"></script><script defer src="/mojaui/assets/js/page-556-sw-40b66d28ce.js"></script><script defer src="/mojaui/assets/js/page-561-95fa3f4091.js"></script><script defer src="/mojaui/assets/js/page-561-sw-b13c7d8820.js"></script>
   <script>
   try {
     const theme = JSON.parse(localStorage.getItem("moja-docs:site-theme"));
@@ -523,6 +535,8 @@
     <h2 class="mb-1.5 px-2 text-xs font-medium text-muted-foreground">Miongozo</h2>
     <ul class="space-y-0.5">
       <li>
+        <a phx-r href="/mojaui/sw/docs/go/" data-phx-link-state="push">Go na htmx</a>
+      </li><li>
         <a phx-r href="/mojaui/sw/docs/dark-mode/" data-phx-link-state="push">Hali ya giza</a>
       </li><li>
         <a phx-r href="/mojaui/sw/docs/rtl/" data-phx-link-state="push">Kulia kwenda kushoto</a>
@@ -1101,6 +1115,8 @@
     <h2 class="mb-1.5 px-2 text-xs font-medium text-muted-foreground">Miongozo</h2>
     <ul class="space-y-0.5">
       <li>
+        <a phx-r href="/mojaui/sw/docs/go/" data-phx-link-state="push">Go na htmx</a>
+      </li><li>
         <a phx-r href="/mojaui/sw/docs/dark-mode/" data-phx-link-state="push">Hali ya giza</a>
       </li><li>
         <a phx-r href="/mojaui/sw/docs/rtl/" data-phx-link-state="push">Kulia kwenda kushoto</a>
@@ -1250,6 +1266,14 @@
     <div class="mt-8">
     <div phx-r class="space-y-12">
       <section id="preview" aria-label="Onyesho">
+        <div phx-r id="edition-switch" role="group" aria-label="Msimbo wa" phx-hook="MojaUIDocsWeb.DocComponents.CodeSwitch" data-code-switch class="flex h-9 w-fit items-center gap-0.5 rounded-lg bg-muted p-[3px] text-muted-foreground mb-4">
+  <button type="button" data-choice="liveview" aria-pressed="true" phx-click="[[&quot;dispatch&quot;,{&quot;detail&quot;:{&quot;code&quot;:&quot;liveview&quot;},&quot;event&quot;:&quot;moja-docs:choose-code&quot;}]]" class="inline-flex h-full items-center rounded-md px-3 text-sm font-medium hover:text-foreground">
+    LiveView
+  </button><button type="button" data-choice="go" aria-pressed="false" phx-click="[[&quot;dispatch&quot;,{&quot;detail&quot;:{&quot;code&quot;:&quot;go&quot;},&quot;event&quot;:&quot;moja-docs:choose-code&quot;}]]" class="inline-flex h-full items-center rounded-md px-3 text-sm font-medium hover:text-foreground">
+    Go
+  </button>
+</div>
+
         <div id="example-basic">
           <div phx-r class="rounded-xl border " data-example-frame>
   
@@ -1537,7 +1561,7 @@
   </li>
 </ul>
   </div>
-  <div class="border-t">
+  <div class="border-t" data-edition="liveview">
     <div data-moja-part="0" phx-r id="code-basic" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
   
   <div id="code-basic-body" aria-hidden="true" inert class="h-28 overflow-hidden">
@@ -1581,15 +1605,59 @@
   </div>
 </div>
   </div>
+  <div class="border-t" data-edition="go">
+    <div data-moja-part="1" phx-r id="go-basic" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
+  
+  <div id="go-basic-body" aria-hidden="true" inert class="h-28 overflow-hidden">
+    
+    <figure phx-r id="go-basic-start" phx-hook="MojaUI.Components.CodeBlock.CodeBlock" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;data-copied&quot;,&quot;data-expanded&quot;,&quot;data-more-end&quot;]}]]" data-slot="code-block" data-copied-text="Msimbo umenakiliwa" data-failed-text="Haikuweza kunakili" class="group/code-block relative m-0 min-w-0 overflow-hidden text-foreground max-sm:[&amp;&gt;[data-slot=code-block-pre]]:me-12 max-sm:[&amp;&gt;[data-slot=code-block-pre]]:pe-2 rounded-none bg-transparent [&amp;_[data-code-block-copy]]:hidden [&amp;_pre]:overflow-hidden">
+  
+  <button phx-r type="button" aria-label="Nakili msimbo" class="inline-flex shrink-0 items-center justify-center gap-2 text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-6 rounded-sm [&amp;_svg:not([class*=&#39;size-&#39;])]:size-3 absolute end-2 z-10 bg-muted top-3" data-slot="button" data-variant="ghost" data-size="icon-xs" data-code="package main
+
+import &quot;github.com/algolab-cloud/mojaui/go/ui&quot;" data-code-block-copy>
+  
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 group-data-[copied=true]/code-block:hidden" aria-hidden="true">
+  
+  <rect phx-r width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
+  <path phx-r d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
+
+</svg>
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 hidden group-data-[copied=true]/code-block:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+
+</button>
+  <pre id="go-basic-start-code" dir="ltr" data-slot="code-block-pre" tabindex="0" style="" class="m-0 overflow-x-auto bg-transparent font-mono outline-none focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring py-4 text-sm leading-6 group-data-more-end/code-block:mask-r-from-[calc(100%-2.5rem)]"><code data-slot="code-block-code" data-line-numbers="true" data-language="templ" style="--gutter: 2ch; counter-reset: line 0" class="block min-w-full w-max"><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]"><span class="hl-k">package</span><span class=""> main</span>
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]">
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]"><span class="hl-k">import</span><span class=""> </span><span class="hl-s">&quot;github.com/algolab-cloud/mojaui/go/ui&quot;</span>
+</span></code></pre>
+  
+  <span data-slot="code-block-status" role="status" aria-live="polite" class="sr-only" phx-update="ignore" id="go-basic-start-status"></span>
+</figure>
+
+  </div>
+  <div id="go-basic-foot" class="flex justify-center absolute inset-0 items-center bg-linear-to-t from-background/90 to-transparent">
+    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="go-basic-toggle" aria-label="Tazama msimbo: Kila familia" phx-click="toggle" phx-target="3" aria-expanded="false">
+  
+      Tazama msimbo
+    
+</button>
+  </div>
+</div>
+  </div>
 </div>
 
         </div>
       </section>
 
-      <section phx-r id="install" class="scroll-m-20">
-  <h2 class="scroll-m-20 font-semibold tracking-tight text-xl">
+      <section id="install" class="scroll-m-20">
+        <h2 class="scroll-m-20 font-semibold tracking-tight text-xl">
   <a phx-r href="#install" class="underline-offset-4 hover:underline">Usakinishaji</a>
 </h2>
+        <div data-edition="liveview">
+          <div phx-r>
   <div phx-r id="install-tabs" data-moja-id="install-tabs" class="contents" data-moja-root="attrs" data-moja-value="command" data-moja-open="false" data-moja-items="">
   
   <ui-tabs phx-r data-moja-el id="install-tabs-tabs" default-value="command" orientation="horizontal" activation="automatic" data-orientation="horizontal" class="group/tabs flex data-[orientation=horizontal]:flex-col mt-4 gap-4" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;role&quot;,&quot;aria-*&quot;,&quot;data-*&quot;,&quot;tabindex&quot;,&quot;popover&quot;,&quot;open&quot;,&quot;inert&quot;,&quot;hidden&quot;,&quot;style&quot;]}]]">
@@ -1659,7 +1727,7 @@
       Nakili msimbo kwenye <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">lib/my_app_web/components/ui/file_type.ex</code>, kisha weka jina la programu yako badala ya <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">MyAppWeb</code>:
     </p>
     <div class="mt-3 [&_[data-source-fold]]:rounded-xl">
-      <div data-moja-part="1" phx-r id="install-source" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
+      <div data-moja-part="2" phx-r id="install-source" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
   
   <div id="install-source-body" aria-hidden="true" inert class="h-28 overflow-hidden">
     
@@ -1692,7 +1760,7 @@
 
   </div>
   <div id="install-source-foot" class="flex justify-center absolute inset-0 items-center bg-linear-to-t from-background/90 to-transparent">
-    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="install-source-toggle" aria-label="Tazama msimbo: file_type.ex" phx-click="toggle" phx-target="3" aria-expanded="false">
+    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="install-source-toggle" aria-label="Tazama msimbo: file_type.ex" phx-click="toggle" phx-target="4" aria-expanded="false">
   
       Tazama msimbo
     
@@ -1738,10 +1806,67 @@
 </div>
   
   
-</section>
+</div>
+        </div>
+        <div id="install-go" data-edition="go" class="mt-4 grid grid-cols-1 gap-4">
+          <figure phx-r id="install-go-command" phx-hook="MojaUI.Components.CodeBlock.CodeBlock" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;data-copied&quot;,&quot;data-expanded&quot;,&quot;data-more-end&quot;]}]]" data-slot="code-block" data-copied-text="Msimbo umenakiliwa" data-failed-text="Haikuweza kunakili" class="group/code-block relative m-0 min-w-0 overflow-hidden rounded-lg bg-muted/60 text-foreground max-sm:[&amp;&gt;[data-slot=code-block-pre]]:me-12 max-sm:[&amp;&gt;[data-slot=code-block-pre]]:pe-2">
+  
+  <button phx-r type="button" aria-label="Nakili msimbo" class="inline-flex shrink-0 items-center justify-center gap-2 text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-6 rounded-sm [&amp;_svg:not([class*=&#39;size-&#39;])]:size-3 absolute end-2 z-10 bg-muted top-3" data-slot="button" data-variant="ghost" data-size="icon-xs" data-code="go get github.com/algolab-cloud/mojaui/go@main" data-code-block-copy>
+  
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 group-data-[copied=true]/code-block:hidden" aria-hidden="true">
+  
+  <rect phx-r width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
+  <path phx-r d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
 
-      <section id="usage-text">
-        <div phx-r class="wrap-break-word ">
+</svg>
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 hidden group-data-[copied=true]/code-block:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+
+</button>
+  <pre id="install-go-command-code" dir="ltr" data-slot="code-block-pre" tabindex="0" style="" class="m-0 overflow-x-auto bg-transparent font-mono outline-none focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring py-4 text-sm leading-6 group-data-more-end/code-block:mask-r-from-[calc(100%-2.5rem)]"><code data-slot="code-block-code" data-language="bash" style="--gutter: 2ch; counter-reset: line 0" class="block min-w-full w-max"><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-4 pe-12"><span class="hl-f">go</span><span class=""> get github.com/algolab-cloud/mojaui/go@main</span>
+</span></code></pre>
+  
+  <span data-slot="code-block-status" role="status" aria-live="polite" class="sr-only" phx-update="ignore" id="install-go-command-status"></span>
+</figure>
+
+          <p class="leading-7">
+            Mara moja kwa vijenzi vyote. Kingine ambacho programu inahitaji, na jinsi inavyojibu matukio, kipo kwenye mwongozo:
+            <a phx-r href="/mojaui/sw/docs/go/" data-phx-link-state="push" class="font-medium underline underline-offset-4">
+              Go na htmx
+            </a>
+          </p>
+          <figure phx-r id="install-go-import" phx-hook="MojaUI.Components.CodeBlock.CodeBlock" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;data-copied&quot;,&quot;data-expanded&quot;,&quot;data-more-end&quot;]}]]" data-slot="code-block" data-copied-text="Msimbo umenakiliwa" data-failed-text="Haikuweza kunakili" class="group/code-block relative m-0 min-w-0 overflow-hidden rounded-lg bg-muted/60 text-foreground max-sm:[&amp;&gt;[data-slot=code-block-pre]]:me-12 max-sm:[&amp;&gt;[data-slot=code-block-pre]]:pe-2">
+  
+  <button phx-r type="button" aria-label="Nakili msimbo" class="inline-flex shrink-0 items-center justify-center gap-2 text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-6 rounded-sm [&amp;_svg:not([class*=&#39;size-&#39;])]:size-3 absolute end-2 z-10 bg-muted top-3" data-slot="button" data-variant="ghost" data-size="icon-xs" data-code="import &quot;github.com/algolab-cloud/mojaui/go/ui&quot;" data-code-block-copy>
+  
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 group-data-[copied=true]/code-block:hidden" aria-hidden="true">
+  
+  <rect phx-r width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
+  <path phx-r d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
+
+</svg>
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 hidden group-data-[copied=true]/code-block:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+
+</button>
+  <pre id="install-go-import-code" dir="ltr" data-slot="code-block-pre" tabindex="0" style="" class="m-0 overflow-x-auto bg-transparent font-mono outline-none focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring py-4 text-sm leading-6 group-data-more-end/code-block:mask-r-from-[calc(100%-2.5rem)]"><code data-slot="code-block-code" data-language="go" style="--gutter: 2ch; counter-reset: line 0" class="block min-w-full w-max"><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-4 pe-12"><span class="hl-k">import</span><span class=""> </span><span class="hl-s">&quot;github.com/algolab-cloud/mojaui/go/ui&quot;</span>
+</span></code></pre>
+  
+  <span data-slot="code-block-status" role="status" aria-live="polite" class="sr-only" phx-update="ignore" id="install-go-import-status"></span>
+</figure>
+
+        </div>
+      </section>
+
+      <section id="usage-text" class="space-y-10">
+        <div data-edition="liveview">
+          <div phx-r class="wrap-break-word ">
   
     
         <h2 id="matumizi" class="scroll-m-20 text-xl font-semibold tracking-tight mt-10 first:mt-0"><a href="#matumizi" class="underline-offset-4 hover:underline">Matumizi</a></h2>
@@ -1752,7 +1877,7 @@
     
   
     
-        <figure phx-r id="usage-code-2" phx-hook="MojaUI.Components.CodeBlock.CodeBlock" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;data-copied&quot;,&quot;data-expanded&quot;,&quot;data-more-end&quot;]}]]" data-slot="code-block" data-copied-text="Msimbo umenakiliwa" data-failed-text="Haikuweza kunakili" class="group/code-block relative m-0 min-w-0 overflow-hidden rounded-lg bg-muted/60 text-foreground max-sm:[&amp;&gt;[data-slot=code-block-pre]]:me-12 max-sm:[&amp;&gt;[data-slot=code-block-pre]]:pe-2 mt-5">
+        <figure phx-r id="usage-part-0-code-2" phx-hook="MojaUI.Components.CodeBlock.CodeBlock" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;data-copied&quot;,&quot;data-expanded&quot;,&quot;data-more-end&quot;]}]]" data-slot="code-block" data-copied-text="Msimbo umenakiliwa" data-failed-text="Haikuweza kunakili" class="group/code-block relative m-0 min-w-0 overflow-hidden rounded-lg bg-muted/60 text-foreground max-sm:[&amp;&gt;[data-slot=code-block-pre]]:me-12 max-sm:[&amp;&gt;[data-slot=code-block-pre]]:pe-2 mt-5">
   
   <button phx-r type="button" aria-label="Nakili msimbo" class="inline-flex shrink-0 items-center justify-center gap-2 text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-6 rounded-sm [&amp;_svg:not([class*=&#39;size-&#39;])]:size-3 absolute end-2 z-10 bg-muted top-3" data-slot="button" data-variant="ghost" data-size="icon-xs" data-code="&lt;div class=&quot;flex items-center gap-3&quot;&gt;
   &lt;.file_type name=&quot;lease.pdf&quot; /&gt;
@@ -1772,13 +1897,13 @@
 </svg>
 
 </button>
-  <pre id="usage-code-2-code" dir="ltr" data-slot="code-block-pre" tabindex="0" style="" class="m-0 overflow-x-auto bg-transparent font-mono outline-none focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring py-4 text-sm leading-6 group-data-more-end/code-block:mask-r-from-[calc(100%-2.5rem)]"><code data-slot="code-block-code" data-language="heex" style="--gutter: 2ch; counter-reset: line 0" class="block min-w-full w-max"><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-4 pe-12"><span class="hl-t">&lt;div</span><span class=""> </span><span class="hl-f">class</span><span class="">=</span><span class="hl-s">&quot;flex items-center gap-3&quot;</span><span class="hl-t">&gt;</span>
+  <pre id="usage-part-0-code-2-code" dir="ltr" data-slot="code-block-pre" tabindex="0" style="" class="m-0 overflow-x-auto bg-transparent font-mono outline-none focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring py-4 text-sm leading-6 group-data-more-end/code-block:mask-r-from-[calc(100%-2.5rem)]"><code data-slot="code-block-code" data-language="heex" style="--gutter: 2ch; counter-reset: line 0" class="block min-w-full w-max"><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-4 pe-12"><span class="hl-t">&lt;div</span><span class=""> </span><span class="hl-f">class</span><span class="">=</span><span class="hl-s">&quot;flex items-center gap-3&quot;</span><span class="hl-t">&gt;</span>
 </span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-4 pe-12"><span class="">  </span><span class="hl-t">&lt;.file_type</span><span class=""> </span><span class="hl-f">name</span><span class="">=</span><span class="hl-s">&quot;lease.pdf&quot;</span><span class=""> </span><span class="hl-t">/&gt;</span>
 </span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-4 pe-12"><span class="">  </span><span class="hl-t">&lt;span&gt;</span><span class="">lease.pdf</span><span class="hl-t">&lt;/span&gt;</span>
 </span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-4 pe-12"><span class="hl-t">&lt;/div&gt;</span>
 </span></code></pre>
   
-  <span data-slot="code-block-status" role="status" aria-live="polite" class="sr-only" phx-update="ignore" id="usage-code-2-status"></span>
+  <span data-slot="code-block-status" role="status" aria-live="polite" class="sr-only" phx-update="ignore" id="usage-part-0-code-2-status"></span>
 </figure>
 
       
@@ -1788,7 +1913,7 @@
     
   
     
-        <figure phx-r id="usage-code-4" phx-hook="MojaUI.Components.CodeBlock.CodeBlock" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;data-copied&quot;,&quot;data-expanded&quot;,&quot;data-more-end&quot;]}]]" data-slot="code-block" data-copied-text="Msimbo umenakiliwa" data-failed-text="Haikuweza kunakili" class="group/code-block relative m-0 min-w-0 overflow-hidden rounded-lg bg-muted/60 text-foreground max-sm:[&amp;&gt;[data-slot=code-block-pre]]:me-12 max-sm:[&amp;&gt;[data-slot=code-block-pre]]:pe-2 mt-5">
+        <figure phx-r id="usage-part-0-code-4" phx-hook="MojaUI.Components.CodeBlock.CodeBlock" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;data-copied&quot;,&quot;data-expanded&quot;,&quot;data-more-end&quot;]}]]" data-slot="code-block" data-copied-text="Msimbo umenakiliwa" data-failed-text="Haikuweza kunakili" class="group/code-block relative m-0 min-w-0 overflow-hidden rounded-lg bg-muted/60 text-foreground max-sm:[&amp;&gt;[data-slot=code-block-pre]]:me-12 max-sm:[&amp;&gt;[data-slot=code-block-pre]]:pe-2 mt-5">
   
   <button phx-r type="button" aria-label="Nakili msimbo" class="inline-flex shrink-0 items-center justify-center gap-2 text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-6 rounded-sm [&amp;_svg:not([class*=&#39;size-&#39;])]:size-3 absolute end-2 z-10 bg-muted top-3" data-slot="button" data-variant="ghost" data-size="icon-xs" data-code="&lt;div class=&quot;flex items-center gap-3&quot;&gt;
   &lt;.file_type name=&quot;rent.xlsx&quot; variant=&quot;tile&quot; /&gt;
@@ -1809,14 +1934,14 @@
 </svg>
 
 </button>
-  <pre id="usage-code-4-code" dir="ltr" data-slot="code-block-pre" tabindex="0" style="" class="m-0 overflow-x-auto bg-transparent font-mono outline-none focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring py-4 text-sm leading-6 group-data-more-end/code-block:mask-r-from-[calc(100%-2.5rem)]"><code data-slot="code-block-code" data-language="heex" style="--gutter: 2ch; counter-reset: line 0" class="block min-w-full w-max"><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-4 pe-12"><span class="hl-t">&lt;div</span><span class=""> </span><span class="hl-f">class</span><span class="">=</span><span class="hl-s">&quot;flex items-center gap-3&quot;</span><span class="hl-t">&gt;</span>
+  <pre id="usage-part-0-code-4-code" dir="ltr" data-slot="code-block-pre" tabindex="0" style="" class="m-0 overflow-x-auto bg-transparent font-mono outline-none focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring py-4 text-sm leading-6 group-data-more-end/code-block:mask-r-from-[calc(100%-2.5rem)]"><code data-slot="code-block-code" data-language="heex" style="--gutter: 2ch; counter-reset: line 0" class="block min-w-full w-max"><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-4 pe-12"><span class="hl-t">&lt;div</span><span class=""> </span><span class="hl-f">class</span><span class="">=</span><span class="hl-s">&quot;flex items-center gap-3&quot;</span><span class="hl-t">&gt;</span>
 </span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-4 pe-12"><span class="">  </span><span class="hl-t">&lt;.file_type</span><span class=""> </span><span class="hl-f">name</span><span class="">=</span><span class="hl-s">&quot;rent.xlsx&quot;</span><span class=""> </span><span class="hl-f">variant</span><span class="">=</span><span class="hl-s">&quot;tile&quot;</span><span class=""> </span><span class="hl-t">/&gt;</span>
 </span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-4 pe-12"><span class="">  </span><span class="hl-t">&lt;.file_type</span><span class=""> </span><span class="hl-f">name</span><span class="">=</span><span class="hl-s">&quot;roof.jpg&quot;</span><span class=""> </span><span class="hl-f">variant</span><span class="">=</span><span class="hl-s">&quot;solid&quot;</span><span class=""> </span><span class="hl-f">size</span><span class="">=</span><span class="hl-s">&quot;lg&quot;</span><span class=""> </span><span class="hl-t">/&gt;</span>
 </span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-4 pe-12"><span class="">  </span><span class="hl-t">&lt;.file_type</span><span class=""> </span><span class="hl-f">name</span><span class="">=</span><span class="hl-s">&quot;photos.zip&quot;</span><span class=""> </span><span class="hl-f">variant</span><span class="">=</span><span class="hl-s">&quot;label&quot;</span><span class=""> </span><span class="hl-t">/&gt;</span>
 </span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-4 pe-12"><span class="hl-t">&lt;/div&gt;</span>
 </span></code></pre>
   
-  <span data-slot="code-block-status" role="status" aria-live="polite" class="sr-only" phx-update="ignore" id="usage-code-4-status"></span>
+  <span data-slot="code-block-status" role="status" aria-live="polite" class="sr-only" phx-update="ignore" id="usage-part-0-code-4-status"></span>
 </figure>
 
       
@@ -1830,7 +1955,7 @@
     
   
     
-        <figure phx-r id="usage-code-7" phx-hook="MojaUI.Components.CodeBlock.CodeBlock" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;data-copied&quot;,&quot;data-expanded&quot;,&quot;data-more-end&quot;]}]]" data-slot="code-block" data-copied-text="Msimbo umenakiliwa" data-failed-text="Haikuweza kunakili" class="group/code-block relative m-0 min-w-0 overflow-hidden rounded-lg bg-muted/60 text-foreground max-sm:[&amp;&gt;[data-slot=code-block-pre]]:me-12 max-sm:[&amp;&gt;[data-slot=code-block-pre]]:pe-2 mt-5">
+        <figure phx-r id="usage-part-0-code-7" phx-hook="MojaUI.Components.CodeBlock.CodeBlock" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;data-copied&quot;,&quot;data-expanded&quot;,&quot;data-more-end&quot;]}]]" data-slot="code-block" data-copied-text="Msimbo umenakiliwa" data-failed-text="Haikuweza kunakili" class="group/code-block relative m-0 min-w-0 overflow-hidden rounded-lg bg-muted/60 text-foreground max-sm:[&amp;&gt;[data-slot=code-block-pre]]:me-12 max-sm:[&amp;&gt;[data-slot=code-block-pre]]:pe-2 mt-5">
   
   <button phx-r type="button" aria-label="Nakili msimbo" class="inline-flex shrink-0 items-center justify-center gap-2 text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-6 rounded-sm [&amp;_svg:not([class*=&#39;size-&#39;])]:size-3 absolute end-2 z-10 bg-muted top-3" data-slot="button" data-variant="ghost" data-size="icon-xs" data-code="&lt;.file_type type=&quot;image/png&quot; label=&quot;Picha&quot; /&gt;" data-code-block-copy>
   
@@ -1847,13 +1972,17 @@
 </svg>
 
 </button>
-  <pre id="usage-code-7-code" dir="ltr" data-slot="code-block-pre" tabindex="0" style="" class="m-0 overflow-x-auto bg-transparent font-mono outline-none focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring py-4 text-sm leading-6 group-data-more-end/code-block:mask-r-from-[calc(100%-2.5rem)]"><code data-slot="code-block-code" data-language="heex" style="--gutter: 2ch; counter-reset: line 0" class="block min-w-full w-max"><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-4 pe-12"><span class="hl-t">&lt;.file_type</span><span class=""> </span><span class="hl-f">type</span><span class="">=</span><span class="hl-s">&quot;image/png&quot;</span><span class=""> </span><span class="hl-f">label</span><span class="">=</span><span class="hl-s">&quot;Picha&quot;</span><span class=""> </span><span class="hl-t">/&gt;</span>
+  <pre id="usage-part-0-code-7-code" dir="ltr" data-slot="code-block-pre" tabindex="0" style="" class="m-0 overflow-x-auto bg-transparent font-mono outline-none focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring py-4 text-sm leading-6 group-data-more-end/code-block:mask-r-from-[calc(100%-2.5rem)]"><code data-slot="code-block-code" data-language="heex" style="--gutter: 2ch; counter-reset: line 0" class="block min-w-full w-max"><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-4 pe-12"><span class="hl-t">&lt;.file_type</span><span class=""> </span><span class="hl-f">type</span><span class="">=</span><span class="hl-s">&quot;image/png&quot;</span><span class=""> </span><span class="hl-f">label</span><span class="">=</span><span class="hl-s">&quot;Picha&quot;</span><span class=""> </span><span class="hl-t">/&gt;</span>
 </span></code></pre>
   
-  <span data-slot="code-block-status" role="status" aria-live="polite" class="sr-only" phx-update="ignore" id="usage-code-7-status"></span>
+  <span data-slot="code-block-status" role="status" aria-live="polite" class="sr-only" phx-update="ignore" id="usage-part-0-code-7-status"></span>
 </figure>
 
       
+  
+</div>
+        </div><div>
+          <div phx-r class="wrap-break-word ">
   
     
         <h2 id="inasoma-jina-si-faili" class="scroll-m-20 text-xl font-semibold tracking-tight mt-10 first:mt-0"><a href="#inasoma-jina-si-faili" class="underline-offset-4 hover:underline">Inasoma jina, si faili</a></h2>
@@ -1864,6 +1993,7 @@
     
   
 </div>
+        </div>
       </section>
 
       <section id="examples" class="scroll-m-20 space-y-10">
@@ -2177,8 +2307,8 @@
   </div>
 </div>
   </div>
-  <div class="border-t">
-    <div data-moja-part="2" phx-r id="code-looks" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
+  <div class="border-t" data-edition="liveview">
+    <div data-moja-part="3" phx-r id="code-looks" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
   
   <div id="code-looks-body" aria-hidden="true" inert class="h-28 overflow-hidden">
     
@@ -2213,7 +2343,49 @@
 
   </div>
   <div id="code-looks-foot" class="flex justify-center absolute inset-0 items-center bg-linear-to-t from-background/90 to-transparent">
-    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="code-looks-toggle" aria-label="Tazama msimbo: Aina, ukubwa na rangi" phx-click="toggle" phx-target="5" aria-expanded="false">
+    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="code-looks-toggle" aria-label="Tazama msimbo: Aina, ukubwa na rangi" phx-click="toggle" phx-target="6" aria-expanded="false">
+  
+      Tazama msimbo
+    
+</button>
+  </div>
+</div>
+  </div>
+  <div class="border-t" data-edition="go">
+    <div data-moja-part="4" phx-r id="go-looks" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
+  
+  <div id="go-looks-body" aria-hidden="true" inert class="h-28 overflow-hidden">
+    
+    <figure phx-r id="go-looks-start" phx-hook="MojaUI.Components.CodeBlock.CodeBlock" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;data-copied&quot;,&quot;data-expanded&quot;,&quot;data-more-end&quot;]}]]" data-slot="code-block" data-copied-text="Msimbo umenakiliwa" data-failed-text="Haikuweza kunakili" class="group/code-block relative m-0 min-w-0 overflow-hidden text-foreground max-sm:[&amp;&gt;[data-slot=code-block-pre]]:me-12 max-sm:[&amp;&gt;[data-slot=code-block-pre]]:pe-2 rounded-none bg-transparent [&amp;_[data-code-block-copy]]:hidden [&amp;_pre]:overflow-hidden">
+  
+  <button phx-r type="button" aria-label="Nakili msimbo" class="inline-flex shrink-0 items-center justify-center gap-2 text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-6 rounded-sm [&amp;_svg:not([class*=&#39;size-&#39;])]:size-3 absolute end-2 z-10 bg-muted top-3" data-slot="button" data-variant="ghost" data-size="icon-xs" data-code="package main
+
+import &quot;github.com/algolab-cloud/mojaui/go/ui&quot;" data-code-block-copy>
+  
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 group-data-[copied=true]/code-block:hidden" aria-hidden="true">
+  
+  <rect phx-r width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
+  <path phx-r d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
+
+</svg>
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 hidden group-data-[copied=true]/code-block:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+
+</button>
+  <pre id="go-looks-start-code" dir="ltr" data-slot="code-block-pre" tabindex="0" style="" class="m-0 overflow-x-auto bg-transparent font-mono outline-none focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring py-4 text-sm leading-6 group-data-more-end/code-block:mask-r-from-[calc(100%-2.5rem)]"><code data-slot="code-block-code" data-line-numbers="true" data-language="templ" style="--gutter: 2ch; counter-reset: line 0" class="block min-w-full w-max"><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]"><span class="hl-k">package</span><span class=""> main</span>
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]">
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]"><span class="hl-k">import</span><span class=""> </span><span class="hl-s">&quot;github.com/algolab-cloud/mojaui/go/ui&quot;</span>
+</span></code></pre>
+  
+  <span data-slot="code-block-status" role="status" aria-live="polite" class="sr-only" phx-update="ignore" id="go-looks-start-status"></span>
+</figure>
+
+  </div>
+  <div id="go-looks-foot" class="flex justify-center absolute inset-0 items-center bg-linear-to-t from-background/90 to-transparent">
+    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="go-looks-toggle" aria-label="Tazama msimbo: Aina, ukubwa na rangi" phx-click="toggle" phx-target="7" aria-expanded="false">
   
       Tazama msimbo
     
@@ -2305,8 +2477,8 @@
   </li>
 </ul>
   </div>
-  <div class="border-t">
-    <div data-moja-part="3" phx-r id="code-list" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
+  <div class="border-t" data-edition="liveview">
+    <div data-moja-part="5" phx-r id="code-list" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
   
   <div id="code-list-body" aria-hidden="true" inert class="h-28 overflow-hidden">
     
@@ -2341,7 +2513,49 @@
 
   </div>
   <div id="code-list-foot" class="flex justify-center absolute inset-0 items-center bg-linear-to-t from-background/90 to-transparent">
-    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="code-list-toggle" aria-label="Tazama msimbo: Kwenye orodha ya faili" phx-click="toggle" phx-target="7" aria-expanded="false">
+    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="code-list-toggle" aria-label="Tazama msimbo: Kwenye orodha ya faili" phx-click="toggle" phx-target="9" aria-expanded="false">
+  
+      Tazama msimbo
+    
+</button>
+  </div>
+</div>
+  </div>
+  <div class="border-t" data-edition="go">
+    <div data-moja-part="6" phx-r id="go-list" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
+  
+  <div id="go-list-body" aria-hidden="true" inert class="h-28 overflow-hidden">
+    
+    <figure phx-r id="go-list-start" phx-hook="MojaUI.Components.CodeBlock.CodeBlock" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;data-copied&quot;,&quot;data-expanded&quot;,&quot;data-more-end&quot;]}]]" data-slot="code-block" data-copied-text="Msimbo umenakiliwa" data-failed-text="Haikuweza kunakili" class="group/code-block relative m-0 min-w-0 overflow-hidden text-foreground max-sm:[&amp;&gt;[data-slot=code-block-pre]]:me-12 max-sm:[&amp;&gt;[data-slot=code-block-pre]]:pe-2 rounded-none bg-transparent [&amp;_[data-code-block-copy]]:hidden [&amp;_pre]:overflow-hidden">
+  
+  <button phx-r type="button" aria-label="Nakili msimbo" class="inline-flex shrink-0 items-center justify-center gap-2 text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-6 rounded-sm [&amp;_svg:not([class*=&#39;size-&#39;])]:size-3 absolute end-2 z-10 bg-muted top-3" data-slot="button" data-variant="ghost" data-size="icon-xs" data-code="package main
+
+import &quot;github.com/algolab-cloud/mojaui/go/ui&quot;" data-code-block-copy>
+  
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 group-data-[copied=true]/code-block:hidden" aria-hidden="true">
+  
+  <rect phx-r width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
+  <path phx-r d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
+
+</svg>
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 hidden group-data-[copied=true]/code-block:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+
+</button>
+  <pre id="go-list-start-code" dir="ltr" data-slot="code-block-pre" tabindex="0" style="" class="m-0 overflow-x-auto bg-transparent font-mono outline-none focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring py-4 text-sm leading-6 group-data-more-end/code-block:mask-r-from-[calc(100%-2.5rem)]"><code data-slot="code-block-code" data-line-numbers="true" data-language="templ" style="--gutter: 2ch; counter-reset: line 0" class="block min-w-full w-max"><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]"><span class="hl-k">package</span><span class=""> main</span>
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]">
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]"><span class="hl-k">import</span><span class=""> </span><span class="hl-s">&quot;github.com/algolab-cloud/mojaui/go/ui&quot;</span>
+</span></code></pre>
+  
+  <span data-slot="code-block-status" role="status" aria-live="polite" class="sr-only" phx-update="ignore" id="go-list-start-status"></span>
+</figure>
+
+  </div>
+  <div id="go-list-foot" class="flex justify-center absolute inset-0 items-center bg-linear-to-t from-background/90 to-transparent">
+    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="go-list-toggle" aria-label="Tazama msimbo: Kwenye orodha ya faili" phx-click="toggle" phx-target="10" aria-expanded="false">
   
       Tazama msimbo
     
@@ -2428,8 +2642,8 @@
   </div>
 </dl>
   </div>
-  <div class="border-t">
-    <div data-moja-part="4" phx-r id="code-unknown" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
+  <div class="border-t" data-edition="liveview">
+    <div data-moja-part="7" phx-r id="code-unknown" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
   
   <div id="code-unknown-body" aria-hidden="true" inert class="h-28 overflow-hidden">
     
@@ -2464,7 +2678,49 @@
 
   </div>
   <div id="code-unknown-foot" class="flex justify-center absolute inset-0 items-center bg-linear-to-t from-background/90 to-transparent">
-    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="code-unknown-toggle" aria-label="Tazama msimbo: Aina za MIME na faili zisizojulikana" phx-click="toggle" phx-target="9" aria-expanded="false">
+    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="code-unknown-toggle" aria-label="Tazama msimbo: Aina za MIME na faili zisizojulikana" phx-click="toggle" phx-target="12" aria-expanded="false">
+  
+      Tazama msimbo
+    
+</button>
+  </div>
+</div>
+  </div>
+  <div class="border-t" data-edition="go">
+    <div data-moja-part="8" phx-r id="go-unknown" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
+  
+  <div id="go-unknown-body" aria-hidden="true" inert class="h-28 overflow-hidden">
+    
+    <figure phx-r id="go-unknown-start" phx-hook="MojaUI.Components.CodeBlock.CodeBlock" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;data-copied&quot;,&quot;data-expanded&quot;,&quot;data-more-end&quot;]}]]" data-slot="code-block" data-copied-text="Msimbo umenakiliwa" data-failed-text="Haikuweza kunakili" class="group/code-block relative m-0 min-w-0 overflow-hidden text-foreground max-sm:[&amp;&gt;[data-slot=code-block-pre]]:me-12 max-sm:[&amp;&gt;[data-slot=code-block-pre]]:pe-2 rounded-none bg-transparent [&amp;_[data-code-block-copy]]:hidden [&amp;_pre]:overflow-hidden">
+  
+  <button phx-r type="button" aria-label="Nakili msimbo" class="inline-flex shrink-0 items-center justify-center gap-2 text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-6 rounded-sm [&amp;_svg:not([class*=&#39;size-&#39;])]:size-3 absolute end-2 z-10 bg-muted top-3" data-slot="button" data-variant="ghost" data-size="icon-xs" data-code="package main
+
+import &quot;github.com/algolab-cloud/mojaui/go/ui&quot;" data-code-block-copy>
+  
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 group-data-[copied=true]/code-block:hidden" aria-hidden="true">
+  
+  <rect phx-r width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
+  <path phx-r d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
+
+</svg>
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 hidden group-data-[copied=true]/code-block:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+
+</button>
+  <pre id="go-unknown-start-code" dir="ltr" data-slot="code-block-pre" tabindex="0" style="" class="m-0 overflow-x-auto bg-transparent font-mono outline-none focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring py-4 text-sm leading-6 group-data-more-end/code-block:mask-r-from-[calc(100%-2.5rem)]"><code data-slot="code-block-code" data-line-numbers="true" data-language="templ" style="--gutter: 2ch; counter-reset: line 0" class="block min-w-full w-max"><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]"><span class="hl-k">package</span><span class=""> main</span>
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]">
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]"><span class="hl-k">import</span><span class=""> </span><span class="hl-s">&quot;github.com/algolab-cloud/mojaui/go/ui&quot;</span>
+</span></code></pre>
+  
+  <span data-slot="code-block-status" role="status" aria-live="polite" class="sr-only" phx-update="ignore" id="go-unknown-start-status"></span>
+</figure>
+
+  </div>
+  <div id="go-unknown-foot" class="flex justify-center absolute inset-0 items-center bg-linear-to-t from-background/90 to-transparent">
+    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="go-unknown-toggle" aria-label="Tazama msimbo: Aina za MIME na faili zisizojulikana" phx-click="toggle" phx-target="13" aria-expanded="false">
   
       Tazama msimbo
     
@@ -2515,8 +2771,8 @@
 صورة السقف</li>
 </ul>
   </div>
-  <div class="border-t">
-    <div data-moja-part="5" phx-r id="code-rtl" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
+  <div class="border-t" data-edition="liveview">
+    <div data-moja-part="9" phx-r id="code-rtl" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
   
   <div id="code-rtl-body" aria-hidden="true" inert class="h-28 overflow-hidden">
     
@@ -2551,7 +2807,49 @@
 
   </div>
   <div id="code-rtl-foot" class="flex justify-center absolute inset-0 items-center bg-linear-to-t from-background/90 to-transparent">
-    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="code-rtl-toggle" aria-label="Tazama msimbo: Kulia kwenda kushoto" phx-click="toggle" phx-target="11" aria-expanded="false">
+    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="code-rtl-toggle" aria-label="Tazama msimbo: Kulia kwenda kushoto" phx-click="toggle" phx-target="15" aria-expanded="false">
+  
+      Tazama msimbo
+    
+</button>
+  </div>
+</div>
+  </div>
+  <div class="border-t" data-edition="go">
+    <div data-moja-part="10" phx-r id="go-rtl" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
+  
+  <div id="go-rtl-body" aria-hidden="true" inert class="h-28 overflow-hidden">
+    
+    <figure phx-r id="go-rtl-start" phx-hook="MojaUI.Components.CodeBlock.CodeBlock" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;data-copied&quot;,&quot;data-expanded&quot;,&quot;data-more-end&quot;]}]]" data-slot="code-block" data-copied-text="Msimbo umenakiliwa" data-failed-text="Haikuweza kunakili" class="group/code-block relative m-0 min-w-0 overflow-hidden text-foreground max-sm:[&amp;&gt;[data-slot=code-block-pre]]:me-12 max-sm:[&amp;&gt;[data-slot=code-block-pre]]:pe-2 rounded-none bg-transparent [&amp;_[data-code-block-copy]]:hidden [&amp;_pre]:overflow-hidden">
+  
+  <button phx-r type="button" aria-label="Nakili msimbo" class="inline-flex shrink-0 items-center justify-center gap-2 text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-6 rounded-sm [&amp;_svg:not([class*=&#39;size-&#39;])]:size-3 absolute end-2 z-10 bg-muted top-3" data-slot="button" data-variant="ghost" data-size="icon-xs" data-code="package main
+
+import &quot;github.com/algolab-cloud/mojaui/go/ui&quot;" data-code-block-copy>
+  
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 group-data-[copied=true]/code-block:hidden" aria-hidden="true">
+  
+  <rect phx-r width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
+  <path phx-r d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
+
+</svg>
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 hidden group-data-[copied=true]/code-block:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+
+</button>
+  <pre id="go-rtl-start-code" dir="ltr" data-slot="code-block-pre" tabindex="0" style="" class="m-0 overflow-x-auto bg-transparent font-mono outline-none focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring py-4 text-sm leading-6 group-data-more-end/code-block:mask-r-from-[calc(100%-2.5rem)]"><code data-slot="code-block-code" data-line-numbers="true" data-language="templ" style="--gutter: 2ch; counter-reset: line 0" class="block min-w-full w-max"><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]"><span class="hl-k">package</span><span class=""> main</span>
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]">
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]"><span class="hl-k">import</span><span class=""> </span><span class="hl-s">&quot;github.com/algolab-cloud/mojaui/go/ui&quot;</span>
+</span></code></pre>
+  
+  <span data-slot="code-block-status" role="status" aria-live="polite" class="sr-only" phx-update="ignore" id="go-rtl-start-status"></span>
+</figure>
+
+  </div>
+  <div id="go-rtl-foot" class="flex justify-center absolute inset-0 items-center bg-linear-to-t from-background/90 to-transparent">
+    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="go-rtl-toggle" aria-label="Tazama msimbo: Kulia kwenda kushoto" phx-click="toggle" phx-target="16" aria-expanded="false">
   
       Tazama msimbo
     
@@ -2665,7 +2963,7 @@
         <h2 class="scroll-m-20 font-semibold tracking-tight text-xl">
   <a phx-r href="#api" class="underline-offset-4 hover:underline">Marejeo ya API</a>
 </h2>
-        <div id="api-file_type" class="scroll-m-20 space-y-3">
+        <div id="api-file_type" data-edition="liveview" class="scroll-m-20 space-y-3">
           <h3 class="scroll-m-20 font-semibold tracking-tight font-mono text-[0.9375rem]">
   <a phx-r href="#api-file_type" class="underline-offset-4 hover:underline">
             &lt;.file_type&gt;
@@ -2776,6 +3074,122 @@
 </table>
           
         </div>
+        <div phx-r id="go-FileType" data-edition="go" class="scroll-m-20 space-y-3">
+  <h3 class="scroll-m-20 font-semibold tracking-tight font-mono text-[0.9375rem]">
+  <a phx-r href="#go-FileType" class="underline-offset-4 hover:underline">
+    ui.FileType
+  </a>
+</h3>
+  <p class="font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+    FileType(p FileTypeProps)
+  </p>
+  <p class="text-sm leading-6">FileType renders a themed icon for a file name or MIME type.</p>
+  <table phx-r id="fields-FileType" role="table" class="w-full text-sm max-sm:block">
+  <thead role="rowgroup" class="border-b max-sm:sr-only [&amp;_th]:py-2 [&amp;_th]:pe-4 [&amp;_th]:text-start [&amp;_th]:font-medium">
+    <tr role="row">
+      <th role="columnheader" class="w-[26%]">Sehemu</th>
+      <th role="columnheader" class="w-[28%]">Aina</th>
+      <th role="columnheader">Maelezo</th>
+    </tr>
+  </thead>
+  <tbody role="rowgroup" class="max-sm:block">
+    <tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Name">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Name</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        string
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">jina la faili: <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">lease.pdf</code>. Njia nzima inafanya kazi pia.</p></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Type">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Type</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        string
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">aina yake ya MIME, kwa faili ambalo jina lake halisemi ni nini.</p></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Family">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Family</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        string
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">familia yenyewe, ukiijua.</p></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Variant">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Variant</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        string
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">karatasi, mraba laini au uliojazwa, mraba wenye kiambishi, au bila kitu nyuma.</p></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Size">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Size</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        string
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">ukurasa una urefu wa pikseli 20, 24, 40, 56 au 80, mraba 20, 24, 40, 48 au 64.</p></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Tone">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Tone</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        string
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">rangi ya familia, kijivu, au rangi ya maandishi yanayoizunguka.</p></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Extension">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Extension</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        *bool
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">Extension controls whether a page shows the extension text. Nil defaults to true for sizes lg and xl.</p></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Label">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Label</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        string
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">jina la kisoma skrini, pale jina la faili lisipokuwa kando yake.</p></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Class">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Class</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        string
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">madarasa ya ziada.</p></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Attrs">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Attrs</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        templ.Attributes
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">Sifa za ziada za elementi, kama <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">hx-get</code>.</p></td>
+    </tr>
+  </tbody>
+</table>
+</div><div phx-r id="go-FileTypeFamily" data-edition="go" class="scroll-m-20 space-y-3">
+  <h3 class="scroll-m-20 font-semibold tracking-tight font-mono text-[0.9375rem]">
+  <a phx-r href="#go-FileTypeFamily" class="underline-offset-4 hover:underline">
+    ui.FileTypeFamily
+  </a>
+</h3>
+  <p class="font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+    FileTypeFamily(name, mimeType string) string
+  </p>
+  <p class="text-sm leading-6">FileTypeFamily returns the family of a file from its name and optional MIME type.</p>
+  
+</div><div phx-r id="go-FileTypeExtension" data-edition="go" class="scroll-m-20 space-y-3">
+  <h3 class="scroll-m-20 font-semibold tracking-tight font-mono text-[0.9375rem]">
+  <a phx-r href="#go-FileTypeExtension" class="underline-offset-4 hover:underline">
+    ui.FileTypeExtension
+  </a>
+</h3>
+  <p class="font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+    FileTypeExtension(name string) string
+  </p>
+  <p class="text-sm leading-6">FileTypeExtension returns the lowercase file extension without the dot, or &quot;&quot;.</p>
+  
+</div><div phx-r id="go-FileTypeFamilyName" data-edition="go" class="scroll-m-20 space-y-3">
+  <h3 class="scroll-m-20 font-semibold tracking-tight font-mono text-[0.9375rem]">
+  <a phx-r href="#go-FileTypeFamilyName" class="underline-offset-4 hover:underline">
+    ui.FileTypeFamilyName
+  </a>
+</h3>
+  <p class="font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+    FileTypeFamilyName(ctx context.Context, family string) string
+  </p>
+  <p class="text-sm leading-6">FileTypeFamilyName returns the translated name of a file family.</p>
+  
+</div>
       </section>
 
       <section id="keyboard" class="scroll-m-20 space-y-4">
@@ -2829,11 +3243,11 @@
   <ul id="toc-list" phx-update="ignore" class="[&amp;_a]:block [&amp;_a]:py-1 [&amp;_a]:text-[0.8125rem] [&amp;_a]:leading-5 [&amp;_a]:text-muted-foreground [&amp;_a]:transition-colors [&amp;_a:hover]:text-foreground [&amp;_a[aria-current]]:font-medium [&amp;_a[aria-current]]:text-foreground [&amp;_a[data-level=&#39;3&#39;]]:ps-4">
     <li>
       <a href="#install" data-level="2">Usakinishaji</a>
-    </li><li>
+    </li><li data-edition="liveview">
       <a href="#matumizi" data-level="2">Matumizi</a>
-    </li><li>
+    </li><li data-edition="liveview">
       <a href="#mionekano" data-level="2">Mionekano</a>
-    </li><li>
+    </li><li data-edition="liveview">
       <a href="#kando-ya-jina-au-peke-yake" data-level="2">Kando ya jina au peke yake</a>
     </li><li>
       <a href="#inasoma-jina-si-faili" data-level="2">Inasoma jina, si faili</a>
@@ -2851,8 +3265,16 @@
       <a href="#about" data-level="2">Kuhusu</a>
     </li><li>
       <a href="#api" data-level="2">Marejeo ya API</a>
-    </li><li>
+    </li><li data-edition="liveview">
       <a href="#api-file_type" data-level="3">file_type</a>
+    </li><li data-edition="go">
+      <a href="#go-FileType" data-level="3">FileType</a>
+    </li><li data-edition="go">
+      <a href="#go-FileTypeFamily" data-level="3">FileTypeFamily</a>
+    </li><li data-edition="go">
+      <a href="#go-FileTypeExtension" data-level="3">FileTypeExtension</a>
+    </li><li data-edition="go">
+      <a href="#go-FileTypeFamilyName" data-level="3">FileTypeFamilyName</a>
     </li><li>
       <a href="#keyboard" data-level="2">Kibodi</a>
     </li>
@@ -3041,5 +3463,5 @@
 </div>
 </div>
     
-  <script type="application/json" id="moja-static">{"code":true,"vsn":"1.2.18","search":["phx-page-1",["a","Elixir.MojaUIDocsWeb.SearchLive"]],"base":"/mojaui","backends":["Elixir.MojaUIDocs.Gettext","Elixir.MojaUI.Host.Gettext"],"files":{"search-en.json":"assets/search-en-10feb27749.json","search-sw.json":"assets/search-sw-f9261ad6fa.json"},"page":{"id":"phx-page-0","session":["m","locale","sw"],"title":"File Type","parts":[["m",["a","assigns"],["m",["a","code"],"defmodule MyAppWeb.FileTypeBasic do\n  use MyAppWeb, :live_component\n\n  import MyAppWeb.Components.UI.FileType\n\n  @files ~w(lease.pdf letter.docx notes.txt rent.xlsx plan.pptx roof.jpg logo.svg tour.mp4\n            call.mp3 photos.zip app.ex rooms.json title.woff2 guide.epub hello.eml visit.ics\n            setup.apk server.pem contracts/)\n\n  @impl true\n  def render(assigns) do\n    assigns = assign(assigns, files: @files)\n\n    ~H\"\"\"\n    <ul id={@id} class=\"grid w-full max-w-2xl grid-cols-3 gap-x-4 gap-y-6 sm:grid-cols-5\">\n      <li :for={file <- @files} class=\"flex min-w-0 flex-col items-center gap-2 text-center\">\n        <.file_type name={file} size=\"lg\" />\n        <span class=\"w-full truncate text-sm\">{file}<\/span>\n        <span class=\"-mt-2 text-xs text-muted-foreground\">{family_name(family(file))}<\/span>\n      <\/li>\n    <\/ul>\n    \"\"\"\n  end\nend\n",["a","file"],"basic.ex",["a","name"],"Kila familia"],["a","id"],"code-basic",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"defmodule MyAppWeb.Components.UI.FileType do\n  @moduledoc \"\"\"\n  An icon for a kind of file, found from the name of the file or from its MIME type.\n\n  Markup only, no JavaScript.\n\n      <.file_type name=\"lease.pdf\" />\n      <.file_type type=\"image/png\" variant=\"tile\" />\n\n  The kinds are grouped in families (a PDF, a text document, a spreadsheet, an image, and so\n  on), and each family has a drawing and a colour of the theme. The drawings are our own and show what is\n  in the file, not the program that made it. The extension counts first, then the MIME type.\n  A file that is not known gets a plain page with its extension.\n\n  `variant` is `page` (a sheet of paper), `tile` (a soft square), `solid` (a filled square),\n  `label` (a square with the extension) or `plain` (the drawing alone). From size `lg` on, a page\n  shows the extension too; `extension` turns that on or off.\n\n  ## For your own text\n\n  `family/2` gives the family, `family_name/1` its name in the language of the page\n  (\\\"Spreadsheet\\\"), and `extension/1` the extension:\n\n      <td>{family_name(family(file.name))}<\/td>\n\n  The icon says nothing to a screen reader, since the name of the file stands beside it as a rule.\n  Where it stands alone, give it a `label`.\n\n  ## Keyboard\n\n  Pattern: none\n\n  No keys of its own. It is not focusable.\n  \"\"\"\n  use MojaUI.Component\n  use Gettext, backend: MyAppWeb.Gettext\n\n  @moja_ui_name \"file_type\"\n\n  @families %{\n    \"pdf\" => ~w(pdf),\n    \"document\" => ~w(doc docx docm dot dotx odt ott rtf pages gdoc),\n    \"text\" => ~w(txt md markdown mdx log tex srt vtt),\n    \"sheet\" => ~w(xls xlsx xlsm xltx ods csv tsv numbers gsheet),\n    \"slides\" => ~w(ppt pptx pptm pps ppsx odp key gslides),\n    \"image\" => ~w(png jpg jpeg jfif gif webp avif heic heif bmp tif tiff ico raw cr2 nef dng),\n    \"drawing\" => ~w(svg eps ai psd xd fig sketch indd dwg dxf drawio odg),\n    \"video\" => ~w(mp4 m4v mov avi mkv webm wmv flv mpg mpeg 3gp ogv),\n    \"audio\" => ~w(mp3 wav ogg oga opus m4a aac flac wma aiff amr mid midi),\n    \"archive\" => ~w(zip rar 7z tar gz tgz bz2 xz zst jar iso),\n    \"code\" => ~w(js mjs cjs ts jsx tsx html htm css scss less ex exs heex eex erl hrl py rb php\n                 java kt swift c h cpp hpp cs go rs sh bash zsh ps1 bat lua dart vue svelte r),\n    \"data\" => ~w(json jsonl ndjson xml yml yaml toml ini env sql db sqlite sqlite3 parquet mdb\n                 geojson kml gpx),\n    \"font\" => ~w(ttf otf woff woff2 eot),\n    \"book\" => ~w(epub mobi azw azw3 fb2),\n    \"mail\" => ~w(eml msg mbox),\n    \"calendar\" => ~w(ics ical),\n    \"app\" => ~w(exe msi apk aab ipa dmg pkg deb rpm appimage bin),\n    \"key\" => ~w(pem crt cer der p12 pfx pub asc gpg sig csr)\n  }\n\n  @extensions for {family, extensions} <- @families,\n                  ext <- extensions,\n                  into: %{},\n                  do: {ext, family}\n\n  # Files that are known by the whole name.\n  @names %{\n    \"dockerfile\" => \"code\",\n    \"makefile\" => \"code\",\n    \"procfile\" => \"code\",\n    \".gitignore\" => \"code\",\n    \".env\" => \"data\",\n    \"readme\" => \"text\",\n    \"license\" => \"text\",\n    \"changelog\" => \"text\"\n  }\n\n  # The first that fits, in this order.\n  @types [\n    {\"inode/directory\", \"folder\"},\n    {\"application/pdf\", \"pdf\"},\n    {\"image/svg\", \"drawing\"},\n    {\"text/calendar\", \"calendar\"},\n    {\"text/csv\", \"sheet\"},\n    {\"text/tab-separated\", \"sheet\"},\n    {\"text/html\", \"code\"},\n    {\"text/css\", \"code\"},\n    {\"javascript\", \"code\"},\n    {\"typescript\", \"code\"},\n    {\"x-sh\", \"code\"},\n    {\"spreadsheet\", \"sheet\"},\n    {\"excel\", \"sheet\"},\n    {\"presentation\", \"slides\"},\n    {\"powerpoint\", \"slides\"},\n    {\"wordprocessing\", \"document\"},\n    {\"msword\", \"document\"},\n    {\"opendocument.text\", \"document\"},\n    {\"rtf\", \"document\"},\n    {\"epub\", \"book\"},\n    {\"mobipocket\", \"book\"},\n    {\"postscript\", \"drawing\"},\n    {\"photoshop\", \"drawing\"},\n    {\"message/\", \"mail\"},\n    {\"font\", \"font\"},\n    {\"image/\", \"image\"},\n    {\"video/\", \"video\"},\n    {\"audio/\", \"audio\"},\n    {\"json\", \"data\"},\n    {\"xml\", \"data\"},\n    {\"yaml\", \"data\"},\n    {\"sql\", \"data\"},\n    {\"zip\", \"archive\"},\n    {\"compressed\", \"archive\"},\n    {\"x-tar\", \"archive\"},\n    {\"rar\", \"archive\"},\n    {\"x-pem\", \"key\"},\n    {\"pkcs\", \"key\"},\n    {\"pgp\", \"key\"},\n    {\"package-archive\", \"app\"},\n    {\"x-msdownload\", \"app\"},\n    {\"debian\", \"app\"},\n    {\"text/\", \"text\"}\n  ]\n\n  # The colour of a family, as a text colour: the drawing takes it as `currentColor`.\n  @tones %{\n    \"pdf\" => \"text-destructive\",\n    \"document\" => \"text-chart-1\",\n    \"text\" => \"text-muted-foreground\",\n    \"sheet\" => \"text-success\",\n    \"slides\" => \"text-chart-2\",\n    \"image\" => \"text-chart-3\",\n    \"drawing\" => \"text-chart-4\",\n    \"video\" => \"text-chart-4\",\n    \"audio\" => \"text-chart-5\",\n    \"archive\" => \"text-chart-2\",\n    \"code\" => \"text-chart-5\",\n    \"data\" => \"text-chart-3\",\n    \"font\" => \"text-foreground\",\n    \"book\" => \"text-chart-1\",\n    \"mail\" => \"text-chart-1\",\n    \"calendar\" => \"text-destructive\",\n    \"app\" => \"text-foreground\",\n    \"key\" => \"text-muted-foreground\",\n    \"folder\" => \"text-chart-2\",\n    \"unknown\" => \"text-muted-foreground\"\n  }\n\n  # Drawings of our own, on a square of 24.\n  @glyphs %{\n    \"pdf\" => \"M5 6h6v6H5zM14.5 6.5H19M14.5 11.5H19M5 17h14\",\n    \"document\" => \"M5 6h14M5 12h14M5 18h8\",\n    \"text\" => \"M5 7h9M5 12h14M5 17h11\",\n    \"sheet\" => \"M5 5h14v14H5zM5 10h14M5 14.5h14M10.5 5v14\",\n    \"slides\" => \"M4 5h16v10H4zM12 15v4M8.5 19h7M8 11.5v-1M12 11.5v-3M16 11.5v-2\",\n    \"image\" => \"M4 5h16v14H4zM4.5 17l5-5 3.5 3.5 2.5-2.5 4 4M15.5 9h.01\",\n    \"drawing\" => \"M4 4h9v9H4zM11 15.5a4.5 4.5 0 1 0 4.5-4.5\",\n    \"video\" => \"M4 5h16v14H4zM10 9v6l5-3z\",\n    \"audio\" => \"M4 10.5v3M8 7.5v9M12 4.5v15M16 8.5v7M20 10.5v3\",\n    \"archive\" => \"M4 5h16v4H4zM5.5 9v10h13V9M10 13h4\",\n    \"code\" => \"m8 7-5 5 5 5M16 7l5 5-5 5M13.5 5l-3 14\",\n    \"data\" =>\n      \"M5 6.5C5 5.1 8.1 4 12 4s7 1.1 7 2.5S15.9 9 12 9 5 7.9 5 6.5v11C5 18.9 8.1 20 12 20s7-1.1 7-2.5v-11M5 12c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5\",\n    \"font\" => \"M5 19 12 5l7 14M7.5 14h9\",\n    \"book\" =>\n      \"M12 7c-2-1.5-4.5-2-8-2v12c3.5 0 6 .5 8 2 2-1.5 4.5-2 8-2V5c-3.5 0-6 .5-8 2zM12 7v12\",\n    \"mail\" => \"M4 6h16v12H4zM4.5 7l7.5 6 7.5-6\",\n    \"calendar\" => \"M5 6h14v13H5zM5 10.5h14M9 4v4M15 4v4\",\n    \"app\" => \"m12 4 7 4v8l-7 4-7-4V8zM5 8l7 4 7-4M12 12v8\",\n    \"key\" => \"M6 11h12v8H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3M12 14.5v1\",\n    \"folder\" => \"M4 6h5.5l2 2.5H20V18H4z\",\n    \"unknown\" => \"M9 9.5a3 3 0 1 1 4.5 2.6c-1 .6-1.5 1.2-1.5 2.4M12 18h.01\"\n  }\n\n  @sizes %{\n    \"xs\" => %{page: \"h-5\", tile: \"size-5 rounded-xs p-0.5\", text: \"text-[6px]\"},\n    \"sm\" => %{page: \"h-6\", tile: \"size-6 rounded-xs p-1\", text: \"text-[8px]\"},\n    \"default\" => %{page: \"h-10\", tile: \"size-10 rounded-md p-2\", text: \"text-xs\"},\n    \"lg\" => %{page: \"h-14\", tile: \"size-12 rounded-md p-2.5\", text: \"text-sm\"},\n    \"xl\" => %{page: \"h-20\", tile: \"size-16 rounded-lg p-3.5\", text: \"text-lg\"}\n  }\n\n  attr :name, :string, default: nil, doc: \"The name of the file: `lease.pdf`. A path works too.\"\n\n  attr :type, :string,\n    default: nil,\n    doc: \"Its MIME type, for a file whose name does not say what it is.\"\n\n  attr :family, :string,\n    default: nil,\n    values: [nil | Map.keys(@tones)],\n    doc: \"The family itself, when you know it.\"\n\n  attr :variant, :string,\n    default: \"page\",\n    values: ~w(page tile solid label plain),\n    doc: \"A sheet of paper, a soft or a filled square, a square with the extension, or no ground.\"\n\n  attr :size, :string,\n    default: \"default\",\n    values: ~w(xs sm default lg xl),\n    doc: \"A page is 20, 24, 40, 56 or 80 px high, a square 20, 24, 40, 48 or 64 px.\"\n\n  attr :tone, :string,\n    default: \"family\",\n    values: ~w(family neutral current),\n    doc: \"The colour of the family, grey, or the colour of the text around it.\"\n\n  attr :extension, :boolean,\n    default: nil,\n    doc: \"Writes the extension on a page. Defaults to `true` from size `lg` on.\"\n\n  attr :label, :string,\n    default: nil,\n    doc: \"Its accessible name, where the name of the file does not stand beside it.\"\n\n  attr :class, :any, default: nil\n  attr :rest, :global\n\n  def file_type(assigns) do\n    family = assigns.family || family(assigns.name, assigns.type)\n    ext = extension(assigns.name)\n    size = Map.fetch!(@sizes, assigns.size)\n    show? = if is_nil(assigns.extension), do: assigns.size in ~w(lg xl), else: assigns.extension\n    # There is no room for a long one.\n    short = if ext && byte_size(ext) <= 4, do: String.upcase(ext)\n\n    assigns =\n      assigns\n      |> assign(:kind, family)\n      |> assign(:glyph, Map.fetch!(@glyphs, family))\n      |> assign(:short, short)\n      |> assign(:written, show? && family != \"folder\" && short)\n      |> assign(:shape, size)\n      |> assign(:color, tone(assigns.tone, family))\n      |> assign(:rest, name(assigns.rest, assigns.label))\n\n    ~H\"\"\"\n    <svg\n      :if={@variant == \"page\"}\n      viewBox={if @kind == \"folder\", do: \"0 0 56 48\", else: \"0 0 40 48\"}\n      fill=\"none\"\n      data-slot=\"file-type\"\n      data-family={@kind}\n      class={cn([\"inline-block w-auto shrink-0 align-middle\", @shape.page, @color, @class])}\n      {@rest}\n    >\n      <%= if @kind == \"folder\" do %>\n        <path\n          d=\"M3 9a5 5 0 0 1 5-5h11a5 5 0 0 1 3.8 1.7L26 9.5h22a5 5 0 0 1 5 5V39a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5z\"\n          class=\"fill-current/15 stroke-current\"\n          stroke-width=\"2\"\n          stroke-linejoin=\"round\"\n        />\n        <path d=\"M4 17h48\" class=\"stroke-current\" stroke-width=\"2\" />\n      <% else %>\n        <path\n          d=\"M7 1.5h18.5L38.5 14v27.5a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5v-35a5 5 0 0 1 5-5z\"\n          class=\"fill-current/10 stroke-current\"\n          stroke-width=\"1.75\"\n          stroke-linejoin=\"round\"\n        />\n        <path\n          d=\"M25.5 1.5V10a4 4 0 0 0 4 4h9z\"\n          class=\"fill-current/25 stroke-current\"\n          stroke-width=\"1.75\"\n          stroke-linejoin=\"round\"\n        />\n        <path\n          d={@glyph}\n          transform={\n            if @written, do: \"translate(9.5 15) scale(.75)\", else: \"translate(8 17) scale(1)\"\n          }\n          class=\"stroke-current\"\n          stroke-width=\"2\"\n          stroke-linecap=\"round\"\n          stroke-linejoin=\"round\"\n        />\n        <text\n          :if={@written}\n          x=\"20.25\"\n          y=\"42.5\"\n          text-anchor=\"middle\"\n          font-size=\"8\"\n          class=\"fill-foreground font-semibold\"\n        >\n          {@written}\n        <\/text>\n      <% end %>\n    <\/svg>\n    <span\n      :if={@variant in ~w(tile solid label)}\n      data-slot=\"file-type\"\n      data-family={@kind}\n      class={\n        cn([\n          \"inline-flex shrink-0 items-center justify-center overflow-hidden align-middle\",\n          @shape.tile,\n          @color,\n          if(@variant == \"solid\", do: \"bg-current\", else: \"bg-current/10\"),\n          @variant == \"label\" && @short && [\"px-0 font-semibold\", @shape.text],\n          @class\n        ])\n      }\n      {@rest}\n    >\n      <span :if={@variant == \"label\" && @short} class=\"tracking-tight text-foreground\">{@short}<\/span>\n      <.glyph\n        :if={@variant != \"label\" || !@short}\n        d={@glyph}\n        class={[\"size-full\", @variant == \"solid\" && \"text-background\"]}\n      />\n    <\/span>\n    <.glyph\n      :if={@variant == \"plain\"}\n      d={@glyph}\n      data-slot=\"file-type\"\n      data-family={@kind}\n      class={cn([\"inline-block w-auto shrink-0 align-middle\", @shape.page, @color, @class])}\n      {@rest}\n    />\n    \"\"\"\n  end\n\n  attr :d, :string, required: true\n  attr :class, :any, required: true\n  attr :rest, :global\n\n  defp glyph(assigns) do\n    ~H\"\"\"\n    <svg\n      viewBox=\"0 0 24 24\"\n      fill=\"none\"\n      stroke=\"currentColor\"\n      stroke-width=\"2\"\n      stroke-linecap=\"round\"\n      stroke-linejoin=\"round\"\n      class={@class}\n      {@rest}\n    >\n      <path d={@d} />\n    <\/svg>\n    \"\"\"\n  end\n\n  @doc \"\"\"\n  The family of a file, from its name and its MIME type (either may be `nil`): `\"pdf\"`,\n  `\"document\"`, `\"text\"`, `\"sheet\"`, `\"slides\"`, `\"image\"`, `\"drawing\"`, `\"video\"`, `\"audio\"`,\n  `\"archive\"`, `\"code\"`, `\"data\"`, `\"font\"`, `\"book\"`, `\"mail\"`, `\"calendar\"`, `\"app\"`, `\"key\"`,\n  `\"folder\"` or `\"unknown\"`. A name that ends in `/` is a folder.\n  \"\"\"\n  @spec family(String.t() | nil, String.t() | nil) :: String.t()\n  def family(name, type \\\\ nil) do\n    name = name || \"\"\n    type = type |> to_string() |> String.downcase()\n\n    cond do\n      String.ends_with?(name, \"/\") -> \"folder\"\n      family = @names[name |> Path.basename() |> String.downcase()] -> family\n      family = @extensions[extension(name)] -> family\n      type == \"\" -> \"unknown\"\n      true -> Enum.find_value(@types, \"unknown\", fn {part, f} -> if type =~ part, do: f end)\n    end\n  end\n\n  @doc \"The extension of a file name, in small letters and without the dot, or `nil`.\"\n  @spec extension(String.t() | nil) :: String.t() | nil\n  def extension(nil), do: nil\n\n  def extension(name) do\n    ext = name |> Path.extname() |> String.downcase()\n    if ext =~ ~r/\\A\\.[a-z0-9]{1,10}\\z/, do: String.trim_leading(ext, \".\")\n  end\n\n  @doc \"The name of a family in the language of the page, such as \\\"Spreadsheet\\\".\"\n  @spec family_name(String.t()) :: String.t()\n  def family_name(\"pdf\"), do: dgettext(\"moja_ui\", \"PDF\")\n  def family_name(\"document\"), do: dgettext(\"moja_ui\", \"Document\")\n  def family_name(\"text\"), do: dgettext(\"moja_ui\", \"Text file\")\n  def family_name(\"sheet\"), do: dgettext(\"moja_ui\", \"Spreadsheet\")\n  def family_name(\"slides\"), do: dgettext(\"moja_ui\", \"Presentation\")\n  def family_name(\"image\"), do: dgettext(\"moja_ui\", \"Image\")\n  def family_name(\"drawing\"), do: dgettext(\"moja_ui\", \"Drawing\")\n  def family_name(\"video\"), do: dgettext(\"moja_ui\", \"Video\")\n  def family_name(\"audio\"), do: dgettext(\"moja_ui\", \"Audio\")\n  def family_name(\"archive\"), do: dgettext(\"moja_ui\", \"Archive\")\n  def family_name(\"code\"), do: dgettext(\"moja_ui\", \"Code\")\n  def family_name(\"data\"), do: dgettext(\"moja_ui\", \"Data\")\n  def family_name(\"font\"), do: dgettext(\"moja_ui\", \"Font\")\n  def family_name(\"book\"), do: dgettext(\"moja_ui\", \"E-book\")\n  def family_name(\"mail\"), do: dgettext(\"moja_ui\", \"E-mail message\")\n  def family_name(\"calendar\"), do: dgettext(\"moja_ui\", \"Calendar file\")\n  def family_name(\"app\"), do: dgettext(\"moja_ui\", \"Program\")\n  def family_name(\"key\"), do: dgettext(\"moja_ui\", \"Key or certificate\")\n  def family_name(\"folder\"), do: dgettext(\"moja_ui\", \"Folder\")\n  def family_name(_unknown), do: dgettext(\"moja_ui\", \"File\")\n\n  defp tone(\"family\", family), do: Map.fetch!(@tones, family)\n  defp tone(\"neutral\", _family), do: \"text-muted-foreground\"\n  defp tone(\"current\", _family), do: nil\n\n  defp name(rest, nil), do: Map.put_new(rest, :\"aria-hidden\", \"true\")\n  defp name(rest, label), do: Map.merge(rest, %{role: \"img\", \"aria-label\": label})\nend\n",["a","file"],"file_type.ex",["a","name"],"file_type.ex"],["a","id"],"install-source",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"defmodule MyAppWeb.FileTypeLooks do\n  use MyAppWeb, :live_component\n\n  import MyAppWeb.Components.UI.FileType\n\n  @files ~w(lease.pdf rent.xlsx roof.jpg call.mp3 rooms.json)\n\n  @impl true\n  def render(assigns) do\n    assigns = assign(assigns, files: @files)\n\n    ~H\"\"\"\n    <div id={@id} class=\"grid gap-6\">\n      <div class=\"grid gap-4\">\n        <div\n          :for={variant <- ~w(page tile solid label plain)}\n          data-variant={variant}\n          class=\"flex flex-wrap items-center gap-3\"\n        >\n          <code class=\"w-14 text-xs text-muted-foreground\">{variant}<\/code>\n          <.file_type :for={file <- @files} name={file} variant={variant} />\n        <\/div>\n      <\/div>\n      <div class=\"flex flex-wrap items-end gap-4 border-t pt-6\">\n        <.file_type :for={size <- ~w(xs sm default lg xl)} name=\"lease.pdf\" size={size} />\n        <.file_type\n          :for={size <- ~w(xs sm default lg xl)}\n          name=\"rent.xlsx\"\n          variant=\"tile\"\n          size={size}\n        />\n      <\/div>\n      <div class=\"flex flex-wrap items-center gap-4 border-t pt-6\">\n        <.file_type name=\"lease.pdf\" tone=\"neutral\" extension />\n        <.file_type name=\"roof.jpg\" tone=\"neutral\" variant=\"tile\" />\n        <span class=\"flex items-center gap-2 text-sm text-link\">\n          <.file_type name=\"guide.epub\" tone=\"current\" variant=\"plain\" size=\"xs\" />\n          Read the guide\n        <\/span>\n      <\/div>\n    <\/div>\n    \"\"\"\n  end\nend\n",["a","file"],"looks.ex",["a","name"],"Aina, ukubwa na rangi"],["a","id"],"code-looks",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"defmodule MyAppWeb.FileTypeList do\n  use MyAppWeb, :live_component\n\n  import MyAppWeb.Components.UI.FileType\n\n  @files [\n    {\"contracts/\", nil},\n    {\"lease-2026.pdf\", \"240 kB\"},\n    {\"rent-by-month.xlsx\", \"38 kB\"},\n    {\"roof-after-the-rain.jpg\", \"2.1 MB\"},\n    {\"meeting.m4a\", \"11 MB\"}\n  ]\n\n  @impl true\n  def render(assigns) do\n    assigns = assign(assigns, files: @files)\n\n    ~H\"\"\"\n    <ul id={@id} class=\"w-full max-w-md divide-y rounded-lg border\">\n      <li :for={{file, size} <- @files} class=\"flex items-center gap-3 p-3\">\n        <.file_type name={file} variant=\"tile\" />\n        <span class=\"grid min-w-0 flex-1\">\n          <span class=\"truncate text-sm font-medium\">{file}<\/span>\n          <span class=\"text-xs text-muted-foreground\">{family_name(family(file))}<\/span>\n        <\/span>\n        <span :if={size} class=\"text-sm text-muted-foreground tabular-nums\">{size}<\/span>\n      <\/li>\n    <\/ul>\n    \"\"\"\n  end\nend\n",["a","file"],"list.ex",["a","name"],"Kwenye orodha ya faili"],["a","id"],"code-list",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"defmodule MyAppWeb.FileTypeUnknown do\n  use MyAppWeb, :live_component\n\n  import MyAppWeb.Components.UI.FileType\n\n  @impl true\n  def render(assigns) do\n    ~H\"\"\"\n    <dl id={@id} class=\"grid gap-4 text-sm\">\n      <div class=\"flex items-center gap-4\">\n        <dt class=\"flex w-44 items-center gap-4\">\n          <.file_type name=\"scan\" type=\"image/png\" size=\"lg\" />\n          scan\n        <\/dt>\n        <dd class=\"text-muted-foreground\"><code>{\"image/png\"}<\/code><\/dd>\n      <\/div>\n      <div class=\"flex items-center gap-4\">\n        <dt class=\"flex w-44 items-center gap-4\">\n          <.file_type\n            name=\"report\"\n            type=\"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet\"\n            size=\"lg\"\n          />\n          report\n        <\/dt>\n        <dd class=\"text-muted-foreground\"><code>{\"…spreadsheetml.sheet\"}<\/code><\/dd>\n      <\/div>\n      <div class=\"flex items-center gap-4\">\n        <dt class=\"flex w-44 items-center gap-4\">\n          <.file_type name=\"backup.q3x\" size=\"lg\" label=\"Unknown file\" />\n          {\"backup.q3x\"}\n        <\/dt>\n        <dd class=\"text-muted-foreground\">no type<\/dd>\n      <\/div>\n      <div class=\"flex items-center gap-4\">\n        <dt class=\"flex w-44 items-center gap-4\">\n          <.file_type size=\"lg\" />\n          no name\n        <\/dt>\n        <dd class=\"text-muted-foreground\">no type<\/dd>\n      <\/div>\n    <\/dl>\n    \"\"\"\n  end\nend\n",["a","file"],"unknown.ex",["a","name"],"Aina za MIME na faili zisizojulikana"],["a","id"],"code-unknown",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"defmodule MyAppWeb.FileTypeRtl do\n  use MyAppWeb, :live_component\n\n  import MyAppWeb.Components.UI.FileType\n\n  @impl true\n  def render(assigns) do\n    ~H\"\"\"\n    <ul id={@id} dir=\"rtl\" lang=\"ar\" class=\"grid gap-3 text-sm\">\n      <li class=\"flex items-center gap-3\"><.file_type name=\"lease.pdf\" />{\"عقد الإيجار\"}<\/li>\n      <li class=\"flex items-center gap-3\"><.file_type name=\"rent.xlsx\" />{\"الإيجار الشهري\"}<\/li>\n      <li class=\"flex items-center gap-3\"><.file_type name=\"roof.jpg\" />{\"صورة السقف\"}<\/li>\n    <\/ul>\n    \"\"\"\n  end\nend\n",["a","file"],"rtl.ex",["a","name"],"Kulia kwenda kushoto"],["a","id"],"code-rtl",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]]],"paths":[["/components/file_type",["m","name","file_type"]]],"own":false,"view":["a","Elixir.MojaUIDocs.Static.Page"]},"locale":"sw","bar":"<aside phx-r id=\"site-theme-bar\" aria-label=\"Mandhari inayojaribiwa\" class=\"fixed inset-x-0 bottom-4 z-50 mx-auto flex w-fit max-w-[calc(100vw-2rem)] items-center gap-2 rounded-lg border bg-popover py-1.5 ps-4 pe-1.5 text-sm text-popover-foreground shadow-lg [body:has(#theme-builder)_&]:hidden\">\n  <span class=\"truncate\">Unajaribu mandhari kwenye tovuti hii.<\/span>\n  <a phx-r href=\"/mojaui/sw/themes/?preset=\u0001\" class=\"inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5\" data-slot=\"button\" data-size=\"sm\" data-variant=\"ghost\">\n  \n    Ibadilishe\n  \n<\/a>\n  <form phx-r action=\"/mojaui/theme/stop\" method=\"post\" onsubmit=\"this.elements.to.value = location.pathname\">\n  \n  <input name=\"_csrf_token\" type=\"hidden\" hidden value=\"FCJXPwBQBTw0QT4eJRw0HToBAgwLCzFKbM0OhfZe_4HsnPQypQVdi9Tz\">\n  \n  <input phx-r type=\"hidden\" name=\"to\" value=\"/\">\n  <button phx-r type=\"submit\" class=\"inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) bg-primary text-primary-foreground hover:bg-primary/90 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5\" data-slot=\"button\" data-variant=\"default\" data-size=\"sm\">\n  Rudi kwenye kawaida\n<\/button>\n\n<\/form>\n<\/aside>","recorded":[["Elixir.MojaUIDocs.Examples","for_component/1",["file_type"],["l",["m",["a","module"],["a","Elixir.MojaUI.Examples.FileType.Basic"],["a","name"],"basic",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.FileType.List"],["a","name"],"list",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.FileType.Looks"],["a","name"],"looks",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.FileType.Rtl"],["a","name"],"rtl",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.FileType.Unknown"],["a","name"],"unknown",["a","source"],""]]]],"shared":[]}</script></body>
+  <script type="application/json" id="moja-static">{"code":true,"vsn":"1.2.18","search":["phx-page-1",["a","Elixir.MojaUIDocsWeb.SearchLive"]],"base":"/mojaui","backends":["Elixir.MojaUIDocs.Gettext","Elixir.MojaUI.Host.Gettext"],"files":{"search-en.json":"assets/search-en-2cbb422152.json","search-sw.json":"assets/search-sw-ddc4b9b815.json"},"page":{"id":"phx-page-0","session":["m","locale","sw"],"title":"File Type","parts":[["m",["a","assigns"],["m",["a","code"],"defmodule MyAppWeb.FileTypeBasic do\n  use MyAppWeb, :live_component\n\n  import MyAppWeb.Components.UI.FileType\n\n  @files ~w(lease.pdf letter.docx notes.txt rent.xlsx plan.pptx roof.jpg logo.svg tour.mp4\n            call.mp3 photos.zip app.ex rooms.json title.woff2 guide.epub hello.eml visit.ics\n            setup.apk server.pem contracts/)\n\n  @impl true\n  def render(assigns) do\n    assigns = assign(assigns, files: @files)\n\n    ~H\"\"\"\n    <ul id={@id} class=\"grid w-full max-w-2xl grid-cols-3 gap-x-4 gap-y-6 sm:grid-cols-5\">\n      <li :for={file <- @files} class=\"flex min-w-0 flex-col items-center gap-2 text-center\">\n        <.file_type name={file} size=\"lg\" />\n        <span class=\"w-full truncate text-sm\">{file}<\/span>\n        <span class=\"-mt-2 text-xs text-muted-foreground\">{family_name(family(file))}<\/span>\n      <\/li>\n    <\/ul>\n    \"\"\"\n  end\nend\n",["a","file"],"basic.ex",["a","name"],"Kila familia"],["a","id"],"code-basic",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl fileTypeBasic() {\n\t<ul id=\"example\" class=\"grid w-full max-w-2xl grid-cols-3 gap-x-4 gap-y-6 sm:grid-cols-5\">\n\t\tfor _, file := range fileTypeAllFiles {\n\t\t\t<li class=\"flex min-w-0 flex-col items-center gap-2 text-center\">\n\t\t\t\t@ui.FileType(ui.FileTypeProps{Name: file, Size: \"lg\"})\n\t\t\t\t<span class=\"w-full truncate text-sm\">{ file }<\/span>\n\t\t\t\t<span class=\"-mt-2 text-xs text-muted-foreground\">\n\t\t\t\t\t{ ui.FileTypeFamilyName(ctx, ui.FileTypeFamily(file, \"\")) }\n\t\t\t\t<\/span>\n\t\t\t<\/li>\n\t\t}\n\t<\/ul>\n}\n\nvar fileTypeAllFiles = []string{\n\t\"lease.pdf\", \"letter.docx\", \"notes.txt\", \"rent.xlsx\", \"plan.pptx\", \"roof.jpg\", \"logo.svg\",\n\t\"tour.mp4\", \"call.mp3\", \"photos.zip\", \"app.ex\", \"rooms.json\", \"title.woff2\", \"guide.epub\",\n\t\"hello.eml\", \"visit.ics\", \"setup.apk\", \"server.pem\", \"contracts/\",\n}\n",["a","file"],"basic.templ",["a","lang"],"templ",["a","name"],"Kila familia"],["a","id"],"go-basic",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"defmodule MyAppWeb.Components.UI.FileType do\n  @moduledoc \"\"\"\n  An icon for a kind of file, found from the name of the file or from its MIME type.\n\n  Markup only, no JavaScript.\n\n      <.file_type name=\"lease.pdf\" />\n      <.file_type type=\"image/png\" variant=\"tile\" />\n\n  The kinds are grouped in families (a PDF, a text document, a spreadsheet, an image, and so\n  on), and each family has a drawing and a colour of the theme. The drawings are our own and show what is\n  in the file, not the program that made it. The extension counts first, then the MIME type.\n  A file that is not known gets a plain page with its extension.\n\n  `variant` is `page` (a sheet of paper), `tile` (a soft square), `solid` (a filled square),\n  `label` (a square with the extension) or `plain` (the drawing alone). From size `lg` on, a page\n  shows the extension too; `extension` turns that on or off.\n\n  ## For your own text\n\n  `family/2` gives the family, `family_name/1` its name in the language of the page\n  (\\\"Spreadsheet\\\"), and `extension/1` the extension:\n\n      <td>{family_name(family(file.name))}<\/td>\n\n  The icon says nothing to a screen reader, since the name of the file stands beside it as a rule.\n  Where it stands alone, give it a `label`.\n\n  ## Keyboard\n\n  Pattern: none\n\n  No keys of its own. It is not focusable.\n  \"\"\"\n  use MojaUI.Component\n  use Gettext, backend: MyAppWeb.Gettext\n\n  @moja_ui_name \"file_type\"\n\n  @families %{\n    \"pdf\" => ~w(pdf),\n    \"document\" => ~w(doc docx docm dot dotx odt ott rtf pages gdoc),\n    \"text\" => ~w(txt md markdown mdx log tex srt vtt),\n    \"sheet\" => ~w(xls xlsx xlsm xltx ods csv tsv numbers gsheet),\n    \"slides\" => ~w(ppt pptx pptm pps ppsx odp key gslides),\n    \"image\" => ~w(png jpg jpeg jfif gif webp avif heic heif bmp tif tiff ico raw cr2 nef dng),\n    \"drawing\" => ~w(svg eps ai psd xd fig sketch indd dwg dxf drawio odg),\n    \"video\" => ~w(mp4 m4v mov avi mkv webm wmv flv mpg mpeg 3gp ogv),\n    \"audio\" => ~w(mp3 wav ogg oga opus m4a aac flac wma aiff amr mid midi),\n    \"archive\" => ~w(zip rar 7z tar gz tgz bz2 xz zst jar iso),\n    \"code\" => ~w(js mjs cjs ts jsx tsx html htm css scss less ex exs heex eex erl hrl py rb php\n                 java kt swift c h cpp hpp cs go rs sh bash zsh ps1 bat lua dart vue svelte r),\n    \"data\" => ~w(json jsonl ndjson xml yml yaml toml ini env sql db sqlite sqlite3 parquet mdb\n                 geojson kml gpx),\n    \"font\" => ~w(ttf otf woff woff2 eot),\n    \"book\" => ~w(epub mobi azw azw3 fb2),\n    \"mail\" => ~w(eml msg mbox),\n    \"calendar\" => ~w(ics ical),\n    \"app\" => ~w(exe msi apk aab ipa dmg pkg deb rpm appimage bin),\n    \"key\" => ~w(pem crt cer der p12 pfx pub asc gpg sig csr)\n  }\n\n  @extensions for {family, extensions} <- @families,\n                  ext <- extensions,\n                  into: %{},\n                  do: {ext, family}\n\n  # Files that are known by the whole name.\n  @names %{\n    \"dockerfile\" => \"code\",\n    \"makefile\" => \"code\",\n    \"procfile\" => \"code\",\n    \".gitignore\" => \"code\",\n    \".env\" => \"data\",\n    \"readme\" => \"text\",\n    \"license\" => \"text\",\n    \"changelog\" => \"text\"\n  }\n\n  # The first that fits, in this order.\n  @types [\n    {\"inode/directory\", \"folder\"},\n    {\"application/pdf\", \"pdf\"},\n    {\"image/svg\", \"drawing\"},\n    {\"text/calendar\", \"calendar\"},\n    {\"text/csv\", \"sheet\"},\n    {\"text/tab-separated\", \"sheet\"},\n    {\"text/html\", \"code\"},\n    {\"text/css\", \"code\"},\n    {\"javascript\", \"code\"},\n    {\"typescript\", \"code\"},\n    {\"x-sh\", \"code\"},\n    {\"spreadsheet\", \"sheet\"},\n    {\"excel\", \"sheet\"},\n    {\"presentation\", \"slides\"},\n    {\"powerpoint\", \"slides\"},\n    {\"wordprocessing\", \"document\"},\n    {\"msword\", \"document\"},\n    {\"opendocument.text\", \"document\"},\n    {\"rtf\", \"document\"},\n    {\"epub\", \"book\"},\n    {\"mobipocket\", \"book\"},\n    {\"postscript\", \"drawing\"},\n    {\"photoshop\", \"drawing\"},\n    {\"message/\", \"mail\"},\n    {\"font\", \"font\"},\n    {\"image/\", \"image\"},\n    {\"video/\", \"video\"},\n    {\"audio/\", \"audio\"},\n    {\"json\", \"data\"},\n    {\"xml\", \"data\"},\n    {\"yaml\", \"data\"},\n    {\"sql\", \"data\"},\n    {\"zip\", \"archive\"},\n    {\"compressed\", \"archive\"},\n    {\"x-tar\", \"archive\"},\n    {\"rar\", \"archive\"},\n    {\"x-pem\", \"key\"},\n    {\"pkcs\", \"key\"},\n    {\"pgp\", \"key\"},\n    {\"package-archive\", \"app\"},\n    {\"x-msdownload\", \"app\"},\n    {\"debian\", \"app\"},\n    {\"text/\", \"text\"}\n  ]\n\n  # The colour of a family, as a text colour: the drawing takes it as `currentColor`.\n  @tones %{\n    \"pdf\" => \"text-destructive\",\n    \"document\" => \"text-chart-1\",\n    \"text\" => \"text-muted-foreground\",\n    \"sheet\" => \"text-success\",\n    \"slides\" => \"text-chart-2\",\n    \"image\" => \"text-chart-3\",\n    \"drawing\" => \"text-chart-4\",\n    \"video\" => \"text-chart-4\",\n    \"audio\" => \"text-chart-5\",\n    \"archive\" => \"text-chart-2\",\n    \"code\" => \"text-chart-5\",\n    \"data\" => \"text-chart-3\",\n    \"font\" => \"text-foreground\",\n    \"book\" => \"text-chart-1\",\n    \"mail\" => \"text-chart-1\",\n    \"calendar\" => \"text-destructive\",\n    \"app\" => \"text-foreground\",\n    \"key\" => \"text-muted-foreground\",\n    \"folder\" => \"text-chart-2\",\n    \"unknown\" => \"text-muted-foreground\"\n  }\n\n  # Drawings of our own, on a square of 24.\n  @glyphs %{\n    \"pdf\" => \"M5 6h6v6H5zM14.5 6.5H19M14.5 11.5H19M5 17h14\",\n    \"document\" => \"M5 6h14M5 12h14M5 18h8\",\n    \"text\" => \"M5 7h9M5 12h14M5 17h11\",\n    \"sheet\" => \"M5 5h14v14H5zM5 10h14M5 14.5h14M10.5 5v14\",\n    \"slides\" => \"M4 5h16v10H4zM12 15v4M8.5 19h7M8 11.5v-1M12 11.5v-3M16 11.5v-2\",\n    \"image\" => \"M4 5h16v14H4zM4.5 17l5-5 3.5 3.5 2.5-2.5 4 4M15.5 9h.01\",\n    \"drawing\" => \"M4 4h9v9H4zM11 15.5a4.5 4.5 0 1 0 4.5-4.5\",\n    \"video\" => \"M4 5h16v14H4zM10 9v6l5-3z\",\n    \"audio\" => \"M4 10.5v3M8 7.5v9M12 4.5v15M16 8.5v7M20 10.5v3\",\n    \"archive\" => \"M4 5h16v4H4zM5.5 9v10h13V9M10 13h4\",\n    \"code\" => \"m8 7-5 5 5 5M16 7l5 5-5 5M13.5 5l-3 14\",\n    \"data\" =>\n      \"M5 6.5C5 5.1 8.1 4 12 4s7 1.1 7 2.5S15.9 9 12 9 5 7.9 5 6.5v11C5 18.9 8.1 20 12 20s7-1.1 7-2.5v-11M5 12c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5\",\n    \"font\" => \"M5 19 12 5l7 14M7.5 14h9\",\n    \"book\" =>\n      \"M12 7c-2-1.5-4.5-2-8-2v12c3.5 0 6 .5 8 2 2-1.5 4.5-2 8-2V5c-3.5 0-6 .5-8 2zM12 7v12\",\n    \"mail\" => \"M4 6h16v12H4zM4.5 7l7.5 6 7.5-6\",\n    \"calendar\" => \"M5 6h14v13H5zM5 10.5h14M9 4v4M15 4v4\",\n    \"app\" => \"m12 4 7 4v8l-7 4-7-4V8zM5 8l7 4 7-4M12 12v8\",\n    \"key\" => \"M6 11h12v8H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3M12 14.5v1\",\n    \"folder\" => \"M4 6h5.5l2 2.5H20V18H4z\",\n    \"unknown\" => \"M9 9.5a3 3 0 1 1 4.5 2.6c-1 .6-1.5 1.2-1.5 2.4M12 18h.01\"\n  }\n\n  @sizes %{\n    \"xs\" => %{page: \"h-5\", tile: \"size-5 rounded-xs p-0.5\", text: \"text-[6px]\"},\n    \"sm\" => %{page: \"h-6\", tile: \"size-6 rounded-xs p-1\", text: \"text-[8px]\"},\n    \"default\" => %{page: \"h-10\", tile: \"size-10 rounded-md p-2\", text: \"text-xs\"},\n    \"lg\" => %{page: \"h-14\", tile: \"size-12 rounded-md p-2.5\", text: \"text-sm\"},\n    \"xl\" => %{page: \"h-20\", tile: \"size-16 rounded-lg p-3.5\", text: \"text-lg\"}\n  }\n\n  attr :name, :string, default: nil, doc: \"The name of the file: `lease.pdf`. A path works too.\"\n\n  attr :type, :string,\n    default: nil,\n    doc: \"Its MIME type, for a file whose name does not say what it is.\"\n\n  attr :family, :string,\n    default: nil,\n    values: [nil | Map.keys(@tones)],\n    doc: \"The family itself, when you know it.\"\n\n  attr :variant, :string,\n    default: \"page\",\n    values: ~w(page tile solid label plain),\n    doc: \"A sheet of paper, a soft or a filled square, a square with the extension, or no ground.\"\n\n  attr :size, :string,\n    default: \"default\",\n    values: ~w(xs sm default lg xl),\n    doc: \"A page is 20, 24, 40, 56 or 80 px high, a square 20, 24, 40, 48 or 64 px.\"\n\n  attr :tone, :string,\n    default: \"family\",\n    values: ~w(family neutral current),\n    doc: \"The colour of the family, grey, or the colour of the text around it.\"\n\n  attr :extension, :boolean,\n    default: nil,\n    doc: \"Writes the extension on a page. Defaults to `true` from size `lg` on.\"\n\n  attr :label, :string,\n    default: nil,\n    doc: \"Its accessible name, where the name of the file does not stand beside it.\"\n\n  attr :class, :any, default: nil\n  attr :rest, :global\n\n  def file_type(assigns) do\n    family = assigns.family || family(assigns.name, assigns.type)\n    ext = extension(assigns.name)\n    size = Map.fetch!(@sizes, assigns.size)\n    show? = if is_nil(assigns.extension), do: assigns.size in ~w(lg xl), else: assigns.extension\n    # There is no room for a long one.\n    short = if ext && byte_size(ext) <= 4, do: String.upcase(ext)\n\n    assigns =\n      assigns\n      |> assign(:kind, family)\n      |> assign(:glyph, Map.fetch!(@glyphs, family))\n      |> assign(:short, short)\n      |> assign(:written, show? && family != \"folder\" && short)\n      |> assign(:shape, size)\n      |> assign(:color, tone(assigns.tone, family))\n      |> assign(:rest, name(assigns.rest, assigns.label))\n\n    ~H\"\"\"\n    <svg\n      :if={@variant == \"page\"}\n      viewBox={if @kind == \"folder\", do: \"0 0 56 48\", else: \"0 0 40 48\"}\n      fill=\"none\"\n      data-slot=\"file-type\"\n      data-family={@kind}\n      class={cn([\"inline-block w-auto shrink-0 align-middle\", @shape.page, @color, @class])}\n      {@rest}\n    >\n      <%= if @kind == \"folder\" do %>\n        <path\n          d=\"M3 9a5 5 0 0 1 5-5h11a5 5 0 0 1 3.8 1.7L26 9.5h22a5 5 0 0 1 5 5V39a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5z\"\n          class=\"fill-current/15 stroke-current\"\n          stroke-width=\"2\"\n          stroke-linejoin=\"round\"\n        />\n        <path d=\"M4 17h48\" class=\"stroke-current\" stroke-width=\"2\" />\n      <% else %>\n        <path\n          d=\"M7 1.5h18.5L38.5 14v27.5a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5v-35a5 5 0 0 1 5-5z\"\n          class=\"fill-current/10 stroke-current\"\n          stroke-width=\"1.75\"\n          stroke-linejoin=\"round\"\n        />\n        <path\n          d=\"M25.5 1.5V10a4 4 0 0 0 4 4h9z\"\n          class=\"fill-current/25 stroke-current\"\n          stroke-width=\"1.75\"\n          stroke-linejoin=\"round\"\n        />\n        <path\n          d={@glyph}\n          transform={\n            if @written, do: \"translate(9.5 15) scale(.75)\", else: \"translate(8 17) scale(1)\"\n          }\n          class=\"stroke-current\"\n          stroke-width=\"2\"\n          stroke-linecap=\"round\"\n          stroke-linejoin=\"round\"\n        />\n        <text\n          :if={@written}\n          x=\"20.25\"\n          y=\"42.5\"\n          text-anchor=\"middle\"\n          font-size=\"8\"\n          class=\"fill-foreground font-semibold\"\n        >\n          {@written}\n        <\/text>\n      <% end %>\n    <\/svg>\n    <span\n      :if={@variant in ~w(tile solid label)}\n      data-slot=\"file-type\"\n      data-family={@kind}\n      class={\n        cn([\n          \"inline-flex shrink-0 items-center justify-center overflow-hidden align-middle\",\n          @shape.tile,\n          @color,\n          if(@variant == \"solid\", do: \"bg-current\", else: \"bg-current/10\"),\n          @variant == \"label\" && @short && [\"px-0 font-semibold\", @shape.text],\n          @class\n        ])\n      }\n      {@rest}\n    >\n      <span :if={@variant == \"label\" && @short} class=\"tracking-tight text-foreground\">{@short}<\/span>\n      <.glyph\n        :if={@variant != \"label\" || !@short}\n        d={@glyph}\n        class={[\"size-full\", @variant == \"solid\" && \"text-background\"]}\n      />\n    <\/span>\n    <.glyph\n      :if={@variant == \"plain\"}\n      d={@glyph}\n      data-slot=\"file-type\"\n      data-family={@kind}\n      class={cn([\"inline-block w-auto shrink-0 align-middle\", @shape.page, @color, @class])}\n      {@rest}\n    />\n    \"\"\"\n  end\n\n  attr :d, :string, required: true\n  attr :class, :any, required: true\n  attr :rest, :global\n\n  defp glyph(assigns) do\n    ~H\"\"\"\n    <svg\n      viewBox=\"0 0 24 24\"\n      fill=\"none\"\n      stroke=\"currentColor\"\n      stroke-width=\"2\"\n      stroke-linecap=\"round\"\n      stroke-linejoin=\"round\"\n      class={@class}\n      {@rest}\n    >\n      <path d={@d} />\n    <\/svg>\n    \"\"\"\n  end\n\n  @doc \"\"\"\n  The family of a file, from its name and its MIME type (either may be `nil`): `\"pdf\"`,\n  `\"document\"`, `\"text\"`, `\"sheet\"`, `\"slides\"`, `\"image\"`, `\"drawing\"`, `\"video\"`, `\"audio\"`,\n  `\"archive\"`, `\"code\"`, `\"data\"`, `\"font\"`, `\"book\"`, `\"mail\"`, `\"calendar\"`, `\"app\"`, `\"key\"`,\n  `\"folder\"` or `\"unknown\"`. A name that ends in `/` is a folder.\n  \"\"\"\n  @spec family(String.t() | nil, String.t() | nil) :: String.t()\n  def family(name, type \\\\ nil) do\n    name = name || \"\"\n    type = type |> to_string() |> String.downcase()\n\n    cond do\n      String.ends_with?(name, \"/\") -> \"folder\"\n      family = @names[name |> Path.basename() |> String.downcase()] -> family\n      family = @extensions[extension(name)] -> family\n      type == \"\" -> \"unknown\"\n      true -> Enum.find_value(@types, \"unknown\", fn {part, f} -> if type =~ part, do: f end)\n    end\n  end\n\n  @doc \"The extension of a file name, in small letters and without the dot, or `nil`.\"\n  @spec extension(String.t() | nil) :: String.t() | nil\n  def extension(nil), do: nil\n\n  def extension(name) do\n    ext = name |> Path.extname() |> String.downcase()\n    if ext =~ ~r/\\A\\.[a-z0-9]{1,10}\\z/, do: String.trim_leading(ext, \".\")\n  end\n\n  @doc \"The name of a family in the language of the page, such as \\\"Spreadsheet\\\".\"\n  @spec family_name(String.t()) :: String.t()\n  def family_name(\"pdf\"), do: dgettext(\"moja_ui\", \"PDF\")\n  def family_name(\"document\"), do: dgettext(\"moja_ui\", \"Document\")\n  def family_name(\"text\"), do: dgettext(\"moja_ui\", \"Text file\")\n  def family_name(\"sheet\"), do: dgettext(\"moja_ui\", \"Spreadsheet\")\n  def family_name(\"slides\"), do: dgettext(\"moja_ui\", \"Presentation\")\n  def family_name(\"image\"), do: dgettext(\"moja_ui\", \"Image\")\n  def family_name(\"drawing\"), do: dgettext(\"moja_ui\", \"Drawing\")\n  def family_name(\"video\"), do: dgettext(\"moja_ui\", \"Video\")\n  def family_name(\"audio\"), do: dgettext(\"moja_ui\", \"Audio\")\n  def family_name(\"archive\"), do: dgettext(\"moja_ui\", \"Archive\")\n  def family_name(\"code\"), do: dgettext(\"moja_ui\", \"Code\")\n  def family_name(\"data\"), do: dgettext(\"moja_ui\", \"Data\")\n  def family_name(\"font\"), do: dgettext(\"moja_ui\", \"Font\")\n  def family_name(\"book\"), do: dgettext(\"moja_ui\", \"E-book\")\n  def family_name(\"mail\"), do: dgettext(\"moja_ui\", \"E-mail message\")\n  def family_name(\"calendar\"), do: dgettext(\"moja_ui\", \"Calendar file\")\n  def family_name(\"app\"), do: dgettext(\"moja_ui\", \"Program\")\n  def family_name(\"key\"), do: dgettext(\"moja_ui\", \"Key or certificate\")\n  def family_name(\"folder\"), do: dgettext(\"moja_ui\", \"Folder\")\n  def family_name(_unknown), do: dgettext(\"moja_ui\", \"File\")\n\n  defp tone(\"family\", family), do: Map.fetch!(@tones, family)\n  defp tone(\"neutral\", _family), do: \"text-muted-foreground\"\n  defp tone(\"current\", _family), do: nil\n\n  defp name(rest, nil), do: Map.put_new(rest, :\"aria-hidden\", \"true\")\n  defp name(rest, label), do: Map.merge(rest, %{role: \"img\", \"aria-label\": label})\nend\n",["a","file"],"file_type.ex",["a","name"],"file_type.ex"],["a","id"],"install-source",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"defmodule MyAppWeb.FileTypeLooks do\n  use MyAppWeb, :live_component\n\n  import MyAppWeb.Components.UI.FileType\n\n  @files ~w(lease.pdf rent.xlsx roof.jpg call.mp3 rooms.json)\n\n  @impl true\n  def render(assigns) do\n    assigns = assign(assigns, files: @files)\n\n    ~H\"\"\"\n    <div id={@id} class=\"grid gap-6\">\n      <div class=\"grid gap-4\">\n        <div\n          :for={variant <- ~w(page tile solid label plain)}\n          data-variant={variant}\n          class=\"flex flex-wrap items-center gap-3\"\n        >\n          <code class=\"w-14 text-xs text-muted-foreground\">{variant}<\/code>\n          <.file_type :for={file <- @files} name={file} variant={variant} />\n        <\/div>\n      <\/div>\n      <div class=\"flex flex-wrap items-end gap-4 border-t pt-6\">\n        <.file_type :for={size <- ~w(xs sm default lg xl)} name=\"lease.pdf\" size={size} />\n        <.file_type\n          :for={size <- ~w(xs sm default lg xl)}\n          name=\"rent.xlsx\"\n          variant=\"tile\"\n          size={size}\n        />\n      <\/div>\n      <div class=\"flex flex-wrap items-center gap-4 border-t pt-6\">\n        <.file_type name=\"lease.pdf\" tone=\"neutral\" extension />\n        <.file_type name=\"roof.jpg\" tone=\"neutral\" variant=\"tile\" />\n        <span class=\"flex items-center gap-2 text-sm text-link\">\n          <.file_type name=\"guide.epub\" tone=\"current\" variant=\"plain\" size=\"xs\" />\n          Read the guide\n        <\/span>\n      <\/div>\n    <\/div>\n    \"\"\"\n  end\nend\n",["a","file"],"looks.ex",["a","name"],"Aina, ukubwa na rangi"],["a","id"],"code-looks",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl fileTypeLooks() {\n\t{{ files := []string{\"lease.pdf\", \"rent.xlsx\", \"roof.jpg\", \"call.mp3\", \"rooms.json\"} }}\n\t<div id=\"example\" class=\"grid gap-6\">\n\t\t<div class=\"grid gap-4\">\n\t\t\tfor _, variant := range []string{\"page\", \"tile\", \"solid\", \"label\", \"plain\"} {\n\t\t\t\t<div data-variant={ variant } class=\"flex flex-wrap items-center gap-3\">\n\t\t\t\t\t<code class=\"w-14 text-xs text-muted-foreground\">{ variant }<\/code>\n\t\t\t\t\tfor _, file := range files {\n\t\t\t\t\t\t@ui.FileType(ui.FileTypeProps{Name: file, Variant: variant})\n\t\t\t\t\t}\n\t\t\t\t<\/div>\n\t\t\t}\n\t\t<\/div>\n\t\t<div class=\"flex flex-wrap items-end gap-4 border-t pt-6\">\n\t\t\tfor _, size := range []string{\"xs\", \"sm\", \"default\", \"lg\", \"xl\"} {\n\t\t\t\t@ui.FileType(ui.FileTypeProps{Name: \"lease.pdf\", Size: size})\n\t\t\t}\n\t\t\tfor _, size := range []string{\"xs\", \"sm\", \"default\", \"lg\", \"xl\"} {\n\t\t\t\t@ui.FileType(ui.FileTypeProps{Name: \"rent.xlsx\", Variant: \"tile\", Size: size})\n\t\t\t}\n\t\t<\/div>\n\t\t<div class=\"flex flex-wrap items-center gap-4 border-t pt-6\">\n\t\t\t@ui.FileType(ui.FileTypeProps{Name: \"lease.pdf\", Tone: \"neutral\", Extension: new(true)})\n\t\t\t@ui.FileType(ui.FileTypeProps{Name: \"roof.jpg\", Tone: \"neutral\", Variant: \"tile\"})\n\t\t\t<span class=\"flex items-center gap-2 text-sm text-link\">\n\t\t\t\t@ui.FileType(ui.FileTypeProps{Name: \"guide.epub\", Tone: \"current\", Variant: \"plain\", Size: \"xs\"})\n\t\t\t\tRead the guide\n\t\t\t<\/span>\n\t\t<\/div>\n\t<\/div>\n}\n",["a","file"],"looks.templ",["a","lang"],"templ",["a","name"],"Aina, ukubwa na rangi"],["a","id"],"go-looks",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"defmodule MyAppWeb.FileTypeList do\n  use MyAppWeb, :live_component\n\n  import MyAppWeb.Components.UI.FileType\n\n  @files [\n    {\"contracts/\", nil},\n    {\"lease-2026.pdf\", \"240 kB\"},\n    {\"rent-by-month.xlsx\", \"38 kB\"},\n    {\"roof-after-the-rain.jpg\", \"2.1 MB\"},\n    {\"meeting.m4a\", \"11 MB\"}\n  ]\n\n  @impl true\n  def render(assigns) do\n    assigns = assign(assigns, files: @files)\n\n    ~H\"\"\"\n    <ul id={@id} class=\"w-full max-w-md divide-y rounded-lg border\">\n      <li :for={{file, size} <- @files} class=\"flex items-center gap-3 p-3\">\n        <.file_type name={file} variant=\"tile\" />\n        <span class=\"grid min-w-0 flex-1\">\n          <span class=\"truncate text-sm font-medium\">{file}<\/span>\n          <span class=\"text-xs text-muted-foreground\">{family_name(family(file))}<\/span>\n        <\/span>\n        <span :if={size} class=\"text-sm text-muted-foreground tabular-nums\">{size}<\/span>\n      <\/li>\n    <\/ul>\n    \"\"\"\n  end\nend\n",["a","file"],"list.ex",["a","name"],"Kwenye orodha ya faili"],["a","id"],"code-list",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl fileTypeList() {\n\t{{\n\t\tfiles := []struct{ name, size string }{\n\t\t\t{\"contracts/\", \"\"},\n\t\t\t{\"lease-2026.pdf\", \"240 kB\"},\n\t\t\t{\"rent-by-month.xlsx\", \"38 kB\"},\n\t\t\t{\"roof-after-the-rain.jpg\", \"2.1 MB\"},\n\t\t\t{\"meeting.m4a\", \"11 MB\"},\n\t\t}\n\t}}\n\t<ul id=\"example\" class=\"w-full max-w-md divide-y rounded-lg border\">\n\t\tfor _, f := range files {\n\t\t\t<li class=\"flex items-center gap-3 p-3\">\n\t\t\t\t@ui.FileType(ui.FileTypeProps{Name: f.name, Variant: \"tile\"})\n\t\t\t\t<span class=\"grid min-w-0 flex-1\">\n\t\t\t\t\t<span class=\"truncate text-sm font-medium\">{ f.name }<\/span>\n\t\t\t\t\t<span class=\"text-xs text-muted-foreground\">\n\t\t\t\t\t\t{ ui.FileTypeFamilyName(ctx, ui.FileTypeFamily(f.name, \"\")) }\n\t\t\t\t\t<\/span>\n\t\t\t\t<\/span>\n\t\t\t\tif f.size != \"\" {\n\t\t\t\t\t<span class=\"text-sm text-muted-foreground tabular-nums\">{ f.size }<\/span>\n\t\t\t\t}\n\t\t\t<\/li>\n\t\t}\n\t<\/ul>\n}\n",["a","file"],"list.templ",["a","lang"],"templ",["a","name"],"Kwenye orodha ya faili"],["a","id"],"go-list",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"defmodule MyAppWeb.FileTypeUnknown do\n  use MyAppWeb, :live_component\n\n  import MyAppWeb.Components.UI.FileType\n\n  @impl true\n  def render(assigns) do\n    ~H\"\"\"\n    <dl id={@id} class=\"grid gap-4 text-sm\">\n      <div class=\"flex items-center gap-4\">\n        <dt class=\"flex w-44 items-center gap-4\">\n          <.file_type name=\"scan\" type=\"image/png\" size=\"lg\" />\n          scan\n        <\/dt>\n        <dd class=\"text-muted-foreground\"><code>{\"image/png\"}<\/code><\/dd>\n      <\/div>\n      <div class=\"flex items-center gap-4\">\n        <dt class=\"flex w-44 items-center gap-4\">\n          <.file_type\n            name=\"report\"\n            type=\"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet\"\n            size=\"lg\"\n          />\n          report\n        <\/dt>\n        <dd class=\"text-muted-foreground\"><code>{\"…spreadsheetml.sheet\"}<\/code><\/dd>\n      <\/div>\n      <div class=\"flex items-center gap-4\">\n        <dt class=\"flex w-44 items-center gap-4\">\n          <.file_type name=\"backup.q3x\" size=\"lg\" label=\"Unknown file\" />\n          {\"backup.q3x\"}\n        <\/dt>\n        <dd class=\"text-muted-foreground\">no type<\/dd>\n      <\/div>\n      <div class=\"flex items-center gap-4\">\n        <dt class=\"flex w-44 items-center gap-4\">\n          <.file_type size=\"lg\" />\n          no name\n        <\/dt>\n        <dd class=\"text-muted-foreground\">no type<\/dd>\n      <\/div>\n    <\/dl>\n    \"\"\"\n  end\nend\n",["a","file"],"unknown.ex",["a","name"],"Aina za MIME na faili zisizojulikana"],["a","id"],"code-unknown",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl fileTypeUnknown() {\n\t<dl id=\"example\" class=\"grid gap-4 text-sm\">\n\t\t<div class=\"flex items-center gap-4\">\n\t\t\t<dt class=\"flex w-44 items-center gap-4\">\n\t\t\t\t@ui.FileType(ui.FileTypeProps{Name: \"scan\", Type: \"image/png\", Size: \"lg\"})\n\t\t\t\tscan\n\t\t\t<\/dt>\n\t\t\t<dd class=\"text-muted-foreground\"><code>image/png<\/code><\/dd>\n\t\t<\/div>\n\t\t<div class=\"flex items-center gap-4\">\n\t\t\t<dt class=\"flex w-44 items-center gap-4\">\n\t\t\t\t@ui.FileType(ui.FileTypeProps{\n\t\t\t\t\tName: \"report\",\n\t\t\t\t\tType: \"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet\",\n\t\t\t\t\tSize: \"lg\",\n\t\t\t\t})\n\t\t\t\treport\n\t\t\t<\/dt>\n\t\t\t<dd class=\"text-muted-foreground\"><code>…spreadsheetml.sheet<\/code><\/dd>\n\t\t<\/div>\n\t\t<div class=\"flex items-center gap-4\">\n\t\t\t<dt class=\"flex w-44 items-center gap-4\">\n\t\t\t\t@ui.FileType(ui.FileTypeProps{Name: \"backup.q3x\", Size: \"lg\", Label: \"Unknown file\"})\n\t\t\t\tbackup.q3x\n\t\t\t<\/dt>\n\t\t\t<dd class=\"text-muted-foreground\">no type<\/dd>\n\t\t<\/div>\n\t\t<div class=\"flex items-center gap-4\">\n\t\t\t<dt class=\"flex w-44 items-center gap-4\">\n\t\t\t\t@ui.FileType(ui.FileTypeProps{Size: \"lg\"})\n\t\t\t\tno name\n\t\t\t<\/dt>\n\t\t\t<dd class=\"text-muted-foreground\">no type<\/dd>\n\t\t<\/div>\n\t<\/dl>\n}\n",["a","file"],"unknown.templ",["a","lang"],"templ",["a","name"],"Aina za MIME na faili zisizojulikana"],["a","id"],"go-unknown",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"defmodule MyAppWeb.FileTypeRtl do\n  use MyAppWeb, :live_component\n\n  import MyAppWeb.Components.UI.FileType\n\n  @impl true\n  def render(assigns) do\n    ~H\"\"\"\n    <ul id={@id} dir=\"rtl\" lang=\"ar\" class=\"grid gap-3 text-sm\">\n      <li class=\"flex items-center gap-3\"><.file_type name=\"lease.pdf\" />{\"عقد الإيجار\"}<\/li>\n      <li class=\"flex items-center gap-3\"><.file_type name=\"rent.xlsx\" />{\"الإيجار الشهري\"}<\/li>\n      <li class=\"flex items-center gap-3\"><.file_type name=\"roof.jpg\" />{\"صورة السقف\"}<\/li>\n    <\/ul>\n    \"\"\"\n  end\nend\n",["a","file"],"rtl.ex",["a","name"],"Kulia kwenda kushoto"],["a","id"],"code-rtl",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl fileTypeRTL() {\n\t<ul id=\"example\" dir=\"rtl\" lang=\"ar\" class=\"grid gap-3 text-sm\">\n\t\t<li class=\"flex items-center gap-3\">\n\t\t\t@ui.FileType(ui.FileTypeProps{Name: \"lease.pdf\"})\n\t\t\tعقد الإيجار\n\t\t<\/li>\n\t\t<li class=\"flex items-center gap-3\">\n\t\t\t@ui.FileType(ui.FileTypeProps{Name: \"rent.xlsx\"})\n\t\t\tالإيجار الشهري\n\t\t<\/li>\n\t\t<li class=\"flex items-center gap-3\">\n\t\t\t@ui.FileType(ui.FileTypeProps{Name: \"roof.jpg\"})\n\t\t\tصورة السقف\n\t\t<\/li>\n\t<\/ul>\n}\n",["a","file"],"rtl.templ",["a","lang"],"templ",["a","name"],"Kulia kwenda kushoto"],["a","id"],"go-rtl",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]]],"paths":[["/components/file_type",["m","name","file_type"]]],"own":false,"view":["a","Elixir.MojaUIDocs.Static.Page"]},"locale":"sw","bar":"<aside phx-r id=\"site-theme-bar\" aria-label=\"Mandhari inayojaribiwa\" class=\"fixed inset-x-0 bottom-4 z-50 mx-auto flex w-fit max-w-[calc(100vw-2rem)] items-center gap-2 rounded-lg border bg-popover py-1.5 ps-4 pe-1.5 text-sm text-popover-foreground shadow-lg [body:has(#theme-builder)_&]:hidden\">\n  <span class=\"truncate\">Unajaribu mandhari kwenye tovuti hii.<\/span>\n  <a phx-r href=\"/mojaui/sw/themes/?preset=\u0001\" class=\"inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5\" data-slot=\"button\" data-size=\"sm\" data-variant=\"ghost\">\n  \n    Ibadilishe\n  \n<\/a>\n  <form phx-r action=\"/mojaui/theme/stop\" method=\"post\" onsubmit=\"this.elements.to.value = location.pathname\">\n  \n  <input name=\"_csrf_token\" type=\"hidden\" hidden value=\"GS8pB1sJEQAsAlYTHXAkeC5pB2QIUU9rREkFvBHjt57Vi8gKvDB0X6-Z\">\n  \n  <input phx-r type=\"hidden\" name=\"to\" value=\"/\">\n  <button phx-r type=\"submit\" class=\"inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) bg-primary text-primary-foreground hover:bg-primary/90 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5\" data-slot=\"button\" data-variant=\"default\" data-size=\"sm\">\n  Rudi kwenye kawaida\n<\/button>\n\n<\/form>\n<\/aside>","shared":[],"recorded":[["Elixir.MojaUIDocs.Examples","for_component/1",["file_type"],["l",["m",["a","module"],["a","Elixir.MojaUI.Examples.FileType.Basic"],["a","name"],"basic",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.FileType.List"],["a","name"],"list",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.FileType.Looks"],["a","name"],"looks",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.FileType.Rtl"],["a","name"],"rtl",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.FileType.Unknown"],["a","name"],"unknown",["a","source"],""]]]]}</script></body>
 </html>

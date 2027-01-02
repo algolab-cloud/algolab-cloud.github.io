@@ -1,0 +1,23 @@
+package main
+
+import (
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+templ scrollAreaChat() {
+	<div id="example" class="w-full max-w-sm rounded-xl border">
+		<p class="border-b px-4 py-3 text-sm font-medium">Call notes</p>
+		@ui.ScrollArea(ui.ScrollAreaProps{ID: "example-notes", Label: "Call notes", Class: "h-64"}) {
+			<ul class="grid gap-3 p-4 text-sm">
+				for n := 1; n <= 14; n++ {
+					<li class="flex justify-between gap-4">
+						<span>Asked about the delivery day</span>
+						<span class="text-muted-foreground tabular-nums">{ strconv.Itoa(n) }</span>
+					</li>
+				}
+			</ul>
+		}
+	</div>
+}

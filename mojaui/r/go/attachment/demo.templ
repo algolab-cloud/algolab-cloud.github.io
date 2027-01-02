@@ -1,0 +1,62 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ attachmentDemo() {
+	<div id="example" class="flex w-full max-w-md flex-col gap-3 p-6">
+		@ui.Attachment(ui.AttachmentProps{Class: "w-full"}) {
+			@ui.AttachmentMedia(ui.AttachmentMediaProps{}) {
+				@ui.Icon(ui.IconProps{Name: "file-text"})
+			}
+			@ui.AttachmentContent(ui.PartProps{}) {
+				@ui.AttachmentTitle(ui.PartProps{}) {
+					site-survey.pdf
+				}
+				@ui.AttachmentDescription(ui.PartProps{}) {
+					2.4 MB
+				}
+			}
+			@ui.AttachmentActions(ui.PartProps{}) {
+				@ui.AttachmentAction(ui.AttachmentActionProps{Label: "Remove site-survey.pdf"}) {
+					@ui.Icon(ui.IconProps{Name: "x"})
+				}
+			}
+		}
+		@ui.Attachment(ui.AttachmentProps{Class: "w-full"}) {
+			@ui.AttachmentMedia(ui.AttachmentMediaProps{}) {
+				@ui.Icon(ui.IconProps{Name: "image"})
+			}
+			@ui.AttachmentContent(ui.PartProps{}) {
+				@ui.AttachmentTitle(ui.PartProps{}) {
+					entrance-photo.jpg
+				}
+				@ui.AttachmentDescription(ui.PartProps{}) {
+					860 KB
+				}
+			}
+			@ui.AttachmentActions(ui.PartProps{}) {
+				@ui.AttachmentAction(ui.AttachmentActionProps{Label: "Remove entrance-photo.jpg"}) {
+					@ui.Icon(ui.IconProps{Name: "x"})
+				}
+			}
+		}
+		@ui.Attachment(ui.AttachmentProps{State: "uploading", Class: "w-full"}) {
+			@ui.AttachmentMedia(ui.AttachmentMediaProps{}) {
+				@ui.Spinner(ui.SpinnerProps{})
+			}
+			@ui.AttachmentContent(ui.PartProps{}) {
+				@ui.AttachmentTitle(ui.PartProps{}) {
+					quote-march.xlsx
+				}
+				@ui.AttachmentDescription(ui.PartProps{}) {
+					Uploading, 64%
+				}
+			}
+			@ui.AttachmentActions(ui.PartProps{}) {
+				@ui.AttachmentAction(ui.AttachmentActionProps{Label: "Cancel the upload"}) {
+					@ui.Icon(ui.IconProps{Name: "x"})
+				}
+			}
+		}
+	</div>
+}

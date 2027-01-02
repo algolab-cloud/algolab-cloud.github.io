@@ -1,0 +1,57 @@
+package main
+
+import (
+	"fmt"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+templ timeChartHover() {
+	<div id="example" class="w-full max-w-xl p-6">
+		@ui.TimeChart(ui.TimeChartProps{
+			ID:      "example-chart",
+			Animate: true,
+			Values:  "hover",
+			Hover:   "dim",
+			Title:   "Today's calls by hour",
+			XLabel:  "Hour",
+			Every:   2,
+			Series: []ui.TimeChartSeries{
+				{Name: "Staff", Color: "chart-1"},
+				{Name: "Missed", Color: "chart-2", Hatch: true},
+			},
+			Data: timeChartHoverData(),
+		})
+	</div>
+}
+
+func timeChartNums(vals ...float64) []*float64 {
+	out := make([]*float64, len(vals))
+	for i, v := range vals {
+		out[i] = new(v)
+	}
+	return out
+}
+
+func timeChartHoverData() []ui.TimeChartColumn {
+	rows := [][3]int{
+		{2, 1, 8},
+		{5, 0, 9},
+		{9, 2, 10},
+		{12, 3, 11},
+		{7, 1, 12},
+		{4, 0, 13},
+		{8, 2, 14},
+		{11, 1, 15},
+		{6, 1, 16},
+		{3, 0, 17},
+	}
+	out := make([]ui.TimeChartColumn, len(rows))
+	for i, r := range rows {
+		out[i] = ui.TimeChartColumn{
+			Label:  fmt.Sprintf("%02d", r[2]),
+			Values: timeChartNums(float64(r[0]), float64(r[1])),
+		}
+	}
+	return out
+}

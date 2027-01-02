@@ -1,0 +1,23 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ fieldInput() {
+	{{
+		name := ui.FieldProps{ID: "field-input-name", Name: "field-input-name", Label: "Full name"}
+		phone := ui.FieldProps{
+			ID:          "field-input-phone",
+			Name:        "field-input-phone",
+			Label:       "Phone number",
+			Description: "We send your receipt here.",
+		}
+	}}
+	<div id="example" class="grid w-full max-w-sm gap-6 p-6">
+		@ui.Field(name) {
+			@ui.Input(ui.InputProps{Control: name.Control(), Attrs: templ.Attributes{"autocomplete": "name"}})
+		}
+		@ui.Field(phone) {
+			@ui.Input(ui.InputProps{Control: phone.Control(), Type: "tel"})
+		}
+	</div>
+}

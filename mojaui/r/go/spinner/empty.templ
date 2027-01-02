@@ -1,0 +1,21 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ spinnerEmpty() {
+	<div id="example" class="w-full max-w-md">
+		@ui.Empty(ui.EmptyProps{}) {
+			@ui.EmptyHeader(ui.PartProps{}) {
+				@ui.EmptyMedia(ui.EmptyMediaProps{Variant: "icon"}) {
+					@ui.Spinner(ui.SpinnerProps{})
+				}
+				@ui.EmptyTitle(ui.PartProps{}) {
+					Preparing your report
+				}
+				@ui.EmptyDescription(ui.PartProps{}) {
+					This can take a minute. You can leave the page.
+				}
+			}
+		}
+	</div>
+}

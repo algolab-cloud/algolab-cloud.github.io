@@ -1,0 +1,40 @@
+package main
+
+import (
+	"fmt"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+templ cardLink() {
+	<div id="example" class="grid w-full max-w-2xl gap-4 sm:grid-cols-2">
+		for _, n := range []int{1042, 1043} {
+			@ui.Card(ui.CardProps{Interactive: true, Size: "sm"}) {
+				@ui.CardHeader(ui.PartProps{}) {
+					@ui.CardTitle(ui.CardTitleProps{Href: "#order-" + cardItoa(n)}) {
+						{ fmt.Sprintf("Order %v", n) }
+					}
+					@ui.CardDescription(ui.PartProps{}) {
+						Order placed and paid.
+					}
+					@ui.CardAction(ui.PartProps{}) {
+						@ui.Button(ui.ButtonProps{Size: "sm", Variant: "outline"}) {
+							Track
+						}
+					}
+				}
+			}
+		}
+	</div>
+}
+
+func cardItoa(n int) string {
+	switch n {
+	case 1042:
+		return "1042"
+	case 1043:
+		return "1043"
+	default:
+		return ""
+	}
+}

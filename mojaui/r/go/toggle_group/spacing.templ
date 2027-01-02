@@ -1,0 +1,21 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ toggleGroupSpacing() {
+	<div id="example" class="flex justify-center">
+		@ui.ToggleGroup(ui.ToggleGroupProps{
+			ID:      "example-days",
+			Type:    "multiple",
+			Variant: "outline",
+			Values:  []string{"mon", "wed"},
+			Label:   "Delivery days",
+			Class:   "gap-2 [&_button]:rounded-md! [&_button]:border!",
+			Items: []ui.ToggleGroupItem{
+				{Value: "mon", Text: "Mon"},
+				{Value: "wed", Text: "Wed"},
+				{Value: "fri", Text: "Fri"},
+			},
+		})
+	</div>
+}

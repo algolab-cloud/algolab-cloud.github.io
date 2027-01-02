@@ -1,0 +1,121 @@
+package main
+
+import (
+	"context"
+	"math"
+	"time"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+templ chartHeatmapYear() {
+	{{
+		days := chartHeatmapWeekDays(ctx)
+		start := time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC)
+		end := time.Date(2026, 12, 31, 0, 0, 0, 0, time.UTC)
+		orders := map[string]int{}
+		seriesData := make([][]any, 0, 365)
+		for d, i := start, 0; !d.After(end); d, i = d.AddDate(0, 0, 1), i+1 {
+			weekday := int(d.Weekday())
+			if weekday == 0 {
+				weekday = 7
+			}
+			val := 0
+			if weekday != 7 {
+				busy := 3.0 + float64(i)/25.0 + float64(weekday) + float64((i*7+(i/9)*3)%5)
+				val = int(math.Round(busy))
+			}
+			iso := d.Format("2006-01-02")
+			orders[iso] = val
+			seriesData = append(seriesData, []any{iso, val})
+		}
+		monday := time.Date(2025, 12, 29, 0, 0, 0, 0, time.UTC)
+		rows := make([][]any, 53)
+		for w := range 53 {
+			week := monday.AddDate(0, 0, w*7)
+			row := make([]any, 8)
+			row[0] = week.Format("2006-01-02")
+			for offset := range 7 {
+				iso := week.AddDate(0, 0, offset).Format("2006-01-02")
+				if v, ok := orders[iso]; ok {
+					row[1+offset] = v
+				}
+			}
+			rows[w] = row
+		}
+		nameMap := append([]string{days[len(days)-1]}, days[:len(days)-1]...)
+		headers := append([]string{"Week from"}, days...)
+		desc := "Orders on each day of 2026"
+		opts := map[string]any{
+			"tooltip": map[string]any{"trigger": "item"},
+			"calendar": map[string]any{
+				"range":    "2026",
+				"cellSize": []any{"auto", 15},
+				"left":     48,
+				"dayLabel": map[string]any{"nameMap": nameMap},
+			},
+			"visualMap": map[string]any{
+				"left": 48,
+				"text": []string{"Many", "Few"},
+			},
+			"series": []map[string]any{
+				{
+					"name":             "Orders",
+					"type":             "heatmap",
+					"coordinateSystem": "calendar",
+					"itemStyle":        map[string]any{"borderRadius": 3},
+					"data":             seriesData,
+				},
+			},
+		}
+	}}
+	<div id="example" class="w-full max-w-5xl p-6">
+		@ui.Card(ui.CardProps{}) {
+			@ui.CardHeader(ui.PartProps{}) {
+				@ui.CardTitle(ui.CardTitleProps{}) {
+					Heatmap of a year
+				}
+				@ui.CardDescription(ui.PartProps{}) {
+					{ desc }
+				}
+			}
+			@ui.CardContent(ui.PartProps{}) {
+				<p class="mb-2 text-xs text-muted-foreground lg:hidden">
+					The year is wider than the screen: scroll sideways.
+				</p>
+				<div
+					tabindex="0"
+					role="region"
+					aria-label="A year of orders, scrolls sideways"
+					class="overflow-x-auto"
+				>
+					<div class="mx-auto min-w-3xl">
+						@ui.Chart(ui.ChartProps{
+							ID:      "example-chart",
+							Class:   "h-44",
+							Label:   desc,
+							Headers: headers,
+							Rows:    rows,
+							Options: opts,
+						})
+					</div>
+				</div>
+			}
+			@ui.CardFooter(ui.PartProps{Class: "text-sm"}) {
+				Quiet in January, busy in December, closed on Sundays.
+			}
+		}
+	</div>
+}
+
+func chartHeatmapWeekDays(ctx context.Context) []string {
+	return []string{
+		"Mon",
+		"Tue",
+		"Wed",
+		"Thu",
+		"Fri",
+		"Sat",
+		"Sun",
+	}
+}

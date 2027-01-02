@@ -1,0 +1,114 @@
+package main
+
+import (
+	"context"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+templ chartHeatmapValues() {
+	{{
+		months := chartMonths(ctx, 6)
+		shops := []string{"North", "South", "East", "West"}
+		orders := [][]int{
+			{42, 51, 47, 63, 70, 78},
+			{31, 28, 35, 33, 41, 38},
+			{58, 62, 66, 71, 69, 84},
+			{19, 24, 22, 30, 36, 45},
+		}
+		headers := append([]string{"Shop"}, months...)
+		rows := make([][]any, len(shops))
+		data := make([]map[string]any, 0, len(shops)*len(months))
+		for s, shop := range shops {
+			row := make([]any, 1+len(months))
+			row[0] = shop
+			for m, month := range months {
+				val := orders[s][m]
+				row[1+m] = val
+				color := "var(--foreground)"
+				if val > 64 {
+					color = "white"
+				}
+				data = append(data, map[string]any{
+					"value": []any{month, shop, val},
+					"label": map[string]any{"color": color},
+				})
+			}
+			rows[s] = row
+		}
+		desc := "Orders by shop and month"
+		opts := map[string]any{
+			"tooltip":   map[string]any{"trigger": "item"},
+			"grid":      map[string]any{"left": 8, "right": 0, "top": 8, "bottom": 6},
+			"xAxis":     map[string]any{"type": "category", "data": months, "axisLine": map[string]any{"show": false}, "splitLine": map[string]any{"show": false}},
+			"yAxis":     map[string]any{"type": "category", "data": shops, "inverse": true, "axisLine": map[string]any{"show": false}, "splitLine": map[string]any{"show": false}},
+			"visualMap": map[string]any{"show": false},
+			"series": []map[string]any{
+				{
+					"name":      "Orders",
+					"type":      "heatmap",
+					"itemStyle": map[string]any{"borderRadius": 6},
+					"label":     map[string]any{"show": true, "fontWeight": 500},
+					"data":      data,
+				},
+			},
+		}
+	}}
+	@chartCard(
+		"Heatmap with the numbers",
+		desc,
+		"East sells the most, and West has more than doubled.",
+		ui.ChartProps{
+			ID:      "example-chart",
+			Class:   "h-60",
+			Label:   desc,
+			Headers: headers,
+			Rows:    rows,
+			Options: opts,
+		},
+	)
+}
+
+func chartMonths(ctx context.Context, n int) []string {
+	all := []string{
+		"Jan",
+		"Feb",
+		"Mar",
+		"Apr",
+		"May",
+		"Jun",
+		"Jul",
+		"Aug",
+		"Sep",
+		"Oct",
+		"Nov",
+		"Dec",
+	}
+	if n > len(all) {
+		n = len(all)
+	}
+	return all[:n]
+}
+
+templ chartCard(title, description, footer string, props ui.ChartProps) {
+	<div id="example" class="w-full max-w-xl p-6">
+		@ui.Card(ui.CardProps{}) {
+			@ui.CardHeader(ui.PartProps{}) {
+				@ui.CardTitle(ui.CardTitleProps{}) {
+					{ title }
+				}
+				@ui.CardDescription(ui.PartProps{}) {
+					{ description }
+				}
+			}
+			@ui.CardContent(ui.PartProps{}) {
+				@ui.Chart(props)
+			}
+			if footer != "" {
+				@ui.CardFooter(ui.PartProps{Class: "text-sm"}) {
+					{ footer }
+				}
+			}
+		}
+	</div>
+}

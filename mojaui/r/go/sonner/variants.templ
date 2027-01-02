@@ -1,0 +1,41 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openSonnerVariants() Example { return sonnerVariants{} }
+
+type sonnerVariants struct{}
+
+func (sonnerVariants) handle(e *Event) {
+	text := map[string]string{
+		"default": "Event has been created",
+		"success": "Event has been created",
+		"info":    "Be at the area 10 minutes before the event time",
+		"warning": "Event start time cannot be earlier than 8am",
+		"error":   "Event has not been created",
+	}[e.get("variant")]
+	if text != "" {
+		e.then(moja.Toast{Title: text, Variant: e.get("variant")}.Show())
+	}
+}
+
+templ (sonnerVariants) view() {
+	<div id="example" class="flex flex-wrap items-center gap-2">
+		for _, variant := range [][2]string{
+			{"default", "Default"}, {"success", "Success"}, {"info", "Info"},
+			{"warning", "Warning"}, {"error", "Error"},
+		} {
+			@ui.Button(ui.ButtonProps{
+				ID: "sonner-variant-" + variant[0], Variant: "outline",
+				Attrs: templ.Attributes{"phx-click": "show", "phx-value-variant": variant[0]},
+			}) {
+				{ variant[1] }
+			}
+		}
+	</div>
+}

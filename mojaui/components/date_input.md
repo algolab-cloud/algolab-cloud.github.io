@@ -30,10 +30,43 @@ defmodule MyAppWeb.DateInputBasic do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ dateInputBasic() {
+	<div id="example" class="grid w-full max-w-xs gap-6">
+		<div class="grid gap-2">
+			@ui.Label(ui.LabelProps{ID: "example-birth-label", For: "example-birth"}) {
+				Date of birth
+			}
+			@ui.DateInput(ui.DateInputProps{
+				Control: ui.Control{ID: "example-birth", Name: "birth", Value: "1994-03-08"},
+			})
+		</div>
+		<div class="grid gap-2">
+			@ui.Label(ui.LabelProps{ID: "example-issued-label", For: "example-issued"}) {
+				Date of issue
+			}
+			@ui.DateInput(ui.DateInputProps{
+				Control: ui.Control{ID: "example-issued", Name: "issued"},
+			})
+		</div>
+	</div>
+}
+```
+
 ## Installation
 
 ```bash
 mix moja_ui.add date_input
+```
+
+Go:
+
+```bash
+go get github.com/algolab-cloud/mojaui/go@main
 ```
 
 ## Usage
@@ -78,6 +111,24 @@ defmodule MyAppWeb.DateInputCalendar do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ dateInputCalendar() {
+	<div id="example" class="grid w-full max-w-xs gap-2">
+		@ui.Label(ui.LabelProps{ID: "example-travel-label", For: "example-travel"}) {
+			Travel date
+		}
+		@ui.DateInput(ui.DateInputProps{
+			Control:  ui.Control{ID: "example-travel", Name: "travel", Value: "2026-12-22"},
+			Calendar: true,
+		})
+	</div>
+}
+```
+
 ### Within a range
 
 Only dates within a range are accepted.
@@ -109,6 +160,29 @@ defmodule MyAppWeb.DateInputBounds do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ dateInputBounds() {
+	<div id="example" class="grid w-full max-w-xs gap-2">
+		@ui.Label(ui.LabelProps{ID: "example-delivery-label", For: "example-delivery"}) {
+			Delivery date
+		}
+		@ui.DateInput(ui.DateInputProps{
+			Control:  ui.Control{ID: "example-delivery", Name: "delivery"},
+			Min:      "2027-01-04",
+			Max:      "2027-03-31",
+			Calendar: true,
+		})
+		<p class="text-sm text-muted-foreground">
+			From 4 January to 31 March 2027.
+		</p>
+	</div>
+}
 ```
 
 ### In a form
@@ -182,6 +256,75 @@ defmodule MyAppWeb.DateInputForm do
 end
 ```
 
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openDateInputForm() Example { return &dateInputForm{} }
+
+type dateInputForm struct {
+	on    string
+	saved string
+	used  bool
+}
+
+func (d *dateInputForm) handle(e *Event) {
+	d.on = e.get("booking[on]")
+	switch e.Name {
+	case "validate":
+		d.used = moja.Used(e.Form, "booking[on]")
+	case "save":
+		d.used = true
+		if d.on != "" {
+			d.saved = d.on
+		} else {
+			d.saved = ""
+		}
+	}
+}
+
+templ (d *dateInputForm) view() {
+	{{
+		field := ui.FieldProps{
+			ID:          "booking_on",
+			Name:        "booking[on]",
+			Value:       d.on,
+			Label:       "Appointment date",
+			Description: "The day you would like to come.",
+		}
+		if d.used && d.on == "" {
+			field.Errors = []string{"can't be blank"}
+		}
+	}}
+	<div id="example" class="w-full max-w-xs">
+		<form
+			id="example-form"
+			{ moja.On("change", moja.Post("validate"))... }
+			{ moja.On("submit", moja.Post("save"))... }
+			class="grid gap-6"
+		>
+			@ui.Field(field) {
+				@ui.DateInput(ui.DateInputProps{Control: field.Control(), Calendar: true})
+			}
+			@ui.Button(ui.ButtonProps{Type: "submit", Class: "w-fit"}) {
+				Save
+			}
+			if d.saved != "" {
+				<p id="example-saved" role="status" class="text-sm font-medium">
+					Saved: <span dir="ltr">{ d.saved }</span>
+				</p>
+			}
+		</form>
+	</div>
+}
+```
+
 ### Value set by the server
 
 The server sets the date.
@@ -248,6 +391,72 @@ defmodule MyAppWeb.DateInputServerValue do
 end
 ```
 
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openDateInputServerValue() Example { return &dateInputServerValue{} }
+
+type dateInputServerValue struct {
+	value          string
+	changes, count int
+}
+
+func (d *dateInputServerValue) tick(n int) { d.count = n }
+
+func (d *dateInputServerValue) handle(e *Event) {
+	switch e.Name {
+	case "set":
+		d.value = e.get("to")
+	case "changed":
+		d.value = e.get("date")
+		d.changes++
+	}
+}
+
+templ (d *dateInputServerValue) view() {
+	<div id="example" class="flex w-full max-w-xs flex-col gap-4">
+		<form id="example-form" { moja.On("change", moja.Post("changed"))... } class="grid gap-2">
+			@ui.Label(ui.LabelProps{ID: "example-date-label", For: "example-date"}) {
+				Due date
+			}
+			@ui.DateInput(ui.DateInputProps{
+				Control:  ui.Control{ID: "example-date", Name: "date", Value: d.value},
+				Calendar: true,
+			})
+		</form>
+		<div class="flex flex-wrap gap-2">
+			@ui.Button(ui.ButtonProps{
+				Variant: "outline", Size: "sm", ID: "example-set",
+				Attrs: moja.Attrs(moja.OnClick(moja.Post("set")), templ.Attributes{"phx-value-to": "2027-02-15"}),
+			}) {
+				Set a date
+			}
+			@ui.Button(ui.ButtonProps{
+				Variant: "outline", Size: "sm", ID: "example-clear",
+				Attrs: moja.Attrs(moja.OnClick(moja.Post("set")), templ.Attributes{"phx-value-to": ""}),
+			}) {
+				Clear
+			}
+		</div>
+		<p class="text-sm text-muted-foreground">
+			Value on the server:
+			<span id="example-value" dir="ltr" class="font-medium text-foreground">{ d.value }</span>
+			<span id="example-changes" class="sr-only">{ strconv.Itoa(d.changes) }</span>
+			<span id="example-tick" class="sr-only">{ strconv.Itoa(d.count) }</span>
+		</p>
+	</div>
+}
+```
+
 ### Right to left
 
 The label starts on the right.
@@ -273,6 +482,24 @@ defmodule MyAppWeb.DateInputRtl do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ dateInputRTL() {
+	<div id="example" dir="rtl" class="grid w-full max-w-xs gap-2 p-6">
+		@ui.Label(ui.LabelProps{For: "date-input-rtl"}) {
+			Delivery date
+		}
+		@ui.DateInput(ui.DateInputProps{
+			Control: ui.Control{ID: "date-input-rtl", Name: "date", Value: "2027-03-10"},
+			Label:   "Delivery date",
+		})
+	</div>
+}
 ```
 
 ## About
@@ -332,6 +559,33 @@ the `id` you give, so a `<label for>` focuses it. Each part is named "Day",
 | `label` | `string` | `nil` | The group's name when no `<.field>` or visible label names it. Not shown. |
 | `class` | `any` | `nil` | Merged into the classes of the box. |
 | `rest` | `global` | `—` | Spread on the wrapper, except `aria-describedby` and `aria-invalid`. |
+
+## API Reference (Go)
+
+### `ui.DateInput`
+
+`DateInput(p DateInputProps)`
+
+DateInput is a date field made of spin-button parts for day, month and year.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `Control.ID` | `string` | Control.ID is the id of the first part, so a Label's For focuses it. |
+| `Control.Name` | `string` | The name of the field in the form. |
+| `Control.Value` | `string` | The value it shows. |
+| `Control.DescribedBy` | `string` | DescribedBy holds the ids of the description and of the error. |
+| `Control.Invalid` | `bool` | Whether the value is wrong. |
+| `Control.Disabled` | `bool` | Whether it is switched off. |
+| `Min` | `string` | Min and Max bound the date ("YYYY-MM-DD"). |
+| `Max` | `string` | The latest date. |
+| `Order` | `string` | Order sets the part order: "dmy", "mdy" or "ymd". Empty follows the locale. |
+| `Calendar` | `bool` | Calendar adds a button beside the parts that opens a calendar popover. |
+| `Caption` | `string` | Caption is the calendar's caption: "dropdown" (default) or "label". |
+| `Size` | `string` | default (h-9) or sm (h-8). |
+| `Required` | `bool` |  |
+| `Label` | `string` | Label is the group's name when no Field or visible Label names it. |
+| `Class` | `string` | Class goes to the box, Attrs to the wrapper (except aria-describedby and aria-invalid). |
+| `Attrs` | `templ.Attributes` | More attributes of the element, such as `hx-get`. |
 
 ## Keyboard
 

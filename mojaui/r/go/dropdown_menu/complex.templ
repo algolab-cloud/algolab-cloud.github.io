@@ -1,0 +1,56 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ dropdownMenuComplex() {
+	<div id="example" class="flex justify-center p-6">
+		@ui.DropdownMenu(ui.DropdownMenuProps{ID: "menu-complex"}) {
+			@ui.DropdownMenuTrigger(ui.DropdownMenuTriggerProps{}) {
+				@ui.Button(ui.ButtonProps{Variant: "outline"}) {
+					Conversation
+				}
+			}
+			@ui.DropdownMenuContent(ui.DropdownMenuContentProps{Align: "start", Class: "w-56"}) {
+				@ui.DropdownMenuGroup(ui.PartProps{}) {
+					@ui.DropdownMenuLabel(ui.DropdownMenuLabelProps{}) {
+						This conversation
+					}
+					@ui.DropdownMenuItem(ui.DropdownMenuItemProps{}) {
+						@ui.Icon(ui.IconProps{Name: "user"})
+						Assign to me
+						@ui.DropdownMenuShortcut(ui.PartProps{}) {
+							⌘A
+						}
+					}
+					@ui.DropdownMenuItem(ui.DropdownMenuItemProps{}) {
+						@ui.Icon(ui.IconProps{Name: "mail"})
+						Mark as unread
+					}
+					@ui.DropdownMenuSub(ui.PartProps{}) {
+						@ui.DropdownMenuSubTrigger(ui.DropdownMenuSubTriggerProps{}) {
+							@ui.Icon(ui.IconProps{Name: "users"})
+							Hand to a team
+						}
+						@ui.DropdownMenuSubContent(ui.DropdownMenuSubContentProps{Class: "w-40"}) {
+							@ui.DropdownMenuItem(ui.DropdownMenuItemProps{}) {
+								Sales
+							}
+							@ui.DropdownMenuItem(ui.DropdownMenuItemProps{}) {
+								Support
+							}
+						}
+					}
+				}
+				@ui.DropdownMenuSeparator(ui.PartProps{})
+				@ui.DropdownMenuItem(ui.DropdownMenuItemProps{Disabled: true}) {
+					@ui.Icon(ui.IconProps{Name: "download"})
+					Export
+				}
+				@ui.DropdownMenuItem(ui.DropdownMenuItemProps{Variant: "destructive"}) {
+					@ui.Icon(ui.IconProps{Name: "circle-x"})
+					Delete
+				}
+			}
+		}
+	</div>
+}

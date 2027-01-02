@@ -1,0 +1,19 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ fieldSelect() {
+	{{ department := ui.FieldProps{ID: "field-select", Name: "field-select", Label: "Department"} }}
+	<div id="example" class="grid w-full max-w-sm gap-6 p-6">
+		@ui.Field(department) {
+			@ui.Select(ui.SelectProps{
+				Control:     department.Control(),
+				Placeholder: "Choose one",
+				Options: []ui.SelectOption{
+					{Label: "Sales", Value: "sales"},
+					{Label: "Support", Value: "support"},
+				},
+			})
+		}
+	</div>
+}

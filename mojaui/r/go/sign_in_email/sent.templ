@@ -1,0 +1,28 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openSignInEmailSent() Example { return &signInEmailSent{} }
+
+type signInEmailSent struct{}
+
+func (s *signInEmailSent) handle(*Event) {}
+
+templ (s *signInEmailSent) view() {
+	<div id="example" class="w-full">
+		@ui.SignInEmail(ui.SignInEmailProps{
+			ID:       "example-block",
+			FormName: "sent",
+			Email:    ui.SignInSimpleField{Value: "asha@example.com"},
+			Step:     "sent",
+			OnSubmit: moja.Post("send"),
+			OnResend: moja.Post("send_again"),
+			OnBack:   moja.Post("back"),
+		})
+	</div>
+}

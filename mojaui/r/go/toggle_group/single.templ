@@ -1,0 +1,66 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openToggleGroupSingle() Example { return &toggleGroupSingle{value: "week"} }
+
+type toggleGroupSingle struct {
+	value          string
+	changes, count int
+}
+
+func (t *toggleGroupSingle) tick(n int) { t.count = n }
+
+func (t *toggleGroupSingle) handle(e *Event) {
+	switch e.Name {
+	case "set":
+		t.value = e.get("period")
+	case "changed":
+		t.value = e.get("value")
+		t.changes++
+	}
+}
+
+templ (t *toggleGroupSingle) view() {
+	<div id="example" class="flex flex-col items-start gap-4">
+		@ui.ToggleGroup(ui.ToggleGroupProps{
+			ID:       "toggle-group-single",
+			Type:     "single",
+			Value:    t.value,
+			OnChange: moja.Post("changed"),
+			Label:    "Period",
+			Items: []ui.ToggleGroupItem{
+				{Value: "day", Text: "Day"},
+				{Value: "week", Text: "Week"},
+				{Value: "month", Text: "Month"},
+			},
+		})
+		<div class="flex flex-wrap gap-2">
+			@ui.Button(ui.ButtonProps{
+				ID: "toggle-group-single-set-month", Variant: "outline", Size: "sm",
+				Attrs: moja.Attrs(moja.OnClick(moja.Post("set")), templ.Attributes{"phx-value-period": "month"}),
+			}) {
+				Choose month
+			}
+			@ui.Button(ui.ButtonProps{
+				ID: "toggle-group-single-clear", Variant: "outline", Size: "sm",
+				Attrs: moja.Attrs(moja.OnClick(moja.Post("set")), templ.Attributes{"phx-value-period": ""}),
+			}) {
+				Clear
+			}
+		</div>
+		<p class="text-sm text-muted-foreground">
+			Value on the server:
+			<span id="toggle-group-single-value" class="font-medium text-foreground">{ t.value }</span>
+			<span id="toggle-group-single-changes" class="sr-only">{ strconv.Itoa(t.changes) }</span>
+			<span id="toggle-group-single-tick" class="sr-only">{ strconv.Itoa(t.count) }</span>
+		</p>
+	</div>
+}

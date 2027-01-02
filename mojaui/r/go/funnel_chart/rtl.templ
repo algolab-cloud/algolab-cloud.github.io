@@ -1,0 +1,17 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ funnelChartRTL() {
+	<div id="example" dir="rtl" class="w-full max-w-xl p-6">
+		@ui.FunnelChart(ui.FunnelChartProps{
+			ID:    "funnel-rtl",
+			Label: "Sign ups",
+			Stages: []ui.FunnelChartStage{
+				{Label: "Visited", Value: new(800.0)},
+				{Label: "Started", Value: new(420.0)},
+				{Label: "Finished", Value: new(260.0)},
+			},
+		})
+	</div>
+}

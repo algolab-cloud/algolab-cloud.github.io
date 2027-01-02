@@ -35,10 +35,55 @@ defmodule MyAppWeb.MarkerStatus do
 end
 ```
 
+```templ
+package main
+
+import (
+	"fmt"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+templ markerStatus() {
+	<div id="example" class="flex w-full max-w-lg flex-col gap-4 p-6">
+		@ui.Marker(ui.MarkerProps{Attrs: templ.Attributes{"role": "status"}}) {
+			@ui.MarkerIcon(ui.PartProps{}) {
+				@ui.Icon(ui.IconProps{Name: "loader-circle", Class: "animate-spin motion-reduce:animate-none"})
+			}
+			@ui.MarkerContent(ui.MarkerContentProps{}) {
+				Searching the notes…
+			}
+		}
+		@ui.Marker(ui.MarkerProps{}) {
+			@ui.MarkerIcon(ui.PartProps{}) {
+				@ui.Icon(ui.IconProps{Name: "check"})
+			}
+			@ui.MarkerContent(ui.MarkerContentProps{}) {
+				{ fmt.Sprintf("Notes found · %v matches", 3) }
+			}
+		}
+		@ui.Marker(ui.MarkerProps{Href: "#results"}) {
+			@ui.MarkerIcon(ui.PartProps{}) {
+				@ui.Icon(ui.IconProps{Name: "chevron-right", Class: "rtl:-scale-x-100"})
+			}
+			@ui.MarkerContent(ui.MarkerContentProps{}) {
+				Show all results
+			}
+		}
+	</div>
+}
+```
+
 ## Installation
 
 ```bash
 mix moja_ui.add marker
+```
+
+Go:
+
+```bash
+go get github.com/algolab-cloud/mojaui/go@main
 ```
 
 ## Usage
@@ -122,6 +167,60 @@ defmodule MyAppWeb.MarkerShimmer do
 end
 ```
 
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openMarkerShimmer() Example { return &markerShimmer{working: true} }
+
+type markerShimmer struct {
+	working bool
+}
+
+func (m *markerShimmer) handle(e *Event) {
+	if e.Name == "toggle" {
+		m.working = !m.working
+	}
+}
+
+templ (m *markerShimmer) view() {
+	<div id="example" class="flex w-full max-w-lg flex-col items-start gap-4 p-6">
+		@ui.Marker(ui.MarkerProps{Attrs: templ.Attributes{"role": "status"}}) {
+			if !m.working {
+				@ui.MarkerIcon(ui.PartProps{}) {
+					@ui.Icon(ui.IconProps{Name: "check"})
+				}
+			}
+			@ui.MarkerContent(ui.MarkerContentProps{Shimmer: m.working}) {
+				if m.working {
+					Reading 12 invoices…
+				} else {
+					12 invoices read
+				}
+			}
+		}
+		@ui.Button(ui.ButtonProps{
+			ID:      "example-toggle",
+			Variant: "outline",
+			Size:    "sm",
+			Attrs:   moja.OnClick(moja.Post("toggle")),
+		}) {
+			if m.working {
+				Finish
+			} else {
+				Start again
+			}
+		}
+	</div>
+}
+```
+
 ### Variants
 
 Default, separator and border.
@@ -151,6 +250,32 @@ defmodule MyAppWeb.MarkerVariants do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ markerVariants() {
+	<div id="example" class="flex w-full max-w-md flex-col gap-4">
+		@ui.Marker(ui.MarkerProps{}) {
+			@ui.MarkerContent(ui.MarkerContentProps{}) {
+				A quiet note
+			}
+		}
+		@ui.Marker(ui.MarkerProps{Variant: "separator"}) {
+			@ui.MarkerContent(ui.MarkerContentProps{}) {
+				A separator
+			}
+		}
+		@ui.Marker(ui.MarkerProps{Variant: "border"}) {
+			@ui.MarkerContent(ui.MarkerContentProps{}) {
+				A row with a line under it
+			}
+		}
+	</div>
+}
+```
+
 ### Separator and border
 
 A label between two lines marks a new day or a new part.
@@ -178,6 +303,32 @@ defmodule MyAppWeb.MarkerSeparator do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ markerSeparator() {
+	<div id="example" class="flex w-full max-w-lg flex-col gap-6 p-6">
+		@ui.Marker(ui.MarkerProps{Variant: "separator"}) {
+			@ui.MarkerContent(ui.MarkerContentProps{}) {
+				Today
+			}
+		}
+		@ui.Marker(ui.MarkerProps{Variant: "separator"}) {
+			@ui.MarkerContent(ui.MarkerContentProps{}) {
+				Unread
+			}
+		}
+		@ui.Marker(ui.MarkerProps{Variant: "border"}) {
+			@ui.MarkerContent(ui.MarkerContentProps{}) {
+				Session ended
+			}
+		}
+	</div>
+}
 ```
 
 ### Border
@@ -211,6 +362,35 @@ defmodule MyAppWeb.MarkerBorder do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ markerBorder() {
+	<div id="example" class="flex w-full max-w-md flex-col gap-3">
+		@ui.Marker(ui.MarkerProps{Variant: "border"}) {
+			@ui.MarkerIcon(ui.PartProps{}) {
+				@ui.Icon(ui.IconProps{Name: "calendar"})
+			}
+			@ui.MarkerContent(ui.MarkerContentProps{}) {
+				Monday
+			}
+		}
+		<p class="text-sm">Order placed and paid.</p>
+		@ui.Marker(ui.MarkerProps{Variant: "border"}) {
+			@ui.MarkerIcon(ui.PartProps{}) {
+				@ui.Icon(ui.IconProps{Name: "calendar"})
+			}
+			@ui.MarkerContent(ui.MarkerContentProps{}) {
+				Tuesday
+			}
+		}
+		<p class="text-sm">Parcel handed to the driver.</p>
+	</div>
+}
+```
+
 ### With icon
 
 An icon says what happened. It is decoration, so the words carry the meaning.
@@ -240,6 +420,34 @@ defmodule MyAppWeb.MarkerWithIcon do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ markerWithIcon() {
+	{{
+		rows := []struct{ name, text string }{
+			{"user", "The chat was given to the front desk"},
+			{"file-text", "A receipt was attached"},
+			{"circle-check", "The request was closed"},
+		}
+	}}
+	<div id="example" class="flex w-full max-w-md flex-col gap-3">
+		for _, r := range rows {
+			@ui.Marker(ui.MarkerProps{}) {
+				@ui.MarkerIcon(ui.PartProps{}) {
+					@ui.Icon(ui.IconProps{Name: r.name})
+				}
+				@ui.MarkerContent(ui.MarkerContentProps{}) {
+					{ r.text }
+				}
+			}
+		}
+	</div>
+}
 ```
 
 ### Links and buttons
@@ -284,6 +492,58 @@ defmodule MyAppWeb.MarkerLinksButtons do
 end
 ```
 
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openMarkerLinksButtons() Example { return &markerLinksButtons{} }
+
+type markerLinksButtons struct {
+	shown bool
+}
+
+func (m *markerLinksButtons) handle(e *Event) {
+	if e.Name == "toggle" {
+		m.shown = !m.shown
+	}
+}
+
+templ (m *markerLinksButtons) view() {
+	<div id="example" class="flex w-full max-w-md flex-col gap-3">
+		@ui.Marker(ui.MarkerProps{Href: "#history"}) {
+			@ui.MarkerIcon(ui.PartProps{}) {
+				@ui.Icon(ui.IconProps{Name: "external-link"})
+			}
+			@ui.MarkerContent(ui.MarkerContentProps{}) {
+				Open the full history
+			}
+		}
+		@ui.Marker(ui.MarkerProps{
+			Type:  "button",
+			Attrs: moja.Attrs(moja.OnClick(moja.Post("toggle")), templ.Attributes{"aria-expanded": strconv.FormatBool(m.shown)}),
+		}) {
+			@ui.MarkerIcon(ui.PartProps{}) {
+				@ui.Icon(ui.IconProps{Name: "info"})
+			}
+			@ui.MarkerContent(ui.MarkerContentProps{}) {
+				What changed?
+			}
+		}
+		if m.shown {
+			<p class="text-sm">The delivery day moved to Friday.</p>
+		}
+	</div>
+}
+```
+
 ### Right to left
 
 The icon starts at the right.
@@ -310,6 +570,30 @@ defmodule MyAppWeb.MarkerRtl do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ markerRTL() {
+	<div id="example" dir="rtl" lang="ar" class="flex w-full max-w-md flex-col gap-3">
+		@ui.Marker(ui.MarkerProps{Variant: "separator"}) {
+			@ui.MarkerContent(ui.MarkerContentProps{}) {
+				اليوم
+			}
+		}
+		@ui.Marker(ui.MarkerProps{}) {
+			@ui.MarkerIcon(ui.PartProps{}) {
+				@ui.Icon(ui.IconProps{Name: "check"})
+			}
+			@ui.MarkerContent(ui.MarkerContentProps{}) {
+				تم تسليم الطلب
+			}
+		}
+	</div>
+}
 ```
 
 ## About
@@ -378,6 +662,47 @@ Links inside `marker_content` are underlined.
 | Slot | Attributes | Description |
 | --- | --- | --- |
 | `inner_block` (Required) |  | The marker text. |
+
+## API Reference (Go)
+
+### `ui.Marker`
+
+`Marker(p MarkerProps)`
+
+Marker renders a separator or status line inside a conversation or timeline.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `ID` | `string` | The id of the element. |
+| `Variant` | `string` | default, separator (content centred between two hairlines) or border (a bottom hairline under the row). |
+| `Href` | `string` | Href renders the marker as a link. |
+| `Patch` | `string` | Patch renders the marker as an htmx patch link. |
+| `Type` | `string` | Type renders the marker as a button: button, submit or reset. |
+| `Class` | `string` | More classes. They win over its own. |
+| `Attrs` | `templ.Attributes` | More attributes of the element, such as `hx-get`. |
+
+### `ui.MarkerIcon`
+
+`MarkerIcon(p PartProps)`
+
+MarkerIcon renders a decorative icon at the start of a Marker.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `Class` | `string` | More classes. They win over its own. |
+| `Attrs` | `templ.Attributes` | More attributes of the element, such as `hx-get`. |
+
+### `ui.MarkerContent`
+
+`MarkerContent(p MarkerContentProps)`
+
+MarkerContent renders the text of a Marker.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `Shimmer` | `bool` | Shimmer passes a calm shine over the text while work is in progress. |
+| `Class` | `string` | More classes. They win over its own. |
+| `Attrs` | `templ.Attributes` | More attributes of the element, such as `hx-get`. |
 
 ## Keyboard
 

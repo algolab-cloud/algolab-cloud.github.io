@@ -1,0 +1,41 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"fmt"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openSonnerAction() Example { return &sonnerAction{} }
+
+type sonnerAction struct{ archived, undone int }
+
+func (s *sonnerAction) handle(e *Event) {
+	switch e.Name {
+	case "archive":
+		s.archived++
+		e.then(moja.Toast{
+			Title: "Message archived", Action: "Undo", ActionPost: "undo", ActionTarget: "#example",
+		}.Show())
+	case "undo":
+		s.archived = max(s.archived-1, 0)
+		s.undone++
+	}
+}
+
+templ (s *sonnerAction) view() {
+	<div id="example" class="flex flex-col items-start gap-3">
+		@ui.Button(ui.ButtonProps{ID: "sonner-archive", Variant: "outline", Attrs: moja.OnClick(moja.Post("archive"))}) {
+			Archive message
+		}
+		<p id="sonner-archived" class="text-sm text-muted-foreground">
+			{ fmt.Sprintf("Archived: %v", s.archived) }
+		</p>
+		<p id="sonner-undone" class="text-sm text-muted-foreground">
+			{ fmt.Sprintf("Undone: %v", s.undone) }
+		</p>
+	</div>
+}

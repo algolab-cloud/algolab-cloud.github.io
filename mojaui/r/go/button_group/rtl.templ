@@ -1,0 +1,19 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ buttonGroupRTL() {
+	<div id="example" dir="rtl" class="flex justify-center p-6">
+		@ui.ButtonGroup(ui.ButtonGroupProps{Label: "Message actions"}) {
+			@ui.Button(ui.ButtonProps{Variant: "outline"}) {
+				Reply
+			}
+			@ui.Button(ui.ButtonProps{Variant: "outline"}) {
+				Forward
+			}
+			@ui.Button(ui.ButtonProps{Variant: "outline"}) {
+				Delete
+			}
+		}
+	</div>
+}

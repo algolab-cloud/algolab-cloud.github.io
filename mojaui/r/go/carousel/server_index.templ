@@ -1,0 +1,50 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"fmt"
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openCarouselServerIndex() Example { return &carouselServerIndex{} }
+
+type carouselServerIndex struct{ index, changes int }
+
+func (c *carouselServerIndex) handle(e *Event) {
+	if e.Name == "moved" {
+		c.index = e.int("value")
+		c.changes++
+	}
+}
+
+templ (c *carouselServerIndex) view() {
+	<div id="example" class="flex w-full min-w-0 flex-col items-center gap-4 p-6 px-16">
+		@ui.Carousel(ui.CarouselProps{
+			ID:       "carousel-server",
+			Label:    "Reports",
+			Class:    "w-full min-w-0 max-w-xs",
+			OnChange: moja.Post("moved"),
+		}) {
+			@ui.CarouselContent(ui.PartProps{}) {
+				for n := 1; n <= 5; n++ {
+					@ui.CarouselItem(ui.CarouselItemProps{}) {
+						<div class="p-1">
+							<div class="flex aspect-square items-center justify-center rounded-xl border bg-card p-6 text-card-foreground shadow-sm">
+								<span class="text-4xl font-semibold">{ strconv.Itoa(n) }</span>
+							</div>
+						</div>
+					}
+				}
+			}
+			@ui.CarouselPrevious(ui.CarouselNavProps{})
+			@ui.CarouselNext(ui.CarouselNavProps{})
+		}
+		<p id="carousel-server-index" class="text-sm text-muted-foreground">
+			{ fmt.Sprintf("Slide %v, %v updates", c.index, c.changes) }
+		</p>
+	</div>
+}

@@ -1,0 +1,19 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ selectRTL() {
+	<div id="example" dir="rtl" lang="ar">
+		@ui.Select(ui.SelectProps{
+			Control:     ui.Control{ID: "example-city", Name: "city_ar"},
+			Label:       "المدينة",
+			Placeholder: "اختر المدينة",
+			Options: []ui.SelectOption{
+				{Label: "دار السلام", Value: "dar"},
+				{Label: "أروشا", Value: "arusha"},
+				{Label: "دودوما", Value: "dodoma"},
+			},
+			Class: "w-48",
+		})
+	</div>
+}

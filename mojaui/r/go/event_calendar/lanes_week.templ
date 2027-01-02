@@ -1,0 +1,110 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"context"
+	"time"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openEventCalendarLanesWeek() Example {
+	return &eventCalendarLanesWeek{date: ecDay(2027, 3, 10), shown: "week"}
+}
+
+func ecDay(y int, m time.Month, d int) time.Time {
+	return time.Date(y, m, d, 0, 0, 0, 0, time.UTC)
+}
+
+type eventCalendarLanesWeek struct {
+	events []ui.EventCalendarEvent
+	date   time.Time
+	shown  string
+}
+
+func (l *eventCalendarLanesWeek) handle(e *Event) {
+	if l.events == nil {
+		l.events = ecLanesWeekEvents(e.ctx)
+	}
+	switch e.Name {
+	case "show":
+		l.date = ecParseDateOr(e.get("date"), l.date)
+		if v := e.get("view"); v != "" {
+			l.shown = v
+		}
+	case "move":
+		l.events = ui.EventCalendarMove(l.events, e.Form, false)
+	}
+}
+
+func (l *eventCalendarLanesWeek) view() templ.Component { return eventCalendarLanesWeekView(l) }
+
+func ecDT(y int, m time.Month, d, hh, mm int) time.Time {
+	return time.Date(y, m, d, hh, mm, 0, 0, time.UTC)
+}
+
+func ecParseDateOr(s string, fallback time.Time) time.Time {
+	if len(s) >= 10 {
+		if t, err := time.Parse("2006-01-02", s[:10]); err == nil {
+			return t
+		}
+	}
+	return fallback
+}
+
+func ecLanesWeekEvents(ctx context.Context) []ui.EventCalendarEvent {
+	return []ui.EventCalendarEvent{
+		{Value: "visit", Label: "Visit the north farm", Lane: "van", Tone: "chart-3", Start: ecDT(2027, 3, 8, 9, 0), End: ecDT(2027, 3, 8, 12, 0)},
+		{
+			Value: "delivery", Label: "Seed delivery", Lane: "lorry", Tone: "chart-1",
+			Start: ecDT(2027, 3, 8, 8, 0), End: ecDT(2027, 3, 8, 10, 0),
+			Repeat: &moja.RepeatRule[ui.EventCalendarEvent]{
+				Every:    "week",
+				Weekdays: []time.Weekday{time.Monday, time.Wednesday},
+			},
+		},
+		{Value: "service", Label: "In for repair", Lane: "van", Tone: "muted", Start: ecDay(2027, 3, 10), End: ecDay(2027, 3, 11), AllDay: true},
+	}
+}
+
+templ eventCalendarLanesWeekSlot(car ui.EventCalendarLane) {
+	{{ dot, _ := car.Extra.(string) }}
+	<span class="flex min-w-0 items-center gap-1.5 text-xs">
+		<span aria-hidden="true" class={ moja.CN("size-2 shrink-0 rounded-full", dot) }></span>
+		<span class="truncate">{ car.Label }</span>
+	</span>
+}
+
+templ eventCalendarLanesWeekView(l *eventCalendarLanesWeek) {
+	{{
+		if l.events == nil {
+			l.events = ecLanesWeekEvents(ctx)
+		}
+	}}
+	<div id="example" class="w-full">
+		@ui.EventCalendar(ui.EventCalendarProps{
+			ID:     "diary-lanes-week",
+			Label:  "Vehicles",
+			Events: l.events,
+			Lanes: []ui.EventCalendarLane{
+				{Value: "van", Label: "Van", Extra: "bg-chart-3"},
+				{Value: "lorry", Label: "Lorry", Extra: "bg-chart-1"},
+			},
+			LaneWidth:    112,
+			Date:         l.date,
+			View:         l.shown,
+			Views:        []string{"day", "week"},
+			LanesIn:      []string{"day", "week"},
+			HideWeekends: true,
+			FirstHour:    new(6),
+			LastHour:     18,
+			ScrollTo:     new(7),
+			Now:          ecDT(2027, 3, 10, 10, 20),
+			OnNavigate:   moja.Post("show"),
+			OnMove:       moja.Post("move"),
+			LaneSlot:     eventCalendarLanesWeekSlot,
+		})
+	</div>
+}

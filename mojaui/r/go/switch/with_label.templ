@@ -1,0 +1,28 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ switchWithLabel() {
+	<div id="example" class="grid w-full max-w-sm gap-6">
+		<div class="flex items-center gap-3">
+			@ui.Switch(ui.SwitchProps{Control: ui.Control{ID: "example-airplane", Name: "airplane"}})
+			@ui.Label(ui.LabelProps{For: "example-airplane"}) {
+				Airplane mode
+			}
+		</div>
+		<div class="flex items-center justify-between gap-4 rounded-lg border p-4">
+			<div class="grid gap-1.5">
+				@ui.Label(ui.LabelProps{For: "example-emails"}) {
+					Marketing emails
+				}
+				<p id="example-emails-description" class="text-sm text-muted-foreground">
+					Receive news about new features.
+				</p>
+			</div>
+			@ui.Switch(ui.SwitchProps{
+				Control: ui.Control{ID: "example-emails", Name: "emails", DescribedBy: "example-emails-description"},
+				Checked: true,
+			})
+		</div>
+	</div>
+}

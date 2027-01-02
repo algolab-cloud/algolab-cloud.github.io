@@ -1,0 +1,33 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openCalendarBasic() Example { return &calendarBasic{value: "2026-10-16"} }
+
+type calendarBasic struct{ value string }
+
+func (c *calendarBasic) handle(e *Event) {
+	if e.Name == "changed" {
+		c.value = e.get("value")
+	}
+}
+
+templ (c *calendarBasic) view() {
+	<div id="example" class="flex flex-col items-start gap-4 p-6">
+		@ui.Calendar(ui.CalendarProps{
+			ID:       "calendar-basic",
+			Value:    c.value,
+			OnChange: moja.Post("changed"),
+			Class:    "rounded-md border shadow-sm",
+		})
+		<p class="text-sm text-muted-foreground">
+			Due date:
+			<span id="calendar-basic-value" class="font-medium text-foreground">{ c.value }</span>
+		</p>
+	</div>
+}

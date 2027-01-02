@@ -67,10 +67,88 @@ defmodule MyAppWeb.PromptInputDemo do
 end
 ```
 
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"fmt"
+	"strconv"
+	"time"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openPromptInputDemo() Example { return &promptInputDemo{} }
+
+type promptInputDemo struct {
+	busy bool
+	turn int
+	said string
+	web  bool
+}
+
+func (d *promptInputDemo) handle(e *Event) {
+	switch e.Name {
+	case "ask":
+		d.turn++
+		d.busy = true
+		d.said = fmt.Sprintf("Sent: %v", e.get("prompt"))
+		e.after(4000*time.Millisecond, "answered", map[string]any{"turn": d.turn})
+	case "answered":
+		if d.busy && e.int("turn") == d.turn {
+			d.busy = false
+			d.said = "The answer is ready."
+		}
+	case "web":
+		d.web = !d.web
+	case "stop":
+		d.busy = false
+		d.said = "The answer was stopped."
+	}
+}
+
+templ (d *promptInputDemo) view() {
+	<div id="example" class="grid w-full max-w-lg gap-3">
+		@ui.PromptInput(ui.PromptInputProps{
+			Control:     ui.Control{ID: "example-ask"},
+			OnSubmit:    moja.Post("ask"),
+			OnStop:      moja.Post("stop"),
+			Busy:        d.busy,
+			Placeholder: "Ask for a report, a letter, a list…",
+			Tools:       promptInputDemoTools(d.web),
+		})
+		<p role="status" class="min-h-5 text-sm wrap-break-word text-muted-foreground">{ d.said }</p>
+	</div>
+}
+
+templ promptInputDemoTools(web bool) {
+	@ui.InputGroupButton(ui.InputGroupButtonProps{
+		Size:  "sm",
+		Class: "aria-pressed:bg-accent aria-pressed:text-accent-foreground",
+		Attrs: moja.Attrs(
+			templ.Attributes{"aria-pressed": strconv.FormatBool(web)},
+			moja.OnClick(moja.Post("web")),
+		),
+	}) {
+		@ui.Icon(ui.IconProps{Name: "globe"})
+		Search the web
+	}
+}
+```
+
 ## Installation
 
 ```bash
 mix moja_ui.add prompt_input
+```
+
+Go:
+
+```bash
+go get github.com/algolab-cloud/mojaui/go@main
 ```
 
 ## Usage
@@ -235,6 +313,152 @@ defmodule MyAppWeb.PromptInputFiles do
 end
 ```
 
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"strings"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openPromptInputFiles() Example {
+	return &promptInputFiles{
+		files: moja.NewUpload(moja.UploadOptions{
+			Name:        "files",
+			Accept:      []string{".png", ".jpg", ".jpeg", ".txt", ".pdf"},
+			MaxEntries:  3,
+			MaxFileSize: 200_000,
+			Auto:        true,
+		}),
+	}
+}
+
+type promptInputFiles struct {
+	files *moja.Upload
+	sent  string
+}
+
+func (p *promptInputFiles) uploads() []*moja.Upload { return []*moja.Upload{p.files} }
+
+func (p *promptInputFiles) handle(e *Event) {
+	switch e.Name {
+	case "remove":
+		p.files.Cancel(e.get("ref"))
+	case "ask":
+		var names []string
+		for _, f := range p.files.Files() {
+			names = append(names, f.Name)
+		}
+		p.files.Close()
+		if len(names) == 0 {
+			p.sent = "Sent without files."
+		} else {
+			p.sent = fmt.Sprintf("Sent with %v.", strings.Join(names, ", "))
+		}
+	}
+}
+
+templ (p *promptInputFiles) view() {
+	{{
+		var header templ.Component
+		if len(p.files.Entries) > 0 {
+			header = promptInputFilesHeader(p.files.Entries)
+		}
+	}}
+	<div id="example" class="grid w-full max-w-lg gap-3">
+		@ui.PromptInput(ui.PromptInputProps{
+			Control:    ui.Control{ID: "example-ask"},
+			OnSubmit:   moja.Post("ask"),
+			OnChange:   moja.Post("change"),
+			AllowEmpty: len(p.files.Entries) > 0,
+			Header:     header,
+			Tools:      promptInputFilesTools(p.files),
+			Attrs:      templ.Attributes{"phx-drop-target": p.files.ID},
+		})
+		<p role="status" class="min-h-5 text-sm wrap-break-word text-muted-foreground">
+			if p.files.Err() != nil {
+				Three files at most.
+			} else {
+				{ p.sent }
+			}
+		</p>
+	</div>
+}
+
+func promptInputFileState(e *moja.UploadEntry) string {
+	switch {
+	case e.Err != nil:
+		return "error"
+	case e.Done:
+		return "done"
+	default:
+		return "uploading"
+	}
+}
+
+func promptInputFileNote(ctx context.Context, e *moja.UploadEntry) string {
+	switch {
+	case errors.Is(e.Err, moja.ErrTooLarge):
+		return "The file is larger than 200 KB"
+	case e.Err != nil:
+		return "This kind of file is not allowed"
+	case e.Done:
+		return "Ready"
+	default:
+		return fmt.Sprintf("%d%%", e.Progress())
+	}
+}
+
+templ promptInputFilesHeader(entries []*moja.UploadEntry) {
+	for _, entry := range entries {
+		@ui.Attachment(ui.AttachmentProps{
+			ID:    "example-file-" + entry.Ref,
+			Size:  "xs",
+			State: promptInputFileState(entry),
+		}) {
+			@ui.AttachmentMedia(ui.AttachmentMediaProps{}) {
+				@ui.Icon(ui.IconProps{Name: "file-text"})
+			}
+			@ui.AttachmentContent(ui.PartProps{}) {
+				@ui.AttachmentTitle(ui.PartProps{}) {
+					{ entry.Name }
+				}
+				@ui.AttachmentDescription(ui.PartProps{}) {
+					{ promptInputFileNote(ctx, entry) }
+				}
+			}
+			@ui.AttachmentActions(ui.PartProps{}) {
+				@ui.AttachmentAction(ui.AttachmentActionProps{
+					Label: fmt.Sprintf("Remove %v", entry.Name),
+					Attrs: moja.Attrs(moja.OnClick(moja.Post("remove")), templ.Attributes{"phx-value-ref": entry.Ref}),
+				}) {
+					@ui.Icon(ui.IconProps{Name: "x"})
+				}
+			}
+		}
+	}
+}
+
+templ promptInputFilesTools(u *moja.Upload) {
+	{{ btnCls, _ := ui.ButtonClasses("ghost", "icon-sm") }}
+	@moja.FileInput(u, templ.Attributes{"class": "peer sr-only"})
+	<label
+		for={ u.ID }
+		class={ moja.CN(btnCls, "cursor-pointer peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ring") }
+	>
+		@ui.Icon(ui.IconProps{Name: "paperclip"})
+		<span class="sr-only">Add files</span>
+	</label>
+}
+```
+
 ### Change a message
 
 `value` puts an earlier message back in the field.
@@ -288,6 +512,74 @@ defmodule MyAppWeb.PromptInputEdit do
     """
   end
 end
+```
+
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openPromptInputEdit() Example { return &promptInputEdit{} }
+
+type promptInputEdit struct {
+	edited  bool
+	message string
+	editing string
+}
+
+func (p *promptInputEdit) handle(e *Event) {
+	switch e.Name {
+	case "edit":
+		msg := p.message
+		if !p.edited {
+			msg = "Order 20 bags of cement"
+		}
+		p.editing = msg
+	case "ask":
+		p.edited = true
+		p.message = e.get("prompt")
+		p.editing = ""
+	}
+}
+
+templ (p *promptInputEdit) view() {
+	{{
+		msg := p.message
+		if !p.edited {
+			msg = "Order 20 bags of cement"
+		}
+	}}
+	<div id="example" class="grid w-full max-w-lg gap-4">
+		@ui.Message(ui.MessageProps{Align: "end"}) {
+			@ui.MessageContent(ui.PartProps{}) {
+				@ui.Bubble(ui.BubbleProps{Variant: "muted"}) {
+					@ui.BubbleContent(ui.BubbleContentProps{Attrs: templ.Attributes{"id": "example-message"}}) {
+						{ msg }
+					}
+				}
+				@ui.MessageFooter(ui.PartProps{Class: "px-0"}) {
+					@ui.Button(ui.ButtonProps{
+						Variant: "ghost",
+						Size:    "icon-sm",
+						Label:   "Change this message",
+						Attrs:   moja.OnClick(moja.Post("edit").Then(moja.Focus("#example-ask-text"))),
+					}) {
+						@ui.Icon(ui.IconProps{Name: "pencil"})
+					}
+				}
+			}
+		}
+		@ui.PromptInput(ui.PromptInputProps{
+			Control:  ui.Control{ID: "example-ask", Value: p.editing},
+			OnSubmit: moja.Post("ask"),
+		})
+	</div>
+}
 ```
 
 ### A form field with a limit
@@ -358,6 +650,78 @@ defmodule MyAppWeb.PromptInputForm do
 end
 ```
 
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"fmt"
+	"unicode/utf8"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openPromptInputForm() Example { return &promptInputForm{} }
+
+type promptInputForm struct {
+	question string
+	sent     bool
+}
+
+func (f *promptInputForm) handle(e *Event) {
+	q := e.get("chat[question]")
+	switch e.Name {
+	case "change":
+		f.question = q
+		f.sent = false
+	case "ask":
+		if utf8.RuneCountInString(q) <= 80 {
+			f.question = ""
+			f.sent = true
+		} else {
+			f.question = q
+		}
+	}
+}
+
+templ (f *promptInputForm) view() {
+	{{
+		left := 80 - utf8.RuneCountInString(f.question)
+		invalid := left < 0
+		statusCls := "text-muted-foreground"
+		if invalid {
+			statusCls = "text-destructive"
+		}
+	}}
+	<div id="example" class="grid w-full max-w-lg gap-2">
+		@ui.PromptInput(ui.PromptInputProps{
+			Control: ui.Control{
+				ID:      "example-ask",
+				Name:    "chat[question]",
+				Value:   f.question,
+				Invalid: invalid,
+			},
+			OnSubmit:    moja.Post("ask"),
+			OnChange:    moja.Post("change"),
+			Placeholder: "A short question",
+		})
+		<p id="example-left" role="status" class={ moja.CN("text-sm", statusCls) }>
+			if f.sent {
+				Sent.
+			} else if left < 0 {
+				{ fmt.Sprintf("Too long by %v", -left) }
+			} else if left <= 20 {
+				{ fmt.Sprintf("%v left", left) }
+			} else {
+				Up to 80 characters
+			}
+		</p>
+	</div>
+}
+```
+
 ### Busy and disabled
 
 Busy with a stop button, busy without one, and closed for writing.
@@ -404,6 +768,47 @@ defmodule MyAppWeb.PromptInputStates do
 end
 ```
 
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openPromptInputStates() Example { return &promptInputStates{} }
+
+type promptInputStates struct{}
+
+func (s *promptInputStates) handle(*Event) {}
+
+templ (s *promptInputStates) view() {
+	<div id="example" class="grid w-full max-w-lg gap-4">
+		@ui.PromptInput(ui.PromptInputProps{
+			Control:  ui.Control{ID: "example-stop"},
+			OnSubmit: moja.Post("ask"),
+			OnStop:   moja.Post("stop"),
+			Busy:     true,
+			Label:    "Message, can be stopped",
+		})
+		@ui.PromptInput(ui.PromptInputProps{
+			Control:  ui.Control{ID: "example-wait"},
+			OnSubmit: moja.Post("ask"),
+			Busy:     true,
+			Label:    "Message, must wait",
+		})
+		@ui.PromptInput(ui.PromptInputProps{
+			Control:     ui.Control{ID: "example-closed", Disabled: true},
+			OnSubmit:    moja.Post("ask"),
+			Label:       "Message, closed",
+			Placeholder: "This conversation is closed",
+		})
+	</div>
+}
+```
+
 ### Right to left
 
 The tools and the button change sides with the page.
@@ -439,6 +844,42 @@ defmodule MyAppWeb.PromptInputRtl do
     """
   end
 end
+```
+
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openPromptInputRtl() Example { return &promptInputRTL{} }
+
+type promptInputRTL struct{}
+
+func (r *promptInputRTL) handle(*Event) {}
+
+templ (r *promptInputRTL) view() {
+	<div id="example" dir="rtl" lang="ar" class="w-full max-w-lg">
+		@ui.PromptInput(ui.PromptInputProps{
+			Control:     ui.Control{ID: "example-ask"},
+			OnSubmit:    moja.Post("ask"),
+			Label:       "رسالة",
+			Placeholder: "اكتب رسالة…",
+			SendLabel:   "إرسال",
+			Tools:       promptInputRTLTools(),
+		})
+	</div>
+}
+
+templ promptInputRTLTools() {
+	@ui.InputGroupButton(ui.InputGroupButtonProps{Size: "icon-sm", Label: "إضافة ملف"}) {
+		@ui.Icon(ui.IconProps{Name: "paperclip"})
+	}
+}
 ```
 
 ## About
@@ -503,6 +944,37 @@ inside the form, so a `live_file_input` works there; it needs `on_change`. Set
 | --- | --- | --- |
 | `header` |  | Above the text, such as the files that were added. |
 | `tools` |  | Beside the button: `input_group_button`s and menus. |
+
+## API Reference (Go)
+
+### `ui.PromptInput`
+
+`PromptInput(p PromptInputProps)`
+
+PromptInput renders the form around an InputGroup wired to the PromptInput hook.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `Control.ID` | `string` | The id of the control, which its label points to. |
+| `Control.Name` | `string` | The name of the field in the form. |
+| `Control.Value` | `string` | The value it shows. |
+| `Control.DescribedBy` | `string` | DescribedBy holds the ids of the description and of the error. |
+| `Control.Invalid` | `bool` | Whether the value is wrong. |
+| `Control.Disabled` | `bool` | Whether it is switched off. |
+| `Placeholder` | `string` | Shown while the field is empty. Defaults to the translated "Write a message…". |
+| `Label` | `string` | The field's name for a screen reader. Defaults to the translated "Message". |
+| `OnSubmit` | `moja.JS` | OnSubmit is required: the form submit event. |
+| `OnChange` | `moja.JS` | What is done then, such as `moja.Post("/save")`. |
+| `OnStop` | `moja.JS` | OnStop is the click event for the stop button shown while Busy. |
+| `Busy` | `bool` | The assistant is working: nothing can be sent. |
+| `AllowEmpty` | `bool` | Sends without a text too, such as when files are added. |
+| `Rows` | `int` | Rows is the starting line count. Defaults to 2. |
+| `SendLabel` | `string` | Defaults to the translated "Send". |
+| `StopLabel` | `string` | Defaults to the translated "Stop". |
+| `Header` | `templ.Component` | Above the text, such as the files that were added. |
+| `Tools` | `templ.Component` |  |
+| `Class` | `string` | Class is merged onto the inner InputGroup frame. |
+| `Attrs` | `templ.Attributes` | Attrs are spread on the outer form element. |
 
 ## Keyboard
 

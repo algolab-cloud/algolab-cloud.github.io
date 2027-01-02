@@ -1,0 +1,90 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openDataTableCampaigns() Example {
+	return &dataTableCampaigns{
+		table: moja.NewTableQuery(moja.TableQueryOptions{
+			SortBy:   "sales",
+			SortDir:  "desc",
+			SortKeys: []string{"name", "sales", "change"},
+		}),
+	}
+}
+
+type dataTableCampaigns struct {
+	table moja.TableQuery
+}
+
+func (c *dataTableCampaigns) handle(e *Event) {
+	switch e.Name {
+	case "sort":
+		c.table = c.table.Sort(e.Form)
+	case "view":
+		c.table = c.table.View(e.Form)
+	}
+}
+
+templ (c *dataTableCampaigns) view() {
+	{{
+		rows := []dataTableCampaign{
+			{id: 1, name: "School start", visits: []any{310, 420, 380, 560, 610, 740, 820}, spent: 640, sales: 412, change: 18.4, score: 5},
+			{id: 2, name: "Rainy season", visits: []any{520, 480, 510, 430, 390, 350, 330}, spent: 910, sales: 268, change: -9.2, score: 3},
+			{id: 3, name: "New neighbours", visits: []any{90, 110, nil, 160, 150, 190, 240}, spent: 180, sales: 97, change: 31, score: 4},
+			{id: 4, name: "Weekend offer", visits: []any{260, 255, 270, 262, 258, 266, 261}, spent: 455, sales: 154, change: 0, score: 2},
+		}
+		q := c.table
+	}}
+	<div id="example" class="w-full p-6">
+		@ui.DataTable(ui.DataTableProps[dataTableCampaign]{
+			ID:        "campaigns",
+			Label:     "Campaigns",
+			Rows:      rows,
+			Query:     &q,
+			RowKey:    func(r dataTableCampaign) string { return strconv.Itoa(r.id) },
+			Resizable: true,
+			OnSort:    moja.Post("sort"),
+			OnView:    moja.Post("view"),
+			Toolbar:   dataTableHeading("Campaigns"),
+			Columns: []ui.DataTableCol[dataTableCampaign]{
+				{Label: "Campaign", SortKey: "name", Always: true, Field: func(r dataTableCampaign) any { return r.name }, Class: "font-medium", Cell: func(r dataTableCampaign) templ.Component { return dataTableText(r.name) }},
+				{Label: "Visits", Key: "visits", Cell: func(r dataTableCampaign) templ.Component {
+					return ui.CellLine(ui.CellLineProps{Points: r.visits, Label: "Visits, last 7 days"})
+				}},
+				{Label: "Budget used", Key: "spent", Cell: func(r dataTableCampaign) templ.Component {
+					return ui.CellBar(ui.CellBarProps{Value: r.spent, Max: 1000, Target: 700, Good: "under"})
+				}},
+				{Label: "Sales", SortKey: "sales", Field: func(r dataTableCampaign) any { return r.sales }, Align: "end", Cell: func(r dataTableCampaign) templ.Component {
+					return ui.CellHeat(ui.CellHeatProps{Value: r.sales, Max: 412})
+				}},
+				{Label: "Change", SortKey: "change", Field: func(r dataTableCampaign) any { return r.change }, Align: "end", Cell: func(r dataTableCampaign) templ.Component { return ui.CellChange(ui.CellChangeProps{Value: r.change}) }},
+				{Label: "Quality", Key: "score", Cell: func(r dataTableCampaign) templ.Component { return ui.CellScore(ui.CellScoreProps{Value: r.score}) }},
+			},
+		})
+	</div>
+}
+
+templ dataTableText(s string) {
+	{ s }
+}
+
+type dataTableCampaign struct {
+	id     int
+	name   string
+	visits []any
+	spent  int
+	sales  int
+	change float64
+	score  int
+}
+
+templ dataTableHeading(title string) {
+	<h3 class="text-sm font-medium">{ title }</h3>
+}

@@ -33,10 +33,48 @@ defmodule MyAppWeb.TextareaWithField do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ textareaWithField() {
+	{{
+		bio := ui.FieldProps{
+			ID: "example-bio", Name: "bio",
+			Label: "Bio", Description: "A few words about you.",
+		}
+	}}
+	{{
+		reason := ui.FieldProps{
+			ID: "example-reason", Name: "reason", Value: "Hi",
+			Label: "Reason", Errors: []string{"Write at least a sentence."},
+		}
+	}}
+	<div id="example" class="grid w-full max-w-sm gap-8">
+		@ui.Field(bio) {
+			@ui.Textarea(ui.TextareaProps{
+				Control: bio.Control(),
+				Attrs:   templ.Attributes{"placeholder": "Tell us about yourself."},
+			})
+		}
+		@ui.Field(reason) {
+			@ui.Textarea(ui.TextareaProps{Control: reason.Control()})
+		}
+	</div>
+}
+```
+
 ## Usakinishaji
 
 ```bash
 mix moja_ui.add textarea
+```
+
+Go:
+
+```bash
+go get github.com/algolab-cloud/mojaui/go@main
 ```
 
 ## Matumizi
@@ -84,6 +122,34 @@ defmodule MyAppWeb.TextareaBasic do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ textareaBasic() {
+	<div id="example" class="grid w-full max-w-sm gap-6">
+		<div class="grid gap-2">
+			@ui.Label(ui.LabelProps{For: "example-message"}) {
+				Your message
+			}
+			@ui.Textarea(ui.TextareaProps{
+				Control: ui.Control{ID: "example-message", Name: "message"},
+				Attrs:   templ.Attributes{"placeholder": "Type your message here."},
+			})
+		</div>
+		@ui.Textarea(ui.TextareaProps{
+			Control: ui.Control{ID: "example-bare", Name: "bare"},
+			Attrs: templ.Attributes{
+				"rows":        "3",
+				"aria-label":  "Notes",
+				"placeholder": "Notes",
+			},
+		})
+	</div>
+}
 ```
 
 ### Pamoja na kihesabu
@@ -149,6 +215,53 @@ defmodule MyAppWeb.TextareaCounter do
 end
 ```
 
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"fmt"
+	"unicode/utf8"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openTextareaCounter() Example { return &textareaCounter{} }
+
+type textareaCounter struct{ note string }
+
+func (t *textareaCounter) handle(e *Event) {
+	t.note = e.get("post[note]")
+}
+
+templ (t *textareaCounter) view() {
+	{{
+		note := ui.FieldProps{
+			ID: "post_note", Name: "post[note]", Value: t.note,
+			Label: "Note", Description: "A short note for your team.",
+		}
+	}}
+	<div id="example" class="w-full max-w-sm">
+		<form id="example-form" { moja.On("change", moja.Post("change"))... } class="grid gap-2">
+			@ui.Field(note) {
+				@ui.Textarea(ui.TextareaProps{
+					Control: note.Control(),
+					Attrs: templ.Attributes{
+						"maxlength":   "120",
+						"placeholder": "Write a note.",
+					},
+				})
+			}
+			<p id="example-count" class="text-end text-sm text-muted-foreground tabular-nums">
+				{ fmt.Sprintf("%v of %v characters", utf8.RuneCountInString(t.note), 120) }
+			</p>
+		</form>
+	</div>
+}
+```
+
 ### Pamoja na kitufe
 
 Kisanduku cha ujumbe na kitufe cha kutuma chini yake.
@@ -174,6 +287,27 @@ defmodule MyAppWeb.TextareaButton do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ textareaButton() {
+	<form id="example" class="grid w-full max-w-sm gap-2" onsubmit="return false">
+		@ui.Textarea(ui.TextareaProps{
+			Control: ui.Control{Name: "message"},
+			Attrs: templ.Attributes{
+				"aria-label":  "Message",
+				"placeholder": "Write your message…",
+			},
+		})
+		@ui.Button(ui.ButtonProps{Type: "submit"}) {
+			Send message
+		}
+	</form>
+}
 ```
 
 ### Si sahihi
@@ -214,6 +348,26 @@ defmodule MyAppWeb.TextareaInvalid do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ textareaInvalid() {
+	{{
+		report := ui.FieldProps{
+			ID: "example-report", Name: "report", Label: "What happened?",
+			Errors: []string{"Tell us what happened."},
+		}
+	}}
+	<div id="example" class="w-full max-w-sm">
+		@ui.Field(report) {
+			@ui.Textarea(ui.TextareaProps{Control: report.Control()})
+		}
+	</div>
+}
+```
+
 ### Imezimwa
 
 Sehemu isiyobadilishwa.
@@ -249,6 +403,32 @@ defmodule MyAppWeb.TextareaDisabled do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ textareaDisabled() {
+	<div id="example" class="grid w-full max-w-sm gap-6">
+		@ui.Textarea(ui.TextareaProps{
+			Control: ui.Control{ID: "example-bare", Disabled: true},
+			Attrs: templ.Attributes{
+				"aria-label":  "Message",
+				"placeholder": "Type your message here.",
+			},
+		})
+		<div class="group grid gap-2" data-disabled="true">
+			@ui.Label(ui.LabelProps{For: "example-labelled"}) {
+				Message, dimmed with its textarea
+			}
+			@ui.Textarea(ui.TextareaProps{
+				Control: ui.Control{ID: "example-labelled", Value: "This note is locked.", Disabled: true},
+			})
+		</div>
+	</div>
+}
 ```
 
 ### Mionekano
@@ -312,6 +492,62 @@ defmodule MyAppWeb.TextareaLooks do
 end
 ```
 
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openTextareaLooks() Example { return &textareaLooks{} }
+
+type textareaLooks struct{ note string }
+
+func (t *textareaLooks) handle(e *Event) {
+	if e.has("note") {
+		t.note = e.get("note")
+	}
+}
+
+templ (t *textareaLooks) view() {
+	<form
+		id="example"
+		class="grid w-full max-w-sm gap-6"
+		{ moja.On("change", moja.Post("type"))... }
+		{ moja.On("submit", moja.Post("type"))... }
+	>
+		<div class="grid gap-2">
+			@ui.Label(ui.LabelProps{For: "example-filled"}) {
+				Filled
+			}
+			@ui.Textarea(ui.TextareaProps{
+				Control: ui.Control{ID: "example-filled", Name: "note", Value: t.note},
+				Variant: "filled",
+				Resize:  "none",
+				Counter: true,
+				Class:   "max-h-40",
+				Attrs:   templ.Attributes{"maxlength": "80"},
+			})
+		</div>
+		<div class="grid gap-2">
+			@ui.Label(ui.LabelProps{For: "example-underline"}) {
+				Underline
+			}
+			@ui.Textarea(ui.TextareaProps{
+				Control: ui.Control{ID: "example-underline", Name: "more"},
+				Size:    "sm",
+				Variant: "underline",
+				Resize:  "vertical",
+				Attrs:   templ.Attributes{"placeholder": "Write a note."},
+			})
+		</div>
+	</form>
+}
+```
+
 ### Kulia kwenda kushoto
 
 Uandishi unaanzia kulia.
@@ -333,6 +569,24 @@ defmodule MyAppWeb.TextareaRtl do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ textareaRtl() {
+	<div id="example" dir="rtl" lang="ar" class="grid w-full max-w-sm gap-2">
+		@ui.Label(ui.LabelProps{For: "example-note"}) {
+			ملاحظة
+		}
+		@ui.Textarea(ui.TextareaProps{
+			Control: ui.Control{ID: "example-note", Name: "note_ar"},
+			Attrs:   templ.Attributes{"placeholder": "اكتب ملاحظتك"},
+		})
+	</div>
+}
 ```
 
 ## Kuhusu
@@ -376,6 +630,29 @@ Kitovu cha kibodi: uga wa maandishi unabaki na `outline-none` na unachora duara 
 | `disabled` | `boolean` | `false` | inazima sehemu ya kuandika. |
 | `class` | `any` | `nil` | madarasa ya ziada. Yanaunganishwa baada ya madarasa ya msingi, kwa hiyo yako yanashinda. |
 | `rest` | `global` | `—` | sifa nyingine zinazopelekwa kwenye `textarea`: `rows`, `maxlength`, `placeholder`, `aria-*` (kama `aria-describedby`), `phx-*`. |
+
+## Marejeo ya API (Go)
+
+### `ui.Textarea`
+
+`Textarea(p TextareaProps)`
+
+Textarea is a multi-line text field.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `Control.ID` | `string` | Id ya kidhibiti, ambayo lebo yake inaielekezea. |
+| `Control.Name` | `string` | Jina la sehemu kwenye fomu. |
+| `Control.Value` | `string` | Thamani inayoonyesha. |
+| `Control.DescribedBy` | `string` | DescribedBy holds the ids of the description and of the error. |
+| `Control.Invalid` | `bool` | Kama thamani ina kosa. |
+| `Control.Disabled` | `bool` | Kama kimezimwa. |
+| `Variant` | `string` | mwonekano wa umbo: `outline` ina mpaka, `filled` ina usuli wa kijivu na `underline` ina mstari mmoja chini. Majina ni yale yale kwenye kila sehemu ya maandishi. |
+| `Size` | `string` | urefu wa chini kabisa na nafasi ya ndani: `default`, `sm` au `lg`. |
+| `Resize` | `string` | kile ambacho mtu anaweza kuburuta: `auto` (kama kivinjari), `vertical` (urefu tu) au `none`. |
+| `Counter` | `bool` | inaonyesha idadi ya herufi chini ya umbo, pamoja na `maxlength` ikiwepo. |
+| `Class` | `string` | madarasa ya ziada. Yanaunganishwa baada ya madarasa ya msingi, kwa hiyo yako yanashinda. |
+| `Attrs` | `templ.Attributes` | Sifa za ziada za elementi, kama `hx-get`. |
 
 ## Kibodi
 

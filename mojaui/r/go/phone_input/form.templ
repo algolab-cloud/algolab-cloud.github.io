@@ -1,0 +1,69 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"net/url"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openPhoneInputForm() Example { return &phoneInputForm{} }
+
+type phoneInputForm struct {
+	phone, saved string
+	submitted    bool
+	used         url.Values
+}
+
+func (f *phoneInputForm) handle(e *Event) {
+	f.used = e.Form
+	switch e.Name {
+	case "validate":
+		f.phone = e.get("booking[phone]")
+	case "save":
+		f.phone = e.get("booking[phone]")
+		f.submitted = true
+		if f.phone != "" {
+			f.saved = f.phone
+		} else {
+			f.saved = ""
+		}
+	}
+}
+
+templ (f *phoneInputForm) view() {
+	{{
+		field := ui.FieldProps{
+			ID:          "booking_phone",
+			Name:        "booking[phone]",
+			Value:       f.phone,
+			Label:       "Phone number",
+			Description: "We send the receipt to it.",
+		}
+		if f.phone == "" && (f.submitted || moja.Used(f.used, "booking[phone]")) {
+			field.Errors = []string{"can't be blank"}
+		}
+	}}
+	<div id="example" class="w-full max-w-xs">
+		<form
+			id="example-form"
+			{ moja.On("change", moja.Post("validate"))... }
+			{ moja.On("submit", moja.Post("save"))... }
+			class="grid gap-6"
+		>
+			@ui.Field(field) {
+				@ui.PhoneInput(ui.PhoneInputProps{Control: field.Control()})
+			}
+			@ui.Button(ui.ButtonProps{Type: "submit", Class: "w-fit"}) {
+				Save
+			}
+			if f.saved != "" {
+				<p id="example-saved" role="status" class="text-sm font-medium">
+					Saved: <span dir="ltr">{ f.saved }</span>
+				</p>
+			}
+		</form>
+	</div>
+}

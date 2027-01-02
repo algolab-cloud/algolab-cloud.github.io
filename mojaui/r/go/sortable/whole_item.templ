@@ -1,0 +1,93 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"context"
+	"fmt"
+	"slices"
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openSortableWholeItem() Example { return &sortableWholeItem{} }
+
+type sortableWholeItem struct{ songs []sortableSong }
+
+func (s *sortableWholeItem) init(ctx context.Context) {
+	if s.songs != nil {
+		return
+	}
+	s.songs = []sortableSong{
+		{id: 1, name: "Opening words", fixed: true},
+		{id: 2, name: "Morning song"},
+		{id: 3, name: "News in brief"},
+		{id: 4, name: "Listeners call in"},
+	}
+}
+
+func (s *sortableWholeItem) handle(e *Event) {
+	s.init(e.ctx)
+	switch e.Name {
+	case "reorder":
+		s.songs = ui.SortableReorder(s.songs, e.all("value"), func(sg sortableSong) string { return strconv.Itoa(sg.id) })
+	case "remove":
+		id := e.get("id")
+		s.songs = slices.DeleteFunc(s.songs, func(sg sortableSong) bool { return strconv.Itoa(sg.id) == id })
+	}
+}
+
+templ (s *sortableWholeItem) view() {
+	{{
+		s.init(ctx)
+		items := make([]ui.SortableItem, len(s.songs))
+		for i, song := range s.songs {
+			items[i] = ui.SortableItem{
+				Value:    strconv.Itoa(song.id),
+				Label:    song.name,
+				Disabled: song.fixed,
+				Content:  sortableSongContent(song),
+			}
+		}
+	}}
+	<div id="example" class="mx-auto w-full max-w-md">
+		@ui.Sortable(ui.SortableProps{
+			ID:       "songs",
+			Label:    "Programme",
+			Handle:   "item",
+			OnChange: moja.Post("reorder"),
+			Items:    items,
+			Empty:    sortableEmpty("Nothing planned."),
+		})
+	</div>
+}
+
+type sortableSong struct {
+	id    int
+	name  string
+	fixed bool
+}
+
+templ sortableSongContent(song sortableSong) {
+	<span class="flex items-center gap-2">
+		<span class="flex-1 truncate">{ song.name }</span>
+		if song.fixed {
+			@ui.Icon(ui.IconProps{Name: "lock", Class: "text-muted-foreground"})
+		} else {
+			@ui.Button(ui.ButtonProps{
+				Variant: "ghost",
+				Size:    "icon-sm",
+				Label:   fmt.Sprintf("Remove %v", song.name),
+				Attrs:   moja.Attrs(moja.OnClick(moja.Post("remove")), templ.Attributes{"phx-value-id": strconv.Itoa(song.id)}),
+			}) {
+				@ui.Icon(ui.IconProps{Name: "x"})
+			}
+		}
+	</span>
+}
+
+templ sortableEmpty(text string) {
+	{ text }
+}

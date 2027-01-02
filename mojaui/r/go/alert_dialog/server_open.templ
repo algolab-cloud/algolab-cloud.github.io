@@ -1,0 +1,100 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"fmt"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openAlertDialogServerOpen() Example { return &alertDialogServerOpen{} }
+
+type alertDialogServerOpen struct {
+	open   bool
+	closes int
+	count  int
+}
+
+func (a *alertDialogServerOpen) tick(n int) { a.count = n }
+
+func (a *alertDialogServerOpen) handle(e *Event) {
+	switch e.Name {
+	case "server-open":
+		a.open = true
+	case "server-close":
+		a.open = false
+	case "open-change":
+		a.open = e.get("open") == "true"
+		if !a.open {
+			a.closes++
+		}
+	}
+}
+
+templ (a *alertDialogServerOpen) view() {
+	<div id="example" class="flex flex-col items-start gap-3">
+		<div class="flex flex-wrap gap-2">
+			@ui.Button(ui.ButtonProps{
+				ID:      "alert-server-open",
+				Variant: "outline",
+				Attrs:   moja.OnClick(moja.Post("server-open")),
+			}) {
+				Open from the server
+			}
+			@ui.Button(ui.ButtonProps{
+				ID:      "alert-server-open-client",
+				Variant: "ghost",
+				Attrs:   moja.OnClick(moja.Open("alert-server")),
+			}) {
+				Open in the browser
+			}
+		</div>
+		@ui.AlertDialog(ui.AlertDialogProps{ID: "alert-server", Open: a.open, OnOpenChange: moja.Post("open-change")}) {
+			@ui.AlertDialogTrigger(ui.AlertDialogTriggerProps{For: "alert-server", Variant: "outline"}) {
+				Open
+			}
+			@ui.AlertDialogContent(ui.AlertDialogContentProps{For: "alert-server"}) {
+				@ui.AlertDialogHeader(ui.PartProps{}) {
+					@ui.AlertDialogTitle(ui.AlertDialogPartProps{For: "alert-server"}) {
+						Leave without saving?
+					}
+					@ui.AlertDialogDescription(ui.AlertDialogPartProps{For: "alert-server"}) {
+						{ fmt.Sprintf("Server updates: %v", a.count) }
+					}
+				}
+				@ui.AlertDialogFooter(ui.PartProps{}) {
+					@ui.AlertDialogCancel(ui.AlertDialogPartProps{For: "alert-server"}) {
+						@ui.Button(ui.ButtonProps{Variant: "outline"}) {
+							Stay
+						}
+					}
+					@ui.Button(ui.ButtonProps{
+						ID:      "alert-server-close",
+						Variant: "outline",
+						Attrs:   moja.OnClick(moja.Post("server-close")),
+					}) {
+						Close from the server
+					}
+					@ui.Button(ui.ButtonProps{
+						ID:    "alert-server-close-client",
+						Attrs: moja.OnClick(moja.Close("alert-server")),
+					}) {
+						Close in the browser
+					}
+				}
+			}
+		}
+		<p id="alert-server-state" class="text-sm text-muted-foreground">
+			if a.open {
+				The server sees the dialog open.
+			} else {
+				The server sees the dialog closed.
+			}
+		</p>
+		<p id="alert-server-closes" class="text-sm text-muted-foreground">
+			{ fmt.Sprintf("Closed by the person: %v", a.closes) }
+		</p>
+	</div>
+}

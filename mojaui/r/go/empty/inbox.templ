@@ -1,0 +1,32 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ emptyInbox() {
+	<div id="example" class="flex w-full p-6">
+		@ui.Empty(ui.EmptyProps{Class: "border"}) {
+			@ui.EmptyHeader(ui.PartProps{}) {
+				@ui.EmptyMedia(ui.EmptyMediaProps{Variant: "icon"}) {
+					@ui.Icon(ui.IconProps{Name: "inbox", Class: "size-6"})
+				}
+				@ui.EmptyTitle(ui.PartProps{}) {
+					Your inbox is empty
+				}
+				@ui.EmptyDescription(ui.PartProps{}) {
+					New messages will show up here. You can also
+					<a href="#compose">write the first one</a>.
+				}
+			}
+			@ui.EmptyContent(ui.PartProps{}) {
+				<div class="flex flex-wrap justify-center gap-2">
+					@ui.Button(ui.ButtonProps{}) {
+						Write a message
+					}
+					@ui.Button(ui.ButtonProps{Variant: "outline"}) {
+						Import messages
+					}
+				</div>
+			}
+		}
+	</div>
+}

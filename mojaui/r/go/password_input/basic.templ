@@ -1,0 +1,41 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openPasswordInputBasic() Example { return &passwordInputBasic{} }
+
+type passwordInputBasic struct {
+	count int
+}
+
+func (p *passwordInputBasic) tick(n int) { p.count = n }
+
+templ (p *passwordInputBasic) view() {
+	<div id="example" class="grid w-full max-w-sm gap-6">
+		<div class="grid gap-2">
+			@ui.Label(ui.LabelProps{For: "example-current"}) {
+				Password
+			}
+			@ui.PasswordInput(ui.PasswordInputProps{
+				Control: ui.Control{ID: "example-current", Name: "password"},
+			})
+		</div>
+		<div class="grid gap-2">
+			@ui.Label(ui.LabelProps{For: "example-small"}) {
+				Door code word
+			}
+			@ui.PasswordInput(ui.PasswordInputProps{
+				Control: ui.Control{ID: "example-small", Name: "code_word", Value: "acacia"},
+				Size:    "sm",
+				Attrs:   templ.Attributes{"autocomplete": "off"},
+			})
+		</div>
+		<span class="sr-only" id="example-tick">{ strconv.Itoa(p.count) }</span>
+	</div>
+}

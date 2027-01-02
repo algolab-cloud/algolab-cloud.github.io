@@ -40,10 +40,56 @@ defmodule MyAppWeb.DataListBasic do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ dataListBasic() {
+	<div id="example" class="max-w-md p-6">
+		@ui.DataList(ui.DataListProps{ID: "list-boxed"}) {
+			@ui.DataListItem(ui.DataListItemProps{
+				Title:   "INV-1042",
+				Value:   "TZS 120,000",
+				Sub:     "2 Dec",
+				Patch:   "?id=1042",
+				Current: true,
+				Meta: []ui.DataListMeta{
+					{Label: "Customer", Value: "Asha"},
+					{Label: "Channel", Value: "M-Pesa"},
+				},
+				FooterStart: dataListText("Paid"),
+				FooterEnd:   dataListText("10:42"),
+			})
+			@ui.DataListItem(ui.DataListItemProps{
+				Title: "INV-1041",
+				Value: "TZS 45,000",
+				Sub:   "1 Dec",
+				Patch: "?id=1041",
+				Meta: []ui.DataListMeta{
+					{Label: "Customer", Value: "Juma"},
+				},
+				FooterEnd: dataListText("16:05"),
+			})
+		}
+	</div>
+}
+
+templ dataListText(s string) {
+	{ s }
+}
+```
+
 ## Installation
 
 ```bash
 mix moja_ui.add data_list
+```
+
+Go:
+
+```bash
+go get github.com/algolab-cloud/mojaui/go@main
 ```
 
 ## Usage
@@ -117,6 +163,53 @@ defmodule MyAppWeb.DataListCalls do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ dataListCalls() {
+	<div id="example" class="w-full max-w-md p-6">
+		@dataListCallItems("data-list-calls")
+	</div>
+}
+
+templ dataListText(s string) {
+	{ s }
+}
+
+templ dataListBadge(variant, label string) {
+	@ui.Badge(ui.BadgeProps{Variant: variant}) {
+		{ label }
+	}
+}
+
+templ dataListCallItems(id string) {
+	@ui.DataList(ui.DataListProps{ID: id}) {
+		@ui.DataListItem(ui.DataListItemProps{
+			Title: "Neema Kileo",
+			Value: "2:14",
+			Sub:   "10 minutes ago",
+			Meta: []ui.DataListMeta{
+				{Label: "Branch", Value: "Central"},
+			},
+			FooterStart: dataListBadge("secondary", "Answered"),
+			FooterEnd:   dataListText("09:12"),
+		})
+		@ui.DataListItem(ui.DataListItemProps{
+			Title: "+255 700 000 000",
+			Value: "0:00",
+			Sub:   "1 hour ago",
+			Meta: []ui.DataListMeta{
+				{Label: "Branch", Value: "North"},
+			},
+			FooterStart: dataListBadge("destructive", "Missed"),
+			FooterEnd:   dataListText("08:20"),
+		})
+	}
+}
+```
+
 ### Open, without a box
 
 The same list without a frame.
@@ -147,6 +240,36 @@ defmodule MyAppWeb.DataListOpen do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ dataListOpen() {
+	<div id="example" class="max-w-md p-6">
+		@ui.DataList(ui.DataListProps{ID: "list-open", Unframed: true}) {
+			@ui.DataListItem(ui.DataListItemProps{
+				Title: "INV-1042",
+				Value: "TZS 120,000",
+				Sub:   "2 Dec",
+				Patch: "?id=1042",
+				Meta: []ui.DataListMeta{
+					{Label: "Customer", Value: "Asha"},
+				},
+			})
+			@ui.DataListItem(ui.DataListItemProps{
+				Title: "INV-1041",
+				Value: "TZS 45,000",
+				Sub:   "1 Dec",
+				Meta: []ui.DataListMeta{
+					{Label: "Customer", Value: "Juma"},
+				},
+			})
+		}
+	</div>
+}
 ```
 
 ### Right to left
@@ -191,6 +314,53 @@ defmodule MyAppWeb.DataListRtl do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ dataListRTL() {
+	<div id="example" dir="rtl" class="w-full max-w-md p-6">
+		@dataListCallItems("data-list-rtl")
+	</div>
+}
+
+templ dataListText(s string) {
+	{ s }
+}
+
+templ dataListBadge(variant, label string) {
+	@ui.Badge(ui.BadgeProps{Variant: variant}) {
+		{ label }
+	}
+}
+
+templ dataListCallItems(id string) {
+	@ui.DataList(ui.DataListProps{ID: id}) {
+		@ui.DataListItem(ui.DataListItemProps{
+			Title: "Neema Kileo",
+			Value: "2:14",
+			Sub:   "10 minutes ago",
+			Meta: []ui.DataListMeta{
+				{Label: "Branch", Value: "Central"},
+			},
+			FooterStart: dataListBadge("secondary", "Answered"),
+			FooterEnd:   dataListText("09:12"),
+		})
+		@ui.DataListItem(ui.DataListItemProps{
+			Title: "+255 700 000 000",
+			Value: "0:00",
+			Sub:   "1 hour ago",
+			Meta: []ui.DataListMeta{
+				{Label: "Branch", Value: "North"},
+			},
+			FooterStart: dataListBadge("destructive", "Missed"),
+			FooterEnd:   dataListText("08:20"),
+		})
+	}
+}
 ```
 
 ## About
@@ -249,6 +419,52 @@ For an empty list, show an `empty`.
 | `footer_start` |  |  |
 | `footer_end` |  |  |
 | `body` |  | Full-width content under the footer, such as an inline form. |
+
+## API Reference (Go)
+
+### `ui.DataList`
+
+`DataList(p DataListProps)`
+
+DataList renders a stacked list of records for narrow screens.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `ID` | `string` | The id of the element. |
+| `Unframed` | `bool` | Unframed removes the outer border and rounded corners, leaving only rules between items. |
+| `Class` | `string` | More classes. They win over its own. |
+| `Attrs` | `templ.Attributes` | More attributes of the element, such as `hx-get`. |
+
+### `ui.DataListItem`
+
+`DataListItem(p DataListItemProps)`
+
+DataListItem renders one record in a DataList.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `Title` | `string` |  |
+| `Value` | `string` | Shown at the end of the title line. |
+| `Sub` | `string` | A small line under the title. |
+| `Current` | `bool` | The selected record. Sets `aria-current`. |
+| `Href` | `string` | Href makes the title a plain link covering the item. |
+| `Patch` | `string` | Patch makes the title an htmx patch link covering the item. |
+| `Meta` | `[]DataListMeta` | A label and a value, two to a row. |
+| `FooterStart` | `templ.Component` |  |
+| `FooterEnd` | `templ.Component` |  |
+| `Body` | `templ.Component` | Full-width content under the footer, such as an inline form. |
+| `Class` | `string` | More classes. They win over its own. |
+| `Attrs` | `templ.Attributes` | More attributes of the element, such as `hx-get`. |
+
+### `ui.DataListMeta`
+
+DataListMeta is one label/value pair inside a DataListItem.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `Label` | `string` |  |
+| `Value` | `string` |  |
+| `Content` | `templ.Component` |  |
 
 ## Keyboard
 

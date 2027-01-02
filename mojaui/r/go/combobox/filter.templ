@@ -1,0 +1,61 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"strconv"
+	"strings"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openComboboxFilter() Example { return &comboboxFilter{} }
+
+type comboboxFilter struct{ town string }
+
+func (c *comboboxFilter) handle(e *Event) {
+	switch e.Name {
+	case "change":
+		if e.has("town") {
+			c.town = e.get("town")
+		}
+	case "reset":
+		c.town = ""
+	}
+}
+
+templ (c *comboboxFilter) view() {
+	{{
+		opts := make([]ui.ComboboxOption, 0, len(comboboxFilterTowns)+1)
+		opts = append(opts, ui.ComboboxOption{Label: "All towns", Value: ""})
+		for _, t := range comboboxFilterTowns {
+			opts = append(opts, ui.ComboboxOption{Label: t, Value: strings.ToLower(t)})
+		}
+	}}
+	<div id="example" class="w-full max-w-sm">
+		<form
+			id="town-form"
+			{ moja.On("change", moja.Post("change"))... }
+			phx-auto-recover="ignore"
+			class="grid gap-4"
+		>
+			@ui.Combobox(ui.ComboboxProps{
+				Control: ui.Control{ID: "filter-town", Name: "town", Value: c.town},
+				Label:   "Town",
+				Options: opts,
+			})
+			<p class="text-sm text-muted-foreground">
+				Chosen on the server:
+				<span id="filter-chosen" class="font-medium text-foreground">{ strconv.Quote(c.town) }</span>
+			</p>
+			@ui.Button(ui.ButtonProps{ID: "filter-reset", Variant: "outline", Attrs: moja.OnClick(moja.Post("reset"))}) {
+				Show all
+			}
+		</form>
+	</div>
+}
+
+var comboboxFilterTowns = []string{
+	"Arusha", "Dodoma", "Iringa", "Kigoma", "Mbeya", "Morogoro", "Moshi", "Mwanza", "Tabora", "Tanga",
+}

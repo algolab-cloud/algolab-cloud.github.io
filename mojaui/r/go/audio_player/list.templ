@@ -1,0 +1,59 @@
+package main
+
+import (
+	"encoding/base64"
+	"encoding/binary"
+	"fmt"
+	"math"
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+templ audioPlayerList() {
+	{{ src := audioPlayerTune(6) }}
+	<ul id="example" class="flex w-full max-w-xl flex-col divide-y p-6">
+		for n := 1; n <= 3; n++ {
+			<li class="py-2">
+				@ui.AudioPlayer(ui.AudioPlayerProps{
+					ID:       "example-" + strconv.Itoa(n),
+					Src:      src,
+					Label:    fmt.Sprintf("Message %v", n),
+					Duration: 6,
+					Compact:  true,
+				})
+			</li>
+		}
+	</ul>
+}
+
+func audioPlayerWAV(rate int, samples []byte) string {
+	buf := make([]byte, 44+len(samples))
+	copy(buf[0:4], "RIFF")
+	binary.LittleEndian.PutUint32(buf[4:8], uint32(len(samples)+36))
+	copy(buf[8:16], "WAVEfmt ")
+	binary.LittleEndian.PutUint32(buf[16:20], 16)
+	binary.LittleEndian.PutUint16(buf[20:22], 1)
+	binary.LittleEndian.PutUint16(buf[22:24], 1)
+	binary.LittleEndian.PutUint32(buf[24:28], uint32(rate))
+	binary.LittleEndian.PutUint32(buf[28:32], uint32(rate))
+	binary.LittleEndian.PutUint16(buf[32:34], 1)
+	binary.LittleEndian.PutUint16(buf[34:36], 8)
+	copy(buf[36:40], "data")
+	binary.LittleEndian.PutUint32(buf[40:44], uint32(len(samples)))
+	copy(buf[44:], samples)
+	return "data:audio/wav;base64," + base64.StdEncoding.EncodeToString(buf)
+}
+
+func audioPlayerTune(seconds int) string {
+	const rate = 8000
+	notes := [4]float64{392, 440, 523, 440}
+	half := rate / 2
+	samples := make([]byte, rate*seconds)
+	for n := range samples {
+		note := notes[(n/half)%4]
+		fade := 1 - float64(n%half)/float64(half)
+		samples[n] = byte(math.Round(128 + 40*fade*math.Sin(2*math.Pi*note*float64(n)/rate)))
+	}
+	return audioPlayerWAV(rate, samples)
+}

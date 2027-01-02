@@ -1,0 +1,93 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ chartRadialHalf() {
+	{{
+		desc := "Orders sent on time, June"
+		opts := map[string]any{
+			"series": []map[string]any{
+				{
+					"type":       "gauge",
+					"radius":     "138%",
+					"center":     []string{"50%", "88%"},
+					"startAngle": 180,
+					"endAngle":   0,
+					"pointer":    map[string]any{"show": false},
+					"progress": map[string]any{
+						"show":     true,
+						"overlap":  false,
+						"roundCap": true,
+						"width":    18,
+						"itemStyle": map[string]any{
+							"color": map[string]any{
+								"type": "linear",
+								"x":    0,
+								"y":    0,
+								"x2":   1,
+								"y2":   0,
+								"colorStops": []map[string]any{
+									{"offset": 0, "color": "var(--chart-3)"},
+									{"offset": 1, "color": "var(--chart-1)"},
+								},
+							},
+						},
+					},
+					"axisLine": map[string]any{
+						"roundCap":  true,
+						"lineStyle": map[string]any{"width": 18, "color": []any{[]any{1, "var(--muted)"}}},
+					},
+					"axisTick":  map[string]any{"show": false},
+					"splitLine": map[string]any{"show": false},
+					"axisLabel": map[string]any{"show": false},
+					"detail": map[string]any{
+						"formatter":    "{value}%",
+						"fontSize":     34,
+						"fontWeight":   600,
+						"color":        "var(--foreground)",
+						"offsetCenter": []any{0, "-18%"},
+					},
+					"title": map[string]any{"offsetCenter": []any{0, "4%"}, "color": "var(--muted-foreground)", "fontSize": 13},
+					"data":  []map[string]any{{"value": 87, "name": "sent on time"}},
+				},
+			},
+		}
+	}}
+	@chartCard(
+		"Radial half dial",
+		desc,
+		"Up from 81% in May.",
+		ui.ChartProps{
+			ID:      "example-chart",
+			Class:   "h-52",
+			Reveal:  "start",
+			Label:   desc,
+			Headers: []string{"Measure", "Value"},
+			Rows:    [][]any{{"Sent on time", "87%"}},
+			Options: opts,
+		},
+	)
+}
+
+templ chartCard(title, description, footer string, props ui.ChartProps) {
+	<div id="example" class="w-full max-w-xl p-6">
+		@ui.Card(ui.CardProps{}) {
+			@ui.CardHeader(ui.PartProps{}) {
+				@ui.CardTitle(ui.CardTitleProps{}) {
+					{ title }
+				}
+				@ui.CardDescription(ui.PartProps{}) {
+					{ description }
+				}
+			}
+			@ui.CardContent(ui.PartProps{}) {
+				@ui.Chart(props)
+			}
+			if footer != "" {
+				@ui.CardFooter(ui.PartProps{Class: "text-sm"}) {
+					{ footer }
+				}
+			}
+		}
+	</div>
+}

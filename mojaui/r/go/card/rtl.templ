@@ -1,0 +1,26 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ cardRTL() {
+	<div id="example" dir="rtl" class="flex w-full justify-center p-6">
+		@ui.Card(ui.CardProps{Class: "w-full max-w-sm"}) {
+			@ui.CardHeader(ui.PartProps{}) {
+				@ui.CardTitle(ui.CardTitleProps{}) {
+					Balance
+				}
+				@ui.CardDescription(ui.PartProps{}) {
+					Owed on the account
+				}
+				@ui.CardAction(ui.PartProps{}) {
+					@ui.Button(ui.ButtonProps{Variant: "link"}) {
+						Details
+					}
+				}
+			}
+			@ui.CardContent(ui.PartProps{Class: "text-2xl font-semibold"}) {
+				TZS 1,240,000
+			}
+		}
+	</div>
+}

@@ -1,0 +1,70 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openRatingForm() Example { return &ratingForm{} }
+
+type ratingForm struct {
+	score string
+	sent  string
+	used  bool
+}
+
+func (r *ratingForm) handle(e *Event) {
+	r.score = e.get("visit[score]")
+	switch e.Name {
+	case "validate":
+		r.sent = ""
+		r.used = moja.Used(e.Form, "visit[score]")
+	case "save":
+		r.used = true
+		if r.score != "" {
+			r.sent = r.score
+		} else {
+			r.sent = ""
+		}
+	}
+}
+
+templ (r *ratingForm) view() {
+	{{
+		field := ui.FieldProps{
+			ID:    "visit_score",
+			Name:  "visit[score]",
+			Value: r.score,
+			Label: "Your visit",
+		}
+	}}
+	if r.used && r.score == "" {
+		{{ field.Errors = []string{"can't be blank"} }}
+	}
+	<div id="example" class="w-full max-w-sm">
+		<form
+			id="example-form"
+			{ moja.On("change", moja.Post("validate"))... }
+			{ moja.On("submit", moja.Post("save"))... }
+			class="grid gap-4"
+		>
+			@ui.Field(field) {
+				@ui.Rating(ui.RatingProps{
+					Control:   field.Control(),
+					Clearable: true,
+					Attrs:     templ.Attributes{"aria-labelledby": field.ID + "-label"},
+				})
+			}
+			@ui.Button(ui.ButtonProps{Type: "submit", Class: "w-fit"}) {
+				Send
+			}
+			if r.sent != "" {
+				<p id="example-sent" role="status" class="text-sm font-medium">
+					Sent: { r.sent }
+				</p>
+			}
+		</form>
+	</div>
+}

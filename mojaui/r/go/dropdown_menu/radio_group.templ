@@ -1,0 +1,71 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openDropdownMenuRadioGroup() Example { return &dropdownMenuRadio{sort: "newest"} }
+
+type dropdownMenuRadio struct {
+	icons bool
+	sort  string
+}
+
+func (d *dropdownMenuRadio) handle(e *Event) {
+	if e.Name == "sort" {
+		d.sort = e.get("value")
+	}
+}
+
+templ (d *dropdownMenuRadio) view() {
+	{{
+		id := "menu-radio-group"
+		trigger := "Sort"
+		if d.icons {
+			id = "menu-radio-icons"
+			trigger = "Order"
+		}
+	}}
+	<div id="example" class="flex justify-center p-6">
+		@ui.DropdownMenu(ui.DropdownMenuProps{ID: id}) {
+			@ui.DropdownMenuTrigger(ui.DropdownMenuTriggerProps{}) {
+				@ui.Button(ui.ButtonProps{Variant: "outline"}) {
+					{ trigger }
+				}
+			}
+			@ui.DropdownMenuContent(ui.DropdownMenuContentProps{Align: "start", Class: "w-52"}) {
+				@ui.DropdownMenuLabel(ui.DropdownMenuLabelProps{}) {
+					Sort by
+				}
+				@ui.DropdownMenuSeparator(ui.PartProps{})
+				@ui.DropdownMenuRadioGroup(ui.DropdownMenuRadioGroupProps{
+					Name:     "sort",
+					Value:    d.sort,
+					OnChange: moja.Post("sort"),
+				}) {
+					@ui.DropdownMenuRadioItem(ui.DropdownMenuRadioItemProps{Value: "newest"}) {
+						if d.icons {
+							@ui.Icon(ui.IconProps{Name: "arrow-down"})
+						}
+						Newest first
+					}
+					@ui.DropdownMenuRadioItem(ui.DropdownMenuRadioItemProps{Value: "oldest"}) {
+						if d.icons {
+							@ui.Icon(ui.IconProps{Name: "arrow-up"})
+						}
+						Oldest first
+					}
+					@ui.DropdownMenuRadioItem(ui.DropdownMenuRadioItemProps{Value: "name"}) {
+						if d.icons {
+							@ui.Icon(ui.IconProps{Name: "arrow-up-down"})
+						}
+						Name
+					}
+				}
+			}
+		}
+	</div>
+}

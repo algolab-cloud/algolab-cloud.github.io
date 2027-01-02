@@ -1,0 +1,19 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ labelInField() {
+	{{
+		ref := ui.FieldProps{
+			ID:          "example-ref",
+			Name:        "reference",
+			Label:       "Order reference",
+			Description: "Printed at the top of your receipt.",
+		}
+	}}
+	<div id="example" class="w-full max-w-sm">
+		@ui.Field(ref) {
+			@ui.Input(ui.InputProps{Control: ref.Control()})
+		}
+	</div>
+}

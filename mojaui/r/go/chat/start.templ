@@ -1,0 +1,75 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"fmt"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openChatStart() Example { return &chatStart{} }
+
+type chatStart struct {
+	text string
+	sent string
+}
+
+func (s *chatStart) handle(e *Event) {
+	switch e.Name {
+	case "suggest":
+		s.text = e.get("text")
+	case "ask":
+		s.text = ""
+		s.sent = e.get("prompt")
+	}
+}
+
+templ (s *chatStart) view() {
+	{{
+		suggestions := []string{
+			"Write a reminder for unpaid invoices",
+			"Sum up this week's sales",
+			"Plan the Saturday shift",
+		}
+	}}
+	<div id="example" class="flex w-full max-w-lg flex-col gap-4">
+		@ui.Empty(ui.EmptyProps{Class: "p-6 md:p-6"}) {
+			@ui.EmptyHeader(ui.PartProps{}) {
+				@ui.EmptyMedia(ui.EmptyMediaProps{Variant: "icon"}) {
+					@ui.Icon(ui.IconProps{Name: "bot", Class: "size-6"})
+				}
+				@ui.EmptyTitle(ui.PartProps{}) {
+					What shall we do first?
+				}
+				@ui.EmptyDescription(ui.PartProps{}) {
+					The assistant reads your orders and invoices. It changes nothing without asking.
+				}
+			}
+		}
+		<ul class="flex flex-wrap justify-center gap-2">
+			for _, text := range suggestions {
+				<li class="max-w-full">
+					@ui.Button(ui.ButtonProps{
+						Variant: "outline",
+						Size:    "sm",
+						Class:   "h-auto min-h-8 whitespace-normal",
+						Attrs:   moja.Attrs(moja.OnClick(moja.Post("suggest")), templ.Attributes{"phx-value-text": text}),
+					}) {
+						{ text }
+					}
+				</li>
+			}
+		</ul>
+		@ui.PromptInput(ui.PromptInputProps{
+			Control:  ui.Control{ID: "example-ask", Value: s.text},
+			OnSubmit: moja.Post("ask"),
+		})
+		<p role="status" class="min-h-5 text-center text-sm text-muted-foreground">
+			if s.sent != "" {
+				{ fmt.Sprintf("Sent: %v", s.sent) }
+			}
+		</p>
+	</div>
+}

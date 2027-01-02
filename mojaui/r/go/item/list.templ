@@ -1,0 +1,51 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ itemList() {
+	<div id="example" class="w-full max-w-lg p-6">
+		@ui.ItemGroup(ui.PartProps{Attrs: templ.Attributes{"role": "list"}}) {
+			<div role="listitem">
+				@ui.Item(ui.ItemProps{}) {
+					@ui.ItemMedia(ui.ItemMediaProps{Variant: "icon"}) {
+						@ui.Icon(ui.IconProps{Name: "bell"})
+					}
+					@ui.ItemContent(ui.PartProps{}) {
+						@ui.ItemTitle(ui.PartProps{}) {
+							Notifications
+						}
+						@ui.ItemDescription(ui.PartProps{}) {
+							Choose what we tell you about, and how.
+						}
+					}
+					@ui.ItemActions(ui.PartProps{}) {
+						@ui.Button(ui.ButtonProps{Size: "sm", Variant: "outline"}) {
+							Manage
+						}
+					}
+				}
+			</div>
+			@ui.ItemSeparator(ui.PartProps{})
+			<div role="listitem">
+				@ui.Item(ui.ItemProps{}) {
+					@ui.ItemMedia(ui.ItemMediaProps{Variant: "icon"}) {
+						@ui.Icon(ui.IconProps{Name: "mail"})
+					}
+					@ui.ItemContent(ui.PartProps{}) {
+						@ui.ItemTitle(ui.PartProps{}) {
+							Email digest
+						}
+						@ui.ItemDescription(ui.PartProps{}) {
+							One summary each Monday.
+						}
+					}
+					@ui.ItemActions(ui.PartProps{}) {
+						@ui.Button(ui.ButtonProps{Size: "sm", Variant: "outline"}) {
+							Manage
+						}
+					}
+				}
+			</div>
+		}
+	</div>
+}

@@ -1,0 +1,17 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ tagsInputLimit() {
+	<div id="example" class="grid w-full max-w-sm gap-2">
+		@ui.Label(ui.LabelProps{For: "example-days"}) {
+			Market days
+		}
+		@ui.TagsInput(ui.TagsInputProps{
+			Control: ui.Control{ID: "example-days", Name: "days"},
+			Max:     new(3),
+			Attrs:   templ.Attributes{"placeholder": "Such as Monday"},
+		})
+		<p class="text-sm text-muted-foreground">Up to three.</p>
+	</div>
+}

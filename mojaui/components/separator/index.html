@@ -48,6 +48,18 @@
     window.addEventListener("storage", (e) => {
       if (e.key === KEY && (e.newValue === "dark" || e.newValue === "light")) apply(e.newValue);
     });
+    // The code that the pages show: LiveView or Go.
+    const CODE = "moja-docs:code";
+    const choose = (code) => {
+      root.dataset.code = code === "go" ? "go" : "liveview";
+      window.dispatchEvent(new Event("moja-docs:code"));
+    };
+    try { choose(localStorage.getItem(CODE)); } catch (_) { choose(null); }
+    window.addEventListener("moja-docs:choose-code", (e) => {
+      choose(e.detail.code);
+      try { localStorage.setItem(CODE, root.dataset.code); } catch (_) {}
+    });
+    window.addEventListener("storage", (e) => { if (e.key === CODE) choose(e.newValue); });
     // The key of a shortcut is named as the machine names it.
     if (/Mac|iPhone|iPad/.test(navigator.platform)) root.setAttribute("data-mac", "");
     // The left navigation: back to where the reader left it, with the
@@ -67,9 +79,9 @@
   })();
 </script>
     <link rel="preload" as="font" type="font/woff2" href="/mojaui/fonts/inter-latin.woff2" crossorigin>
-    <link phx-track-static rel="stylesheet" href="/mojaui/assets/css/app-4e875b8286.css">
+    <link phx-track-static rel="stylesheet" href="/mojaui/assets/css/app-b9b3c684bc.css">
     
-    <script defer src="/mojaui/assets/js/static-1a147fdff1.js" data-echarts="/mojaui/assets/js/echarts-c7f1db78b2.js" data-rich-text="/mojaui/assets/js/rich_text-aec39e8490.js" data-emoji="/mojaui/assets/js/emoji-1ae38724a1.js"></script><script defer src="/mojaui/assets/js/site-ef30550353.js"></script><script defer src="/mojaui/assets/js/page-556-c367c98291.js"></script><script defer src="/mojaui/assets/js/page-561-ec32a442f6.js"></script>
+    <script defer src="/mojaui/assets/js/static-7264d75189.js" data-echarts="/mojaui/assets/js/echarts-c7f1db78b2.js" data-rich-text="/mojaui/assets/js/rich_text-aec39e8490.js" data-emoji="/mojaui/assets/js/emoji-1ae38724a1.js"></script><script defer src="/mojaui/assets/js/site-f3dded0fe6.js"></script><script defer src="/mojaui/assets/js/page-556-5efc537f92.js"></script><script defer src="/mojaui/assets/js/page-561-95fa3f4091.js"></script>
   <script>
   try {
     const theme = JSON.parse(localStorage.getItem("moja-docs:site-theme"));
@@ -523,6 +535,8 @@
     <h2 class="mb-1.5 px-2 text-xs font-medium text-muted-foreground">Guides</h2>
     <ul class="space-y-0.5">
       <li>
+        <a phx-r href="/mojaui/docs/go/" data-phx-link-state="push">Go and htmx</a>
+      </li><li>
         <a phx-r href="/mojaui/docs/dark-mode/" data-phx-link-state="push">Dark mode</a>
       </li><li>
         <a phx-r href="/mojaui/docs/rtl/" data-phx-link-state="push">Right to left</a>
@@ -1101,6 +1115,8 @@
     <h2 class="mb-1.5 px-2 text-xs font-medium text-muted-foreground">Guides</h2>
     <ul class="space-y-0.5">
       <li>
+        <a phx-r href="/mojaui/docs/go/" data-phx-link-state="push">Go and htmx</a>
+      </li><li>
         <a phx-r href="/mojaui/docs/dark-mode/" data-phx-link-state="push">Dark mode</a>
       </li><li>
         <a phx-r href="/mojaui/docs/rtl/" data-phx-link-state="push">Right to left</a>
@@ -1250,6 +1266,14 @@
     <div class="mt-8">
     <div phx-r class="space-y-12">
       <section id="preview" aria-label="Preview">
+        <div phx-r id="edition-switch" role="group" aria-label="Code for" phx-hook="MojaUIDocsWeb.DocComponents.CodeSwitch" data-code-switch class="flex h-9 w-fit items-center gap-0.5 rounded-lg bg-muted p-[3px] text-muted-foreground mb-4">
+  <button type="button" data-choice="liveview" aria-pressed="true" phx-click="[[&quot;dispatch&quot;,{&quot;detail&quot;:{&quot;code&quot;:&quot;liveview&quot;},&quot;event&quot;:&quot;moja-docs:choose-code&quot;}]]" class="inline-flex h-full items-center rounded-md px-3 text-sm font-medium hover:text-foreground">
+    LiveView
+  </button><button type="button" data-choice="go" aria-pressed="false" phx-click="[[&quot;dispatch&quot;,{&quot;detail&quot;:{&quot;code&quot;:&quot;go&quot;},&quot;event&quot;:&quot;moja-docs:choose-code&quot;}]]" class="inline-flex h-full items-center rounded-md px-3 text-sm font-medium hover:text-foreground">
+    Go
+  </button>
+</div>
+
         <div id="example-horizontal">
           <div phx-r class="rounded-xl border " data-example-frame>
   
@@ -1267,7 +1291,7 @@
   </div>
 </div>
   </div>
-  <div class="border-t">
+  <div class="border-t" data-edition="liveview">
     <div data-moja-part="0" phx-r id="code-horizontal" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
   
   <div id="code-horizontal-body" aria-hidden="true" inert class="h-28 overflow-hidden">
@@ -1311,15 +1335,59 @@
   </div>
 </div>
   </div>
+  <div class="border-t" data-edition="go">
+    <div data-moja-part="1" phx-r id="go-horizontal" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
+  
+  <div id="go-horizontal-body" aria-hidden="true" inert class="h-28 overflow-hidden">
+    
+    <figure phx-r id="go-horizontal-start" phx-hook="MojaUI.Components.CodeBlock.CodeBlock" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;data-copied&quot;,&quot;data-expanded&quot;,&quot;data-more-end&quot;]}]]" data-slot="code-block" data-copied-text="Code copied" data-failed-text="Could not copy" class="group/code-block relative m-0 min-w-0 overflow-hidden text-foreground max-sm:[&amp;&gt;[data-slot=code-block-pre]]:me-12 max-sm:[&amp;&gt;[data-slot=code-block-pre]]:pe-2 rounded-none bg-transparent [&amp;_[data-code-block-copy]]:hidden [&amp;_pre]:overflow-hidden">
+  
+  <button phx-r type="button" aria-label="Copy code" class="inline-flex shrink-0 items-center justify-center gap-2 text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-6 rounded-sm [&amp;_svg:not([class*=&#39;size-&#39;])]:size-3 absolute end-2 z-10 bg-muted top-3" data-slot="button" data-variant="ghost" data-size="icon-xs" data-code="package main
+
+import &quot;github.com/algolab-cloud/mojaui/go/ui&quot;" data-code-block-copy>
+  
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 group-data-[copied=true]/code-block:hidden" aria-hidden="true">
+  
+  <rect phx-r width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
+  <path phx-r d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
+
+</svg>
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 hidden group-data-[copied=true]/code-block:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+
+</button>
+  <pre id="go-horizontal-start-code" dir="ltr" data-slot="code-block-pre" tabindex="0" style="" class="m-0 overflow-x-auto bg-transparent font-mono outline-none focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring py-4 text-sm leading-6 group-data-more-end/code-block:mask-r-from-[calc(100%-2.5rem)]"><code data-slot="code-block-code" data-line-numbers="true" data-language="templ" style="--gutter: 2ch; counter-reset: line 0" class="block min-w-full w-max"><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]"><span class="hl-k">package</span><span class=""> main</span>
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]">
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]"><span class="hl-k">import</span><span class=""> </span><span class="hl-s">&quot;github.com/algolab-cloud/mojaui/go/ui&quot;</span>
+</span></code></pre>
+  
+  <span data-slot="code-block-status" role="status" aria-live="polite" class="sr-only" phx-update="ignore" id="go-horizontal-start-status"></span>
+</figure>
+
+  </div>
+  <div id="go-horizontal-foot" class="flex justify-center absolute inset-0 items-center bg-linear-to-t from-background/90 to-transparent">
+    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="go-horizontal-toggle" aria-label="View code: Horizontal" phx-click="toggle" phx-target="3" aria-expanded="false">
+  
+      View code
+    
+</button>
+  </div>
+</div>
+  </div>
 </div>
 
         </div>
       </section>
 
-      <section phx-r id="install" class="scroll-m-20">
-  <h2 class="scroll-m-20 font-semibold tracking-tight text-xl">
+      <section id="install" class="scroll-m-20">
+        <h2 class="scroll-m-20 font-semibold tracking-tight text-xl">
   <a phx-r href="#install" class="underline-offset-4 hover:underline">Installation</a>
 </h2>
+        <div data-edition="liveview">
+          <div phx-r>
   <div phx-r id="install-tabs" data-moja-id="install-tabs" class="contents" data-moja-root="attrs" data-moja-value="command" data-moja-open="false" data-moja-items="">
   
   <ui-tabs phx-r data-moja-el id="install-tabs-tabs" default-value="command" orientation="horizontal" activation="automatic" data-orientation="horizontal" class="group/tabs flex data-[orientation=horizontal]:flex-col mt-4 gap-4" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;role&quot;,&quot;aria-*&quot;,&quot;data-*&quot;,&quot;tabindex&quot;,&quot;popover&quot;,&quot;open&quot;,&quot;inert&quot;,&quot;hidden&quot;,&quot;style&quot;]}]]">
@@ -1389,7 +1457,7 @@
       Copy the source into <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">lib/my_app_web/components/ui/separator.ex</code>, and put your app&#39;s name in place of <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">MyAppWeb</code>:
     </p>
     <div class="mt-3 [&_[data-source-fold]]:rounded-xl">
-      <div data-moja-part="1" phx-r id="install-source" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
+      <div data-moja-part="2" phx-r id="install-source" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
   
   <div id="install-source-body" aria-hidden="true" inert class="h-28 overflow-hidden">
     
@@ -1422,7 +1490,7 @@
 
   </div>
   <div id="install-source-foot" class="flex justify-center absolute inset-0 items-center bg-linear-to-t from-background/90 to-transparent">
-    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="install-source-toggle" aria-label="View code: separator.ex" phx-click="toggle" phx-target="3" aria-expanded="false">
+    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="install-source-toggle" aria-label="View code: separator.ex" phx-click="toggle" phx-target="4" aria-expanded="false">
   
       View code
     
@@ -1468,17 +1536,74 @@
 </div>
   
   
-</section>
+</div>
+        </div>
+        <div id="install-go" data-edition="go" class="mt-4 grid grid-cols-1 gap-4">
+          <figure phx-r id="install-go-command" phx-hook="MojaUI.Components.CodeBlock.CodeBlock" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;data-copied&quot;,&quot;data-expanded&quot;,&quot;data-more-end&quot;]}]]" data-slot="code-block" data-copied-text="Code copied" data-failed-text="Could not copy" class="group/code-block relative m-0 min-w-0 overflow-hidden rounded-lg bg-muted/60 text-foreground max-sm:[&amp;&gt;[data-slot=code-block-pre]]:me-12 max-sm:[&amp;&gt;[data-slot=code-block-pre]]:pe-2">
+  
+  <button phx-r type="button" aria-label="Copy code" class="inline-flex shrink-0 items-center justify-center gap-2 text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-6 rounded-sm [&amp;_svg:not([class*=&#39;size-&#39;])]:size-3 absolute end-2 z-10 bg-muted top-3" data-slot="button" data-variant="ghost" data-size="icon-xs" data-code="go get github.com/algolab-cloud/mojaui/go@main" data-code-block-copy>
+  
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 group-data-[copied=true]/code-block:hidden" aria-hidden="true">
+  
+  <rect phx-r width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
+  <path phx-r d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
 
-      <section id="usage-text">
-        <div phx-r class="wrap-break-word ">
+</svg>
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 hidden group-data-[copied=true]/code-block:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+
+</button>
+  <pre id="install-go-command-code" dir="ltr" data-slot="code-block-pre" tabindex="0" style="" class="m-0 overflow-x-auto bg-transparent font-mono outline-none focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring py-4 text-sm leading-6 group-data-more-end/code-block:mask-r-from-[calc(100%-2.5rem)]"><code data-slot="code-block-code" data-language="bash" style="--gutter: 2ch; counter-reset: line 0" class="block min-w-full w-max"><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-4 pe-12"><span class="hl-f">go</span><span class=""> get github.com/algolab-cloud/mojaui/go@main</span>
+</span></code></pre>
+  
+  <span data-slot="code-block-status" role="status" aria-live="polite" class="sr-only" phx-update="ignore" id="install-go-command-status"></span>
+</figure>
+
+          <p class="leading-7">
+            Once for all components. What else an app needs, and how it answers events, is in the guide:
+            <a phx-r href="/mojaui/docs/go/" data-phx-link-state="push" class="font-medium underline underline-offset-4">
+              Go and htmx
+            </a>
+          </p>
+          <figure phx-r id="install-go-import" phx-hook="MojaUI.Components.CodeBlock.CodeBlock" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;data-copied&quot;,&quot;data-expanded&quot;,&quot;data-more-end&quot;]}]]" data-slot="code-block" data-copied-text="Code copied" data-failed-text="Could not copy" class="group/code-block relative m-0 min-w-0 overflow-hidden rounded-lg bg-muted/60 text-foreground max-sm:[&amp;&gt;[data-slot=code-block-pre]]:me-12 max-sm:[&amp;&gt;[data-slot=code-block-pre]]:pe-2">
+  
+  <button phx-r type="button" aria-label="Copy code" class="inline-flex shrink-0 items-center justify-center gap-2 text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-6 rounded-sm [&amp;_svg:not([class*=&#39;size-&#39;])]:size-3 absolute end-2 z-10 bg-muted top-3" data-slot="button" data-variant="ghost" data-size="icon-xs" data-code="import &quot;github.com/algolab-cloud/mojaui/go/ui&quot;" data-code-block-copy>
+  
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 group-data-[copied=true]/code-block:hidden" aria-hidden="true">
+  
+  <rect phx-r width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
+  <path phx-r d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
+
+</svg>
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 hidden group-data-[copied=true]/code-block:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+
+</button>
+  <pre id="install-go-import-code" dir="ltr" data-slot="code-block-pre" tabindex="0" style="" class="m-0 overflow-x-auto bg-transparent font-mono outline-none focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring py-4 text-sm leading-6 group-data-more-end/code-block:mask-r-from-[calc(100%-2.5rem)]"><code data-slot="code-block-code" data-language="go" style="--gutter: 2ch; counter-reset: line 0" class="block min-w-full w-max"><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-4 pe-12"><span class="hl-k">import</span><span class=""> </span><span class="hl-s">&quot;github.com/algolab-cloud/mojaui/go/ui&quot;</span>
+</span></code></pre>
+  
+  <span data-slot="code-block-status" role="status" aria-live="polite" class="sr-only" phx-update="ignore" id="install-go-import-status"></span>
+</figure>
+
+        </div>
+      </section>
+
+      <section id="usage-text" class="space-y-10">
+        <div data-edition="liveview">
+          <div phx-r class="wrap-break-word ">
   
     
         <h2 id="usage" class="scroll-m-20 text-xl font-semibold tracking-tight mt-10 first:mt-0"><a href="#usage" class="underline-offset-4 hover:underline">Usage</a></h2>
     
   
     
-        <figure phx-r id="usage-code-1" phx-hook="MojaUI.Components.CodeBlock.CodeBlock" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;data-copied&quot;,&quot;data-expanded&quot;,&quot;data-more-end&quot;]}]]" data-slot="code-block" data-copied-text="Code copied" data-failed-text="Could not copy" class="group/code-block relative m-0 min-w-0 overflow-hidden rounded-lg bg-muted/60 text-foreground max-sm:[&amp;&gt;[data-slot=code-block-pre]]:me-12 max-sm:[&amp;&gt;[data-slot=code-block-pre]]:pe-2 mt-5">
+        <figure phx-r id="usage-part-0-code-1" phx-hook="MojaUI.Components.CodeBlock.CodeBlock" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;data-copied&quot;,&quot;data-expanded&quot;,&quot;data-more-end&quot;]}]]" data-slot="code-block" data-copied-text="Code copied" data-failed-text="Could not copy" class="group/code-block relative m-0 min-w-0 overflow-hidden rounded-lg bg-muted/60 text-foreground max-sm:[&amp;&gt;[data-slot=code-block-pre]]:me-12 max-sm:[&amp;&gt;[data-slot=code-block-pre]]:pe-2 mt-5">
   
   <button phx-r type="button" aria-label="Copy code" class="inline-flex shrink-0 items-center justify-center gap-2 text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-6 rounded-sm [&amp;_svg:not([class*=&#39;size-&#39;])]:size-3 absolute end-2 z-10 bg-muted top-3" data-slot="button" data-variant="ghost" data-size="icon-xs" data-code="&lt;.separator /&gt;
 &lt;.separator orientation=&quot;vertical&quot; /&gt;" data-code-block-copy>
@@ -1496,14 +1621,18 @@
 </svg>
 
 </button>
-  <pre id="usage-code-1-code" dir="ltr" data-slot="code-block-pre" tabindex="0" style="" class="m-0 overflow-x-auto bg-transparent font-mono outline-none focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring py-4 text-sm leading-6 group-data-more-end/code-block:mask-r-from-[calc(100%-2.5rem)]"><code data-slot="code-block-code" data-language="heex" style="--gutter: 2ch; counter-reset: line 0" class="block min-w-full w-max"><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-4 pe-12"><span class="hl-t">&lt;.separator</span><span class=""> </span><span class="hl-t">/&gt;</span>
+  <pre id="usage-part-0-code-1-code" dir="ltr" data-slot="code-block-pre" tabindex="0" style="" class="m-0 overflow-x-auto bg-transparent font-mono outline-none focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring py-4 text-sm leading-6 group-data-more-end/code-block:mask-r-from-[calc(100%-2.5rem)]"><code data-slot="code-block-code" data-language="heex" style="--gutter: 2ch; counter-reset: line 0" class="block min-w-full w-max"><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-4 pe-12"><span class="hl-t">&lt;.separator</span><span class=""> </span><span class="hl-t">/&gt;</span>
 </span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-4 pe-12"><span class="hl-t">&lt;.separator</span><span class=""> </span><span class="hl-f">orientation</span><span class="">=</span><span class="hl-s">&quot;vertical&quot;</span><span class=""> </span><span class="hl-t">/&gt;</span>
 </span></code></pre>
   
-  <span data-slot="code-block-status" role="status" aria-live="polite" class="sr-only" phx-update="ignore" id="usage-code-1-status"></span>
+  <span data-slot="code-block-status" role="status" aria-live="polite" class="sr-only" phx-update="ignore" id="usage-part-0-code-1-status"></span>
 </figure>
 
       
+  
+</div>
+        </div><div>
+          <div phx-r class="wrap-break-word ">
   
     
         <h2 id="accessibility" class="scroll-m-20 text-xl font-semibold tracking-tight mt-10 first:mt-0"><a href="#accessibility" class="underline-offset-4 hover:underline">Accessibility</a></h2>
@@ -1514,6 +1643,7 @@
     
   
 </div>
+        </div>
       </section>
 
       <section id="examples" class="scroll-m-20 space-y-10">
@@ -1538,8 +1668,8 @@
   </div>
 </div>
   </div>
-  <div class="border-t">
-    <div data-moja-part="2" phx-r id="code-vertical" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
+  <div class="border-t" data-edition="liveview">
+    <div data-moja-part="3" phx-r id="code-vertical" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
   
   <div id="code-vertical-body" aria-hidden="true" inert class="h-28 overflow-hidden">
     
@@ -1574,7 +1704,49 @@
 
   </div>
   <div id="code-vertical-foot" class="flex justify-center absolute inset-0 items-center bg-linear-to-t from-background/90 to-transparent">
-    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="code-vertical-toggle" aria-label="View code: Vertical" phx-click="toggle" phx-target="5" aria-expanded="false">
+    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="code-vertical-toggle" aria-label="View code: Vertical" phx-click="toggle" phx-target="6" aria-expanded="false">
+  
+      View code
+    
+</button>
+  </div>
+</div>
+  </div>
+  <div class="border-t" data-edition="go">
+    <div data-moja-part="4" phx-r id="go-vertical" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
+  
+  <div id="go-vertical-body" aria-hidden="true" inert class="h-28 overflow-hidden">
+    
+    <figure phx-r id="go-vertical-start" phx-hook="MojaUI.Components.CodeBlock.CodeBlock" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;data-copied&quot;,&quot;data-expanded&quot;,&quot;data-more-end&quot;]}]]" data-slot="code-block" data-copied-text="Code copied" data-failed-text="Could not copy" class="group/code-block relative m-0 min-w-0 overflow-hidden text-foreground max-sm:[&amp;&gt;[data-slot=code-block-pre]]:me-12 max-sm:[&amp;&gt;[data-slot=code-block-pre]]:pe-2 rounded-none bg-transparent [&amp;_[data-code-block-copy]]:hidden [&amp;_pre]:overflow-hidden">
+  
+  <button phx-r type="button" aria-label="Copy code" class="inline-flex shrink-0 items-center justify-center gap-2 text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-6 rounded-sm [&amp;_svg:not([class*=&#39;size-&#39;])]:size-3 absolute end-2 z-10 bg-muted top-3" data-slot="button" data-variant="ghost" data-size="icon-xs" data-code="package main
+
+import &quot;github.com/algolab-cloud/mojaui/go/ui&quot;" data-code-block-copy>
+  
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 group-data-[copied=true]/code-block:hidden" aria-hidden="true">
+  
+  <rect phx-r width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
+  <path phx-r d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
+
+</svg>
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 hidden group-data-[copied=true]/code-block:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+
+</button>
+  <pre id="go-vertical-start-code" dir="ltr" data-slot="code-block-pre" tabindex="0" style="" class="m-0 overflow-x-auto bg-transparent font-mono outline-none focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring py-4 text-sm leading-6 group-data-more-end/code-block:mask-r-from-[calc(100%-2.5rem)]"><code data-slot="code-block-code" data-line-numbers="true" data-language="templ" style="--gutter: 2ch; counter-reset: line 0" class="block min-w-full w-max"><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]"><span class="hl-k">package</span><span class=""> main</span>
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]">
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]"><span class="hl-k">import</span><span class=""> </span><span class="hl-s">&quot;github.com/algolab-cloud/mojaui/go/ui&quot;</span>
+</span></code></pre>
+  
+  <span data-slot="code-block-status" role="status" aria-live="polite" class="sr-only" phx-update="ignore" id="go-vertical-start-status"></span>
+</figure>
+
+  </div>
+  <div id="go-vertical-foot" class="flex justify-center absolute inset-0 items-center bg-linear-to-t from-background/90 to-transparent">
+    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="go-vertical-toggle" aria-label="View code: Vertical" phx-click="toggle" phx-target="7" aria-expanded="false">
   
       View code
     
@@ -1612,8 +1784,8 @@
   </div>
 </div>
   </div>
-  <div class="border-t">
-    <div data-moja-part="3" phx-r id="code-menu" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
+  <div class="border-t" data-edition="liveview">
+    <div data-moja-part="5" phx-r id="code-menu" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
   
   <div id="code-menu-body" aria-hidden="true" inert class="h-28 overflow-hidden">
     
@@ -1648,7 +1820,49 @@
 
   </div>
   <div id="code-menu-foot" class="flex justify-center absolute inset-0 items-center bg-linear-to-t from-background/90 to-transparent">
-    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="code-menu-toggle" aria-label="View code: In a menu of links" phx-click="toggle" phx-target="7" aria-expanded="false">
+    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="code-menu-toggle" aria-label="View code: In a menu of links" phx-click="toggle" phx-target="9" aria-expanded="false">
+  
+      View code
+    
+</button>
+  </div>
+</div>
+  </div>
+  <div class="border-t" data-edition="go">
+    <div data-moja-part="6" phx-r id="go-menu" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
+  
+  <div id="go-menu-body" aria-hidden="true" inert class="h-28 overflow-hidden">
+    
+    <figure phx-r id="go-menu-start" phx-hook="MojaUI.Components.CodeBlock.CodeBlock" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;data-copied&quot;,&quot;data-expanded&quot;,&quot;data-more-end&quot;]}]]" data-slot="code-block" data-copied-text="Code copied" data-failed-text="Could not copy" class="group/code-block relative m-0 min-w-0 overflow-hidden text-foreground max-sm:[&amp;&gt;[data-slot=code-block-pre]]:me-12 max-sm:[&amp;&gt;[data-slot=code-block-pre]]:pe-2 rounded-none bg-transparent [&amp;_[data-code-block-copy]]:hidden [&amp;_pre]:overflow-hidden">
+  
+  <button phx-r type="button" aria-label="Copy code" class="inline-flex shrink-0 items-center justify-center gap-2 text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-6 rounded-sm [&amp;_svg:not([class*=&#39;size-&#39;])]:size-3 absolute end-2 z-10 bg-muted top-3" data-slot="button" data-variant="ghost" data-size="icon-xs" data-code="package main
+
+import &quot;github.com/algolab-cloud/mojaui/go/ui&quot;" data-code-block-copy>
+  
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 group-data-[copied=true]/code-block:hidden" aria-hidden="true">
+  
+  <rect phx-r width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
+  <path phx-r d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
+
+</svg>
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 hidden group-data-[copied=true]/code-block:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+
+</button>
+  <pre id="go-menu-start-code" dir="ltr" data-slot="code-block-pre" tabindex="0" style="" class="m-0 overflow-x-auto bg-transparent font-mono outline-none focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring py-4 text-sm leading-6 group-data-more-end/code-block:mask-r-from-[calc(100%-2.5rem)]"><code data-slot="code-block-code" data-line-numbers="true" data-language="templ" style="--gutter: 2ch; counter-reset: line 0" class="block min-w-full w-max"><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]"><span class="hl-k">package</span><span class=""> main</span>
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]">
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]"><span class="hl-k">import</span><span class=""> </span><span class="hl-s">&quot;github.com/algolab-cloud/mojaui/go/ui&quot;</span>
+</span></code></pre>
+  
+  <span data-slot="code-block-status" role="status" aria-live="polite" class="sr-only" phx-update="ignore" id="go-menu-start-status"></span>
+</figure>
+
+  </div>
+  <div id="go-menu-foot" class="flex justify-center absolute inset-0 items-center bg-linear-to-t from-background/90 to-transparent">
+    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="go-menu-toggle" aria-label="View code: In a menu of links" phx-click="toggle" phx-target="10" aria-expanded="false">
   
       View code
     
@@ -1682,8 +1896,8 @@
   </div>
 </div>
   </div>
-  <div class="border-t">
-    <div data-moja-part="4" phx-r id="code-list" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
+  <div class="border-t" data-edition="liveview">
+    <div data-moja-part="7" phx-r id="code-list" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
   
   <div id="code-list-body" aria-hidden="true" inert class="h-28 overflow-hidden">
     
@@ -1718,7 +1932,49 @@
 
   </div>
   <div id="code-list-foot" class="flex justify-center absolute inset-0 items-center bg-linear-to-t from-background/90 to-transparent">
-    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="code-list-toggle" aria-label="View code: In a list" phx-click="toggle" phx-target="9" aria-expanded="false">
+    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="code-list-toggle" aria-label="View code: In a list" phx-click="toggle" phx-target="12" aria-expanded="false">
+  
+      View code
+    
+</button>
+  </div>
+</div>
+  </div>
+  <div class="border-t" data-edition="go">
+    <div data-moja-part="8" phx-r id="go-list" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
+  
+  <div id="go-list-body" aria-hidden="true" inert class="h-28 overflow-hidden">
+    
+    <figure phx-r id="go-list-start" phx-hook="MojaUI.Components.CodeBlock.CodeBlock" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;data-copied&quot;,&quot;data-expanded&quot;,&quot;data-more-end&quot;]}]]" data-slot="code-block" data-copied-text="Code copied" data-failed-text="Could not copy" class="group/code-block relative m-0 min-w-0 overflow-hidden text-foreground max-sm:[&amp;&gt;[data-slot=code-block-pre]]:me-12 max-sm:[&amp;&gt;[data-slot=code-block-pre]]:pe-2 rounded-none bg-transparent [&amp;_[data-code-block-copy]]:hidden [&amp;_pre]:overflow-hidden">
+  
+  <button phx-r type="button" aria-label="Copy code" class="inline-flex shrink-0 items-center justify-center gap-2 text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-6 rounded-sm [&amp;_svg:not([class*=&#39;size-&#39;])]:size-3 absolute end-2 z-10 bg-muted top-3" data-slot="button" data-variant="ghost" data-size="icon-xs" data-code="package main
+
+import &quot;github.com/algolab-cloud/mojaui/go/ui&quot;" data-code-block-copy>
+  
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 group-data-[copied=true]/code-block:hidden" aria-hidden="true">
+  
+  <rect phx-r width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
+  <path phx-r d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
+
+</svg>
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 hidden group-data-[copied=true]/code-block:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+
+</button>
+  <pre id="go-list-start-code" dir="ltr" data-slot="code-block-pre" tabindex="0" style="" class="m-0 overflow-x-auto bg-transparent font-mono outline-none focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring py-4 text-sm leading-6 group-data-more-end/code-block:mask-r-from-[calc(100%-2.5rem)]"><code data-slot="code-block-code" data-line-numbers="true" data-language="templ" style="--gutter: 2ch; counter-reset: line 0" class="block min-w-full w-max"><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]"><span class="hl-k">package</span><span class=""> main</span>
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]">
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]"><span class="hl-k">import</span><span class=""> </span><span class="hl-s">&quot;github.com/algolab-cloud/mojaui/go/ui&quot;</span>
+</span></code></pre>
+  
+  <span data-slot="code-block-status" role="status" aria-live="polite" class="sr-only" phx-update="ignore" id="go-list-start-status"></span>
+</figure>
+
+  </div>
+  <div id="go-list-foot" class="flex justify-center absolute inset-0 items-center bg-linear-to-t from-background/90 to-transparent">
+    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="go-list-toggle" aria-label="View code: In a list" phx-click="toggle" phx-target="13" aria-expanded="false">
   
       View code
     
@@ -1747,8 +2003,8 @@
   </div>
 </div>
   </div>
-  <div class="border-t">
-    <div data-moja-part="5" phx-r id="code-semantic" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
+  <div class="border-t" data-edition="liveview">
+    <div data-moja-part="9" phx-r id="code-semantic" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
   
   <div id="code-semantic-body" aria-hidden="true" inert class="h-28 overflow-hidden">
     
@@ -1783,7 +2039,49 @@
 
   </div>
   <div id="code-semantic-foot" class="flex justify-center absolute inset-0 items-center bg-linear-to-t from-background/90 to-transparent">
-    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="code-semantic-toggle" aria-label="View code: Not decorative" phx-click="toggle" phx-target="11" aria-expanded="false">
+    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="code-semantic-toggle" aria-label="View code: Not decorative" phx-click="toggle" phx-target="15" aria-expanded="false">
+  
+      View code
+    
+</button>
+  </div>
+</div>
+  </div>
+  <div class="border-t" data-edition="go">
+    <div data-moja-part="10" phx-r id="go-semantic" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
+  
+  <div id="go-semantic-body" aria-hidden="true" inert class="h-28 overflow-hidden">
+    
+    <figure phx-r id="go-semantic-start" phx-hook="MojaUI.Components.CodeBlock.CodeBlock" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;data-copied&quot;,&quot;data-expanded&quot;,&quot;data-more-end&quot;]}]]" data-slot="code-block" data-copied-text="Code copied" data-failed-text="Could not copy" class="group/code-block relative m-0 min-w-0 overflow-hidden text-foreground max-sm:[&amp;&gt;[data-slot=code-block-pre]]:me-12 max-sm:[&amp;&gt;[data-slot=code-block-pre]]:pe-2 rounded-none bg-transparent [&amp;_[data-code-block-copy]]:hidden [&amp;_pre]:overflow-hidden">
+  
+  <button phx-r type="button" aria-label="Copy code" class="inline-flex shrink-0 items-center justify-center gap-2 text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-6 rounded-sm [&amp;_svg:not([class*=&#39;size-&#39;])]:size-3 absolute end-2 z-10 bg-muted top-3" data-slot="button" data-variant="ghost" data-size="icon-xs" data-code="package main
+
+import &quot;github.com/algolab-cloud/mojaui/go/ui&quot;" data-code-block-copy>
+  
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 group-data-[copied=true]/code-block:hidden" aria-hidden="true">
+  
+  <rect phx-r width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
+  <path phx-r d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
+
+</svg>
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 hidden group-data-[copied=true]/code-block:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+
+</button>
+  <pre id="go-semantic-start-code" dir="ltr" data-slot="code-block-pre" tabindex="0" style="" class="m-0 overflow-x-auto bg-transparent font-mono outline-none focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring py-4 text-sm leading-6 group-data-more-end/code-block:mask-r-from-[calc(100%-2.5rem)]"><code data-slot="code-block-code" data-line-numbers="true" data-language="templ" style="--gutter: 2ch; counter-reset: line 0" class="block min-w-full w-max"><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]"><span class="hl-k">package</span><span class=""> main</span>
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]">
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]"><span class="hl-k">import</span><span class=""> </span><span class="hl-s">&quot;github.com/algolab-cloud/mojaui/go/ui&quot;</span>
+</span></code></pre>
+  
+  <span data-slot="code-block-status" role="status" aria-live="polite" class="sr-only" phx-update="ignore" id="go-semantic-start-status"></span>
+</figure>
+
+  </div>
+  <div id="go-semantic-foot" class="flex justify-center absolute inset-0 items-center bg-linear-to-t from-background/90 to-transparent">
+    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="go-semantic-toggle" aria-label="View code: Not decorative" phx-click="toggle" phx-target="16" aria-expanded="false">
   
       View code
     
@@ -1815,8 +2113,8 @@
   </div>
 </div>
   </div>
-  <div class="border-t">
-    <div data-moja-part="6" phx-r id="code-lines" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
+  <div class="border-t" data-edition="liveview">
+    <div data-moja-part="11" phx-r id="code-lines" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
   
   <div id="code-lines-body" aria-hidden="true" inert class="h-28 overflow-hidden">
     
@@ -1851,7 +2149,49 @@
 
   </div>
   <div id="code-lines-foot" class="flex justify-center absolute inset-0 items-center bg-linear-to-t from-background/90 to-transparent">
-    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="code-lines-toggle" aria-label="View code: Lines" phx-click="toggle" phx-target="13" aria-expanded="false">
+    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="code-lines-toggle" aria-label="View code: Lines" phx-click="toggle" phx-target="18" aria-expanded="false">
+  
+      View code
+    
+</button>
+  </div>
+</div>
+  </div>
+  <div class="border-t" data-edition="go">
+    <div data-moja-part="12" phx-r id="go-lines" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
+  
+  <div id="go-lines-body" aria-hidden="true" inert class="h-28 overflow-hidden">
+    
+    <figure phx-r id="go-lines-start" phx-hook="MojaUI.Components.CodeBlock.CodeBlock" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;data-copied&quot;,&quot;data-expanded&quot;,&quot;data-more-end&quot;]}]]" data-slot="code-block" data-copied-text="Code copied" data-failed-text="Could not copy" class="group/code-block relative m-0 min-w-0 overflow-hidden text-foreground max-sm:[&amp;&gt;[data-slot=code-block-pre]]:me-12 max-sm:[&amp;&gt;[data-slot=code-block-pre]]:pe-2 rounded-none bg-transparent [&amp;_[data-code-block-copy]]:hidden [&amp;_pre]:overflow-hidden">
+  
+  <button phx-r type="button" aria-label="Copy code" class="inline-flex shrink-0 items-center justify-center gap-2 text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-6 rounded-sm [&amp;_svg:not([class*=&#39;size-&#39;])]:size-3 absolute end-2 z-10 bg-muted top-3" data-slot="button" data-variant="ghost" data-size="icon-xs" data-code="package main
+
+import &quot;github.com/algolab-cloud/mojaui/go/ui&quot;" data-code-block-copy>
+  
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 group-data-[copied=true]/code-block:hidden" aria-hidden="true">
+  
+  <rect phx-r width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
+  <path phx-r d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
+
+</svg>
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 hidden group-data-[copied=true]/code-block:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+
+</button>
+  <pre id="go-lines-start-code" dir="ltr" data-slot="code-block-pre" tabindex="0" style="" class="m-0 overflow-x-auto bg-transparent font-mono outline-none focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring py-4 text-sm leading-6 group-data-more-end/code-block:mask-r-from-[calc(100%-2.5rem)]"><code data-slot="code-block-code" data-line-numbers="true" data-language="templ" style="--gutter: 2ch; counter-reset: line 0" class="block min-w-full w-max"><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]"><span class="hl-k">package</span><span class=""> main</span>
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]">
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]"><span class="hl-k">import</span><span class=""> </span><span class="hl-s">&quot;github.com/algolab-cloud/mojaui/go/ui&quot;</span>
+</span></code></pre>
+  
+  <span data-slot="code-block-status" role="status" aria-live="polite" class="sr-only" phx-update="ignore" id="go-lines-start-status"></span>
+</figure>
+
+  </div>
+  <div id="go-lines-foot" class="flex justify-center absolute inset-0 items-center bg-linear-to-t from-background/90 to-transparent">
+    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="go-lines-toggle" aria-label="View code: Lines" phx-click="toggle" phx-target="19" aria-expanded="false">
   
       View code
     
@@ -1892,8 +2232,8 @@
 </div>
 </div>
   </div>
-  <div class="border-t">
-    <div data-moja-part="7" phx-r id="code-label" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
+  <div class="border-t" data-edition="liveview">
+    <div data-moja-part="13" phx-r id="code-label" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
   
   <div id="code-label-body" aria-hidden="true" inert class="h-28 overflow-hidden">
     
@@ -1928,7 +2268,49 @@
 
   </div>
   <div id="code-label-foot" class="flex justify-center absolute inset-0 items-center bg-linear-to-t from-background/90 to-transparent">
-    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="code-label-toggle" aria-label="View code: With words in the line" phx-click="toggle" phx-target="15" aria-expanded="false">
+    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="code-label-toggle" aria-label="View code: With words in the line" phx-click="toggle" phx-target="21" aria-expanded="false">
+  
+      View code
+    
+</button>
+  </div>
+</div>
+  </div>
+  <div class="border-t" data-edition="go">
+    <div data-moja-part="14" phx-r id="go-label" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
+  
+  <div id="go-label-body" aria-hidden="true" inert class="h-28 overflow-hidden">
+    
+    <figure phx-r id="go-label-start" phx-hook="MojaUI.Components.CodeBlock.CodeBlock" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;data-copied&quot;,&quot;data-expanded&quot;,&quot;data-more-end&quot;]}]]" data-slot="code-block" data-copied-text="Code copied" data-failed-text="Could not copy" class="group/code-block relative m-0 min-w-0 overflow-hidden text-foreground max-sm:[&amp;&gt;[data-slot=code-block-pre]]:me-12 max-sm:[&amp;&gt;[data-slot=code-block-pre]]:pe-2 rounded-none bg-transparent [&amp;_[data-code-block-copy]]:hidden [&amp;_pre]:overflow-hidden">
+  
+  <button phx-r type="button" aria-label="Copy code" class="inline-flex shrink-0 items-center justify-center gap-2 text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-6 rounded-sm [&amp;_svg:not([class*=&#39;size-&#39;])]:size-3 absolute end-2 z-10 bg-muted top-3" data-slot="button" data-variant="ghost" data-size="icon-xs" data-code="package main
+
+import &quot;github.com/algolab-cloud/mojaui/go/ui&quot;" data-code-block-copy>
+  
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 group-data-[copied=true]/code-block:hidden" aria-hidden="true">
+  
+  <rect phx-r width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
+  <path phx-r d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
+
+</svg>
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 hidden group-data-[copied=true]/code-block:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+
+</button>
+  <pre id="go-label-start-code" dir="ltr" data-slot="code-block-pre" tabindex="0" style="" class="m-0 overflow-x-auto bg-transparent font-mono outline-none focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring py-4 text-sm leading-6 group-data-more-end/code-block:mask-r-from-[calc(100%-2.5rem)]"><code data-slot="code-block-code" data-line-numbers="true" data-language="templ" style="--gutter: 2ch; counter-reset: line 0" class="block min-w-full w-max"><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]"><span class="hl-k">package</span><span class=""> main</span>
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]">
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]"><span class="hl-k">import</span><span class=""> </span><span class="hl-s">&quot;github.com/algolab-cloud/mojaui/go/ui&quot;</span>
+</span></code></pre>
+  
+  <span data-slot="code-block-status" role="status" aria-live="polite" class="sr-only" phx-update="ignore" id="go-label-start-status"></span>
+</figure>
+
+  </div>
+  <div id="go-label-foot" class="flex justify-center absolute inset-0 items-center bg-linear-to-t from-background/90 to-transparent">
+    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="go-label-toggle" aria-label="View code: With words in the line" phx-click="toggle" phx-target="22" aria-expanded="false">
   
       View code
     
@@ -1953,8 +2335,8 @@
   <p>اتصل بنا في أي وقت.</p>
 </div>
   </div>
-  <div class="border-t">
-    <div data-moja-part="8" phx-r id="code-rtl" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
+  <div class="border-t" data-edition="liveview">
+    <div data-moja-part="15" phx-r id="code-rtl" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
   
   <div id="code-rtl-body" aria-hidden="true" inert class="h-28 overflow-hidden">
     
@@ -1989,7 +2371,49 @@
 
   </div>
   <div id="code-rtl-foot" class="flex justify-center absolute inset-0 items-center bg-linear-to-t from-background/90 to-transparent">
-    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="code-rtl-toggle" aria-label="View code: Right to left" phx-click="toggle" phx-target="17" aria-expanded="false">
+    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="code-rtl-toggle" aria-label="View code: Right to left" phx-click="toggle" phx-target="24" aria-expanded="false">
+  
+      View code
+    
+</button>
+  </div>
+</div>
+  </div>
+  <div class="border-t" data-edition="go">
+    <div data-moja-part="16" phx-r id="go-rtl" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
+  
+  <div id="go-rtl-body" aria-hidden="true" inert class="h-28 overflow-hidden">
+    
+    <figure phx-r id="go-rtl-start" phx-hook="MojaUI.Components.CodeBlock.CodeBlock" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;data-copied&quot;,&quot;data-expanded&quot;,&quot;data-more-end&quot;]}]]" data-slot="code-block" data-copied-text="Code copied" data-failed-text="Could not copy" class="group/code-block relative m-0 min-w-0 overflow-hidden text-foreground max-sm:[&amp;&gt;[data-slot=code-block-pre]]:me-12 max-sm:[&amp;&gt;[data-slot=code-block-pre]]:pe-2 rounded-none bg-transparent [&amp;_[data-code-block-copy]]:hidden [&amp;_pre]:overflow-hidden">
+  
+  <button phx-r type="button" aria-label="Copy code" class="inline-flex shrink-0 items-center justify-center gap-2 text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-6 rounded-sm [&amp;_svg:not([class*=&#39;size-&#39;])]:size-3 absolute end-2 z-10 bg-muted top-3" data-slot="button" data-variant="ghost" data-size="icon-xs" data-code="package main
+
+import &quot;github.com/algolab-cloud/mojaui/go/ui&quot;" data-code-block-copy>
+  
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 group-data-[copied=true]/code-block:hidden" aria-hidden="true">
+  
+  <rect phx-r width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
+  <path phx-r d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
+
+</svg>
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 hidden group-data-[copied=true]/code-block:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+
+</button>
+  <pre id="go-rtl-start-code" dir="ltr" data-slot="code-block-pre" tabindex="0" style="" class="m-0 overflow-x-auto bg-transparent font-mono outline-none focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring py-4 text-sm leading-6 group-data-more-end/code-block:mask-r-from-[calc(100%-2.5rem)]"><code data-slot="code-block-code" data-line-numbers="true" data-language="templ" style="--gutter: 2ch; counter-reset: line 0" class="block min-w-full w-max"><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]"><span class="hl-k">package</span><span class=""> main</span>
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]">
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]"><span class="hl-k">import</span><span class=""> </span><span class="hl-s">&quot;github.com/algolab-cloud/mojaui/go/ui&quot;</span>
+</span></code></pre>
+  
+  <span data-slot="code-block-status" role="status" aria-live="polite" class="sr-only" phx-update="ignore" id="go-rtl-start-status"></span>
+</figure>
+
+  </div>
+  <div id="go-rtl-foot" class="flex justify-center absolute inset-0 items-center bg-linear-to-t from-background/90 to-transparent">
+    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="go-rtl-toggle" aria-label="View code: Right to left" phx-click="toggle" phx-target="25" aria-expanded="false">
   
       View code
     
@@ -2109,7 +2533,7 @@
         <h2 class="scroll-m-20 font-semibold tracking-tight text-xl">
   <a phx-r href="#api" class="underline-offset-4 hover:underline">API Reference</a>
 </h2>
-        <div id="api-separator" class="scroll-m-20 space-y-3">
+        <div id="api-separator" data-edition="liveview" class="scroll-m-20 space-y-3">
           <h3 class="scroll-m-20 font-semibold tracking-tight font-mono text-[0.9375rem]">
   <a phx-r href="#api-separator" class="underline-offset-4 hover:underline">
             &lt;.separator&gt;
@@ -2201,6 +2625,71 @@
   </tbody>
 </table>
         </div>
+        <div phx-r id="go-Separator" data-edition="go" class="scroll-m-20 space-y-3">
+  <h3 class="scroll-m-20 font-semibold tracking-tight font-mono text-[0.9375rem]">
+  <a phx-r href="#go-Separator" class="underline-offset-4 hover:underline">
+    ui.Separator
+  </a>
+</h3>
+  <p class="font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+    Separator(p SeparatorProps)
+  </p>
+  <p class="text-sm leading-6">Separator is a thin line that divides content, horizontal or vertical.</p>
+  <table phx-r id="fields-Separator" role="table" class="w-full text-sm max-sm:block">
+  <thead role="rowgroup" class="border-b max-sm:sr-only [&amp;_th]:py-2 [&amp;_th]:pe-4 [&amp;_th]:text-start [&amp;_th]:font-medium">
+    <tr role="row">
+      <th role="columnheader" class="w-[26%]">Field</th>
+      <th role="columnheader" class="w-[28%]">Type</th>
+      <th role="columnheader">Description</th>
+    </tr>
+  </thead>
+  <tbody role="rowgroup" class="max-sm:block">
+    <tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Label">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Label</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        templ.Component
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">Label are the words in the line, which is horizontal then.</p></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Orientation">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Orientation</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        string
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">horizontal (default) or vertical.</p></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Variant">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Variant</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        string
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">solid (default), dashed, dotted or fade.</p></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Align">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Align</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        string
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">where the words of a labelled separator stand: start, center (default) or end.</p></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Semantic">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Semantic</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        bool
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">Semantic sets role=&quot;separator&quot; and aria-orientation; by default the line is decorative (role=&quot;none&quot;).</p></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Class">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Class</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        string
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">More classes. They win over its own.</p></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Attrs">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Attrs</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        templ.Attributes
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">More attributes of the element, such as <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">hx-get</code>.</p></td>
+    </tr>
+  </tbody>
+</table>
+</div>
       </section>
 
       <section id="keyboard" class="scroll-m-20 space-y-4">
@@ -2254,7 +2743,7 @@
   <ul id="toc-list" phx-update="ignore" class="[&amp;_a]:block [&amp;_a]:py-1 [&amp;_a]:text-[0.8125rem] [&amp;_a]:leading-5 [&amp;_a]:text-muted-foreground [&amp;_a]:transition-colors [&amp;_a:hover]:text-foreground [&amp;_a[aria-current]]:font-medium [&amp;_a[aria-current]]:text-foreground [&amp;_a[data-level=&#39;3&#39;]]:ps-4">
     <li>
       <a href="#install" data-level="2">Installation</a>
-    </li><li>
+    </li><li data-edition="liveview">
       <a href="#usage" data-level="2">Usage</a>
     </li><li>
       <a href="#accessibility" data-level="2">Accessibility</a>
@@ -2278,8 +2767,10 @@
       <a href="#about" data-level="2">About</a>
     </li><li>
       <a href="#api" data-level="2">API Reference</a>
-    </li><li>
+    </li><li data-edition="liveview">
       <a href="#api-separator" data-level="3">separator</a>
+    </li><li data-edition="go">
+      <a href="#go-Separator" data-level="3">Separator</a>
     </li><li>
       <a href="#keyboard" data-level="2">Keyboard</a>
     </li>
@@ -2468,5 +2959,5 @@
 </div>
 </div>
     
-  <script type="application/json" id="moja-static">{"code":true,"vsn":"1.2.18","search":["phx-page-1",["a","Elixir.MojaUIDocsWeb.SearchLive"]],"base":"/mojaui","backends":["Elixir.MojaUIDocs.Gettext","Elixir.MojaUI.Host.Gettext"],"files":{"search-en.json":"assets/search-en-10feb27749.json","search-sw.json":"assets/search-sw-f9261ad6fa.json"},"page":{"id":"phx-page-0","session":["m","locale","en"],"title":"Separator","parts":[["m",["a","assigns"],["m",["a","code"],"defmodule MyAppWeb.SeparatorHorizontal do\n  use MyAppWeb, :live_component\n\n  import MyAppWeb.Components.UI.Separator\n\n  @impl true\n  def render(assigns) do\n    ~H\"\"\"\n    <div id={@id} class=\"w-full max-w-sm p-6\">\n      <div class=\"space-y-1\">\n        <h4 class=\"text-sm leading-none font-medium\">Component library<\/h4>\n        <p class=\"text-sm text-muted-foreground\">\n          An open-source set of LiveView components.\n        <\/p>\n      <\/div>\n      <.separator class=\"my-4\" />\n      <div class=\"text-sm\">\n        Read the docs, copy a component, make it yours.\n      <\/div>\n    <\/div>\n    \"\"\"\n  end\nend\n",["a","file"],"horizontal.ex",["a","name"],"Horizontal"],["a","id"],"code-horizontal",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"defmodule MyAppWeb.Components.UI.Separator do\n  @moduledoc \"\"\"\n  A thin line that divides content, horizontal or vertical.\n\n  Markup only, no JavaScript. A separator is decorative by default\n  (`role=\"none\"`): it is a visual rule, and a screen reader skips it. Set\n  `decorative={false}` for a break that means something, such as the edge\n  between two groups of a toolbar: it is then `role=\"separator\"` with\n  `aria-orientation`.\n\n      <.separator />\n      <.separator class=\"my-4\" />\n      <div class=\"flex h-5 items-center gap-4 text-sm\">\n        <div>Blog<\/div>\n        <.separator orientation=\"vertical\" />\n        <div>Docs<\/div>\n      <\/div>\n      <.separator decorative={false} orientation=\"vertical\" />\n\n  A horizontal separator is `h-px w-full`; a vertical one is `w-px` and\n  `h-full`, so it needs a parent with a height (a flex row with `h-5`, say).\n\n  `variant` changes the line: `dashed`, `dotted`, or `fade`, which is clear at both\n  ends. With content it is a line with words in it, at the `align` you choose:\n\n      <.separator>or<\/.separator>\n      <.separator align=\"start\" variant=\"dashed\">Earlier<\/.separator>\n\n  The words are ordinary text and are read out; only the lines beside them are\n  decoration. A labelled separator is horizontal, and needs no `decorative`.\n\n  ## Keyboard\n\n  Pattern: none\n\n  No keys of its own. It is not focusable.\n  \"\"\"\n  use MojaUI.Component\n\n  @moja_ui_name \"separator\"\n\n  # The line of the other variants: a border or a gradient in place of the fill.\n  @lines %{\n    {\"solid\", \"horizontal\"} => nil,\n    {\"solid\", \"vertical\"} => nil,\n    {\"dashed\", \"horizontal\"} => \"border-t border-dashed bg-transparent\",\n    {\"dashed\", \"vertical\"} => \"border-s border-dashed bg-transparent\",\n    {\"dotted\", \"horizontal\"} => \"border-t border-dotted bg-transparent\",\n    {\"dotted\", \"vertical\"} => \"border-s border-dotted bg-transparent\",\n    {\"fade\", \"horizontal\"} => \"bg-linear-to-r from-transparent via-border to-transparent\",\n    {\"fade\", \"vertical\"} => \"bg-linear-to-b from-transparent via-border to-transparent\"\n  }\n\n  # The class strings of the shadcn/ui new-york v4 `separator` registry item. The\n  # two `data-[orientation=…]` halves are split by orientation, so an unknown\n  # orientation raises through `variants/2` instead of rendering nothing.\n  @styles [\n    base: \"shrink-0 bg-border\",\n    variants: [\n      orientation: %{\n        \"horizontal\" => \"data-[orientation=horizontal]:h-px data-[orientation=horizontal]:w-full\",\n        \"vertical\" => \"data-[orientation=vertical]:h-full data-[orientation=vertical]:w-px\"\n      }\n    ],\n    defaults: [orientation: \"horizontal\"]\n  ]\n\n  attr :orientation, :string, default: \"horizontal\", values: ~w(horizontal vertical)\n\n  attr :variant, :string,\n    default: \"solid\",\n    values: ~w(solid dashed dotted fade),\n    doc: \"The line. `fade` is clear at both ends.\"\n\n  attr :align, :string,\n    default: \"center\",\n    values: ~w(start center end),\n    doc: \"Where the words of a labelled separator stand.\"\n\n  attr :decorative, :boolean,\n    default: true,\n    doc:\n      \"Purely visual: `role=\\\"none\\\"`. With `false` it is `role=\\\"separator\\\"` \" <>\n        \"and carries `aria-orientation`.\"\n\n  attr :class, :any, default: nil\n  attr :rest, :global\n  slot :inner_block, doc: \"Words in the line, such as \\\"or\\\". Horizontal only.\"\n\n  def separator(%{inner_block: [_ | _]} = assigns) do\n    if assigns.orientation != \"horizontal\" do\n      raise ArgumentError, \"<.separator> with words in it must be horizontal.\"\n    end\n\n    assigns =\n      assigns\n      |> assign(:line, cn([\"h-px min-w-4 flex-1 bg-border\", line(assigns.variant, \"horizontal\")]))\n      # A line on one side only fades away from the words.\n      |> assign(:lead, assigns.variant == \"fade\" && \"from-transparent to-border rtl:-scale-x-100\")\n      |> assign(\n        :trail,\n        assigns.variant == \"fade\" && \"from-border to-transparent rtl:-scale-x-100\"\n      )\n\n    ~H\"\"\"\n    <div\n      data-slot=\"separator\"\n      data-orientation=\"horizontal\"\n      class={cn([\"flex w-full items-center gap-3 text-xs text-muted-foreground\", @class])}\n      {@rest}\n    >\n      <span :if={@align != \"start\"} aria-hidden=\"true\" class={cn([@line, @lead])}><\/span>\n      <span data-slot=\"separator-label\" class=\"min-w-0\">{render_slot(@inner_block)}<\/span>\n      <span :if={@align != \"end\"} aria-hidden=\"true\" class={cn([@line, @trail])}><\/span>\n    <\/div>\n    \"\"\"\n  end\n\n  def separator(assigns) do\n    assigns =\n      assign(\n        assigns,\n        :classes,\n        cn([\n          variants(@styles, assigns),\n          line(assigns.variant, assigns.orientation),\n          assigns.class\n        ])\n      )\n\n    ~H\"\"\"\n    <div\n      data-slot=\"separator\"\n      data-orientation={@orientation}\n      role={if @decorative, do: \"none\", else: \"separator\"}\n      aria-orientation={if @decorative, do: nil, else: @orientation}\n      class={@classes}\n      {@rest}\n    />\n    \"\"\"\n  end\n\n  defp line(variant, orientation) do\n    case @lines do\n      %{{^variant, ^orientation} => class} ->\n        class\n\n      _ ->\n        raise ArgumentError,\n              \"<.separator> has no variant #{inspect(variant)}; use solid, dashed, dotted or fade\"\n    end\n  end\nend\n",["a","file"],"separator.ex",["a","name"],"separator.ex"],["a","id"],"install-source",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"defmodule MyAppWeb.SeparatorVertical do\n  use MyAppWeb, :live_component\n\n  import MyAppWeb.Components.UI.Separator\n\n  @impl true\n  def render(assigns) do\n    ~H\"\"\"\n    <div id={@id} class=\"p-6\">\n      <div class=\"flex h-5 items-center gap-4 text-sm\">\n        <div>Blog<\/div>\n        <.separator orientation=\"vertical\" />\n        <div>Docs<\/div>\n        <.separator orientation=\"vertical\" />\n        <div>Source<\/div>\n      <\/div>\n    <\/div>\n    \"\"\"\n  end\nend\n",["a","file"],"vertical.ex",["a","name"],"Vertical"],["a","id"],"code-vertical",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"defmodule MyAppWeb.SeparatorMenu do\n  use MyAppWeb, :live_component\n\n  import MyAppWeb.Components.UI.Separator\n\n  @impl true\n  def render(assigns) do\n    ~H\"\"\"\n    <div id={@id} class=\"flex items-stretch gap-4 text-sm\">\n      <div>\n        <p class=\"font-medium\">Orders<\/p><p class=\"text-muted-foreground\">\n          Today's work\n        <\/p>\n      <\/div>\n      <.separator orientation=\"vertical\" class=\"h-auto\" />\n      <div>\n        <p class=\"font-medium\">Stock<\/p><p class=\"text-muted-foreground\">\n          What is left\n        <\/p>\n      <\/div>\n      <.separator orientation=\"vertical\" class=\"hidden h-auto sm:block\" />\n      <div class=\"hidden sm:block\">\n        <p class=\"font-medium\">Reports<\/p><p class=\"text-muted-foreground\">\n          Each week\n        <\/p>\n      <\/div>\n    <\/div>\n    \"\"\"\n  end\nend\n",["a","file"],"menu.ex",["a","name"],"In a menu of links"],["a","id"],"code-menu",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"defmodule MyAppWeb.SeparatorList do\n  use MyAppWeb, :live_component\n\n  import MyAppWeb.Components.UI.Separator\n\n  @impl true\n  def render(assigns) do\n    ~H\"\"\"\n    <div id={@id} class=\"w-full max-w-sm text-sm\">\n      <div>\n        <div class=\"flex justify-between py-2\">\n          <span>Goods<\/span><span class=\"tabular-nums\">{\"TZS 24,000\"}<\/span>\n        <\/div>\n        <.separator />\n        <div class=\"flex justify-between py-2\">\n          <span>Delivery<\/span><span class=\"tabular-nums\">{\"TZS 3,000\"}<\/span>\n        <\/div>\n        <.separator />\n        <div class=\"flex justify-between py-2 font-medium\">\n          <span>Total<\/span><span class=\"tabular-nums\">{\"TZS 27,000\"}<\/span>\n        <\/div>\n      <\/div>\n    <\/div>\n    \"\"\"\n  end\nend\n",["a","file"],"list.ex",["a","name"],"In a list"],["a","id"],"code-list",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"defmodule MyAppWeb.SeparatorSemantic do\n  use MyAppWeb, :live_component\n\n  import MyAppWeb.Components.UI.Separator\n\n  @impl true\n  def render(assigns) do\n    ~H\"\"\"\n    <div id={@id} class=\"flex w-full max-w-sm flex-col gap-4 p-6 text-sm\">\n      <p>Settings<\/p>\n      <.separator decorative={false} />\n      <p>Account<\/p>\n      <div class=\"flex h-5 items-center gap-4\">\n        <span>Profile<\/span>\n        <.separator decorative={false} orientation=\"vertical\" />\n        <span>Security<\/span>\n      <\/div>\n    <\/div>\n    \"\"\"\n  end\nend\n",["a","file"],"semantic.ex",["a","name"],"Not decorative"],["a","id"],"code-semantic",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"defmodule MyAppWeb.SeparatorLines do\n  use MyAppWeb, :live_component\n\n  import MyAppWeb.Components.UI.Separator\n\n  @impl true\n  def render(assigns) do\n    ~H\"\"\"\n    <div id={@id} class=\"grid w-full max-w-sm gap-6\">\n      <.separator />\n      <.separator variant=\"dashed\" />\n      <.separator variant=\"dotted\" />\n      <.separator variant=\"fade\" />\n      <div class=\"flex h-6 items-center justify-center gap-6 text-sm\">\n        <span>Home<\/span>\n        <.separator orientation=\"vertical\" variant=\"dashed\" />\n        <span>Reports<\/span>\n        <.separator orientation=\"vertical\" variant=\"fade\" />\n        <span>Sales<\/span>\n      <\/div>\n    <\/div>\n    \"\"\"\n  end\nend\n",["a","file"],"lines.ex",["a","name"],"Lines"],["a","id"],"code-lines",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"defmodule MyAppWeb.SeparatorLabel do\n  use MyAppWeb, :live_component\n\n  import MyAppWeb.Components.UI.Separator\n\n  @impl true\n  def render(assigns) do\n    ~H\"\"\"\n    <div id={@id} class=\"grid w-full max-w-sm gap-6\">\n      <.separator>or<\/.separator>\n      <.separator align=\"start\">Today<\/.separator>\n      <.separator align=\"end\" variant=\"dashed\">Total<\/.separator>\n      <.separator variant=\"fade\">Next step<\/.separator>\n    <\/div>\n    \"\"\"\n  end\nend\n",["a","file"],"label.ex",["a","name"],"With words in the line"],["a","id"],"code-label",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"defmodule MyAppWeb.SeparatorRtl do\n  use MyAppWeb, :live_component\n\n  import MyAppWeb.Components.UI.Separator\n\n  @impl true\n  def render(assigns) do\n    ~H\"\"\"\n    <div id={@id} dir=\"rtl\" lang=\"ar\" class=\"w-full max-w-sm text-sm\">\n      <p class=\"font-medium\">{\"مركز المساعدة\"}<\/p>\n      <p class=\"text-muted-foreground\">{\"إجابات قصيرة.\"}<\/p>\n      <.separator class=\"my-4\" />\n      <p>{\"اتصل بنا في أي وقت.\"}<\/p>\n    <\/div>\n    \"\"\"\n  end\nend\n",["a","file"],"rtl.ex",["a","name"],"Right to left"],["a","id"],"code-rtl",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]]],"paths":[["/components/separator",["m","name","separator"]]],"own":false,"view":["a","Elixir.MojaUIDocs.Static.Page"]},"locale":"en","bar":"<aside phx-r id=\"site-theme-bar\" aria-label=\"Theme on trial\" class=\"fixed inset-x-0 bottom-4 z-50 mx-auto flex w-fit max-w-[calc(100vw-2rem)] items-center gap-2 rounded-lg border bg-popover py-1.5 ps-4 pe-1.5 text-sm text-popover-foreground shadow-lg [body:has(#theme-builder)_&]:hidden\">\n  <span class=\"truncate\">You are trying a theme on this site.<\/span>\n  <a phx-r href=\"/mojaui/themes/?preset=\u0001\" class=\"inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5\" data-slot=\"button\" data-size=\"sm\" data-variant=\"ghost\">\n  \n    Change it\n  \n<\/a>\n  <form phx-r action=\"/mojaui/theme/stop\" method=\"post\" onsubmit=\"this.elements.to.value = location.pathname\">\n  \n  <input name=\"_csrf_token\" type=\"hidden\" hidden value=\"HBE3HyhhIAAZAnBuMnoUHkYWISpfH314jkMfR5ZDcED_uLAW-Ov_nQ8L\">\n  \n  <input phx-r type=\"hidden\" name=\"to\" value=\"/\">\n  <button phx-r type=\"submit\" class=\"inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) bg-primary text-primary-foreground hover:bg-primary/90 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5\" data-slot=\"button\" data-variant=\"default\" data-size=\"sm\">\n  Back to normal\n<\/button>\n\n<\/form>\n<\/aside>","recorded":[["Elixir.MojaUIDocs.Examples","for_component/1",["separator"],["l",["m",["a","module"],["a","Elixir.MojaUI.Examples.Separator.Horizontal"],["a","name"],"horizontal",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Separator.Label"],["a","name"],"label",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Separator.Lines"],["a","name"],"lines",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Separator.List"],["a","name"],"list",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Separator.Menu"],["a","name"],"menu",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Separator.Rtl"],["a","name"],"rtl",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Separator.Semantic"],["a","name"],"semantic",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Separator.Vertical"],["a","name"],"vertical",["a","source"],""]]]],"shared":[]}</script></body>
+  <script type="application/json" id="moja-static">{"code":true,"vsn":"1.2.18","search":["phx-page-1",["a","Elixir.MojaUIDocsWeb.SearchLive"]],"base":"/mojaui","backends":["Elixir.MojaUIDocs.Gettext","Elixir.MojaUI.Host.Gettext"],"files":{"search-en.json":"assets/search-en-2cbb422152.json","search-sw.json":"assets/search-sw-ddc4b9b815.json"},"page":{"id":"phx-page-0","session":["m","locale","en"],"title":"Separator","parts":[["m",["a","assigns"],["m",["a","code"],"defmodule MyAppWeb.SeparatorHorizontal do\n  use MyAppWeb, :live_component\n\n  import MyAppWeb.Components.UI.Separator\n\n  @impl true\n  def render(assigns) do\n    ~H\"\"\"\n    <div id={@id} class=\"w-full max-w-sm p-6\">\n      <div class=\"space-y-1\">\n        <h4 class=\"text-sm leading-none font-medium\">Component library<\/h4>\n        <p class=\"text-sm text-muted-foreground\">\n          An open-source set of LiveView components.\n        <\/p>\n      <\/div>\n      <.separator class=\"my-4\" />\n      <div class=\"text-sm\">\n        Read the docs, copy a component, make it yours.\n      <\/div>\n    <\/div>\n    \"\"\"\n  end\nend\n",["a","file"],"horizontal.ex",["a","name"],"Horizontal"],["a","id"],"code-horizontal",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl separatorHorizontal() {\n\t<div id=\"example\" class=\"w-full max-w-sm p-6\">\n\t\t<div class=\"space-y-1\">\n\t\t\t<h4 class=\"text-sm leading-none font-medium\">Component library<\/h4>\n\t\t\t<p class=\"text-sm text-muted-foreground\">\n\t\t\t\tAn open-source set of LiveView components.\n\t\t\t<\/p>\n\t\t<\/div>\n\t\t@ui.Separator(ui.SeparatorProps{Class: \"my-4\"})\n\t\t<div class=\"text-sm\">\n\t\t\tRead the docs, copy a component, make it yours.\n\t\t<\/div>\n\t<\/div>\n}\n",["a","file"],"horizontal.templ",["a","lang"],"templ",["a","name"],"Horizontal"],["a","id"],"go-horizontal",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"defmodule MyAppWeb.Components.UI.Separator do\n  @moduledoc \"\"\"\n  A thin line that divides content, horizontal or vertical.\n\n  Markup only, no JavaScript. A separator is decorative by default\n  (`role=\"none\"`): it is a visual rule, and a screen reader skips it. Set\n  `decorative={false}` for a break that means something, such as the edge\n  between two groups of a toolbar: it is then `role=\"separator\"` with\n  `aria-orientation`.\n\n      <.separator />\n      <.separator class=\"my-4\" />\n      <div class=\"flex h-5 items-center gap-4 text-sm\">\n        <div>Blog<\/div>\n        <.separator orientation=\"vertical\" />\n        <div>Docs<\/div>\n      <\/div>\n      <.separator decorative={false} orientation=\"vertical\" />\n\n  A horizontal separator is `h-px w-full`; a vertical one is `w-px` and\n  `h-full`, so it needs a parent with a height (a flex row with `h-5`, say).\n\n  `variant` changes the line: `dashed`, `dotted`, or `fade`, which is clear at both\n  ends. With content it is a line with words in it, at the `align` you choose:\n\n      <.separator>or<\/.separator>\n      <.separator align=\"start\" variant=\"dashed\">Earlier<\/.separator>\n\n  The words are ordinary text and are read out; only the lines beside them are\n  decoration. A labelled separator is horizontal, and needs no `decorative`.\n\n  ## Keyboard\n\n  Pattern: none\n\n  No keys of its own. It is not focusable.\n  \"\"\"\n  use MojaUI.Component\n\n  @moja_ui_name \"separator\"\n\n  # The line of the other variants: a border or a gradient in place of the fill.\n  @lines %{\n    {\"solid\", \"horizontal\"} => nil,\n    {\"solid\", \"vertical\"} => nil,\n    {\"dashed\", \"horizontal\"} => \"border-t border-dashed bg-transparent\",\n    {\"dashed\", \"vertical\"} => \"border-s border-dashed bg-transparent\",\n    {\"dotted\", \"horizontal\"} => \"border-t border-dotted bg-transparent\",\n    {\"dotted\", \"vertical\"} => \"border-s border-dotted bg-transparent\",\n    {\"fade\", \"horizontal\"} => \"bg-linear-to-r from-transparent via-border to-transparent\",\n    {\"fade\", \"vertical\"} => \"bg-linear-to-b from-transparent via-border to-transparent\"\n  }\n\n  # The class strings of the shadcn/ui new-york v4 `separator` registry item. The\n  # two `data-[orientation=…]` halves are split by orientation, so an unknown\n  # orientation raises through `variants/2` instead of rendering nothing.\n  @styles [\n    base: \"shrink-0 bg-border\",\n    variants: [\n      orientation: %{\n        \"horizontal\" => \"data-[orientation=horizontal]:h-px data-[orientation=horizontal]:w-full\",\n        \"vertical\" => \"data-[orientation=vertical]:h-full data-[orientation=vertical]:w-px\"\n      }\n    ],\n    defaults: [orientation: \"horizontal\"]\n  ]\n\n  attr :orientation, :string, default: \"horizontal\", values: ~w(horizontal vertical)\n\n  attr :variant, :string,\n    default: \"solid\",\n    values: ~w(solid dashed dotted fade),\n    doc: \"The line. `fade` is clear at both ends.\"\n\n  attr :align, :string,\n    default: \"center\",\n    values: ~w(start center end),\n    doc: \"Where the words of a labelled separator stand.\"\n\n  attr :decorative, :boolean,\n    default: true,\n    doc:\n      \"Purely visual: `role=\\\"none\\\"`. With `false` it is `role=\\\"separator\\\"` \" <>\n        \"and carries `aria-orientation`.\"\n\n  attr :class, :any, default: nil\n  attr :rest, :global\n  slot :inner_block, doc: \"Words in the line, such as \\\"or\\\". Horizontal only.\"\n\n  def separator(%{inner_block: [_ | _]} = assigns) do\n    if assigns.orientation != \"horizontal\" do\n      raise ArgumentError, \"<.separator> with words in it must be horizontal.\"\n    end\n\n    assigns =\n      assigns\n      |> assign(:line, cn([\"h-px min-w-4 flex-1 bg-border\", line(assigns.variant, \"horizontal\")]))\n      # A line on one side only fades away from the words.\n      |> assign(:lead, assigns.variant == \"fade\" && \"from-transparent to-border rtl:-scale-x-100\")\n      |> assign(\n        :trail,\n        assigns.variant == \"fade\" && \"from-border to-transparent rtl:-scale-x-100\"\n      )\n\n    ~H\"\"\"\n    <div\n      data-slot=\"separator\"\n      data-orientation=\"horizontal\"\n      class={cn([\"flex w-full items-center gap-3 text-xs text-muted-foreground\", @class])}\n      {@rest}\n    >\n      <span :if={@align != \"start\"} aria-hidden=\"true\" class={cn([@line, @lead])}><\/span>\n      <span data-slot=\"separator-label\" class=\"min-w-0\">{render_slot(@inner_block)}<\/span>\n      <span :if={@align != \"end\"} aria-hidden=\"true\" class={cn([@line, @trail])}><\/span>\n    <\/div>\n    \"\"\"\n  end\n\n  def separator(assigns) do\n    assigns =\n      assign(\n        assigns,\n        :classes,\n        cn([\n          variants(@styles, assigns),\n          line(assigns.variant, assigns.orientation),\n          assigns.class\n        ])\n      )\n\n    ~H\"\"\"\n    <div\n      data-slot=\"separator\"\n      data-orientation={@orientation}\n      role={if @decorative, do: \"none\", else: \"separator\"}\n      aria-orientation={if @decorative, do: nil, else: @orientation}\n      class={@classes}\n      {@rest}\n    />\n    \"\"\"\n  end\n\n  defp line(variant, orientation) do\n    case @lines do\n      %{{^variant, ^orientation} => class} ->\n        class\n\n      _ ->\n        raise ArgumentError,\n              \"<.separator> has no variant #{inspect(variant)}; use solid, dashed, dotted or fade\"\n    end\n  end\nend\n",["a","file"],"separator.ex",["a","name"],"separator.ex"],["a","id"],"install-source",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"defmodule MyAppWeb.SeparatorVertical do\n  use MyAppWeb, :live_component\n\n  import MyAppWeb.Components.UI.Separator\n\n  @impl true\n  def render(assigns) do\n    ~H\"\"\"\n    <div id={@id} class=\"p-6\">\n      <div class=\"flex h-5 items-center gap-4 text-sm\">\n        <div>Blog<\/div>\n        <.separator orientation=\"vertical\" />\n        <div>Docs<\/div>\n        <.separator orientation=\"vertical\" />\n        <div>Source<\/div>\n      <\/div>\n    <\/div>\n    \"\"\"\n  end\nend\n",["a","file"],"vertical.ex",["a","name"],"Vertical"],["a","id"],"code-vertical",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl separatorVertical() {\n\t<div id=\"example\" class=\"p-6\">\n\t\t<div class=\"flex h-5 items-center gap-4 text-sm\">\n\t\t\t<div>Blog<\/div>\n\t\t\t@ui.Separator(ui.SeparatorProps{Orientation: \"vertical\"})\n\t\t\t<div>Docs<\/div>\n\t\t\t@ui.Separator(ui.SeparatorProps{Orientation: \"vertical\"})\n\t\t\t<div>Source<\/div>\n\t\t<\/div>\n\t<\/div>\n}\n",["a","file"],"vertical.templ",["a","lang"],"templ",["a","name"],"Vertical"],["a","id"],"go-vertical",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"defmodule MyAppWeb.SeparatorMenu do\n  use MyAppWeb, :live_component\n\n  import MyAppWeb.Components.UI.Separator\n\n  @impl true\n  def render(assigns) do\n    ~H\"\"\"\n    <div id={@id} class=\"flex items-stretch gap-4 text-sm\">\n      <div>\n        <p class=\"font-medium\">Orders<\/p><p class=\"text-muted-foreground\">\n          Today's work\n        <\/p>\n      <\/div>\n      <.separator orientation=\"vertical\" class=\"h-auto\" />\n      <div>\n        <p class=\"font-medium\">Stock<\/p><p class=\"text-muted-foreground\">\n          What is left\n        <\/p>\n      <\/div>\n      <.separator orientation=\"vertical\" class=\"hidden h-auto sm:block\" />\n      <div class=\"hidden sm:block\">\n        <p class=\"font-medium\">Reports<\/p><p class=\"text-muted-foreground\">\n          Each week\n        <\/p>\n      <\/div>\n    <\/div>\n    \"\"\"\n  end\nend\n",["a","file"],"menu.ex",["a","name"],"In a menu of links"],["a","id"],"code-menu",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl separatorMenu() {\n\t<div id=\"example\" class=\"flex items-stretch gap-4 text-sm\">\n\t\t<div>\n\t\t\t<p class=\"font-medium\">Orders<\/p>\n\t\t\t<p class=\"text-muted-foreground\">Today's work<\/p>\n\t\t<\/div>\n\t\t@ui.Separator(ui.SeparatorProps{Orientation: \"vertical\", Class: \"h-auto\"})\n\t\t<div>\n\t\t\t<p class=\"font-medium\">Stock<\/p>\n\t\t\t<p class=\"text-muted-foreground\">What is left<\/p>\n\t\t<\/div>\n\t\t@ui.Separator(ui.SeparatorProps{Orientation: \"vertical\", Class: \"hidden h-auto sm:block\"})\n\t\t<div class=\"hidden sm:block\">\n\t\t\t<p class=\"font-medium\">Reports<\/p>\n\t\t\t<p class=\"text-muted-foreground\">Each week<\/p>\n\t\t<\/div>\n\t<\/div>\n}\n",["a","file"],"menu.templ",["a","lang"],"templ",["a","name"],"In a menu of links"],["a","id"],"go-menu",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"defmodule MyAppWeb.SeparatorList do\n  use MyAppWeb, :live_component\n\n  import MyAppWeb.Components.UI.Separator\n\n  @impl true\n  def render(assigns) do\n    ~H\"\"\"\n    <div id={@id} class=\"w-full max-w-sm text-sm\">\n      <div>\n        <div class=\"flex justify-between py-2\">\n          <span>Goods<\/span><span class=\"tabular-nums\">{\"TZS 24,000\"}<\/span>\n        <\/div>\n        <.separator />\n        <div class=\"flex justify-between py-2\">\n          <span>Delivery<\/span><span class=\"tabular-nums\">{\"TZS 3,000\"}<\/span>\n        <\/div>\n        <.separator />\n        <div class=\"flex justify-between py-2 font-medium\">\n          <span>Total<\/span><span class=\"tabular-nums\">{\"TZS 27,000\"}<\/span>\n        <\/div>\n      <\/div>\n    <\/div>\n    \"\"\"\n  end\nend\n",["a","file"],"list.ex",["a","name"],"In a list"],["a","id"],"code-list",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl separatorList() {\n\t<div id=\"example\" class=\"w-full max-w-sm text-sm\">\n\t\t<div>\n\t\t\t<div class=\"flex justify-between py-2\">\n\t\t\t\t<span>Goods<\/span>\n\t\t\t\t<span class=\"tabular-nums\">TZS 24,000<\/span>\n\t\t\t<\/div>\n\t\t\t@ui.Separator(ui.SeparatorProps{})\n\t\t\t<div class=\"flex justify-between py-2\">\n\t\t\t\t<span>Delivery<\/span>\n\t\t\t\t<span class=\"tabular-nums\">TZS 3,000<\/span>\n\t\t\t<\/div>\n\t\t\t@ui.Separator(ui.SeparatorProps{})\n\t\t\t<div class=\"flex justify-between py-2 font-medium\">\n\t\t\t\t<span>Total<\/span>\n\t\t\t\t<span class=\"tabular-nums\">TZS 27,000<\/span>\n\t\t\t<\/div>\n\t\t<\/div>\n\t<\/div>\n}\n",["a","file"],"list.templ",["a","lang"],"templ",["a","name"],"In a list"],["a","id"],"go-list",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"defmodule MyAppWeb.SeparatorSemantic do\n  use MyAppWeb, :live_component\n\n  import MyAppWeb.Components.UI.Separator\n\n  @impl true\n  def render(assigns) do\n    ~H\"\"\"\n    <div id={@id} class=\"flex w-full max-w-sm flex-col gap-4 p-6 text-sm\">\n      <p>Settings<\/p>\n      <.separator decorative={false} />\n      <p>Account<\/p>\n      <div class=\"flex h-5 items-center gap-4\">\n        <span>Profile<\/span>\n        <.separator decorative={false} orientation=\"vertical\" />\n        <span>Security<\/span>\n      <\/div>\n    <\/div>\n    \"\"\"\n  end\nend\n",["a","file"],"semantic.ex",["a","name"],"Not decorative"],["a","id"],"code-semantic",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl separatorSemantic() {\n\t<div id=\"example\" class=\"flex w-full max-w-sm flex-col gap-4 p-6 text-sm\">\n\t\t<p>Settings<\/p>\n\t\t@ui.Separator(ui.SeparatorProps{Semantic: true})\n\t\t<p>Account<\/p>\n\t\t<div class=\"flex h-5 items-center gap-4\">\n\t\t\t<span>Profile<\/span>\n\t\t\t@ui.Separator(ui.SeparatorProps{Semantic: true, Orientation: \"vertical\"})\n\t\t\t<span>Security<\/span>\n\t\t<\/div>\n\t<\/div>\n}\n",["a","file"],"semantic.templ",["a","lang"],"templ",["a","name"],"Not decorative"],["a","id"],"go-semantic",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"defmodule MyAppWeb.SeparatorLines do\n  use MyAppWeb, :live_component\n\n  import MyAppWeb.Components.UI.Separator\n\n  @impl true\n  def render(assigns) do\n    ~H\"\"\"\n    <div id={@id} class=\"grid w-full max-w-sm gap-6\">\n      <.separator />\n      <.separator variant=\"dashed\" />\n      <.separator variant=\"dotted\" />\n      <.separator variant=\"fade\" />\n      <div class=\"flex h-6 items-center justify-center gap-6 text-sm\">\n        <span>Home<\/span>\n        <.separator orientation=\"vertical\" variant=\"dashed\" />\n        <span>Reports<\/span>\n        <.separator orientation=\"vertical\" variant=\"fade\" />\n        <span>Sales<\/span>\n      <\/div>\n    <\/div>\n    \"\"\"\n  end\nend\n",["a","file"],"lines.ex",["a","name"],"Lines"],["a","id"],"code-lines",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl separatorLines() {\n\t<div id=\"example\" class=\"grid w-full max-w-sm gap-6\">\n\t\t@ui.Separator(ui.SeparatorProps{})\n\t\t@ui.Separator(ui.SeparatorProps{Variant: \"dashed\"})\n\t\t@ui.Separator(ui.SeparatorProps{Variant: \"dotted\"})\n\t\t@ui.Separator(ui.SeparatorProps{Variant: \"fade\"})\n\t\t<div class=\"flex h-6 items-center justify-center gap-6 text-sm\">\n\t\t\t<span>Home<\/span>\n\t\t\t@ui.Separator(ui.SeparatorProps{Orientation: \"vertical\", Variant: \"dashed\"})\n\t\t\t<span>Reports<\/span>\n\t\t\t@ui.Separator(ui.SeparatorProps{Orientation: \"vertical\", Variant: \"fade\"})\n\t\t\t<span>Sales<\/span>\n\t\t<\/div>\n\t<\/div>\n}\n",["a","file"],"lines.templ",["a","lang"],"templ",["a","name"],"Lines"],["a","id"],"go-lines",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"defmodule MyAppWeb.SeparatorLabel do\n  use MyAppWeb, :live_component\n\n  import MyAppWeb.Components.UI.Separator\n\n  @impl true\n  def render(assigns) do\n    ~H\"\"\"\n    <div id={@id} class=\"grid w-full max-w-sm gap-6\">\n      <.separator>or<\/.separator>\n      <.separator align=\"start\">Today<\/.separator>\n      <.separator align=\"end\" variant=\"dashed\">Total<\/.separator>\n      <.separator variant=\"fade\">Next step<\/.separator>\n    <\/div>\n    \"\"\"\n  end\nend\n",["a","file"],"label.ex",["a","name"],"With words in the line"],["a","id"],"code-label",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl separatorLabel() {\n\t<div id=\"example\" class=\"grid w-full max-w-sm gap-6\">\n\t\t@ui.Separator(ui.SeparatorProps{Label: separatorWords(\"or\")})\n\t\t@ui.Separator(ui.SeparatorProps{Label: separatorWords(\"Today\"), Align: \"start\"})\n\t\t@ui.Separator(ui.SeparatorProps{Label: separatorWords(\"Total\"), Align: \"end\", Variant: \"dashed\"})\n\t\t@ui.Separator(ui.SeparatorProps{Label: separatorWords(\"Next step\"), Variant: \"fade\"})\n\t<\/div>\n}\n\ntempl separatorWords(text string) {\n\t{ text }\n}\n",["a","file"],"label.templ",["a","lang"],"templ",["a","name"],"With words in the line"],["a","id"],"go-label",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"defmodule MyAppWeb.SeparatorRtl do\n  use MyAppWeb, :live_component\n\n  import MyAppWeb.Components.UI.Separator\n\n  @impl true\n  def render(assigns) do\n    ~H\"\"\"\n    <div id={@id} dir=\"rtl\" lang=\"ar\" class=\"w-full max-w-sm text-sm\">\n      <p class=\"font-medium\">{\"مركز المساعدة\"}<\/p>\n      <p class=\"text-muted-foreground\">{\"إجابات قصيرة.\"}<\/p>\n      <.separator class=\"my-4\" />\n      <p>{\"اتصل بنا في أي وقت.\"}<\/p>\n    <\/div>\n    \"\"\"\n  end\nend\n",["a","file"],"rtl.ex",["a","name"],"Right to left"],["a","id"],"code-rtl",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl separatorRTL() {\n\t<div id=\"example\" dir=\"rtl\" lang=\"ar\" class=\"w-full max-w-sm text-sm\">\n\t\t<p class=\"font-medium\">مركز المساعدة<\/p>\n\t\t<p class=\"text-muted-foreground\">إجابات قصيرة.<\/p>\n\t\t@ui.Separator(ui.SeparatorProps{Class: \"my-4\"})\n\t\t<p>اتصل بنا في أي وقت.<\/p>\n\t<\/div>\n}\n",["a","file"],"rtl.templ",["a","lang"],"templ",["a","name"],"Right to left"],["a","id"],"go-rtl",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]]],"paths":[["/components/separator",["m","name","separator"]]],"own":false,"view":["a","Elixir.MojaUIDocs.Static.Page"]},"locale":"en","bar":"<aside phx-r id=\"site-theme-bar\" aria-label=\"Theme on trial\" class=\"fixed inset-x-0 bottom-4 z-50 mx-auto flex w-fit max-w-[calc(100vw-2rem)] items-center gap-2 rounded-lg border bg-popover py-1.5 ps-4 pe-1.5 text-sm text-popover-foreground shadow-lg [body:has(#theme-builder)_&]:hidden\">\n  <span class=\"truncate\">You are trying a theme on this site.<\/span>\n  <a phx-r href=\"/mojaui/themes/?preset=\u0001\" class=\"inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5\" data-slot=\"button\" data-size=\"sm\" data-variant=\"ghost\">\n  \n    Change it\n  \n<\/a>\n  <form phx-r action=\"/mojaui/theme/stop\" method=\"post\" onsubmit=\"this.elements.to.value = location.pathname\">\n  \n  <input name=\"_csrf_token\" type=\"hidden\" hidden value=\"ZC1eDWw5RBovFgIAEBZkMgUnEktqZg1fVE-RTPwOgWPoEsUEjhhzS0gm\">\n  \n  <input phx-r type=\"hidden\" name=\"to\" value=\"/\">\n  <button phx-r type=\"submit\" class=\"inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) bg-primary text-primary-foreground hover:bg-primary/90 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5\" data-slot=\"button\" data-variant=\"default\" data-size=\"sm\">\n  Back to normal\n<\/button>\n\n<\/form>\n<\/aside>","shared":[],"recorded":[["Elixir.MojaUIDocs.Examples","for_component/1",["separator"],["l",["m",["a","module"],["a","Elixir.MojaUI.Examples.Separator.Horizontal"],["a","name"],"horizontal",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Separator.Label"],["a","name"],"label",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Separator.Lines"],["a","name"],"lines",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Separator.List"],["a","name"],"list",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Separator.Menu"],["a","name"],"menu",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Separator.Rtl"],["a","name"],"rtl",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Separator.Semantic"],["a","name"],"semantic",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Separator.Vertical"],["a","name"],"vertical",["a","source"],""]]]]}</script></body>
 </html>

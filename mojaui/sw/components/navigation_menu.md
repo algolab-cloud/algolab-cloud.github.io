@@ -196,10 +196,215 @@ defmodule MyAppWeb.NavigationMenuBasic do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ navigationMenuBasic() {
+	{{
+		components := []struct{ title, href, text string }{
+			{
+				"Alert Dialog",
+				"#alert-dialog",
+				"A modal dialog that interrupts the user with important content and expects a response.",
+			},
+			{
+				"Hover Card",
+				"#hover-card",
+				"For sighted users to preview content available behind a link.",
+			},
+			{
+				"Progress",
+				"#progress",
+				"Displays an indicator showing the completion progress of a task, typically displayed as a progress bar.",
+			},
+			{
+				"Scroll Area",
+				"#scroll-area",
+				"Visually or semantically separates content.",
+			},
+			{
+				"Tabs",
+				"#tabs",
+				"A set of layered sections of content, known as tab panels, that are displayed one at a time.",
+			},
+			{
+				"Tooltip",
+				"#tooltip",
+				"A popup that displays information related to an element when the element receives keyboard focus or the mouse hovers over it.",
+			},
+		}
+	}}
+	<div id="example" class="flex min-h-80 w-full items-start justify-center">
+		@ui.NavigationMenu(ui.NavigationMenuProps{ID: "nav-basic", Label: "Site", Viewport: true}) {
+			@ui.NavigationMenuList(ui.NavigationMenuListProps{For: "nav-basic"}) {
+				@ui.NavigationMenuItem(ui.NavigationMenuItemProps{For: "nav-basic", Value: "home"}) {
+					@ui.NavigationMenuTrigger(ui.NavigationMenuTriggerProps{For: "nav-basic", Value: "home"}) {
+						Home
+					}
+					@ui.NavigationMenuContent(ui.NavigationMenuContentProps{For: "nav-basic", Value: "home"}) {
+						<ul class="grid gap-2 md:w-[400px] lg:w-[500px] lg:grid-cols-[.75fr_1fr]">
+							<li class="row-span-3">
+								@ui.NavigationMenuLink(ui.NavigationMenuLinkProps{
+									For:   "nav-basic",
+									Href:  "#welcome",
+									Class: "h-full w-full justify-end bg-linear-to-b from-muted/50 to-muted p-4 no-underline duration-200 select-none focus:shadow-md",
+								}) {
+									<div class="mt-4 mb-2 text-lg font-medium">
+										Welcome
+									</div>
+									<p class="text-sm leading-tight text-muted-foreground">
+										Beautifully designed components that you can copy and paste into your apps.
+									</p>
+								}
+							</li>
+							@navigationMenuBasicListItem("#introduction", "Introduction") {
+								Re-usable components built with Tailwind CSS.
+							}
+							@navigationMenuBasicListItem("#installation", "Installation") {
+								How to install dependencies and structure your app.
+							}
+							@navigationMenuBasicListItem("#typography", "Typography") {
+								Styles for headings, paragraphs, lists and more.
+							}
+						</ul>
+					}
+				}
+				@ui.NavigationMenuItem(ui.NavigationMenuItemProps{For: "nav-basic", Value: "components"}) {
+					@ui.NavigationMenuTrigger(ui.NavigationMenuTriggerProps{For: "nav-basic", Value: "components"}) {
+						Components
+					}
+					@ui.NavigationMenuContent(ui.NavigationMenuContentProps{For: "nav-basic", Value: "components"}) {
+						<ul class="grid w-[400px] gap-2 md:w-[500px] md:grid-cols-2 lg:w-[600px]">
+							for _, item := range components {
+								@navigationMenuBasicListItem(item.href, item.title) {
+									{ item.text }
+								}
+							}
+						</ul>
+					}
+				}
+				@ui.NavigationMenuItem(ui.NavigationMenuItemProps{For: "nav-basic", Value: "docs"}) {
+					@ui.NavigationMenuLink(ui.NavigationMenuLinkProps{
+						For:   "nav-basic",
+						Href:  "#docs",
+						Class: ui.NavigationMenuTriggerStyle(),
+					}) {
+						Docs
+					}
+				}
+				@ui.NavigationMenuItem(ui.NavigationMenuItemProps{For: "nav-basic", Value: "list", Class: "hidden md:block"}) {
+					@ui.NavigationMenuTrigger(ui.NavigationMenuTriggerProps{For: "nav-basic", Value: "list"}) {
+						List
+					}
+					@ui.NavigationMenuContent(ui.NavigationMenuContentProps{For: "nav-basic", Value: "list"}) {
+						<ul class="grid w-[300px] gap-4">
+							<li>
+								@ui.NavigationMenuLink(ui.NavigationMenuLinkProps{For: "nav-basic", Href: "#components-list"}) {
+									<div class="font-medium">Components</div>
+									<div class="text-muted-foreground">
+										Browse all components in the library.
+									</div>
+								}
+								@ui.NavigationMenuLink(ui.NavigationMenuLinkProps{For: "nav-basic", Href: "#documentation"}) {
+									<div class="font-medium">Documentation</div>
+									<div class="text-muted-foreground">
+										Learn how to use the library.
+									</div>
+								}
+								@ui.NavigationMenuLink(ui.NavigationMenuLinkProps{For: "nav-basic", Href: "#blog"}) {
+									<div class="font-medium">Blog</div>
+									<div class="text-muted-foreground">
+										Read our latest blog posts.
+									</div>
+								}
+							</li>
+						</ul>
+					}
+				}
+				@ui.NavigationMenuItem(ui.NavigationMenuItemProps{For: "nav-basic", Value: "simple", Class: "hidden md:block"}) {
+					@ui.NavigationMenuTrigger(ui.NavigationMenuTriggerProps{For: "nav-basic", Value: "simple"}) {
+						Simple
+					}
+					@ui.NavigationMenuContent(ui.NavigationMenuContentProps{For: "nav-basic", Value: "simple"}) {
+						<ul class="grid w-[200px] gap-4">
+							<li>
+								@ui.NavigationMenuLink(ui.NavigationMenuLinkProps{For: "nav-basic", Href: "#simple-components"}) {
+									Components
+								}
+								@ui.NavigationMenuLink(ui.NavigationMenuLinkProps{For: "nav-basic", Href: "#simple-documentation"}) {
+									Documentation
+								}
+								@ui.NavigationMenuLink(ui.NavigationMenuLinkProps{For: "nav-basic", Href: "#simple-blocks"}) {
+									Blocks
+								}
+							</li>
+						</ul>
+					}
+				}
+				@ui.NavigationMenuItem(ui.NavigationMenuItemProps{For: "nav-basic", Value: "icons", Class: "hidden md:block"}) {
+					@ui.NavigationMenuTrigger(ui.NavigationMenuTriggerProps{For: "nav-basic", Value: "icons"}) {
+						With icon
+					}
+					@ui.NavigationMenuContent(ui.NavigationMenuContentProps{For: "nav-basic", Value: "icons"}) {
+						<ul class="grid w-[200px] gap-4">
+							<li>
+								@ui.NavigationMenuLink(ui.NavigationMenuLinkProps{
+									For:   "nav-basic",
+									Href:  "#backlog",
+									Class: "flex-row items-center gap-2",
+								}) {
+									@ui.Icon(ui.IconProps{Name: "circle-question-mark"})
+									Backlog
+								}
+								@ui.NavigationMenuLink(ui.NavigationMenuLinkProps{
+									For:   "nav-basic",
+									Href:  "#todo",
+									Class: "flex-row items-center gap-2",
+								}) {
+									@ui.Icon(ui.IconProps{Name: "circle"})
+									To do
+								}
+								@ui.NavigationMenuLink(ui.NavigationMenuLinkProps{
+									For:   "nav-basic",
+									Href:  "#done",
+									Class: "flex-row items-center gap-2",
+								}) {
+									@ui.Icon(ui.IconProps{Name: "circle-check"})
+									Done
+								}
+							</li>
+						</ul>
+					}
+				}
+			}
+		}
+	</div>
+}
+
+templ navigationMenuBasicListItem(href, title string) {
+	<li>
+		@ui.NavigationMenuLink(ui.NavigationMenuLinkProps{For: "nav-basic", Href: href}) {
+			<div class="text-sm leading-none font-medium">{ title }</div>
+			<p class="line-clamp-2 text-sm leading-snug text-muted-foreground">
+				{ children... }
+			</p>
+		}
+	</li>
+}
+```
+
 ## Usakinishaji
 
 ```bash
 mix moja_ui.add navigation_menu
+```
+
+Go:
+
+```bash
+go get github.com/algolab-cloud/mojaui/go@main
 ```
 
 ## Matumizi
@@ -275,6 +480,43 @@ defmodule MyAppWeb.NavigationMenuLinks do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ navigationMenuLinks() {
+	{{
+		items := []struct {
+			value, label string
+			current      bool
+		}{
+			{"overview", "Overview", true},
+			{"orders", "Orders", false},
+			{"help", "Help", false},
+		}
+	}}
+	<div id="example" class="flex w-full justify-center">
+		@ui.NavigationMenu(ui.NavigationMenuProps{ID: "example-nav", Label: "Sections"}) {
+			@ui.NavigationMenuList(ui.NavigationMenuListProps{For: "example-nav"}) {
+				for _, item := range items {
+					@ui.NavigationMenuItem(ui.NavigationMenuItemProps{For: "example-nav", Value: item.value}) {
+						@ui.NavigationMenuLink(ui.NavigationMenuLinkProps{
+							For:     "example-nav",
+							Href:    "#" + item.value,
+							Current: item.current,
+							Class:   ui.NavigationMenuTriggerStyle(),
+						}) {
+							{ item.label }
+						}
+					}
+				}
+			}
+		}
+	</div>
+}
 ```
 
 ### Kisanduku cha pamoja na seva
@@ -457,6 +699,190 @@ defmodule MyAppWeb.NavigationMenuViewport do
 end
 ```
 
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"net/url"
+	"slices"
+	"strconv"
+	"time"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openNavigationMenuViewport() Example {
+	return &navigationMenuViewport{page: "profile", mounted: "profile"}
+}
+
+type navigationMenuViewport struct {
+	ticks   int
+	value   string
+	changes int
+	page    string
+	mounted string
+	closing bool
+}
+
+func (n *navigationMenuViewport) tick(t int) {
+	n.ticks = t
+	n.mount()
+}
+
+func (n *navigationMenuViewport) params(query url.Values) {
+	n.page = navigationMenuValidPage(query.Get("page"))
+	n.mount()
+}
+
+// mount puts a new menu there once the last one is closed and its panel gone:
+// while it is open or closing, the new one could show an old panel.
+func (n *navigationMenuViewport) mount() {
+	if n.value == "" && !n.closing {
+		n.mounted = n.page
+	}
+}
+
+func (n *navigationMenuViewport) handle(e *Event) {
+	switch e.Name {
+	case "open":
+		n.value = e.get("item")
+	case "close":
+		n.value = ""
+	case "changed":
+		n.value = e.get("value")
+		n.closing = n.value == ""
+		n.changes++
+		if n.closing {
+			e.after(400*time.Millisecond, "settled", nil)
+		}
+	case "settled":
+		n.closing = false
+		n.mount()
+	}
+}
+
+templ (n *navigationMenuViewport) view() {
+	{{
+		settings := []struct{ key, title string }{
+			{"profile", "Profile"},
+			{"security", "Security"},
+			{"notifications", "Notifications"},
+		}
+		billing := []struct{ key, title string }{
+			{"plan", "Plan"},
+			{"invoices", "Invoices"},
+			{"payment-methods", "Payment methods"},
+		}
+		shownValue := n.value
+		if shownValue == "" {
+			shownValue = "-"
+		}
+	}}
+	<div id="example" class="flex min-h-80 w-full flex-col gap-4">
+		<div class="flex flex-wrap justify-center gap-2">
+			@ui.Button(ui.ButtonProps{
+				ID:      "nav-viewport-open-billing",
+				Variant: "outline",
+				Size:    "sm",
+				Attrs:   moja.Attrs(moja.OnClick(moja.Post("open")), templ.Attributes{"phx-value-item": "billing"}),
+			}) {
+				Open billing
+			}
+			@ui.Button(ui.ButtonProps{
+				ID:      "nav-viewport-close",
+				Variant: "outline",
+				Size:    "sm",
+				Attrs:   moja.OnClick(moja.Post("close")),
+			}) {
+				Close
+			}
+		</div>
+		<p class="text-center text-sm text-muted-foreground">
+			Page:
+			<span id="nav-viewport-page" class="font-medium text-foreground">{ n.page }</span>
+			· Open on the server:
+			<span id="nav-viewport-value" class="font-medium text-foreground">{ shownValue }</span>
+			<span id="nav-viewport-changes" class="sr-only">{ strconv.Itoa(n.changes) }</span>
+			<span id="nav-viewport-tick" class="sr-only">{ strconv.Itoa(n.ticks) }</span>
+		</p>
+		<div class="flex items-start justify-center">
+			@ui.NavigationMenu(ui.NavigationMenuProps{
+				ID:       "nav-viewport",
+				Label:    "Account",
+				Viewport: true,
+				Remount:  []any{n.mounted},
+				Value:    n.value,
+				OnChange: moja.Post("changed"),
+			}) {
+				@ui.NavigationMenuList(ui.NavigationMenuListProps{For: "nav-viewport"}) {
+					@ui.NavigationMenuItem(ui.NavigationMenuItemProps{For: "nav-viewport", Value: "settings"}) {
+						@ui.NavigationMenuTrigger(ui.NavigationMenuTriggerProps{For: "nav-viewport", Value: "settings"}) {
+							Settings
+						}
+						@ui.NavigationMenuContent(ui.NavigationMenuContentProps{For: "nav-viewport", Value: "settings"}) {
+							<ul class="grid w-[220px] gap-1">
+								for _, item := range settings {
+									<li>
+										@ui.NavigationMenuLink(ui.NavigationMenuLinkProps{
+											For:     "nav-viewport",
+											Patch:   "?page=" + item.key,
+											Current: n.page == item.key,
+										}) {
+											{ item.title }
+										}
+									</li>
+								}
+							</ul>
+						}
+					}
+					@ui.NavigationMenuItem(ui.NavigationMenuItemProps{For: "nav-viewport", Value: "billing"}) {
+						@ui.NavigationMenuTrigger(ui.NavigationMenuTriggerProps{For: "nav-viewport", Value: "billing"}) {
+							Billing
+						}
+						@ui.NavigationMenuContent(ui.NavigationMenuContentProps{For: "nav-viewport", Value: "billing"}) {
+							<ul class="grid w-[300px] gap-1">
+								for _, item := range billing {
+									<li>
+										@ui.NavigationMenuLink(ui.NavigationMenuLinkProps{
+											For:     "nav-viewport",
+											Patch:   "?page=" + item.key,
+											Current: n.page == item.key,
+										}) {
+											{ item.title }
+										}
+									</li>
+								}
+							</ul>
+						}
+					}
+					@ui.NavigationMenuItem(ui.NavigationMenuItemProps{For: "nav-viewport", Value: "help"}) {
+						@ui.NavigationMenuLink(ui.NavigationMenuLinkProps{
+							For:     "nav-viewport",
+							Patch:   "?page=help",
+							Current: n.page == "help",
+							Class:   ui.NavigationMenuTriggerStyle(),
+						}) {
+							Help
+						}
+					}
+				}
+			}
+		</div>
+	</div>
+}
+
+func navigationMenuValidPage(p string) string {
+	valid := []string{"profile", "security", "notifications", "plan", "invoices", "payment-methods", "help"}
+	if slices.Contains(valid, p) {
+		return p
+	}
+	return "profile"
+}
+```
+
 ### Bila kisanduku cha pamoja
 
 Kila paneli inafunguka chini ya kichochezi chake.
@@ -531,6 +957,75 @@ defmodule MyAppWeb.NavigationMenuNoViewport do
     ]
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ navigationMenuNoViewport() {
+	{{
+		guides := []struct{ title, href string }{
+			{"Getting started", "#getting-started"},
+			{"Installation", "#installation"},
+			{"Theming", "#theming"},
+		}
+		reference := []struct{ title, href string }{
+			{"Components", "#components"},
+			{"Keyboard shortcuts", "#shortcuts"},
+			{"Browser support", "#browsers"},
+		}
+	}}
+	<div id="example" class="flex min-h-64 w-full items-start justify-center">
+		@ui.NavigationMenu(ui.NavigationMenuProps{ID: "nav-plain", Label: "Site"}) {
+			@ui.NavigationMenuList(ui.NavigationMenuListProps{For: "nav-plain", Class: "flex-wrap"}) {
+				@ui.NavigationMenuItem(ui.NavigationMenuItemProps{For: "nav-plain", Value: "guides"}) {
+					@ui.NavigationMenuTrigger(ui.NavigationMenuTriggerProps{For: "nav-plain", Value: "guides"}) {
+						Guides
+					}
+					@ui.NavigationMenuContent(ui.NavigationMenuContentProps{For: "nav-plain", Value: "guides"}) {
+						<ul class="grid w-[200px] gap-1">
+							for _, item := range guides {
+								<li>
+									@ui.NavigationMenuLink(ui.NavigationMenuLinkProps{For: "nav-plain", Href: item.href}) {
+										{ item.title }
+									}
+								</li>
+							}
+						</ul>
+					}
+				}
+				@ui.NavigationMenuItem(ui.NavigationMenuItemProps{For: "nav-plain", Value: "reference"}) {
+					@ui.NavigationMenuTrigger(ui.NavigationMenuTriggerProps{For: "nav-plain", Value: "reference"}) {
+						Reference
+					}
+					@ui.NavigationMenuContent(ui.NavigationMenuContentProps{For: "nav-plain", Value: "reference"}) {
+						<ul class="grid w-[260px] gap-1">
+							for _, item := range reference {
+								<li>
+									@ui.NavigationMenuLink(ui.NavigationMenuLinkProps{For: "nav-plain", Href: item.href}) {
+										{ item.title }
+									}
+								</li>
+							}
+						</ul>
+					}
+				}
+				@ui.NavigationMenuItem(ui.NavigationMenuItemProps{For: "nav-plain", Value: "changelog"}) {
+					@ui.NavigationMenuLink(ui.NavigationMenuLinkProps{
+						For:   "nav-plain",
+						Href:  "#changelog",
+						Class: ui.NavigationMenuTriggerStyle(),
+					}) {
+						Changelog
+					}
+				}
+			}
+			@ui.NavigationMenuIndicator(ui.NavigationMenuIndicatorProps{For: "nav-plain"})
+		}
+	</div>
+}
 ```
 
 ### Ukurasa wa sasa na paneli iliyofunguliwa kutoka kwa seva
@@ -679,6 +1174,165 @@ defmodule MyAppWeb.NavigationMenuServerState do
 end
 ```
 
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"net/url"
+	"slices"
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openNavigationMenuServerState() Example { return &navigationMenuServerState{page: "profile"} }
+
+type navigationMenuServerState struct {
+	ticks   int
+	value   string
+	changes int
+	page    string
+}
+
+func (n *navigationMenuServerState) tick(t int) { n.ticks = t }
+
+func (n *navigationMenuServerState) params(query url.Values) {
+	n.page = navigationMenuValidPage(query.Get("page"))
+}
+
+func (n *navigationMenuServerState) handle(e *Event) {
+	switch e.Name {
+	case "open":
+		n.value = e.get("item")
+	case "close":
+		n.value = ""
+	case "changed":
+		n.value = e.get("value")
+		n.changes++
+	}
+}
+
+templ (n *navigationMenuServerState) view() {
+	{{
+		settings := []struct{ key, title string }{
+			{"profile", "Profile"},
+			{"security", "Security"},
+			{"notifications", "Notifications"},
+		}
+		billing := []struct{ key, title string }{
+			{"plan", "Plan"},
+			{"invoices", "Invoices"},
+			{"payment-methods", "Payment methods"},
+		}
+		shownValue := n.value
+		if shownValue == "" {
+			shownValue = "-"
+		}
+	}}
+	<div id="example" class="flex min-h-80 w-full flex-col gap-4">
+		<div class="flex flex-wrap justify-center gap-2">
+			@ui.Button(ui.ButtonProps{
+				ID:      "nav-server-open-billing",
+				Variant: "outline",
+				Size:    "sm",
+				Attrs:   moja.Attrs(moja.OnClick(moja.Post("open")), templ.Attributes{"phx-value-item": "billing"}),
+			}) {
+				Open billing
+			}
+			@ui.Button(ui.ButtonProps{
+				ID:      "nav-server-close",
+				Variant: "outline",
+				Size:    "sm",
+				Attrs:   moja.OnClick(moja.Post("close")),
+			}) {
+				Close
+			}
+		</div>
+		<p class="text-center text-sm text-muted-foreground">
+			Page:
+			<span id="nav-server-page" class="font-medium text-foreground">{ n.page }</span>
+			· Open on the server:
+			<span id="nav-server-value" class="font-medium text-foreground">{ shownValue }</span>
+			<span id="nav-server-changes" class="sr-only">{ strconv.Itoa(n.changes) }</span>
+			<span id="nav-server-tick" class="sr-only">{ strconv.Itoa(n.ticks) }</span>
+		</p>
+		<div class="flex items-start justify-center">
+			@ui.NavigationMenu(ui.NavigationMenuProps{
+				ID:       "nav-server",
+				Label:    "Account",
+				Value:    n.value,
+				OnChange: moja.Post("changed"),
+			}) {
+				@ui.NavigationMenuList(ui.NavigationMenuListProps{For: "nav-server"}) {
+					@ui.NavigationMenuItem(ui.NavigationMenuItemProps{For: "nav-server", Value: "settings"}) {
+						@ui.NavigationMenuTrigger(ui.NavigationMenuTriggerProps{For: "nav-server", Value: "settings"}) {
+							Settings
+						}
+						@ui.NavigationMenuContent(ui.NavigationMenuContentProps{For: "nav-server", Value: "settings"}) {
+							<ul class="grid w-[220px] gap-1">
+								for _, item := range settings {
+									<li>
+										@ui.NavigationMenuLink(ui.NavigationMenuLinkProps{
+											For:     "nav-server",
+											Patch:   "?page=" + item.key,
+											Current: n.page == item.key,
+										}) {
+											{ item.title }
+										}
+									</li>
+								}
+							</ul>
+						}
+					}
+					@ui.NavigationMenuItem(ui.NavigationMenuItemProps{For: "nav-server", Value: "billing"}) {
+						@ui.NavigationMenuTrigger(ui.NavigationMenuTriggerProps{For: "nav-server", Value: "billing"}) {
+							Billing
+						}
+						@ui.NavigationMenuContent(ui.NavigationMenuContentProps{For: "nav-server", Value: "billing"}) {
+							<ul class="grid w-[220px] gap-1">
+								for _, item := range billing {
+									<li>
+										@ui.NavigationMenuLink(ui.NavigationMenuLinkProps{
+											For:     "nav-server",
+											Patch:   "?page=" + item.key,
+											Current: n.page == item.key,
+										}) {
+											{ item.title }
+										}
+									</li>
+								}
+							</ul>
+						}
+					}
+					@ui.NavigationMenuItem(ui.NavigationMenuItemProps{For: "nav-server", Value: "help"}) {
+						@ui.NavigationMenuLink(ui.NavigationMenuLinkProps{
+							For:     "nav-server",
+							Patch:   "?page=help",
+							Current: n.page == "help",
+							Class:   ui.NavigationMenuTriggerStyle(),
+						}) {
+							Help
+						}
+					}
+				}
+				@ui.NavigationMenuIndicator(ui.NavigationMenuIndicatorProps{For: "nav-server"})
+			}
+		</div>
+	</div>
+}
+
+func navigationMenuValidPage(p string) string {
+	valid := []string{"profile", "security", "notifications", "plan", "invoices", "payment-methods", "help"}
+	if slices.Contains(valid, p) {
+		return p
+	}
+	return "profile"
+}
+```
+
 ### Mwendo chini ya kielekezi
 
 Kwenye paneli, viungo vyenye kichwa na maandishi vinaweza kupanda kidogo, au kusogeza mshale wao.
@@ -729,6 +1383,46 @@ defmodule MyAppWeb.NavigationMenuHover do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ navigationMenuHover() {
+	<div id="example" class="flex w-full justify-center">
+		@ui.NavigationMenu(ui.NavigationMenuProps{ID: "nav-hover", Label: "Sections"}) {
+			@ui.NavigationMenuList(ui.NavigationMenuListProps{For: "nav-hover"}) {
+				@ui.NavigationMenuItem(ui.NavigationMenuItemProps{For: "nav-hover", Value: "orders"}) {
+					@ui.NavigationMenuTrigger(ui.NavigationMenuTriggerProps{For: "nav-hover", Value: "orders"}) {
+						Orders
+					}
+					@ui.NavigationMenuContent(ui.NavigationMenuContentProps{For: "nav-hover", Value: "orders"}) {
+						<ul class="grid w-72 gap-2">
+							<li>
+								@ui.NavigationMenuLink(ui.NavigationMenuLinkProps{For: "nav-hover", Href: "#lift", Hover: "lift"}) {
+									<span class="font-medium">Overview</span>
+									<span class="text-muted-foreground">
+										Added to the main account
+									</span>
+								}
+							</li>
+							<li>
+								@ui.NavigationMenuLink(ui.NavigationMenuLinkProps{For: "nav-hover", Href: "#nudge", Hover: "nudge"}) {
+									<span class="flex items-center gap-1 font-medium">
+										Help
+										@ui.Icon(ui.IconProps{Name: "arrow-right", Class: "rtl:-scale-x-100"})
+									</span>
+								}
+							</li>
+						</ul>
+					}
+				}
+			}
+		}
+	</div>
+}
+```
+
 ### Kulia kwenda kushoto
 
 Orodha inaanzia kulia na paneli zinafuata.
@@ -766,6 +1460,40 @@ defmodule MyAppWeb.NavigationMenuRtl do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ navigationMenuRTL() {
+	<div id="example" dir="rtl" lang="ar" class="flex min-h-56 w-full items-start justify-center">
+		@ui.NavigationMenu(ui.NavigationMenuProps{ID: "example-nav", Label: "الأقسام"}) {
+			@ui.NavigationMenuList(ui.NavigationMenuListProps{For: "example-nav"}) {
+				@ui.NavigationMenuItem(ui.NavigationMenuItemProps{For: "example-nav", Value: "help"}) {
+					@ui.NavigationMenuTrigger(ui.NavigationMenuTriggerProps{For: "example-nav", Value: "help"}) {
+						المساعدة
+					}
+					@ui.NavigationMenuContent(ui.NavigationMenuContentProps{For: "example-nav", Value: "help"}) {
+						<ul class="grid w-48 gap-1">
+							<li>
+								@ui.NavigationMenuLink(ui.NavigationMenuLinkProps{For: "example-nav", Href: "#faq"}) {
+									الأسئلة الشائعة
+								}
+							</li>
+							<li>
+								@ui.NavigationMenuLink(ui.NavigationMenuLinkProps{For: "example-nav", Href: "#contact"}) {
+									اتصل بنا
+								}
+							</li>
+						</ul>
+					}
+				}
+			}
+		}
+	</div>
+}
 ```
 
 ## Kuhusu
@@ -927,6 +1655,118 @@ Kwa kawaida kila paneli ni kisanduku chake, kwenye safu ya juu kabisa, kimewekwa
 | `follow_hover` | `boolean` | `false` | hufuata kichocheo kilicho chini ya kielekezi. |
 | `class` | `any` | `nil` | madarasa ya ziada. |
 | `rest` | `global` | `—` | sifa nyingine. |
+
+## Marejeo ya API (Go)
+
+### `ui.NavigationMenu`
+
+`NavigationMenu(p NavigationMenuProps)`
+
+NavigationMenu is a row of site links grouped into panels that open from buttons.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `ID` | `string` | Id ya elementi. |
+| `Value` | `string` | Value is the open item's value, or empty when all panels are closed. |
+| `OnChange` | `moja.JS` | OnChange runs when the user opens or closes a panel. |
+| `Label` | `string` | jina la urambazaji kwa teknolojia saidizi (`aria-label`). Chaguo-msingi ni neno lililotafsiriwa la "Kuu". Toa jina kwa kila menyu iliyo kwenye ukurasa. |
+| `Viewport` | `bool` | Viewport renders a single shared box under the bar that resizes between panels. |
+| `Remount` | `[]any` | Remount remounts the menu when Viewport is true and any value changes. |
+| `NoOpenOnHover` | `bool` | NoOpenOnHover disables opening panels on hover (press only). |
+| `Delay` | `*int` | milisekunde kielekezi kinazokaa juu ya kichocheo kabla paneli yake haijafunguka. Ya UI SDK yenyewe: 50. |
+| `CloseDelay` | `*int` | milisekunde kabla paneli haijafungwa kielekezi kinapoondoka. Ya UI SDK yenyewe: 50. |
+| `Class` | `string` | madarasa ya ziada kwenye kipengele cha urambazaji (`relative flex …`). |
+| `Attrs` | `templ.Attributes` | Sifa za ziada za elementi, kama `hx-get`. |
+
+### `ui.NavigationMenuList`
+
+`NavigationMenuList(p NavigationMenuListProps)`
+
+NavigationMenuList holds the NavigationMenuItem parts.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `For` | `string` | `ID` ya kijenzi ambacho hiki ni sehemu yake. |
+| `Class` | `string` | madarasa ya ziada. |
+| `Attrs` | `templ.Attributes` | Sifa za ziada za elementi, kama `hx-get`. |
+
+### `ui.NavigationMenuItem`
+
+`NavigationMenuItem(p NavigationMenuItemProps)`
+
+NavigationMenuItem wraps a trigger and its content, or a single top-level link.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `For` | `string` | `ID` ya kijenzi ambacho hiki ni sehemu yake. |
+| `Value` | `string` |  |
+| `Class` | `string` | madarasa ya ziada. |
+| `Attrs` | `templ.Attributes` | Sifa za ziada za elementi, kama `hx-get`. |
+
+### `ui.NavigationMenuTrigger`
+
+`NavigationMenuTrigger(p NavigationMenuTriggerProps)`
+
+NavigationMenuTrigger is the button in the bar that opens its NavigationMenuContent.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `For` | `string` | `ID` ya kijenzi ambacho hiki ni sehemu yake. |
+| `Value` | `string` |  |
+| `Disabled` | `bool` | kichocheo hakiwezi kufungua paneli yake. |
+| `Class` | `string` | madarasa ya ziada kwenye kitufe cha kichocheo. |
+| `Attrs` | `templ.Attributes` | Sifa za ziada za elementi, kama `hx-get`. |
+
+### `ui.NavigationMenuContent`
+
+`NavigationMenuContent(p NavigationMenuContentProps)`
+
+NavigationMenuContent is the panel of links opened from a trigger.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `For` | `string` | `ID` ya kijenzi ambacho hiki ni sehemu yake. |
+| `Value` | `string` |  |
+| `SideOffset` | `*int` | pikseli kati ya kichocheo na paneli (`mt-1.5` ya shadcn). Bila kisanduku cha pamoja tu: pengo la kisanduku cha pamoja pia ni px 6. |
+| `Class` | `string` | madarasa yanayounganishwa na ya paneli; yako hushinda (`w-96`). |
+| `Attrs` | `templ.Attributes` | Sifa za ziada za elementi, kama `hx-get`. |
+
+### `ui.NavigationMenuLink`
+
+`NavigationMenuLink(p NavigationMenuLinkProps)`
+
+NavigationMenuLink is a link in a panel or at the top level of the bar.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `For` | `string` | `ID` ya kijenzi ambacho hiki ni sehemu yake. |
+| `ID` | `string` | chaguo-msingi ni `"<for>-link-<kinakoelekea>"`. Toa `id` kwa kila kiungo cha ziada kinachoelekea mahali pamoja. |
+| `Current` | `bool` | kama kiungo ni cha ukurasa unaoonyeshwa: `aria-current="page"` na mtindo wa rangi ya msisitizo. Seva ndiyo inayokimiliki. |
+| `Href` | `string` | Kinakoelekeza. |
+| `Patch` | `string` |  |
+| `Hover` | `string` | mwendo chini ya kielekezi: `none`, `lift` au `nudge`. |
+| `CloseOnSelect` | `bool` | kama kufuata kiungo kunafunga menyu. Ya UI SDK yenyewe: ndiyo. |
+| `Class` | `string` | Klasi za ziada. Zinashinda zake mwenyewe. |
+| `Attrs` | `templ.Attributes` | Sifa za ziada za elementi, kama `hx-get`. |
+
+### `ui.NavigationMenuIndicator`
+
+`NavigationMenuIndicator(p NavigationMenuIndicatorProps)`
+
+NavigationMenuIndicator renders a small arrow under the open trigger.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `For` | `string` | `ID` ya kijenzi ambacho hiki ni sehemu yake. |
+| `FollowHover` | `bool` | hufuata kichocheo kilicho chini ya kielekezi. |
+| `Class` | `string` | madarasa ya ziada. |
+| `Attrs` | `templ.Attributes` | Sifa za ziada za elementi, kama `hx-get`. |
+
+### `ui.NavigationMenuTriggerStyle`
+
+`NavigationMenuTriggerStyle() string`
+
+NavigationMenuTriggerStyle returns the class string of a trigger, for a top-level NavigationMenuLink sitting in the bar next to triggers.
 
 ## Kibodi
 

@@ -1,0 +1,20 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ fieldSwitch() {
+	{{
+		night := ui.FieldProps{
+			ID:          "field-switch",
+			Name:        "field-switch",
+			Label:       "Night mode for calls",
+			Description: "Send callers to voicemail after 18:00.",
+			Orientation: "horizontal",
+		}
+	}}
+	<div id="example" class="grid w-full max-w-sm gap-6 p-6">
+		@ui.Field(night) {
+			@ui.Switch(ui.SwitchProps{Control: night.Control(), Checked: true})
+		}
+	</div>
+}

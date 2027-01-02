@@ -66,10 +66,89 @@ defmodule MyAppWeb.SegmentedBasic do
 end
 ```
 
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"net/url"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openSegmentedBasic() Example { return &segmentedBasic{viewName: "all", mode: "day"} }
+
+type segmentedBasic struct {
+	query          url.Values
+	viewName, mode string
+}
+
+func (s *segmentedBasic) params(query url.Values) {
+	s.query = query
+	if v := query.Get("view"); v == "all" || v == "missed" {
+		s.viewName = v
+	} else {
+		s.viewName = "all"
+	}
+}
+
+func (s *segmentedBasic) handle(e *Event) {
+	if e.Name == "mode" {
+		s.mode = e.get("value")
+	}
+}
+
+func (s *segmentedBasic) linkFor(v string) string {
+	q := url.Values{}
+	if theme := s.query.Get("theme"); theme != "" {
+		q.Set("theme", theme)
+	}
+	if locale := s.query.Get("locale"); locale != "" {
+		q.Set("locale", locale)
+	}
+	q.Set("view", v)
+	return "?" + q.Encode()
+}
+
+templ (s *segmentedBasic) view() {
+	<div id="example" class="flex flex-col items-start gap-6 p-6">
+		@ui.SegmentedTabs(ui.SegmentedTabsProps{
+			ID:    "seg-links",
+			Label: "Calls",
+			Value: s.viewName,
+			Items: []ui.SegmentedItem{
+				{Value: "all", Label: "All", Patch: s.linkFor("all")},
+				{Value: "missed", Label: "Missed", Patch: s.linkFor("missed")},
+			},
+		})
+		<p id="seg-view" class="text-sm text-muted-foreground">{ s.viewName }</p>
+		@ui.SegmentedTabs(ui.SegmentedTabsProps{
+			ID:       "seg-buttons",
+			Label:    "View period",
+			Value:    s.mode,
+			OnChange: moja.Post("mode"),
+			Items: []ui.SegmentedItem{
+				{Value: "day", Label: "Day"},
+				{Value: "week", Label: "Week"},
+			},
+		})
+		<p id="seg-mode" class="text-sm text-muted-foreground">{ s.mode }</p>
+	</div>
+}
+```
+
 ## Installation
 
 ```bash
 mix moja_ui.add segmented
+```
+
+Go:
+
+```bash
+go get github.com/algolab-cloud/mojaui/go@main
 ```
 
 ## Usage
@@ -143,6 +222,60 @@ defmodule MyAppWeb.SegmentedDashboard do
 end
 ```
 
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openSegmentedDashboard() Example { return &segmentedDashboard{rangeVal: "7"} }
+
+type segmentedDashboard struct{ rangeVal string }
+
+func (s *segmentedDashboard) handle(e *Event) {
+	if e.Name == "range" {
+		s.rangeVal = e.get("value")
+	}
+}
+
+templ (s *segmentedDashboard) view() {
+	<div id="example" class="w-full max-w-sm">
+		@ui.Card(ui.CardProps{}) {
+			@ui.CardHeader(ui.PartProps{}) {
+				@ui.CardTitle(ui.CardTitleProps{}) {
+					Calls answered
+				}
+				@ui.CardAction(ui.PartProps{}) {
+					@ui.RangeButtons(ui.RangeButtonsProps{
+						ID:       "example-range",
+						Label:    "Period",
+						Value:    s.rangeVal,
+						OnChange: moja.Post("range"),
+						Items: []ui.SegmentedItem{
+							{Value: "7", Label: "7 days"},
+							{Value: "30", Label: "30 days"},
+						},
+					})
+				}
+			}
+			@ui.CardContent(ui.PartProps{}) {
+				<p class="text-3xl font-semibold tabular-nums" role="status">
+					if s.rangeVal == "7" {
+						214
+					} else {
+						908
+					}
+				</p>
+			}
+		}
+	</div>
+}
+```
+
 ### Range buttons and a live dot
 
 Small buttons that pick a time range, and a dot for live data.
@@ -181,6 +314,47 @@ defmodule MyAppWeb.SegmentedRange do
     """
   end
 end
+```
+
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openSegmentedRange() Example { return &segmentedRange{rangeVal: "14"} }
+
+type segmentedRange struct{ rangeVal string }
+
+func (s *segmentedRange) handle(e *Event) {
+	if e.Name == "range" {
+		s.rangeVal = e.get("value")
+	}
+}
+
+templ (s *segmentedRange) view() {
+	<div id="example" class="flex flex-wrap items-center gap-4 p-6">
+		@ui.RangeButtons(ui.RangeButtonsProps{
+			ID:       "range-buttons",
+			Label:    "Range",
+			Value:    s.rangeVal,
+			OnChange: moja.Post("range"),
+			Items: []ui.SegmentedItem{
+				{Value: "7", Label: "7D"},
+				{Value: "14", Label: "14D"},
+				{Value: "30", Label: "30D"},
+			},
+		})
+		@ui.LiveDot(ui.LiveDotProps{ID: "live-text", Class: "text-sm"}) {
+			Live
+		}
+		@ui.LiveDot(ui.LiveDotProps{ID: "live-bare"})
+	</div>
+}
 ```
 
 ## About
@@ -244,6 +418,65 @@ no text of its own it says "Live" to a screen reader.
 | Slot | Attributes | Description |
 | --- | --- | --- |
 | `inner_block` |  | Text next to the dot. |
+
+## API Reference (Go)
+
+### `ui.SegmentedTabs`
+
+`SegmentedTabs(p SegmentedTabsProps)`
+
+SegmentedTabs renders choices on a muted track as patch links or toggle buttons.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `ID` | `string` | The id of the element. |
+| `Items` | `[]SegmentedItem` |  |
+| `Value` | `string` | The chosen item's value. |
+| `Label` | `string` | The accessible name of the nav or the group. Required. |
+| `OnChange` | `moja.JS` | What is done then, such as `moja.Post("/save")`. |
+| `Class` | `string` | More classes. They win over its own. |
+| `Attrs` | `templ.Attributes` | More attributes of the element, such as `hx-get`. |
+
+### `ui.RangeButtons`
+
+`RangeButtons(p RangeButtonsProps)`
+
+RangeButtons renders a group of small toggle buttons.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `ID` | `string` | The id of the element. |
+| `Items` | `[]SegmentedItem` |  |
+| `Value` | `string` |  |
+| `Label` | `string` | The accessible name of the group. Required. |
+| `OnChange` | `moja.JS` | What is done then, such as `moja.Post("/save")`. |
+| `Class` | `string` | More classes. They win over its own. |
+| `Attrs` | `templ.Attributes` | More attributes of the element, such as `hx-get`. |
+
+### `ui.LiveDot`
+
+`LiveDot(p LiveDotProps)`
+
+LiveDot renders a small dot with a soft pulse and optional text.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `ID` | `string` | The id of the element. |
+| `Label` | `string` | Label is spoken when no children are given. Defaults to translated "Live". |
+| `Class` | `string` | More classes. They win over its own. |
+| `Attrs` | `templ.Attributes` | More attributes of the element, such as `hx-get`. |
+
+### `ui.SegmentedItem`
+
+SegmentedItem is one choice in SegmentedTabs or RangeButtons.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `Value` | `string` |  |
+| `Label` | `string` |  |
+| `Content` | `templ.Component` | Content is shown in place of Label, for more than words. |
+| `Patch` | `string` | Patch turns SegmentedTabs into a nav of links when set on every item. |
+| `Attrs` | `templ.Attributes` | More attributes of the element, such as `hx-get`. |
 
 ## Keyboard
 

@@ -1,0 +1,59 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"fmt"
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openDialogStream() Example { return &dialogStream{} }
+
+// A new row comes with each tick. The answer names only that one: the others
+// stay on the page (phx-update="stream").
+type dialogStream struct{ count int }
+
+func (d *dialogStream) tick(n int) { d.count = n }
+
+templ (d *dialogStream) view() {
+	<div id="example">
+		@ui.Dialog(ui.DialogProps{ID: "dialog-stream"}) {
+			@ui.DialogTrigger(ui.DialogTriggerProps{For: "dialog-stream", Variant: "outline"}) {
+				Show activity
+			}
+			@ui.DialogContent(ui.DialogContentProps{For: "dialog-stream"}) {
+				@ui.DialogHeader(ui.PartProps{}) {
+					@ui.DialogTitle(ui.DialogPartProps{For: "dialog-stream"}) {
+						Activity
+					}
+					@ui.DialogDescription(ui.DialogPartProps{For: "dialog-stream"}) {
+						New rows arrive from the server while the dialog is open.
+					}
+				}
+				<ul
+					id="dialog-stream-rows"
+					tabindex="0"
+					aria-labelledby="dialog-stream-title"
+					{ moja.Stream(moja.StreamOptions{Limit: 20})... }
+					class="grid max-h-60 gap-1 overflow-y-auto text-sm"
+				>
+					if d.count > 0 {
+						<li
+							id={ "rows-" + strconv.Itoa(d.count) }
+							{ moja.StreamAt(0)... }
+							class="rounded-md border px-3 py-2"
+						>
+							{ fmt.Sprintf("Update %v", d.count) }
+						</li>
+					}
+				</ul>
+				<p id="dialog-stream-count" class="text-xs text-muted-foreground">
+					{ fmt.Sprintf("Server updates: %v", d.count) }
+				</p>
+			}
+		}
+	</div>
+}

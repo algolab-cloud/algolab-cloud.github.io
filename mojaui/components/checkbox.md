@@ -26,10 +26,39 @@ defmodule MyAppWeb.CheckboxBasic do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ checkboxBasic() {
+	<div id="example" class="grid w-full max-w-sm gap-6">
+		<div class="flex items-center gap-3">
+			@ui.Checkbox(ui.CheckboxProps{Control: ui.Control{ID: "example-terms", Name: "terms"}})
+			@ui.Label(ui.LabelProps{For: "example-terms"}) {
+				Accept terms and conditions
+			}
+		</div>
+		<div class="flex items-center gap-3">
+			@ui.Checkbox(ui.CheckboxProps{Control: ui.Control{ID: "example-news", Name: "news"}, Checked: true})
+			@ui.Label(ui.LabelProps{For: "example-news"}) {
+				Send me the newsletter
+			}
+		</div>
+	</div>
+}
+```
+
 ## Installation
 
 ```bash
 mix moja_ui.add checkbox
+```
+
+Go:
+
+```bash
+go get github.com/algolab-cloud/mojaui/go@main
 ```
 
 ## Usage
@@ -93,6 +122,47 @@ defmodule MyAppWeb.CheckboxCheckedState do
 end
 ```
 
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openCheckboxCheckedState() Example { return &checkboxCheckedState{on: true} }
+
+type checkboxCheckedState struct{ on bool }
+
+func (c *checkboxCheckedState) handle(e *Event) {
+	c.on = e.get("on") == "true"
+}
+
+templ (c *checkboxCheckedState) view() {
+	<div id="example" class="grid gap-3 p-6">
+		<form
+			id="checkbox-checked-form"
+			{ moja.On("change", moja.Post("toggle"))... }
+			class="flex items-center gap-3"
+		>
+			@ui.Checkbox(ui.CheckboxProps{Control: ui.Control{ID: "checkbox-checked", Name: "on"}, Checked: c.on})
+			@ui.Label(ui.LabelProps{For: "checkbox-checked"}) {
+				Accept calls outside working hours
+			}
+		</form>
+		<p role="status" class="text-sm text-muted-foreground">
+			if c.on {
+				The server sees it ticked.
+			} else {
+				The server sees it empty.
+			}
+		</p>
+	</div>
+}
+```
+
 ### With a description
 
 A line under the label says what ticking it does.
@@ -120,6 +190,26 @@ defmodule MyAppWeb.CheckboxDescription do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ checkboxDescription() {
+	{{
+		summary := ui.FieldProps{
+			ID: "checkbox-description", Name: "checkbox-description", Orientation: "horizontal",
+			Label: "Weekly summary", Description: "We email you the week's calls every Monday.",
+		}
+	}}
+	<div id="example" class="w-full max-w-sm p-6">
+		@ui.Field(summary) {
+			@ui.Checkbox(ui.CheckboxProps{Control: summary.Control(), Checked: true})
+		}
+	</div>
+}
 ```
 
 ### Invalid
@@ -151,6 +241,27 @@ defmodule MyAppWeb.CheckboxInvalid do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ checkboxInvalid() {
+	{{
+		confirm := ui.FieldProps{
+			ID: "checkbox-invalid", Name: "checkbox-invalid", Orientation: "horizontal",
+			Label:  "Confirm the address is correct",
+			Errors: []string{"Tick this box to continue."},
+		}
+	}}
+	<div id="example" class="w-full max-w-sm p-6">
+		@ui.Field(confirm) {
+			@ui.Checkbox(ui.CheckboxProps{Control: confirm.Control()})
+		}
+	</div>
+}
+```
+
 ### Disabled
 
 Boxes that cannot be changed.
@@ -177,6 +288,29 @@ defmodule MyAppWeb.CheckboxDisabled do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ checkboxDisabled() {
+	<div id="example" class="grid w-full max-w-sm gap-6">
+		<div class="group flex items-center gap-3" data-disabled="true">
+			@ui.Checkbox(ui.CheckboxProps{Control: ui.Control{ID: "example-off", Disabled: true}})
+			@ui.Label(ui.LabelProps{For: "example-off"}) {
+				Not available
+			}
+		</div>
+		<div class="group flex items-center gap-3" data-disabled="true">
+			@ui.Checkbox(ui.CheckboxProps{Control: ui.Control{ID: "example-on", Disabled: true}, Checked: true})
+			@ui.Label(ui.LabelProps{For: "example-on"}) {
+				Always on
+			}
+		</div>
+	</div>
+}
 ```
 
 ### Indeterminate
@@ -262,6 +396,81 @@ defmodule MyAppWeb.CheckboxIndeterminate do
 end
 ```
 
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openCheckboxIndeterminate() Example {
+	return &checkboxIndeterminate{picked: map[string]bool{"tue": true}}
+}
+
+type checkboxIndeterminate struct {
+	picked map[string]bool
+}
+
+func (c *checkboxIndeterminate) handle(e *Event) {
+	switch e.Name {
+	case "toggle_all":
+		if len(c.picked) == len(checkboxIndeterminateRows) {
+			c.picked = map[string]bool{}
+		} else {
+			c.picked = map[string]bool{"mon": true, "tue": true, "wed": true}
+		}
+	case "toggle":
+		row := e.get("row")
+		if c.picked[row] {
+			delete(c.picked, row)
+		} else if row != "" {
+			c.picked[row] = true
+		}
+	}
+}
+
+templ (c *checkboxIndeterminate) view() {
+	{{ count := len(c.picked) }}
+	{{
+		rows := []struct{ id, name string }{
+			{"mon", "Monday"},
+			{"tue", "Tuesday"},
+			{"wed", "Wednesday"},
+		}
+	}}
+	<div id="example" class="grid w-full max-w-sm gap-3">
+		<div class="flex items-center gap-3">
+			@ui.Checkbox(ui.CheckboxProps{
+				Control:       ui.Control{ID: "example-all"},
+				Checked:       count == len(rows),
+				Indeterminate: count > 0 && count < len(rows),
+				Attrs:         moja.OnClick(moja.Post("toggle_all")),
+			})
+			@ui.Label(ui.LabelProps{For: "example-all"}) {
+				All days
+			}
+		</div>
+		for _, row := range rows {
+			<div class="ms-7 flex items-center gap-3">
+				@ui.Checkbox(ui.CheckboxProps{
+					Control: ui.Control{ID: "example-" + row.id},
+					Checked: c.picked[row.id],
+					Attrs:   moja.Attrs(moja.OnClick(moja.Post("toggle")), templ.Attributes{"phx-value-row": row.id}),
+				})
+				@ui.Label(ui.LabelProps{For: "example-" + row.id}) {
+					{ row.name }
+				}
+			</div>
+		}
+	</div>
+}
+
+var checkboxIndeterminateRows = []string{"mon", "tue", "wed"}
+```
+
 ### Group
 
 Several boxes under one legend, sent as a list.
@@ -301,6 +510,38 @@ defmodule MyAppWeb.CheckboxGroup do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ checkboxGroup() {
+	{{
+		items := []struct{ value, label string }{
+			{"missed", "Missed calls"},
+			{"voicemail", "Voice messages"},
+			{"billing", "Bills and receipts"},
+		}
+	}}
+	<div id="example" class="p-6">
+		<fieldset class="grid gap-3">
+			<legend class="mb-3 text-sm font-medium">Tell me about</legend>
+			for _, item := range items {
+				<div class="flex items-center gap-3">
+					@ui.Checkbox(ui.CheckboxProps{
+						Control: ui.Control{ID: "checkbox-group-" + item.value, Name: "about[]", Value: item.value},
+						Checked: item.value != "billing",
+					})
+					@ui.Label(ui.LabelProps{For: "checkbox-group-" + item.value}) {
+						{ item.label }
+					}
+				</div>
+			}
+		</fieldset>
+	</div>
+}
 ```
 
 ### In a table
@@ -382,6 +623,111 @@ defmodule MyAppWeb.CheckboxTable do
 end
 ```
 
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"fmt"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openCheckboxTable() Example { return &checkboxTable{picked: map[string]bool{"1": true}} }
+
+type checkboxTable struct {
+	picked map[string]bool
+}
+
+func (c *checkboxTable) handle(e *Event) {
+	switch e.Name {
+	case "pick":
+		id := e.get("row")
+		if c.picked[id] {
+			delete(c.picked, id)
+		} else if id != "" {
+			c.picked[id] = true
+		}
+	case "all":
+		if len(c.picked) == 3 {
+			c.picked = map[string]bool{}
+		} else {
+			c.picked = map[string]bool{"1": true, "2": true, "3": true}
+		}
+	}
+}
+
+templ (c *checkboxTable) view() {
+	{{
+		rows := []struct{ id, name, branch string }{
+			{"1", "Amina Juma", "Central"},
+			{"2", "Baraka Mushi", "North"},
+			{"3", "Neema Kileo", "South"},
+		}
+		count := len(c.picked)
+	}}
+	<div id="example" class="w-full max-w-md p-6">
+		@ui.Table(ui.TableProps{}) {
+			@ui.TableHeader(ui.PartProps{}) {
+				@ui.TableRow(ui.TableRowProps{}) {
+					@ui.TableHead(ui.PartProps{Class: "w-8"}) {
+						@ui.Checkbox(ui.CheckboxProps{
+							Control:       ui.Control{ID: "checkbox-table-all"},
+							Checked:       count == 3,
+							Indeterminate: count >= 1 && count <= 2,
+							Attrs: moja.Attrs(
+								moja.OnClick(moja.Post("all")),
+								templ.Attributes{"aria-label": "Select all rows"},
+							),
+						})
+					}
+					@ui.TableHead(ui.PartProps{}) {
+						Name
+					}
+					@ui.TableHead(ui.PartProps{}) {
+						Branch
+					}
+				}
+			}
+			@ui.TableBody(ui.PartProps{}) {
+				for _, row := range rows {
+					@ui.TableRow(ui.TableRowProps{Attrs: checkboxTableRowAttrs(c.picked[row.id])}) {
+						@ui.TableCell(ui.PartProps{}) {
+							@ui.Checkbox(ui.CheckboxProps{
+								Control: ui.Control{ID: "checkbox-table-" + row.id},
+								Checked: c.picked[row.id],
+								Attrs: moja.Attrs(
+									moja.OnClick(moja.Post("pick")),
+									templ.Attributes{
+										"aria-label":    fmt.Sprintf("Select %v", row.name),
+										"phx-value-row": row.id,
+									},
+								),
+							})
+						}
+						@ui.TableCell(ui.PartProps{Class: "font-medium"}) {
+							{ row.name }
+						}
+						@ui.TableCell(ui.PartProps{}) {
+							{ row.branch }
+						}
+					}
+				}
+			}
+		}
+	</div>
+}
+
+func checkboxTableRowAttrs(selected bool) templ.Attributes {
+	if selected {
+		return templ.Attributes{"data-state": "selected"}
+	}
+	return nil
+}
+```
+
 ### In a field
 
 Label, description and error from field.
@@ -422,6 +768,38 @@ defmodule MyAppWeb.CheckboxWithField do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ checkboxWithField() {
+	{{
+		news := ui.FieldProps{
+			ID: "example-news", Name: "news", Orientation: "horizontal",
+			Label:       "Send me the newsletter",
+			Description: "One short email a month. Leave any time.",
+		}
+	}}
+	{{
+		terms := ui.FieldProps{
+			ID: "example-terms", Name: "terms", Orientation: "horizontal",
+			Label:       "Accept terms and conditions",
+			Description: "You can read them at any time.",
+			Errors:      []string{"You must accept the terms."},
+		}
+	}}
+	<div id="example" class="grid w-full max-w-sm gap-8">
+		@ui.Field(news) {
+			@ui.Checkbox(ui.CheckboxProps{Control: news.Control()})
+		}
+		@ui.Field(terms) {
+			@ui.Checkbox(ui.CheckboxProps{Control: terms.Control()})
+		}
+	</div>
+}
 ```
 
 ### Sizes, signs and tones
@@ -466,6 +844,38 @@ defmodule MyAppWeb.CheckboxSizes do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ checkboxSizes() {
+	<div id="example" class="grid w-full max-w-sm gap-4">
+		<div class="flex items-center gap-2">
+			@ui.Checkbox(ui.CheckboxProps{Control: ui.Control{ID: "example-small", Name: "small"}, Size: "sm", Checked: true})
+			@ui.Label(ui.LabelProps{For: "example-small", Class: "text-xs"}) {
+				Small
+			}
+		</div>
+		<div class="flex items-center gap-2">
+			@ui.Checkbox(ui.CheckboxProps{Control: ui.Control{ID: "example-done", Name: "done"}, Tone: "success", Checked: true})
+			@ui.Label(ui.LabelProps{For: "example-done"}) {
+				Order delivered
+			}
+		</div>
+		<div class="flex items-center gap-2.5">
+			@ui.Checkbox(ui.CheckboxProps{
+				Control: ui.Control{ID: "example-delete", Name: "delete"},
+				Size:    "lg", Tone: "destructive", Mark: "x", Checked: true,
+			})
+			@ui.Label(ui.LabelProps{For: "example-delete", Class: "text-base"}) {
+				Delete the draft
+			}
+		</div>
+	</div>
+}
+```
+
 ### Right to left
 
 The box leads from the right.
@@ -493,6 +903,26 @@ defmodule MyAppWeb.CheckboxRtl do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ checkboxRtl() {
+	{{
+		remember := ui.FieldProps{
+			ID: "checkbox-rtl", Name: "checkbox-rtl", Orientation: "horizontal",
+			Label: "Remember me", Description: "Stay signed in on this device.",
+		}
+	}}
+	<div id="example" dir="rtl" class="w-full max-w-sm p-6">
+		@ui.Field(remember) {
+			@ui.Checkbox(ui.CheckboxProps{Control: remember.Control()})
+		}
+	</div>
+}
 ```
 
 ## About
@@ -563,6 +993,32 @@ A checkbox with no visible text next to it needs a name: a `<.label for={id}>`,
 | `disabled` | `boolean` | `false` |  |
 | `class` | `any` | `nil` | Merged after the base classes, on the `input`. |
 | `rest` | `global` | `—` | Spread on the `input`: `aria-*` (such as `aria-label`), `phx-*`. |
+
+## API Reference (Go)
+
+### `ui.Checkbox`
+
+`Checkbox(p CheckboxProps)`
+
+Checkbox is a native checkbox with optional indeterminate state and hidden false input.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `Control.ID` | `string` | The id of the control, which its label points to. |
+| `Control.Name` | `string` | The name of the field in the form. |
+| `Control.Value` | `string` | The value it shows. |
+| `Control.DescribedBy` | `string` | DescribedBy holds the ids of the description and of the error. |
+| `Control.Invalid` | `bool` | Whether the value is wrong. |
+| `Control.Disabled` | `bool` | Whether it is switched off. |
+| `Checked` | `bool` | Checked sets the checked state. When false, Value "true" or "on" also checks a single box. |
+| `Group` | `bool` | Group says that the box is one of several that share a name: Value is what it sends, only Checked ticks it, and no hidden "false" goes with it. |
+| `Indeterminate` | `bool` | Indeterminate shows a dash instead of a tick and describes the box as "Partly selected". Needs an ID. |
+| `HiddenInput` | `*bool` | HiddenInput overrides whether a hidden "false" input is emitted when Name is set. By default it is emitted for a single boolean box with a Name, and omitted for a group box. |
+| `Size` | `string` | default (16px), sm (14px) or lg (20px). |
+| `Mark` | `string` | check or x. |
+| `Tone` | `string` | primary, success or destructive. |
+| `Class` | `string` | Merged after the base classes, on the `input`. |
+| `Attrs` | `templ.Attributes` | More attributes of the element, such as `hx-get`. |
 
 ## Keyboard
 

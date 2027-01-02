@@ -1,0 +1,26 @@
+package main
+
+import (
+	"fmt"
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+templ commandScrollable() {
+	<div id="example" class="w-full max-w-md p-6">
+		@ui.Command(ui.CommandProps{ID: "command-scrollable", Class: "rounded-lg border shadow-md"}) {
+			@ui.CommandInput(ui.CommandInputProps{For: "command-scrollable"})
+			@ui.CommandEmpty(ui.CommandPartProps{For: "command-scrollable"})
+			@ui.CommandList(ui.CommandPartProps{For: "command-scrollable"}) {
+				@ui.CommandGroup(ui.CommandGroupProps{For: "command-scrollable", Key: "branches", Heading: "Branches"}) {
+					for n := 1; n <= 20; n++ {
+						@ui.CommandItem(ui.CommandItemProps{For: "command-scrollable", Value: "branch-" + strconv.Itoa(n)}) {
+							{ fmt.Sprintf("Branch %v", n) }
+						}
+					}
+				}
+			}
+		}
+	</div>
+}

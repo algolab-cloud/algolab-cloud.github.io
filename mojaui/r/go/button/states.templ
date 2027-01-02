@@ -1,0 +1,62 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"time"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openButtonStates() Example { return &buttonStates{save: "idle", send: "idle"} }
+
+type buttonStates struct {
+	save, send string
+}
+
+func (b *buttonStates) handle(e *Event) {
+	switch e.Name {
+	case "save":
+		b.save = "loading"
+		e.after(1400*time.Millisecond, "step", map[string]any{"button": "save", "state": "success"})
+	case "send":
+		b.send = "loading"
+		e.after(1400*time.Millisecond, "step", map[string]any{"button": "send", "state": "error"})
+	case "step":
+		button, state := e.get("button"), e.get("state")
+		switch button {
+		case "save":
+			b.save = state
+		case "send":
+			b.send = state
+		}
+		if state != "idle" {
+			e.after(1800*time.Millisecond, "step", map[string]any{"button": button, "state": "idle"})
+		}
+	}
+}
+
+templ (b *buttonStates) view() {
+	<div id="example" class="flex flex-wrap items-center gap-4 p-6">
+		@ui.Button(ui.ButtonProps{
+			ID:           "button-state-save",
+			State:        b.save,
+			LoadingLabel: "Saving",
+			Attrs:        moja.OnClick(moja.Post("save")),
+		}) {
+			Save changes
+		}
+		@ui.Button(ui.ButtonProps{
+			ID:           "button-state-send",
+			Variant:      "outline",
+			State:        b.send,
+			LoadingLabel: "Sending",
+			ErrorLabel:   "Not sent",
+			Attrs:        moja.OnClick(moja.Post("send")),
+		}) {
+			@ui.Icon(ui.IconProps{Name: "send"})
+			Send receipt
+		}
+	</div>
+}

@@ -1,0 +1,34 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ numberInputControls() {
+	<div id="example" class="grid w-full max-w-sm gap-6">
+		<div class="grid gap-2">
+			@ui.Label(ui.LabelProps{For: "example-split"}) {
+				One at each end
+			}
+			@ui.NumberInput(ui.NumberInputProps{
+				Control: ui.Control{ID: "example-split", Name: "split", Value: "2"}, Animate: true,
+			})
+		</div>
+		<div class="grid gap-2">
+			@ui.Label(ui.LabelProps{For: "example-end"}) {
+				Both at the end
+			}
+			@ui.NumberInput(ui.NumberInputProps{
+				Control: ui.Control{ID: "example-end", Name: "end", Value: "12"},
+				Min:     new(0.0), Controls: "end", Variant: "filled", Animate: true,
+			})
+		</div>
+		<div class="grid gap-2">
+			@ui.Label(ui.LabelProps{For: "example-none"}) {
+				No buttons
+			}
+			@ui.NumberInput(ui.NumberInputProps{
+				Control:  ui.Control{ID: "example-none", Name: "none", Value: "5"},
+				Controls: "none", Variant: "underline",
+			})
+		</div>
+	</div>
+}

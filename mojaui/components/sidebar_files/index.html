@@ -48,6 +48,18 @@
     window.addEventListener("storage", (e) => {
       if (e.key === KEY && (e.newValue === "dark" || e.newValue === "light")) apply(e.newValue);
     });
+    // The code that the pages show: LiveView or Go.
+    const CODE = "moja-docs:code";
+    const choose = (code) => {
+      root.dataset.code = code === "go" ? "go" : "liveview";
+      window.dispatchEvent(new Event("moja-docs:code"));
+    };
+    try { choose(localStorage.getItem(CODE)); } catch (_) { choose(null); }
+    window.addEventListener("moja-docs:choose-code", (e) => {
+      choose(e.detail.code);
+      try { localStorage.setItem(CODE, root.dataset.code); } catch (_) {}
+    });
+    window.addEventListener("storage", (e) => { if (e.key === CODE) choose(e.newValue); });
     // The key of a shortcut is named as the machine names it.
     if (/Mac|iPhone|iPad/.test(navigator.platform)) root.setAttribute("data-mac", "");
     // The left navigation: back to where the reader left it, with the
@@ -67,9 +79,9 @@
   })();
 </script>
     <link rel="preload" as="font" type="font/woff2" href="/mojaui/fonts/inter-latin.woff2" crossorigin>
-    <link phx-track-static rel="stylesheet" href="/mojaui/assets/css/app-4e875b8286.css">
+    <link phx-track-static rel="stylesheet" href="/mojaui/assets/css/app-b9b3c684bc.css">
     
-    <script defer src="/mojaui/assets/js/static-1a147fdff1.js" data-echarts="/mojaui/assets/js/echarts-c7f1db78b2.js" data-rich-text="/mojaui/assets/js/rich_text-aec39e8490.js" data-emoji="/mojaui/assets/js/emoji-1ae38724a1.js"></script><script defer src="/mojaui/assets/js/site-ef30550353.js"></script><script defer src="/mojaui/assets/js/page-556-c367c98291.js"></script><script defer src="/mojaui/assets/js/page-394-87c0d46728.js"></script>
+    <script defer src="/mojaui/assets/js/static-7264d75189.js" data-echarts="/mojaui/assets/js/echarts-c7f1db78b2.js" data-rich-text="/mojaui/assets/js/rich_text-aec39e8490.js" data-emoji="/mojaui/assets/js/emoji-1ae38724a1.js"></script><script defer src="/mojaui/assets/js/site-f3dded0fe6.js"></script><script defer src="/mojaui/assets/js/page-556-5efc537f92.js"></script><script defer src="/mojaui/assets/js/page-394-9024b4787e.js"></script>
   <script>
   try {
     const theme = JSON.parse(localStorage.getItem("moja-docs:site-theme"));
@@ -523,6 +535,8 @@
     <h2 class="mb-1.5 px-2 text-xs font-medium text-muted-foreground">Guides</h2>
     <ul class="space-y-0.5">
       <li>
+        <a phx-r href="/mojaui/docs/go/" data-phx-link-state="push">Go and htmx</a>
+      </li><li>
         <a phx-r href="/mojaui/docs/dark-mode/" data-phx-link-state="push">Dark mode</a>
       </li><li>
         <a phx-r href="/mojaui/docs/rtl/" data-phx-link-state="push">Right to left</a>
@@ -1101,6 +1115,8 @@
     <h2 class="mb-1.5 px-2 text-xs font-medium text-muted-foreground">Guides</h2>
     <ul class="space-y-0.5">
       <li>
+        <a phx-r href="/mojaui/docs/go/" data-phx-link-state="push">Go and htmx</a>
+      </li><li>
         <a phx-r href="/mojaui/docs/dark-mode/" data-phx-link-state="push">Dark mode</a>
       </li><li>
         <a phx-r href="/mojaui/docs/rtl/" data-phx-link-state="push">Right to left</a>
@@ -1250,6 +1266,14 @@
     <div class="mt-8">
     <div phx-r class="space-y-12">
       <section id="preview" aria-label="Preview">
+        <div phx-r id="edition-switch" role="group" aria-label="Code for" phx-hook="MojaUIDocsWeb.DocComponents.CodeSwitch" data-code-switch class="flex h-9 w-fit items-center gap-0.5 rounded-lg bg-muted p-[3px] text-muted-foreground mb-4">
+  <button type="button" data-choice="liveview" aria-pressed="true" phx-click="[[&quot;dispatch&quot;,{&quot;detail&quot;:{&quot;code&quot;:&quot;liveview&quot;},&quot;event&quot;:&quot;moja-docs:choose-code&quot;}]]" class="inline-flex h-full items-center rounded-md px-3 text-sm font-medium hover:text-foreground">
+    LiveView
+  </button><button type="button" data-choice="go" aria-pressed="false" phx-click="[[&quot;dispatch&quot;,{&quot;detail&quot;:{&quot;code&quot;:&quot;go&quot;},&quot;event&quot;:&quot;moja-docs:choose-code&quot;}]]" class="inline-flex h-full items-center rounded-md px-3 text-sm font-medium hover:text-foreground">
+    Go
+  </button>
+</div>
+
         <div id="example-basic">
           <div phx-r class="rounded-xl border " data-example-frame>
   
@@ -2143,7 +2167,7 @@
 </div>
 </div>
   </div>
-  <div class="border-t">
+  <div class="border-t" data-edition="liveview">
     <div data-moja-part="1" phx-r id="code-basic" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
   
   <div id="code-basic-body" aria-hidden="true" inert class="h-28 overflow-hidden">
@@ -2187,15 +2211,59 @@
   </div>
 </div>
   </div>
+  <div class="border-t" data-edition="go">
+    <div data-moja-part="2" phx-r id="go-basic" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
+  
+  <div id="go-basic-body" aria-hidden="true" inert class="h-28 overflow-hidden">
+    
+    <figure phx-r id="go-basic-start" phx-hook="MojaUI.Components.CodeBlock.CodeBlock" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;data-copied&quot;,&quot;data-expanded&quot;,&quot;data-more-end&quot;]}]]" data-slot="code-block" data-copied-text="Code copied" data-failed-text="Could not copy" class="group/code-block relative m-0 min-w-0 overflow-hidden text-foreground max-sm:[&amp;&gt;[data-slot=code-block-pre]]:me-12 max-sm:[&amp;&gt;[data-slot=code-block-pre]]:pe-2 rounded-none bg-transparent [&amp;_[data-code-block-copy]]:hidden [&amp;_pre]:overflow-hidden">
+  
+  <button phx-r type="button" aria-label="Copy code" class="inline-flex shrink-0 items-center justify-center gap-2 text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-6 rounded-sm [&amp;_svg:not([class*=&#39;size-&#39;])]:size-3 absolute end-2 z-10 bg-muted top-3" data-slot="button" data-variant="ghost" data-size="icon-xs" data-code="package main
+
+// Example and Event are in the guide &quot;Go and htmx&quot;, with what calls them." data-code-block-copy>
+  
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 group-data-[copied=true]/code-block:hidden" aria-hidden="true">
+  
+  <rect phx-r width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
+  <path phx-r d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
+
+</svg>
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 hidden group-data-[copied=true]/code-block:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+
+</button>
+  <pre id="go-basic-start-code" dir="ltr" data-slot="code-block-pre" tabindex="0" style="" class="m-0 overflow-x-auto bg-transparent font-mono outline-none focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring py-4 text-sm leading-6 group-data-more-end/code-block:mask-r-from-[calc(100%-2.5rem)]"><code data-slot="code-block-code" data-line-numbers="true" data-language="templ" style="--gutter: 2ch; counter-reset: line 0" class="block min-w-full w-max"><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]"><span class="hl-k">package</span><span class=""> main</span>
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]">
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]"><span class="hl-c">// Example and Event are in the guide &quot;Go and htmx&quot;, with what calls them.</span>
+</span></code></pre>
+  
+  <span data-slot="code-block-status" role="status" aria-live="polite" class="sr-only" phx-update="ignore" id="go-basic-start-status"></span>
+</figure>
+
+  </div>
+  <div id="go-basic-foot" class="flex justify-center absolute inset-0 items-center bg-linear-to-t from-background/90 to-transparent">
+    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="go-basic-toggle" aria-label="View code: Files and what changed" phx-click="toggle" phx-target="3" aria-expanded="false">
+  
+      View code
+    
+</button>
+  </div>
+</div>
+  </div>
 </div>
 
         </div>
       </section>
 
-      <section phx-r id="install" class="scroll-m-20">
-  <h2 class="scroll-m-20 font-semibold tracking-tight text-xl">
+      <section id="install" class="scroll-m-20">
+        <h2 class="scroll-m-20 font-semibold tracking-tight text-xl">
   <a phx-r href="#install" class="underline-offset-4 hover:underline">Installation</a>
 </h2>
+        <div data-edition="liveview">
+          <div phx-r>
   <div phx-r id="install-tabs" data-moja-id="install-tabs" class="contents" data-moja-root="attrs" data-moja-value="command" data-moja-open="false" data-moja-items="">
   
   <ui-tabs phx-r data-moja-el id="install-tabs-tabs" default-value="command" orientation="horizontal" activation="automatic" data-orientation="horizontal" class="group/tabs flex data-[orientation=horizontal]:flex-col mt-4 gap-4" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;role&quot;,&quot;aria-*&quot;,&quot;data-*&quot;,&quot;tabindex&quot;,&quot;popover&quot;,&quot;open&quot;,&quot;inert&quot;,&quot;hidden&quot;,&quot;style&quot;]}]]">
@@ -2280,7 +2348,7 @@
       Copy the source into <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">lib/my_app_web/components/ui/sidebar_files.ex</code>, and put your app&#39;s name in place of <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">MyAppWeb</code>:
     </p>
     <div class="mt-3 [&_[data-source-fold]]:rounded-xl">
-      <div data-moja-part="2" phx-r id="install-source" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
+      <div data-moja-part="3" phx-r id="install-source" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
   
   <div id="install-source-body" aria-hidden="true" inert class="h-28 overflow-hidden">
     
@@ -2313,7 +2381,7 @@
 
   </div>
   <div id="install-source-foot" class="flex justify-center absolute inset-0 items-center bg-linear-to-t from-background/90 to-transparent">
-    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="install-source-toggle" aria-label="View code: sidebar_files.ex" phx-click="toggle" phx-target="3" aria-expanded="false">
+    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="install-source-toggle" aria-label="View code: sidebar_files.ex" phx-click="toggle" phx-target="4" aria-expanded="false">
   
       View code
     
@@ -2359,7 +2427,63 @@
 </div>
   
   
-</section>
+</div>
+        </div>
+        <div id="install-go" data-edition="go" class="mt-4 grid grid-cols-1 gap-4">
+          <figure phx-r id="install-go-command" phx-hook="MojaUI.Components.CodeBlock.CodeBlock" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;data-copied&quot;,&quot;data-expanded&quot;,&quot;data-more-end&quot;]}]]" data-slot="code-block" data-copied-text="Code copied" data-failed-text="Could not copy" class="group/code-block relative m-0 min-w-0 overflow-hidden rounded-lg bg-muted/60 text-foreground max-sm:[&amp;&gt;[data-slot=code-block-pre]]:me-12 max-sm:[&amp;&gt;[data-slot=code-block-pre]]:pe-2">
+  
+  <button phx-r type="button" aria-label="Copy code" class="inline-flex shrink-0 items-center justify-center gap-2 text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-6 rounded-sm [&amp;_svg:not([class*=&#39;size-&#39;])]:size-3 absolute end-2 z-10 bg-muted top-3" data-slot="button" data-variant="ghost" data-size="icon-xs" data-code="go get github.com/algolab-cloud/mojaui/go@main" data-code-block-copy>
+  
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 group-data-[copied=true]/code-block:hidden" aria-hidden="true">
+  
+  <rect phx-r width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
+  <path phx-r d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
+
+</svg>
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 hidden group-data-[copied=true]/code-block:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+
+</button>
+  <pre id="install-go-command-code" dir="ltr" data-slot="code-block-pre" tabindex="0" style="" class="m-0 overflow-x-auto bg-transparent font-mono outline-none focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring py-4 text-sm leading-6 group-data-more-end/code-block:mask-r-from-[calc(100%-2.5rem)]"><code data-slot="code-block-code" data-language="bash" style="--gutter: 2ch; counter-reset: line 0" class="block min-w-full w-max"><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-4 pe-12"><span class="hl-f">go</span><span class=""> get github.com/algolab-cloud/mojaui/go@main</span>
+</span></code></pre>
+  
+  <span data-slot="code-block-status" role="status" aria-live="polite" class="sr-only" phx-update="ignore" id="install-go-command-status"></span>
+</figure>
+
+          <p class="leading-7">
+            Once for all components. What else an app needs, and how it answers events, is in the guide:
+            <a phx-r href="/mojaui/docs/go/" data-phx-link-state="push" class="font-medium underline underline-offset-4">
+              Go and htmx
+            </a>
+          </p>
+          <figure phx-r id="install-go-import" phx-hook="MojaUI.Components.CodeBlock.CodeBlock" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;data-copied&quot;,&quot;data-expanded&quot;,&quot;data-more-end&quot;]}]]" data-slot="code-block" data-copied-text="Code copied" data-failed-text="Could not copy" class="group/code-block relative m-0 min-w-0 overflow-hidden rounded-lg bg-muted/60 text-foreground max-sm:[&amp;&gt;[data-slot=code-block-pre]]:me-12 max-sm:[&amp;&gt;[data-slot=code-block-pre]]:pe-2">
+  
+  <button phx-r type="button" aria-label="Copy code" class="inline-flex shrink-0 items-center justify-center gap-2 text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-6 rounded-sm [&amp;_svg:not([class*=&#39;size-&#39;])]:size-3 absolute end-2 z-10 bg-muted top-3" data-slot="button" data-variant="ghost" data-size="icon-xs" data-code="import &quot;github.com/algolab-cloud/mojaui/go/ui&quot;" data-code-block-copy>
+  
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 group-data-[copied=true]/code-block:hidden" aria-hidden="true">
+  
+  <rect phx-r width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
+  <path phx-r d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
+
+</svg>
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 hidden group-data-[copied=true]/code-block:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+
+</button>
+  <pre id="install-go-import-code" dir="ltr" data-slot="code-block-pre" tabindex="0" style="" class="m-0 overflow-x-auto bg-transparent font-mono outline-none focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring py-4 text-sm leading-6 group-data-more-end/code-block:mask-r-from-[calc(100%-2.5rem)]"><code data-slot="code-block-code" data-language="go" style="--gutter: 2ch; counter-reset: line 0" class="block min-w-full w-max"><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-4 pe-12"><span class="hl-k">import</span><span class=""> </span><span class="hl-s">&quot;github.com/algolab-cloud/mojaui/go/ui&quot;</span>
+</span></code></pre>
+  
+  <span data-slot="code-block-status" role="status" aria-live="polite" class="sr-only" phx-update="ignore" id="install-go-import-status"></span>
+</figure>
+
+        </div>
+      </section>
 
       
 
@@ -2580,8 +2704,8 @@
 </div>
 </div>
   </div>
-  <div class="border-t">
-    <div data-moja-part="3" phx-r id="code-empty" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
+  <div class="border-t" data-edition="liveview">
+    <div data-moja-part="4" phx-r id="code-empty" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
   
   <div id="code-empty-body" aria-hidden="true" inert class="h-28 overflow-hidden">
     
@@ -2616,7 +2740,49 @@
 
   </div>
   <div id="code-empty-foot" class="flex justify-center absolute inset-0 items-center bg-linear-to-t from-background/90 to-transparent">
-    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="code-empty-toggle" aria-label="View code: A project with no files" phx-click="toggle" phx-target="5" aria-expanded="false">
+    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="code-empty-toggle" aria-label="View code: A project with no files" phx-click="toggle" phx-target="6" aria-expanded="false">
+  
+      View code
+    
+</button>
+  </div>
+</div>
+  </div>
+  <div class="border-t" data-edition="go">
+    <div data-moja-part="5" phx-r id="go-empty" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
+  
+  <div id="go-empty-body" aria-hidden="true" inert class="h-28 overflow-hidden">
+    
+    <figure phx-r id="go-empty-start" phx-hook="MojaUI.Components.CodeBlock.CodeBlock" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;data-copied&quot;,&quot;data-expanded&quot;,&quot;data-more-end&quot;]}]]" data-slot="code-block" data-copied-text="Code copied" data-failed-text="Could not copy" class="group/code-block relative m-0 min-w-0 overflow-hidden text-foreground max-sm:[&amp;&gt;[data-slot=code-block-pre]]:me-12 max-sm:[&amp;&gt;[data-slot=code-block-pre]]:pe-2 rounded-none bg-transparent [&amp;_[data-code-block-copy]]:hidden [&amp;_pre]:overflow-hidden">
+  
+  <button phx-r type="button" aria-label="Copy code" class="inline-flex shrink-0 items-center justify-center gap-2 text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-6 rounded-sm [&amp;_svg:not([class*=&#39;size-&#39;])]:size-3 absolute end-2 z-10 bg-muted top-3" data-slot="button" data-variant="ghost" data-size="icon-xs" data-code="package main
+
+import &quot;github.com/algolab-cloud/mojaui/go/ui&quot;" data-code-block-copy>
+  
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 group-data-[copied=true]/code-block:hidden" aria-hidden="true">
+  
+  <rect phx-r width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
+  <path phx-r d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
+
+</svg>
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 hidden group-data-[copied=true]/code-block:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+
+</button>
+  <pre id="go-empty-start-code" dir="ltr" data-slot="code-block-pre" tabindex="0" style="" class="m-0 overflow-x-auto bg-transparent font-mono outline-none focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring py-4 text-sm leading-6 group-data-more-end/code-block:mask-r-from-[calc(100%-2.5rem)]"><code data-slot="code-block-code" data-line-numbers="true" data-language="templ" style="--gutter: 2ch; counter-reset: line 0" class="block min-w-full w-max"><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]"><span class="hl-k">package</span><span class=""> main</span>
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]">
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]"><span class="hl-k">import</span><span class=""> </span><span class="hl-s">&quot;github.com/algolab-cloud/mojaui/go/ui&quot;</span>
+</span></code></pre>
+  
+  <span data-slot="code-block-status" role="status" aria-live="polite" class="sr-only" phx-update="ignore" id="go-empty-start-status"></span>
+</figure>
+
+  </div>
+  <div id="go-empty-foot" class="flex justify-center absolute inset-0 items-center bg-linear-to-t from-background/90 to-transparent">
+    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="go-empty-toggle" aria-label="View code: A project with no files" phx-click="toggle" phx-target="7" aria-expanded="false">
   
       View code
     
@@ -2824,8 +2990,8 @@
 </div>
 </div>
   </div>
-  <div class="border-t">
-    <div data-moja-part="4" phx-r id="code-loading" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
+  <div class="border-t" data-edition="liveview">
+    <div data-moja-part="6" phx-r id="code-loading" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
   
   <div id="code-loading-body" aria-hidden="true" inert class="h-28 overflow-hidden">
     
@@ -2860,7 +3026,49 @@
 
   </div>
   <div id="code-loading-foot" class="flex justify-center absolute inset-0 items-center bg-linear-to-t from-background/90 to-transparent">
-    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="code-loading-toggle" aria-label="View code: While the files load" phx-click="toggle" phx-target="7" aria-expanded="false">
+    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="code-loading-toggle" aria-label="View code: While the files load" phx-click="toggle" phx-target="9" aria-expanded="false">
+  
+      View code
+    
+</button>
+  </div>
+</div>
+  </div>
+  <div class="border-t" data-edition="go">
+    <div data-moja-part="7" phx-r id="go-loading" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
+  
+  <div id="go-loading-body" aria-hidden="true" inert class="h-28 overflow-hidden">
+    
+    <figure phx-r id="go-loading-start" phx-hook="MojaUI.Components.CodeBlock.CodeBlock" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;data-copied&quot;,&quot;data-expanded&quot;,&quot;data-more-end&quot;]}]]" data-slot="code-block" data-copied-text="Code copied" data-failed-text="Could not copy" class="group/code-block relative m-0 min-w-0 overflow-hidden text-foreground max-sm:[&amp;&gt;[data-slot=code-block-pre]]:me-12 max-sm:[&amp;&gt;[data-slot=code-block-pre]]:pe-2 rounded-none bg-transparent [&amp;_[data-code-block-copy]]:hidden [&amp;_pre]:overflow-hidden">
+  
+  <button phx-r type="button" aria-label="Copy code" class="inline-flex shrink-0 items-center justify-center gap-2 text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-6 rounded-sm [&amp;_svg:not([class*=&#39;size-&#39;])]:size-3 absolute end-2 z-10 bg-muted top-3" data-slot="button" data-variant="ghost" data-size="icon-xs" data-code="package main
+
+import &quot;github.com/algolab-cloud/mojaui/go/ui&quot;" data-code-block-copy>
+  
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 group-data-[copied=true]/code-block:hidden" aria-hidden="true">
+  
+  <rect phx-r width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
+  <path phx-r d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
+
+</svg>
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 hidden group-data-[copied=true]/code-block:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+
+</button>
+  <pre id="go-loading-start-code" dir="ltr" data-slot="code-block-pre" tabindex="0" style="" class="m-0 overflow-x-auto bg-transparent font-mono outline-none focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring py-4 text-sm leading-6 group-data-more-end/code-block:mask-r-from-[calc(100%-2.5rem)]"><code data-slot="code-block-code" data-line-numbers="true" data-language="templ" style="--gutter: 2ch; counter-reset: line 0" class="block min-w-full w-max"><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]"><span class="hl-k">package</span><span class=""> main</span>
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]">
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]"><span class="hl-k">import</span><span class=""> </span><span class="hl-s">&quot;github.com/algolab-cloud/mojaui/go/ui&quot;</span>
+</span></code></pre>
+  
+  <span data-slot="code-block-status" role="status" aria-live="polite" class="sr-only" phx-update="ignore" id="go-loading-start-status"></span>
+</figure>
+
+  </div>
+  <div id="go-loading-foot" class="flex justify-center absolute inset-0 items-center bg-linear-to-t from-background/90 to-transparent">
+    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="go-loading-toggle" aria-label="View code: While the files load" phx-click="toggle" phx-target="10" aria-expanded="false">
   
       View code
     
@@ -2940,7 +3148,7 @@
         <h2 class="scroll-m-20 font-semibold tracking-tight text-xl">
   <a phx-r href="#api" class="underline-offset-4 hover:underline">API Reference</a>
 </h2>
-        <div id="api-sidebar_files" class="scroll-m-20 space-y-3">
+        <div id="api-sidebar_files" data-edition="liveview" class="scroll-m-20 space-y-3">
           <h3 class="scroll-m-20 font-semibold tracking-tight font-mono text-[0.9375rem]">
   <a phx-r href="#api-sidebar_files" class="underline-offset-4 hover:underline">
             &lt;.sidebar_files&gt;
@@ -3206,6 +3414,385 @@
   </tbody>
 </table>
         </div>
+        <div phx-r id="go-SidebarFiles" data-edition="go" class="scroll-m-20 space-y-3">
+  <h3 class="scroll-m-20 font-semibold tracking-tight font-mono text-[0.9375rem]">
+  <a phx-r href="#go-SidebarFiles" class="underline-offset-4 hover:underline">
+    ui.SidebarFiles
+  </a>
+</h3>
+  <p class="font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+    SidebarFiles(p SidebarFilesProps)
+  </p>
+  <p class="text-sm leading-6">SidebarFiles renders a page with a file tree and changed-files list in its sidebar.</p>
+  <table phx-r id="fields-SidebarFiles" role="table" class="w-full text-sm max-sm:block">
+  <thead role="rowgroup" class="border-b max-sm:sr-only [&amp;_th]:py-2 [&amp;_th]:pe-4 [&amp;_th]:text-start [&amp;_th]:font-medium">
+    <tr role="row">
+      <th role="columnheader" class="w-[26%]">Field</th>
+      <th role="columnheader" class="w-[28%]">Type</th>
+      <th role="columnheader">Description</th>
+    </tr>
+  </thead>
+  <tbody role="rowgroup" class="max-sm:block">
+    <tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="ID">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">ID</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        string
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">Part ids are derived from it. The sidebar is <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">&lt;id&gt;-sidebar</code>.</p></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Files">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Files</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        []TreeItem
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Current">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Current</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        string
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">The <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">value</code> of the file being shown.</p></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Expanded">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Expanded</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        []string
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="OnExpand">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">OnExpand</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        moja.JS
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">What is done then, such as <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">moja.Post(&quot;/save&quot;)</code>.</p></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="OnLoad">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">OnLoad</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        moja.JS
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">What is done then, such as <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">moja.Post(&quot;/save&quot;)</code>.</p></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="FilesTitle">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">FilesTitle</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        string
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">Defaults to &quot;Files&quot;.</p></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Changes">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Changes</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        []SidebarFileChange
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="ChangesTitle">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">ChangesTitle</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        string
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">Defaults to &quot;Changes&quot;.</p></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Loading">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Loading</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        bool
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">Placeholders in place of the files.</p></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Brand">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Brand</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        string
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">The name at the top of the sidebar.</p></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="BrandNote">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">BrandNote</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        string
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">A small line under <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">brand</code>.</p></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="BrandIcon">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">BrandIcon</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        string
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">The icon beside <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">brand</code>.</p></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="User">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">User</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        *SidebarUser
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Breadcrumb">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Breadcrumb</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        []PagePathItem
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Collapsed">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Collapsed</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        bool
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="OnOpenChange">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">OnOpenChange</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        moja.JS
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">What is done then, such as <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">moja.Post(&quot;/save&quot;)</code>.</p></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Cookie">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Cookie</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        string
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="NoCookie">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">NoCookie</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        bool
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Shortcut">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Shortcut</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        string
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="NoShortcut">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">NoShortcut</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        bool
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Label">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Label</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        string
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">The navigation&#39;s name. Defaults to &quot;Main menu&quot;.</p></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="SidebarClass">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">SidebarClass</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        string
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">Merged onto the sidebar&#39;s container.</p></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="AccountMenu">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">AccountMenu</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        templ.Component
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Actions">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Actions</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        templ.Component
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">Buttons at the end of the header.</p></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Class">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Class</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        string
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">Merged into the classes of the whole block.</p></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Attrs">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Attrs</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        templ.Attributes
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">More attributes of the element, such as <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">hx-get</code>.</p></td>
+    </tr>
+  </tbody>
+</table>
+</div><div phx-r id="go-TreeItem" data-edition="go" class="scroll-m-20 space-y-3">
+  <h3 class="scroll-m-20 font-semibold tracking-tight font-mono text-[0.9375rem]">
+  <a phx-r href="#go-TreeItem" class="underline-offset-4 hover:underline">
+    ui.TreeItem
+  </a>
+</h3>
+  
+  <p class="text-sm leading-6">TreeItem is one node in a Tree.</p>
+  <table phx-r id="fields-TreeItem" role="table" class="w-full text-sm max-sm:block">
+  <thead role="rowgroup" class="border-b max-sm:sr-only [&amp;_th]:py-2 [&amp;_th]:pe-4 [&amp;_th]:text-start [&amp;_th]:font-medium">
+    <tr role="row">
+      <th role="columnheader" class="w-[26%]">Field</th>
+      <th role="columnheader" class="w-[28%]">Type</th>
+      <th role="columnheader">Description</th>
+    </tr>
+  </thead>
+  <tbody role="rowgroup" class="max-sm:block">
+    <tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Value">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Value</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        string
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Label">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Label</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        string
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Children">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Children</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        []TreeItem
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">Children makes this item a branch when non-nil (even if empty).</p></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Lazy">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Lazy</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        bool
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">Lazy marks a branch whose children are loaded from the server on first open.</p></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Failed">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Failed</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        string
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">Failed marks a lazy branch whose load failed (e.g. &quot;true&quot; or an attempt number).</p></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Disabled">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Disabled</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        bool
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">Whether it is switched off.</p></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Icon">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Icon</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        string
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">Icon is an optional Lucide icon name.</p></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Href">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Href</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        string
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">Href or Patch makes the row a link when Choice is &quot;none&quot;.</p></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Patch">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Patch</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        string
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"></td>
+    </tr>
+  </tbody>
+</table>
+</div><div phx-r id="go-SidebarFileChange" data-edition="go" class="scroll-m-20 space-y-3">
+  <h3 class="scroll-m-20 font-semibold tracking-tight font-mono text-[0.9375rem]">
+  <a phx-r href="#go-SidebarFileChange" class="underline-offset-4 hover:underline">
+    ui.SidebarFileChange
+  </a>
+</h3>
+  
+  <p class="text-sm leading-6">SidebarFileChange is one changed file entry shown above the file tree.</p>
+  <table phx-r id="fields-SidebarFileChange" role="table" class="w-full text-sm max-sm:block">
+  <thead role="rowgroup" class="border-b max-sm:sr-only [&amp;_th]:py-2 [&amp;_th]:pe-4 [&amp;_th]:text-start [&amp;_th]:font-medium">
+    <tr role="row">
+      <th role="columnheader" class="w-[26%]">Field</th>
+      <th role="columnheader" class="w-[28%]">Type</th>
+      <th role="columnheader">Description</th>
+    </tr>
+  </thead>
+  <tbody role="rowgroup" class="max-sm:block">
+    <tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Value">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Value</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        string
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Label">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Label</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        string
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="State">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">State</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        string
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">&quot;modified&quot;, &quot;added&quot;, or &quot;deleted&quot;.</p></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Href">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Href</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        string
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">Where it leads.</p></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Patch">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Patch</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        string
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"></td>
+    </tr>
+  </tbody>
+</table>
+</div><div phx-r id="go-SidebarUser" data-edition="go" class="scroll-m-20 space-y-3">
+  <h3 class="scroll-m-20 font-semibold tracking-tight font-mono text-[0.9375rem]">
+  <a phx-r href="#go-SidebarUser" class="underline-offset-4 hover:underline">
+    ui.SidebarUser
+  </a>
+</h3>
+  
+  <p class="text-sm leading-6">SidebarUser is the signed-in person shown in the account menu.</p>
+  <table phx-r id="fields-SidebarUser" role="table" class="w-full text-sm max-sm:block">
+  <thead role="rowgroup" class="border-b max-sm:sr-only [&amp;_th]:py-2 [&amp;_th]:pe-4 [&amp;_th]:text-start [&amp;_th]:font-medium">
+    <tr role="row">
+      <th role="columnheader" class="w-[26%]">Field</th>
+      <th role="columnheader" class="w-[28%]">Type</th>
+      <th role="columnheader">Description</th>
+    </tr>
+  </thead>
+  <tbody role="rowgroup" class="max-sm:block">
+    <tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Name">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Name</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        string
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Email">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Email</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        string
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"></td>
+    </tr>
+  </tbody>
+</table>
+</div><div phx-r id="go-PagePathItem" data-edition="go" class="scroll-m-20 space-y-3">
+  <h3 class="scroll-m-20 font-semibold tracking-tight font-mono text-[0.9375rem]">
+  <a phx-r href="#go-PagePathItem" class="underline-offset-4 hover:underline">
+    ui.PagePathItem
+  </a>
+</h3>
+  
+  <p class="text-sm leading-6">PagePathItem is one level in the header breadcrumb path.</p>
+  <table phx-r id="fields-PagePathItem" role="table" class="w-full text-sm max-sm:block">
+  <thead role="rowgroup" class="border-b max-sm:sr-only [&amp;_th]:py-2 [&amp;_th]:pe-4 [&amp;_th]:text-start [&amp;_th]:font-medium">
+    <tr role="row">
+      <th role="columnheader" class="w-[26%]">Field</th>
+      <th role="columnheader" class="w-[28%]">Type</th>
+      <th role="columnheader">Description</th>
+    </tr>
+  </thead>
+  <tbody role="rowgroup" class="max-sm:block">
+    <tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Label">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Label</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        string
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Href">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Href</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        string
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">Where it leads.</p></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Patch">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Patch</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        string
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"></td>
+    </tr>
+  </tbody>
+</table>
+</div>
       </section>
 
       <section id="keyboard" class="scroll-m-20 space-y-4">
@@ -3484,5 +4071,5 @@
 </div>
 </div>
     
-  <script type="application/json" id="moja-static">{"code":true,"vsn":"1.2.18","search":["phx-page-1",["a","Elixir.MojaUIDocsWeb.SearchLive"]],"base":"/mojaui","backends":["Elixir.MojaUIDocs.Gettext","Elixir.MojaUI.Host.Gettext"],"files":{"search-en.json":"assets/search-en-10feb27749.json","search-sw.json":"assets/search-sw-f9261ad6fa.json"},"page":{"id":"phx-page-0","session":["m","locale","en"],"title":"Sidebar Files","parts":[["m",["a","assigns"],["m",["a","next_page"],"/components/sidebar_files",["a","query"],["m","locale","en"],["a","this_page"],"/components/sidebar_files"],["a","id"],"example-live-basic",["a","module"],["a","Elixir.MojaUI.Examples.SidebarFiles.Basic"]],["m",["a","assigns"],["m",["a","code"],"defmodule MyAppWeb.SidebarFilesBasic do\n  use MyAppWeb, :live_component\n\n  import MyAppWeb.Components.UI.SidebarFiles\n  import MyAppWeb.Components.UI.CodeBlock\n\n  @impl true\n  def render(assigns) do\n    assigns = assign(assigns, :file, assigns[:query][\"file\"] || \"lib/shop/order.ex\")\n\n    ~H\"\"\"\n    <div id={@id} class=\"relative h-160 w-full transform-gpu overflow-hidden rounded-xl border\">\n      <.sidebar_files\n        id={\"#{@id}-app\"}\n        files={files()}\n        current={@file}\n        changes={changes()}\n        class=\"h-full min-h-0 [&>main]:overflow-auto\"\n        sidebar_class=\"absolute h-full\"\n      >\n        <.code_block id={\"#{@id}-code\"} title={@file} code={text(@file)} copy={false} />\n      <\/.sidebar_files>\n    <\/div>\n    \"\"\"\n  end\n\n  defp text(\"lib/shop/order.ex\") do\n    \"\"\"\n    defmodule Shop.Order do\n      defstruct [:number, :customer, lines: []]\n\n      def total(order) do\n        order.lines\n        |> Enum.map(&(&1.price * &1.count))\n        |> Enum.sum()\n      end\n\n      def paid?(order, received), do: received >= total(order)\n    end\n    \"\"\"\n  end\n\n  # An example only: a host reads the file here.\n  defp text(file), do: \"# \" <> file <> \"\\n\"\n\n  defp changes do\n    [\n      %{\n        value: \"lib/shop/order.ex\",\n        label: \"order.ex\",\n        state: \"modified\",\n        patch: \"?file=lib/shop/order.ex\"\n      },\n      %{\n        value: \"lib/shop/price.ex\",\n        label: \"price.ex\",\n        state: \"added\",\n        patch: \"?file=lib/shop/price.ex\"\n      },\n      %{value: \"lib/shop/tax.ex\", label: \"tax.ex\", state: \"deleted\", patch: \"?file=lib/shop.ex\"}\n    ]\n  end\n\n  defp files do\n    [\n      %{\n        value: \"lib\",\n        label: \"lib\",\n        children: [\n          %{\n            value: \"lib/shop\",\n            label: \"shop\",\n            children: [\n              file(\"lib/shop\", \"cart.ex\"),\n              file(\"lib/shop\", \"order.ex\"),\n              file(\"lib/shop\", \"price.ex\")\n            ]\n          },\n          file(\"lib\", \"shop.ex\")\n        ]\n      },\n      %{\n        value: \"test\",\n        label: \"test\",\n        children: [file(\"test\", \"order_test.exs\"), file(\"test\", \"price_test.exs\")]\n      },\n      file(nil, \"mix.exs\"),\n      file(nil, \"README.md\")\n    ]\n  end\n\n  defp file(folder, name) do\n    path = Enum.join(List.wrap(folder) ++ [name], \"/\")\n    %{value: path, label: name, patch: \"?file=\" <> path}\n  end\nend\n",["a","file"],"basic.ex",["a","name"],"Files and what changed"],["a","id"],"code-basic",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"defmodule MyAppWeb.Components.UI.SidebarFiles do\n  @moduledoc \"\"\"\n  An app's page with a tree of files in the sidebar, and a list of what changed.\n\n  A block. The frame is `sidebar_simple`'s and the files are a `tree` of links,\n  so arrows, `Home`, `End` and typing a name move in it. Above it stands a\n  short list of changed files, each with what happened to it.\n\n      <.sidebar_files id=\"editor\" files={@files} current={@path} changes={@changes}\n        breadcrumb={@crumbs}>\n        …the file…\n      <\/.sidebar_files>\n\n  A file is an item of `tree`: `%{value: \"lib/shop.ex\", label: \"shop.ex\", patch: …}`, and\n  a folder has `children`. `icon` is up to you; without it a folder and a file\n  get their own. Without `breadcrumb` the header shows the path to `current`,\n  folder by folder.\n\n  A change is `%{value: …, label: …, state: \"modified\", patch: …}`, with\n  `state` one of `modified`, `added` or `deleted`.\n\n  ## Keyboard\n\n  Pattern: none\n\n  | Key | Action |\n  |---|---|\n  | `Ctrl + B`, `⌘ + B` | Collapses or expands the sidebar; on a phone, opens or closes the sheet |\n  | `Tab` | Moves through the trigger, the breadcrumb, the sidebar's links and the account button |\n  | `Enter`, `Space` | On the account button, opens its menu |\n  | `Escape` | Closes the account menu, or the sheet on a phone |\n  \"\"\"\n  use MojaUI.Component\n  use Gettext, backend: MyAppWeb.Gettext\n\n  import MyAppWeb.Components.UI.Icon, only: [icon: 1]\n  import MyAppWeb.Components.UI.Sidebar\n  import MyAppWeb.Components.UI.SidebarSimple, only: [sidebar_layout: 1, layout: 2]\n  import MyAppWeb.Components.UI.SidebarSubmenus, only: [nav_skeleton: 1]\n  import MyAppWeb.Components.UI.Tree\n\n  @moja_ui_name \"sidebar_files\"\n\n  attr :id, :string,\n    required: true,\n    doc: \"Part ids are derived from it. The sidebar is `<id>-sidebar`.\"\n\n  attr :files, :list, required: true, doc: \"The files and folders, as `items` of `tree`.\"\n  attr :current, :any, default: nil, doc: \"The `value` of the file being shown.\"\n\n  attr :expanded, :list,\n    default: nil,\n    doc: \"The open folders, as `open` of `tree`. Defaults to the folders around `current`.\"\n\n  attr :on_expand, :any, default: nil, doc: \"As `on_open_change` of `tree`.\"\n  attr :on_load, :any, default: nil, doc: \"As on `tree`, for folders with `lazy: true`.\"\n  attr :files_title, :string, default: nil, doc: \"Defaults to \\\"Files\\\".\"\n\n  attr :changes, :list,\n    default: [],\n    doc: \"`%{value: …, label: …, state: …}` maps with `navigate`, `patch` or `href`.\"\n\n  attr :changes_title, :string, default: nil, doc: \"Defaults to \\\"Changes\\\".\"\n  attr :loading, :boolean, default: false, doc: \"Placeholders in place of the files.\"\n  attr :brand, :string, default: nil, doc: \"The name at the top of the sidebar.\"\n  attr :brand_note, :string, default: nil, doc: \"A small line under `brand`.\"\n  attr :brand_icon, :string, default: \"layout-dashboard\", doc: \"The icon beside `brand`.\"\n\n  attr :user, :map,\n    default: nil,\n    doc: \"Who is signed in: `%{name: …, email: …}`. Shows the account button.\"\n\n  attr :breadcrumb, :list,\n    default: nil,\n    doc:\n      \"The path in the header: `%{label: …}` maps with `navigate`, `patch` or `href`. \" <>\n        \"The last one is the current page. Defaults to the current item.\"\n\n  attr :open, :boolean, default: true, doc: \"Expanded or collapsed, as on `sidebar`.\"\n  attr :on_open_change, :any, default: nil, doc: \"As on `sidebar`.\"\n  attr :target, :any, default: nil, doc: \"`phx-target` for the events.\"\n  attr :cookie, :any, default: \"sidebar_state\", doc: \"As on `sidebar`; `false` keeps none.\"\n  attr :shortcut, :any, default: \"b\", doc: \"As on `sidebar`; `false` for none.\"\n  attr :label, :string, default: nil, doc: \"The navigation's name. Defaults to \\\"Main menu\\\".\"\n  attr :sidebar_class, :any, default: nil, doc: \"Merged onto the sidebar's container.\"\n  attr :class, :any, default: nil, doc: \"Merged into the classes of the whole block.\"\n  attr :rest, :global\n\n  slot :account_menu, doc: \"`dropdown_menu_item`s of the account button.\"\n  slot :actions, doc: \"Buttons at the end of the header.\"\n  slot :inner_block, required: true, doc: \"The page.\"\n\n  def sidebar_files(assigns) do\n    path = path(assigns.files, to_string(assigns.current)) || []\n\n    assigns =\n      assign(assigns,\n        frame:\n          layout(\n            Map.put(\n              assigns,\n              :breadcrumb,\n              assigns.breadcrumb || Enum.map(path, &%{label: &1.label})\n            ),\n            []\n          ),\n        opened: assigns.expanded || path |> Enum.drop(-1) |> Enum.map(& &1.value),\n        nodes: with_icons(assigns.files),\n        files_heading: assigns.files_title || dgettext(\"moja_ui\", \"Files\"),\n        changes_heading: assigns.changes_title || dgettext(\"moja_ui\", \"Changes\")\n      )\n\n    ~H\"\"\"\n    <.sidebar_layout {@frame}>\n      <:nav :let={sb}>\n        <.sidebar_group :if={@changes != [] && !@loading}>\n          <.sidebar_group_label>{@changes_heading}<\/.sidebar_group_label>\n          <.sidebar_menu class=\"gap-0.5\">\n            <.sidebar_menu_item :for={change <- @changes}>\n              <.sidebar_menu_button\n                id={\"#{@id}-change-#{key(change.value)}\" <> sb.suffix}\n                navigate={change[:navigate]}\n                patch={change[:patch]}\n                href={change[:href]}\n                class=\"max-md:h-10\"\n              >\n                <.icon name=\"file\" class=\"text-muted-foreground\" />\n                <span class={[\"min-w-0 flex-1 truncate\", change.state == \"deleted\" && \"line-through\"]}>\n                  {change.label}\n                <\/span>\n                <span class={[\"ms-auto font-mono text-xs\", color(change.state)]}>\n                  <span aria-hidden=\"true\">{letter(change.state)}<\/span>\n                  <span class=\"sr-only\">{word(change.state)}<\/span>\n                <\/span>\n              <\/.sidebar_menu_button>\n            <\/.sidebar_menu_item>\n          <\/.sidebar_menu>\n        <\/.sidebar_group>\n        <.nav_skeleton :if={@loading} rows={8} />\n        <.sidebar_group :if={!@loading}>\n          <.sidebar_group_label>{@files_heading}<\/.sidebar_group_label>\n          <.tree\n            id={\"#{@id}-files\" <> sb.suffix}\n            label={@files_heading}\n            choice=\"none\"\n            items={@nodes}\n            value={@current}\n            open={@opened}\n            on_open_change={@on_expand}\n            on_load={@on_load}\n            target={@target}\n          />\n        <\/.sidebar_group>\n      <\/:nav>\n      {render_slot(@inner_block)}\n    <\/.sidebar_layout>\n    \"\"\"\n  end\n\n  # The items from the root to the current file.\n  defp path(items, current) do\n    Enum.find_value(items, fn item ->\n      if to_string(item.value) == current do\n        [item]\n      else\n        rest = path(item[:children] || [], current)\n        rest && [item | rest]\n      end\n    end)\n  end\n\n  defp with_icons(items) do\n    for item <- items do\n      folder? = item[:children] != nil or item[:lazy] == true\n      item = Map.put_new(item, :icon, if(folder?, do: \"folder\", else: \"file\"))\n      if item[:children], do: Map.update!(item, :children, &with_icons/1), else: item\n    end\n  end\n\n  defp key(value), do: value |> to_string() |> Base.url_encode64(padding: false)\n\n  defp letter(\"modified\"), do: \"M\"\n  defp letter(\"added\"), do: \"A\"\n  defp letter(\"deleted\"), do: \"D\"\n\n  defp word(\"modified\"), do: dgettext(\"moja_ui\", \"Modified\")\n  defp word(\"added\"), do: dgettext(\"moja_ui\", \"Added\")\n  defp word(\"deleted\"), do: dgettext(\"moja_ui\", \"Deleted\")\n\n  defp color(\"added\"), do: \"text-success\"\n  defp color(\"deleted\"), do: \"text-destructive\"\n  defp color(_modified), do: \"text-warning\"\nend\n",["a","file"],"sidebar_files.ex",["a","name"],"sidebar_files.ex"],["a","id"],"install-source",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"defmodule MyAppWeb.SidebarFilesEmpty do\n  use MyAppWeb, :live_component\n\n  import MyAppWeb.Components.UI.SidebarFiles\n  import MyAppWeb.Components.UI.Button\n  import MyAppWeb.Components.UI.Empty\n  import MyAppWeb.Components.UI.Icon\n\n  @impl true\n  def render(assigns) do\n    ~H\"\"\"\n    <div id={@id} class=\"relative h-160 w-full transform-gpu overflow-hidden rounded-xl border\">\n      <.sidebar_files\n        id={\"#{@id}-app\"}\n        files={[]}\n        breadcrumb={[%{label: \"New project\"}]}\n        shortcut={false}\n        cookie={false}\n        class=\"h-full min-h-0 [&>main]:overflow-auto\"\n        sidebar_class=\"absolute h-full\"\n      >\n        <.empty class=\"m-auto\">\n          <.empty_header>\n            <.empty_media variant=\"icon\"><.icon name=\"folder\" /><\/.empty_media>\n            <.empty_title>No files yet<\/.empty_title>\n            <.empty_description>\n              Add the first one, or bring a folder from your computer.\n            <\/.empty_description>\n          <\/.empty_header>\n          <.empty_content>\n            <.button size=\"sm\">Add a file<\/.button>\n          <\/.empty_content>\n        <\/.empty>\n      <\/.sidebar_files>\n    <\/div>\n    \"\"\"\n  end\nend\n",["a","file"],"empty.ex",["a","name"],"A project with no files"],["a","id"],"code-empty",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"defmodule MyAppWeb.SidebarFilesLoading do\n  use MyAppWeb, :live_component\n\n  import MyAppWeb.Components.UI.SidebarFiles\n\n  @impl true\n  def render(assigns) do\n    ~H\"\"\"\n    <div id={@id} class=\"relative h-160 w-full transform-gpu overflow-hidden rounded-xl border\">\n      <.sidebar_files\n        id={\"#{@id}-app\"}\n        files={[]}\n        breadcrumb={[%{label: \"Opening the project\"}]}\n        loading\n        shortcut={false}\n        cookie={false}\n        class=\"h-full min-h-0 [&>main]:overflow-auto\"\n        sidebar_class=\"absolute h-full\"\n      >\n        <p role=\"status\" class=\"text-sm text-muted-foreground\">\n          One moment, please.\n        <\/p>\n      <\/.sidebar_files>\n    <\/div>\n    \"\"\"\n  end\nend\n",["a","file"],"loading.ex",["a","name"],"While the files load"],["a","id"],"code-loading",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]]],"paths":[["/components/sidebar_files",["m","name","sidebar_files"]]],"own":false,"view":["a","Elixir.MojaUIDocs.Static.Page"]},"locale":"en","bar":"<aside phx-r id=\"site-theme-bar\" aria-label=\"Theme on trial\" class=\"fixed inset-x-0 bottom-4 z-50 mx-auto flex w-fit max-w-[calc(100vw-2rem)] items-center gap-2 rounded-lg border bg-popover py-1.5 ps-4 pe-1.5 text-sm text-popover-foreground shadow-lg [body:has(#theme-builder)_&]:hidden\">\n  <span class=\"truncate\">You are trying a theme on this site.<\/span>\n  <a phx-r href=\"/mojaui/themes/?preset=\u0001\" class=\"inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5\" data-slot=\"button\" data-size=\"sm\" data-variant=\"ghost\">\n  \n    Change it\n  \n<\/a>\n  <form phx-r action=\"/mojaui/theme/stop\" method=\"post\" onsubmit=\"this.elements.to.value = location.pathname\">\n  \n  <input name=\"_csrf_token\" type=\"hidden\" hidden value=\"ESUxAgwLdC4WEwwIcw9OFmUFIgxTLyFTediigYCkLixDEcyAP4tu1pB8\">\n  \n  <input phx-r type=\"hidden\" name=\"to\" value=\"/\">\n  <button phx-r type=\"submit\" class=\"inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) bg-primary text-primary-foreground hover:bg-primary/90 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5\" data-slot=\"button\" data-variant=\"default\" data-size=\"sm\">\n  Back to normal\n<\/button>\n\n<\/form>\n<\/aside>","recorded":[["Elixir.MojaUIDocs.Examples","for_component/1",["sidebar_files"],["l",["m",["a","module"],["a","Elixir.MojaUI.Examples.SidebarFiles.Basic"],["a","name"],"basic",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.SidebarFiles.Empty"],["a","name"],"empty",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.SidebarFiles.Loading"],["a","name"],"loading",["a","source"],""]]]],"shared":[]}</script></body>
+  <script type="application/json" id="moja-static">{"code":true,"vsn":"1.2.18","search":["phx-page-1",["a","Elixir.MojaUIDocsWeb.SearchLive"]],"base":"/mojaui","backends":["Elixir.MojaUIDocs.Gettext","Elixir.MojaUI.Host.Gettext"],"files":{"search-en.json":"assets/search-en-2cbb422152.json","search-sw.json":"assets/search-sw-ddc4b9b815.json"},"page":{"id":"phx-page-0","session":["m","locale","en"],"title":"Sidebar Files","parts":[["m",["a","assigns"],["m",["a","next_page"],"/components/sidebar_files",["a","query"],["m","locale","en"],["a","this_page"],"/components/sidebar_files"],["a","id"],"example-live-basic",["a","module"],["a","Elixir.MojaUI.Examples.SidebarFiles.Basic"]],["m",["a","assigns"],["m",["a","code"],"defmodule MyAppWeb.SidebarFilesBasic do\n  use MyAppWeb, :live_component\n\n  import MyAppWeb.Components.UI.SidebarFiles\n  import MyAppWeb.Components.UI.CodeBlock\n\n  @impl true\n  def render(assigns) do\n    assigns = assign(assigns, :file, assigns[:query][\"file\"] || \"lib/shop/order.ex\")\n\n    ~H\"\"\"\n    <div id={@id} class=\"relative h-160 w-full transform-gpu overflow-hidden rounded-xl border\">\n      <.sidebar_files\n        id={\"#{@id}-app\"}\n        files={files()}\n        current={@file}\n        changes={changes()}\n        class=\"h-full min-h-0 [&>main]:overflow-auto\"\n        sidebar_class=\"absolute h-full\"\n      >\n        <.code_block id={\"#{@id}-code\"} title={@file} code={text(@file)} copy={false} />\n      <\/.sidebar_files>\n    <\/div>\n    \"\"\"\n  end\n\n  defp text(\"lib/shop/order.ex\") do\n    \"\"\"\n    defmodule Shop.Order do\n      defstruct [:number, :customer, lines: []]\n\n      def total(order) do\n        order.lines\n        |> Enum.map(&(&1.price * &1.count))\n        |> Enum.sum()\n      end\n\n      def paid?(order, received), do: received >= total(order)\n    end\n    \"\"\"\n  end\n\n  # An example only: a host reads the file here.\n  defp text(file), do: \"# \" <> file <> \"\\n\"\n\n  defp changes do\n    [\n      %{\n        value: \"lib/shop/order.ex\",\n        label: \"order.ex\",\n        state: \"modified\",\n        patch: \"?file=lib/shop/order.ex\"\n      },\n      %{\n        value: \"lib/shop/price.ex\",\n        label: \"price.ex\",\n        state: \"added\",\n        patch: \"?file=lib/shop/price.ex\"\n      },\n      %{value: \"lib/shop/tax.ex\", label: \"tax.ex\", state: \"deleted\", patch: \"?file=lib/shop.ex\"}\n    ]\n  end\n\n  defp files do\n    [\n      %{\n        value: \"lib\",\n        label: \"lib\",\n        children: [\n          %{\n            value: \"lib/shop\",\n            label: \"shop\",\n            children: [\n              file(\"lib/shop\", \"cart.ex\"),\n              file(\"lib/shop\", \"order.ex\"),\n              file(\"lib/shop\", \"price.ex\")\n            ]\n          },\n          file(\"lib\", \"shop.ex\")\n        ]\n      },\n      %{\n        value: \"test\",\n        label: \"test\",\n        children: [file(\"test\", \"order_test.exs\"), file(\"test\", \"price_test.exs\")]\n      },\n      file(nil, \"mix.exs\"),\n      file(nil, \"README.md\")\n    ]\n  end\n\n  defp file(folder, name) do\n    path = Enum.join(List.wrap(folder) ++ [name], \"/\")\n    %{value: path, label: name, patch: \"?file=\" <> path}\n  end\nend\n",["a","file"],"basic.ex",["a","name"],"Files and what changed"],["a","id"],"code-basic",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"net/url\"\n\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openSidebarFilesBasic() Example { return &sidebarFilesBasic{file: \"lib/shop/order.ex\"} }\n\ntype sidebarFilesBasic struct{ file string }\n\nfunc (s *sidebarFilesBasic) params(query url.Values) {\n\tif f := query.Get(\"file\"); f != \"\" {\n\t\ts.file = f\n\t} else {\n\t\ts.file = \"lib/shop/order.ex\"\n\t}\n}\n\ntempl (s *sidebarFilesBasic) view() {\n\t<div id=\"example\" class=\"relative h-160 w-full transform-gpu overflow-hidden rounded-xl border\">\n\t\t@ui.SidebarFiles(ui.SidebarFilesProps{\n\t\t\tID:           \"example-app\",\n\t\t\tFiles:        sidebarFilesTree(),\n\t\t\tCurrent:      s.file,\n\t\t\tChanges:      sidebarFilesChanges(),\n\t\t\tClass:        \"h-full min-h-0 [&>main]:overflow-auto\",\n\t\t\tSidebarClass: \"absolute h-full\",\n\t\t}) {\n\t\t\t@ui.CodeBlock(ui.CodeBlockProps{\n\t\t\t\tID:       \"example-code\",\n\t\t\t\tTitle:    s.file,\n\t\t\t\tCode:     sidebarFilesText(s.file),\n\t\t\t\tHideCopy: true,\n\t\t\t})\n\t\t}\n\t<\/div>\n}\n\nfunc sidebarFilesFile(folder, name string) ui.TreeItem {\n\tpath := name\n\tif folder != \"\" {\n\t\tpath = folder + \"/\" + name\n\t}\n\treturn ui.TreeItem{Value: path, Label: name, Patch: \"?file=\" + path}\n}\n\nfunc sidebarFilesTree() []ui.TreeItem {\n\treturn []ui.TreeItem{\n\t\t{\n\t\t\tValue: \"lib\",\n\t\t\tLabel: \"lib\",\n\t\t\tChildren: []ui.TreeItem{\n\t\t\t\t{\n\t\t\t\t\tValue: \"lib/shop\",\n\t\t\t\t\tLabel: \"shop\",\n\t\t\t\t\tChildren: []ui.TreeItem{\n\t\t\t\t\t\tsidebarFilesFile(\"lib/shop\", \"cart.ex\"),\n\t\t\t\t\t\tsidebarFilesFile(\"lib/shop\", \"order.ex\"),\n\t\t\t\t\t\tsidebarFilesFile(\"lib/shop\", \"price.ex\"),\n\t\t\t\t\t},\n\t\t\t\t},\n\t\t\t\tsidebarFilesFile(\"lib\", \"shop.ex\"),\n\t\t\t},\n\t\t},\n\t\t{\n\t\t\tValue: \"test\",\n\t\t\tLabel: \"test\",\n\t\t\tChildren: []ui.TreeItem{\n\t\t\t\tsidebarFilesFile(\"test\", \"order_test.exs\"),\n\t\t\t\tsidebarFilesFile(\"test\", \"price_test.exs\"),\n\t\t\t},\n\t\t},\n\t\tsidebarFilesFile(\"\", \"mix.exs\"),\n\t\tsidebarFilesFile(\"\", \"README.md\"),\n\t}\n}\n\nfunc sidebarFilesChanges() []ui.SidebarFileChange {\n\treturn []ui.SidebarFileChange{\n\t\t{Value: \"lib/shop/order.ex\", Label: \"order.ex\", State: \"modified\", Patch: \"?file=lib/shop/order.ex\"},\n\t\t{Value: \"lib/shop/price.ex\", Label: \"price.ex\", State: \"added\", Patch: \"?file=lib/shop/price.ex\"},\n\t\t{Value: \"lib/shop/tax.ex\", Label: \"tax.ex\", State: \"deleted\", Patch: \"?file=lib/shop.ex\"},\n\t}\n}\n\nfunc sidebarFilesText(file string) string {\n\tif file == \"lib/shop/order.ex\" {\n\t\treturn \"defmodule Shop.Order do\\n  defstruct [:number, :customer, lines: []]\\n\\n  def total(order) do\\n    order.lines\\n    |> Enum.map(&(&1.price * &1.count))\\n    |> Enum.sum()\\n  end\\n\\n  def paid?(order, received), do: received >= total(order)\\nend\\n\"\n\t}\n\treturn \"# \" + file + \"\\n\"\n}\n",["a","file"],"basic.templ",["a","lang"],"templ",["a","name"],"Files and what changed"],["a","id"],"go-basic",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"defmodule MyAppWeb.Components.UI.SidebarFiles do\n  @moduledoc \"\"\"\n  An app's page with a tree of files in the sidebar, and a list of what changed.\n\n  A block. The frame is `sidebar_simple`'s and the files are a `tree` of links,\n  so arrows, `Home`, `End` and typing a name move in it. Above it stands a\n  short list of changed files, each with what happened to it.\n\n      <.sidebar_files id=\"editor\" files={@files} current={@path} changes={@changes}\n        breadcrumb={@crumbs}>\n        …the file…\n      <\/.sidebar_files>\n\n  A file is an item of `tree`: `%{value: \"lib/shop.ex\", label: \"shop.ex\", patch: …}`, and\n  a folder has `children`. `icon` is up to you; without it a folder and a file\n  get their own. Without `breadcrumb` the header shows the path to `current`,\n  folder by folder.\n\n  A change is `%{value: …, label: …, state: \"modified\", patch: …}`, with\n  `state` one of `modified`, `added` or `deleted`.\n\n  ## Keyboard\n\n  Pattern: none\n\n  | Key | Action |\n  |---|---|\n  | `Ctrl + B`, `⌘ + B` | Collapses or expands the sidebar; on a phone, opens or closes the sheet |\n  | `Tab` | Moves through the trigger, the breadcrumb, the sidebar's links and the account button |\n  | `Enter`, `Space` | On the account button, opens its menu |\n  | `Escape` | Closes the account menu, or the sheet on a phone |\n  \"\"\"\n  use MojaUI.Component\n  use Gettext, backend: MyAppWeb.Gettext\n\n  import MyAppWeb.Components.UI.Icon, only: [icon: 1]\n  import MyAppWeb.Components.UI.Sidebar\n  import MyAppWeb.Components.UI.SidebarSimple, only: [sidebar_layout: 1, layout: 2]\n  import MyAppWeb.Components.UI.SidebarSubmenus, only: [nav_skeleton: 1]\n  import MyAppWeb.Components.UI.Tree\n\n  @moja_ui_name \"sidebar_files\"\n\n  attr :id, :string,\n    required: true,\n    doc: \"Part ids are derived from it. The sidebar is `<id>-sidebar`.\"\n\n  attr :files, :list, required: true, doc: \"The files and folders, as `items` of `tree`.\"\n  attr :current, :any, default: nil, doc: \"The `value` of the file being shown.\"\n\n  attr :expanded, :list,\n    default: nil,\n    doc: \"The open folders, as `open` of `tree`. Defaults to the folders around `current`.\"\n\n  attr :on_expand, :any, default: nil, doc: \"As `on_open_change` of `tree`.\"\n  attr :on_load, :any, default: nil, doc: \"As on `tree`, for folders with `lazy: true`.\"\n  attr :files_title, :string, default: nil, doc: \"Defaults to \\\"Files\\\".\"\n\n  attr :changes, :list,\n    default: [],\n    doc: \"`%{value: …, label: …, state: …}` maps with `navigate`, `patch` or `href`.\"\n\n  attr :changes_title, :string, default: nil, doc: \"Defaults to \\\"Changes\\\".\"\n  attr :loading, :boolean, default: false, doc: \"Placeholders in place of the files.\"\n  attr :brand, :string, default: nil, doc: \"The name at the top of the sidebar.\"\n  attr :brand_note, :string, default: nil, doc: \"A small line under `brand`.\"\n  attr :brand_icon, :string, default: \"layout-dashboard\", doc: \"The icon beside `brand`.\"\n\n  attr :user, :map,\n    default: nil,\n    doc: \"Who is signed in: `%{name: …, email: …}`. Shows the account button.\"\n\n  attr :breadcrumb, :list,\n    default: nil,\n    doc:\n      \"The path in the header: `%{label: …}` maps with `navigate`, `patch` or `href`. \" <>\n        \"The last one is the current page. Defaults to the current item.\"\n\n  attr :open, :boolean, default: true, doc: \"Expanded or collapsed, as on `sidebar`.\"\n  attr :on_open_change, :any, default: nil, doc: \"As on `sidebar`.\"\n  attr :target, :any, default: nil, doc: \"`phx-target` for the events.\"\n  attr :cookie, :any, default: \"sidebar_state\", doc: \"As on `sidebar`; `false` keeps none.\"\n  attr :shortcut, :any, default: \"b\", doc: \"As on `sidebar`; `false` for none.\"\n  attr :label, :string, default: nil, doc: \"The navigation's name. Defaults to \\\"Main menu\\\".\"\n  attr :sidebar_class, :any, default: nil, doc: \"Merged onto the sidebar's container.\"\n  attr :class, :any, default: nil, doc: \"Merged into the classes of the whole block.\"\n  attr :rest, :global\n\n  slot :account_menu, doc: \"`dropdown_menu_item`s of the account button.\"\n  slot :actions, doc: \"Buttons at the end of the header.\"\n  slot :inner_block, required: true, doc: \"The page.\"\n\n  def sidebar_files(assigns) do\n    path = path(assigns.files, to_string(assigns.current)) || []\n\n    assigns =\n      assign(assigns,\n        frame:\n          layout(\n            Map.put(\n              assigns,\n              :breadcrumb,\n              assigns.breadcrumb || Enum.map(path, &%{label: &1.label})\n            ),\n            []\n          ),\n        opened: assigns.expanded || path |> Enum.drop(-1) |> Enum.map(& &1.value),\n        nodes: with_icons(assigns.files),\n        files_heading: assigns.files_title || dgettext(\"moja_ui\", \"Files\"),\n        changes_heading: assigns.changes_title || dgettext(\"moja_ui\", \"Changes\")\n      )\n\n    ~H\"\"\"\n    <.sidebar_layout {@frame}>\n      <:nav :let={sb}>\n        <.sidebar_group :if={@changes != [] && !@loading}>\n          <.sidebar_group_label>{@changes_heading}<\/.sidebar_group_label>\n          <.sidebar_menu class=\"gap-0.5\">\n            <.sidebar_menu_item :for={change <- @changes}>\n              <.sidebar_menu_button\n                id={\"#{@id}-change-#{key(change.value)}\" <> sb.suffix}\n                navigate={change[:navigate]}\n                patch={change[:patch]}\n                href={change[:href]}\n                class=\"max-md:h-10\"\n              >\n                <.icon name=\"file\" class=\"text-muted-foreground\" />\n                <span class={[\"min-w-0 flex-1 truncate\", change.state == \"deleted\" && \"line-through\"]}>\n                  {change.label}\n                <\/span>\n                <span class={[\"ms-auto font-mono text-xs\", color(change.state)]}>\n                  <span aria-hidden=\"true\">{letter(change.state)}<\/span>\n                  <span class=\"sr-only\">{word(change.state)}<\/span>\n                <\/span>\n              <\/.sidebar_menu_button>\n            <\/.sidebar_menu_item>\n          <\/.sidebar_menu>\n        <\/.sidebar_group>\n        <.nav_skeleton :if={@loading} rows={8} />\n        <.sidebar_group :if={!@loading}>\n          <.sidebar_group_label>{@files_heading}<\/.sidebar_group_label>\n          <.tree\n            id={\"#{@id}-files\" <> sb.suffix}\n            label={@files_heading}\n            choice=\"none\"\n            items={@nodes}\n            value={@current}\n            open={@opened}\n            on_open_change={@on_expand}\n            on_load={@on_load}\n            target={@target}\n          />\n        <\/.sidebar_group>\n      <\/:nav>\n      {render_slot(@inner_block)}\n    <\/.sidebar_layout>\n    \"\"\"\n  end\n\n  # The items from the root to the current file.\n  defp path(items, current) do\n    Enum.find_value(items, fn item ->\n      if to_string(item.value) == current do\n        [item]\n      else\n        rest = path(item[:children] || [], current)\n        rest && [item | rest]\n      end\n    end)\n  end\n\n  defp with_icons(items) do\n    for item <- items do\n      folder? = item[:children] != nil or item[:lazy] == true\n      item = Map.put_new(item, :icon, if(folder?, do: \"folder\", else: \"file\"))\n      if item[:children], do: Map.update!(item, :children, &with_icons/1), else: item\n    end\n  end\n\n  defp key(value), do: value |> to_string() |> Base.url_encode64(padding: false)\n\n  defp letter(\"modified\"), do: \"M\"\n  defp letter(\"added\"), do: \"A\"\n  defp letter(\"deleted\"), do: \"D\"\n\n  defp word(\"modified\"), do: dgettext(\"moja_ui\", \"Modified\")\n  defp word(\"added\"), do: dgettext(\"moja_ui\", \"Added\")\n  defp word(\"deleted\"), do: dgettext(\"moja_ui\", \"Deleted\")\n\n  defp color(\"added\"), do: \"text-success\"\n  defp color(\"deleted\"), do: \"text-destructive\"\n  defp color(_modified), do: \"text-warning\"\nend\n",["a","file"],"sidebar_files.ex",["a","name"],"sidebar_files.ex"],["a","id"],"install-source",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"defmodule MyAppWeb.SidebarFilesEmpty do\n  use MyAppWeb, :live_component\n\n  import MyAppWeb.Components.UI.SidebarFiles\n  import MyAppWeb.Components.UI.Button\n  import MyAppWeb.Components.UI.Empty\n  import MyAppWeb.Components.UI.Icon\n\n  @impl true\n  def render(assigns) do\n    ~H\"\"\"\n    <div id={@id} class=\"relative h-160 w-full transform-gpu overflow-hidden rounded-xl border\">\n      <.sidebar_files\n        id={\"#{@id}-app\"}\n        files={[]}\n        breadcrumb={[%{label: \"New project\"}]}\n        shortcut={false}\n        cookie={false}\n        class=\"h-full min-h-0 [&>main]:overflow-auto\"\n        sidebar_class=\"absolute h-full\"\n      >\n        <.empty class=\"m-auto\">\n          <.empty_header>\n            <.empty_media variant=\"icon\"><.icon name=\"folder\" /><\/.empty_media>\n            <.empty_title>No files yet<\/.empty_title>\n            <.empty_description>\n              Add the first one, or bring a folder from your computer.\n            <\/.empty_description>\n          <\/.empty_header>\n          <.empty_content>\n            <.button size=\"sm\">Add a file<\/.button>\n          <\/.empty_content>\n        <\/.empty>\n      <\/.sidebar_files>\n    <\/div>\n    \"\"\"\n  end\nend\n",["a","file"],"empty.ex",["a","name"],"A project with no files"],["a","id"],"code-empty",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl sidebarFilesEmpty() {\n\t<div id=\"example\" class=\"relative h-160 w-full transform-gpu overflow-hidden rounded-xl border\">\n\t\t@ui.SidebarFiles(ui.SidebarFilesProps{\n\t\t\tID:           \"example-app\",\n\t\t\tBreadcrumb:   []ui.PagePathItem{{Label: \"New project\"}},\n\t\t\tNoShortcut:   true,\n\t\t\tNoCookie:     true,\n\t\t\tClass:        \"h-full min-h-0 [&>main]:overflow-auto\",\n\t\t\tSidebarClass: \"absolute h-full\",\n\t\t}) {\n\t\t\t@ui.Empty(ui.EmptyProps{Class: \"m-auto\"}) {\n\t\t\t\t@ui.EmptyHeader(ui.PartProps{}) {\n\t\t\t\t\t@ui.EmptyMedia(ui.EmptyMediaProps{Variant: \"icon\"}) {\n\t\t\t\t\t\t@ui.Icon(ui.IconProps{Name: \"folder\"})\n\t\t\t\t\t}\n\t\t\t\t\t@ui.EmptyTitle(ui.PartProps{}) {\n\t\t\t\t\t\tNo files yet\n\t\t\t\t\t}\n\t\t\t\t\t@ui.EmptyDescription(ui.PartProps{}) {\n\t\t\t\t\t\tAdd the first one, or bring a folder from your computer.\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t\t@ui.EmptyContent(ui.PartProps{}) {\n\t\t\t\t\t@ui.Button(ui.ButtonProps{Size: \"sm\"}) {\n\t\t\t\t\t\tAdd a file\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t<\/div>\n}\n",["a","file"],"empty.templ",["a","lang"],"templ",["a","name"],"A project with no files"],["a","id"],"go-empty",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"defmodule MyAppWeb.SidebarFilesLoading do\n  use MyAppWeb, :live_component\n\n  import MyAppWeb.Components.UI.SidebarFiles\n\n  @impl true\n  def render(assigns) do\n    ~H\"\"\"\n    <div id={@id} class=\"relative h-160 w-full transform-gpu overflow-hidden rounded-xl border\">\n      <.sidebar_files\n        id={\"#{@id}-app\"}\n        files={[]}\n        breadcrumb={[%{label: \"Opening the project\"}]}\n        loading\n        shortcut={false}\n        cookie={false}\n        class=\"h-full min-h-0 [&>main]:overflow-auto\"\n        sidebar_class=\"absolute h-full\"\n      >\n        <p role=\"status\" class=\"text-sm text-muted-foreground\">\n          One moment, please.\n        <\/p>\n      <\/.sidebar_files>\n    <\/div>\n    \"\"\"\n  end\nend\n",["a","file"],"loading.ex",["a","name"],"While the files load"],["a","id"],"code-loading",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl sidebarFilesLoading() {\n\t<div id=\"example\" class=\"relative h-160 w-full transform-gpu overflow-hidden rounded-xl border\">\n\t\t@ui.SidebarFiles(ui.SidebarFilesProps{\n\t\t\tID:           \"example-app\",\n\t\t\tBreadcrumb:   []ui.PagePathItem{{Label: \"Opening the project\"}},\n\t\t\tLoading:      true,\n\t\t\tNoShortcut:   true,\n\t\t\tNoCookie:     true,\n\t\t\tClass:        \"h-full min-h-0 [&>main]:overflow-auto\",\n\t\t\tSidebarClass: \"absolute h-full\",\n\t\t}) {\n\t\t\t<p role=\"status\" class=\"text-sm text-muted-foreground\">\n\t\t\t\tOne moment, please.\n\t\t\t<\/p>\n\t\t}\n\t<\/div>\n}\n",["a","file"],"loading.templ",["a","lang"],"templ",["a","name"],"While the files load"],["a","id"],"go-loading",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]]],"paths":[["/components/sidebar_files",["m","name","sidebar_files"]]],"own":false,"view":["a","Elixir.MojaUIDocs.Static.Page"]},"locale":"en","bar":"<aside phx-r id=\"site-theme-bar\" aria-label=\"Theme on trial\" class=\"fixed inset-x-0 bottom-4 z-50 mx-auto flex w-fit max-w-[calc(100vw-2rem)] items-center gap-2 rounded-lg border bg-popover py-1.5 ps-4 pe-1.5 text-sm text-popover-foreground shadow-lg [body:has(#theme-builder)_&]:hidden\">\n  <span class=\"truncate\">You are trying a theme on this site.<\/span>\n  <a phx-r href=\"/mojaui/themes/?preset=\u0001\" class=\"inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5\" data-slot=\"button\" data-size=\"sm\" data-variant=\"ghost\">\n  \n    Change it\n  \n<\/a>\n  <form phx-r action=\"/mojaui/theme/stop\" method=\"post\" onsubmit=\"this.elements.to.value = location.pathname\">\n  \n  <input name=\"_csrf_token\" type=\"hidden\" hidden value=\"WwAxDzAoPhkJKSspCRYwNhAZXhoXJCE3hafMUJTVBBm_xqEofmfmdfly\">\n  \n  <input phx-r type=\"hidden\" name=\"to\" value=\"/\">\n  <button phx-r type=\"submit\" class=\"inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) bg-primary text-primary-foreground hover:bg-primary/90 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5\" data-slot=\"button\" data-variant=\"default\" data-size=\"sm\">\n  Back to normal\n<\/button>\n\n<\/form>\n<\/aside>","shared":[],"recorded":[["Elixir.MojaUIDocs.Examples","for_component/1",["sidebar_files"],["l",["m",["a","module"],["a","Elixir.MojaUI.Examples.SidebarFiles.Basic"],["a","name"],"basic",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.SidebarFiles.Empty"],["a","name"],"empty",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.SidebarFiles.Loading"],["a","name"],"loading",["a","source"],""]]]]}</script></body>
 </html>

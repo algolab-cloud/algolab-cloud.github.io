@@ -1,0 +1,22 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ codeBlockDiff() {
+	<div id="example" class="w-full max-w-xl p-6">
+		@ui.CodeBlock(ui.CodeBlockProps{
+			ID:          "code-block-diff",
+			Code:        codeBlockDiffCode,
+			Title:       "mix.exs",
+			Diff:        true,
+			LineNumbers: true,
+		})
+	</div>
+}
+
+const codeBlockDiffCode = ` defp deps do
+   [
+-    {:phoenix, "~> 1.7"},
++    {:phoenix, "~> 1.8"},
+   ]
+ end`

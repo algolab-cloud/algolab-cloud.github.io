@@ -1,0 +1,81 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ chartRadialStacked() {
+	{{
+		staff := 354
+		assistant := 348
+		desc := "Answered calls, by staff and by the assistant"
+		opts := map[string]any{
+			"tooltip": map[string]any{"trigger": "item"},
+			"legend":  map[string]any{"bottom": 0, "itemGap": 8},
+			"angleAxis": map[string]any{
+				"type":       "value",
+				"max":        staff + assistant,
+				"startAngle": 180,
+				"endAngle":   0,
+				"show":       false,
+			},
+			"radiusAxis": map[string]any{"type": "category", "data": []string{"Jun"}, "show": false},
+			"polar":      map[string]any{"radius": []string{"85%", "125%"}, "center": []string{"50%", "72%"}},
+			"series": []map[string]any{
+				{
+					"name":             "Staff",
+					"type":             "bar",
+					"stack":            "calls",
+					"coordinateSystem": "polar",
+					"data":             []int{staff},
+					"itemStyle":        map[string]any{"borderColor": "var(--card)", "borderWidth": 2, "borderRadius": 6},
+				},
+				{
+					"name":             "Assistant",
+					"type":             "bar",
+					"stack":            "calls",
+					"coordinateSystem": "polar",
+					"data":             []int{assistant},
+					"itemStyle":        map[string]any{"borderColor": "var(--card)", "borderWidth": 2, "borderRadius": 6},
+				},
+			},
+		}
+	}}
+	@chartCard(
+		"Stacked half circle",
+		desc,
+		"The assistant took half of the calls in June.",
+		ui.ChartProps{
+			ID:      "example-chart",
+			Class:   "h-64",
+			Label:   desc,
+			Headers: []string{"Answered by", "Calls"},
+			Rows: [][]any{
+				{"Staff", staff},
+				{"Assistant", assistant},
+			},
+			Options: opts,
+		},
+	)
+}
+
+templ chartCard(title, description, footer string, props ui.ChartProps) {
+	<div id="example" class="w-full max-w-xl p-6">
+		@ui.Card(ui.CardProps{}) {
+			@ui.CardHeader(ui.PartProps{}) {
+				@ui.CardTitle(ui.CardTitleProps{}) {
+					{ title }
+				}
+				@ui.CardDescription(ui.PartProps{}) {
+					{ description }
+				}
+			}
+			@ui.CardContent(ui.PartProps{}) {
+				@ui.Chart(props)
+			}
+			if footer != "" {
+				@ui.CardFooter(ui.PartProps{Class: "text-sm"}) {
+					{ footer }
+				}
+			}
+		}
+	</div>
+}

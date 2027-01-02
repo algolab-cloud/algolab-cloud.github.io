@@ -1,0 +1,32 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ meterWithText() {
+	<div id="example" class="flex w-full max-w-md flex-col gap-5 p-6">
+		<div class="flex flex-col gap-1.5">
+			<span class="text-sm font-medium" aria-hidden="true">
+				Channels in use
+			</span>
+			@ui.Meter(ui.MeterProps{
+				ID:       "example-channels",
+				Value:    10,
+				Max:      16,
+				ShowText: true,
+				Label:    "Channels in use",
+			})
+		</div>
+		<div class="flex flex-col gap-1.5">
+			<span class="text-sm font-medium" aria-hidden="true">
+				Storage used
+			</span>
+			@ui.Meter(ui.MeterProps{
+				ID:       "example-storage",
+				Value:    12.5,
+				Max:      15,
+				ShowText: true,
+				Label:    "Storage used",
+			})
+		</div>
+	</div>
+}

@@ -1,0 +1,20 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ buttonSizes() {
+	<div id="example" class="flex flex-wrap items-center gap-4 p-6">
+		@ui.Button(ui.ButtonProps{Size: "xs", Variant: "outline"}) {
+			Extra small
+		}
+		@ui.Button(ui.ButtonProps{Size: "sm", Variant: "outline"}) {
+			Small
+		}
+		@ui.Button(ui.ButtonProps{Size: "default", Variant: "outline"}) {
+			Default
+		}
+		@ui.Button(ui.ButtonProps{Size: "lg", Variant: "outline"}) {
+			Large
+		}
+	</div>
+}

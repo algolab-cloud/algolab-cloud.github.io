@@ -1,0 +1,57 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ inputGroupAddons() {
+	<div id="example" class="grid w-full max-w-sm gap-6">
+		@ui.InputGroup(ui.InputGroupProps{}) {
+			@ui.InputGroupInput(ui.InputGroupInputProps{
+				Control: ui.Control{ID: "example-link", Value: "https://example.com/join"},
+				Attrs: templ.Attributes{
+					"readonly":   true,
+					"aria-label": "Invite link",
+				},
+			})
+			@ui.InputGroupAddon(ui.InputGroupAddonProps{Align: "inline-end"}) {
+				@ui.InputGroupButton(ui.InputGroupButtonProps{Size: "icon-xs", Label: "Copy the link"}) {
+					@ui.Icon(ui.IconProps{Name: "copy"})
+				}
+			}
+		}
+		@ui.InputGroup(ui.InputGroupProps{}) {
+			@ui.InputGroupAddon(ui.InputGroupAddonProps{}) {
+				@ui.Icon(ui.IconProps{Name: "info"})
+			}
+			@ui.InputGroupInput(ui.InputGroupInputProps{
+				Control: ui.Control{ID: "example-code"},
+				Attrs: templ.Attributes{
+					"aria-label":  "Code",
+					"placeholder": "Code",
+				},
+			})
+			@ui.InputGroupAddon(ui.InputGroupAddonProps{Align: "inline-end"}) {
+				@ui.InputGroupButton(ui.InputGroupButtonProps{Variant: "secondary"}) {
+					Apply
+				}
+			}
+		}
+		@ui.InputGroup(ui.InputGroupProps{}) {
+			@ui.InputGroupTextarea(ui.InputGroupTextareaProps{
+				Control: ui.Control{ID: "example-message"},
+				Attrs: templ.Attributes{
+					"rows":        "3",
+					"aria-label":  "Message",
+					"placeholder": "Ask a question",
+				},
+			})
+			@ui.InputGroupAddon(ui.InputGroupAddonProps{Align: "block-end"}) {
+				@ui.InputGroupText(ui.PartProps{}) {
+					0 of 200
+				}
+				@ui.InputGroupButton(ui.InputGroupButtonProps{Variant: "default", Size: "sm", Class: "ms-auto"}) {
+					Send
+				}
+			}
+		}
+	</div>
+}

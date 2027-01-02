@@ -1,0 +1,33 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ progressTones() {
+	<div id="example" class="grid w-full max-w-sm gap-5">
+		@ui.Progress(ui.ProgressProps{
+			Value:   new(82.0),
+			Size:    "sm",
+			Animate: true,
+			Label:   "Storage used",
+			Tone:    "neutral",
+		})
+		@ui.Progress(ui.ProgressProps{
+			Value:   new(64.0),
+			Animate: true,
+			Label:   "Uploading photos",
+		})
+		@ui.Progress(ui.ProgressProps{
+			Value:   new(100.0),
+			Animate: true,
+			Tone:    "success",
+			Label:   "Finished",
+		})
+		@ui.Progress(ui.ProgressProps{
+			Value:   new(38.0),
+			Size:    "lg",
+			Animate: true,
+			Tone:    "destructive",
+			Label:   "Upload stopped",
+		})
+	</div>
+}

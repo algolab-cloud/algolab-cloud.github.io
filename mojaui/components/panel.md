@@ -35,10 +35,59 @@ defmodule MyAppWeb.PanelBasic do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ panelBasic() {
+	<div id="example" class="p-6">
+		@ui.Panel(ui.PanelProps{
+			ID:    "panel-boxed",
+			Class: "max-w-xl",
+			Header: &ui.PanelHeader{
+				Title:       "December estimate",
+				Description: "Up to 2 December",
+				Actions:     panelDetailsButton(),
+			},
+			Footer: panelText("Prices include VAT."),
+		}) {
+			@ui.Facts(ui.FactsProps{
+				Rows: []ui.FactsRow{
+					{Label: "Plan", Value: "TZS 350,000"},
+					{Label: "Calls", Value: "TZS 63,142"},
+					{Label: "Total", Content: panelBold("TZS 413,142")},
+				},
+			})
+		}
+	</div>
+}
+
+templ panelText(s string) {
+	{ s }
+}
+
+templ panelBold(s string) {
+	<b>{ s }</b>
+}
+
+templ panelDetailsButton() {
+	@ui.Button(ui.ButtonProps{Size: "sm", Variant: "outline"}) {
+		Details
+	}
+}
+```
+
 ## Installation
 
 ```bash
 mix moja_ui.add panel
+```
+
+Go:
+
+```bash
+go get github.com/algolab-cloud/mojaui/go@main
 ```
 
 ## Usage
@@ -109,6 +158,45 @@ defmodule MyAppWeb.PanelOpen do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ panelOpen() {
+	<div id="example" class="flex max-w-xl flex-col gap-8 p-6">
+		@ui.Band(ui.BandProps{
+			Title: "Today",
+			Note:  "Updated a minute ago",
+		})
+		@ui.Panel(ui.PanelProps{
+			ID:       "panel-open",
+			Unframed: true,
+			Header: &ui.PanelHeader{
+				Title:       "December estimate",
+				Description: "Up to 2 December",
+			},
+			Footer: panelText("Prices include VAT."),
+		}) {
+			@ui.Facts(ui.FactsProps{
+				Rows: []ui.FactsRow{
+					{Label: "Plan", Value: "TZS 350,000"},
+					{Label: "Total", Content: panelBold("TZS 413,142")},
+				},
+			})
+		}
+	</div>
+}
+
+templ panelText(s string) {
+	{ s }
+}
+
+templ panelBold(s string) {
+	<b>{ s }</b>
+}
+```
+
 ### A frame around panels
 
 A soft frame around one or more inner panels.
@@ -147,6 +235,39 @@ defmodule MyAppWeb.PanelFrame do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ panelFrame() {
+	<div id="example" class="p-6">
+		@ui.Frame(ui.FrameProps{ID: "frame", Class: "max-w-xl"}) {
+			@ui.FrameHeader(ui.PartProps{}) {
+				@ui.FrameTitle(ui.PartProps{}) {
+					Create your account
+				}
+				@ui.FrameDescription(ui.PartProps{}) {
+					We will send you a code.
+				}
+			}
+			@ui.FramePanel(ui.PartProps{}) {
+				@ui.Panel(ui.PanelProps{Unframed: true}) {
+					@ui.Facts(ui.FactsProps{
+						Rows: []ui.FactsRow{
+							{Label: "Plan", Value: "TZS 350,000"},
+						},
+					})
+				}
+			}
+			@ui.FrameFooter(ui.PartProps{Class: "text-sm text-muted-foreground"}) {
+				You can change this later.
+			}
+		}
+	</div>
+}
+```
+
 ### Facts in columns
 
 Each label stands above its value, in as many columns as fit.
@@ -174,6 +295,31 @@ defmodule MyAppWeb.PanelColumns do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ panelColumns() {
+	<div id="example" class="w-full max-w-xl p-6">
+		@ui.Panel(ui.PanelProps{
+			ID:     "panel-columns",
+			Header: &ui.PanelHeader{Title: "December estimate"},
+		}) {
+			@ui.Facts(ui.FactsProps{
+				Layout: "columns",
+				Rows: []ui.FactsRow{
+					{Label: "Plan", Value: "TZS 350,000"},
+					{Label: "Total", Value: "TZS 413,142"},
+					{Label: "Today", Value: "TZS 12,400"},
+					{Label: "Calls", Value: "128"},
+				},
+			})
+		}
+	</div>
+}
 ```
 
 ## About
@@ -307,6 +453,138 @@ The title is an `h2`; `heading` sets another level so the page keeps its outline
 | Slot | Attributes | Description |
 | --- | --- | --- |
 | `inner_block` (Required) |  |  |
+
+## API Reference (Go)
+
+### `ui.Panel`
+
+`Panel(p PanelProps)`
+
+Panel renders a page section with an optional header, body and footer.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `ID` | `string` | The id of the element. |
+| `Unframed` | `bool` | Unframed removes the outer border and card surface, leaving rules under the header and over the footer. |
+| `Flush` | `bool` | Flush removes the padding around the body. |
+| `Heading` | `string` | Heading is the heading tag for the header title: h2 (default) through h6. |
+| `Header` | `*PanelHeader` |  |
+| `Footer` | `templ.Component` |  |
+| `Class` | `string` | More classes. They win over its own. |
+| `Attrs` | `templ.Attributes` | More attributes of the element, such as `hx-get`. |
+
+### `ui.Band`
+
+`Band(p BandProps)`
+
+Band renders an uppercase label followed by a rule and an optional trailing note.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `Title` | `string` |  |
+| `Note` | `string` |  |
+| `Class` | `string` | More classes. They win over its own. |
+| `Attrs` | `templ.Attributes` | More attributes of the element, such as `hx-get`. |
+
+### `ui.Facts`
+
+`Facts(p FactsProps)`
+
+Facts renders a definition list of labels and values.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `Layout` | `string` | rows (default) or columns. |
+| `Rows` | `[]FactsRow` |  |
+| `Class` | `string` | More classes. They win over its own. |
+| `Attrs` | `templ.Attributes` | More attributes of the element, such as `hx-get`. |
+
+### `ui.Frame`
+
+`Frame(p FrameProps)`
+
+Frame renders a muted shell that holds FramePanel boxes between a header and a footer.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `ID` | `string` | The id of the element. |
+| `Class` | `string` | More classes. They win over its own. |
+| `Attrs` | `templ.Attributes` | More attributes of the element, such as `hx-get`. |
+
+### `ui.FramePanel`
+
+`FramePanel(p PartProps)`
+
+FramePanel renders an inset box inside a Frame.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `Class` | `string` | More classes. They win over its own. |
+| `Attrs` | `templ.Attributes` | More attributes of the element, such as `hx-get`. |
+
+### `ui.FrameHeader`
+
+`FrameHeader(p PartProps)`
+
+FrameHeader renders the header band of a Frame.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `Class` | `string` | More classes. They win over its own. |
+| `Attrs` | `templ.Attributes` | More attributes of the element, such as `hx-get`. |
+
+### `ui.FrameTitle`
+
+`FrameTitle(p PartProps)`
+
+FrameTitle renders the title inside a FrameHeader.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `Class` | `string` | More classes. They win over its own. |
+| `Attrs` | `templ.Attributes` | More attributes of the element, such as `hx-get`. |
+
+### `ui.FrameDescription`
+
+`FrameDescription(p PartProps)`
+
+FrameDescription renders the subtitle inside a FrameHeader.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `Class` | `string` | More classes. They win over its own. |
+| `Attrs` | `templ.Attributes` | More attributes of the element, such as `hx-get`. |
+
+### `ui.FrameFooter`
+
+`FrameFooter(p PartProps)`
+
+FrameFooter renders the footer band of a Frame.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `Class` | `string` | More classes. They win over its own. |
+| `Attrs` | `templ.Attributes` | More attributes of the element, such as `hx-get`. |
+
+### `ui.PanelHeader`
+
+PanelHeader holds the title, optional description and optional trailing actions of a Panel.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `Title` | `string` |  |
+| `Description` | `string` |  |
+| `Actions` | `templ.Component` |  |
+
+### `ui.FactsRow`
+
+FactsRow is one label and value pair in Facts.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `Label` | `string` |  |
+| `Value` | `string` |  |
+| `Content` | `templ.Component` |  |
 
 ## Keyboard
 

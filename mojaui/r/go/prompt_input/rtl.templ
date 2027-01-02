@@ -1,0 +1,33 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openPromptInputRtl() Example { return &promptInputRTL{} }
+
+type promptInputRTL struct{}
+
+func (r *promptInputRTL) handle(*Event) {}
+
+templ (r *promptInputRTL) view() {
+	<div id="example" dir="rtl" lang="ar" class="w-full max-w-lg">
+		@ui.PromptInput(ui.PromptInputProps{
+			Control:     ui.Control{ID: "example-ask"},
+			OnSubmit:    moja.Post("ask"),
+			Label:       "رسالة",
+			Placeholder: "اكتب رسالة…",
+			SendLabel:   "إرسال",
+			Tools:       promptInputRTLTools(),
+		})
+	</div>
+}
+
+templ promptInputRTLTools() {
+	@ui.InputGroupButton(ui.InputGroupButtonProps{Size: "icon-sm", Label: "إضافة ملف"}) {
+		@ui.Icon(ui.IconProps{Name: "paperclip"})
+	}
+}

@@ -1,0 +1,31 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ itemHeader() {
+	{{
+		rounds := []struct{ name, state, note string }{
+			{"Morning round", "On the way", "6 stops, 2 left"},
+			{"Evening round", "Planned", "4 stops"},
+		}
+	}}
+	<div id="example" class="grid w-full max-w-md gap-4 sm:grid-cols-2">
+		for _, r := range rounds {
+			@ui.Item(ui.ItemProps{Variant: "outline"}) {
+				@ui.ItemHeader(ui.PartProps{}) {
+					@ui.Badge(ui.BadgeProps{Variant: "secondary"}) {
+						{ r.state }
+					}
+				}
+				@ui.ItemContent(ui.PartProps{}) {
+					@ui.ItemTitle(ui.PartProps{}) {
+						{ r.name }
+					}
+				}
+				@ui.ItemFooter(ui.PartProps{}) {
+					<span class="text-sm text-muted-foreground">{ r.note }</span>
+				}
+			}
+		}
+	</div>
+}

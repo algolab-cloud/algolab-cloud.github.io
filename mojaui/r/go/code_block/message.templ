@@ -1,0 +1,18 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ codeBlockMessage() {
+	<div id="example" class="flex w-full max-w-md flex-col gap-2 p-6">
+		@ui.Bubble(ui.BubbleProps{Variant: "muted"}) {
+			@ui.BubbleContent(ui.BubbleContentProps{}) {
+				Run this and tell me what it prints.
+			}
+		}
+		@ui.CodeBlock(ui.CodeBlockProps{
+			ID:    "code-block-message",
+			Code:  "mix test --failed",
+			Title: "shell",
+		})
+	</div>
+}

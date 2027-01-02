@@ -1,0 +1,121 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"context"
+	"fmt"
+	"net/url"
+	"strconv"
+	"strings"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openTreeBasic() Example { return &treeBasic{folder: "letters", open: []string{}} }
+
+type treeBasic struct {
+	folder string
+	open   []string
+	count  int
+}
+
+func (t *treeBasic) tick(n int) { t.count = n }
+
+func (t *treeBasic) params(q url.Values) {
+	if open := q.Get("open"); open != "" {
+		t.open = strings.Split(open, ",")
+	}
+}
+
+func (t *treeBasic) handle(e *Event) {
+	switch e.Name {
+	case "pick":
+		t.folder = e.get("value")
+	case "reset":
+		t.folder = "letters"
+	case "open":
+		t.open = e.all("open")
+	case "all":
+		t.open = []string{"office", "staff", "field"}
+	}
+}
+
+templ (t *treeBasic) view() {
+	{{ items := treeBasicItems(ctx) }}
+	<div id="example" class="grid w-full max-w-xs gap-3">
+		@ui.Tree(ui.TreeProps{
+			Control:      ui.Control{ID: "tree-basic", Value: t.folder},
+			Label:        "Folders",
+			Items:        items,
+			Open:         t.open,
+			OnChange:     moja.Post("pick"),
+			OnOpenChange: moja.Post("open"),
+		})
+		<p class="text-sm text-muted-foreground">
+			Chosen: <span id="tree-basic-value">{ treeFindLabel(items, t.folder) }</span>
+			<span id="tree-basic-tick" class="sr-only">{ strconv.Itoa(t.count) }</span>
+		</p>
+		<p class="text-sm text-muted-foreground">
+			{ fmt.Sprintf("Open folders: %v", len(t.open)) }
+		</p>
+		<button
+			type="button"
+			id="tree-basic-all"
+			class="min-h-6 justify-self-start rounded-md text-sm underline underline-offset-4"
+			{ moja.OnClick(moja.Post("all"))... }
+		>
+			Open all folders
+		</button>
+		<button
+			type="button"
+			id="tree-basic-reset"
+			class="min-h-6 justify-self-start rounded-md text-sm underline underline-offset-4"
+			{ moja.OnClick(moja.Post("reset"))... }
+		>
+			Back to letters
+		</button>
+	</div>
+}
+
+func treeFindLabel(items []ui.TreeItem, value string) string {
+	for _, item := range items {
+		if item.Value == value {
+			return item.Label
+		}
+		if found := treeFindLabel(item.Children, value); found != "" {
+			return found
+		}
+	}
+	return ""
+}
+
+func treeBasicItems(ctx context.Context) []ui.TreeItem {
+	return []ui.TreeItem{
+		{
+			Value: "office",
+			Label: "Office",
+			Children: []ui.TreeItem{
+				{Value: "letters", Label: "Letters"},
+				{Value: "invoices", Label: "Invoices"},
+				{
+					Value: "staff",
+					Label: "Staff",
+					Children: []ui.TreeItem{
+						{Value: "leave", Label: "Leave requests"},
+						{Value: "contracts", Label: "Contracts"},
+					},
+				},
+			},
+		},
+		{
+			Value: "field",
+			Label: "Field work",
+			Children: []ui.TreeItem{
+				{Value: "visits", Label: "Site visits"},
+			},
+		},
+		{Value: "archive", Label: "Old files"},
+	}
+}

@@ -1,0 +1,73 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"strings"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openEmojiPickerMessage() Example { return &emojiPickerMessage{} }
+
+type emojiPickerMessage struct {
+	text string
+	sent []string
+}
+
+func (m *emojiPickerMessage) handle(e *Event) {
+	switch e.Name {
+	case "write":
+		m.text = e.get("text")
+	case "send":
+		text := strings.TrimSpace(e.get("text"))
+		if text == "" {
+			return
+		}
+		m.text = ""
+		m.sent = append(m.sent, text)
+		if len(m.sent) > 3 {
+			m.sent = m.sent[len(m.sent)-3:]
+		}
+	}
+}
+
+templ (m *emojiPickerMessage) view() {
+	<div id="example" class="grid w-full max-w-md gap-3">
+		for _, text := range m.sent {
+			<p class="max-w-[80%] justify-self-end rounded-lg bg-primary px-3 py-2 text-sm break-words text-primary-foreground">
+				{ text }
+			</p>
+		}
+		<form
+			id="example-form"
+			{ moja.On("change", moja.Post("write"))... }
+			{ moja.On("submit", moja.Post("send"))... }
+			class="grid gap-2 rounded-lg border p-2"
+		>
+			@ui.Textarea(ui.TextareaProps{
+				Control: ui.Control{ID: "example-text", Name: "text", Value: m.text},
+				Attrs: templ.Attributes{
+					"rows":        "2",
+					"aria-label":  "Message",
+					"placeholder": "Write a message",
+				},
+			})
+			<div class="flex justify-between">
+				@ui.EmojiButton(ui.EmojiButtonProps{
+					ID:       "example-emoji",
+					Into:     "#example-text",
+					KeepOpen: true,
+				})
+				@ui.Button(ui.ButtonProps{
+					Type:  "submit",
+					Size:  "icon",
+					Label: "Send",
+				}) {
+					@ui.Icon(ui.IconProps{Name: "send"})
+				}
+			</div>
+		</form>
+	</div>
+}

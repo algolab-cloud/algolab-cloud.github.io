@@ -1,0 +1,68 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"context"
+	"fmt"
+	"net/url"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openTreeLinks() Example { return &treeLinks{page: "settings"} }
+
+type treeLinks struct{ page string }
+
+func (t *treeLinks) params(q url.Values) {
+	if p := q.Get("page"); p != "" {
+		t.page = p
+	}
+}
+
+templ (t *treeLinks) view() {
+	{{ items := treeLinksItems(ctx) }}
+	<div id="example" class="grid w-full max-w-xs gap-3">
+		@ui.Tree(ui.TreeProps{
+			Control: ui.Control{ID: "tree-links", Value: t.page},
+			Label:   "Pages",
+			Choice:  "none",
+			Items:   items,
+		})
+		<p id="tree-links-page" class="text-sm text-muted-foreground">
+			{ fmt.Sprintf("Open page: %v", treeFindLabel(items, t.page)) }
+		</p>
+	</div>
+}
+
+func treeFindLabel(items []ui.TreeItem, value string) string {
+	for _, item := range items {
+		if item.Value == value {
+			return item.Label
+		}
+		if found := treeFindLabel(item.Children, value); found != "" {
+			return found
+		}
+	}
+	return ""
+}
+
+func treeLinksItems(ctx context.Context) []ui.TreeItem {
+	return []ui.TreeItem{
+		{
+			Value: "people",
+			Label: "People",
+			Icon:  "users",
+			Children: []ui.TreeItem{
+				{Value: "members", Label: "Members", Patch: "?page=members"},
+				{Value: "guests", Label: "Guests", Patch: "?page=guests"},
+			},
+		},
+		{
+			Value: "settings",
+			Label: "Settings",
+			Icon:  "settings",
+			Patch: "?page=settings",
+		},
+	}
+}

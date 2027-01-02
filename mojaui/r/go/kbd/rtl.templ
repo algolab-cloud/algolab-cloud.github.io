@@ -1,0 +1,17 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ kbdRTL() {
+	<p id="example" dir="rtl" lang="ar" class="text-sm text-muted-foreground">
+		للحفظ اضغط
+		@ui.KbdGroup(ui.PartProps{}) {
+			@ui.Kbd(ui.KbdProps{}) {
+				Ctrl
+			}
+			@ui.Kbd(ui.KbdProps{}) {
+				S
+			}
+		}
+	</p>
+}

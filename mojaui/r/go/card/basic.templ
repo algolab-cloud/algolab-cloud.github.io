@@ -1,0 +1,29 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ cardBasic() {
+	<div id="example" class="flex p-6">
+		@ui.Card(ui.CardProps{Class: "w-full max-w-sm"}) {
+			@ui.CardHeader(ui.PartProps{}) {
+				@ui.CardTitle(ui.CardTitleProps{}) {
+					Balance
+				}
+				@ui.CardDescription(ui.PartProps{}) {
+					Outstanding on the main account
+				}
+			}
+			@ui.CardContent(ui.PartProps{}) {
+				<p class="text-2xl font-semibold tabular-nums">TZS 1,240,000</p>
+			}
+			@ui.CardFooter(ui.PartProps{Class: "gap-2"}) {
+				@ui.Button(ui.ButtonProps{}) {
+					Pay now
+				}
+				@ui.Button(ui.ButtonProps{Variant: "outline"}) {
+					Statement
+				}
+			}
+		}
+	</div>
+}

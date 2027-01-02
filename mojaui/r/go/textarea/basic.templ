@@ -1,0 +1,25 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ textareaBasic() {
+	<div id="example" class="grid w-full max-w-sm gap-6">
+		<div class="grid gap-2">
+			@ui.Label(ui.LabelProps{For: "example-message"}) {
+				Your message
+			}
+			@ui.Textarea(ui.TextareaProps{
+				Control: ui.Control{ID: "example-message", Name: "message"},
+				Attrs:   templ.Attributes{"placeholder": "Type your message here."},
+			})
+		</div>
+		@ui.Textarea(ui.TextareaProps{
+			Control: ui.Control{ID: "example-bare", Name: "bare"},
+			Attrs: templ.Attributes{
+				"rows":        "3",
+				"aria-label":  "Notes",
+				"placeholder": "Notes",
+			},
+		})
+	</div>
+}

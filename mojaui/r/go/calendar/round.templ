@@ -1,0 +1,21 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ calendarRound() {
+	<div id="example" class="flex flex-wrap items-start gap-6 p-6">
+		@ui.Calendar(ui.CalendarProps{
+			ID:       "calendar-round",
+			Value:    "2026-10-16",
+			DayShape: "round",
+			Class:    "rounded-md border shadow-sm",
+		})
+		@ui.Calendar(ui.CalendarProps{
+			ID:       "calendar-round-range",
+			Mode:     "range",
+			Values:   []string{"2026-10-13", "2026-10-22"},
+			DayShape: "round",
+			Class:    "rounded-md border shadow-sm",
+		})
+	</div>
+}

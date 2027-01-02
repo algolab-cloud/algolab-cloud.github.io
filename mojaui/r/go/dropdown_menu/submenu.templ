@@ -1,0 +1,37 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ dropdownMenuSubmenu() {
+	<div id="example" class="flex justify-center p-6">
+		@ui.DropdownMenu(ui.DropdownMenuProps{ID: "menu-submenu"}) {
+			@ui.DropdownMenuTrigger(ui.DropdownMenuTriggerProps{}) {
+				@ui.Button(ui.ButtonProps{Variant: "outline"}) {
+					Actions
+				}
+			}
+			@ui.DropdownMenuContent(ui.DropdownMenuContentProps{Align: "start", Class: "w-52"}) {
+				@ui.DropdownMenuItem(ui.DropdownMenuItemProps{}) {
+					Assign to me
+				}
+				@ui.DropdownMenuSub(ui.PartProps{}) {
+					@ui.DropdownMenuSubTrigger(ui.DropdownMenuSubTriggerProps{}) {
+						Move to
+					}
+					@ui.DropdownMenuSubContent(ui.DropdownMenuSubContentProps{Class: "w-44"}) {
+						@ui.DropdownMenuItem(ui.DropdownMenuItemProps{}) {
+							Sales
+						}
+						@ui.DropdownMenuItem(ui.DropdownMenuItemProps{}) {
+							Support
+						}
+					}
+				}
+				@ui.DropdownMenuSeparator(ui.PartProps{})
+				@ui.DropdownMenuItem(ui.DropdownMenuItemProps{}) {
+					Archive
+				}
+			}
+		}
+	</div>
+}

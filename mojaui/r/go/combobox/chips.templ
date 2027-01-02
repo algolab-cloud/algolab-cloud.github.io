@@ -1,0 +1,45 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"strings"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openComboboxChips() Example { return &comboboxChips{values: []string{"swahili", "english"}} }
+
+type comboboxChips struct{ values []string }
+
+func (c *comboboxChips) handle(e *Event) {
+	if e.Name == "changed" {
+		c.values = e.all("value")
+	}
+}
+
+templ (c *comboboxChips) view() {
+	{{ field := ui.FieldProps{ID: "chips-languages", Name: "languages", Label: "Languages you speak"} }}
+	<div id="example" class="w-full max-w-sm p-6">
+		@ui.Field(field) {
+			@ui.Combobox(ui.ComboboxProps{
+				Control:     field.Control(),
+				Variant:     "input",
+				Multiple:    true,
+				Values:      c.values,
+				OnChange:    moja.Post("changed"),
+				Placeholder: "Add a language",
+				Options: []ui.ComboboxOption{
+					{Label: "Kiswahili", Value: "swahili"},
+					{Label: "English", Value: "english"},
+					{Label: "French", Value: "french"},
+					{Label: "Arabic", Value: "arabic"},
+					{Label: "Portuguese", Value: "portuguese"},
+					{Label: "Hindi", Value: "hindi"},
+				},
+			})
+		}
+		<span id="chips-value" class="sr-only">{ strings.Join(c.values, ",") }</span>
+	</div>
+}

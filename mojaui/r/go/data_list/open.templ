@@ -1,0 +1,27 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ dataListOpen() {
+	<div id="example" class="max-w-md p-6">
+		@ui.DataList(ui.DataListProps{ID: "list-open", Unframed: true}) {
+			@ui.DataListItem(ui.DataListItemProps{
+				Title: "INV-1042",
+				Value: "TZS 120,000",
+				Sub:   "2 Dec",
+				Patch: "?id=1042",
+				Meta: []ui.DataListMeta{
+					{Label: "Customer", Value: "Asha"},
+				},
+			})
+			@ui.DataListItem(ui.DataListItemProps{
+				Title: "INV-1041",
+				Value: "TZS 45,000",
+				Sub:   "1 Dec",
+				Meta: []ui.DataListMeta{
+					{Label: "Customer", Value: "Juma"},
+				},
+			})
+		}
+	</div>
+}

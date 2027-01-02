@@ -1,0 +1,26 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ emptyBackground() {
+	<div id="example" class="w-full max-w-xl p-6">
+		@ui.Empty(ui.EmptyProps{Class: "bg-muted/50"}) {
+			@ui.EmptyHeader(ui.PartProps{}) {
+				@ui.EmptyMedia(ui.EmptyMediaProps{Variant: "icon"}) {
+					@ui.Icon(ui.IconProps{Name: "bell", Class: "size-6"})
+				}
+				@ui.EmptyTitle(ui.PartProps{}) {
+					No notifications
+				}
+				@ui.EmptyDescription(ui.PartProps{}) {
+					You are up to date.
+				}
+			}
+			@ui.EmptyContent(ui.PartProps{}) {
+				@ui.Button(ui.ButtonProps{Variant: "outline", Size: "sm"}) {
+					Refresh
+				}
+			}
+		}
+	</div>
+}

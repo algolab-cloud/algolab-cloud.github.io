@@ -1,0 +1,95 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"fmt"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openSheetServerOpen() Example { return &sheetServerOpen{} }
+
+type sheetServerOpen struct {
+	open   bool
+	closes int
+	count  int
+}
+
+func (s *sheetServerOpen) tick(n int) { s.count = n }
+
+func (s *sheetServerOpen) handle(e *Event) {
+	switch e.Name {
+	case "server-open":
+		s.open = true
+	case "server-close":
+		s.open = false
+	case "open-change":
+		s.open = e.get("open") == "true"
+		if !s.open {
+			s.closes++
+		}
+	}
+}
+
+templ (s *sheetServerOpen) view() {
+	<div id="example" class="flex flex-col items-start gap-3">
+		<div class="flex flex-wrap gap-2">
+			@ui.Button(ui.ButtonProps{
+				ID:      "sheet-server-open",
+				Variant: "outline",
+				Attrs:   moja.OnClick(moja.Post("server-open")),
+			}) {
+				Open from the server
+			}
+			@ui.Button(ui.ButtonProps{
+				ID:      "sheet-server-open-client",
+				Variant: "ghost",
+				Attrs:   moja.OnClick(moja.Open("sheet-server")),
+			}) {
+				Open in the browser
+			}
+		</div>
+		@ui.Sheet(ui.SheetProps{ID: "sheet-server", Open: s.open, OnOpenChange: moja.Post("open-change")}) {
+			@ui.SheetTrigger(ui.SheetTriggerProps{For: "sheet-server", Variant: "outline"}) {
+				Open
+			}
+			@ui.SheetContent(ui.SheetContentProps{For: "sheet-server"}) {
+				@ui.SheetHeader(ui.PartProps{}) {
+					@ui.SheetTitle(ui.SheetPartProps{For: "sheet-server"}) {
+						Opened by the server
+					}
+					@ui.SheetDescription(ui.SheetPartProps{For: "sheet-server"}) {
+						{ fmt.Sprintf("Server updates: %v", s.count) }
+					}
+				}
+				@ui.SheetFooter(ui.PartProps{}) {
+					@ui.Button(ui.ButtonProps{
+						ID:      "sheet-server-close",
+						Variant: "outline",
+						Attrs:   moja.OnClick(moja.Post("server-close")),
+					}) {
+						Close from the server
+					}
+					@ui.Button(ui.ButtonProps{
+						ID:    "sheet-server-close-client",
+						Attrs: moja.OnClick(moja.Close("sheet-server")),
+					}) {
+						Close in the browser
+					}
+				}
+			}
+		}
+		<p id="sheet-server-state" class="text-sm text-muted-foreground">
+			if s.open {
+				The server sees the sheet open.
+			} else {
+				The server sees the sheet closed.
+			}
+		</p>
+		<p id="sheet-server-closes" class="text-sm text-muted-foreground">
+			{ fmt.Sprintf("Closed by the person: %v", s.closes) }
+		</p>
+	</div>
+}

@@ -1,0 +1,29 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openToggleIcon() Example { return &toggleIcon{} }
+
+type toggleIcon struct{ count int }
+
+func (t *toggleIcon) tick(n int) { t.count = n }
+
+templ (t *toggleIcon) view() {
+	<div id="example" class="flex items-center gap-2 p-6" data-tick={ strconv.Itoa(t.count) }>
+		@ui.Toggle(ui.ToggleProps{ID: "toggle-bold", Label: "Bold"}) {
+			@ui.Icon(ui.IconProps{Name: "bold"})
+		}
+		@ui.Toggle(ui.ToggleProps{ID: "toggle-italic", Label: "Italic", Pressed: true}) {
+			@ui.Icon(ui.IconProps{Name: "italic"})
+		}
+		@ui.Toggle(ui.ToggleProps{ID: "toggle-underline", Label: "Underline"}) {
+			@ui.Icon(ui.IconProps{Name: "underline"})
+		}
+	</div>
+}

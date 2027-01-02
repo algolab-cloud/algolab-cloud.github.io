@@ -1,0 +1,44 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openDatePickerDateTime() Example { return &datePickerDateTime{value: "2026-10-16T14:30"} }
+
+type datePickerDateTime struct {
+	value string
+}
+
+func (d *datePickerDateTime) handle(e *Event) {
+	if e.Name == "changed" {
+		d.value = e.get("value")
+	}
+}
+
+templ (d *datePickerDateTime) view() {
+	{{
+		field := ui.FieldProps{
+			ID:    "date-picker-time",
+			Name:  "at",
+			Label: "Delivery",
+		}
+	}}
+	<div id="example" class="flex flex-col items-start gap-4 p-6">
+		@ui.Field(field) {
+			@ui.DatePicker(ui.DatePickerProps{
+				Control:  ui.Control{ID: field.Control().ID, Name: field.Control().Name, Value: d.value, Invalid: field.Control().Invalid, DescribedBy: field.Control().DescribedBy},
+				Time:     true,
+				OnChange: moja.Post("changed"),
+				Class:    "w-[260px]",
+			})
+		}
+		<p class="text-sm text-muted-foreground">
+			Sent to the server:
+			<code id="date-picker-time-value" class="font-mono text-foreground">{ d.value }</code>
+		</p>
+	</div>
+}

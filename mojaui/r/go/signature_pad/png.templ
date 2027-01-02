@@ -1,0 +1,48 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"fmt"
+	"math"
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openSignaturePadPng() Example { return &signaturePadPng{} }
+
+type signaturePadPng struct{ value string }
+
+func (s *signaturePadPng) handle(e *Event) {
+	if e.Name == "change" {
+		val := e.get("receipt")
+		if ui.SignatureValid(val) {
+			s.value = val
+		} else {
+			s.value = ""
+		}
+	}
+}
+
+templ (s *signaturePadPng) view() {
+	<div id="example" class="grid w-full max-w-md gap-4">
+		<form id="example-form" { moja.On("change", moja.Post("change"))... }>
+			@ui.SignaturePad(ui.SignaturePadProps{
+				Control: ui.Control{ID: "receipt", Name: "receipt", Value: s.value},
+				Format:  "png",
+				NoTyped: true,
+				Label:   "Signature of the receiver",
+			})
+		</form>
+		<p id="example-size" class="text-sm text-muted-foreground tabular-nums">
+			if s.value == "" {
+				No picture yet.
+			} else {
+				{{ kb := math.Round(float64(len(s.value))*0.75/100) / 10 }}
+				{ fmt.Sprintf("PNG of %v kB", strconv.FormatFloat(kb, 'f', 1, 64)) }
+			}
+		</p>
+	</div>
+}

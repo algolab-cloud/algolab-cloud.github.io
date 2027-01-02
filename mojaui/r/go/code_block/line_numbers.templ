@@ -1,0 +1,22 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ codeBlockLineNumbers() {
+	<div id="example" class="w-full max-w-md p-6">
+		@ui.CodeBlock(ui.CodeBlockProps{
+			ID:          "example-block",
+			Code:        codeBlockUnsafeCode,
+			Language:    "html",
+			Title:       "Markup is shown, never run",
+			LineNumbers: true,
+		})
+	</div>
+}
+
+const codeBlockUnsafeCode = `<script>alert("not run")</script>
+<p class="note">
+  Tom & Jerry
+</p>
+
+<!-- a very long line that is wider than the block, so the code scrolls sideways instead of wrapping around -->`

@@ -1,0 +1,17 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ aspectRatioImage() {
+	<div id="example" class="w-full max-w-md p-6">
+		@ui.AspectRatio(ui.AspectRatioProps{Ratio: "16/9", Class: "overflow-hidden rounded-lg bg-muted"}) {
+			<img
+				src={ templ.SafeURL(aspectRatioPicture) }
+				alt="Hills under a pale sun"
+				class="size-full object-cover"
+			/>
+		}
+	</div>
+}
+
+const aspectRatioPicture = "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20160%2090%22%20preserveAspectRatio%3D%22xMidYMid%20slice%22%3E%3Crect%20width%3D%22160%22%20height%3D%2290%22%20fill%3D%22hsl%28215%2025%25%2062%25%29%22%2F%3E%3Ccircle%20cx%3D%22120%22%20cy%3D%2225%22%20r%3D%2210%22%20fill%3D%22hsl%2845%2090%25%2085%25%29%22%2F%3E%3Cpath%20d%3D%22M0%2090%2050%2040l30%2030%2025-20%2055%2040z%22%20fill%3D%22hsl%28215%2030%25%2038%25%29%22%2F%3E%3C%2Fsvg%3E"

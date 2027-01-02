@@ -1,0 +1,44 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ dataListCalls() {
+	<div id="example" class="w-full max-w-md p-6">
+		@dataListCallItems("data-list-calls")
+	</div>
+}
+
+templ dataListText(s string) {
+	{ s }
+}
+
+templ dataListBadge(variant, label string) {
+	@ui.Badge(ui.BadgeProps{Variant: variant}) {
+		{ label }
+	}
+}
+
+templ dataListCallItems(id string) {
+	@ui.DataList(ui.DataListProps{ID: id}) {
+		@ui.DataListItem(ui.DataListItemProps{
+			Title: "Neema Kileo",
+			Value: "2:14",
+			Sub:   "10 minutes ago",
+			Meta: []ui.DataListMeta{
+				{Label: "Branch", Value: "Central"},
+			},
+			FooterStart: dataListBadge("secondary", "Answered"),
+			FooterEnd:   dataListText("09:12"),
+		})
+		@ui.DataListItem(ui.DataListItemProps{
+			Title: "+255 700 000 000",
+			Value: "0:00",
+			Sub:   "1 hour ago",
+			Meta: []ui.DataListMeta{
+				{Label: "Branch", Value: "North"},
+			},
+			FooterStart: dataListBadge("destructive", "Missed"),
+			FooterEnd:   dataListText("08:20"),
+		})
+	}
+}

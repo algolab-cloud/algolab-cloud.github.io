@@ -1,0 +1,29 @@
+package main
+
+import (
+	"context"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+templ selectBasic() {
+	<div id="example" class="p-6">
+		@ui.Select(ui.SelectProps{
+			Control:     ui.Control{ID: "basic-fruit", Name: "fruit"},
+			Label:       "Fruit",
+			Placeholder: "Select a fruit",
+			Options:     fruits(ctx),
+			Class:       "w-[180px]",
+		})
+	</div>
+}
+
+func fruits(ctx context.Context) []ui.SelectOption {
+	return []ui.SelectOption{
+		{Label: "Apple", Value: "apple"},
+		{Label: "Banana", Value: "banana"},
+		{Label: "Mango", Value: "mango"},
+		{Label: "Orange", Value: "orange"},
+		{Label: "Pineapple", Value: "pineapple"},
+	}
+}

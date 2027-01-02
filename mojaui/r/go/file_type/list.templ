@@ -1,0 +1,31 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ fileTypeList() {
+	{{
+		files := []struct{ name, size string }{
+			{"contracts/", ""},
+			{"lease-2026.pdf", "240 kB"},
+			{"rent-by-month.xlsx", "38 kB"},
+			{"roof-after-the-rain.jpg", "2.1 MB"},
+			{"meeting.m4a", "11 MB"},
+		}
+	}}
+	<ul id="example" class="w-full max-w-md divide-y rounded-lg border">
+		for _, f := range files {
+			<li class="flex items-center gap-3 p-3">
+				@ui.FileType(ui.FileTypeProps{Name: f.name, Variant: "tile"})
+				<span class="grid min-w-0 flex-1">
+					<span class="truncate text-sm font-medium">{ f.name }</span>
+					<span class="text-xs text-muted-foreground">
+						{ ui.FileTypeFamilyName(ctx, ui.FileTypeFamily(f.name, "")) }
+					</span>
+				</span>
+				if f.size != "" {
+					<span class="text-sm text-muted-foreground tabular-nums">{ f.size }</span>
+				}
+			</li>
+		}
+	</ul>
+}

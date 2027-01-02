@@ -1,0 +1,12 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ separatorRTL() {
+	<div id="example" dir="rtl" lang="ar" class="w-full max-w-sm text-sm">
+		<p class="font-medium">مركز المساعدة</p>
+		<p class="text-muted-foreground">إجابات قصيرة.</p>
+		@ui.Separator(ui.SeparatorProps{Class: "my-4"})
+		<p>اتصل بنا في أي وقت.</p>
+	</div>
+}

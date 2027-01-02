@@ -1,0 +1,15 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ separatorVertical() {
+	<div id="example" class="p-6">
+		<div class="flex h-5 items-center gap-4 text-sm">
+			<div>Blog</div>
+			@ui.Separator(ui.SeparatorProps{Orientation: "vertical"})
+			<div>Docs</div>
+			@ui.Separator(ui.SeparatorProps{Orientation: "vertical"})
+			<div>Source</div>
+		</div>
+	</div>
+}

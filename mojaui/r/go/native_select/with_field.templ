@@ -1,0 +1,41 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ nativeSelectWithField() {
+	{{
+		countries := []ui.SelectOption{
+			{Label: "Kenya", Value: "ke"},
+			{Label: "Tanzania", Value: "tz"},
+			{Label: "Uganda", Value: "ug"},
+		}
+	}}
+	{{ name := ui.FieldProps{ID: "example-name", Name: "name", Label: "Name"} }}
+	{{
+		home := ui.FieldProps{
+			ID: "example-home", Name: "home", Value: "tz",
+			Label: "Home country", Description: "Where you live now.",
+		}
+	}}
+	{{
+		work := ui.FieldProps{
+			ID: "example-work", Name: "work",
+			Label: "Work country", Errors: []string{"Choose a country."},
+		}
+	}}
+	<div id="example" class="grid w-full max-w-sm gap-8">
+		@ui.Field(name) {
+			@ui.Input(ui.InputProps{Control: name.Control()})
+		}
+		@ui.Field(home) {
+			@ui.NativeSelect(ui.NativeSelectProps{Control: home.Control(), Options: countries})
+		}
+		@ui.Field(work) {
+			@ui.NativeSelect(ui.NativeSelectProps{
+				Control: work.Control(),
+				Options: countries,
+				Prompt:  "Choose a country",
+			})
+		}
+	</div>
+}

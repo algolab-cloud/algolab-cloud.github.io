@@ -1,0 +1,26 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ iconTileRows() {
+	<ul id="example" class="grid w-full max-w-sm gap-4 p-6 text-sm">
+		<li class="flex items-center gap-3">
+			@ui.IconTile(ui.IconTileProps{Variant: "soft", Tone: "success"}) {
+				@ui.Icon(ui.IconProps{Name: "download"})
+			}
+			<div>
+				<p class="font-medium">Payment received</p>
+				<p class="text-muted-foreground">Added to the main account</p>
+			</div>
+		</li>
+		<li class="flex items-center gap-3">
+			@ui.IconTile(ui.IconTileProps{Variant: "soft", Tone: "warning"}) {
+				@ui.Icon(ui.IconProps{Name: "calendar"})
+			}
+			<div>
+				<p class="font-medium">Invoice due soon</p>
+				<p class="text-muted-foreground">Three days left</p>
+			</div>
+		</li>
+	</ul>
+}

@@ -1,0 +1,25 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ fieldGroup() {
+	{{
+		company := ui.FieldProps{ID: "field-group-name", Name: "field-group-name", Label: "Company name"}
+		mail := ui.FieldProps{
+			ID: "field-group-mail", Name: "field-group-mail",
+			Label: "Email me a summary", Orientation: "horizontal",
+		}
+	}}
+	<div id="example" class="grid w-full max-w-sm gap-6 p-6">
+		@ui.Field(company) {
+			@ui.Input(ui.InputProps{Control: company.Control()})
+		}
+		@ui.Separator(ui.SeparatorProps{})
+		@ui.Field(mail) {
+			@ui.Checkbox(ui.CheckboxProps{Control: mail.Control()})
+		}
+		@ui.Button(ui.ButtonProps{Type: "button"}) {
+			Continue
+		}
+	</div>
+}

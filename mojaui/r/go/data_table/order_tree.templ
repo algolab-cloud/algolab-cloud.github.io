@@ -1,0 +1,95 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"context"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openDataTableOrderTree() Example {
+	return &dataTableOrderTree{
+		table: moja.NewTableQuery(moja.TableQueryOptions{OpenBranches: []string{"build"}}),
+	}
+}
+
+type dataTableOrderTree struct {
+	table moja.TableQuery
+	tasks []dataTableTreeTask
+}
+
+func (t *dataTableOrderTree) list(ctx context.Context) []dataTableTreeTask {
+	if t.tasks != nil {
+		return t.tasks
+	}
+	return []dataTableTreeTask{
+		{
+			id: "prepare", name: "Prepare", who: "Amina",
+			tasks: []dataTableTreeTask{
+				{id: "measure", name: "Measure the plot", who: "Amina"},
+				{id: "permit", name: "Get the permit", who: "Baraka"},
+			},
+		},
+		{
+			id: "build", name: "Build", who: "Baraka",
+			tasks: []dataTableTreeTask{
+				{id: "base", name: "Lay the base", who: "Juma"},
+				{id: "walls", name: "Walls", who: "Juma"},
+				{id: "roof", name: "Roof", who: "Baraka"},
+			},
+		},
+		{id: "open", name: "Open the shop", who: "Neema"},
+	}
+}
+
+func (t *dataTableOrderTree) handle(e *Event) {
+	if t.tasks == nil {
+		t.tasks = t.list(e.ctx)
+	}
+	switch e.Name {
+	case "branch":
+		t.table = t.table.ToggleBranch(e.Form)
+	case "order":
+		t.tasks = moja.TableReorder(t.tasks, e.Form, moja.ReorderOptions[dataTableTreeTask]{
+			Key:         func(x dataTableTreeTask) string { return x.id },
+			Children:    func(x dataTableTreeTask) []dataTableTreeTask { return x.tasks },
+			SetChildren: func(x dataTableTreeTask, kids []dataTableTreeTask) dataTableTreeTask { x.tasks = kids; return x },
+		})
+	}
+}
+
+templ (t *dataTableOrderTree) view() {
+	{{
+		rows := t.list(ctx)
+		q := t.table
+	}}
+	<div id="example" class="w-full p-6">
+		@ui.DataTable(ui.DataTableProps[dataTableTreeTask]{
+			ID:       "tasks",
+			Label:    "Plan",
+			Rows:     rows,
+			Query:    &q,
+			RowKey:   func(x dataTableTreeTask) string { return x.id },
+			Children: func(x dataTableTreeTask) []dataTableTreeTask { return x.tasks },
+			OnBranch: moja.Post("branch"),
+			OnOrder:  moja.Post("order"),
+			Columns: []ui.DataTableCol[dataTableTreeTask]{
+				{Label: "Task", Cell: func(x dataTableTreeTask) templ.Component { return dataTableText(x.name) }},
+				{Label: "Who", Cell: func(x dataTableTreeTask) templ.Component { return dataTableText(x.who) }},
+			},
+		})
+	</div>
+}
+
+templ dataTableText(s string) {
+	{ s }
+}
+
+type dataTableTreeTask struct {
+	id    string
+	name  string
+	who   string
+	tasks []dataTableTreeTask
+}

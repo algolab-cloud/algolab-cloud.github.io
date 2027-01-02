@@ -1,0 +1,28 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ messageGroup() {
+	{{
+		texts := []string{
+			"The parcel left this morning.",
+			"The driver will call first.",
+			"Keep your receipt ready.",
+		}
+	}}
+	<div id="example" class="w-full max-w-md">
+		@ui.MessageGroup(ui.MessageGroupProps{}) {
+			for _, text := range texts {
+				@ui.Message(ui.MessageProps{}) {
+					@ui.MessageContent(ui.PartProps{}) {
+						@ui.Bubble(ui.BubbleProps{Variant: "muted"}) {
+							@ui.BubbleContent(ui.BubbleContentProps{}) {
+								{ text }
+							}
+						}
+					}
+				}
+			}
+		}
+	</div>
+}

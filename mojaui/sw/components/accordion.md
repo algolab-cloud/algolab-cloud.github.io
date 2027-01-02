@@ -39,10 +39,55 @@ defmodule MyAppWeb.AccordionBasic do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ accordionBasic() {
+	{{ props := ui.AccordionProps{ID: "accordion-basic", Type: "single", Value: "delivery", Class: "w-full max-w-lg"} }}
+	{{ grp := props.Group() }}
+	<div id="example" class="p-6">
+		@ui.Accordion(props) {
+			@ui.AccordionItem(ui.AccordionItemProps{AccordionGroup: grp, Value: "delivery"}) {
+				@ui.AccordionTrigger(ui.AccordionTriggerProps{}) {
+					How long does delivery take?
+				}
+				@ui.AccordionContent(ui.PartProps{}) {
+					Orders arrive within 3 to 5 working days. You get a tracking link by SMS the day your order ships.
+				}
+			}
+			@ui.AccordionItem(ui.AccordionItemProps{AccordionGroup: grp, Value: "returns"}) {
+				@ui.AccordionTrigger(ui.AccordionTriggerProps{}) {
+					Can I return an item?
+				}
+				@ui.AccordionContent(ui.PartProps{}) {
+					Yes. You can return anything you have not used within 30 days, and we refund the full price.
+				}
+			}
+			@ui.AccordionItem(ui.AccordionItemProps{AccordionGroup: grp, Value: "support"}) {
+				@ui.AccordionTrigger(ui.AccordionTriggerProps{}) {
+					How do I reach support?
+				}
+				@ui.AccordionContent(ui.PartProps{}) {
+					Write to the support team from your account, or call us on weekdays between 8:00 and 17:00.
+				}
+			}
+		}
+	</div>
+}
+```
+
 ## Usakinishaji
 
 ```bash
 mix moja_ui.add accordion
+```
+
+Go:
+
+```bash
+go get github.com/algolab-cloud/mojaui/go@main
 ```
 
 ## Matumizi
@@ -129,6 +174,57 @@ defmodule MyAppWeb.AccordionCard do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ accordionCard() {
+	{{ props := ui.AccordionProps{ID: "accordion-card", Value: "plans"} }}
+	{{ grp := props.Group() }}
+	<div id="example" class="w-full max-w-md p-6">
+		@ui.Card(ui.CardProps{}) {
+			@ui.CardHeader(ui.PartProps{}) {
+				@ui.CardTitle(ui.CardTitleProps{}) {
+					Subscription and billing
+				}
+				@ui.CardDescription(ui.PartProps{}) {
+					Answers about your plan.
+				}
+			}
+			@ui.CardContent(ui.PartProps{}) {
+				@ui.Accordion(props) {
+					@ui.AccordionItem(ui.AccordionItemProps{AccordionGroup: grp, Value: "plans"}) {
+						@ui.AccordionTrigger(ui.AccordionTriggerProps{}) {
+							What plans do you offer?
+						}
+						@ui.AccordionContent(ui.PartProps{}) {
+							Starter for one branch, Team for up to ten and Business for more.
+						}
+					}
+					@ui.AccordionItem(ui.AccordionItemProps{AccordionGroup: grp, Value: "change"}) {
+						@ui.AccordionTrigger(ui.AccordionTriggerProps{}) {
+							Can I change my plan?
+						}
+						@ui.AccordionContent(ui.PartProps{}) {
+							At any time. The difference is added to your next bill.
+						}
+					}
+					@ui.AccordionItem(ui.AccordionItemProps{AccordionGroup: grp, Value: "cancel"}) {
+						@ui.AccordionTrigger(ui.AccordionTriggerProps{}) {
+							How do I cancel?
+						}
+						@ui.AccordionContent(ui.PartProps{}) {
+							From billing settings. You keep access until the period ends.
+						}
+					}
+				}
+			}
+		}
+	</div>
+}
+```
+
 ### Na mipaka
 
 Mpaka kuzunguka kundi zima na nafasi ndani ya kila mstari, kwa paneli ya mipangilio.
@@ -168,6 +264,45 @@ defmodule MyAppWeb.AccordionBorders do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ accordionBorders() {
+	{{ props := ui.AccordionProps{ID: "accordion-borders", Value: "billing", Class: "rounded-lg border"} }}
+	{{ grp := props.Group() }}
+	<div id="example" class="w-full max-w-lg p-6">
+		@ui.Accordion(props) {
+			@ui.AccordionItem(ui.AccordionItemProps{AccordionGroup: grp, Value: "billing", Class: "px-4"}) {
+				@ui.AccordionTrigger(ui.AccordionTriggerProps{}) {
+					How does billing work?
+				}
+				@ui.AccordionContent(ui.PartProps{}) {
+					You are billed on the first of each month for the seats you used.
+				}
+			}
+			@ui.AccordionItem(ui.AccordionItemProps{AccordionGroup: grp, Value: "security", Class: "px-4"}) {
+				@ui.AccordionTrigger(ui.AccordionTriggerProps{}) {
+					Is my data safe?
+				}
+				@ui.AccordionContent(ui.PartProps{}) {
+					Data is encrypted on the way and at rest, and backed up every night.
+				}
+			}
+			@ui.AccordionItem(ui.AccordionItemProps{AccordionGroup: grp, Value: "tools", Class: "px-4"}) {
+				@ui.AccordionTrigger(ui.AccordionTriggerProps{}) {
+					Which tools does it connect to?
+				}
+				@ui.AccordionContent(ui.PartProps{}) {
+					Calendars, email and mobile money, each switched on from the settings.
+				}
+			}
+		}
+	</div>
+}
 ```
 
 ### Kadhaa zimefunguliwa kwa wakati mmoja
@@ -215,6 +350,45 @@ defmodule MyAppWeb.AccordionMultiple do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ accordionMultiple() {
+	{{ props := ui.AccordionProps{ID: "accordion-multiple", Type: "multiple", Values: []string{"notifications", "privacy"}, Class: "w-full max-w-lg"} }}
+	{{ grp := props.Group() }}
+	<div id="example" class="p-6">
+		@ui.Accordion(props) {
+			@ui.AccordionItem(ui.AccordionItemProps{AccordionGroup: grp, Value: "notifications"}) {
+				@ui.AccordionTrigger(ui.AccordionTriggerProps{}) {
+					Notifications
+				}
+				@ui.AccordionContent(ui.PartProps{}) {
+					Choose which events send you an email or an SMS.
+				}
+			}
+			@ui.AccordionItem(ui.AccordionItemProps{AccordionGroup: grp, Value: "privacy"}) {
+				@ui.AccordionTrigger(ui.AccordionTriggerProps{}) {
+					Privacy
+				}
+				@ui.AccordionContent(ui.PartProps{}) {
+					Decide who can see your name and your activity.
+				}
+			}
+			@ui.AccordionItem(ui.AccordionItemProps{AccordionGroup: grp, Value: "language"}) {
+				@ui.AccordionTrigger(ui.AccordionTriggerProps{}) {
+					Language
+				}
+				@ui.AccordionContent(ui.PartProps{}) {
+					Switch the app between English and Kiswahili.
+				}
+			}
+		}
+	</div>
+}
+```
+
 ### Kipengee kilichozimwa
 
 Mpango ambao mtu hawezi kuufungua bado: kichwa kimefifishwa na hakibofyeki.
@@ -254,6 +428,48 @@ defmodule MyAppWeb.AccordionDisabled do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ accordionDisabled() {
+	{{ props := ui.AccordionProps{ID: "accordion-disabled"} }}
+	{{ grp := props.Group() }}
+	<div id="example" class="w-full max-w-lg p-6">
+		@ui.Accordion(props) {
+			@ui.AccordionItem(ui.AccordionItemProps{AccordionGroup: grp, Value: "history"}) {
+				@ui.AccordionTrigger(ui.AccordionTriggerProps{}) {
+					Can I see my past orders?
+				}
+				@ui.AccordionContent(ui.PartProps{}) {
+					Yes. Every order from the last two years is in your account.
+				}
+			}
+			@ui.AccordionItem(ui.AccordionItemProps{AccordionGroup: grp, Value: "premium", Attrs: templ.Attributes{"inert": true}}) {
+				@ui.AccordionTrigger(ui.AccordionTriggerProps{
+					Class: "pointer-events-none opacity-50",
+					Attrs: templ.Attributes{"aria-disabled": "true"},
+				}) {
+					Premium reports (not in your plan)
+				}
+				@ui.AccordionContent(ui.PartProps{}) {
+					Upgrade to read them.
+				}
+			}
+			@ui.AccordionItem(ui.AccordionItemProps{AccordionGroup: grp, Value: "email"}) {
+				@ui.AccordionTrigger(ui.AccordionTriggerProps{}) {
+					How do I change my email address?
+				}
+				@ui.AccordionContent(ui.PartProps{}) {
+					Open your profile, type the new address and confirm the message we send there.
+				}
+			}
+		}
+	</div>
+}
 ```
 
 ### Limefunguliwa na seva
@@ -339,6 +555,100 @@ defmodule MyAppWeb.AccordionServerValue do
 end
 ```
 
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"fmt"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openAccordionServerValue() Example { return &accordionServerValue{open: "delivery"} }
+
+type accordionServerValue struct {
+	open string
+}
+
+func (a *accordionServerValue) handle(e *Event) {
+	switch e.Name {
+	case "open":
+		a.open = e.get("item")
+	case "close-all":
+		a.open = ""
+	}
+}
+
+templ (a *accordionServerValue) view() {
+	{{ props := ui.AccordionProps{ID: "accordion-server", Type: "single", Value: a.open, Class: "w-full max-w-lg"} }}
+	{{ grp := props.Group() }}
+	<div id="example" class="flex flex-col items-start gap-4 p-6">
+		<div class="flex flex-wrap gap-2">
+			@ui.Button(ui.ButtonProps{
+				ID:      "accordion-open-returns",
+				Variant: "outline",
+				Size:    "sm",
+				Attrs:   moja.Attrs(moja.OnClick(moja.Post("open")), templ.Attributes{"phx-value-item": "returns"}),
+			}) {
+				Open returns
+			}
+			@ui.Button(ui.ButtonProps{
+				ID:      "accordion-open-support",
+				Variant: "outline",
+				Size:    "sm",
+				Attrs:   moja.Attrs(moja.OnClick(moja.Post("open")), templ.Attributes{"phx-value-item": "support"}),
+			}) {
+				Open support
+			}
+			@ui.Button(ui.ButtonProps{
+				ID:      "accordion-close-all",
+				Variant: "ghost",
+				Size:    "sm",
+				Attrs:   moja.OnClick(moja.Post("close-all")),
+			}) {
+				Close all
+			}
+		</div>
+		<p id="accordion-server-state" class="text-sm text-muted-foreground">
+			if a.open != "" {
+				{ fmt.Sprintf("The server opens: %v", a.open) }
+			} else {
+				The server opens nothing.
+			}
+		</p>
+		@ui.Accordion(props) {
+			@ui.AccordionItem(ui.AccordionItemProps{AccordionGroup: grp, Value: "delivery"}) {
+				@ui.AccordionTrigger(ui.AccordionTriggerProps{}) {
+					How long does delivery take?
+				}
+				@ui.AccordionContent(ui.PartProps{}) {
+					Orders arrive within 3 to 5 working days. You get a tracking link by SMS the day your order ships.
+				}
+			}
+			@ui.AccordionItem(ui.AccordionItemProps{AccordionGroup: grp, Value: "returns"}) {
+				@ui.AccordionTrigger(ui.AccordionTriggerProps{}) {
+					Can I return an item?
+				}
+				@ui.AccordionContent(ui.PartProps{}) {
+					Yes. You can return anything you have not used within 30 days, and we refund the full price.
+				}
+			}
+			@ui.AccordionItem(ui.AccordionItemProps{AccordionGroup: grp, Value: "support"}) {
+				@ui.AccordionTrigger(ui.AccordionTriggerProps{}) {
+					How do I reach support?
+				}
+				@ui.AccordionContent(ui.PartProps{}) {
+					Write to the support team from your account, or call us on weekdays between 8:00 and 17:00.
+				}
+			}
+		}
+	</div>
+}
+```
+
 ### Kulia kwenda kushoto
 
 Kwa dir="rtl" vichwa vinaanzia kulia na mishale inahamia kushoto.
@@ -372,6 +682,37 @@ defmodule MyAppWeb.AccordionRtl do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ accordionRTL() {
+	{{ props := ui.AccordionProps{ID: "accordion-rtl", Value: "reset"} }}
+	{{ grp := props.Group() }}
+	<div id="example" dir="rtl" class="w-full max-w-lg p-6">
+		@ui.Accordion(props) {
+			@ui.AccordionItem(ui.AccordionItemProps{AccordionGroup: grp, Value: "reset"}) {
+				@ui.AccordionTrigger(ui.AccordionTriggerProps{}) {
+					How do I reset my password?
+				}
+				@ui.AccordionContent(ui.PartProps{}) {
+					{ `Press "Forgot password" and follow the link we email you.` }
+				}
+			}
+			@ui.AccordionItem(ui.AccordionItemProps{AccordionGroup: grp, Value: "pay"}) {
+				@ui.AccordionTrigger(ui.AccordionTriggerProps{}) {
+					How can I pay?
+				}
+				@ui.AccordionContent(ui.PartProps{}) {
+					By mobile money, bank card or bank transfer.
+				}
+			}
+		}
+	</div>
+}
 ```
 
 ### Hubaki wazi seva ikisasisha
@@ -413,6 +754,52 @@ defmodule MyAppWeb.AccordionTick do
 end
 ```
 
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"fmt"
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openAccordionTick() Example { return &accordionTick{} }
+
+type accordionTick struct{ count int }
+
+func (a *accordionTick) tick(n int) { a.count = n }
+
+templ (a *accordionTick) view() {
+	{{ props := ui.AccordionProps{ID: "accordion-tick", Type: "single", Class: "w-full max-w-lg"} }}
+	{{ grp := props.Group() }}
+	<div id="example" class="p-6" data-tick={ strconv.Itoa(a.count) }>
+		@ui.Accordion(props) {
+			@ui.AccordionItem(ui.AccordionItemProps{AccordionGroup: grp, Value: "counter"}) {
+				@ui.AccordionTrigger(ui.AccordionTriggerProps{}) {
+					A counter the server updates
+				}
+				@ui.AccordionContent(ui.PartProps{}) {
+					<p id="accordion-tick-count">
+						{ fmt.Sprintf("Server updates: %v", a.count) }
+					</p>
+				}
+			}
+			@ui.AccordionItem(ui.AccordionItemProps{AccordionGroup: grp, Value: "static"}) {
+				@ui.AccordionTrigger(ui.AccordionTriggerProps{}) {
+					A section that never changes
+				}
+				@ui.AccordionContent(ui.PartProps{}) {
+					Open this one: the first closes by itself.
+				}
+			}
+		}
+	</div>
+}
+```
+
 ### Visanduku tofauti
 
 Kila kipengele ni kisanduku chake, na alama ya jumlisha inageuka kuwa msalaba.
@@ -449,6 +836,37 @@ defmodule MyAppWeb.AccordionSeparate do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ accordionSeparate() {
+	{{ props := ui.AccordionProps{ID: "accordion-separate", Value: "billing", Variant: "separate"} }}
+	{{ grp := props.Group() }}
+	<div id="example" class="w-full max-w-lg p-6">
+		@ui.Accordion(props) {
+			@ui.AccordionItem(ui.AccordionItemProps{AccordionGroup: grp, Value: "billing"}) {
+				@ui.AccordionTrigger(ui.AccordionTriggerProps{Icon: "plus"}) {
+					How does billing work?
+				}
+				@ui.AccordionContent(ui.PartProps{}) {
+					You are billed on the first of each month for the seats you used.
+				}
+			}
+			@ui.AccordionItem(ui.AccordionItemProps{AccordionGroup: grp, Value: "security"}) {
+				@ui.AccordionTrigger(ui.AccordionTriggerProps{Icon: "plus"}) {
+					Is my data safe?
+				}
+				@ui.AccordionContent(ui.PartProps{}) {
+					Data is encrypted on the way and at rest, and backed up every night.
+				}
+			}
+		}
+	</div>
+}
 ```
 
 ## Kuhusu
@@ -535,6 +953,65 @@ Kivinjari kisicho na `<details name>` (Firefox kabla ya 130) hufungua vipengee k
 | Nafasi | Sifa | Maelezo |
 | --- | --- | --- |
 | `inner_block` (Inahitajika) |  | Maudhui ya sehemu. |
+
+## Marejeo ya API (Go)
+
+### `ui.Accordion`
+
+`Accordion(p AccordionProps)`
+
+Accordion is a stack of headings that each open and close a section of content.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `ID` | `string` | Hutangulia vitambulisho vya vipengee na, pamoja na tokeni, hutaja kikundi (`name` ya kila `<details>`). |
+| `Type` | `string` | `single` huacha kipengee kimoja wazi kwa wakati mmoja; `multiple` huruhusu vingi. |
+| `Value` | `string` | Kipengee ambacho seva inakifungua (maandishi au atomi), au orodha yake kwa `multiple`. Mabadiliko hubadilisha vipengee ambavyo hali yake ilibadilika. |
+| `Values` | `[]string` | Values are the open items for Type "multiple" (or overrides Value). |
+| `Variant` | `string` | `line` (mstari kati ya vipengele) au `separate` (kila kimoja kisanduku chake). |
+| `Class` | `string` | Madarasa ya ziada, yanaunganishwa mwisho. |
+| `Attrs` | `templ.Attributes` | Sifa za ziada za elementi, kama `hx-get`. |
+
+### `ui.AccordionItem`
+
+`AccordionItem(p AccordionItemProps)`
+
+AccordionItem is one collapsible item inside an Accordion.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `AccordionGroup.Name` | `string` |  |
+| `AccordionGroup.Group` | `string` |  |
+| `AccordionGroup.OpenValues` | `[]string` |  |
+| `AccordionGroup.Variant` | `string` |  |
+| `Value` | `string` | Ufunguo wa kipengee, unaolinganishwa na `value` ya accordion. |
+| `Open` | `*bool` | Open overrides the open state from AccordionGroup.OpenValues when non-nil. |
+| `ID` | `string` | Kwa kawaida ni kitambulisho cha accordion, tokeni na `value`. Weka yako nje ya accordion tu. |
+| `Class` | `string` | Madarasa ya ziada, yanaunganishwa mwisho. |
+| `Attrs` | `templ.Attributes` | Sifa za ziada za elementi, kama `hx-get`. |
+
+### `ui.AccordionTrigger`
+
+`AccordionTrigger(p AccordionTriggerProps)`
+
+AccordionTrigger is the summary heading of an AccordionItem.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `Icon` | `string` | The mark at the end: a `chevron` that turns over, a `plus` that turns to a cross, or none. |
+| `Class` | `string` | Madarasa ya ziada, yanaunganishwa mwisho. |
+| `Attrs` | `templ.Attributes` | Sifa za ziada za elementi, kama `hx-get`. |
+
+### `ui.AccordionContent`
+
+`AccordionContent(p PartProps)`
+
+AccordionContent is the body of an AccordionItem.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `Class` | `string` | Madarasa ya ziada, yanaunganishwa kwenye kipengele cha ndani chenye nafasi. |
+| `Attrs` | `templ.Attributes` | Sifa za ziada za elementi, kama `hx-get`. |
 
 ## Kibodi
 

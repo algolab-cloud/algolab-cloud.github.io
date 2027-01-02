@@ -1,0 +1,29 @@
+package main
+
+import (
+	"fmt"
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+templ messageScrollerJump() {
+	<div id="example" class="h-80 w-full max-w-md rounded-md border">
+		@ui.MessageScroller(ui.MessageScrollerProps{ID: "example-scroller"}) {
+			@ui.MessageScrollerViewport(ui.PartProps{}) {
+				@ui.MessageScrollerContent(ui.MessageScrollerContentProps{ID: "example-list", Class: "p-4"}) {
+					for n := 1; n <= 16; n++ {
+						@ui.MessageScrollerItem(ui.MessageScrollerItemProps{ID: "example-" + strconv.Itoa(n)}) {
+							@ui.Bubble(ui.BubbleProps{Variant: "muted"}) {
+								@ui.BubbleContent(ui.BubbleContentProps{}) {
+									{ fmt.Sprintf("Update %v: the round is on time.", n) }
+								}
+							}
+						}
+					}
+				}
+			}
+			@ui.MessageScrollerButton(ui.MessageScrollerButtonProps{Label: "Go to the latest message"})
+		}
+	</div>
+}

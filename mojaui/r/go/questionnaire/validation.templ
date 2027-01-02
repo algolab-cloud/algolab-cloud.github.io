@@ -1,0 +1,108 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"context"
+	"regexp"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openQuestionnaireValidation() Example { return &questionnaireValidation{step: 1} }
+
+type questionnaireValidation struct {
+	step      int
+	done      bool
+	note      string
+	when      string
+	noteError bool
+}
+
+func (q *questionnaireValidation) answer(e *Event) {
+	if e.has("a[note]") {
+		q.note = e.get("a[note]")
+	}
+	if e.has("a[when]") {
+		q.when = e.get("a[when]")
+	}
+	switch e.get("skip") {
+	case "note":
+		q.note = ""
+	case "when":
+		q.when = ""
+	}
+	q.noteError = false
+}
+
+func (q *questionnaireValidation) handle(e *Event) {
+	switch e.Name {
+	case "change":
+		q.answer(e)
+	case "step":
+		q.answer(e)
+		next := e.int("step")
+		if next > q.step && !questionnaireOrderRe.MatchString(q.note) {
+			q.noteError = true
+		} else {
+			q.step = next
+		}
+	case "save":
+		q.answer(e)
+		q.done = true
+	}
+}
+
+templ (q *questionnaireValidation) view() {
+	{{
+		var errs []string
+		if q.noteError {
+			errs = []string{"Use the four digits on your receipt."}
+		}
+	}}
+	<div id="example" class="w-full max-w-md">
+		if !q.done {
+			@ui.Questionnaire(ui.QuestionnaireProps{
+				ID:       "example-q",
+				FormName: "a",
+				Step:     q.step,
+				OnChange: moja.Post("change"),
+				OnStep:   "step",
+				OnSubmit: moja.Post("save"),
+				Questions: []ui.QuestionnaireQuestion{
+					{
+						Field:       "note",
+						Type:        "text",
+						Title:       "What is your order number?",
+						Required:    true,
+						Placeholder: "1042",
+						Value:       q.note,
+						Errors:      errs,
+					},
+					{
+						Field:   "when",
+						Title:   "When should we call?",
+						Options: questionnaireWhenOptions(ctx),
+						Value:   q.when,
+					},
+				},
+			})
+		}
+		if q.done {
+			<p role="status" class="text-sm font-medium">
+				Thank you for your answers.
+			</p>
+		}
+	</div>
+}
+
+func questionnaireWhenOptions(ctx context.Context) []ui.QuestionnaireOption {
+	return []ui.QuestionnaireOption{
+		{Label: "Morning", Value: "am"},
+		{Label: "Afternoon", Value: "pm"},
+		{Label: "Evening", Value: "eve"},
+	}
+}
+
+var questionnaireOrderRe = regexp.MustCompile(`^\d{4}$`)

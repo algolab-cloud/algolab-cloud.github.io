@@ -1,0 +1,87 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"fmt"
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openTableEnter() Example {
+	return &tableEnter{
+		next: 3,
+		calls: []tableCall{
+			{id: 2, minutes: 7},
+			{id: 1, minutes: 4},
+		},
+	}
+}
+
+type tableCall struct {
+	id, minutes int
+	isNew       bool
+}
+
+type tableEnter struct {
+	next  int
+	calls []tableCall
+}
+
+func (t *tableEnter) handle(e *Event) {
+	if e.Name == "add" {
+		n := t.next
+		t.next++
+		t.calls = []tableCall{{id: n, minutes: (n*3)%11 + 1, isNew: true}}
+	}
+}
+
+templ (t *tableEnter) view() {
+	<div id="example" class="grid w-full max-w-md gap-3">
+		@ui.Button(ui.ButtonProps{
+			ID:      "example-add",
+			Variant: "outline",
+			Size:    "sm",
+			Class:   "justify-self-start",
+			Attrs:   templ.Attributes{"phx-click": "add"},
+		}) {
+			Add a call
+		}
+		@ui.Table(ui.TableProps{Label: "Calls"}) {
+			@ui.TableHeader(ui.PartProps{}) {
+				@ui.TableRow(ui.TableRowProps{}) {
+					@ui.TableHead(ui.PartProps{}) {
+						Call
+					}
+					@ui.TableHead(ui.PartProps{Class: "text-end"}) {
+						Minutes
+					}
+				}
+			}
+			@ui.TableBody(ui.PartProps{
+				Attrs: moja.Attrs(templ.Attributes{"id": "example-rows"}, moja.Stream(moja.StreamOptions{})),
+			}) {
+				for _, call := range t.calls {
+					@ui.TableRow(ui.TableRowProps{Enter: call.isNew, Attrs: tableCallAttrs(call)}) {
+						@ui.TableCell(ui.PartProps{}) {
+							{ fmt.Sprintf("Call %v", call.id) }
+						}
+						@ui.TableCell(ui.PartProps{Class: "text-end tabular-nums"}) {
+							{ strconv.Itoa(call.minutes) }
+						}
+					}
+				}
+			}
+		}
+	</div>
+}
+
+func tableCallAttrs(c tableCall) templ.Attributes {
+	attrs := templ.Attributes{"id": fmt.Sprintf("enter-call-%d", c.id)}
+	if c.isNew {
+		return moja.Attrs(attrs, moja.StreamAt(0))
+	}
+	return attrs
+}

@@ -1,0 +1,32 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ buttonGroupWithDropdown() {
+	<div id="example" class="p-6">
+		@ui.ButtonGroup(ui.ButtonGroupProps{Label: "Follow", Attrs: templ.Attributes{"id": "group-dropdown"}}) {
+			@ui.Button(ui.ButtonProps{Variant: "outline"}) {
+				Follow
+			}
+			@ui.DropdownMenu(ui.DropdownMenuProps{ID: "group-dropdown-menu"}) {
+				@ui.DropdownMenuTrigger(ui.DropdownMenuTriggerProps{}) {
+					@ui.Button(ui.ButtonProps{Variant: "outline", Size: "icon", Label: "More options"}) {
+						@ui.Icon(ui.IconProps{Name: "chevron-down"})
+					}
+				}
+				@ui.DropdownMenuContent(ui.DropdownMenuContentProps{Class: "w-52"}) {
+					@ui.DropdownMenuItem(ui.DropdownMenuItemProps{}) {
+						Mute conversation
+					}
+					@ui.DropdownMenuItem(ui.DropdownMenuItemProps{}) {
+						Mark as read
+					}
+					@ui.DropdownMenuSeparator(ui.PartProps{})
+					@ui.DropdownMenuItem(ui.DropdownMenuItemProps{Variant: "destructive"}) {
+						Block user
+					}
+				}
+			}
+		}
+	</div>
+}

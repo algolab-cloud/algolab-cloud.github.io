@@ -1,0 +1,139 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"context"
+	"errors"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openDataTableRights() Example {
+	return &dataTableRights{
+		table: moja.NewTableQuery(moja.TableQueryOptions{}),
+		rights: []dataTableRight{
+			{id: "see_orders", area: "orders", manager: true, cashier: true, viewer: true},
+			{id: "edit_orders", area: "orders", manager: true, cashier: true, viewer: false},
+			{id: "see_payments", area: "money", manager: true, cashier: true, viewer: false},
+			{id: "refund", area: "money", manager: true, cashier: false, viewer: false},
+		},
+	}
+}
+
+type dataTableRight struct {
+	id      string
+	area    string
+	manager bool
+	cashier bool
+	viewer  bool
+}
+
+type dataTableRights struct {
+	table  moja.TableQuery
+	rights []dataTableRight
+}
+
+func (r *dataTableRights) isOn(id, role string) bool {
+	if row := r.table.Changes()[id]; row != nil {
+		if v, ok := row[role]; ok {
+			if b, ok := v.(bool); ok {
+				return b
+			}
+		}
+	}
+	for _, item := range r.rights {
+		if item.id == id {
+			switch role {
+			case "manager":
+				return item.manager
+			case "cashier":
+				return item.cashier
+			case "viewer":
+				return item.viewer
+			}
+		}
+	}
+	return false
+}
+
+func (r *dataTableRights) handle(e *Event) {
+	switch e.Name {
+	case "edit":
+		r.table = r.table.Edit(e.Form, func(id, role, text string) (any, error) {
+			if role != "manager" && role != "cashier" && role != "viewer" {
+				return nil, errors.New("This cannot be changed.")
+			}
+			if id == "refund" && text == "true" {
+				if r.isOn("see_payments", role) {
+					return true, nil
+				}
+				return nil, errors.New("First let this role see payments.")
+			}
+			if text == "true" || text == "false" {
+				return text == "true", nil
+			}
+			return nil, errors.New("This cannot be changed.")
+		})
+	case "discard":
+		r.table = r.table.Discard()
+	case "save":
+		for i, item := range r.rights {
+			r.rights[i].manager = r.isOn(item.id, "manager")
+			r.rights[i].cashier = r.isOn(item.id, "cashier")
+			r.rights[i].viewer = r.isOn(item.id, "viewer")
+		}
+		r.table = r.table.Discard()
+	}
+}
+
+templ (r *dataTableRights) view() {
+	{{ q := r.table }}
+	<div id="example" class="w-full p-6">
+		@ui.DataTable(ui.DataTableProps[dataTableRight]{
+			ID:        "rights",
+			Label:     "Rights by role",
+			Rows:      r.rights,
+			Query:     &q,
+			RowKey:    func(rt dataTableRight) string { return rt.id },
+			GroupBy:   func(rt dataTableRight) string { return rt.area },
+			OnEdit:    moja.Post("edit"),
+			OnSave:    moja.Post("save"),
+			OnDiscard: moja.Post("discard"),
+			Group: func(g ui.DataTableGroup[dataTableRight]) templ.Component {
+				return dataTableText(dataTableRightArea(ctx, g.Key))
+			},
+			Columns: []ui.DataTableCol[dataTableRight]{
+				{Label: "Right", Cell: func(rt dataTableRight) templ.Component { return dataTableText(dataTableRightName(ctx, rt.id)) }},
+				{Label: "Manager", Key: "manager", Editable: "switch", Align: "center", Field: func(rt dataTableRight) any { return rt.manager }},
+				{Label: "Cashier", Key: "cashier", Editable: "switch", Align: "center", Field: func(rt dataTableRight) any { return rt.cashier }},
+				{Label: "Viewer", Key: "viewer", Editable: "switch", Align: "center", Field: func(rt dataTableRight) any { return rt.viewer }},
+			},
+		})
+	</div>
+}
+
+templ dataTableText(s string) {
+	{ s }
+}
+
+func dataTableRightName(ctx context.Context, id string) string {
+	switch id {
+	case "see_orders":
+		return "See orders"
+	case "edit_orders":
+		return "Change orders"
+	case "see_payments":
+		return "See payments"
+	default:
+		return "Give money back"
+	}
+}
+
+func dataTableRightArea(ctx context.Context, area string) string {
+	if area == "orders" {
+		return "Orders"
+	}
+	return "Money"
+}

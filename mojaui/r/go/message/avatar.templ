@@ -1,0 +1,40 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ messageAvatar() {
+	<div id="example" class="flex w-full max-w-md flex-col gap-6">
+		@ui.Message(ui.MessageProps{}) {
+			@ui.MessageAvatar(ui.PartProps{}) {
+				@ui.Avatar(ui.AvatarProps{}) {
+					@ui.AvatarFallback(ui.PartProps{}) {
+						CU
+					}
+				}
+			}
+			@ui.MessageContent(ui.PartProps{}) {
+				@ui.Bubble(ui.BubbleProps{Variant: "muted"}) {
+					@ui.BubbleContent(ui.BubbleContentProps{}) {
+						Is the shop open on Sunday?
+					}
+				}
+			}
+		}
+		@ui.Message(ui.MessageProps{Align: "end"}) {
+			@ui.MessageAvatar(ui.PartProps{}) {
+				@ui.Avatar(ui.AvatarProps{}) {
+					@ui.AvatarFallback(ui.PartProps{}) {
+						FD
+					}
+				}
+			}
+			@ui.MessageContent(ui.PartProps{}) {
+				@ui.Bubble(ui.BubbleProps{}) {
+					@ui.BubbleContent(ui.BubbleContentProps{}) {
+						Yes, from 10:00 to 16:00.
+					}
+				}
+			}
+		}
+	</div>
+}

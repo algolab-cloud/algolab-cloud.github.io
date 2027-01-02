@@ -1,0 +1,80 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"context"
+	"fmt"
+	"time"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openSchedulerRefused() Example { return newSchedulerRefused() }
+
+func newSchedulerRefused() *schedulerRefused {
+	return &schedulerRefused{
+		parties: []ui.SchedulerEvent{
+			{Value: "a", Label: "Asha, 4", Resource: "1", Start: schedAt(2026, 12, 29, 18, 0), End: schedAt(2026, 12, 29, 20, 0)},
+			{Value: "b", Label: "Juma, 2", Resource: "2", Start: schedAt(2026, 12, 29, 18, 30), End: schedAt(2026, 12, 29, 20, 0)},
+			{Value: "c", Label: "Neema, 6", Resource: "2", Start: schedAt(2026, 12, 29, 20, 30), End: schedAt(2026, 12, 29, 22, 30)},
+			{Value: "d", Label: "Fixed", Resource: "3", Start: schedAt(2026, 12, 29, 19, 0), End: schedAt(2026, 12, 29, 21, 0), Disabled: true, Tone: "muted"},
+		},
+	}
+}
+
+func schedDate(y, m, d int) time.Time {
+	return time.Date(y, time.Month(m), d, 0, 0, 0, 0, time.UTC)
+}
+
+func schedAt(y, m, d, hh, mm int) time.Time {
+	return time.Date(y, time.Month(m), d, hh, mm, 0, 0, time.UTC)
+}
+
+type schedulerRefused struct {
+	parties []ui.SchedulerEvent
+}
+
+func schedulerRefusedTables(ctx context.Context) []ui.SchedulerResource {
+	return []ui.SchedulerResource{
+		{Value: "1", Label: fmt.Sprintf("Table %v", 1)},
+		{Value: "2", Label: fmt.Sprintf("Table %v", 2)},
+		{Value: "3", Label: fmt.Sprintf("Table %v", 3)},
+	}
+}
+
+func (r *schedulerRefused) handle(e *Event) {
+	if e.Name == "move" && ui.SchedulerFree(r.parties, schedulerRefusedTables(e.ctx), e.Form) {
+		r.parties = ui.SchedulerMove(r.parties, e.Form)
+	}
+}
+
+templ (r *schedulerRefused) view() {
+	{{
+		parties := make([]ui.SchedulerEvent, len(r.parties))
+		for i, p := range r.parties {
+			if p.Value == "d" {
+				p.Label = p.Label
+			}
+			parties[i] = p
+		}
+	}}
+	<div id="example" class="w-full p-4">
+		@ui.Scheduler(ui.SchedulerProps{
+			ID:          "example-board",
+			Label:       "Tables tonight",
+			Resources:   schedulerRefusedTables(ctx),
+			Events:      parties,
+			Date:        schedDate(2026, 12, 29),
+			View:        "day",
+			HideNowLine: true,
+			FirstHour:   new(17),
+			LastHour:    24,
+			Step:        30,
+			NameWidth:   "7rem",
+			Variant:     "edge",
+			OnMove:      moja.Post("move"),
+		})
+	</div>
+}

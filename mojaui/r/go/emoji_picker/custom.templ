@@ -1,0 +1,49 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openEmojiPickerCustom() Example { return &emojiPickerCustom{} }
+
+type emojiPickerCustom struct {
+	chosen string
+}
+
+func (c *emojiPickerCustom) handle(e *Event) {
+	if e.Name == "chosen" {
+		if custom := e.get("custom"); custom != "" {
+			c.chosen = custom
+		} else {
+			c.chosen = e.get("emoji")
+		}
+	}
+}
+
+templ (c *emojiPickerCustom) view() {
+	<div id="example" class="flex w-full flex-col items-center gap-4">
+		@ui.EmojiPicker(ui.EmojiPickerProps{
+			Control:     ui.Control{ID: "example-picker"},
+			OnSelect:    moja.Post("chosen"),
+			Recent:      new(0),
+			CustomLabel: "Our team",
+			Custom: []ui.EmojiPickerCustom{
+				{
+					ID:    "logo",
+					Label: "Our logo",
+					Src:   "/images/logo.svg",
+					Words: []string{"mark"},
+				},
+				{
+					ID:    "balloon",
+					Label: "Day out",
+					Src:   "/images/photo.webp",
+				},
+			},
+		})
+		<p class="h-5 text-sm text-muted-foreground">{ c.chosen }</p>
+	</div>
+}

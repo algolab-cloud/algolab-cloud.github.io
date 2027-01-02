@@ -155,10 +155,166 @@ defmodule MyAppWeb.SidebarBothBasic do
 end
 ```
 
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"context"
+	"net/url"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openSidebarBothBasic() Example { return &sidebarBothBasic{day: "2026-10-16", page: "plan"} }
+
+type sidebarBothBasic struct {
+	day   string
+	page  string
+	empty bool
+}
+
+func (s *sidebarBothBasic) params(query url.Values) {
+	if p := query.Get("page"); p != "" {
+		s.page = p
+	} else {
+		s.page = "plan"
+	}
+}
+
+func (s *sidebarBothBasic) handle(e *Event) {
+	if e.Name == "day" {
+		if v := e.get("value"); v != "" {
+			s.day = v
+		}
+	}
+}
+
+templ (s *sidebarBothBasic) view() {
+	{{
+		var events []ui.SidebarBothEvent
+		if !s.empty {
+			events = sidebarBothEvents(ctx, s.day)
+		}
+	}}
+	<div id="example" class="relative h-160 w-full transform-gpu overflow-hidden rounded-xl border">
+		@ui.SidebarBoth(ui.SidebarBothProps{
+			ID:              "example-app",
+			Brand:           "Notes",
+			BrandIcon:       "file",
+			Items:           sidebarBothItems(ctx),
+			Favourites:      sidebarBothFavourites(ctx),
+			Folders:         sidebarBothFolders(ctx),
+			Current:         s.page,
+			Day:             s.day,
+			Events:          events,
+			User:            sidebarBothUser(ctx),
+			OnDay:           moja.Post("day"),
+			NoShortcut:      s.empty,
+			NoCookie:        s.empty,
+			NoPlannerCookie: s.empty,
+			AccountMenu:     sidebarBothAccountMenu(),
+			Class:           "h-full min-h-0 [&>main]:overflow-auto",
+			SidebarClass:    "absolute h-full",
+		}) {
+			<article class="max-w-prose space-y-4 text-sm leading-relaxed">
+				<h1 class="text-xl font-semibold tracking-tight">
+					Plan for October
+				</h1>
+				<p class="text-muted-foreground">
+					Written with the whole team on Monday.
+				</p>
+				<p>
+					The rains are near, so we order umbrellas and boots early this year.
+				</p>
+				<ul class="list-disc space-y-1 ps-5">
+					<li>Count the stock before the 10th.</li>
+					<li>Ask three suppliers for a price.</li>
+					<li>Paint the front of the shop.</li>
+				</ul>
+			</article>
+		}
+	</div>
+}
+
+func sidebarBothUser(ctx context.Context) *ui.SidebarUser {
+	return &ui.SidebarUser{Name: "Alex Morgan", Email: "alex@example.com"}
+}
+
+func sidebarBothEvents(ctx context.Context, day string) []ui.SidebarBothEvent {
+	if day != "2026-10-16" {
+		return nil
+	}
+	return []ui.SidebarBothEvent{
+		{Time: "09:30", Title: "Stock count", Note: "Main store"},
+		{Time: "12:00", Title: "Lunch with a supplier"},
+		{Time: "15:15", Title: "Delivery", Note: "Two boxes of boots"},
+	}
+}
+
+func sidebarBothItems(ctx context.Context) []ui.SidebarNavItem {
+	return []ui.SidebarNavItem{
+		{ID: "today", Label: "Today", Icon: "house", Patch: "?page=today"},
+		{ID: "inbox", Label: "Inbox", Icon: "inbox", Patch: "?page=inbox", Count: "4"},
+		{ID: "assistant", Label: "Assistant", Icon: "sparkles", Patch: "?page=assistant"},
+	}
+}
+
+func sidebarBothFavourites(ctx context.Context) []ui.SidebarNavItem {
+	return []ui.SidebarNavItem{
+		{ID: "plan", Label: "Plan for October", Icon: "file", Patch: "?page=plan"},
+		{ID: "prices", Label: "Price list", Icon: "file", Patch: "?page=prices"},
+		{ID: "contacts", Label: "Suppliers", Icon: "contact", Patch: "?page=contacts"},
+	}
+}
+
+func sidebarBothFolders(ctx context.Context) []ui.SidebarNavItem {
+	return []ui.SidebarNavItem{
+		{
+			ID:    "team",
+			Label: "Team",
+			Icon:  "folder",
+			Children: []ui.SidebarNavItem{
+				{ID: "rota", Label: "Rota", Patch: "?page=rota"},
+				{ID: "meetings", Label: "Meetings", Patch: "?page=meetings"},
+			},
+		},
+		{
+			ID:    "shop",
+			Label: "Main shop",
+			Icon:  "folder",
+			Children: []ui.SidebarNavItem{
+				{ID: "repairs", Label: "Repairs", Patch: "?page=repairs"},
+				{ID: "window", Label: "The window", Patch: "?page=window"},
+			},
+		},
+	}
+}
+
+templ sidebarBothAccountMenu() {
+	@ui.DropdownMenuItem(ui.DropdownMenuItemProps{Patch: "?page=settings"}) {
+		@ui.Icon(ui.IconProps{Name: "settings"})
+		Settings
+	}
+	@ui.DropdownMenuItem(ui.DropdownMenuItemProps{}) {
+		@ui.Icon(ui.IconProps{Name: "log-out"})
+		Sign out
+	}
+}
+```
+
 ## Installation
 
 ```bash
 mix moja_ui.add sidebar_both
+```
+
+Go:
+
+```bash
+go get github.com/algolab-cloud/mojaui/go@main
 ```
 
 ## Examples
@@ -302,6 +458,158 @@ defmodule MyAppWeb.SidebarBothEmpty do
 end
 ```
 
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"context"
+	"net/url"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openSidebarBothEmpty() Example {
+	return &sidebarBothBasic{day: "2026-10-16", page: "plan", empty: true}
+}
+
+type sidebarBothBasic struct {
+	day   string
+	page  string
+	empty bool
+}
+
+func (s *sidebarBothBasic) params(query url.Values) {
+	if p := query.Get("page"); p != "" {
+		s.page = p
+	} else {
+		s.page = "plan"
+	}
+}
+
+func (s *sidebarBothBasic) handle(e *Event) {
+	if e.Name == "day" {
+		if v := e.get("value"); v != "" {
+			s.day = v
+		}
+	}
+}
+
+templ (s *sidebarBothBasic) view() {
+	{{
+		var events []ui.SidebarBothEvent
+		if !s.empty {
+			events = sidebarBothEvents(ctx, s.day)
+		}
+	}}
+	<div id="example" class="relative h-160 w-full transform-gpu overflow-hidden rounded-xl border">
+		@ui.SidebarBoth(ui.SidebarBothProps{
+			ID:              "example-app",
+			Brand:           "Notes",
+			BrandIcon:       "file",
+			Items:           sidebarBothItems(ctx),
+			Favourites:      sidebarBothFavourites(ctx),
+			Folders:         sidebarBothFolders(ctx),
+			Current:         s.page,
+			Day:             s.day,
+			Events:          events,
+			User:            sidebarBothUser(ctx),
+			OnDay:           moja.Post("day"),
+			NoShortcut:      s.empty,
+			NoCookie:        s.empty,
+			NoPlannerCookie: s.empty,
+			AccountMenu:     sidebarBothAccountMenu(),
+			Class:           "h-full min-h-0 [&>main]:overflow-auto",
+			SidebarClass:    "absolute h-full",
+		}) {
+			<article class="max-w-prose space-y-4 text-sm leading-relaxed">
+				<h1 class="text-xl font-semibold tracking-tight">
+					Plan for October
+				</h1>
+				<p class="text-muted-foreground">
+					Written with the whole team on Monday.
+				</p>
+				<p>
+					The rains are near, so we order umbrellas and boots early this year.
+				</p>
+				<ul class="list-disc space-y-1 ps-5">
+					<li>Count the stock before the 10th.</li>
+					<li>Ask three suppliers for a price.</li>
+					<li>Paint the front of the shop.</li>
+				</ul>
+			</article>
+		}
+	</div>
+}
+
+func sidebarBothUser(ctx context.Context) *ui.SidebarUser {
+	return &ui.SidebarUser{Name: "Alex Morgan", Email: "alex@example.com"}
+}
+
+func sidebarBothEvents(ctx context.Context, day string) []ui.SidebarBothEvent {
+	if day != "2026-10-16" {
+		return nil
+	}
+	return []ui.SidebarBothEvent{
+		{Time: "09:30", Title: "Stock count", Note: "Main store"},
+		{Time: "12:00", Title: "Lunch with a supplier"},
+		{Time: "15:15", Title: "Delivery", Note: "Two boxes of boots"},
+	}
+}
+
+func sidebarBothItems(ctx context.Context) []ui.SidebarNavItem {
+	return []ui.SidebarNavItem{
+		{ID: "today", Label: "Today", Icon: "house", Patch: "?page=today"},
+		{ID: "inbox", Label: "Inbox", Icon: "inbox", Patch: "?page=inbox", Count: "4"},
+		{ID: "assistant", Label: "Assistant", Icon: "sparkles", Patch: "?page=assistant"},
+	}
+}
+
+func sidebarBothFavourites(ctx context.Context) []ui.SidebarNavItem {
+	return []ui.SidebarNavItem{
+		{ID: "plan", Label: "Plan for October", Icon: "file", Patch: "?page=plan"},
+		{ID: "prices", Label: "Price list", Icon: "file", Patch: "?page=prices"},
+		{ID: "contacts", Label: "Suppliers", Icon: "contact", Patch: "?page=contacts"},
+	}
+}
+
+func sidebarBothFolders(ctx context.Context) []ui.SidebarNavItem {
+	return []ui.SidebarNavItem{
+		{
+			ID:    "team",
+			Label: "Team",
+			Icon:  "folder",
+			Children: []ui.SidebarNavItem{
+				{ID: "rota", Label: "Rota", Patch: "?page=rota"},
+				{ID: "meetings", Label: "Meetings", Patch: "?page=meetings"},
+			},
+		},
+		{
+			ID:    "shop",
+			Label: "Main shop",
+			Icon:  "folder",
+			Children: []ui.SidebarNavItem{
+				{ID: "repairs", Label: "Repairs", Patch: "?page=repairs"},
+				{ID: "window", Label: "The window", Patch: "?page=window"},
+			},
+		},
+	}
+}
+
+templ sidebarBothAccountMenu() {
+	@ui.DropdownMenuItem(ui.DropdownMenuItemProps{Patch: "?page=settings"}) {
+		@ui.Icon(ui.IconProps{Name: "settings"})
+		Settings
+	}
+	@ui.DropdownMenuItem(ui.DropdownMenuItemProps{}) {
+		@ui.Icon(ui.IconProps{Name: "log-out"})
+		Sign out
+	}
+}
+```
+
 ### While both sides load
 
 ```elixir
@@ -363,6 +671,80 @@ defmodule MyAppWeb.SidebarBothLoading do
 end
 ```
 
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"context"
+	"net/url"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openSidebarBothLoading() Example { return &sidebarBothLoading{day: "2026-10-16", page: "plan"} }
+
+type sidebarBothLoading struct {
+	day  string
+	page string
+}
+
+func (s *sidebarBothLoading) params(query url.Values) {
+	if p := query.Get("page"); p != "" {
+		s.page = p
+	} else {
+		s.page = "plan"
+	}
+}
+
+templ (s *sidebarBothLoading) view() {
+	<div id="example" class="relative h-160 w-full transform-gpu overflow-hidden rounded-xl border">
+		@ui.SidebarBoth(ui.SidebarBothProps{
+			ID:              "example-app",
+			Brand:           "Notes",
+			BrandIcon:       "file",
+			Current:         s.page,
+			Day:             s.day,
+			User:            sidebarBothUser(ctx),
+			Loading:         true,
+			Breadcrumb:      []ui.PagePathItem{{Label: "Notes"}},
+			NoShortcut:      true,
+			NoCookie:        true,
+			NoPlannerCookie: true,
+			AccountMenu:     sidebarBothAccountMenu(),
+			Class:           "h-full min-h-0 [&>main]:overflow-auto",
+			SidebarClass:    "absolute h-full",
+		}) {
+			<div aria-hidden="true" class="grid gap-6">
+				@ui.Skeleton(ui.SkeletonProps{Class: "h-7 w-40"})
+				<div class="grid gap-6 md:grid-cols-3">
+					for range 3 {
+						@ui.Skeleton(ui.SkeletonProps{Class: "h-16"})
+					}
+				</div>
+				@ui.Skeleton(ui.SkeletonProps{Class: "h-64"})
+			</div>
+		}
+	</div>
+}
+
+func sidebarBothUser(ctx context.Context) *ui.SidebarUser {
+	return &ui.SidebarUser{Name: "Alex Morgan", Email: "alex@example.com"}
+}
+
+templ sidebarBothAccountMenu() {
+	@ui.DropdownMenuItem(ui.DropdownMenuItemProps{Patch: "?page=settings"}) {
+		@ui.Icon(ui.IconProps{Name: "settings"})
+		Settings
+	}
+	@ui.DropdownMenuItem(ui.DropdownMenuItemProps{}) {
+		@ui.Icon(ui.IconProps{Name: "log-out"})
+		Sign out
+	}
+}
+```
+
 ## About
 
 A block. The frame is `sidebar_simple`'s. At the start side stand the main
@@ -420,6 +802,104 @@ the day as `value`; the host changes `day` and `events`.
 | `actions` |  | Buttons at the end of the header. |
 | `inner_block` (Required) |  | The page. |
 | `planner_foot` |  | Under the day's events, such as a button to add one. `:let` gives `%{mobile, suffix}`. |
+
+## API Reference (Go)
+
+### `ui.SidebarBoth`
+
+`SidebarBoth(p SidebarBothProps)`
+
+SidebarBoth renders a page with a start menu sidebar and an end day-planner sidebar.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `ID` | `string` | Part ids are derived from it. The sidebar is `<id>-sidebar`. |
+| `Items` | `[]SidebarNavItem` |  |
+| `Current` | `string` | The `id` of the item of the page being shown. |
+| `Favourites` | `[]SidebarNavItem` | Items under a heading of their own. |
+| `FavouritesTitle` | `string` | Defaults to "Favourites". |
+| `Folders` | `[]SidebarNavItem` |  |
+| `FoldersTitle` | `string` | Defaults to "Folders". |
+| `Day` | `string` | Day is required, as an ISO date ("2026-10-16"). |
+| `OnDay` | `moja.JS` | What is done then, such as `moja.Post("/save")`. |
+| `Events` | `[]SidebarBothEvent` |  |
+| `PlannerTitle` | `string` | The second sidebar's name. Defaults to "Planner". |
+| `PlannerCollapsed` | `bool` |  |
+| `OnPlannerOpenChange` | `moja.JS` | What is done then, such as `moja.Post("/save")`. |
+| `PlannerCookie` | `string` | PlannerCookie defaults to "sidebar_planner_state". |
+| `NoPlannerCookie` | `bool` |  |
+| `Loading` | `bool` | Placeholders in both sidebars. |
+| `Brand` | `string` | The name at the top of the sidebar. |
+| `BrandNote` | `string` | A small line under `brand`. |
+| `BrandIcon` | `string` | The icon beside `brand`. |
+| `User` | `*SidebarUser` |  |
+| `Breadcrumb` | `[]PagePathItem` |  |
+| `Collapsed` | `bool` |  |
+| `OnOpenChange` | `moja.JS` | What is done then, such as `moja.Post("/save")`. |
+| `Cookie` | `string` |  |
+| `NoCookie` | `bool` |  |
+| `Shortcut` | `string` |  |
+| `NoShortcut` | `bool` |  |
+| `Label` | `string` | The navigation's name. Defaults to "Main menu". |
+| `SidebarClass` | `string` | Merged onto the sidebar's container. |
+| `AccountMenu` | `templ.Component` |  |
+| `Actions` | `templ.Component` | Buttons at the end of the header. |
+| `PlannerFoot` | `func(SidebarContext) templ.Component` |  |
+| `Class` | `string` | Merged into the classes of the whole block. |
+| `Attrs` | `templ.Attributes` | More attributes of the element, such as `hx-get`. |
+
+### `ui.SidebarNavItem`
+
+SidebarNavItem is one item in a sidebar navigation menu.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `ID` | `string` | The id of the element. |
+| `Label` | `string` |  |
+| `Icon` | `string` |  |
+| `Href` | `string` | Where it leads. |
+| `Patch` | `string` |  |
+| `Count` | `string` |  |
+| `Open` | `bool` |  |
+| `Children` | `[]SidebarNavItem` |  |
+
+### `ui.SidebarBothEvent`
+
+SidebarBothEvent is one scheduled item shown in the planner sidebar.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `Time` | `string` |  |
+| `Title` | `string` |  |
+| `Note` | `string` |  |
+
+### `ui.SidebarUser`
+
+SidebarUser is the signed-in person shown in the account menu.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `Name` | `string` |  |
+| `Email` | `string` |  |
+
+### `ui.PagePathItem`
+
+PagePathItem is one level in the header breadcrumb path.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `Label` | `string` |  |
+| `Href` | `string` | Where it leads. |
+| `Patch` | `string` |  |
+
+### `ui.SidebarContext`
+
+SidebarContext is passed to SidebarProps.Content so desktop and mobile copies can build distinct element ids with Suffix ("" on desktop, "-mobile" in the sheet).
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `Mobile` | `bool` |  |
+| `Suffix` | `string` |  |
 
 ## Keyboard
 

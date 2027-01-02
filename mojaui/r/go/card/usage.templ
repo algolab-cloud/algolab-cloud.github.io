@@ -1,0 +1,43 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ cardUsage() {
+	<div id="example" class="flex w-full justify-center p-6">
+		@ui.Card(ui.CardProps{Variant: "frame", Class: "w-full max-w-md"}) {
+			@ui.CardHeader(ui.PartProps{Class: "flex items-center justify-between"}) {
+				@ui.CardTitle(ui.CardTitleProps{}) {
+					Three days left this month
+				}
+				@ui.CardAction(ui.PartProps{}) {
+					@ui.Button(ui.ButtonProps{Variant: "outline", Size: "sm"}) {
+						Change plan
+					}
+				}
+			}
+			@ui.CardContent(ui.PartProps{Class: "grid gap-4"}) {
+				<div class="grid gap-2">
+					<div class="flex items-baseline justify-between gap-4">
+						<span class="text-sm text-muted-foreground">Messages sent</span>
+						<span class="font-semibold tabular-nums">9,040 / 10,000</span>
+					</div>
+					@ui.Progress(ui.ProgressProps{Value: new(90.4), Label: "Messages sent"})
+				</div>
+				<dl class="grid gap-2 border-t pt-4 text-sm">
+					<div class="flex justify-between gap-4">
+						<dt class="text-muted-foreground">Reminders</dt>
+						<dd class="tabular-nums">5,210</dd>
+					</div>
+					<div class="flex justify-between gap-4">
+						<dt class="text-muted-foreground">Receipts</dt>
+						<dd class="tabular-nums">2,730</dd>
+					</div>
+					<div class="flex justify-between gap-4">
+						<dt class="text-muted-foreground">Replies</dt>
+						<dd class="tabular-nums">1,100</dd>
+					</div>
+				</dl>
+			}
+		}
+	</div>
+}

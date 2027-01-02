@@ -1,0 +1,66 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"context"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openTreeLooks() Example { return &treeLooks{folder: "letters", open: []string{"office"}} }
+
+type treeLooks struct {
+	folder string
+	open   []string
+}
+
+func (t *treeLooks) handle(e *Event) {
+	switch e.Name {
+	case "pick":
+		t.folder = e.get("value")
+	case "open":
+		t.open = e.all("open")
+	}
+}
+
+templ (t *treeLooks) view() {
+	<div id="example" class="w-full max-w-xs">
+		@ui.Tree(ui.TreeProps{
+			Control:      ui.Control{ID: "tree-looks", Value: t.folder},
+			Label:        "Folders",
+			Items:        treeLooksItems(ctx),
+			Open:         t.open,
+			Guides:       true,
+			Size:         "sm",
+			Animate:      true,
+			OnChange:     moja.Post("pick"),
+			OnOpenChange: moja.Post("open"),
+		})
+	</div>
+}
+
+func treeLooksItems(ctx context.Context) []ui.TreeItem {
+	return []ui.TreeItem{
+		{
+			Value: "office",
+			Label: "Office",
+			Icon:  "folder",
+			Children: []ui.TreeItem{
+				{Value: "letters", Label: "Letters", Icon: "file"},
+				{Value: "invoices", Label: "Invoices", Icon: "file"},
+				{
+					Value: "staff",
+					Label: "Staff",
+					Icon:  "folder",
+					Children: []ui.TreeItem{
+						{Value: "leave", Label: "Leave requests", Icon: "file"},
+						{Value: "contracts", Label: "Contracts", Icon: "file"},
+					},
+				},
+			},
+		},
+		{Value: "archive", Label: "Old files", Icon: "file"},
+	}
+}

@@ -33,10 +33,59 @@ defmodule MyAppWeb.FilterChipBasic do
 end
 ```
 
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openFilterChipBasic() Example { return &filterChipBasic{} }
+
+type filterChipBasic struct{ status string }
+
+func (f *filterChipBasic) handle(e *Event) {
+	if e.Name == "toggle" {
+		if f.status != "" {
+			f.status = ""
+		} else {
+			f.status = "Paid"
+		}
+	}
+}
+
+templ (f *filterChipBasic) view() {
+	{{ value := "" }}
+	if f.status != "" {
+		{{ value = "Paid" }}
+	}
+	<div id="example" class="flex flex-wrap items-center gap-2 p-6">
+		@ui.FilterChip(ui.FilterChipProps{
+			ID:     "chip-status",
+			Label:  "Status",
+			Value:  value,
+			Active: f.status != "",
+			Attrs:  moja.OnClick(moja.Post("toggle")),
+		})
+		@ui.FilterChip(ui.FilterChipProps{ID: "chip-date", Label: "Date range"})
+		@ui.FilterChip(ui.FilterChipProps{ID: "chip-off", Label: "Disabled", Disabled: true})
+	</div>
+}
+```
+
 ## Installation
 
 ```bash
 mix moja_ui.add filter_chip
+```
+
+Go:
+
+```bash
+go get github.com/algolab-cloud/mojaui/go@main
 ```
 
 ## Usage
@@ -94,6 +143,52 @@ defmodule MyAppWeb.FilterChipToggles do
 end
 ```
 
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openFilterChipToggles() Example { return &filterChipToggles{on: map[string]bool{"missed": true}} }
+
+type filterChipToggles struct{ on map[string]bool }
+
+func (f *filterChipToggles) handle(e *Event) {
+	if e.Name == "toggle" {
+		key := e.get("key")
+		if f.on[key] {
+			delete(f.on, key)
+		} else if key != "" {
+			f.on[key] = true
+		}
+	}
+}
+
+templ (f *filterChipToggles) view() {
+	{{
+		items := []struct{ key, label string }{
+			{"missed", "Missed"},
+			{"mine", "Mine"},
+			{"today", "Today"},
+		}
+	}}
+	<div id="example" class="flex flex-wrap items-center gap-2 p-6">
+		for _, item := range items {
+			@ui.FilterChip(ui.FilterChipProps{
+				ID:     "chip-toggle-" + item.key,
+				Label:  item.label,
+				Active: f.on[item.key],
+				Attrs:  moja.Attrs(moja.OnClick(moja.Post("toggle")), templ.Attributes{"phx-value-key": item.key}),
+			})
+		}
+	</div>
+}
+```
+
 ### Filters in force
 
 The filters in force, each with a way to remove it.
@@ -123,6 +218,27 @@ defmodule MyAppWeb.FilterChipActiveFilters do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ filterChipActiveFilters() {
+	<div id="example" class="p-6">
+		@ui.ActiveFilters(ui.ActiveFiltersProps{
+			ID:        "active-filters",
+			Count:     new(42),
+			Noun:      "calls",
+			ClearPath: "?",
+			Filters: []ui.ActiveFilter{
+				{Label: "Status", Value: "Missed", Path: "?status=missed"},
+				{Label: "Phone line", Value: "Sales", Path: "?line=sales"},
+			},
+		})
+	</div>
+}
+```
+
 ### Right to left
 
 Chips run from the right.
@@ -147,6 +263,24 @@ defmodule MyAppWeb.FilterChipRtl do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ filterChipRtl() {
+	<div id="example" dir="rtl" class="flex flex-wrap items-center gap-2 p-6">
+		@ui.FilterChip(ui.FilterChipProps{
+			ID:     "chip-rtl-status",
+			Label:  "Status",
+			Value:  "Paid",
+			Active: true,
+		})
+		@ui.FilterChip(ui.FilterChipProps{ID: "chip-rtl-branch", Label: "Branch"})
+	</div>
+}
 ```
 
 ## About
@@ -191,6 +325,50 @@ is set and no `count` is given.
 | `noun` | `string` | `nil` | What is counted. Defaults to the translated "results". |
 | `class` | `any` | `nil` |  |
 | `rest` | `global` | `—` |  |
+
+## API Reference (Go)
+
+### `ui.FilterChip`
+
+`FilterChip(p FilterChipProps)`
+
+FilterChip renders one filter as a button.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `ID` | `string` | The id of the element. |
+| `Label` | `string` | The filter's name. |
+| `Value` | `string` | The chosen value, shown after the label. |
+| `Active` | `bool` | A filter is set: the selected look. |
+| `Disabled` | `bool` | Whether it is switched off. |
+| `Class` | `string` | More classes. They win over its own. |
+| `Attrs` | `templ.Attributes` | More attributes of the element, such as `hx-get`. |
+
+### `ui.ActiveFilters`
+
+`ActiveFilters(p ActiveFiltersProps)`
+
+ActiveFilters renders the filters in force, or nothing when Filters is empty and Count is nil.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `ID` | `string` | The id of the element. |
+| `Filters` | `[]ActiveFilter` |  |
+| `ClearPath` | `string` |  |
+| `Count` | `*int` | The number of results. |
+| `Noun` | `string` | Noun is what is counted; defaults to translated "results". |
+| `Class` | `string` | More classes. They win over its own. |
+| `Attrs` | `templ.Attributes` | More attributes of the element, such as `hx-get`. |
+
+### `ui.ActiveFilter`
+
+ActiveFilter is one active filter chip in ActiveFilters.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `Label` | `string` |  |
+| `Value` | `string` |  |
+| `Path` | `string` |  |
 
 ## Keyboard
 

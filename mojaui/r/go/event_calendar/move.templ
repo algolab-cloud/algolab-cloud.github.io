@@ -1,0 +1,99 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"context"
+	"time"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openEventCalendarMove() Example {
+	return &eventCalendarMove{date: ecDay(2027, 3, 10), shown: "week"}
+}
+
+func ecDay(y int, m time.Month, d int) time.Time {
+	return time.Date(y, m, d, 0, 0, 0, 0, time.UTC)
+}
+
+type eventCalendarMove struct {
+	events []ui.EventCalendarEvent
+	date   time.Time
+	shown  string
+}
+
+func (m *eventCalendarMove) handle(e *Event) {
+	if m.events == nil {
+		m.events = ecSharedEvents(e.ctx)
+	}
+	switch e.Name {
+	case "show":
+		m.date = ecParseDateOr(e.get("date"), m.date)
+		if v := e.get("view"); v != "" {
+			m.shown = v
+		}
+	case "move":
+		m.events = ui.EventCalendarMove(m.events, e.Form, false)
+	}
+}
+
+func (m *eventCalendarMove) view() templ.Component { return eventCalendarMoveView(m) }
+
+func ecDT(y int, m time.Month, d, hh, mm int) time.Time {
+	return time.Date(y, m, d, hh, mm, 0, 0, time.UTC)
+}
+
+func ecParseDateOr(s string, fallback time.Time) time.Time {
+	if len(s) >= 10 {
+		if t, err := time.Parse("2006-01-02", s[:10]); err == nil {
+			return t
+		}
+	}
+	return fallback
+}
+
+func ecSharedEvents(ctx context.Context) []ui.EventCalendarEvent {
+	return []ui.EventCalendarEvent{
+		{Value: "fair", Label: "Farm fair", Category: "field", Start: ecDay(2027, 3, 9), End: ecDay(2027, 3, 11), AllDay: true, Note: "Show ground"},
+		{Value: "leave", Label: "One of us on leave", Category: "away", Start: ecDay(2027, 3, 12), End: ecDay(2027, 3, 16), AllDay: true},
+		{Value: "standup", Label: "Morning meeting", Category: "office", Start: ecDT(2027, 3, 10, 8, 30), End: ecDT(2027, 3, 10, 9, 0)},
+		{Value: "visit", Label: "Visit the north farm", Category: "field", Start: ecDT(2027, 3, 10, 9, 30), End: ecDT(2027, 3, 10, 12, 0), Note: "Two hours by road"},
+		{Value: "call", Label: "Call the bank", Category: "office", Start: ecDT(2027, 3, 10, 10, 0), End: ecDT(2027, 3, 10, 11, 0)},
+		{Value: "stock", Label: "Count the stock", Category: "office", Start: ecDT(2027, 3, 10, 10, 30), End: ecDT(2027, 3, 10, 13, 0)},
+		{Value: "pay", Label: "Pay day", Category: "office", Start: ecDay(2027, 3, 8), AllDay: true},
+		{Value: "order", Label: "Order the seed", Category: "office", Start: ecDT(2027, 3, 8, 10, 0), End: ecDT(2027, 3, 8, 11, 30)},
+		{Value: "training", Label: "Training", Category: "field", Start: ecDT(2027, 3, 12, 9, 0), End: ecDT(2027, 3, 12, 12, 0)},
+		{Value: "delivery", Label: "Seed delivery", Category: "field", Start: ecDT(2027, 3, 23, 7, 0), End: ecDT(2027, 3, 23, 8, 0)},
+	}
+}
+
+func ecSharedCategories(ctx context.Context) []ui.EventCalendarCategory {
+	return []ui.EventCalendarCategory{
+		{Value: "office", Label: "Office", Tone: "chart-1"},
+		{Value: "field", Label: "In the field", Tone: "chart-3"},
+		{Value: "away", Label: "Away", Tone: "chart-2"},
+	}
+}
+
+templ eventCalendarMoveView(m *eventCalendarMove) {
+	{{
+		if m.events == nil {
+			m.events = ecSharedEvents(ctx)
+		}
+	}}
+	<div id="example" class="w-full">
+		@ui.EventCalendar(ui.EventCalendarProps{
+			ID:         "diary-move",
+			Label:      "Diary",
+			Events:     m.events,
+			Date:       m.date,
+			View:       m.shown,
+			Now:        ecDT(2027, 3, 10, 11, 45),
+			OnNavigate: moja.Post("show"),
+			Categories: ecSharedCategories(ctx),
+			OnMove:     moja.Post("move"),
+		})
+	</div>
+}

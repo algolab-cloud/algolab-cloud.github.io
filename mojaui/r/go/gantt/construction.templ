@@ -1,0 +1,108 @@
+package main
+
+import (
+	"context"
+	"strconv"
+	"time"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+templ ganttConstruction() {
+	<div id="example" class="w-full">
+		@ui.Gantt(ui.GanttProps{
+			ID:       "gantt-construction",
+			Label:    "A school kitchen",
+			Tasks:    ganttConstructionTasks(ctx),
+			Scale:    "month",
+			Size:     "lg",
+			Today:    ganttDate(2026, 8, 19),
+			ScrollTo: "start",
+			Baseline: true,
+			Class:    "max-h-[30rem]",
+			Cols: []ui.GanttCol{
+				{Label: "Who", Width: "5rem", Render: ganttConstructionWho},
+				{Label: "Done", Width: "4rem", Class: "text-end", Render: ganttConstructionDone},
+			},
+		})
+	</div>
+}
+
+func ganttDate(y int, m time.Month, d int) time.Time {
+	return time.Date(y, m, d, 0, 0, 0, 0, time.UTC)
+}
+
+func ganttConstructionTasks(ctx context.Context) []ui.GanttTask {
+	teamA := "Team A"
+	teamB := "Team B"
+	teamC := "Team C"
+	return []ui.GanttTask{
+		{
+			ID: "ground", Label: "Ground", Extra: "",
+			Children: []ui.GanttTask{
+				{
+					ID: "clear", Label: "Clear the site",
+					Start: ganttDate(2026, 5, 4), End: ganttDate(2026, 5, 22),
+					Planned:  [2]time.Time{ganttDate(2026, 5, 4), ganttDate(2026, 5, 22)},
+					Progress: new(100), Extra: teamA,
+				},
+				{
+					ID: "footing", Label: "Foundations",
+					Start: ganttDate(2026, 5, 25), End: ganttDate(2026, 7, 10),
+					Planned:  [2]time.Time{ganttDate(2026, 5, 25), ganttDate(2026, 6, 26)},
+					Progress: new(100), After: []string{"clear"}, Extra: teamA,
+				},
+			},
+		},
+		{
+			ID: "shell", Label: "Building", Extra: "",
+			Children: []ui.GanttTask{
+				{
+					ID: "walls", Label: "Walls",
+					Start: ganttDate(2026, 7, 13), End: ganttDate(2026, 9, 11),
+					Planned:  [2]time.Time{ganttDate(2026, 6, 29), ganttDate(2026, 8, 28)},
+					Progress: new(70), After: []string{"footing"}, Tone: "chart-2", Extra: teamB,
+				},
+				{
+					ID: "roof", Label: "Roof",
+					Start: ganttDate(2026, 9, 14), End: ganttDate(2026, 10, 9),
+					Planned:  [2]time.Time{ganttDate(2026, 8, 31), ganttDate(2026, 10, 9)},
+					Progress: new(0), After: []string{"walls"}, Tone: "chart-2", Extra: teamB,
+				},
+				{
+					ID: "dry", Label: "Roof closed",
+					Start: ganttDate(2026, 10, 12), Milestone: true,
+					After: []string{"roof"}, Tone: "chart-2", Extra: "",
+				},
+			},
+		},
+		{
+			ID: "inside", Label: "Inside", Extra: "",
+			Children: []ui.GanttTask{
+				{
+					ID: "pipes", Label: "Water and power",
+					Start: ganttDate(2026, 10, 13), End: ganttDate(2026, 11, 20),
+					Planned: [2]time.Time{ganttDate(2026, 10, 12), ganttDate(2026, 11, 20)},
+					After:   []string{"dry"}, Tone: "chart-3", Extra: teamC,
+				},
+				{
+					ID: "floors", Label: "Floors and paint",
+					Start: ganttDate(2026, 11, 23), End: ganttDate(2026, 12, 18),
+					Planned: [2]time.Time{ganttDate(2026, 11, 23), ganttDate(2026, 12, 18)},
+					After:   []string{"pipes"}, Tentative: true, Tone: "chart-3", Extra: teamC,
+				},
+			},
+		},
+	}
+}
+
+templ ganttConstructionWho(row ui.GanttItem) {
+	{{ who, _ := row.Task.Extra.(string) }}
+	{ who }
+}
+
+templ ganttConstructionDone(row ui.GanttItem) {
+	if row.Progress != nil {
+		{ strconv.Itoa(*row.Progress) + "%" }
+	}
+}

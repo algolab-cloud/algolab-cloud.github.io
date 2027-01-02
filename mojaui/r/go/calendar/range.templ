@@ -1,0 +1,59 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"strconv"
+	"time"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openCalendarRange() Example {
+	return &calendarRange{value: []string{"2026-10-12", "2026-11-06"}}
+}
+
+type calendarRange struct {
+	value []string
+	count int
+}
+
+func (c *calendarRange) tick(n int) { c.count = n }
+
+func (c *calendarRange) handle(e *Event) {
+	if e.Name == "changed" {
+		c.value = e.all("value")
+	}
+}
+
+templ (c *calendarRange) view() {
+	<div id="example" class="flex flex-col items-center gap-4 p-6">
+		@ui.Calendar(ui.CalendarProps{
+			ID:       "calendar-range",
+			Mode:     "range",
+			Months:   2,
+			Values:   c.value,
+			OnChange: moja.Post("changed"),
+			Class:    "rounded-md border shadow-sm",
+		})
+		<p class="text-sm text-muted-foreground" data-tick={ strconv.Itoa(c.count) }>
+			Nights:
+			<span id="calendar-range-value" class="font-medium text-foreground tabular-nums">
+				{ strconv.Itoa(calendarNights(c.value)) }
+			</span>
+		</p>
+	</div>
+}
+
+func calendarNights(value []string) int {
+	if len(value) != 2 {
+		return 0
+	}
+	from, err1 := time.Parse("2006-01-02", value[0])
+	to, err2 := time.Parse("2006-01-02", value[1])
+	if err1 != nil || err2 != nil {
+		return 0
+	}
+	return int(to.Sub(from).Hours() / 24)
+}

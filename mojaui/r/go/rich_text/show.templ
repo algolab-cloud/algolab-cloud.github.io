@@ -1,0 +1,91 @@
+package main
+
+import (
+	"context"
+	"encoding/json"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+templ richTextShow() {
+	<article id="example" class="w-full max-w-lg">
+		@ui.RichTextContent(ui.RichTextContentProps{Value: richTextShowBody(ctx)})
+	</article>
+}
+
+func richTextDoc(doc map[string]any) moja.RichText {
+	b, _ := json.Marshal(doc)
+	return moja.ReadRichText(string(b))
+}
+
+func richTextShowBody(ctx context.Context) moja.RichText {
+	para := func(words string) map[string]any {
+		return map[string]any{
+			"type":    "paragraph",
+			"content": []any{map[string]any{"type": "text", "text": words}},
+		}
+	}
+	cell := func(kind, words string) map[string]any {
+		return map[string]any{"type": kind, "content": []any{para(words)}}
+	}
+	return richTextDoc(map[string]any{
+		"type": "doc",
+		"content": []any{
+			map[string]any{
+				"type":    "heading",
+				"attrs":   map[string]any{"level": 2},
+				"content": []any{map[string]any{"type": "text", "text": "Delivery"}},
+			},
+			map[string]any{
+				"type": "paragraph",
+				"content": []any{
+					map[string]any{"type": "text", "text": "The lorry leaves at noon." + " "},
+					map[string]any{
+						"type":  "text",
+						"text":  "Load it before.",
+						"marks": []any{map[string]any{"type": "highlight"}},
+					},
+				},
+			},
+			map[string]any{
+				"type": "orderedList",
+				"content": []any{
+					map[string]any{"type": "listItem", "content": []any{para("Check the list")}},
+					map[string]any{"type": "listItem", "content": []any{para("Weigh the sacks")}},
+					map[string]any{"type": "listItem", "content": []any{para("Close the doors")}},
+				},
+			},
+			map[string]any{
+				"type":    "blockquote",
+				"content": []any{para("A sack that is open does not travel.")},
+			},
+			map[string]any{
+				"type": "table",
+				"content": []any{
+					map[string]any{
+						"type": "tableRow",
+						"content": []any{
+							cell("tableHeader", "Item"),
+							cell("tableHeader", "Quantity"),
+						},
+					},
+					map[string]any{
+						"type": "tableRow",
+						"content": []any{
+							cell("tableCell", "Rice"),
+							cell("tableCell", "24"),
+						},
+					},
+					map[string]any{
+						"type": "tableRow",
+						"content": []any{
+							cell("tableCell", "Beans"),
+							cell("tableCell", "12"),
+						},
+					},
+				},
+			},
+		},
+	})
+}

@@ -1,0 +1,43 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ dropdownMenuAvatar() {
+	<div id="example" class="flex justify-center p-6">
+		@ui.DropdownMenu(ui.DropdownMenuProps{ID: "menu-avatar"}) {
+			@ui.DropdownMenuTrigger(ui.DropdownMenuTriggerProps{}) {
+				@ui.Button(ui.ButtonProps{
+					Variant: "ghost",
+					Size:    "icon",
+					Class:   "rounded-full",
+					Label:   "AJ · " + "Open account menu",
+				}) {
+					@ui.Avatar(ui.AvatarProps{}) {
+						@ui.AvatarFallback(ui.PartProps{}) {
+							AJ
+						}
+					}
+				}
+			}
+			@ui.DropdownMenuContent(ui.DropdownMenuContentProps{Align: "start", Class: "w-52"}) {
+				@ui.DropdownMenuLabel(ui.DropdownMenuLabelProps{}) {
+					Amina Juma
+				}
+				@ui.DropdownMenuSeparator(ui.PartProps{})
+				@ui.DropdownMenuItem(ui.DropdownMenuItemProps{}) {
+					@ui.Icon(ui.IconProps{Name: "user"})
+					Profile
+				}
+				@ui.DropdownMenuItem(ui.DropdownMenuItemProps{}) {
+					@ui.Icon(ui.IconProps{Name: "bell"})
+					Notifications
+				}
+				@ui.DropdownMenuSeparator(ui.PartProps{})
+				@ui.DropdownMenuItem(ui.DropdownMenuItemProps{}) {
+					@ui.Icon(ui.IconProps{Name: "log-out"})
+					Sign out
+				}
+			}
+		}
+	</div>
+}

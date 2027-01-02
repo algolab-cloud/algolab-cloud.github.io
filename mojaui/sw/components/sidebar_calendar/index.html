@@ -48,6 +48,18 @@
     window.addEventListener("storage", (e) => {
       if (e.key === KEY && (e.newValue === "dark" || e.newValue === "light")) apply(e.newValue);
     });
+    // The code that the pages show: LiveView or Go.
+    const CODE = "moja-docs:code";
+    const choose = (code) => {
+      root.dataset.code = code === "go" ? "go" : "liveview";
+      window.dispatchEvent(new Event("moja-docs:code"));
+    };
+    try { choose(localStorage.getItem(CODE)); } catch (_) { choose(null); }
+    window.addEventListener("moja-docs:choose-code", (e) => {
+      choose(e.detail.code);
+      try { localStorage.setItem(CODE, root.dataset.code); } catch (_) {}
+    });
+    window.addEventListener("storage", (e) => { if (e.key === CODE) choose(e.newValue); });
     // The key of a shortcut is named as the machine names it.
     if (/Mac|iPhone|iPad/.test(navigator.platform)) root.setAttribute("data-mac", "");
     // The left navigation: back to where the reader left it, with the
@@ -67,9 +79,9 @@
   })();
 </script>
     <link rel="preload" as="font" type="font/woff2" href="/mojaui/fonts/inter-latin.woff2" crossorigin>
-    <link phx-track-static rel="stylesheet" href="/mojaui/assets/css/app-4e875b8286.css">
+    <link phx-track-static rel="stylesheet" href="/mojaui/assets/css/app-b9b3c684bc.css">
     
-    <script defer src="/mojaui/assets/js/static-1a147fdff1.js" data-echarts="/mojaui/assets/js/echarts-c7f1db78b2.js" data-rich-text="/mojaui/assets/js/rich_text-aec39e8490.js" data-emoji="/mojaui/assets/js/emoji-1ae38724a1.js"></script><script defer src="/mojaui/assets/js/site-ef30550353.js"></script><script defer src="/mojaui/assets/js/site-sw-51d025bbd7.js"></script><script defer src="/mojaui/assets/js/page-556-c367c98291.js"></script><script defer src="/mojaui/assets/js/page-556-sw-40b66d28ce.js"></script><script defer src="/mojaui/assets/js/page-376-8ab8053850.js"></script><script defer src="/mojaui/assets/js/page-376-sw-118030098b.js"></script>
+    <script defer src="/mojaui/assets/js/static-7264d75189.js" data-echarts="/mojaui/assets/js/echarts-c7f1db78b2.js" data-rich-text="/mojaui/assets/js/rich_text-aec39e8490.js" data-emoji="/mojaui/assets/js/emoji-1ae38724a1.js"></script><script defer src="/mojaui/assets/js/site-f3dded0fe6.js"></script><script defer src="/mojaui/assets/js/site-sw-51d025bbd7.js"></script><script defer src="/mojaui/assets/js/page-556-5efc537f92.js"></script><script defer src="/mojaui/assets/js/page-556-sw-40b66d28ce.js"></script><script defer src="/mojaui/assets/js/page-376-90cee7cf58.js"></script><script defer src="/mojaui/assets/js/page-376-sw-118030098b.js"></script>
   <script>
   try {
     const theme = JSON.parse(localStorage.getItem("moja-docs:site-theme"));
@@ -523,6 +535,8 @@
     <h2 class="mb-1.5 px-2 text-xs font-medium text-muted-foreground">Miongozo</h2>
     <ul class="space-y-0.5">
       <li>
+        <a phx-r href="/mojaui/sw/docs/go/" data-phx-link-state="push">Go na htmx</a>
+      </li><li>
         <a phx-r href="/mojaui/sw/docs/dark-mode/" data-phx-link-state="push">Hali ya giza</a>
       </li><li>
         <a phx-r href="/mojaui/sw/docs/rtl/" data-phx-link-state="push">Kulia kwenda kushoto</a>
@@ -1101,6 +1115,8 @@
     <h2 class="mb-1.5 px-2 text-xs font-medium text-muted-foreground">Miongozo</h2>
     <ul class="space-y-0.5">
       <li>
+        <a phx-r href="/mojaui/sw/docs/go/" data-phx-link-state="push">Go na htmx</a>
+      </li><li>
         <a phx-r href="/mojaui/sw/docs/dark-mode/" data-phx-link-state="push">Hali ya giza</a>
       </li><li>
         <a phx-r href="/mojaui/sw/docs/rtl/" data-phx-link-state="push">Kulia kwenda kushoto</a>
@@ -1250,11 +1266,19 @@
     <div class="mt-8">
     <div phx-r class="space-y-12">
       <section id="preview" aria-label="Onyesho">
+        <div phx-r id="edition-switch" role="group" aria-label="Msimbo wa" phx-hook="MojaUIDocsWeb.DocComponents.CodeSwitch" data-code-switch class="flex h-9 w-fit items-center gap-0.5 rounded-lg bg-muted p-[3px] text-muted-foreground mb-4">
+  <button type="button" data-choice="liveview" aria-pressed="true" phx-click="[[&quot;dispatch&quot;,{&quot;detail&quot;:{&quot;code&quot;:&quot;liveview&quot;},&quot;event&quot;:&quot;moja-docs:choose-code&quot;}]]" class="inline-flex h-full items-center rounded-md px-3 text-sm font-medium hover:text-foreground">
+    LiveView
+  </button><button type="button" data-choice="go" aria-pressed="false" phx-click="[[&quot;dispatch&quot;,{&quot;detail&quot;:{&quot;code&quot;:&quot;go&quot;},&quot;event&quot;:&quot;moja-docs:choose-code&quot;}]]" class="inline-flex h-full items-center rounded-md px-3 text-sm font-medium hover:text-foreground">
+    Go
+  </button>
+</div>
+
         <div id="example-basic">
           <div phx-r class="rounded-xl border " data-example-frame>
   
   <div id="preview-basic" phx-hook="MojaUIDocsWeb.ExampleFrame.Reach" class="flex min-h-72 items-center justify-center-safe max-sm:overflow-x-auto overflow-hidden rounded-t-xl">
-    <div data-moja-part="5" phx-r id="example-live-basic" class="relative h-160 w-full transform-gpu overflow-hidden rounded-xl border">
+    <div data-moja-part="9" phx-r id="example-live-basic" class="relative h-160 w-full transform-gpu overflow-hidden rounded-xl border">
   <div phx-r data-slot="sidebar-wrapper" style="--sidebar-width: 16rem; --sidebar-width-icon: 3rem;" class="group/sidebar-wrapper flex w-full has-data-[variant=inset]:bg-sidebar h-full min-h-0 [&amp;&gt;main]:overflow-auto">
   
   <div phx-r id="example-live-basic-app-sidebar" phx-hook="MojaUI.Components.Sidebar.Sidebar" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;data-state&quot;,&quot;data-collapsible&quot;,&quot;data-instant&quot;]}]]" class="group peer hidden text-sidebar-foreground md:block" data-state="expanded" data-collapsible="" data-collapsible-mode="offcanvas" data-variant="sidebar" data-side="start" data-slot="sidebar" data-open="true" data-cookie="sidebar_state" data-shortcut="b" data-mobile-id="example-live-basic-app-sidebar-mobile">
@@ -1876,8 +1900,8 @@
 </div>
 </div>
   </div>
-  <div class="border-t">
-    <div data-moja-part="0" phx-r id="code-basic" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
+  <div class="border-t" data-edition="liveview">
+    <div data-moja-part="2" phx-r id="code-basic" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
   
   <div id="code-basic-body" aria-hidden="true" inert class="h-28 overflow-hidden">
     
@@ -1920,15 +1944,59 @@
   </div>
 </div>
   </div>
+  <div class="border-t" data-edition="go">
+    <div data-moja-part="3" phx-r id="go-basic" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
+  
+  <div id="go-basic-body" aria-hidden="true" inert class="h-28 overflow-hidden">
+    
+    <figure phx-r id="go-basic-start" phx-hook="MojaUI.Components.CodeBlock.CodeBlock" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;data-copied&quot;,&quot;data-expanded&quot;,&quot;data-more-end&quot;]}]]" data-slot="code-block" data-copied-text="Msimbo umenakiliwa" data-failed-text="Haikuweza kunakili" class="group/code-block relative m-0 min-w-0 overflow-hidden text-foreground max-sm:[&amp;&gt;[data-slot=code-block-pre]]:me-12 max-sm:[&amp;&gt;[data-slot=code-block-pre]]:pe-2 rounded-none bg-transparent [&amp;_[data-code-block-copy]]:hidden [&amp;_pre]:overflow-hidden">
+  
+  <button phx-r type="button" aria-label="Nakili msimbo" class="inline-flex shrink-0 items-center justify-center gap-2 text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-6 rounded-sm [&amp;_svg:not([class*=&#39;size-&#39;])]:size-3 absolute end-2 z-10 bg-muted top-3" data-slot="button" data-variant="ghost" data-size="icon-xs" data-code="package main
+
+// Example and Event are in the guide &quot;Go and htmx&quot;, with what calls them." data-code-block-copy>
+  
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 group-data-[copied=true]/code-block:hidden" aria-hidden="true">
+  
+  <rect phx-r width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
+  <path phx-r d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
+
+</svg>
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 hidden group-data-[copied=true]/code-block:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+
+</button>
+  <pre id="go-basic-start-code" dir="ltr" data-slot="code-block-pre" tabindex="0" style="" class="m-0 overflow-x-auto bg-transparent font-mono outline-none focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring py-4 text-sm leading-6 group-data-more-end/code-block:mask-r-from-[calc(100%-2.5rem)]"><code data-slot="code-block-code" data-line-numbers="true" data-language="templ" style="--gutter: 2ch; counter-reset: line 0" class="block min-w-full w-max"><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]"><span class="hl-k">package</span><span class=""> main</span>
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]">
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]"><span class="hl-c">// Example and Event are in the guide &quot;Go and htmx&quot;, with what calls them.</span>
+</span></code></pre>
+  
+  <span data-slot="code-block-status" role="status" aria-live="polite" class="sr-only" phx-update="ignore" id="go-basic-start-status"></span>
+</figure>
+
+  </div>
+  <div id="go-basic-foot" class="flex justify-center absolute inset-0 items-center bg-linear-to-t from-background/90 to-transparent">
+    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="go-basic-toggle" aria-label="Tazama msimbo: Kalenda na siku iliyochaguliwa" phx-click="toggle" phx-target="3" aria-expanded="false">
+  
+      Tazama msimbo
+    
+</button>
+  </div>
+</div>
+  </div>
 </div>
 
         </div>
       </section>
 
-      <section phx-r id="install" class="scroll-m-20">
-  <h2 class="scroll-m-20 font-semibold tracking-tight text-xl">
+      <section id="install" class="scroll-m-20">
+        <h2 class="scroll-m-20 font-semibold tracking-tight text-xl">
   <a phx-r href="#install" class="underline-offset-4 hover:underline">Usakinishaji</a>
 </h2>
+        <div data-edition="liveview">
+          <div phx-r>
   <div phx-r id="install-tabs" data-moja-id="install-tabs" class="contents" data-moja-root="attrs" data-moja-value="command" data-moja-open="false" data-moja-items="">
   
   <ui-tabs phx-r data-moja-el id="install-tabs-tabs" default-value="command" orientation="horizontal" activation="automatic" data-orientation="horizontal" class="group/tabs flex data-[orientation=horizontal]:flex-col mt-4 gap-4" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;role&quot;,&quot;aria-*&quot;,&quot;data-*&quot;,&quot;tabindex&quot;,&quot;popover&quot;,&quot;open&quot;,&quot;inert&quot;,&quot;hidden&quot;,&quot;style&quot;]}]]">
@@ -2011,7 +2079,7 @@
       Nakili msimbo kwenye <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">lib/my_app_web/components/ui/sidebar_calendar.ex</code>, kisha weka jina la programu yako badala ya <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">MyAppWeb</code>:
     </p>
     <div class="mt-3 [&_[data-source-fold]]:rounded-xl">
-      <div data-moja-part="1" phx-r id="install-source" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
+      <div data-moja-part="4" phx-r id="install-source" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
   
   <div id="install-source-body" aria-hidden="true" inert class="h-28 overflow-hidden">
     
@@ -2044,7 +2112,7 @@
 
   </div>
   <div id="install-source-foot" class="flex justify-center absolute inset-0 items-center bg-linear-to-t from-background/90 to-transparent">
-    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="install-source-toggle" aria-label="Tazama msimbo: sidebar_calendar.ex" phx-click="toggle" phx-target="3" aria-expanded="false">
+    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="install-source-toggle" aria-label="Tazama msimbo: sidebar_calendar.ex" phx-click="toggle" phx-target="4" aria-expanded="false">
   
       Tazama msimbo
     
@@ -2090,7 +2158,63 @@
 </div>
   
   
-</section>
+</div>
+        </div>
+        <div id="install-go" data-edition="go" class="mt-4 grid grid-cols-1 gap-4">
+          <figure phx-r id="install-go-command" phx-hook="MojaUI.Components.CodeBlock.CodeBlock" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;data-copied&quot;,&quot;data-expanded&quot;,&quot;data-more-end&quot;]}]]" data-slot="code-block" data-copied-text="Msimbo umenakiliwa" data-failed-text="Haikuweza kunakili" class="group/code-block relative m-0 min-w-0 overflow-hidden rounded-lg bg-muted/60 text-foreground max-sm:[&amp;&gt;[data-slot=code-block-pre]]:me-12 max-sm:[&amp;&gt;[data-slot=code-block-pre]]:pe-2">
+  
+  <button phx-r type="button" aria-label="Nakili msimbo" class="inline-flex shrink-0 items-center justify-center gap-2 text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-6 rounded-sm [&amp;_svg:not([class*=&#39;size-&#39;])]:size-3 absolute end-2 z-10 bg-muted top-3" data-slot="button" data-variant="ghost" data-size="icon-xs" data-code="go get github.com/algolab-cloud/mojaui/go@main" data-code-block-copy>
+  
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 group-data-[copied=true]/code-block:hidden" aria-hidden="true">
+  
+  <rect phx-r width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
+  <path phx-r d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
+
+</svg>
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 hidden group-data-[copied=true]/code-block:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+
+</button>
+  <pre id="install-go-command-code" dir="ltr" data-slot="code-block-pre" tabindex="0" style="" class="m-0 overflow-x-auto bg-transparent font-mono outline-none focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring py-4 text-sm leading-6 group-data-more-end/code-block:mask-r-from-[calc(100%-2.5rem)]"><code data-slot="code-block-code" data-language="bash" style="--gutter: 2ch; counter-reset: line 0" class="block min-w-full w-max"><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-4 pe-12"><span class="hl-f">go</span><span class=""> get github.com/algolab-cloud/mojaui/go@main</span>
+</span></code></pre>
+  
+  <span data-slot="code-block-status" role="status" aria-live="polite" class="sr-only" phx-update="ignore" id="install-go-command-status"></span>
+</figure>
+
+          <p class="leading-7">
+            Mara moja kwa vijenzi vyote. Kingine ambacho programu inahitaji, na jinsi inavyojibu matukio, kipo kwenye mwongozo:
+            <a phx-r href="/mojaui/sw/docs/go/" data-phx-link-state="push" class="font-medium underline underline-offset-4">
+              Go na htmx
+            </a>
+          </p>
+          <figure phx-r id="install-go-import" phx-hook="MojaUI.Components.CodeBlock.CodeBlock" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;data-copied&quot;,&quot;data-expanded&quot;,&quot;data-more-end&quot;]}]]" data-slot="code-block" data-copied-text="Msimbo umenakiliwa" data-failed-text="Haikuweza kunakili" class="group/code-block relative m-0 min-w-0 overflow-hidden rounded-lg bg-muted/60 text-foreground max-sm:[&amp;&gt;[data-slot=code-block-pre]]:me-12 max-sm:[&amp;&gt;[data-slot=code-block-pre]]:pe-2">
+  
+  <button phx-r type="button" aria-label="Nakili msimbo" class="inline-flex shrink-0 items-center justify-center gap-2 text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-6 rounded-sm [&amp;_svg:not([class*=&#39;size-&#39;])]:size-3 absolute end-2 z-10 bg-muted top-3" data-slot="button" data-variant="ghost" data-size="icon-xs" data-code="import &quot;github.com/algolab-cloud/mojaui/go/ui&quot;" data-code-block-copy>
+  
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 group-data-[copied=true]/code-block:hidden" aria-hidden="true">
+  
+  <rect phx-r width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
+  <path phx-r d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
+
+</svg>
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 hidden group-data-[copied=true]/code-block:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+
+</button>
+  <pre id="install-go-import-code" dir="ltr" data-slot="code-block-pre" tabindex="0" style="" class="m-0 overflow-x-auto bg-transparent font-mono outline-none focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring py-4 text-sm leading-6 group-data-more-end/code-block:mask-r-from-[calc(100%-2.5rem)]"><code data-slot="code-block-code" data-language="go" style="--gutter: 2ch; counter-reset: line 0" class="block min-w-full w-max"><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-4 pe-12"><span class="hl-k">import</span><span class=""> </span><span class="hl-s">&quot;github.com/algolab-cloud/mojaui/go/ui&quot;</span>
+</span></code></pre>
+  
+  <span data-slot="code-block-status" role="status" aria-live="polite" class="sr-only" phx-update="ignore" id="install-go-import-status"></span>
+</figure>
+
+        </div>
+      </section>
 
       
 
@@ -2106,7 +2230,7 @@
           <div phx-r class="rounded-xl border mt-4" data-example-frame>
   
   <div id="preview-plain" phx-hook="MojaUIDocsWeb.ExampleFrame.Reach" class="flex min-h-72 items-center justify-center-safe max-sm:overflow-x-auto overflow-hidden rounded-t-xl">
-    <div data-moja-part="6" phx-r id="example-live-plain" class="relative h-160 w-full transform-gpu overflow-hidden rounded-xl border">
+    <div data-moja-part="0" phx-r id="example-live-plain" class="relative h-160 w-full transform-gpu overflow-hidden rounded-xl border">
   <div phx-r data-slot="sidebar-wrapper" style="--sidebar-width: 16rem; --sidebar-width-icon: 3rem;" class="group/sidebar-wrapper flex w-full has-data-[variant=inset]:bg-sidebar h-full min-h-0 [&amp;&gt;main]:overflow-auto">
   
   <div phx-r id="example-live-plain-app-sidebar" phx-hook="MojaUI.Components.Sidebar.Sidebar" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;data-state&quot;,&quot;data-collapsible&quot;,&quot;data-instant&quot;]}]]" class="group peer hidden text-sidebar-foreground md:block" data-state="expanded" data-collapsible="" data-collapsible-mode="offcanvas" data-variant="sidebar" data-side="start" data-slot="sidebar" data-open="true" data-mobile-id="example-live-plain-app-sidebar-mobile">
@@ -2143,7 +2267,7 @@
     
       <div phx-r data-slot="sidebar-group" data-sidebar="group" class="relative flex w-full min-w-0 flex-col p-2 border-b border-sidebar-border">
   
-        <div phx-r id="example-live-plain-app-calendar-17a0m2" data-moja-id="example-live-plain-app-calendar" class="" data-moja-root="ignore" phx-update="ignore" data-moja-value="2026-10-25" data-moja-open="false" data-moja-items="" data-moja-on-change="[[&quot;push&quot;,{&quot;target&quot;:4,&quot;event&quot;:&quot;day&quot;}]]">
+        <div phx-r id="example-live-plain-app-calendar-17a0m2" data-moja-id="example-live-plain-app-calendar" class="" data-moja-root="ignore" phx-update="ignore" data-moja-value="2026-10-25" data-moja-open="false" data-moja-items="" data-moja-on-change="[[&quot;push&quot;,{&quot;target&quot;:5,&quot;event&quot;:&quot;day&quot;}]]">
   
   <ui-calendar phx-r id="example-live-plain-app-calendar-calendar" data-slot="calendar" default-value="2026-10-25" show-outside-days="true" week-starts-on="1" locale="sw" data-moja-names="{&quot;short&quot;:[&quot;Jan&quot;,&quot;Feb&quot;,&quot;Mac&quot;,&quot;Apr&quot;,&quot;Mei&quot;,&quot;Jun&quot;,&quot;Jul&quot;,&quot;Ago&quot;,&quot;Sep&quot;,&quot;Okt&quot;,&quot;Nov&quot;,&quot;Des&quot;],&quot;week&quot;:&quot;Wiki ya {number}&quot;,&quot;months&quot;:[&quot;Januari&quot;,&quot;Februari&quot;,&quot;Machi&quot;,&quot;Aprili&quot;,&quot;Mei&quot;,&quot;Juni&quot;,&quot;Julai&quot;,&quot;Agosti&quot;,&quot;Septemba&quot;,&quot;Oktoba&quot;,&quot;Novemba&quot;,&quot;Desemba&quot;],&quot;weekdays&quot;:[&quot;Jpi&quot;,&quot;Jtt&quot;,&quot;Jnn&quot;,&quot;Jtn&quot;,&quot;Alh&quot;,&quot;Iju&quot;,&quot;Jmo&quot;]}" class="group/calendar block w-fit [--cell-size:--spacing(8)] [[data-slot=card-content]_&amp;]:bg-transparent [[data-slot=popover-content]_&amp;]:bg-transparent mx-auto bg-transparent p-0" data-moja-el>
   <div class="relative" style="--weeks:5">
@@ -2348,7 +2472,7 @@
     
       <div phx-r data-slot="sidebar-group" data-sidebar="group" class="relative flex w-full min-w-0 flex-col p-2 border-b border-sidebar-border">
   
-        <div phx-r id="example-live-plain-app-calendar-mobile-17a0m2" data-moja-id="example-live-plain-app-calendar-mobile" class="" data-moja-root="ignore" phx-update="ignore" data-moja-value="2026-10-25" data-moja-open="false" data-moja-items="" data-moja-on-change="[[&quot;push&quot;,{&quot;target&quot;:4,&quot;event&quot;:&quot;day&quot;}]]">
+        <div phx-r id="example-live-plain-app-calendar-mobile-17a0m2" data-moja-id="example-live-plain-app-calendar-mobile" class="" data-moja-root="ignore" phx-update="ignore" data-moja-value="2026-10-25" data-moja-open="false" data-moja-items="" data-moja-on-change="[[&quot;push&quot;,{&quot;target&quot;:5,&quot;event&quot;:&quot;day&quot;}]]">
   
   <ui-calendar phx-r id="example-live-plain-app-calendar-mobile-calendar" data-slot="calendar" default-value="2026-10-25" show-outside-days="true" week-starts-on="1" locale="sw" data-moja-names="{&quot;short&quot;:[&quot;Jan&quot;,&quot;Feb&quot;,&quot;Mac&quot;,&quot;Apr&quot;,&quot;Mei&quot;,&quot;Jun&quot;,&quot;Jul&quot;,&quot;Ago&quot;,&quot;Sep&quot;,&quot;Okt&quot;,&quot;Nov&quot;,&quot;Des&quot;],&quot;week&quot;:&quot;Wiki ya {number}&quot;,&quot;months&quot;:[&quot;Januari&quot;,&quot;Februari&quot;,&quot;Machi&quot;,&quot;Aprili&quot;,&quot;Mei&quot;,&quot;Juni&quot;,&quot;Julai&quot;,&quot;Agosti&quot;,&quot;Septemba&quot;,&quot;Oktoba&quot;,&quot;Novemba&quot;,&quot;Desemba&quot;],&quot;weekdays&quot;:[&quot;Jpi&quot;,&quot;Jtt&quot;,&quot;Jnn&quot;,&quot;Jtn&quot;,&quot;Alh&quot;,&quot;Iju&quot;,&quot;Jmo&quot;]}" class="group/calendar block w-fit [--cell-size:--spacing(8)] [[data-slot=card-content]_&amp;]:bg-transparent [[data-slot=popover-content]_&amp;]:bg-transparent mx-auto bg-transparent p-0" data-moja-el>
   <div class="relative" style="--weeks:5">
@@ -2565,8 +2689,8 @@
 </div>
 </div>
   </div>
-  <div class="border-t">
-    <div data-moja-part="2" phx-r id="code-plain" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
+  <div class="border-t" data-edition="liveview">
+    <div data-moja-part="5" phx-r id="code-plain" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
   
   <div id="code-plain-body" aria-hidden="true" inert class="h-28 overflow-hidden">
     
@@ -2601,7 +2725,49 @@
 
   </div>
   <div id="code-plain-foot" class="flex justify-center absolute inset-0 items-center bg-linear-to-t from-background/90 to-transparent">
-    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="code-plain-toggle" aria-label="Tazama msimbo: Kalenda peke yake" phx-click="toggle" phx-target="5" aria-expanded="false">
+    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="code-plain-toggle" aria-label="Tazama msimbo: Kalenda peke yake" phx-click="toggle" phx-target="6" aria-expanded="false">
+  
+      Tazama msimbo
+    
+</button>
+  </div>
+</div>
+  </div>
+  <div class="border-t" data-edition="go">
+    <div data-moja-part="6" phx-r id="go-plain" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
+  
+  <div id="go-plain-body" aria-hidden="true" inert class="h-28 overflow-hidden">
+    
+    <figure phx-r id="go-plain-start" phx-hook="MojaUI.Components.CodeBlock.CodeBlock" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;data-copied&quot;,&quot;data-expanded&quot;,&quot;data-more-end&quot;]}]]" data-slot="code-block" data-copied-text="Msimbo umenakiliwa" data-failed-text="Haikuweza kunakili" class="group/code-block relative m-0 min-w-0 overflow-hidden text-foreground max-sm:[&amp;&gt;[data-slot=code-block-pre]]:me-12 max-sm:[&amp;&gt;[data-slot=code-block-pre]]:pe-2 rounded-none bg-transparent [&amp;_[data-code-block-copy]]:hidden [&amp;_pre]:overflow-hidden">
+  
+  <button phx-r type="button" aria-label="Nakili msimbo" class="inline-flex shrink-0 items-center justify-center gap-2 text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-6 rounded-sm [&amp;_svg:not([class*=&#39;size-&#39;])]:size-3 absolute end-2 z-10 bg-muted top-3" data-slot="button" data-variant="ghost" data-size="icon-xs" data-code="package main
+
+// Example and Event are in the guide &quot;Go and htmx&quot;, with what calls them." data-code-block-copy>
+  
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 group-data-[copied=true]/code-block:hidden" aria-hidden="true">
+  
+  <rect phx-r width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
+  <path phx-r d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
+
+</svg>
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 hidden group-data-[copied=true]/code-block:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+
+</button>
+  <pre id="go-plain-start-code" dir="ltr" data-slot="code-block-pre" tabindex="0" style="" class="m-0 overflow-x-auto bg-transparent font-mono outline-none focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring py-4 text-sm leading-6 group-data-more-end/code-block:mask-r-from-[calc(100%-2.5rem)]"><code data-slot="code-block-code" data-line-numbers="true" data-language="templ" style="--gutter: 2ch; counter-reset: line 0" class="block min-w-full w-max"><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]"><span class="hl-k">package</span><span class=""> main</span>
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]">
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]"><span class="hl-c">// Example and Event are in the guide &quot;Go and htmx&quot;, with what calls them.</span>
+</span></code></pre>
+  
+  <span data-slot="code-block-status" role="status" aria-live="polite" class="sr-only" phx-update="ignore" id="go-plain-start-status"></span>
+</figure>
+
+  </div>
+  <div id="go-plain-foot" class="flex justify-center absolute inset-0 items-center bg-linear-to-t from-background/90 to-transparent">
+    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="go-plain-toggle" aria-label="Tazama msimbo: Kalenda peke yake" phx-click="toggle" phx-target="7" aria-expanded="false">
   
       Tazama msimbo
     
@@ -2619,7 +2785,7 @@
           <div phx-r class="rounded-xl border mt-4" data-example-frame>
   
   <div id="preview-panel" phx-hook="MojaUIDocsWeb.ExampleFrame.Reach" class="flex min-h-72 items-center justify-center-safe max-sm:overflow-x-auto overflow-hidden rounded-t-xl">
-    <div data-moja-part="4" phx-r id="example-live-panel" class="relative h-160 w-full transform-gpu overflow-hidden rounded-xl border">
+    <div data-moja-part="1" phx-r id="example-live-panel" class="relative h-160 w-full transform-gpu overflow-hidden rounded-xl border">
   <div phx-r data-slot="sidebar-wrapper" style="--sidebar-width: 16rem; --sidebar-width-icon: 3rem;" class="group/sidebar-wrapper flex w-full has-data-[variant=inset]:bg-sidebar h-full min-h-0 [&amp;&gt;main]:overflow-auto">
   
   <div phx-r id="example-live-panel-app-sidebar" phx-hook="MojaUI.Components.Sidebar.Sidebar" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;data-state&quot;,&quot;data-collapsible&quot;,&quot;data-instant&quot;]}]]" class="group peer hidden text-sidebar-foreground md:block" data-state="expanded" data-collapsible="" data-collapsible-mode="offcanvas" data-variant="sidebar" data-side="start" data-slot="sidebar" data-open="true" data-mobile-id="example-live-panel-app-sidebar-mobile">
@@ -3105,8 +3271,8 @@
 </div>
 </div>
   </div>
-  <div class="border-t">
-    <div data-moja-part="3" phx-r id="code-panel" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
+  <div class="border-t" data-edition="liveview">
+    <div data-moja-part="7" phx-r id="code-panel" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
   
   <div id="code-panel-body" aria-hidden="true" inert class="h-28 overflow-hidden">
     
@@ -3141,7 +3307,49 @@
 
   </div>
   <div id="code-panel-foot" class="flex justify-center absolute inset-0 items-center bg-linear-to-t from-background/90 to-transparent">
-    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="code-panel-toggle" aria-label="Tazama msimbo: Kitu kingine kwenye menyu ya pembeni" phx-click="toggle" phx-target="7" aria-expanded="false">
+    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="code-panel-toggle" aria-label="Tazama msimbo: Kitu kingine kwenye menyu ya pembeni" phx-click="toggle" phx-target="9" aria-expanded="false">
+  
+      Tazama msimbo
+    
+</button>
+  </div>
+</div>
+  </div>
+  <div class="border-t" data-edition="go">
+    <div data-moja-part="8" phx-r id="go-panel" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
+  
+  <div id="go-panel-body" aria-hidden="true" inert class="h-28 overflow-hidden">
+    
+    <figure phx-r id="go-panel-start" phx-hook="MojaUI.Components.CodeBlock.CodeBlock" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;data-copied&quot;,&quot;data-expanded&quot;,&quot;data-more-end&quot;]}]]" data-slot="code-block" data-copied-text="Msimbo umenakiliwa" data-failed-text="Haikuweza kunakili" class="group/code-block relative m-0 min-w-0 overflow-hidden text-foreground max-sm:[&amp;&gt;[data-slot=code-block-pre]]:me-12 max-sm:[&amp;&gt;[data-slot=code-block-pre]]:pe-2 rounded-none bg-transparent [&amp;_[data-code-block-copy]]:hidden [&amp;_pre]:overflow-hidden">
+  
+  <button phx-r type="button" aria-label="Nakili msimbo" class="inline-flex shrink-0 items-center justify-center gap-2 text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-6 rounded-sm [&amp;_svg:not([class*=&#39;size-&#39;])]:size-3 absolute end-2 z-10 bg-muted top-3" data-slot="button" data-variant="ghost" data-size="icon-xs" data-code="package main
+
+// Example and Event are in the guide &quot;Go and htmx&quot;, with what calls them." data-code-block-copy>
+  
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 group-data-[copied=true]/code-block:hidden" aria-hidden="true">
+  
+  <rect phx-r width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
+  <path phx-r d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
+
+</svg>
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 hidden group-data-[copied=true]/code-block:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+
+</button>
+  <pre id="go-panel-start-code" dir="ltr" data-slot="code-block-pre" tabindex="0" style="" class="m-0 overflow-x-auto bg-transparent font-mono outline-none focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring py-4 text-sm leading-6 group-data-more-end/code-block:mask-r-from-[calc(100%-2.5rem)]"><code data-slot="code-block-code" data-line-numbers="true" data-language="templ" style="--gutter: 2ch; counter-reset: line 0" class="block min-w-full w-max"><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]"><span class="hl-k">package</span><span class=""> main</span>
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]">
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]"><span class="hl-c">// Example and Event are in the guide &quot;Go and htmx&quot;, with what calls them.</span>
+</span></code></pre>
+  
+  <span data-slot="code-block-status" role="status" aria-live="polite" class="sr-only" phx-update="ignore" id="go-panel-start-status"></span>
+</figure>
+
+  </div>
+  <div id="go-panel-foot" class="flex justify-center absolute inset-0 items-center bg-linear-to-t from-background/90 to-transparent">
+    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="go-panel-toggle" aria-label="Tazama msimbo: Kitu kingine kwenye menyu ya pembeni" phx-click="toggle" phx-target="10" aria-expanded="false">
   
       Tazama msimbo
     
@@ -3181,7 +3389,7 @@
         <h2 class="scroll-m-20 font-semibold tracking-tight text-xl">
   <a phx-r href="#api" class="underline-offset-4 hover:underline">Marejeo ya API</a>
 </h2>
-        <div id="api-sidebar_calendar" class="scroll-m-20 space-y-3">
+        <div id="api-sidebar_calendar" data-edition="liveview" class="scroll-m-20 space-y-3">
           <h3 class="scroll-m-20 font-semibold tracking-tight font-mono text-[0.9375rem]">
   <a phx-r href="#api-sidebar_calendar" class="underline-offset-4 hover:underline">
             &lt;.sidebar_calendar&gt;
@@ -3417,6 +3625,351 @@
   </tbody>
 </table>
         </div>
+        <div phx-r id="go-SidebarCalendar" data-edition="go" class="scroll-m-20 space-y-3">
+  <h3 class="scroll-m-20 font-semibold tracking-tight font-mono text-[0.9375rem]">
+  <a phx-r href="#go-SidebarCalendar" class="underline-offset-4 hover:underline">
+    ui.SidebarCalendar
+  </a>
+</h3>
+  <p class="font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+    SidebarCalendar(p SidebarCalendarProps)
+  </p>
+  <p class="text-sm leading-6">SidebarCalendar renders a page with a calendar and filter checkboxes in its sidebar.</p>
+  <table phx-r id="fields-SidebarCalendar" role="table" class="w-full text-sm max-sm:block">
+  <thead role="rowgroup" class="border-b max-sm:sr-only [&amp;_th]:py-2 [&amp;_th]:pe-4 [&amp;_th]:text-start [&amp;_th]:font-medium">
+    <tr role="row">
+      <th role="columnheader" class="w-[26%]">Sehemu</th>
+      <th role="columnheader" class="w-[28%]">Aina</th>
+      <th role="columnheader">Maelezo</th>
+    </tr>
+  </thead>
+  <tbody role="rowgroup" class="max-sm:block">
+    <tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="ID">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">ID</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        string
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">vitambulisho vya sehemu zake vinatokana nayo. Menyu ya pembeni ni <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">&lt;id&gt;-sidebar</code>.</p></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Value">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Value</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        string
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">siku iliyochaguliwa: <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">Date</code> au <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">&quot;2026-10-16&quot;</code>.</p></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Month">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Month</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        string
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">kama kwenye <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">calendar</code>.</p></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="OnDateChange">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">OnDateChange</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        moja.JS
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">Kinachofanyika hapo, kama <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">moja.Post(&quot;/save&quot;)</code>.</p></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Groups">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Groups</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        []SidebarCalendarGroup
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="OnToggle">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">OnToggle</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        moja.JS
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">hutuma <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">group</code> na <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">id</code> kitu kinapotiwa alama.</p></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Brand">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Brand</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        string
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">jina juu ya menyu ya pembeni.</p></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="BrandNote">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">BrandNote</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        string
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">mstari mdogo chini ya <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">brand</code>.</p></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="BrandIcon">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">BrandIcon</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        string
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">aikoni kando ya <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">brand</code>.</p></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="User">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">User</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        *SidebarUser
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Breadcrumb">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Breadcrumb</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        []PagePathItem
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">Breadcrumb overrides the header path; nil defaults to the formatted Value date.</p></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Collapsed">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Collapsed</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        bool
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="OnOpenChange">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">OnOpenChange</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        moja.JS
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">kama kwenye <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">sidebar</code>.</p></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Cookie">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Cookie</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        string
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="NoCookie">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">NoCookie</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        bool
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Shortcut">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Shortcut</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        string
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="NoShortcut">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">NoShortcut</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        bool
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Label">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Label</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        string
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">jina la urambazaji. Chaguo-msingi ni &quot;Menyu kuu&quot;.</p></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="SidebarClass">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">SidebarClass</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        string
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">madarasa ya ziada ya chombo cha menyu ya pembeni.</p></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="AccountMenu">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">AccountMenu</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        templ.Component
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Actions">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Actions</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        templ.Component
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">vitufe mwishoni mwa kichwa.</p></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Panel">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Panel</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        func(SidebarContext) templ.Component
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">badala ya kalenda na orodha.</p></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Class">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Class</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        string
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">madarasa ya ziada, yanaunganishwa mwisho.</p></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Attrs">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Attrs</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        templ.Attributes
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">Sifa za ziada za elementi, kama <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">hx-get</code>.</p></td>
+    </tr>
+  </tbody>
+</table>
+</div><div phx-r id="go-SidebarCalendarGroup" data-edition="go" class="scroll-m-20 space-y-3">
+  <h3 class="scroll-m-20 font-semibold tracking-tight font-mono text-[0.9375rem]">
+  <a phx-r href="#go-SidebarCalendarGroup" class="underline-offset-4 hover:underline">
+    ui.SidebarCalendarGroup
+  </a>
+</h3>
+  
+  <p class="text-sm leading-6">SidebarCalendarGroup is a labelled group of checkboxes under the sidebar calendar.</p>
+  <table phx-r id="fields-SidebarCalendarGroup" role="table" class="w-full text-sm max-sm:block">
+  <thead role="rowgroup" class="border-b max-sm:sr-only [&amp;_th]:py-2 [&amp;_th]:pe-4 [&amp;_th]:text-start [&amp;_th]:font-medium">
+    <tr role="row">
+      <th role="columnheader" class="w-[26%]">Sehemu</th>
+      <th role="columnheader" class="w-[28%]">Aina</th>
+      <th role="columnheader">Maelezo</th>
+    </tr>
+  </thead>
+  <tbody role="rowgroup" class="max-sm:block">
+    <tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="ID">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">ID</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        string
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">Id ya elementi.</p></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Label">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Label</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        string
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Items">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Items</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        []SidebarCalendarItem
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"></td>
+    </tr>
+  </tbody>
+</table>
+</div><div phx-r id="go-SidebarCalendarItem" data-edition="go" class="scroll-m-20 space-y-3">
+  <h3 class="scroll-m-20 font-semibold tracking-tight font-mono text-[0.9375rem]">
+  <a phx-r href="#go-SidebarCalendarItem" class="underline-offset-4 hover:underline">
+    ui.SidebarCalendarItem
+  </a>
+</h3>
+  
+  <p class="text-sm leading-6">SidebarCalendarItem is one checkbox row under the sidebar calendar.</p>
+  <table phx-r id="fields-SidebarCalendarItem" role="table" class="w-full text-sm max-sm:block">
+  <thead role="rowgroup" class="border-b max-sm:sr-only [&amp;_th]:py-2 [&amp;_th]:pe-4 [&amp;_th]:text-start [&amp;_th]:font-medium">
+    <tr role="row">
+      <th role="columnheader" class="w-[26%]">Sehemu</th>
+      <th role="columnheader" class="w-[28%]">Aina</th>
+      <th role="columnheader">Maelezo</th>
+    </tr>
+  </thead>
+  <tbody role="rowgroup" class="max-sm:block">
+    <tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="ID">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">ID</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        string
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">Id ya elementi.</p></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Label">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Label</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        string
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Checked">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Checked</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        bool
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"></td>
+    </tr>
+  </tbody>
+</table>
+</div><div phx-r id="go-SidebarUser" data-edition="go" class="scroll-m-20 space-y-3">
+  <h3 class="scroll-m-20 font-semibold tracking-tight font-mono text-[0.9375rem]">
+  <a phx-r href="#go-SidebarUser" class="underline-offset-4 hover:underline">
+    ui.SidebarUser
+  </a>
+</h3>
+  
+  <p class="text-sm leading-6">SidebarUser is the signed-in person shown in the account menu.</p>
+  <table phx-r id="fields-SidebarUser" role="table" class="w-full text-sm max-sm:block">
+  <thead role="rowgroup" class="border-b max-sm:sr-only [&amp;_th]:py-2 [&amp;_th]:pe-4 [&amp;_th]:text-start [&amp;_th]:font-medium">
+    <tr role="row">
+      <th role="columnheader" class="w-[26%]">Sehemu</th>
+      <th role="columnheader" class="w-[28%]">Aina</th>
+      <th role="columnheader">Maelezo</th>
+    </tr>
+  </thead>
+  <tbody role="rowgroup" class="max-sm:block">
+    <tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Name">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Name</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        string
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Email">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Email</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        string
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"></td>
+    </tr>
+  </tbody>
+</table>
+</div><div phx-r id="go-PagePathItem" data-edition="go" class="scroll-m-20 space-y-3">
+  <h3 class="scroll-m-20 font-semibold tracking-tight font-mono text-[0.9375rem]">
+  <a phx-r href="#go-PagePathItem" class="underline-offset-4 hover:underline">
+    ui.PagePathItem
+  </a>
+</h3>
+  
+  <p class="text-sm leading-6">PagePathItem is one level in the header breadcrumb path.</p>
+  <table phx-r id="fields-PagePathItem" role="table" class="w-full text-sm max-sm:block">
+  <thead role="rowgroup" class="border-b max-sm:sr-only [&amp;_th]:py-2 [&amp;_th]:pe-4 [&amp;_th]:text-start [&amp;_th]:font-medium">
+    <tr role="row">
+      <th role="columnheader" class="w-[26%]">Sehemu</th>
+      <th role="columnheader" class="w-[28%]">Aina</th>
+      <th role="columnheader">Maelezo</th>
+    </tr>
+  </thead>
+  <tbody role="rowgroup" class="max-sm:block">
+    <tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Label">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Label</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        string
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Href">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Href</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        string
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">Kinakoelekeza.</p></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Patch">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Patch</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        string
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"></td>
+    </tr>
+  </tbody>
+</table>
+</div><div phx-r id="go-SidebarContext" data-edition="go" class="scroll-m-20 space-y-3">
+  <h3 class="scroll-m-20 font-semibold tracking-tight font-mono text-[0.9375rem]">
+  <a phx-r href="#go-SidebarContext" class="underline-offset-4 hover:underline">
+    ui.SidebarContext
+  </a>
+</h3>
+  
+  <p class="text-sm leading-6">SidebarContext is passed to SidebarProps.Content so desktop and mobile copies can build distinct element ids with Suffix (&quot;&quot; on desktop, &quot;-mobile&quot; in the sheet).</p>
+  <table phx-r id="fields-SidebarContext" role="table" class="w-full text-sm max-sm:block">
+  <thead role="rowgroup" class="border-b max-sm:sr-only [&amp;_th]:py-2 [&amp;_th]:pe-4 [&amp;_th]:text-start [&amp;_th]:font-medium">
+    <tr role="row">
+      <th role="columnheader" class="w-[26%]">Sehemu</th>
+      <th role="columnheader" class="w-[28%]">Aina</th>
+      <th role="columnheader">Maelezo</th>
+    </tr>
+  </thead>
+  <tbody role="rowgroup" class="max-sm:block">
+    <tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Mobile">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Mobile</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        bool
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Suffix">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Suffix</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        string
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"></td>
+    </tr>
+  </tbody>
+</table>
+</div>
       </section>
 
       <section id="keyboard" class="scroll-m-20 space-y-4">
@@ -3695,5 +4248,5 @@
 </div>
 </div>
     
-  <script type="application/json" id="moja-static">{"code":true,"vsn":"1.2.18","search":["phx-page-1",["a","Elixir.MojaUIDocsWeb.SearchLive"]],"base":"/mojaui","backends":["Elixir.MojaUIDocs.Gettext","Elixir.MojaUI.Host.Gettext"],"files":{"search-en.json":"assets/search-en-10feb27749.json","search-sw.json":"assets/search-sw-f9261ad6fa.json"},"page":{"id":"phx-page-0","session":["m","locale","sw"],"title":"Sidebar Calendar","parts":[["m",["a","assigns"],["m",["a","code"],"defmodule MyAppWeb.SidebarCalendarBasic do\n  use MyAppWeb, :live_component\n\n  import MyAppWeb.Components.UI.SidebarCalendar\n  import MyAppWeb.Components.UI.DropdownMenu\n  import MyAppWeb.Components.UI.Icon\n\n  @impl true\n  def mount(socket), do: {:ok, assign(socket, tick: 0, day: ~D[2026-10-16], off: [\"birthdays\"])}\n\n  @impl true\n  def handle_event(\"day\", %{\"value\" => value}, socket),\n    do: {:noreply, assign(socket, day: Date.from_iso8601!(value))}\n\n  def handle_event(\"toggle\", %{\"id\" => id}, socket) do\n    off = socket.assigns.off\n    {:noreply, assign(socket, off: if(id in off, do: off -- [id], else: [id | off]))}\n  end\n\n  @impl true\n  def render(assigns) do\n    ~H\"\"\"\n    <div id={@id} class=\"relative h-160 w-full transform-gpu overflow-hidden rounded-xl border\">\n      <.sidebar_calendar\n        id={\"#{@id}-app\"}\n        brand=\"Workspace\"\n        brand_note=\"Main branch\"\n        user={user()}\n        value={@day}\n        on_date_change=\"day\"\n        target={@myself}\n        groups={groups(@off)}\n        on_toggle=\"toggle\"\n        class=\"h-full min-h-0 [&>main]:overflow-auto\"\n        sidebar_class=\"absolute h-full\"\n      >\n        <:account_menu>\n          <.dropdown_menu_item patch=\"?page=settings\">\n            <.icon name=\"settings\" />Settings\n          <\/.dropdown_menu_item>\n          <.dropdown_menu_item>\n            <.icon name=\"log-out\" />Sign out\n          <\/.dropdown_menu_item>\n        <\/:account_menu>\n        <ul id={\"#{@id}-plan\"} class=\"max-w-md divide-y text-sm\">\n          <li :for={{time, what} <- plan(@day, @off)} class=\"flex gap-4 py-2\">\n            <span class=\"text-muted-foreground tabular-nums\">{time}<\/span>\n            <span class=\"font-medium\">{what}<\/span>\n          <\/li>\n        <\/ul>\n        <p :if={plan(@day, @off) == []} class=\"text-sm text-muted-foreground\">\n          Nothing on this day.\n        <\/p>\n      <\/.sidebar_calendar>\n    <\/div>\n    \"\"\"\n  end\n\n  defp user, do: %{name: \"Alex Morgan\", email: \"alex@example.com\"}\n\n  defp groups(off) do\n    for {id, label, items} <- [\n          {\"mine\", \"My calendars\",\n           [{\"work\", \"Work\"}, {\"home\", \"Family\"}]},\n          {\"other\", \"Others\",\n           [\n             {\"holidays\", \"Public holidays\"},\n             {\"birthdays\", \"Birthdays\"}\n           ]}\n        ] do\n      %{\n        id: id,\n        label: label,\n        items: for({key, name} <- items, do: %{id: key, label: name, checked: key not in off})\n      }\n    end\n  end\n\n  defp plan(day, off) do\n    for {time, what, list} <- [\n          {\"09:00\", \"Stock count\", \"work\"},\n          {\"11:30\", \"Supplier visit\", \"work\"},\n          {\"17:00\", \"School meeting\", \"home\"}\n        ],\n        day.day != 25,\n        list not in off,\n        do: {time, what}\n  end\nend\n",["a","file"],"basic.ex",["a","name"],"Kalenda na siku iliyochaguliwa"],["a","id"],"code-basic",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"defmodule MyAppWeb.Components.UI.SidebarCalendar do\n  @moduledoc \"\"\"\n  An app's page with a calendar and lists to tick in the sidebar, showing the chosen day.\n\n  A block. The frame is `sidebar_simple`'s. The sidebar holds a `calendar` with\n  lists under it, such as calendars to show or filters; the header names the\n  chosen day and the page shows it. The host holds the day and what is ticked.\n  On a phone the sidebar is a sheet.\n\n      <.sidebar_calendar id=\"app\" value={@day} on_date_change=\"day\" groups={@groups}\n        on_toggle=\"toggle\" user={@user}>\n        …the chosen day…\n      <\/.sidebar_calendar>\n\n  `:panel` takes the place of the calendar and the lists, for anything else the\n  sidebar should hold, such as a tree of files. It is drawn twice, beside the\n  page and in the sheet: add the `:let`'s `suffix` to any `id` in it. Give\n  `breadcrumb` too, as there is then no chosen day.\n  ## Keyboard\n\n  Pattern: none\n\n  | Key | Action |\n  |---|---|\n  | `Ctrl + B`, `⌘ + B` | Collapses or expands the sidebar; on a phone, opens or closes the sheet |\n  | `Tab` | Moves through the trigger, the breadcrumb, the sidebar's links and the account button |\n  | `Enter`, `Space` | On the account button, opens its menu |\n  | `Escape` | Closes the account menu, or the sheet on a phone |\n  \"\"\"\n  use MojaUI.Component\n  use Gettext, backend: MyAppWeb.Gettext\n\n  import MyAppWeb.Components.UI.Calendar, only: [calendar: 1]\n  import MyAppWeb.Components.UI.Checkbox, only: [checkbox: 1]\n  import MyAppWeb.Components.UI.Sidebar\n  import MyAppWeb.Components.UI.SidebarSimple, only: [sidebar_layout: 1, layout: 2]\n\n  @moja_ui_name \"sidebar_calendar\"\n\n  attr :id, :string,\n    required: true,\n    doc: \"Part ids are derived from it. The sidebar is `<id>-sidebar`.\"\n\n  attr :value, :any, default: nil, doc: \"The chosen day: a `Date` or `\\\"2026-10-16\\\"`.\"\n  attr :month, :any, default: nil, doc: \"As on `calendar`.\"\n  attr :on_date_change, :any, default: nil, doc: \"As `calendar`'s `on_change`; sends `value`.\"\n\n  attr :groups, :list,\n    default: [],\n    doc:\n      \"The lists to tick: `%{id: …, label: …, items: […]}`, each item `%{id: …, label: …, checked: …}`.\"\n\n  attr :on_toggle, :any, default: nil, doc: \"Sends `group` and `id` when one is ticked.\"\n  attr :brand, :string, default: nil, doc: \"The name at the top of the sidebar.\"\n  attr :brand_note, :string, default: nil, doc: \"A small line under `brand`.\"\n  attr :brand_icon, :string, default: \"layout-dashboard\", doc: \"The icon beside `brand`.\"\n\n  attr :user, :map,\n    default: nil,\n    doc: \"Who is signed in: `%{name: …, email: …}`. Shows the account button.\"\n\n  attr :breadcrumb, :list,\n    default: nil,\n    doc:\n      \"The path in the header: `%{label: …}` maps with `navigate`, `patch` or `href`. \" <>\n        \"The last one is the current page. Defaults to the current item.\"\n\n  attr :open, :boolean, default: true, doc: \"Expanded or collapsed, as on `sidebar`.\"\n  attr :on_open_change, :any, default: nil, doc: \"As on `sidebar`.\"\n  attr :target, :any, default: nil, doc: \"`phx-target` for the events.\"\n  attr :cookie, :any, default: \"sidebar_state\", doc: \"As on `sidebar`; `false` keeps none.\"\n  attr :shortcut, :any, default: \"b\", doc: \"As on `sidebar`; `false` for none.\"\n  attr :label, :string, default: nil, doc: \"The navigation's name. Defaults to \\\"Main menu\\\".\"\n  attr :sidebar_class, :any, default: nil, doc: \"Merged onto the sidebar's container.\"\n  attr :class, :any, default: nil, doc: \"Merged into the classes of the whole block.\"\n  attr :rest, :global\n\n  slot :account_menu, doc: \"`dropdown_menu_item`s of the account button.\"\n  slot :actions, doc: \"Buttons at the end of the header.\"\n  slot :inner_block, required: true, doc: \"The page.\"\n  slot :panel, doc: \"In place of the calendar and the lists.\"\n\n  def sidebar_calendar(assigns) do\n    frame = layout(Map.put(assigns, :current, nil), [])\n    frame = %{frame | breadcrumb: assigns.breadcrumb || day_path(assigns.value)}\n    assigns = assign(assigns, :frame, frame)\n\n    ~H\"\"\"\n    <.sidebar_layout {@frame} landmark={false}>\n      <:nav :let={sb}>\n        <%= if @panel != [] do %>\n          {render_slot(@panel, sb)}\n        <% else %>\n          <.sidebar_group class=\"border-b border-sidebar-border\">\n            <.calendar\n              id={\"#{@id}-calendar\" <> sb.suffix}\n              value={@value}\n              month={@month}\n              on_change={@on_date_change}\n              target={@target}\n              class=\"mx-auto bg-transparent p-0\"\n            />\n          <\/.sidebar_group>\n          <.sidebar_group :for={group <- @groups} class=\"py-1\">\n            <.sidebar_group_label>{group.label}<\/.sidebar_group_label>\n            <ul>\n              <li :for={item <- group.items}>\n                <label class=\"flex h-8 items-center gap-2 rounded-md px-2 text-sm hover:bg-sidebar-accent max-md:h-10\">\n                  <.checkbox\n                    id={\"#{@id}-#{group.id}-#{item.id}\" <> sb.suffix}\n                    checked={item[:checked] == true}\n                    hidden_input={false}\n                    phx-click={@on_toggle}\n                    phx-target={@target}\n                    phx-value-group={group.id}\n                    phx-value-id={item.id}\n                  />\n                  <span class=\"truncate\">{item.label}<\/span>\n                <\/label>\n              <\/li>\n            <\/ul>\n          <\/.sidebar_group>\n        <% end %>\n      <\/:nav>\n      {render_slot(@inner_block)}\n    <\/.sidebar_layout>\n    \"\"\"\n  end\n\n  defp day_path(nil), do: []\n  defp day_path(%Date{} = day), do: [%{label: \"#{day.day} #{month_name(day.month)} #{day.year}\"}]\n  defp day_path(day), do: day_path(Date.from_iso8601!(day))\n\n  defp month_name(1), do: dgettext(\"moja_ui\", \"January\")\n  defp month_name(2), do: dgettext(\"moja_ui\", \"February\")\n  defp month_name(3), do: dgettext(\"moja_ui\", \"March\")\n  defp month_name(4), do: dgettext(\"moja_ui\", \"April\")\n  defp month_name(5), do: dgettext(\"moja_ui\", \"May\")\n  defp month_name(6), do: dgettext(\"moja_ui\", \"June\")\n  defp month_name(7), do: dgettext(\"moja_ui\", \"July\")\n  defp month_name(8), do: dgettext(\"moja_ui\", \"August\")\n  defp month_name(9), do: dgettext(\"moja_ui\", \"September\")\n  defp month_name(10), do: dgettext(\"moja_ui\", \"October\")\n  defp month_name(11), do: dgettext(\"moja_ui\", \"November\")\n  defp month_name(12), do: dgettext(\"moja_ui\", \"December\")\nend\n",["a","file"],"sidebar_calendar.ex",["a","name"],"sidebar_calendar.ex"],["a","id"],"install-source",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"defmodule MyAppWeb.SidebarCalendarPlain do\n  use MyAppWeb, :live_component\n\n  import MyAppWeb.Components.UI.SidebarCalendar\n  import MyAppWeb.Components.UI.DropdownMenu\n  import MyAppWeb.Components.UI.Icon\n\n  @impl true\n  def mount(socket), do: {:ok, assign(socket, tick: 0, day: ~D[2026-10-25], off: [])}\n\n  @impl true\n  def handle_event(\"day\", %{\"value\" => value}, socket),\n    do: {:noreply, assign(socket, day: Date.from_iso8601!(value))}\n\n  def handle_event(\"toggle\", %{\"id\" => id}, socket) do\n    off = socket.assigns.off\n    {:noreply, assign(socket, off: if(id in off, do: off -- [id], else: [id | off]))}\n  end\n\n  @impl true\n  def render(assigns) do\n    ~H\"\"\"\n    <div id={@id} class=\"relative h-160 w-full transform-gpu overflow-hidden rounded-xl border\">\n      <.sidebar_calendar\n        id={\"#{@id}-app\"}\n        brand=\"Workspace\"\n        brand_note=\"Main branch\"\n        user={user()}\n        value={@day}\n        on_date_change=\"day\"\n        target={@myself}\n        shortcut={false}\n        cookie={false}\n        class=\"h-full min-h-0 [&>main]:overflow-auto\"\n        sidebar_class=\"absolute h-full\"\n      >\n        <:account_menu>\n          <.dropdown_menu_item patch=\"?page=settings\">\n            <.icon name=\"settings\" />Settings\n          <\/.dropdown_menu_item>\n          <.dropdown_menu_item>\n            <.icon name=\"log-out\" />Sign out\n          <\/.dropdown_menu_item>\n        <\/:account_menu>\n        <ul id={\"#{@id}-plan\"} class=\"max-w-md divide-y text-sm\">\n          <li :for={{time, what} <- plan(@day, @off)} class=\"flex gap-4 py-2\">\n            <span class=\"text-muted-foreground tabular-nums\">{time}<\/span>\n            <span class=\"font-medium\">{what}<\/span>\n          <\/li>\n        <\/ul>\n        <p :if={plan(@day, @off) == []} class=\"text-sm text-muted-foreground\">\n          Nothing on this day.\n        <\/p>\n      <\/.sidebar_calendar>\n    <\/div>\n    \"\"\"\n  end\n\n  defp user, do: %{name: \"Alex Morgan\", email: \"alex@example.com\"}\n\n  defp plan(day, off) do\n    for {time, what, list} <- [\n          {\"09:00\", \"Stock count\", \"work\"},\n          {\"11:30\", \"Supplier visit\", \"work\"},\n          {\"17:00\", \"School meeting\", \"home\"}\n        ],\n        day.day != 25,\n        list not in off,\n        do: {time, what}\n  end\nend\n",["a","file"],"plain.ex",["a","name"],"Kalenda peke yake"],["a","id"],"code-plain",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"defmodule MyAppWeb.SidebarCalendarPanel do\n  use MyAppWeb, :live_component\n\n  import MyAppWeb.Components.UI.SidebarCalendar\n  import MyAppWeb.Components.UI.DropdownMenu\n  import MyAppWeb.Components.UI.Icon\n  import MyAppWeb.Components.UI.Sidebar\n\n  @impl true\n  def render(assigns) do\n    assigns = assign(assigns, :page, assigns[:query][\"page\"] || \"invoice-1041.pdf\")\n\n    ~H\"\"\"\n    <div id={@id} class=\"relative h-160 w-full transform-gpu overflow-hidden rounded-xl border\">\n      <.sidebar_calendar\n        id={\"#{@id}-app\"}\n        brand=\"Workspace\"\n        brand_note=\"Main branch\"\n        user={user()}\n        breadcrumb={[%{label: @page}]}\n        shortcut={false}\n        cookie={false}\n        class=\"h-full min-h-0 [&>main]:overflow-auto\"\n        sidebar_class=\"absolute h-full\"\n      >\n        <:account_menu>\n          <.dropdown_menu_item patch=\"?page=settings\">\n            <.icon name=\"settings\" />Settings\n          <\/.dropdown_menu_item>\n          <.dropdown_menu_item>\n            <.icon name=\"log-out\" />Sign out\n          <\/.dropdown_menu_item>\n        <\/:account_menu>\n        <:panel>\n          <.sidebar_group>\n            <.sidebar_group_label>Files<\/.sidebar_group_label>\n            <.sidebar_menu>\n              <.sidebar_menu_item :for={name <- ~w(invoice-1041.pdf price-list.csv shop.jpg)}>\n                <.sidebar_menu_button\n                  patch={\"?page=#{name}\"}\n                  current={@page == name}\n                  class=\"max-md:h-10\"\n                >\n                  <.icon name=\"scroll-text\" />\n                  <span>{name}<\/span>\n                <\/.sidebar_menu_button>\n              <\/.sidebar_menu_item>\n            <\/.sidebar_menu>\n          <\/.sidebar_group>\n        <\/:panel>\n        <p class=\"text-sm text-muted-foreground\">The page goes here.<\/p>\n        <dl class=\"max-w-md divide-y text-sm\">\n          <div class=\"flex justify-between gap-4 py-2\">\n            <dt class=\"text-muted-foreground\">Open orders<\/dt>\n            <dd class=\"font-medium tabular-nums\">12<\/dd>\n          <\/div>\n          <div class=\"flex justify-between gap-4 py-2\">\n            <dt class=\"text-muted-foreground\">Unread messages<\/dt>\n            <dd class=\"font-medium tabular-nums\">5<\/dd>\n          <\/div>\n        <\/dl>\n      <\/.sidebar_calendar>\n    <\/div>\n    \"\"\"\n  end\n\n  defp user, do: %{name: \"Alex Morgan\", email: \"alex@example.com\"}\nend\n",["a","file"],"panel.ex",["a","name"],"Kitu kingine kwenye menyu ya pembeni"],["a","id"],"code-panel",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","next_page"],"/components/sidebar_calendar",["a","query"],["m","locale","sw"],["a","this_page"],"/components/sidebar_calendar"],["a","id"],"example-live-panel",["a","module"],["a","Elixir.MojaUI.Examples.SidebarCalendar.Panel"]],["m",["a","assigns"],["m",["a","next_page"],"/components/sidebar_calendar",["a","query"],["m","locale","sw"],["a","this_page"],"/components/sidebar_calendar"],["a","id"],"example-live-basic",["a","module"],["a","Elixir.MojaUI.Examples.SidebarCalendar.Basic"]],["m",["a","assigns"],["m",["a","next_page"],"/components/sidebar_calendar",["a","query"],["m","locale","sw"],["a","this_page"],"/components/sidebar_calendar"],["a","id"],"example-live-plain",["a","module"],["a","Elixir.MojaUI.Examples.SidebarCalendar.Plain"]]],"paths":[["/components/sidebar_calendar",["m","name","sidebar_calendar"]]],"own":false,"view":["a","Elixir.MojaUIDocs.Static.Page"]},"locale":"sw","bar":"<aside phx-r id=\"site-theme-bar\" aria-label=\"Mandhari inayojaribiwa\" class=\"fixed inset-x-0 bottom-4 z-50 mx-auto flex w-fit max-w-[calc(100vw-2rem)] items-center gap-2 rounded-lg border bg-popover py-1.5 ps-4 pe-1.5 text-sm text-popover-foreground shadow-lg [body:has(#theme-builder)_&]:hidden\">\n  <span class=\"truncate\">Unajaribu mandhari kwenye tovuti hii.<\/span>\n  <a phx-r href=\"/mojaui/sw/themes/?preset=\u0001\" class=\"inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5\" data-slot=\"button\" data-size=\"sm\" data-variant=\"ghost\">\n  \n    Ibadilishe\n  \n<\/a>\n  <form phx-r action=\"/mojaui/theme/stop\" method=\"post\" onsubmit=\"this.elements.to.value = location.pathname\">\n  \n  <input name=\"_csrf_token\" type=\"hidden\" hidden value=\"YwktQxsGAQNXYEw_HRUkCCcGOw4YcAUNTYczJRDz3R9YUeaWh0rWsDGk\">\n  \n  <input phx-r type=\"hidden\" name=\"to\" value=\"/\">\n  <button phx-r type=\"submit\" class=\"inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) bg-primary text-primary-foreground hover:bg-primary/90 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5\" data-slot=\"button\" data-variant=\"default\" data-size=\"sm\">\n  Rudi kwenye kawaida\n<\/button>\n\n<\/form>\n<\/aside>","recorded":[["Elixir.MojaUIDocs.Examples","for_component/1",["sidebar_calendar"],["l",["m",["a","module"],["a","Elixir.MojaUI.Examples.SidebarCalendar.Basic"],["a","name"],"basic",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.SidebarCalendar.Panel"],["a","name"],"panel",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.SidebarCalendar.Plain"],["a","name"],"plain",["a","source"],""]]]],"shared":[]}</script></body>
+  <script type="application/json" id="moja-static">{"code":true,"vsn":"1.2.18","search":["phx-page-1",["a","Elixir.MojaUIDocsWeb.SearchLive"]],"base":"/mojaui","backends":["Elixir.MojaUIDocs.Gettext","Elixir.MojaUI.Host.Gettext"],"files":{"search-en.json":"assets/search-en-2cbb422152.json","search-sw.json":"assets/search-sw-ddc4b9b815.json"},"page":{"id":"phx-page-0","session":["m","locale","sw"],"title":"Sidebar Calendar","parts":[["m",["a","assigns"],["m",["a","next_page"],"/components/sidebar_calendar",["a","query"],["m","locale","sw"],["a","this_page"],"/components/sidebar_calendar"],["a","id"],"example-live-plain",["a","module"],["a","Elixir.MojaUI.Examples.SidebarCalendar.Plain"]],["m",["a","assigns"],["m",["a","next_page"],"/components/sidebar_calendar",["a","query"],["m","locale","sw"],["a","this_page"],"/components/sidebar_calendar"],["a","id"],"example-live-panel",["a","module"],["a","Elixir.MojaUI.Examples.SidebarCalendar.Panel"]],["m",["a","assigns"],["m",["a","code"],"defmodule MyAppWeb.SidebarCalendarBasic do\n  use MyAppWeb, :live_component\n\n  import MyAppWeb.Components.UI.SidebarCalendar\n  import MyAppWeb.Components.UI.DropdownMenu\n  import MyAppWeb.Components.UI.Icon\n\n  @impl true\n  def mount(socket), do: {:ok, assign(socket, tick: 0, day: ~D[2026-10-16], off: [\"birthdays\"])}\n\n  @impl true\n  def handle_event(\"day\", %{\"value\" => value}, socket),\n    do: {:noreply, assign(socket, day: Date.from_iso8601!(value))}\n\n  def handle_event(\"toggle\", %{\"id\" => id}, socket) do\n    off = socket.assigns.off\n    {:noreply, assign(socket, off: if(id in off, do: off -- [id], else: [id | off]))}\n  end\n\n  @impl true\n  def render(assigns) do\n    ~H\"\"\"\n    <div id={@id} class=\"relative h-160 w-full transform-gpu overflow-hidden rounded-xl border\">\n      <.sidebar_calendar\n        id={\"#{@id}-app\"}\n        brand=\"Workspace\"\n        brand_note=\"Main branch\"\n        user={user()}\n        value={@day}\n        on_date_change=\"day\"\n        target={@myself}\n        groups={groups(@off)}\n        on_toggle=\"toggle\"\n        class=\"h-full min-h-0 [&>main]:overflow-auto\"\n        sidebar_class=\"absolute h-full\"\n      >\n        <:account_menu>\n          <.dropdown_menu_item patch=\"?page=settings\">\n            <.icon name=\"settings\" />Settings\n          <\/.dropdown_menu_item>\n          <.dropdown_menu_item>\n            <.icon name=\"log-out\" />Sign out\n          <\/.dropdown_menu_item>\n        <\/:account_menu>\n        <ul id={\"#{@id}-plan\"} class=\"max-w-md divide-y text-sm\">\n          <li :for={{time, what} <- plan(@day, @off)} class=\"flex gap-4 py-2\">\n            <span class=\"text-muted-foreground tabular-nums\">{time}<\/span>\n            <span class=\"font-medium\">{what}<\/span>\n          <\/li>\n        <\/ul>\n        <p :if={plan(@day, @off) == []} class=\"text-sm text-muted-foreground\">\n          Nothing on this day.\n        <\/p>\n      <\/.sidebar_calendar>\n    <\/div>\n    \"\"\"\n  end\n\n  defp user, do: %{name: \"Alex Morgan\", email: \"alex@example.com\"}\n\n  defp groups(off) do\n    for {id, label, items} <- [\n          {\"mine\", \"My calendars\",\n           [{\"work\", \"Work\"}, {\"home\", \"Family\"}]},\n          {\"other\", \"Others\",\n           [\n             {\"holidays\", \"Public holidays\"},\n             {\"birthdays\", \"Birthdays\"}\n           ]}\n        ] do\n      %{\n        id: id,\n        label: label,\n        items: for({key, name} <- items, do: %{id: key, label: name, checked: key not in off})\n      }\n    end\n  end\n\n  defp plan(day, off) do\n    for {time, what, list} <- [\n          {\"09:00\", \"Stock count\", \"work\"},\n          {\"11:30\", \"Supplier visit\", \"work\"},\n          {\"17:00\", \"School meeting\", \"home\"}\n        ],\n        day.day != 25,\n        list not in off,\n        do: {time, what}\n  end\nend\n",["a","file"],"basic.ex",["a","name"],"Kalenda na siku iliyochaguliwa"],["a","id"],"code-basic",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"context\"\n\t\"slices\"\n\t\"strings\"\n\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openSidebarCalendarBasic() Example {\n\treturn &sidebarCalendarDay{day: \"2026-10-16\", off: []string{\"birthdays\"}, withGroups: true}\n}\n\ntype sidebarCalendarDay struct {\n\tday        string\n\toff        []string\n\twithGroups bool\n\tnoKeys     bool\n}\n\nfunc (s *sidebarCalendarDay) handle(e *Event) {\n\tswitch e.Name {\n\tcase \"day\":\n\t\tif v := e.get(\"value\"); v != \"\" {\n\t\t\ts.day = v\n\t\t}\n\tcase \"toggle\":\n\t\tid := e.get(\"id\")\n\t\tif slices.Contains(s.off, id) {\n\t\t\ts.off = slices.DeleteFunc(s.off, func(x string) bool { return x == id })\n\t\t} else {\n\t\t\ts.off = append(s.off, id)\n\t\t}\n\t}\n}\n\ntempl (s *sidebarCalendarDay) view() {\n\t{{\n\t\tvar groups []ui.SidebarCalendarGroup\n\t\tvar onToggle moja.JS\n\t\tif s.withGroups {\n\t\t\tgroups = sidebarCalendarGroups(ctx, s.off)\n\t\t\tonToggle = moja.Post(\"toggle\")\n\t\t}\n\t\tplan := sidebarCalendarPlan(ctx, s.day, s.off)\n\t}}\n\t<div id=\"example\" class=\"relative h-160 w-full transform-gpu overflow-hidden rounded-xl border\">\n\t\t@ui.SidebarCalendar(ui.SidebarCalendarProps{\n\t\t\tID:           \"example-app\",\n\t\t\tBrand:        \"Workspace\",\n\t\t\tBrandNote:    \"Main branch\",\n\t\t\tUser:         sidebarCalendarUser(ctx),\n\t\t\tValue:        s.day,\n\t\t\tOnDateChange: moja.Post(\"day\"),\n\t\t\tGroups:       groups,\n\t\t\tOnToggle:     onToggle,\n\t\t\tNoShortcut:   s.noKeys,\n\t\t\tNoCookie:     s.noKeys,\n\t\t\tAccountMenu:  sidebarCalendarAccountMenu(),\n\t\t\tClass:        \"h-full min-h-0 [&>main]:overflow-auto\",\n\t\t\tSidebarClass: \"absolute h-full\",\n\t\t}) {\n\t\t\t<ul id=\"example-plan\" class=\"max-w-md divide-y text-sm\">\n\t\t\t\tfor _, ev := range plan {\n\t\t\t\t\t<li class=\"flex gap-4 py-2\">\n\t\t\t\t\t\t<span class=\"text-muted-foreground tabular-nums\">{ ev.time }<\/span>\n\t\t\t\t\t\t<span class=\"font-medium\">{ ev.what }<\/span>\n\t\t\t\t\t<\/li>\n\t\t\t\t}\n\t\t\t<\/ul>\n\t\t\tif len(plan) == 0 {\n\t\t\t\t<p class=\"text-sm text-muted-foreground\">\n\t\t\t\t\tNothing on this day.\n\t\t\t\t<\/p>\n\t\t\t}\n\t\t}\n\t<\/div>\n}\n\nfunc sidebarCalendarUser(ctx context.Context) *ui.SidebarUser {\n\treturn &ui.SidebarUser{Name: \"Alex Morgan\", Email: \"alex@example.com\"}\n}\n\ntempl sidebarCalendarAccountMenu() {\n\t@ui.DropdownMenuItem(ui.DropdownMenuItemProps{Patch: \"?page=settings\"}) {\n\t\t@ui.Icon(ui.IconProps{Name: \"settings\"})\n\t\tSettings\n\t}\n\t@ui.DropdownMenuItem(ui.DropdownMenuItemProps{}) {\n\t\t@ui.Icon(ui.IconProps{Name: \"log-out\"})\n\t\tSign out\n\t}\n}\n\nfunc sidebarCalendarGroups(ctx context.Context, off []string) []ui.SidebarCalendarGroup {\n\treturn []ui.SidebarCalendarGroup{\n\t\t{\n\t\t\tID:    \"mine\",\n\t\t\tLabel: \"My calendars\",\n\t\t\tItems: []ui.SidebarCalendarItem{\n\t\t\t\t{ID: \"work\", Label: \"Work\", Checked: !slices.Contains(off, \"work\")},\n\t\t\t\t{ID: \"home\", Label: \"Family\", Checked: !slices.Contains(off, \"home\")},\n\t\t\t},\n\t\t},\n\t\t{\n\t\t\tID:    \"other\",\n\t\t\tLabel: \"Others\",\n\t\t\tItems: []ui.SidebarCalendarItem{\n\t\t\t\t{ID: \"holidays\", Label: \"Public holidays\", Checked: !slices.Contains(off, \"holidays\")},\n\t\t\t\t{ID: \"birthdays\", Label: \"Birthdays\", Checked: !slices.Contains(off, \"birthdays\")},\n\t\t\t},\n\t\t},\n\t}\n}\n\ntype sidebarCalendarEvent struct{ time, what string }\n\nfunc sidebarCalendarPlan(ctx context.Context, day string, off []string) []sidebarCalendarEvent {\n\tif strings.HasSuffix(day, \"-25\") {\n\t\treturn nil\n\t}\n\tall := []struct{ time, what, list string }{\n\t\t{\"09:00\", \"Stock count\", \"work\"},\n\t\t{\"11:30\", \"Supplier visit\", \"work\"},\n\t\t{\"17:00\", \"School meeting\", \"home\"},\n\t}\n\tvar out []sidebarCalendarEvent\n\tfor _, ev := range all {\n\t\tif !slices.Contains(off, ev.list) {\n\t\t\tout = append(out, sidebarCalendarEvent{time: ev.time, what: ev.what})\n\t\t}\n\t}\n\treturn out\n}\n",["a","file"],"basic.templ",["a","lang"],"templ",["a","name"],"Kalenda na siku iliyochaguliwa"],["a","id"],"go-basic",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"defmodule MyAppWeb.Components.UI.SidebarCalendar do\n  @moduledoc \"\"\"\n  An app's page with a calendar and lists to tick in the sidebar, showing the chosen day.\n\n  A block. The frame is `sidebar_simple`'s. The sidebar holds a `calendar` with\n  lists under it, such as calendars to show or filters; the header names the\n  chosen day and the page shows it. The host holds the day and what is ticked.\n  On a phone the sidebar is a sheet.\n\n      <.sidebar_calendar id=\"app\" value={@day} on_date_change=\"day\" groups={@groups}\n        on_toggle=\"toggle\" user={@user}>\n        …the chosen day…\n      <\/.sidebar_calendar>\n\n  `:panel` takes the place of the calendar and the lists, for anything else the\n  sidebar should hold, such as a tree of files. It is drawn twice, beside the\n  page and in the sheet: add the `:let`'s `suffix` to any `id` in it. Give\n  `breadcrumb` too, as there is then no chosen day.\n  ## Keyboard\n\n  Pattern: none\n\n  | Key | Action |\n  |---|---|\n  | `Ctrl + B`, `⌘ + B` | Collapses or expands the sidebar; on a phone, opens or closes the sheet |\n  | `Tab` | Moves through the trigger, the breadcrumb, the sidebar's links and the account button |\n  | `Enter`, `Space` | On the account button, opens its menu |\n  | `Escape` | Closes the account menu, or the sheet on a phone |\n  \"\"\"\n  use MojaUI.Component\n  use Gettext, backend: MyAppWeb.Gettext\n\n  import MyAppWeb.Components.UI.Calendar, only: [calendar: 1]\n  import MyAppWeb.Components.UI.Checkbox, only: [checkbox: 1]\n  import MyAppWeb.Components.UI.Sidebar\n  import MyAppWeb.Components.UI.SidebarSimple, only: [sidebar_layout: 1, layout: 2]\n\n  @moja_ui_name \"sidebar_calendar\"\n\n  attr :id, :string,\n    required: true,\n    doc: \"Part ids are derived from it. The sidebar is `<id>-sidebar`.\"\n\n  attr :value, :any, default: nil, doc: \"The chosen day: a `Date` or `\\\"2026-10-16\\\"`.\"\n  attr :month, :any, default: nil, doc: \"As on `calendar`.\"\n  attr :on_date_change, :any, default: nil, doc: \"As `calendar`'s `on_change`; sends `value`.\"\n\n  attr :groups, :list,\n    default: [],\n    doc:\n      \"The lists to tick: `%{id: …, label: …, items: […]}`, each item `%{id: …, label: …, checked: …}`.\"\n\n  attr :on_toggle, :any, default: nil, doc: \"Sends `group` and `id` when one is ticked.\"\n  attr :brand, :string, default: nil, doc: \"The name at the top of the sidebar.\"\n  attr :brand_note, :string, default: nil, doc: \"A small line under `brand`.\"\n  attr :brand_icon, :string, default: \"layout-dashboard\", doc: \"The icon beside `brand`.\"\n\n  attr :user, :map,\n    default: nil,\n    doc: \"Who is signed in: `%{name: …, email: …}`. Shows the account button.\"\n\n  attr :breadcrumb, :list,\n    default: nil,\n    doc:\n      \"The path in the header: `%{label: …}` maps with `navigate`, `patch` or `href`. \" <>\n        \"The last one is the current page. Defaults to the current item.\"\n\n  attr :open, :boolean, default: true, doc: \"Expanded or collapsed, as on `sidebar`.\"\n  attr :on_open_change, :any, default: nil, doc: \"As on `sidebar`.\"\n  attr :target, :any, default: nil, doc: \"`phx-target` for the events.\"\n  attr :cookie, :any, default: \"sidebar_state\", doc: \"As on `sidebar`; `false` keeps none.\"\n  attr :shortcut, :any, default: \"b\", doc: \"As on `sidebar`; `false` for none.\"\n  attr :label, :string, default: nil, doc: \"The navigation's name. Defaults to \\\"Main menu\\\".\"\n  attr :sidebar_class, :any, default: nil, doc: \"Merged onto the sidebar's container.\"\n  attr :class, :any, default: nil, doc: \"Merged into the classes of the whole block.\"\n  attr :rest, :global\n\n  slot :account_menu, doc: \"`dropdown_menu_item`s of the account button.\"\n  slot :actions, doc: \"Buttons at the end of the header.\"\n  slot :inner_block, required: true, doc: \"The page.\"\n  slot :panel, doc: \"In place of the calendar and the lists.\"\n\n  def sidebar_calendar(assigns) do\n    frame = layout(Map.put(assigns, :current, nil), [])\n    frame = %{frame | breadcrumb: assigns.breadcrumb || day_path(assigns.value)}\n    assigns = assign(assigns, :frame, frame)\n\n    ~H\"\"\"\n    <.sidebar_layout {@frame} landmark={false}>\n      <:nav :let={sb}>\n        <%= if @panel != [] do %>\n          {render_slot(@panel, sb)}\n        <% else %>\n          <.sidebar_group class=\"border-b border-sidebar-border\">\n            <.calendar\n              id={\"#{@id}-calendar\" <> sb.suffix}\n              value={@value}\n              month={@month}\n              on_change={@on_date_change}\n              target={@target}\n              class=\"mx-auto bg-transparent p-0\"\n            />\n          <\/.sidebar_group>\n          <.sidebar_group :for={group <- @groups} class=\"py-1\">\n            <.sidebar_group_label>{group.label}<\/.sidebar_group_label>\n            <ul>\n              <li :for={item <- group.items}>\n                <label class=\"flex h-8 items-center gap-2 rounded-md px-2 text-sm hover:bg-sidebar-accent max-md:h-10\">\n                  <.checkbox\n                    id={\"#{@id}-#{group.id}-#{item.id}\" <> sb.suffix}\n                    checked={item[:checked] == true}\n                    hidden_input={false}\n                    phx-click={@on_toggle}\n                    phx-target={@target}\n                    phx-value-group={group.id}\n                    phx-value-id={item.id}\n                  />\n                  <span class=\"truncate\">{item.label}<\/span>\n                <\/label>\n              <\/li>\n            <\/ul>\n          <\/.sidebar_group>\n        <% end %>\n      <\/:nav>\n      {render_slot(@inner_block)}\n    <\/.sidebar_layout>\n    \"\"\"\n  end\n\n  defp day_path(nil), do: []\n  defp day_path(%Date{} = day), do: [%{label: \"#{day.day} #{month_name(day.month)} #{day.year}\"}]\n  defp day_path(day), do: day_path(Date.from_iso8601!(day))\n\n  defp month_name(1), do: dgettext(\"moja_ui\", \"January\")\n  defp month_name(2), do: dgettext(\"moja_ui\", \"February\")\n  defp month_name(3), do: dgettext(\"moja_ui\", \"March\")\n  defp month_name(4), do: dgettext(\"moja_ui\", \"April\")\n  defp month_name(5), do: dgettext(\"moja_ui\", \"May\")\n  defp month_name(6), do: dgettext(\"moja_ui\", \"June\")\n  defp month_name(7), do: dgettext(\"moja_ui\", \"July\")\n  defp month_name(8), do: dgettext(\"moja_ui\", \"August\")\n  defp month_name(9), do: dgettext(\"moja_ui\", \"September\")\n  defp month_name(10), do: dgettext(\"moja_ui\", \"October\")\n  defp month_name(11), do: dgettext(\"moja_ui\", \"November\")\n  defp month_name(12), do: dgettext(\"moja_ui\", \"December\")\nend\n",["a","file"],"sidebar_calendar.ex",["a","name"],"sidebar_calendar.ex"],["a","id"],"install-source",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"defmodule MyAppWeb.SidebarCalendarPlain do\n  use MyAppWeb, :live_component\n\n  import MyAppWeb.Components.UI.SidebarCalendar\n  import MyAppWeb.Components.UI.DropdownMenu\n  import MyAppWeb.Components.UI.Icon\n\n  @impl true\n  def mount(socket), do: {:ok, assign(socket, tick: 0, day: ~D[2026-10-25], off: [])}\n\n  @impl true\n  def handle_event(\"day\", %{\"value\" => value}, socket),\n    do: {:noreply, assign(socket, day: Date.from_iso8601!(value))}\n\n  def handle_event(\"toggle\", %{\"id\" => id}, socket) do\n    off = socket.assigns.off\n    {:noreply, assign(socket, off: if(id in off, do: off -- [id], else: [id | off]))}\n  end\n\n  @impl true\n  def render(assigns) do\n    ~H\"\"\"\n    <div id={@id} class=\"relative h-160 w-full transform-gpu overflow-hidden rounded-xl border\">\n      <.sidebar_calendar\n        id={\"#{@id}-app\"}\n        brand=\"Workspace\"\n        brand_note=\"Main branch\"\n        user={user()}\n        value={@day}\n        on_date_change=\"day\"\n        target={@myself}\n        shortcut={false}\n        cookie={false}\n        class=\"h-full min-h-0 [&>main]:overflow-auto\"\n        sidebar_class=\"absolute h-full\"\n      >\n        <:account_menu>\n          <.dropdown_menu_item patch=\"?page=settings\">\n            <.icon name=\"settings\" />Settings\n          <\/.dropdown_menu_item>\n          <.dropdown_menu_item>\n            <.icon name=\"log-out\" />Sign out\n          <\/.dropdown_menu_item>\n        <\/:account_menu>\n        <ul id={\"#{@id}-plan\"} class=\"max-w-md divide-y text-sm\">\n          <li :for={{time, what} <- plan(@day, @off)} class=\"flex gap-4 py-2\">\n            <span class=\"text-muted-foreground tabular-nums\">{time}<\/span>\n            <span class=\"font-medium\">{what}<\/span>\n          <\/li>\n        <\/ul>\n        <p :if={plan(@day, @off) == []} class=\"text-sm text-muted-foreground\">\n          Nothing on this day.\n        <\/p>\n      <\/.sidebar_calendar>\n    <\/div>\n    \"\"\"\n  end\n\n  defp user, do: %{name: \"Alex Morgan\", email: \"alex@example.com\"}\n\n  defp plan(day, off) do\n    for {time, what, list} <- [\n          {\"09:00\", \"Stock count\", \"work\"},\n          {\"11:30\", \"Supplier visit\", \"work\"},\n          {\"17:00\", \"School meeting\", \"home\"}\n        ],\n        day.day != 25,\n        list not in off,\n        do: {time, what}\n  end\nend\n",["a","file"],"plain.ex",["a","name"],"Kalenda peke yake"],["a","id"],"code-plain",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"context\"\n\t\"slices\"\n\t\"strings\"\n\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openSidebarCalendarPlain() Example {\n\treturn &sidebarCalendarDay{day: \"2026-10-25\", noKeys: true}\n}\n\ntype sidebarCalendarDay struct {\n\tday        string\n\toff        []string\n\twithGroups bool\n\tnoKeys     bool\n}\n\nfunc (s *sidebarCalendarDay) handle(e *Event) {\n\tswitch e.Name {\n\tcase \"day\":\n\t\tif v := e.get(\"value\"); v != \"\" {\n\t\t\ts.day = v\n\t\t}\n\tcase \"toggle\":\n\t\tid := e.get(\"id\")\n\t\tif slices.Contains(s.off, id) {\n\t\t\ts.off = slices.DeleteFunc(s.off, func(x string) bool { return x == id })\n\t\t} else {\n\t\t\ts.off = append(s.off, id)\n\t\t}\n\t}\n}\n\ntempl (s *sidebarCalendarDay) view() {\n\t{{\n\t\tvar groups []ui.SidebarCalendarGroup\n\t\tvar onToggle moja.JS\n\t\tif s.withGroups {\n\t\t\tgroups = sidebarCalendarGroups(ctx, s.off)\n\t\t\tonToggle = moja.Post(\"toggle\")\n\t\t}\n\t\tplan := sidebarCalendarPlan(ctx, s.day, s.off)\n\t}}\n\t<div id=\"example\" class=\"relative h-160 w-full transform-gpu overflow-hidden rounded-xl border\">\n\t\t@ui.SidebarCalendar(ui.SidebarCalendarProps{\n\t\t\tID:           \"example-app\",\n\t\t\tBrand:        \"Workspace\",\n\t\t\tBrandNote:    \"Main branch\",\n\t\t\tUser:         sidebarCalendarUser(ctx),\n\t\t\tValue:        s.day,\n\t\t\tOnDateChange: moja.Post(\"day\"),\n\t\t\tGroups:       groups,\n\t\t\tOnToggle:     onToggle,\n\t\t\tNoShortcut:   s.noKeys,\n\t\t\tNoCookie:     s.noKeys,\n\t\t\tAccountMenu:  sidebarCalendarAccountMenu(),\n\t\t\tClass:        \"h-full min-h-0 [&>main]:overflow-auto\",\n\t\t\tSidebarClass: \"absolute h-full\",\n\t\t}) {\n\t\t\t<ul id=\"example-plan\" class=\"max-w-md divide-y text-sm\">\n\t\t\t\tfor _, ev := range plan {\n\t\t\t\t\t<li class=\"flex gap-4 py-2\">\n\t\t\t\t\t\t<span class=\"text-muted-foreground tabular-nums\">{ ev.time }<\/span>\n\t\t\t\t\t\t<span class=\"font-medium\">{ ev.what }<\/span>\n\t\t\t\t\t<\/li>\n\t\t\t\t}\n\t\t\t<\/ul>\n\t\t\tif len(plan) == 0 {\n\t\t\t\t<p class=\"text-sm text-muted-foreground\">\n\t\t\t\t\tNothing on this day.\n\t\t\t\t<\/p>\n\t\t\t}\n\t\t}\n\t<\/div>\n}\n\nfunc sidebarCalendarUser(ctx context.Context) *ui.SidebarUser {\n\treturn &ui.SidebarUser{Name: \"Alex Morgan\", Email: \"alex@example.com\"}\n}\n\ntempl sidebarCalendarAccountMenu() {\n\t@ui.DropdownMenuItem(ui.DropdownMenuItemProps{Patch: \"?page=settings\"}) {\n\t\t@ui.Icon(ui.IconProps{Name: \"settings\"})\n\t\tSettings\n\t}\n\t@ui.DropdownMenuItem(ui.DropdownMenuItemProps{}) {\n\t\t@ui.Icon(ui.IconProps{Name: \"log-out\"})\n\t\tSign out\n\t}\n}\n\nfunc sidebarCalendarGroups(ctx context.Context, off []string) []ui.SidebarCalendarGroup {\n\treturn []ui.SidebarCalendarGroup{\n\t\t{\n\t\t\tID:    \"mine\",\n\t\t\tLabel: \"My calendars\",\n\t\t\tItems: []ui.SidebarCalendarItem{\n\t\t\t\t{ID: \"work\", Label: \"Work\", Checked: !slices.Contains(off, \"work\")},\n\t\t\t\t{ID: \"home\", Label: \"Family\", Checked: !slices.Contains(off, \"home\")},\n\t\t\t},\n\t\t},\n\t\t{\n\t\t\tID:    \"other\",\n\t\t\tLabel: \"Others\",\n\t\t\tItems: []ui.SidebarCalendarItem{\n\t\t\t\t{ID: \"holidays\", Label: \"Public holidays\", Checked: !slices.Contains(off, \"holidays\")},\n\t\t\t\t{ID: \"birthdays\", Label: \"Birthdays\", Checked: !slices.Contains(off, \"birthdays\")},\n\t\t\t},\n\t\t},\n\t}\n}\n\ntype sidebarCalendarEvent struct{ time, what string }\n\nfunc sidebarCalendarPlan(ctx context.Context, day string, off []string) []sidebarCalendarEvent {\n\tif strings.HasSuffix(day, \"-25\") {\n\t\treturn nil\n\t}\n\tall := []struct{ time, what, list string }{\n\t\t{\"09:00\", \"Stock count\", \"work\"},\n\t\t{\"11:30\", \"Supplier visit\", \"work\"},\n\t\t{\"17:00\", \"School meeting\", \"home\"},\n\t}\n\tvar out []sidebarCalendarEvent\n\tfor _, ev := range all {\n\t\tif !slices.Contains(off, ev.list) {\n\t\t\tout = append(out, sidebarCalendarEvent{time: ev.time, what: ev.what})\n\t\t}\n\t}\n\treturn out\n}\n",["a","file"],"plain.templ",["a","lang"],"templ",["a","name"],"Kalenda peke yake"],["a","id"],"go-plain",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"defmodule MyAppWeb.SidebarCalendarPanel do\n  use MyAppWeb, :live_component\n\n  import MyAppWeb.Components.UI.SidebarCalendar\n  import MyAppWeb.Components.UI.DropdownMenu\n  import MyAppWeb.Components.UI.Icon\n  import MyAppWeb.Components.UI.Sidebar\n\n  @impl true\n  def render(assigns) do\n    assigns = assign(assigns, :page, assigns[:query][\"page\"] || \"invoice-1041.pdf\")\n\n    ~H\"\"\"\n    <div id={@id} class=\"relative h-160 w-full transform-gpu overflow-hidden rounded-xl border\">\n      <.sidebar_calendar\n        id={\"#{@id}-app\"}\n        brand=\"Workspace\"\n        brand_note=\"Main branch\"\n        user={user()}\n        breadcrumb={[%{label: @page}]}\n        shortcut={false}\n        cookie={false}\n        class=\"h-full min-h-0 [&>main]:overflow-auto\"\n        sidebar_class=\"absolute h-full\"\n      >\n        <:account_menu>\n          <.dropdown_menu_item patch=\"?page=settings\">\n            <.icon name=\"settings\" />Settings\n          <\/.dropdown_menu_item>\n          <.dropdown_menu_item>\n            <.icon name=\"log-out\" />Sign out\n          <\/.dropdown_menu_item>\n        <\/:account_menu>\n        <:panel>\n          <.sidebar_group>\n            <.sidebar_group_label>Files<\/.sidebar_group_label>\n            <.sidebar_menu>\n              <.sidebar_menu_item :for={name <- ~w(invoice-1041.pdf price-list.csv shop.jpg)}>\n                <.sidebar_menu_button\n                  patch={\"?page=#{name}\"}\n                  current={@page == name}\n                  class=\"max-md:h-10\"\n                >\n                  <.icon name=\"scroll-text\" />\n                  <span>{name}<\/span>\n                <\/.sidebar_menu_button>\n              <\/.sidebar_menu_item>\n            <\/.sidebar_menu>\n          <\/.sidebar_group>\n        <\/:panel>\n        <p class=\"text-sm text-muted-foreground\">The page goes here.<\/p>\n        <dl class=\"max-w-md divide-y text-sm\">\n          <div class=\"flex justify-between gap-4 py-2\">\n            <dt class=\"text-muted-foreground\">Open orders<\/dt>\n            <dd class=\"font-medium tabular-nums\">12<\/dd>\n          <\/div>\n          <div class=\"flex justify-between gap-4 py-2\">\n            <dt class=\"text-muted-foreground\">Unread messages<\/dt>\n            <dd class=\"font-medium tabular-nums\">5<\/dd>\n          <\/div>\n        <\/dl>\n      <\/.sidebar_calendar>\n    <\/div>\n    \"\"\"\n  end\n\n  defp user, do: %{name: \"Alex Morgan\", email: \"alex@example.com\"}\nend\n",["a","file"],"panel.ex",["a","name"],"Kitu kingine kwenye menyu ya pembeni"],["a","id"],"code-panel",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"context\"\n\t\"net/url\"\n\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openSidebarCalendarPanel() Example {\n\treturn &sidebarCalendarPanel{page: \"invoice-1041.pdf\"}\n}\n\ntype sidebarCalendarPanel struct{ page string }\n\nfunc (s *sidebarCalendarPanel) params(query url.Values) {\n\tif p := query.Get(\"page\"); p != \"\" {\n\t\ts.page = p\n\t} else {\n\t\ts.page = \"invoice-1041.pdf\"\n\t}\n}\n\ntempl (s *sidebarCalendarPanel) panel(_ ui.SidebarContext) {\n\t{{ files := []string{\"invoice-1041.pdf\", \"price-list.csv\", \"shop.jpg\"} }}\n\t@ui.SidebarGroup(ui.PartProps{}) {\n\t\t@ui.SidebarGroupLabel(ui.PartProps{}) {\n\t\t\tFiles\n\t\t}\n\t\t@ui.SidebarMenu(ui.PartProps{}) {\n\t\t\tfor _, name := range files {\n\t\t\t\t@ui.SidebarMenuItem(ui.PartProps{}) {\n\t\t\t\t\t@ui.SidebarMenuButton(ui.SidebarMenuButtonProps{\n\t\t\t\t\t\tPatch:   \"?page=\" + name,\n\t\t\t\t\t\tCurrent: s.page == name,\n\t\t\t\t\t\tClass:   \"max-md:h-10\",\n\t\t\t\t\t}) {\n\t\t\t\t\t\t@ui.Icon(ui.IconProps{Name: \"scroll-text\"})\n\t\t\t\t\t\t<span>{ name }<\/span>\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t}\n}\n\ntempl (s *sidebarCalendarPanel) view() {\n\t<div id=\"example\" class=\"relative h-160 w-full transform-gpu overflow-hidden rounded-xl border\">\n\t\t@ui.SidebarCalendar(ui.SidebarCalendarProps{\n\t\t\tID:           \"example-app\",\n\t\t\tBrand:        \"Workspace\",\n\t\t\tBrandNote:    \"Main branch\",\n\t\t\tUser:         sidebarCalendarUser(ctx),\n\t\t\tBreadcrumb:   []ui.PagePathItem{{Label: s.page}},\n\t\t\tNoShortcut:   true,\n\t\t\tNoCookie:     true,\n\t\t\tAccountMenu:  sidebarCalendarAccountMenu(),\n\t\t\tPanel:        s.panel,\n\t\t\tClass:        \"h-full min-h-0 [&>main]:overflow-auto\",\n\t\t\tSidebarClass: \"absolute h-full\",\n\t\t}) {\n\t\t\t<p class=\"text-sm text-muted-foreground\">The page goes here.<\/p>\n\t\t\t<dl class=\"max-w-md divide-y text-sm\">\n\t\t\t\t<div class=\"flex justify-between gap-4 py-2\">\n\t\t\t\t\t<dt class=\"text-muted-foreground\">Open orders<\/dt>\n\t\t\t\t\t<dd class=\"font-medium tabular-nums\">12<\/dd>\n\t\t\t\t<\/div>\n\t\t\t\t<div class=\"flex justify-between gap-4 py-2\">\n\t\t\t\t\t<dt class=\"text-muted-foreground\">Unread messages<\/dt>\n\t\t\t\t\t<dd class=\"font-medium tabular-nums\">5<\/dd>\n\t\t\t\t<\/div>\n\t\t\t<\/dl>\n\t\t}\n\t<\/div>\n}\n\nfunc sidebarCalendarUser(ctx context.Context) *ui.SidebarUser {\n\treturn &ui.SidebarUser{Name: \"Alex Morgan\", Email: \"alex@example.com\"}\n}\n\ntempl sidebarCalendarAccountMenu() {\n\t@ui.DropdownMenuItem(ui.DropdownMenuItemProps{Patch: \"?page=settings\"}) {\n\t\t@ui.Icon(ui.IconProps{Name: \"settings\"})\n\t\tSettings\n\t}\n\t@ui.DropdownMenuItem(ui.DropdownMenuItemProps{}) {\n\t\t@ui.Icon(ui.IconProps{Name: \"log-out\"})\n\t\tSign out\n\t}\n}\n",["a","file"],"panel.templ",["a","lang"],"templ",["a","name"],"Kitu kingine kwenye menyu ya pembeni"],["a","id"],"go-panel",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","next_page"],"/components/sidebar_calendar",["a","query"],["m","locale","sw"],["a","this_page"],"/components/sidebar_calendar"],["a","id"],"example-live-basic",["a","module"],["a","Elixir.MojaUI.Examples.SidebarCalendar.Basic"]]],"paths":[["/components/sidebar_calendar",["m","name","sidebar_calendar"]]],"own":false,"view":["a","Elixir.MojaUIDocs.Static.Page"]},"locale":"sw","bar":"<aside phx-r id=\"site-theme-bar\" aria-label=\"Mandhari inayojaribiwa\" class=\"fixed inset-x-0 bottom-4 z-50 mx-auto flex w-fit max-w-[calc(100vw-2rem)] items-center gap-2 rounded-lg border bg-popover py-1.5 ps-4 pe-1.5 text-sm text-popover-foreground shadow-lg [body:has(#theme-builder)_&]:hidden\">\n  <span class=\"truncate\">Unajaribu mandhari kwenye tovuti hii.<\/span>\n  <a phx-r href=\"/mojaui/sw/themes/?preset=\u0001\" class=\"inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5\" data-slot=\"button\" data-size=\"sm\" data-variant=\"ghost\">\n  \n    Ibadilishe\n  \n<\/a>\n  <form phx-r action=\"/mojaui/theme/stop\" method=\"post\" onsubmit=\"this.elements.to.value = location.pathname\">\n  \n  <input name=\"_csrf_token\" type=\"hidden\" hidden value=\"MiIJDhMSIwZ_FnleBT4ZIDo5KwMCLCE1ppAbjuUvRSLlIY-tbuI03Yda\">\n  \n  <input phx-r type=\"hidden\" name=\"to\" value=\"/\">\n  <button phx-r type=\"submit\" class=\"inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) bg-primary text-primary-foreground hover:bg-primary/90 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5\" data-slot=\"button\" data-variant=\"default\" data-size=\"sm\">\n  Rudi kwenye kawaida\n<\/button>\n\n<\/form>\n<\/aside>","shared":[],"recorded":[["Elixir.MojaUIDocs.Examples","for_component/1",["sidebar_calendar"],["l",["m",["a","module"],["a","Elixir.MojaUI.Examples.SidebarCalendar.Basic"],["a","name"],"basic",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.SidebarCalendar.Panel"],["a","name"],"panel",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.SidebarCalendar.Plain"],["a","name"],"plain",["a","source"],""]]]]}</script></body>
 </html>

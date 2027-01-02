@@ -1,0 +1,30 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ sliderWithField() {
+	{{
+		volume := ui.FieldProps{
+			ID:          "example-volume",
+			Label:       "Volume",
+			Description: "How loud the alarm rings.",
+		}
+		radius := ui.FieldProps{
+			ID:     "example-radius",
+			Label:  "Search radius",
+			Errors: []string{"Pick at least 20."},
+		}
+		volCtrl := volume.Control()
+		volCtrl.Name, volCtrl.Value = "volume", "60"
+		radCtrl := radius.Control()
+		radCtrl.Name, radCtrl.Value = "radius", "10"
+	}}
+	<div id="example" class="grid w-full max-w-sm gap-8">
+		@ui.Field(volume) {
+			@ui.Slider(ui.SliderProps{Control: volCtrl})
+		}
+		@ui.Field(radius) {
+			@ui.Slider(ui.SliderProps{Control: radCtrl})
+		}
+	</div>
+}

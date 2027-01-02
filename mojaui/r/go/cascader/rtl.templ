@@ -1,0 +1,27 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ cascaderRTL() {
+	{{
+		places := []ui.CascaderOption{
+			{Label: "القاهرة", Value: "cairo", Children: []ui.CascaderOption{
+				{Label: "المعادي", Value: "maadi"},
+				{Label: "الزمالك", Value: "zamalek"},
+			}},
+			{Label: "الإسكندرية", Value: "alexandria", Children: []ui.CascaderOption{
+				{Label: "سموحة", Value: "smouha"},
+				{Label: "المنتزه", Value: "montaza"},
+			}},
+		}
+	}}
+	<div id="example" dir="rtl" lang="ar" class="w-full max-w-xs">
+		@ui.Cascader(ui.CascaderProps{
+			Control:     ui.Control{ID: "rtl-place"},
+			Options:     places,
+			Levels:      []string{"المنطقة", "الحي"},
+			Placeholder: "اختر الحي",
+			Label:       "الحي",
+		})
+	</div>
+}

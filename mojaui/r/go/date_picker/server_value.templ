@@ -1,0 +1,66 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openDatePickerServerValue() Example { return &datePickerServerValue{value: "2026-10-16"} }
+
+type datePickerServerValue struct {
+	value          string
+	changes, count int
+}
+
+func (d *datePickerServerValue) tick(n int) { d.count = n }
+
+func (d *datePickerServerValue) handle(e *Event) {
+	switch e.Name {
+	case "set":
+		d.value = e.get("date")
+	case "changed":
+		d.value = e.get("value")
+		d.changes++
+	}
+}
+
+templ (d *datePickerServerValue) view() {
+	<div id="example" class="flex flex-col items-start gap-4 p-6">
+		@ui.DatePicker(ui.DatePickerProps{
+			Control:  ui.Control{ID: "date-picker-server", Name: "due", Value: d.value},
+			Label:    "Due date",
+			OnChange: moja.Post("changed"),
+			Class:    "w-[240px]",
+		})
+		<div class="flex flex-wrap gap-2">
+			@ui.Button(ui.ButtonProps{
+				Variant: "outline", Size: "sm", ID: "date-picker-server-set",
+				Attrs: moja.Attrs(moja.OnClick(moja.Post("set")), templ.Attributes{"phx-value-date": "2026-10-31"}),
+			}) {
+				Choose October 31
+			}
+			@ui.Button(ui.ButtonProps{
+				Variant: "outline", Size: "sm", ID: "date-picker-server-december",
+				Attrs: moja.Attrs(moja.OnClick(moja.Post("set")), templ.Attributes{"phx-value-date": "2026-12-05"}),
+			}) {
+				Choose December 5
+			}
+			@ui.Button(ui.ButtonProps{
+				Variant: "outline", Size: "sm", ID: "date-picker-server-clear",
+				Attrs: moja.Attrs(moja.OnClick(moja.Post("set")), templ.Attributes{"phx-value-date": ""}),
+			}) {
+				Clear
+			}
+		</div>
+		<p class="text-sm text-muted-foreground">
+			Value on the server:
+			<span id="date-picker-server-value" class="font-medium text-foreground">{ d.value }</span>
+			<span id="date-picker-server-changes" class="sr-only">{ strconv.Itoa(d.changes) }</span>
+			<span id="date-picker-server-tick" class="sr-only">{ strconv.Itoa(d.count) }</span>
+		</p>
+	</div>
+}

@@ -232,10 +232,302 @@ defmodule MyAppWeb.DashboardSimpleBasic do
 end
 ```
 
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"context"
+	"strconv"
+	"strings"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openDashboardSimpleBasic() Example {
+	return &dashboardSimpleBasic{
+		table: moja.NewTableQuery(moja.TableQueryOptions{
+			PageSize: 5,
+			SortKeys: []string{"number", "customer", "amount"},
+		}),
+	}
+}
+
+type dashboardSimpleBasic struct {
+	table  moja.TableQuery
+	search string
+}
+
+func (d *dashboardSimpleBasic) handle(e *Event) {
+	switch e.Name {
+	case "sort":
+		d.table = d.table.Sort(e.Form)
+	case "page":
+		d.table = d.table.Paginate(e.Form)
+	case "filter":
+		d.search = e.get("orders[q]")
+	case "clear":
+		d.search = ""
+	}
+}
+
+templ (d *dashboardSimpleBasic) view() {
+	{{ q := d.table }}
+	<div id="example" class="relative h-200 w-full transform-gpu overflow-hidden rounded-xl border">
+		@ui.DashboardSimple(ui.DashboardSimpleProps[dashboardSimpleOrder]{
+			ID:            "example-app",
+			Items:         dashboardSimpleItems(ctx),
+			Current:       "overview",
+			Brand:         "Workspace",
+			BrandNote:     "Main branch",
+			User:          dashboardSimpleUser(ctx),
+			Stats:         dashboardSimpleStats(ctx),
+			Chart:         dashboardSimpleChart(ctx, true),
+			Rows:          dashboardSimpleFound(d.search),
+			RowKey:        func(o dashboardSimpleOrder) string { return strconv.Itoa(o.id) },
+			Query:         &q,
+			OnSort:        moja.Post("sort"),
+			OnPage:        moja.Post("page"),
+			Filter:        &ui.DashboardFilter{Name: "orders[q]", Value: d.search},
+			OnFilter:      moja.Post("filter"),
+			OnClearSearch: moja.Post("clear"),
+			Recent:        dashboardSimpleRecent(ctx),
+			AccountMenu:   dashboardSimpleAccountMenu(),
+			TableActions:  dashboardSimpleTableActions(),
+			Columns:       dashboardSimpleCols(ctx),
+			Class:         "h-full min-h-0 [&>main]:overflow-auto",
+			SidebarClass:  "absolute h-full",
+		})
+	</div>
+}
+
+type dashboardSimpleOrder struct {
+	id       int
+	number   string
+	customer string
+	amount   int
+	paid     bool
+}
+
+func dashboardSimpleOrders() []dashboardSimpleOrder {
+	raw := []struct {
+		customer string
+		amount   int
+	}{
+		{"Asha K.", 42_000},
+		{"Baraka M.", 18_500},
+		{"Neema J.", 96_000},
+		{"Juma R.", 27_000},
+		{"Rehema S.", 64_500},
+		{"Daudi L.", 12_000},
+		{"Zuhura A.", 51_000},
+		{"Hamisi T.", 33_000},
+	}
+	out := make([]dashboardSimpleOrder, len(raw))
+	for i, r := range raw {
+		n := 1041 + i
+		out[i] = dashboardSimpleOrder{
+			id:       n,
+			number:   "A-" + strconv.Itoa(n),
+			customer: r.customer,
+			amount:   r.amount,
+			paid:     n%3 != 0,
+		}
+	}
+	return out
+}
+
+func dashboardSimpleFound(search string) []dashboardSimpleOrder {
+	needle := strings.ToLower(search)
+	all := dashboardSimpleOrders()
+	if needle == "" {
+		return all
+	}
+	var out []dashboardSimpleOrder
+	for _, o := range all {
+		if strings.Contains(strings.ToLower(o.number+" "+o.customer), needle) {
+			out = append(out, o)
+		}
+	}
+	return out
+}
+
+func dashboardSimpleMoney(amount int) string {
+	s := strconv.Itoa(amount)
+	for at := len(s) - 3; at > 0; at -= 3 {
+		s = s[:at] + "," + s[at:]
+	}
+	return s
+}
+
+func dashboardSimpleUser(ctx context.Context) *ui.SidebarUser {
+	return &ui.SidebarUser{Name: "Alex Morgan", Email: "alex@example.com"}
+}
+
+func dashboardSimpleItems(ctx context.Context) []ui.SidebarNavItem {
+	return []ui.SidebarNavItem{
+		{ID: "overview", Label: "Overview", Icon: "layout-dashboard", Patch: "?page=overview"},
+		{ID: "orders", Label: "Orders", Icon: "list-checks", Patch: "?page=orders", Count: "3"},
+		{ID: "customers", Label: "Customers", Icon: "users", Patch: "?page=customers"},
+		{ID: "reports", Label: "Reports", Icon: "scroll-text", Patch: "?page=reports"},
+		{ID: "settings", Label: "Settings", Icon: "settings", Patch: "?page=settings"},
+	}
+}
+
+func dashboardSimpleStats(ctx context.Context) []ui.StatProps {
+	return []ui.StatProps{
+		{
+			Label:    "Orders today",
+			Value:    48,
+			Delta:    "12%",
+			DeltaDir: "up",
+			Spark:    []any{22, 30, 27, 35, 41, 38, 48},
+		},
+		{
+			Label:    "Sales",
+			Prefix:   "TZS",
+			Value:    "1,284,000",
+			Delta:    "8%",
+			DeltaDir: "up",
+		},
+		{
+			Label:     "Waiting",
+			Value:     7,
+			Delta:     "3%",
+			DeltaDir:  "down",
+			DeltaGood: "down",
+		},
+		{
+			Label: "Answer time",
+			Value: "3.4",
+			Unit:  "min",
+		},
+	}
+}
+
+func dashboardSimpleChart(ctx context.Context, withData bool) *ui.DashboardSimpleChart {
+	var data []ui.TimeChartColumn
+	if withData {
+		pts := []struct {
+			online, counter float64
+			hour            string
+		}{
+			{2, 1, "08"},
+			{4, 2, "09"},
+			{6, 3, "10"},
+			{5, 4, "11"},
+			{7, 3, "12"},
+			{4, 2, "13"},
+			{3, 3, "14"},
+			{6, 2, "15"},
+			{5, 1, "16"},
+			{2, 1, "17"},
+		}
+		data = make([]ui.TimeChartColumn, len(pts))
+		for i, pt := range pts {
+			data[i] = ui.TimeChartColumn{
+				Label:  pt.hour,
+				Values: []*float64{new(pt.online), new(pt.counter)},
+			}
+		}
+	}
+	return &ui.DashboardSimpleChart{
+		Title:  "Orders by hour",
+		XLabel: "Hour",
+		Every:  2,
+		Series: []ui.TimeChartSeries{
+			{Name: "Online", Color: "chart-1"},
+			{Name: "Counter", Color: "chart-2"},
+		},
+		Data: data,
+	}
+}
+
+func dashboardSimpleRecent(ctx context.Context) []ui.DashboardSimpleRecent {
+	return []ui.DashboardSimpleRecent{
+		{Title: "Asha K.", Value: "42,000", Sub: "Paid by phone, 10:42"},
+		{Title: "Neema J.", Value: "96,000", Sub: "Paid in cash, 10:05"},
+		{Title: "Juma R.", Value: "27,000", Sub: "Waiting for payment"},
+	}
+}
+
+func dashboardSimpleCols(ctx context.Context) []ui.DataTableCol[dashboardSimpleOrder] {
+	return []ui.DataTableCol[dashboardSimpleOrder]{
+		{
+			Label:   "Order number",
+			SortKey: "number",
+			Field:   func(o dashboardSimpleOrder) any { return o.number },
+			Class:   "font-medium",
+			Cell:    func(o dashboardSimpleOrder) templ.Component { return dashboardSimpleText(o.number) },
+		},
+		{
+			Label:   "Customer",
+			SortKey: "customer",
+			Field:   func(o dashboardSimpleOrder) any { return o.customer },
+			Cell:    func(o dashboardSimpleOrder) templ.Component { return dashboardSimpleText(o.customer) },
+		},
+		{
+			Label: "Status",
+			Cell:  func(o dashboardSimpleOrder) templ.Component { return dashboardSimpleStatus(o.paid) },
+		},
+		{
+			Label:   "Amount",
+			SortKey: "amount",
+			Field:   func(o dashboardSimpleOrder) any { return o.amount },
+			Align:   "end",
+			Cell: func(o dashboardSimpleOrder) templ.Component {
+				return dashboardSimpleText(dashboardSimpleMoney(o.amount))
+			},
+		},
+	}
+}
+
+templ dashboardSimpleText(s string) {
+	{ s }
+}
+
+templ dashboardSimpleStatus(paid bool) {
+	if paid {
+		@ui.Badge(ui.BadgeProps{Variant: "secondary"}) {
+			Paid
+		}
+	} else {
+		@ui.Badge(ui.BadgeProps{Variant: "outline"}) {
+			Pending
+		}
+	}
+}
+
+templ dashboardSimpleAccountMenu() {
+	@ui.DropdownMenuItem(ui.DropdownMenuItemProps{Patch: "?page=settings"}) {
+		@ui.Icon(ui.IconProps{Name: "settings"})
+		Settings
+	}
+	@ui.DropdownMenuItem(ui.DropdownMenuItemProps{}) {
+		@ui.Icon(ui.IconProps{Name: "log-out"})
+		Sign out
+	}
+}
+
+templ dashboardSimpleTableActions() {
+	@ui.Button(ui.ButtonProps{Variant: "outline"}) {
+		Export
+	}
+}
+```
+
 ## Installation
 
 ```bash
 mix moja_ui.add dashboard_simple
+```
+
+Go:
+
+```bash
+go get github.com/algolab-cloud/mojaui/go@main
 ```
 
 ## Examples
@@ -390,6 +682,197 @@ defmodule MyAppWeb.DashboardSimpleLoading do
 end
 ```
 
+```templ
+package main
+
+import (
+	"context"
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+templ dashboardSimpleLoading() {
+	<div id="example" class="relative h-200 w-full transform-gpu overflow-hidden rounded-xl border">
+		@ui.DashboardSimple(ui.DashboardSimpleProps[dashboardSimpleOrder]{
+			ID:           "example-app",
+			Items:        dashboardSimpleItems(ctx),
+			Current:      "overview",
+			Brand:        "Workspace",
+			BrandNote:    "Main branch",
+			User:         dashboardSimpleUser(ctx),
+			Loading:      true,
+			Stats:        dashboardSimpleStats(ctx),
+			Chart:        dashboardSimpleChart(ctx, false),
+			Recent:       []ui.DashboardSimpleRecent{},
+			NoShortcut:   true,
+			NoCookie:     true,
+			AccountMenu:  dashboardSimpleAccountMenu(),
+			Columns:      dashboardSimpleCols(ctx),
+			Class:        "h-full min-h-0 [&>main]:overflow-auto",
+			SidebarClass: "absolute h-full",
+		})
+	</div>
+}
+
+type dashboardSimpleOrder struct {
+	id       int
+	number   string
+	customer string
+	amount   int
+	paid     bool
+}
+
+func dashboardSimpleMoney(amount int) string {
+	s := strconv.Itoa(amount)
+	for at := len(s) - 3; at > 0; at -= 3 {
+		s = s[:at] + "," + s[at:]
+	}
+	return s
+}
+
+func dashboardSimpleUser(ctx context.Context) *ui.SidebarUser {
+	return &ui.SidebarUser{Name: "Alex Morgan", Email: "alex@example.com"}
+}
+
+func dashboardSimpleItems(ctx context.Context) []ui.SidebarNavItem {
+	return []ui.SidebarNavItem{
+		{ID: "overview", Label: "Overview", Icon: "layout-dashboard", Patch: "?page=overview"},
+		{ID: "orders", Label: "Orders", Icon: "list-checks", Patch: "?page=orders", Count: "3"},
+		{ID: "customers", Label: "Customers", Icon: "users", Patch: "?page=customers"},
+		{ID: "reports", Label: "Reports", Icon: "scroll-text", Patch: "?page=reports"},
+		{ID: "settings", Label: "Settings", Icon: "settings", Patch: "?page=settings"},
+	}
+}
+
+func dashboardSimpleStats(ctx context.Context) []ui.StatProps {
+	return []ui.StatProps{
+		{
+			Label:    "Orders today",
+			Value:    48,
+			Delta:    "12%",
+			DeltaDir: "up",
+			Spark:    []any{22, 30, 27, 35, 41, 38, 48},
+		},
+		{
+			Label:    "Sales",
+			Prefix:   "TZS",
+			Value:    "1,284,000",
+			Delta:    "8%",
+			DeltaDir: "up",
+		},
+		{
+			Label:     "Waiting",
+			Value:     7,
+			Delta:     "3%",
+			DeltaDir:  "down",
+			DeltaGood: "down",
+		},
+		{
+			Label: "Answer time",
+			Value: "3.4",
+			Unit:  "min",
+		},
+	}
+}
+
+func dashboardSimpleChart(ctx context.Context, withData bool) *ui.DashboardSimpleChart {
+	var data []ui.TimeChartColumn
+	if withData {
+		pts := []struct {
+			online, counter float64
+			hour            string
+		}{
+			{2, 1, "08"},
+			{4, 2, "09"},
+			{6, 3, "10"},
+			{5, 4, "11"},
+			{7, 3, "12"},
+			{4, 2, "13"},
+			{3, 3, "14"},
+			{6, 2, "15"},
+			{5, 1, "16"},
+			{2, 1, "17"},
+		}
+		data = make([]ui.TimeChartColumn, len(pts))
+		for i, pt := range pts {
+			data[i] = ui.TimeChartColumn{
+				Label:  pt.hour,
+				Values: []*float64{new(pt.online), new(pt.counter)},
+			}
+		}
+	}
+	return &ui.DashboardSimpleChart{
+		Title:  "Orders by hour",
+		XLabel: "Hour",
+		Every:  2,
+		Series: []ui.TimeChartSeries{
+			{Name: "Online", Color: "chart-1"},
+			{Name: "Counter", Color: "chart-2"},
+		},
+		Data: data,
+	}
+}
+
+func dashboardSimpleCols(ctx context.Context) []ui.DataTableCol[dashboardSimpleOrder] {
+	return []ui.DataTableCol[dashboardSimpleOrder]{
+		{
+			Label:   "Order number",
+			SortKey: "number",
+			Field:   func(o dashboardSimpleOrder) any { return o.number },
+			Class:   "font-medium",
+			Cell:    func(o dashboardSimpleOrder) templ.Component { return dashboardSimpleText(o.number) },
+		},
+		{
+			Label:   "Customer",
+			SortKey: "customer",
+			Field:   func(o dashboardSimpleOrder) any { return o.customer },
+			Cell:    func(o dashboardSimpleOrder) templ.Component { return dashboardSimpleText(o.customer) },
+		},
+		{
+			Label: "Status",
+			Cell:  func(o dashboardSimpleOrder) templ.Component { return dashboardSimpleStatus(o.paid) },
+		},
+		{
+			Label:   "Amount",
+			SortKey: "amount",
+			Field:   func(o dashboardSimpleOrder) any { return o.amount },
+			Align:   "end",
+			Cell: func(o dashboardSimpleOrder) templ.Component {
+				return dashboardSimpleText(dashboardSimpleMoney(o.amount))
+			},
+		},
+	}
+}
+
+templ dashboardSimpleText(s string) {
+	{ s }
+}
+
+templ dashboardSimpleStatus(paid bool) {
+	if paid {
+		@ui.Badge(ui.BadgeProps{Variant: "secondary"}) {
+			Paid
+		}
+	} else {
+		@ui.Badge(ui.BadgeProps{Variant: "outline"}) {
+			Pending
+		}
+	}
+}
+
+templ dashboardSimpleAccountMenu() {
+	@ui.DropdownMenuItem(ui.DropdownMenuItemProps{Patch: "?page=settings"}) {
+		@ui.Icon(ui.IconProps{Name: "settings"})
+		Settings
+	}
+	@ui.DropdownMenuItem(ui.DropdownMenuItemProps{}) {
+		@ui.Icon(ui.IconProps{Name: "log-out"})
+		Sign out
+	}
+}
+```
+
 ### Nothing yet
 
 ```elixir
@@ -511,6 +994,168 @@ defmodule MyAppWeb.DashboardSimpleEmpty do
 end
 ```
 
+```templ
+package main
+
+import (
+	"context"
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+templ dashboardSimpleEmpty() {
+	<div id="example" class="relative h-200 w-full transform-gpu overflow-hidden rounded-xl border">
+		@ui.DashboardSimple(ui.DashboardSimpleProps[dashboardSimpleOrder]{
+			ID:        "example-app",
+			Items:     dashboardSimpleItems(ctx),
+			Current:   "overview",
+			Brand:     "Workspace",
+			BrandNote: "Main branch",
+			User:      dashboardSimpleUser(ctx),
+			Chart:     dashboardSimpleChart(ctx, false),
+			Stats: []ui.StatProps{
+				{Label: "Orders today", Value: 0},
+				{Label: "Waiting", Value: 0},
+			},
+			Recent:       []ui.DashboardSimpleRecent{},
+			NoShortcut:   true,
+			NoCookie:     true,
+			AccountMenu:  dashboardSimpleAccountMenu(),
+			Columns:      dashboardSimpleCols(ctx),
+			Class:        "h-full min-h-0 [&>main]:overflow-auto",
+			SidebarClass: "absolute h-full",
+		})
+	</div>
+}
+
+type dashboardSimpleOrder struct {
+	id       int
+	number   string
+	customer string
+	amount   int
+	paid     bool
+}
+
+func dashboardSimpleMoney(amount int) string {
+	s := strconv.Itoa(amount)
+	for at := len(s) - 3; at > 0; at -= 3 {
+		s = s[:at] + "," + s[at:]
+	}
+	return s
+}
+
+func dashboardSimpleUser(ctx context.Context) *ui.SidebarUser {
+	return &ui.SidebarUser{Name: "Alex Morgan", Email: "alex@example.com"}
+}
+
+func dashboardSimpleItems(ctx context.Context) []ui.SidebarNavItem {
+	return []ui.SidebarNavItem{
+		{ID: "overview", Label: "Overview", Icon: "layout-dashboard", Patch: "?page=overview"},
+		{ID: "orders", Label: "Orders", Icon: "list-checks", Patch: "?page=orders", Count: "3"},
+		{ID: "customers", Label: "Customers", Icon: "users", Patch: "?page=customers"},
+		{ID: "reports", Label: "Reports", Icon: "scroll-text", Patch: "?page=reports"},
+		{ID: "settings", Label: "Settings", Icon: "settings", Patch: "?page=settings"},
+	}
+}
+
+func dashboardSimpleChart(ctx context.Context, withData bool) *ui.DashboardSimpleChart {
+	var data []ui.TimeChartColumn
+	if withData {
+		pts := []struct {
+			online, counter float64
+			hour            string
+		}{
+			{2, 1, "08"},
+			{4, 2, "09"},
+			{6, 3, "10"},
+			{5, 4, "11"},
+			{7, 3, "12"},
+			{4, 2, "13"},
+			{3, 3, "14"},
+			{6, 2, "15"},
+			{5, 1, "16"},
+			{2, 1, "17"},
+		}
+		data = make([]ui.TimeChartColumn, len(pts))
+		for i, pt := range pts {
+			data[i] = ui.TimeChartColumn{
+				Label:  pt.hour,
+				Values: []*float64{new(pt.online), new(pt.counter)},
+			}
+		}
+	}
+	return &ui.DashboardSimpleChart{
+		Title:  "Orders by hour",
+		XLabel: "Hour",
+		Every:  2,
+		Series: []ui.TimeChartSeries{
+			{Name: "Online", Color: "chart-1"},
+			{Name: "Counter", Color: "chart-2"},
+		},
+		Data: data,
+	}
+}
+
+func dashboardSimpleCols(ctx context.Context) []ui.DataTableCol[dashboardSimpleOrder] {
+	return []ui.DataTableCol[dashboardSimpleOrder]{
+		{
+			Label:   "Order number",
+			SortKey: "number",
+			Field:   func(o dashboardSimpleOrder) any { return o.number },
+			Class:   "font-medium",
+			Cell:    func(o dashboardSimpleOrder) templ.Component { return dashboardSimpleText(o.number) },
+		},
+		{
+			Label:   "Customer",
+			SortKey: "customer",
+			Field:   func(o dashboardSimpleOrder) any { return o.customer },
+			Cell:    func(o dashboardSimpleOrder) templ.Component { return dashboardSimpleText(o.customer) },
+		},
+		{
+			Label: "Status",
+			Cell:  func(o dashboardSimpleOrder) templ.Component { return dashboardSimpleStatus(o.paid) },
+		},
+		{
+			Label:   "Amount",
+			SortKey: "amount",
+			Field:   func(o dashboardSimpleOrder) any { return o.amount },
+			Align:   "end",
+			Cell: func(o dashboardSimpleOrder) templ.Component {
+				return dashboardSimpleText(dashboardSimpleMoney(o.amount))
+			},
+		},
+	}
+}
+
+templ dashboardSimpleText(s string) {
+	{ s }
+}
+
+templ dashboardSimpleStatus(paid bool) {
+	if paid {
+		@ui.Badge(ui.BadgeProps{Variant: "secondary"}) {
+			Paid
+		}
+	} else {
+		@ui.Badge(ui.BadgeProps{Variant: "outline"}) {
+			Pending
+		}
+	}
+}
+
+templ dashboardSimpleAccountMenu() {
+	@ui.DropdownMenuItem(ui.DropdownMenuItemProps{Patch: "?page=settings"}) {
+		@ui.Icon(ui.IconProps{Name: "settings"})
+		Settings
+	}
+	@ui.DropdownMenuItem(ui.DropdownMenuItemProps{}) {
+		@ui.Icon(ui.IconProps{Name: "log-out"})
+		Sign out
+	}
+}
+```
+
 ## About
 
 A block. The frame is `sidebar_simple`, with its attributes; inside are
@@ -581,6 +1226,14 @@ a map with `title` and optionally `value`, `sub` and `navigate`, `patch` or
 | `col` | `label`, `sort_key`, `field`, `align`, `mobile`, `class` | A column of the table, as on `data_table`. `:let` gives the row. |
 | `filters` |  | More controls in the toolbar, after the search field. |
 | `table_actions` |  | Buttons at the end of the toolbar. |
+
+## API Reference (Go)
+
+### `ui.DashboardSimple`
+
+`DashboardSimple[T any](p DashboardSimpleProps[T])`
+
+DashboardSimple renders a dashboard block inside SidebarSimple.
 
 ## Keyboard
 

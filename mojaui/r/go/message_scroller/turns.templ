@@ -1,0 +1,100 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"fmt"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openMessageScrollerTurns() Example {
+	return &messageScrollerTurns{}
+}
+
+type messageScrollerTurns struct {
+	turns []messageScrollerTurn
+}
+
+func (t *messageScrollerTurns) handle(e *Event) {
+	switch e.Name {
+	case "ask":
+		t.turns = append(t.turns, messageScrollerTurn{n: len(t.turns) + 1, lines: 1})
+	case "more":
+		if len(t.turns) > 0 {
+			last := &t.turns[len(t.turns)-1]
+			if last.lines < 12 {
+				last.lines++
+			}
+		}
+	}
+}
+
+templ (t *messageScrollerTurns) view() {
+	<div id="example" class="flex h-112 w-full max-w-md flex-col gap-3">
+		@ui.MessageScroller(ui.MessageScrollerProps{ID: "example-scroller", AnchorTurns: true, Class: "min-h-0 flex-1 rounded-md border"}) {
+			@ui.MessageScrollerViewport(ui.PartProps{}) {
+				if len(t.turns) == 0 {
+					@ui.Empty(ui.EmptyProps{Class: "h-full"}) {
+						@ui.EmptyHeader(ui.PartProps{}) {
+							@ui.EmptyTitle(ui.PartProps{}) {
+								No questions yet
+							}
+						}
+					}
+				} else {
+					@ui.MessageScrollerContent(ui.MessageScrollerContentProps{Class: "gap-6 p-4"}) {
+						for _, turn := range t.turns {
+							@ui.MessageScrollerItem(ui.MessageScrollerItemProps{
+								ID:           fmt.Sprintf("example-question-%d", turn.n),
+								ScrollAnchor: true,
+							}) {
+								@ui.Message(ui.MessageProps{Align: "end"}) {
+									@ui.MessageContent(ui.PartProps{}) {
+										@ui.Bubble(ui.BubbleProps{Variant: "muted"}) {
+											@ui.BubbleContent(ui.BubbleContentProps{}) {
+												{ fmt.Sprintf("Question %v", turn.n) }
+											}
+										}
+									}
+								}
+							}
+							@ui.MessageScrollerItem(ui.MessageScrollerItemProps{
+								ID: fmt.Sprintf("example-answer-%d", turn.n),
+							}) {
+								@ui.Message(ui.MessageProps{}) {
+									@ui.MessageContent(ui.PartProps{}) {
+										@ui.Bubble(ui.BubbleProps{Variant: "ghost"}) {
+											@ui.BubbleContent(ui.BubbleContentProps{Class: "space-y-3"}) {
+												for i := 0; i < turn.lines; i++ {
+													<p>
+														The answer starts right under the question, so it is read from its first line.
+													</p>
+												}
+											}
+										}
+									}
+								}
+							}
+						}
+					}
+				}
+			}
+			@ui.MessageScrollerButton(ui.MessageScrollerButtonProps{})
+		}
+		<div class="flex justify-center gap-2">
+			@ui.Button(ui.ButtonProps{Size: "sm", Attrs: moja.OnClick(moja.Post("ask"))}) {
+				Ask a question
+			}
+			@ui.Button(ui.ButtonProps{Variant: "outline", Size: "sm", Disabled: len(t.turns) == 0, Attrs: moja.OnClick(moja.Post("more"))}) {
+				More of the answer
+			}
+		</div>
+	</div>
+}
+
+type messageScrollerTurn struct {
+	n     int
+	lines int
+}

@@ -1,0 +1,23 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ dialogNoClose() {
+	<div id="example" class="p-6">
+		@ui.Dialog(ui.DialogProps{ID: "dialog-no-close"}) {
+			@ui.DialogTrigger(ui.DialogTriggerProps{For: "dialog-no-close", Variant: "outline"}) {
+				What changed
+			}
+			@ui.DialogContent(ui.DialogContentProps{For: "dialog-no-close", HideClose: true}) {
+				@ui.DialogHeader(ui.PartProps{}) {
+					@ui.DialogTitle(ui.DialogPartProps{For: "dialog-no-close"}) {
+						What changed
+					}
+					@ui.DialogDescription(ui.DialogPartProps{For: "dialog-no-close"}) {
+						Calls can now be moved to a colleague with one press.
+					}
+				}
+			}
+		}
+	</div>
+}

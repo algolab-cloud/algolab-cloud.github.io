@@ -1,0 +1,19 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ fieldSlider() {
+	{{
+		ring := ui.FieldProps{
+			ID:          "field-slider",
+			Name:        "field-slider",
+			Label:       "Ring time",
+			Description: "Seconds before the next person is rung.",
+		}
+	}}
+	<div id="example" class="grid w-full max-w-sm gap-6 p-6">
+		@ui.Field(ring) {
+			@ui.Slider(ui.SliderProps{Control: ring.Control(), Min: new(5.0), Max: new(60.0), Step: 5})
+		}
+	</div>
+}

@@ -1,0 +1,19 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ cellChartBars() {
+	<dl
+		id="example"
+		class="grid w-full max-w-md grid-cols-[auto_1fr] items-center gap-x-8 gap-y-4 p-6 text-sm"
+	>
+		<dt class="text-muted-foreground">Target reached</dt>
+		<dd>@ui.CellBar(ui.CellBarProps{Value: 86, Max: 100, Target: 75, Tone: "chart-3"})</dd>
+		<dt class="text-muted-foreground">Below the target</dt>
+		<dd>@ui.CellBar(ui.CellBarProps{Value: 52, Max: 100, Target: 75, Tone: "chart-3"})</dd>
+		<dt class="text-muted-foreground">Less is better</dt>
+		<dd>@ui.CellBar(ui.CellBarProps{Value: 52, Max: 100, Target: 75, Good: "under", Tone: "chart-3"})</dd>
+		<dt class="text-muted-foreground">Your own text</dt>
+		<dd>@ui.CellBar(ui.CellBarProps{Value: 1.2, Max: 2, Display: "TZS 1.2M", Tone: "primary"})</dd>
+	</dl>
+}

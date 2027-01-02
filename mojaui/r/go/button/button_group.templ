@@ -1,0 +1,19 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ buttonButtonGroup() {
+	<div id="example" class="flex flex-wrap items-center justify-center gap-3 p-6">
+		@ui.ButtonGroup(ui.ButtonGroupProps{Label: "Message actions"}) {
+			@ui.Button(ui.ButtonProps{Variant: "outline"}) {
+				Reply
+			}
+			@ui.Button(ui.ButtonProps{Variant: "outline"}) {
+				Forward
+			}
+			@ui.Button(ui.ButtonProps{Variant: "outline", Size: "icon", Label: "More options"}) {
+				@ui.Icon(ui.IconProps{Name: "ellipsis"})
+			}
+		}
+	</div>
+}

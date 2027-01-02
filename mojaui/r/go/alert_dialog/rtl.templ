@@ -1,0 +1,35 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ alertDialogRTL() {
+	<div id="example" dir="rtl" class="p-6">
+		@ui.AlertDialog(ui.AlertDialogProps{ID: "alert-rtl"}) {
+			@ui.AlertDialogTrigger(ui.AlertDialogTriggerProps{For: "alert-rtl", Variant: "outline"}) {
+				Cancel the order
+			}
+			@ui.AlertDialogContent(ui.AlertDialogContentProps{For: "alert-rtl", Attrs: templ.Attributes{"dir": "rtl"}}) {
+				@ui.AlertDialogHeader(ui.PartProps{}) {
+					@ui.AlertDialogTitle(ui.AlertDialogPartProps{For: "alert-rtl"}) {
+						Cancel the order?
+					}
+					@ui.AlertDialogDescription(ui.AlertDialogPartProps{For: "alert-rtl"}) {
+						The kitchen has not started on it yet.
+					}
+				}
+				@ui.AlertDialogFooter(ui.PartProps{}) {
+					@ui.AlertDialogCancel(ui.AlertDialogPartProps{For: "alert-rtl"}) {
+						@ui.Button(ui.ButtonProps{Variant: "outline"}) {
+							Keep it
+						}
+					}
+					@ui.AlertDialogAction(ui.AlertDialogPartProps{For: "alert-rtl"}) {
+						@ui.Button(ui.ButtonProps{}) {
+							Cancel the order
+						}
+					}
+				}
+			}
+		}
+	</div>
+}

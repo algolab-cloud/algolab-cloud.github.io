@@ -34,10 +34,52 @@ defmodule MyAppWeb.CalendarBasic do
 end
 ```
 
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openCalendarBasic() Example { return &calendarBasic{value: "2026-10-16"} }
+
+type calendarBasic struct{ value string }
+
+func (c *calendarBasic) handle(e *Event) {
+	if e.Name == "changed" {
+		c.value = e.get("value")
+	}
+}
+
+templ (c *calendarBasic) view() {
+	<div id="example" class="flex flex-col items-start gap-4 p-6">
+		@ui.Calendar(ui.CalendarProps{
+			ID:       "calendar-basic",
+			Value:    c.value,
+			OnChange: moja.Post("changed"),
+			Class:    "rounded-md border shadow-sm",
+		})
+		<p class="text-sm text-muted-foreground">
+			Due date:
+			<span id="calendar-basic-value" class="font-medium text-foreground">{ c.value }</span>
+		</p>
+	</div>
+}
+```
+
 ## Usakinishaji
 
 ```bash
 mix moja_ui.add calendar
+```
+
+Go:
+
+```bash
+go get github.com/algolab-cloud/mojaui/go@main
 ```
 
 ## Matumizi
@@ -110,6 +152,68 @@ defmodule MyAppWeb.CalendarRange do
 end
 ```
 
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"strconv"
+	"time"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openCalendarRange() Example {
+	return &calendarRange{value: []string{"2026-10-12", "2026-11-06"}}
+}
+
+type calendarRange struct {
+	value []string
+	count int
+}
+
+func (c *calendarRange) tick(n int) { c.count = n }
+
+func (c *calendarRange) handle(e *Event) {
+	if e.Name == "changed" {
+		c.value = e.all("value")
+	}
+}
+
+templ (c *calendarRange) view() {
+	<div id="example" class="flex flex-col items-center gap-4 p-6">
+		@ui.Calendar(ui.CalendarProps{
+			ID:       "calendar-range",
+			Mode:     "range",
+			Months:   2,
+			Values:   c.value,
+			OnChange: moja.Post("changed"),
+			Class:    "rounded-md border shadow-sm",
+		})
+		<p class="text-sm text-muted-foreground" data-tick={ strconv.Itoa(c.count) }>
+			Nights:
+			<span id="calendar-range-value" class="font-medium text-foreground tabular-nums">
+				{ strconv.Itoa(calendarNights(c.value)) }
+			</span>
+		</p>
+	</div>
+}
+
+func calendarNights(value []string) int {
+	if len(value) != 2 {
+		return 0
+	}
+	from, err1 := time.Parse("2006-01-02", value[0])
+	to, err2 := time.Parse("2006-01-02", value[1])
+	if err1 != nil || err2 != nil {
+		return 0
+	}
+	return int(to.Sub(from).Hours() / 24)
+}
+```
+
 ### Siku kadhaa
 
 Kila ubonyezaji huchagua siku au huiondoa. Thamani ni orodha ya tarehe.
@@ -164,6 +268,63 @@ defmodule MyAppWeb.CalendarMultiple do
 end
 ```
 
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openCalendarMultiple() Example {
+	return &calendarMultiple{days: []string{"2026-10-06", "2026-10-08", "2026-10-13"}}
+}
+
+type calendarMultiple struct{ days []string }
+
+func (c *calendarMultiple) handle(e *Event) {
+	switch e.Name {
+	case "changed":
+		c.days = e.all("value")
+	case "clear":
+		c.days = nil
+	}
+}
+
+templ (c *calendarMultiple) view() {
+	<div id="example" class="flex flex-col items-center gap-4 p-6">
+		@ui.Calendar(ui.CalendarProps{
+			ID:       "calendar-multiple",
+			Mode:     "multiple",
+			Month:    "2026-10",
+			Values:   c.days,
+			OnChange: moja.Post("changed"),
+			Class:    "rounded-md border shadow-sm",
+		})
+		<div class="flex items-center gap-4 text-sm text-muted-foreground">
+			<p>
+				Shifts this month:
+				<span id="calendar-multiple-count" class="font-medium text-foreground tabular-nums">
+					{ strconv.Itoa(len(c.days)) }
+				</span>
+			</p>
+			@ui.Button(ui.ButtonProps{
+				ID:      "calendar-multiple-clear",
+				Variant: "outline",
+				Size:    "sm",
+				Attrs:   moja.OnClick(moja.Post("clear")),
+			}) {
+				Clear all
+			}
+		</div>
+	</div>
+}
+```
+
 ### Mwezi na mwaka
 
 caption="dropdown" hutoa orodha za miezi na miaka, kwa tarehe za mbali.
@@ -189,6 +350,25 @@ defmodule MyAppWeb.CalendarMonthYear do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ calendarMonthYear() {
+	<div id="example" class="flex justify-center p-6">
+		@ui.Calendar(ui.CalendarProps{
+			ID:      "calendar-month-year",
+			Value:   "1994-06-14",
+			Caption: "dropdown",
+			Min:     "1930-01-01",
+			Max:     "2012-12-31",
+			Class:   "rounded-md border shadow-sm",
+		})
+	</div>
+}
 ```
 
 ### Chaguo za haraka
@@ -245,6 +425,68 @@ defmodule MyAppWeb.CalendarPresets do
 end
 ```
 
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openCalendarPresets() Example { return &calendarPresets{} }
+
+type calendarPresets struct{ value string }
+
+func (c *calendarPresets) handle(e *Event) {
+	switch e.Name {
+	case "changed":
+		c.value = e.get("value")
+	case "jump":
+		date := moja.Now(e.ctx).AddDate(0, 0, e.int("days"))
+		c.value = date.Format("2006-01-02")
+	}
+}
+
+templ (c *calendarPresets) view() {
+	{{
+		presets := []struct {
+			label string
+			days  int
+		}{
+			{"Today", 0},
+			{"Tomorrow", 1},
+			{"In a week", 7},
+		}
+	}}
+	<div id="example" class="flex justify-center p-6">
+		@ui.Card(ui.CardProps{Class: "w-fit gap-3 py-3"}) {
+			@ui.CardContent(ui.PartProps{Class: "px-3"}) {
+				@ui.Calendar(ui.CalendarProps{
+					ID:       "calendar-presets",
+					Value:    c.value,
+					OnChange: moja.Post("changed"),
+				})
+			}
+			@ui.CardFooter(ui.PartProps{Class: "flex max-w-64 flex-wrap gap-2 border-t px-3 pt-3"}) {
+				for _, preset := range presets {
+					@ui.Button(ui.ButtonProps{
+						Variant: "outline",
+						Size:    "sm",
+						Attrs:   moja.Attrs(moja.OnClick(moja.Post("jump")), templ.Attributes{"phx-value-days": strconv.Itoa(preset.days)}),
+					}) {
+						{ preset.label }
+					}
+				}
+			}
+		}
+	</div>
+}
+```
+
 ### Tarehe na saa
 
 Siku kutoka kalenda na saa kutoka sehemu ya saa ya kawaida.
@@ -290,6 +532,34 @@ defmodule MyAppWeb.CalendarDateTime do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ calendarDateTime() {
+	{{
+		start := ui.FieldProps{ID: "calendar-date-time-start", Name: "start", Label: "Starts at"}
+		end := ui.FieldProps{ID: "calendar-date-time-end", Name: "end", Label: "Ends at"}
+	}}
+	<div id="example" class="flex justify-center p-6">
+		@ui.Card(ui.CardProps{Class: "w-fit gap-3 py-3"}) {
+			@ui.CardContent(ui.PartProps{Class: "px-3"}) {
+				@ui.Calendar(ui.CalendarProps{ID: "calendar-date-time"})
+			}
+			@ui.CardFooter(ui.PartProps{Class: "grid gap-3 border-t px-3 pt-3"}) {
+				@ui.Field(start) {
+					@ui.Input(ui.InputProps{Control: ui.Control{ID: start.ID, Name: start.Name, Value: "09:00"}, Type: "time"})
+				}
+				@ui.Field(end) {
+					@ui.Input(ui.InputProps{Control: ui.Control{ID: end.ID, Name: end.Name, Value: "11:00"}, Type: "time"})
+				}
+			}
+		}
+	</div>
+}
+```
+
 ### Siku zilizochukuliwa
 
 unavailable inaorodhesha siku zinazoonyeshwa zimekatwa na haziwezi kuchaguliwa.
@@ -314,6 +584,24 @@ defmodule MyAppWeb.CalendarBooked do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ calendarBooked() {
+	<div id="example" class="flex justify-center p-6">
+		@ui.Calendar(ui.CalendarProps{
+			ID:          "calendar-booked",
+			Month:       "2027-03",
+			Value:       "2027-03-10",
+			Unavailable: []string{"2027-03-15", "2027-03-16", "2027-03-17", "2027-03-22", "2027-03-23"},
+			Class:       "rounded-md border shadow-sm",
+		})
+	</div>
+}
 ```
 
 ### Kipindi chenye mipaka
@@ -345,6 +633,27 @@ defmodule MyAppWeb.CalendarRangeLimits do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ calendarRangeLimits() {
+	<div id="example" class="flex justify-center p-6">
+		@ui.Calendar(ui.CalendarProps{
+			ID:          "calendar-limits",
+			Mode:        "range",
+			Month:       "2027-03",
+			Values:      []string{"2027-03-09", "2027-03-12"},
+			MinDays:     new(2),
+			MaxDays:     new(7),
+			Unavailable: []string{"2027-03-15", "2027-03-16", "2027-03-17", "2027-03-26"},
+			Class:       "rounded-md border shadow-sm",
+		})
+	</div>
+}
+```
+
 ### Namba za wiki
 
 Namba ya wiki ya ISO iko kabla ya kila wiki.
@@ -370,6 +679,25 @@ defmodule MyAppWeb.CalendarWeekNumbers do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ calendarWeekNumbers() {
+	<div id="example" class="flex justify-center p-6">
+		@ui.Calendar(ui.CalendarProps{
+			ID:              "calendar-weeks",
+			Month:           "2026-12",
+			Value:           "2026-12-16",
+			WeekStartsOn:    new(1),
+			ShowWeekNumbers: true,
+			Class:           "rounded-md border shadow-sm",
+		})
+	</div>
+}
 ```
 
 ### Mipaka na tarehe zisizopatikana
@@ -403,6 +731,29 @@ defmodule MyAppWeb.CalendarMinMax do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ calendarMinMax() {
+	<div id="example" class="flex flex-col items-start gap-4 p-6">
+		<p id="calendar-bounds-hint" class="max-w-sm text-sm text-muted-foreground">
+			Only dates from October 5 to November 20 can be chosen; weekend bookings on October 17 and 18 are full.
+		</p>
+		@ui.Calendar(ui.CalendarProps{
+			ID:          "calendar-bounds",
+			Value:       "2026-10-16",
+			Min:         "2026-10-05",
+			Max:         "2026-11-20",
+			Unavailable: []string{"2026-10-17", "2026-10-18"},
+			Attrs:       templ.Attributes{"aria-describedby": "calendar-bounds-hint"},
+			Class:       "rounded-md border shadow-sm",
+		})
+	</div>
+}
+```
+
 ### Seli kubwa
 
 Ukubwa wa seli ni kigezo kimoja cha CSS, --cell-size.
@@ -424,6 +775,21 @@ defmodule MyAppWeb.CalendarCellSize do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ calendarCellSize() {
+	<div id="example" class="flex justify-center-safe overflow-x-auto p-6">
+		@ui.Calendar(ui.CalendarProps{
+			ID:    "calendar-cell-size",
+			Class: "rounded-md border shadow-sm [--cell-size:--spacing(9)] sm:[--cell-size:--spacing(10)]",
+		})
+	</div>
+}
 ```
 
 ### Thamani iliyowekwa na seva
@@ -493,6 +859,74 @@ defmodule MyAppWeb.CalendarServerValue do
 end
 ```
 
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openCalendarServerValue() Example { return &calendarServer{value: "2026-10-16"} }
+
+type calendarServer struct {
+	value          string
+	changes, count int
+}
+
+func (c *calendarServer) tick(n int) { c.count = n }
+
+func (c *calendarServer) handle(e *Event) {
+	switch e.Name {
+	case "set":
+		c.value = e.get("date")
+	case "changed":
+		c.value = e.get("value")
+		c.changes++
+	}
+}
+
+templ (c *calendarServer) view() {
+	<div id="example" class="flex flex-col items-start gap-4 p-6">
+		@ui.Calendar(ui.CalendarProps{
+			ID:       "calendar-server",
+			Value:    c.value,
+			Month:    "2026-10",
+			OnChange: moja.Post("changed"),
+			Class:    "rounded-md border shadow-sm",
+		})
+		<div class="flex flex-wrap gap-2">
+			@ui.Button(ui.ButtonProps{
+				Variant: "outline",
+				Size:    "sm",
+				ID:      "calendar-server-set",
+				Attrs:   moja.Attrs(moja.OnClick(moja.Post("set")), templ.Attributes{"phx-value-date": "2026-10-31"}),
+			}) {
+				Choose October 31
+			}
+			@ui.Button(ui.ButtonProps{
+				Variant: "outline",
+				Size:    "sm",
+				ID:      "calendar-server-clear",
+				Attrs:   moja.Attrs(moja.OnClick(moja.Post("set")), templ.Attributes{"phx-value-date": ""}),
+			}) {
+				Clear
+			}
+		</div>
+		<p class="text-sm text-muted-foreground">
+			Value on the server:
+			<span id="calendar-server-value" class="font-medium text-foreground">{ c.value }</span>
+			<span id="calendar-server-changes" class="sr-only">{ strconv.Itoa(c.changes) }</span>
+			<span id="calendar-server-tick" class="sr-only">{ strconv.Itoa(c.count) }</span>
+		</p>
+	</div>
+}
+```
+
 ### Siku za duara
 
 Siku kama miduara, kwa tarehe moja na kwa kipindi.
@@ -526,6 +960,30 @@ defmodule MyAppWeb.CalendarRound do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ calendarRound() {
+	<div id="example" class="flex flex-wrap items-start gap-6 p-6">
+		@ui.Calendar(ui.CalendarProps{
+			ID:       "calendar-round",
+			Value:    "2026-10-16",
+			DayShape: "round",
+			Class:    "rounded-md border shadow-sm",
+		})
+		@ui.Calendar(ui.CalendarProps{
+			ID:       "calendar-round-range",
+			Mode:     "range",
+			Values:   []string{"2026-10-13", "2026-10-22"},
+			DayShape: "round",
+			Class:    "rounded-md border shadow-sm",
+		})
+	</div>
+}
+```
+
 ### Kulia kwenda kushoto
 
 Wiki inaenda kutoka kulia kwenda kushoto.
@@ -549,6 +1007,23 @@ defmodule MyAppWeb.CalendarRtl do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ calendarRtl() {
+	<div id="example" dir="rtl" class="flex justify-center p-6">
+		@ui.Calendar(ui.CalendarProps{
+			ID:    "calendar-rtl",
+			Month: "2027-03",
+			Value: "2027-03-10",
+			Class: "rounded-md border shadow-sm",
+		})
+	</div>
+}
 ```
 
 ## Kuhusu
@@ -641,6 +1116,42 @@ Kwa kisanduku kinachofungua kalenda, tumia `date_picker`.
 | `today` | `string` | `nil` | Huweka tarehe ya leo (inayowekewa `aria-current`). Chaguo-msingi ni leo kwenye kivinjari. |
 | `class` | `any` | `nil` | Huunganishwa na madarasa ya kalenda. |
 | `rest` | `global` | `—` | Sifa nyingine, huwekwa kwenye kifuniko. |
+
+## Marejeo ya API (Go)
+
+### `ui.Calendar`
+
+`Calendar(p CalendarProps)`
+
+Calendar is a month grid to choose a date, several dates, or a range from.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `ID` | `string` | Kitambulisho cha kalenda. Kitambulisho cha kifuniko hutokana nacho. |
+| `Mode` | `string` | `single` siku moja, `multiple` siku nyingi, au `range` kipindi kutoka siku ya kwanza hadi ya mwisho. |
+| `Value` | `string` | Value is the chosen ISO date ("2026-10-16") for single mode. |
+| `Values` | `[]string` | Values are the chosen ISO dates for multiple or range mode. |
+| `Month` | `string` | Mwezi unaoonyeshwa kwanza (`"2026-10"`, au tarehe ndani yake). Chaguo-msingi ni mwezi wa thamani, la sivyo wa leo. |
+| `Months` | `int` | Miezi mingapi inaonyeshwa bega kwa bega. |
+| `PageBy` | `string` | Kama vitufe vya mwezi hugeuza mwezi mmoja (`month`) au yote inayoonyeshwa (`page`). |
+| `Min` | `string` | Tarehe ya mapema zaidi inayoweza kuchaguliwa. Vitufe husimama hapo. |
+| `Max` | `string` | Tarehe ya mwisho inayoweza kuchaguliwa. |
+| `Unavailable` | `[]string` | Tarehe zisizoweza kuchaguliwa (maandishi ya ISO, `Date` au `Date.Range`). Bado hupata kitovu, ili watumiaji wa kibodi wazisikie. |
+| `MinDays` | `*int` | Siku chache zaidi za kipindi, pande zote zikihesabiwa. |
+| `MaxDays` | `*int` | Siku nyingi zaidi za kipindi, pande zote zikihesabiwa. |
+| `AllowUnavailable` | `bool` | Huruhusu kipindi kupita juu ya siku zisizopatikana. Bado haziwezi kuwa mwanzo au mwisho. |
+| `Disabled` | `bool` | Hakuna kinachopata kitovu wala kuchaguliwa. |
+| `HideOutsideDays` | `bool` | HideOutsideDays hides days of the months before and after at the edges. |
+| `FixedWeeks` | `bool` | Safu sita za wiki kila mara, ili urefu usibadilike. |
+| `DayShape` | `string` | Umbo la siku: `square` (pembe za kitufe) au `round` (duara; kwenye kipindi ukanda pia una ncha za duara). |
+| `ShowWeekNumbers` | `bool` | Huandika namba ya wiki ya ISO 8601 kabla ya kila wiki. |
+| `Caption` | `string` | `dropdown` humwezesha mtu kuchagua mwezi na mwaka kutoka orodha mbili. |
+| `WeekStartsOn` | `*int` | Siku ya kwanza ya wiki, 0 ni Jumapili. Chaguo-msingi ni Jumapili kwa Kiingereza, Jumatatu kwa lugha nyingine. |
+| `Locale` | `string` | Lugha ya majina ya siku yanayosomwa na visoma skrini. Chaguo-msingi ni lugha ya Gettext. |
+| `Today` | `string` | Huweka tarehe ya leo (inayowekewa `aria-current`). Chaguo-msingi ni leo kwenye kivinjari. |
+| `OnChange` | `moja.JS` | Kinachofanyika hapo, kama `moja.Post("/save")`. |
+| `Class` | `string` | Huunganishwa na madarasa ya kalenda. |
+| `Attrs` | `templ.Attributes` | Sifa za ziada za elementi, kama `hx-get`. |
 
 ## Kibodi
 

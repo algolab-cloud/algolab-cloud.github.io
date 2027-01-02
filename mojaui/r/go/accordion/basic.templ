@@ -1,0 +1,36 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ accordionBasic() {
+	{{ props := ui.AccordionProps{ID: "accordion-basic", Type: "single", Value: "delivery", Class: "w-full max-w-lg"} }}
+	{{ grp := props.Group() }}
+	<div id="example" class="p-6">
+		@ui.Accordion(props) {
+			@ui.AccordionItem(ui.AccordionItemProps{AccordionGroup: grp, Value: "delivery"}) {
+				@ui.AccordionTrigger(ui.AccordionTriggerProps{}) {
+					How long does delivery take?
+				}
+				@ui.AccordionContent(ui.PartProps{}) {
+					Orders arrive within 3 to 5 working days. You get a tracking link by SMS the day your order ships.
+				}
+			}
+			@ui.AccordionItem(ui.AccordionItemProps{AccordionGroup: grp, Value: "returns"}) {
+				@ui.AccordionTrigger(ui.AccordionTriggerProps{}) {
+					Can I return an item?
+				}
+				@ui.AccordionContent(ui.PartProps{}) {
+					Yes. You can return anything you have not used within 30 days, and we refund the full price.
+				}
+			}
+			@ui.AccordionItem(ui.AccordionItemProps{AccordionGroup: grp, Value: "support"}) {
+				@ui.AccordionTrigger(ui.AccordionTriggerProps{}) {
+					How do I reach support?
+				}
+				@ui.AccordionContent(ui.PartProps{}) {
+					Write to the support team from your account, or call us on weekdays between 8:00 and 17:00.
+				}
+			}
+		}
+	</div>
+}

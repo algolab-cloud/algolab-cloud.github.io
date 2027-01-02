@@ -1,0 +1,10 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ meterRTL() {
+	<div id="example" dir="rtl" lang="ar" class="grid w-full max-w-sm gap-2">
+		<p class="text-sm">مساحة التخزين</p>
+		@ui.Meter(ui.MeterProps{ID: "example-meter", Value: 6, Max: 10, Label: "مساحة التخزين"})
+	</div>
+}

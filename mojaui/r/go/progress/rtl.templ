@@ -1,0 +1,14 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ progressRTL() {
+	<div id="example" dir="rtl" lang="ar" class="grid w-full max-w-sm gap-2">
+		<p class="text-sm">جارٍ الرفع</p>
+		@ui.Progress(ui.ProgressProps{
+			Value: new(66.0),
+			Label: "جارٍ الرفع",
+			Attrs: templ.Attributes{"id": "example-bar"},
+		})
+	</div>
+}

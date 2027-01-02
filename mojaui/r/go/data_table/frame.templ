@@ -1,0 +1,145 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"strconv"
+	"strings"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openDataTableFrame() Example {
+	return &dataTableFrame{
+		table: moja.NewTableQuery(moja.TableQueryOptions{PageSize: 3, SortKeys: []string{"number", "customer", "amount"}}),
+	}
+}
+
+type dataTableFrame struct {
+	table moja.TableQuery
+	term  string
+}
+
+func (f *dataTableFrame) handle(e *Event) {
+	switch e.Name {
+	case "search":
+		f.term = e.get("term")
+		f.table = f.table.GoToPage(1)
+	case "sort":
+		f.table = f.table.Sort(e.Form)
+	case "page":
+		f.table = f.table.Paginate(e.Form)
+	}
+}
+
+templ (f *dataTableFrame) view() {
+	{{
+		term := strings.ToLower(strings.TrimSpace(f.term))
+		var rows []dataTableOrder
+		for _, o := range dataTableOrders() {
+			if term == "" || strings.Contains(strings.ToLower(o.customer+o.number), term) {
+				rows = append(rows, o)
+			}
+		}
+		q := f.table
+	}}
+	<div id="example" class="w-full p-6">
+		@ui.DataTable(ui.DataTableProps[dataTableOrder]{
+			ID:      "orders-frame",
+			Variant: "frame",
+			Label:   "Orders",
+			Rows:    rows,
+			Query:   &q,
+			RowKey:  func(o dataTableOrder) string { return strconv.Itoa(o.id) },
+			OnSort:  moja.Post("sort"),
+			OnPage:  moja.Post("page"),
+			Toolbar: dataTableFrameToolbar(f.term),
+			Columns: []ui.DataTableCol[dataTableOrder]{
+				{Label: "Order number", SortKey: "number", Field: func(o dataTableOrder) any { return o.number }, Class: "font-medium", Cell: func(o dataTableOrder) templ.Component { return dataTableText(o.number) }},
+				{Label: "Customer", SortKey: "customer", Field: func(o dataTableOrder) any { return o.customer }, Cell: func(o dataTableOrder) templ.Component { return dataTableText(o.customer) }},
+				{Label: "Status", Cell: func(o dataTableOrder) templ.Component { return dataTableOrderStatus(o.status) }},
+				{Label: "Amount", SortKey: "amount", Field: func(o dataTableOrder) any { return o.amount }, Align: "end", Cell: func(o dataTableOrder) templ.Component { return dataTableText(dataTableMoney(o.amount)) }},
+			},
+			Empty: &ui.DataTableEmpty{Title: "No order matches"},
+		})
+	</div>
+}
+
+func dataTableGroupedInt(n int) string {
+	s := strconv.Itoa(n)
+	from := 0
+	if strings.HasPrefix(s, "-") {
+		from = 1
+	}
+	for at := len(s) - 3; at > from; at -= 3 {
+		s = s[:at] + "," + s[at:]
+	}
+	return s
+}
+
+func dataTableMoney(amount int) string {
+	return "TZS " + dataTableGroupedInt(amount)
+}
+
+templ dataTableText(s string) {
+	{ s }
+}
+
+type dataTableOrder struct {
+	id       int
+	number   string
+	customer string
+	status   string
+	amount   int
+}
+
+func dataTableOrders() []dataTableOrder {
+	return []dataTableOrder{
+		{id: 1, number: "ORD-104", customer: "Amina Juma", status: "paid", amount: 350_000},
+		{id: 2, number: "ORD-103", customer: "Baraka Mushi", status: "pending", amount: 120_000},
+		{id: 3, number: "ORD-102", customer: "Neema Kileo", status: "late", amount: 45_000},
+		{id: 4, number: "ORD-101", customer: "Juma Salim", status: "paid", amount: 980_500},
+	}
+}
+
+templ dataTableOrderStatus(status string) {
+	if status == "paid" {
+		@ui.Badge(ui.BadgeProps{Variant: "success"}) {
+			Paid
+		}
+	} else if status == "pending" {
+		@ui.Badge(ui.BadgeProps{Variant: "warning"}) {
+			Pending
+		}
+	} else {
+		@ui.Badge(ui.BadgeProps{Variant: "destructive-soft"}) {
+			Overdue
+		}
+	}
+}
+
+templ dataTableFrameToolbar(term string) {
+	<p class="me-auto text-sm font-medium">Orders</p>
+	<form
+		id="orders-frame-search"
+		{ moja.On("change", moja.Post("search"))... }
+		{ moja.On("submit", moja.Post("search"))... }
+	>
+		@ui.Input(ui.InputProps{
+			Control: ui.Control{Name: "term", Value: term},
+			Size:    "sm",
+			Class:   "w-44",
+			Attrs: templ.Attributes{
+				"aria-label":   "Search orders",
+				"placeholder":  "Search orders…",
+				"autocomplete": "off",
+				"phx-debounce": "200",
+			},
+		})
+	</form>
+	@ui.Button(ui.ButtonProps{Variant: "outline", Size: "sm"}) {
+		@ui.Icon(ui.IconProps{Name: "plus"})
+		New order
+	}
+}

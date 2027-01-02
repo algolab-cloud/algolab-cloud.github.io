@@ -1,0 +1,26 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ kbdKeys() {
+	<div id="example" class="flex flex-wrap items-center gap-2 p-6">
+		@ui.Kbd(ui.KbdProps{}) {
+			Esc
+		}
+		@ui.Kbd(ui.KbdProps{}) {
+			Tab
+		}
+		@ui.Kbd(ui.KbdProps{}) {
+			Enter
+		}
+		@ui.Kbd(ui.KbdProps{}) {
+			Space
+		}
+		@ui.Kbd(ui.KbdProps{}) {
+			/
+		}
+		@ui.Kbd(ui.KbdProps{}) {
+			?
+		}
+	</div>
+}

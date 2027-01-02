@@ -1,0 +1,27 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ typographyTextStyles() {
+	<div id="example" class="flex flex-col gap-4 p-6">
+		@ui.TypographyLead(ui.PartProps{}) {
+			Lead: the opening line of a page.
+		}
+		@ui.TypographyLarge(ui.PartProps{}) {
+			Large: a line that matters.
+		}
+		@ui.TypographySmall(ui.PartProps{}) {
+			Small: fine print.
+		}
+		@ui.TypographyMuted(ui.PartProps{}) {
+			Muted: help text, dimmed.
+		}
+		<p class="text-sm">
+			Inline code looks like
+			{ " " }
+			@ui.TypographyCode(ui.PartProps{}) {
+				mix moja_ui.add button
+			}
+		</p>
+	</div>
+}

@@ -31,10 +31,43 @@ defmodule MyAppWeb.TimeInputBasic do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ timeInputBasic() {
+	<div id="example" class="grid w-full max-w-xs gap-6">
+		<div class="grid gap-2">
+			@ui.Label(ui.LabelProps{ID: "example-start-label", For: "example-start"}) {
+				Start time
+			}
+			@ui.TimeInput(ui.TimeInputProps{
+				Control: ui.Control{ID: "example-start", Name: "start", Value: "09:30"},
+			})
+		</div>
+		<div class="grid gap-2">
+			@ui.Label(ui.LabelProps{ID: "example-end-label", For: "example-end"}) {
+				End time
+			}
+			@ui.TimeInput(ui.TimeInputProps{
+				Control: ui.Control{ID: "example-end", Name: "end"},
+			})
+		</div>
+	</div>
+}
+```
+
 ## Usakinishaji
 
 ```bash
 mix moja_ui.add time_input
+```
+
+Go:
+
+```bash
+go get github.com/algolab-cloud/mojaui/go@main
 ```
 
 ## Matumizi
@@ -75,6 +108,27 @@ defmodule MyAppWeb.TimeInputTwelveHour do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ timeInputTwelveHour() {
+	<div id="example" class="grid w-full max-w-xs gap-2">
+		@ui.Label(ui.LabelProps{ID: "example-call-label", For: "example-call"}) {
+			Call me at
+		}
+		@ui.TimeInput(ui.TimeInputProps{
+			Control:   ui.Control{ID: "example-call", Name: "call_at", Value: "16:45"},
+			HourCycle: "12",
+		})
+		<p class="text-sm text-muted-foreground">
+			Type the digits, then A or P.
+		</p>
+	</div>
+}
+```
+
 ### Saa za kazi na hatua za dakika
 
 Saa zilizo ndani ya muda wa kufungua tu ndizo zinakubaliwa.
@@ -101,6 +155,29 @@ defmodule MyAppWeb.TimeInputBounds do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ timeInputBounds() {
+	<div id="example" class="grid w-full max-w-xs gap-2">
+		@ui.Label(ui.LabelProps{ID: "example-visit-label", For: "example-visit"}) {
+			Visit time
+		}
+		@ui.TimeInput(ui.TimeInputProps{
+			Control:    ui.Control{ID: "example-visit", Name: "visit"},
+			Min:        "08:00",
+			Max:        "17:00",
+			MinuteStep: 15,
+		})
+		<p class="text-sm text-muted-foreground">
+			From 08:00 to 17:00, every 15 minutes.
+		</p>
+	</div>
+}
 ```
 
 ### Ndani ya fomu
@@ -177,6 +254,75 @@ defmodule MyAppWeb.TimeInputForm do
 end
 ```
 
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openTimeInputForm() Example { return &timeInputForm{} }
+
+type timeInputForm struct {
+	at    string
+	saved string
+	used  bool
+}
+
+func (t *timeInputForm) handle(e *Event) {
+	t.at = e.get("booking[at]")
+	switch e.Name {
+	case "validate":
+		t.used = moja.Used(e.Form, "booking[at]")
+	case "save":
+		t.used = true
+		if t.at != "" {
+			t.saved = t.at
+		} else {
+			t.saved = ""
+		}
+	}
+}
+
+templ (t *timeInputForm) view() {
+	{{
+		field := ui.FieldProps{
+			ID:          "booking_at",
+			Name:        "booking[at]",
+			Value:       t.at,
+			Label:       "Pick-up time",
+			Description: "When we should collect the parcel.",
+		}
+		if t.used && t.at == "" {
+			field.Errors = []string{"can't be blank"}
+		}
+	}}
+	<div id="example" class="w-full max-w-xs">
+		<form
+			id="example-form"
+			{ moja.On("change", moja.Post("validate"))... }
+			{ moja.On("submit", moja.Post("save"))... }
+			class="grid gap-6"
+		>
+			@ui.Field(field) {
+				@ui.TimeInput(ui.TimeInputProps{Control: field.Control()})
+			}
+			@ui.Button(ui.ButtonProps{Type: "submit", Class: "w-fit"}) {
+				Save
+			}
+			if t.saved != "" {
+				<p id="example-saved" role="status" class="text-sm font-medium">
+					Saved: <span dir="ltr">{ t.saved }</span>
+				</p>
+			}
+		</form>
+	</div>
+}
+```
+
 ### Thamani iliyowekwa na seva
 
 Seva inaweka saa.
@@ -246,6 +392,71 @@ defmodule MyAppWeb.TimeInputServerValue do
 end
 ```
 
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openTimeInputServerValue() Example { return &timeInputServerValue{} }
+
+type timeInputServerValue struct {
+	value          string
+	changes, count int
+}
+
+func (t *timeInputServerValue) tick(n int) { t.count = n }
+
+func (t *timeInputServerValue) handle(e *Event) {
+	switch e.Name {
+	case "set":
+		t.value = e.get("to")
+	case "changed":
+		t.value = e.get("time")
+		t.changes++
+	}
+}
+
+templ (t *timeInputServerValue) view() {
+	<div id="example" class="flex w-full max-w-xs flex-col gap-4">
+		<form id="example-form" { moja.On("change", moja.Post("changed"))... } class="grid gap-2">
+			@ui.Label(ui.LabelProps{ID: "example-time-label", For: "example-time"}) {
+				Meeting time
+			}
+			@ui.TimeInput(ui.TimeInputProps{
+				Control: ui.Control{ID: "example-time", Name: "time", Value: t.value},
+			})
+		</form>
+		<div class="flex flex-wrap gap-2">
+			@ui.Button(ui.ButtonProps{
+				Variant: "outline", Size: "sm", ID: "example-set",
+				Attrs: moja.Attrs(moja.OnClick(moja.Post("set")), templ.Attributes{"phx-value-to": "14:30"}),
+			}) {
+				Set to 14:30
+			}
+			@ui.Button(ui.ButtonProps{
+				Variant: "outline", Size: "sm", ID: "example-clear",
+				Attrs: moja.Attrs(moja.OnClick(moja.Post("set")), templ.Attributes{"phx-value-to": ""}),
+			}) {
+				Clear
+			}
+		</div>
+		<p class="text-sm text-muted-foreground">
+			Value on the server:
+			<span id="example-value" dir="ltr" class="font-medium text-foreground">{ t.value }</span>
+			<span id="example-changes" class="sr-only">{ strconv.Itoa(t.changes) }</span>
+			<span id="example-tick" class="sr-only">{ strconv.Itoa(t.count) }</span>
+		</p>
+	</div>
+}
+```
+
 ## Kuhusu
 
 HTML pamoja na hook yetu (`.Segments`) iliyo ndani ya faili ya kijenzi, bila UI SDK. Kila sehemu ni kisanduku kidogo cha maandishi chenye mtindo wa APG wa Spin Button, na sehemu zote ziko ndani ya kisanduku kimoja chenye umbo la `input`.
@@ -308,6 +519,32 @@ Kisanduku ni kundi linalopewa jina na `"<id>-label"` (lebo ya `<.field>` au sifa
 | Nafasi | Sifa | Maelezo |
 | --- | --- | --- |
 | `addon` |  |  |
+
+## Marejeo ya API (Go)
+
+### `ui.TimeInput`
+
+`TimeInput(p TimeInputProps)`
+
+TimeInput is a time field made of spin-button parts for hour, minute and optional AM/PM.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `Control.ID` | `string` | Control.ID is the id of the first part, so a Label's For focuses it. |
+| `Control.Name` | `string` | Jina la sehemu kwenye fomu. |
+| `Control.Value` | `string` | Thamani inayoonyesha. |
+| `Control.DescribedBy` | `string` | DescribedBy holds the ids of the description and of the error. |
+| `Control.Invalid` | `bool` | Kama thamani ina kosa. |
+| `Control.Disabled` | `bool` | Kama kimezimwa. |
+| `HourCycle` | `string` | mfumo wa saa ambao sehemu zinaonyesha. |
+| `MinuteStep` | `int` | dakika ambazo mshale mmoja husogeza, 1 hadi 30. Dakika iliyoandikwa husogezwa hadi hatua iliyo karibu. |
+| `Min` | `string` | saa ya mapema kabisa. |
+| `Max` | `string` | saa ya mwisho kabisa. |
+| `Size` | `string` | `default` au `sm`. |
+| `Required` | `bool` | sehemu lazima zijazwe. |
+| `Label` | `string` | jina la kundi pale ambapo hakuna lebo inayoonekana. |
+| `Class` | `string` | huunganishwa na madarasa ya kisanduku. |
+| `Attrs` | `templ.Attributes` | Sifa za ziada za elementi, kama `hx-get`. |
 
 ## Kibodi
 

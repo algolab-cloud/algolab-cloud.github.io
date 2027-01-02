@@ -1,0 +1,19 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ inputOtpSeparator() {
+	<div id="example" class="grid gap-2">
+		@ui.Label(ui.LabelProps{For: "example-code"}) {
+			Verification code
+		}
+		@ui.InputOtp(ui.InputOtpProps{
+			Control: ui.Control{ID: "example-code", Name: "code"},
+			Length:  6,
+			Groups:  []int{3, 3},
+		})
+		<p class="text-sm text-muted-foreground">
+			Six digits, in two groups of three.
+		</p>
+	</div>
+}

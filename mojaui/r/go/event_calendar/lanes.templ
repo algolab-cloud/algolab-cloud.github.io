@@ -1,0 +1,129 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"context"
+	"strconv"
+	"time"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openEventCalendarLanes() Example {
+	return &eventCalendarLanes{date: ecDay(2027, 3, 10), shown: "lanes"}
+}
+
+func ecDay(y int, m time.Month, d int) time.Time {
+	return time.Date(y, m, d, 0, 0, 0, 0, time.UTC)
+}
+
+type eventCalendarLanes struct {
+	events []ui.EventCalendarEvent
+	date   time.Time
+	shown  string
+	said   string
+}
+
+func (l *eventCalendarLanes) handle(e *Event) {
+	if l.events == nil {
+		l.events = ecLanesEvents(e.ctx)
+	}
+	switch e.Name {
+	case "show":
+		l.date = ecParseDateOr(e.get("date"), l.date)
+		if v := e.get("view"); v != "" {
+			l.shown = v
+		}
+	case "move":
+		if e.get("lane") == "kitchen" {
+			l.said = "The kitchen is closed today."
+		} else {
+			l.said = ""
+			l.events = ui.EventCalendarMove(l.events, e.Form, false)
+		}
+	case "begin":
+		if e.get("lane") == "kitchen" {
+			l.said = "The kitchen is closed today."
+			return
+		}
+		whole := e.get("all_day") == "true"
+		start, ok1 := ecParseISO(e.get("start"), whole)
+		end, ok2 := ecParseISO(e.get("end"), whole)
+		if ok1 && ok2 {
+			l.said = ""
+			l.events = append(l.events, ui.EventCalendarEvent{
+				Value:  "new-" + strconv.Itoa(len(l.events)),
+				Label:  "New event",
+				Start:  start,
+				End:    end,
+				AllDay: whole,
+				Lane:   e.get("lane"),
+			})
+		}
+	}
+}
+
+func (l *eventCalendarLanes) view() templ.Component { return eventCalendarLanesView(l) }
+
+func ecDT(y int, m time.Month, d, hh, mm int) time.Time {
+	return time.Date(y, m, d, hh, mm, 0, 0, time.UTC)
+}
+
+func ecParseDateOr(s string, fallback time.Time) time.Time {
+	if len(s) >= 10 {
+		if t, err := time.Parse("2006-01-02", s[:10]); err == nil {
+			return t
+		}
+	}
+	return fallback
+}
+
+func ecParseISO(s string, whole bool) (time.Time, bool) {
+	if whole {
+		t, err := time.Parse("2006-01-02", s)
+		return t, err == nil
+	}
+	t, err := time.Parse("2006-01-02T15:04:05", s)
+	return t, err == nil
+}
+
+func ecLanesEvents(ctx context.Context) []ui.EventCalendarEvent {
+	return []ui.EventCalendarEvent{
+		{Value: "standup", Label: "Morning meeting", Tone: "chart-1", Lane: "meeting", Start: ecDT(2027, 3, 10, 8, 30), End: ecDT(2027, 3, 10, 9, 0)},
+		{Value: "training", Label: "Training", Tone: "chart-3", Lane: "hall", Start: ecDT(2027, 3, 10, 9, 0), End: ecDT(2027, 3, 10, 12, 0), Note: "Bring a pen"},
+		{Value: "stock", Label: "Count the stock", Tone: "chart-1", Lane: "store", Start: ecDT(2027, 3, 10, 10, 0), End: ecDT(2027, 3, 10, 11, 30)},
+		{Value: "clean", Label: "Deep clean", Tone: "muted", Lane: "kitchen", Disabled: true, Start: ecDay(2027, 3, 10), AllDay: true},
+		{Value: "interview", Label: "Interview", Tone: "chart-2", Start: ecDT(2027, 3, 10, 13, 0), End: ecDT(2027, 3, 10, 14, 0)},
+	}
+}
+
+templ eventCalendarLanesView(l *eventCalendarLanes) {
+	{{
+		if l.events == nil {
+			l.events = ecLanesEvents(ctx)
+		}
+	}}
+	<div id="example" class="w-full">
+		@ui.EventCalendar(ui.EventCalendarProps{
+			ID:     "diary-lanes",
+			Label:  "Rooms",
+			Events: l.events,
+			Lanes: []ui.EventCalendarLane{
+				{Value: "hall", Label: "Hall", Note: "60 seats"},
+				{Value: "meeting", Label: "Meeting room", Note: "8 seats"},
+				{Value: "store", Label: "Store room", Note: "Ground floor"},
+				{Value: "kitchen", Label: "Kitchen", Note: "Closed"},
+			},
+			Date:         l.date,
+			View:         l.shown,
+			Views:        []string{"lanes", "month"},
+			Now:          ecDT(2027, 3, 10, 10, 20),
+			OnNavigate:   moja.Post("show"),
+			OnMove:       moja.Post("move"),
+			OnSlotSelect: moja.Post("begin"),
+		})
+		<p role="status" class="mt-3 min-h-5 text-sm text-destructive">{ l.said }</p>
+	</div>
+}

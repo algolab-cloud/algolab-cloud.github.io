@@ -1,0 +1,75 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"context"
+	"fmt"
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openSortableLive() Example { return &sortableLive{} }
+
+type sortableLive struct {
+	queue []sortableTicket
+	count int
+}
+
+func (s *sortableLive) tick(n int) { s.count = n }
+
+func (s *sortableLive) init(ctx context.Context) {
+	if s.queue != nil {
+		return
+	}
+	s.queue = make([]sortableTicket, 5)
+	for i := range 5 {
+		n := i + 1
+		s.queue[i] = sortableTicket{id: n, name: fmt.Sprintf("Ticket %v", n)}
+	}
+}
+
+func (s *sortableLive) handle(e *Event) {
+	s.init(e.ctx)
+	if e.Name == "reorder" {
+		s.queue = ui.SortableReorder(s.queue, e.all("value"), func(t sortableTicket) string { return strconv.Itoa(t.id) })
+	}
+}
+
+templ (s *sortableLive) view() {
+	{{
+		s.init(ctx)
+		items := make([]ui.SortableItem, len(s.queue))
+		for i, ticket := range s.queue {
+			items[i] = ui.SortableItem{
+				Value:   strconv.Itoa(ticket.id),
+				Label:   ticket.name,
+				Content: sortableTicketContent(ticket.name, s.count+ticket.id),
+			}
+		}
+	}}
+	<div id="example" class="mx-auto w-full max-w-md">
+		@ui.Sortable(ui.SortableProps{
+			ID:       "queue",
+			Label:    "Queue",
+			OnChange: moja.Post("reorder"),
+			Items:    items,
+		})
+	</div>
+}
+
+type sortableTicket struct {
+	id   int
+	name string
+}
+
+templ sortableTicketContent(name string, seconds int) {
+	<span class="flex justify-between gap-2">
+		{ name }
+		<span class="text-muted-foreground tabular-nums">
+			{ fmt.Sprintf("%v s", seconds) }
+		</span>
+	</span>
+}

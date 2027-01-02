@@ -1,0 +1,59 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openCodeBlockActions() Example { return &codeBlockActions{} }
+
+type codeBlockActions struct{ wrap bool }
+
+func (a *codeBlockActions) handle(e *Event) {
+	if e.Name == "wrap" {
+		a.wrap = !a.wrap
+	}
+}
+
+func (a *codeBlockActions) view() templ.Component { return codeBlockActionsView(a.wrap) }
+
+templ codeBlockWrapButton(id string, wrap bool) {
+	@ui.Button(ui.ButtonProps{
+		ID:      id,
+		Variant: "ghost",
+		Size:    "icon-xs",
+		Label:   "Wrap long lines",
+		Attrs: moja.Attrs(
+			templ.Attributes{"aria-pressed": strconv.FormatBool(wrap)},
+			moja.OnClick(moja.Post("wrap")),
+		),
+	}) {
+		@ui.Icon(ui.IconProps{Name: "text-wrap"})
+	}
+}
+
+const codeBlockActionsCode = `$ mix test
+Running ExUnit with seed: 48213, max_cases: 16
+
+  1) test an order without items is refused (Shop.OrdersTest)
+     Assertion with == failed, expected {:error, :no_items} and the function returned {:ok, order}
+
+Finished in 0.4 seconds
+42 tests, 1 failure`
+
+templ codeBlockActionsView(wrap bool) {
+	<div id="example" class="w-full max-w-xl p-6">
+		@ui.CodeBlock(ui.CodeBlockProps{
+			ID:      "code-block-actions",
+			Code:    codeBlockActionsCode,
+			Title:   "Terminal",
+			Icon:    "terminal",
+			Wrap:    wrap,
+			Actions: codeBlockWrapButton("code-block-wrap-toggle", wrap),
+		})
+	</div>
+}

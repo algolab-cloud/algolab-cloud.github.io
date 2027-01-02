@@ -66,10 +66,86 @@ defmodule MyAppWeb.CommandInline do
 end
 ```
 
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openCommandInline() Example { return &commandInline{} }
+
+type commandInline struct {
+	last string
+	runs int
+}
+
+func (c *commandInline) handle(e *Event) {
+	if e.Name == "run" {
+		c.last = e.get("value")
+		c.runs++
+	}
+}
+
+templ (c *commandInline) view() {
+	<div id="example" class="flex flex-col items-start gap-4 p-6">
+		@ui.Command(ui.CommandProps{
+			ID:       "inline",
+			OnSelect: moja.Post("run"),
+			Class:    "max-w-[450px] rounded-lg border shadow-md",
+		}) {
+			@ui.CommandInput(ui.CommandInputProps{For: "inline"})
+			@ui.CommandEmpty(ui.CommandPartProps{For: "inline"})
+			@ui.CommandList(ui.CommandPartProps{For: "inline"}) {
+				@ui.CommandGroup(ui.CommandGroupProps{For: "inline", Key: "suggestions", Heading: "Suggestions"}) {
+					@ui.CommandItem(ui.CommandItemProps{For: "inline", Value: "calendar", Icon: "calendar"}) {
+						Calendar
+					}
+					@ui.CommandItem(ui.CommandItemProps{For: "inline", Value: "search-emoji", Icon: "smile"}) {
+						Search Emoji
+					}
+					@ui.CommandItem(ui.CommandItemProps{For: "inline", Value: "calculator", Icon: "calculator"}) {
+						Calculator
+					}
+				}
+				@ui.CommandSeparator(ui.CommandSeparatorProps{For: "inline"})
+				@ui.CommandGroup(ui.CommandGroupProps{For: "inline", Key: "settings", Heading: "Settings"}) {
+					@ui.CommandItem(ui.CommandItemProps{For: "inline", Value: "profile", Icon: "user", Shortcut: "mod+p"}) {
+						Profile
+					}
+					@ui.CommandItem(ui.CommandItemProps{For: "inline", Value: "billing", Icon: "credit-card", Hint: "mod+b"}) {
+						Billing
+					}
+					@ui.CommandItem(ui.CommandItemProps{For: "inline", Value: "settings", Icon: "settings", Hint: "mod+s"}) {
+						Settings
+					}
+				}
+			}
+		}
+		<p class="text-sm text-muted-foreground">
+			Last command:
+			<span id="inline-last" class="font-medium text-foreground">{ c.last }</span>
+			<span id="inline-runs" class="sr-only">{ strconv.Itoa(c.runs) }</span>
+		</p>
+	</div>
+}
+```
+
 ## Usakinishaji
 
 ```bash
 mix moja_ui.add command
+```
+
+Go:
+
+```bash
+go get github.com/algolab-cloud/mojaui/go@main
 ```
 
 ## Matumizi
@@ -207,6 +283,112 @@ defmodule MyAppWeb.CommandDialog do
 end
 ```
 
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"fmt"
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openCommandDialog() Example { return &commandDialog{} }
+
+type commandDialog struct {
+	ticks      int
+	open       bool
+	last       string
+	runs       int
+	openEvents int
+}
+
+func (c *commandDialog) tick(n int) { c.ticks = n }
+
+func (c *commandDialog) handle(e *Event) {
+	switch e.Name {
+	case "palette-open":
+		c.open = e.get("open") == "true"
+		c.openEvents++
+	case "run":
+		c.last = e.get("value")
+		c.runs++
+		c.open = false
+	}
+}
+
+templ (c *commandDialog) view() {
+	<div id="example" class="flex flex-col items-start gap-4 p-6">
+		@ui.Input(ui.InputProps{
+			Control: ui.Control{ID: "palette-other-field"},
+			Type:    "text",
+			Class:   "w-full max-w-80",
+			Attrs:   templ.Attributes{"placeholder": "Focus me, then press the shortcut"},
+		})
+		@ui.CommandDialog(ui.CommandDialogProps{
+			ID:           "palette",
+			Shortcut:     "mod+k",
+			Open:         c.open,
+			OnOpenChange: moja.Post("palette-open"),
+			OnSelect:     moja.Post("run"),
+			ContentClass: "sm:max-w-[425px]",
+			Trigger:      commandDialogTriggerLabel(),
+		}) {
+			@ui.CommandInput(ui.CommandInputProps{For: "palette", Autofocus: true})
+			@ui.CommandEmpty(ui.CommandPartProps{For: "palette"})
+			@ui.CommandList(ui.CommandPartProps{For: "palette"}) {
+				@ui.CommandGroup(ui.CommandGroupProps{For: "palette", Key: "suggestions", Heading: "Suggestions"}) {
+					@ui.CommandItem(ui.CommandItemProps{For: "palette", Value: "calendar", Icon: "calendar"}) {
+						Calendar
+					}
+					@ui.CommandItem(ui.CommandItemProps{For: "palette", Value: "search-emoji", Icon: "smile"}) {
+						Search Emoji
+					}
+					@ui.CommandItem(ui.CommandItemProps{For: "palette", Value: "calculator", Icon: "calculator"}) {
+						Calculator
+					}
+				}
+				@ui.CommandSeparator(ui.CommandSeparatorProps{For: "palette"})
+				@ui.CommandGroup(ui.CommandGroupProps{For: "palette", Key: "settings", Heading: "Settings"}) {
+					@ui.CommandItem(ui.CommandItemProps{For: "palette", Value: "profile", Icon: "user", Hint: "mod+p"}) {
+						Profile
+					}
+					@ui.CommandItem(ui.CommandItemProps{For: "palette", Value: "billing", Icon: "credit-card", Hint: "mod+b"}) {
+						Billing
+					}
+					@ui.CommandItem(ui.CommandItemProps{For: "palette", Value: "settings", Icon: "settings", Hint: "mod+s"}) {
+						Settings
+					}
+					@ui.CommandItem(ui.CommandItemProps{For: "palette", Value: "tick", Icon: "bell"}) {
+						{ fmt.Sprintf("Server updates: %v", c.ticks) }
+					}
+				}
+			}
+		}
+		<p class="text-sm text-muted-foreground">
+			Last command:
+			<span id="palette-last" class="font-medium text-foreground">{ c.last }</span>
+			<span id="palette-runs" class="sr-only">{ strconv.Itoa(c.runs) }</span>
+		</p>
+		<p id="palette-state" class="text-sm text-muted-foreground">
+			if c.open {
+				The server sees the dialog open.
+			} else {
+				The server sees the dialog closed.
+			}
+		</p>
+		<span id="palette-open-events" class="sr-only">{ strconv.Itoa(c.openEvents) }</span>
+	</div>
+}
+
+templ commandDialogTriggerLabel() {
+	Search commands…
+}
+```
+
 ### Makundi
 
 Vichwa vinapanga amri na mstari unatenganisha makundi.
@@ -249,6 +431,40 @@ defmodule MyAppWeb.CommandGroups do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ commandGroups() {
+	<div id="example" class="w-full max-w-md p-6">
+		@ui.Command(ui.CommandProps{ID: "command-groups", Class: "rounded-lg border shadow-md"}) {
+			@ui.CommandInput(ui.CommandInputProps{For: "command-groups"})
+			@ui.CommandEmpty(ui.CommandPartProps{For: "command-groups"})
+			@ui.CommandList(ui.CommandPartProps{For: "command-groups"}) {
+				@ui.CommandGroup(ui.CommandGroupProps{For: "command-groups", Key: "pages", Heading: "Pages"}) {
+					@ui.CommandItem(ui.CommandItemProps{For: "command-groups", Value: "home", Icon: "layout-dashboard"}) {
+						Home
+					}
+					@ui.CommandItem(ui.CommandItemProps{For: "command-groups", Value: "calls", Icon: "phone"}) {
+						Calls
+					}
+				}
+				@ui.CommandSeparator(ui.CommandSeparatorProps{For: "command-groups"})
+				@ui.CommandGroup(ui.CommandGroupProps{For: "command-groups", Key: "people", Heading: "People"}) {
+					@ui.CommandItem(ui.CommandItemProps{For: "command-groups", Value: "contacts", Icon: "contact"}) {
+						Contacts
+					}
+					@ui.CommandItem(ui.CommandItemProps{For: "command-groups", Value: "team", Icon: "users"}) {
+						Team
+					}
+				}
+			}
+		}
+	</div>
+}
+```
+
 ### Njia za mkato
 
 Njia ya mkato mwishoni mwa kipengee huiendesha kutoka kibodi.
@@ -289,6 +505,34 @@ defmodule MyAppWeb.CommandShortcuts do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ commandShortcuts() {
+	<div id="example" class="w-full max-w-md p-6">
+		@ui.Command(ui.CommandProps{ID: "command-shortcuts", Class: "rounded-lg border shadow-md"}) {
+			@ui.CommandInput(ui.CommandInputProps{For: "command-shortcuts"})
+			@ui.CommandEmpty(ui.CommandPartProps{For: "command-shortcuts"})
+			@ui.CommandList(ui.CommandPartProps{For: "command-shortcuts"}) {
+				@ui.CommandGroup(ui.CommandGroupProps{For: "command-shortcuts", Key: "actions", Heading: "Actions"}) {
+					@ui.CommandItem(ui.CommandItemProps{For: "command-shortcuts", Value: "new", Icon: "plus", Hint: "mod+n"}) {
+						New contact
+					}
+					@ui.CommandItem(ui.CommandItemProps{For: "command-shortcuts", Value: "search", Icon: "search", Hint: "mod+f"}) {
+						Search calls
+					}
+					@ui.CommandItem(ui.CommandItemProps{For: "command-shortcuts", Value: "settings", Icon: "settings", Hint: "mod+s"}) {
+						Open settings
+					}
+				}
+			}
+		}
+	</div>
+}
+```
+
 ### Inayosogea
 
 Orodha ndefu inasogea ndani ya kisanduku.
@@ -321,6 +565,35 @@ defmodule MyAppWeb.CommandScrollable do
     """
   end
 end
+```
+
+```templ
+package main
+
+import (
+	"fmt"
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+templ commandScrollable() {
+	<div id="example" class="w-full max-w-md p-6">
+		@ui.Command(ui.CommandProps{ID: "command-scrollable", Class: "rounded-lg border shadow-md"}) {
+			@ui.CommandInput(ui.CommandInputProps{For: "command-scrollable"})
+			@ui.CommandEmpty(ui.CommandPartProps{For: "command-scrollable"})
+			@ui.CommandList(ui.CommandPartProps{For: "command-scrollable"}) {
+				@ui.CommandGroup(ui.CommandGroupProps{For: "command-scrollable", Key: "branches", Heading: "Branches"}) {
+					for n := 1; n <= 20; n++ {
+						@ui.CommandItem(ui.CommandItemProps{For: "command-scrollable", Value: "branch-" + strconv.Itoa(n)}) {
+							{ fmt.Sprintf("Branch %v", n) }
+						}
+					}
+				}
+			}
+		}
+	</div>
+}
 ```
 
 ### Kulia kwenda kushoto
@@ -358,6 +631,31 @@ defmodule MyAppWeb.CommandRtl do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ commandRTL() {
+	<div id="example" dir="rtl" class="w-full max-w-md p-6">
+		@ui.Command(ui.CommandProps{ID: "command-rtl", Class: "rounded-lg border shadow-md"}) {
+			@ui.CommandInput(ui.CommandInputProps{For: "command-rtl"})
+			@ui.CommandEmpty(ui.CommandPartProps{For: "command-rtl"})
+			@ui.CommandList(ui.CommandPartProps{For: "command-rtl"}) {
+				@ui.CommandGroup(ui.CommandGroupProps{For: "command-rtl", Key: "suggestions", Heading: "Suggestions"}) {
+					@ui.CommandItem(ui.CommandItemProps{For: "command-rtl", Value: "calendar", Icon: "calendar"}) {
+						Calendar
+					}
+					@ui.CommandItem(ui.CommandItemProps{For: "command-rtl", Value: "billing", Icon: "credit-card"}) {
+						Billing
+					}
+				}
+			}
+		}
+	</div>
+}
 ```
 
 ## Kuhusu
@@ -509,6 +807,130 @@ Kila sehemu huchukua `for`, `id` ya `command` au `command_dialog` yake, na huten
 | `id` | `string` | `nil` | Defaults to `"<for>-command-separator"`. Give each further separator in one command its own. |
 | `class` | `any` | `nil` |  |
 | `rest` | `global` | `—` |  |
+
+## Marejeo ya API (Go)
+
+### `ui.Command`
+
+`Command(p CommandProps)`
+
+Command is a search field over a filterable list of commands.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `ID` | `string` | Kitambulisho cha command. `<ui-command>` ni `"<id>-command"`; vipengee hupata vitambulisho kutoka nacho. |
+| `OnSelect` | `moja.JS` | OnSelect runs when a command is chosen by click, Enter or shortcut. |
+| `Class` | `string` | Huunganishwa na `<ui-command>`. |
+| `Attrs` | `templ.Attributes` | Sifa za ziada za elementi, kama `hx-get`. |
+
+### `ui.CommandDialog`
+
+`CommandDialog(p CommandDialogProps)`
+
+CommandDialog puts a Command list inside a modal dialog opened by a button or shortcut.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `ID` | `string` | Id ya elementi. |
+| `Open` | `bool` | Dirisha liko wazi. Seva ndiyo inayolimiliki; kubadilisha hakutumi tukio. |
+| `OnOpenChange` | `moja.JS` | Kinachofanyika hapo, kama `moja.Post("/save")`. |
+| `OnSelect` | `moja.JS` | Kama kwenye `command`. |
+| `Shortcut` | `string` | Muunganiko wa vitufe unaufungua dirisha, kama `"mod+k"`. |
+| `Label` | `string` | Jina la dirisha kwa visoma skrini; chaguo-msingi "Palet ya amri". |
+| `Description` | `string` | Maelezo ya dirisha; chaguo-msingi "Tafuta amri ya kuendesha". |
+| `TriggerClass` | `string` | Huunganishwa na kitufe cha kufungua. |
+| `ContentClass` | `string` | Huunganishwa na dirisha. |
+| `Class` | `string` | Klasi za ziada. Zinashinda zake mwenyewe. |
+| `Trigger` | `templ.Component` | The trigger button's content. Defaults to a search icon and "Search…". |
+| `Attrs` | `templ.Attributes` | Sifa za ziada za elementi, kama `hx-get`. |
+
+### `ui.CommandInput`
+
+`CommandInput(p CommandInputProps)`
+
+CommandInput is the search field with its search icon.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `For` | `string` | `id` ya command. |
+| `Placeholder` | `string` | Huonyeshwa kwenye sehemu tupu; chaguo-msingi "Andika amri au tafuta…". |
+| `Label` | `string` | Jina la sehemu kwa visoma skrini; chaguo-msingi `placeholder`. |
+| `Autofocus` | `bool` | Kitovu cha kwanza cha dirisha kinaangukia hapa. |
+| `Disabled` | `bool` | Huzima sehemu. |
+| `Class` | `string` | Klasi za ziada. Zinashinda zake mwenyewe. |
+| `Attrs` | `templ.Attributes` | Sifa za ziada za elementi, kama `hx-get`. |
+
+### `ui.CommandList`
+
+`CommandList(p CommandPartProps)`
+
+CommandList is the scrollable container for command groups and items.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `For` | `string` | `ID` ya kijenzi ambacho hiki ni sehemu yake. |
+| `Class` | `string` | Klasi za ziada. Zinashinda zake mwenyewe. |
+| `Attrs` | `templ.Attributes` | Sifa za ziada za elementi, kama `hx-get`. |
+
+### `ui.CommandEmpty`
+
+`CommandEmpty(p CommandPartProps)`
+
+CommandEmpty shows when no command matches; defaults to "No results".
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `For` | `string` | `ID` ya kijenzi ambacho hiki ni sehemu yake. |
+| `Class` | `string` | Klasi za ziada. Zinashinda zake mwenyewe. |
+| `Attrs` | `templ.Attributes` | Sifa za ziada za elementi, kama `hx-get`. |
+
+### `ui.CommandGroup`
+
+`CommandGroup(p CommandGroupProps)`
+
+CommandGroup groups related commands with an optional heading.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `For` | `string` | `ID` ya kijenzi ambacho hiki ni sehemu yake. |
+| `Key` | `string` | Kitambulisho cha kundi; cha kipekee ndani ya command. |
+| `Heading` | `string` | Kichwa cha kundi na jina lake kwa visoma skrini; acha kwa kundi lisilo na jina. |
+| `Class` | `string` | Klasi za ziada. Zinashinda zake mwenyewe. |
+| `Attrs` | `templ.Attributes` | Sifa za ziada za elementi, kama `hx-get`. |
+
+### `ui.CommandItem`
+
+`CommandItem(p CommandItemProps)`
+
+CommandItem is one runnable command or navigation link inside CommandList.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `For` | `string` | `ID` ya kijenzi ambacho hiki ni sehemu yake. |
+| `Value` | `string` |  |
+| `Label` | `string` | Maandishi yanayochujwa; chaguo-msingi ni maandishi ya kipengee. |
+| `Icon` | `string` | Aikoni ya ndani, hutolewa kabla ya maandishi. |
+| `Keywords` | `string` | Maneno ya ziada yanayochujwa, kutenganishwa na nafasi au mkato. |
+| `Shortcut` | `string` | Muunganiko wa vitufe unaouendesha; huonyeshwa mwishoni na kusomwa kama `aria-keyshortcuts`. |
+| `Hint` | `string` | Muunganiko unaonyeshwa tu — hauhudumii kitufe chochote. |
+| `Disabled` | `bool` | Huzima kipengee. |
+| `Href` | `string` | Makes the item an `href` link. |
+| `Patch` | `string` |  |
+| `Class` | `string` | Klasi za ziada. Zinashinda zake mwenyewe. |
+| `Attrs` | `templ.Attributes` | Sifa za ziada za elementi, kama `hx-get`. |
+
+### `ui.CommandSeparator`
+
+`CommandSeparator(p CommandSeparatorProps)`
+
+CommandSeparator is a line between items or groups, hidden while filtered.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `For` | `string` | `ID` ya kijenzi ambacho hiki ni sehemu yake. |
+| `ID` | `string` | Defaults to `"<for>-command-separator"`. Give each further separator in one command its own. |
+| `Class` | `string` | Klasi za ziada. Zinashinda zake mwenyewe. |
+| `Attrs` | `templ.Attributes` | Sifa za ziada za elementi, kama `hx-get`. |
 
 ## Kibodi
 

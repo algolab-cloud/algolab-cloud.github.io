@@ -1,0 +1,32 @@
+package main
+
+import (
+	"context"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+templ comboboxStatic() {
+	<div id="example" class="p-6">
+		@ui.Combobox(ui.ComboboxProps{
+			Control:           ui.Control{ID: "static-fruit", Name: "fruit"},
+			Label:             "Fruit",
+			Placeholder:       "Select a fruit",
+			SearchPlaceholder: "Search fruits…",
+			EmptyText:         "No fruit found.",
+			Options:           comboboxFruits(ctx),
+			Class:             "w-[200px]",
+		})
+	</div>
+}
+
+func comboboxFruits(ctx context.Context) []ui.ComboboxOption {
+	return []ui.ComboboxOption{
+		{Label: "Apple", Value: "apple"},
+		{Label: "Banana", Value: "banana"},
+		{Label: "Mango", Value: "mango"},
+		{Label: "Orange", Value: "orange"},
+		{Label: "Passion fruit", Value: "passion"},
+		{Label: "Pineapple", Value: "pineapple"},
+	}
+}

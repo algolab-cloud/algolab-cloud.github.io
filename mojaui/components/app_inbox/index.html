@@ -48,6 +48,18 @@
     window.addEventListener("storage", (e) => {
       if (e.key === KEY && (e.newValue === "dark" || e.newValue === "light")) apply(e.newValue);
     });
+    // The code that the pages show: LiveView or Go.
+    const CODE = "moja-docs:code";
+    const choose = (code) => {
+      root.dataset.code = code === "go" ? "go" : "liveview";
+      window.dispatchEvent(new Event("moja-docs:code"));
+    };
+    try { choose(localStorage.getItem(CODE)); } catch (_) { choose(null); }
+    window.addEventListener("moja-docs:choose-code", (e) => {
+      choose(e.detail.code);
+      try { localStorage.setItem(CODE, root.dataset.code); } catch (_) {}
+    });
+    window.addEventListener("storage", (e) => { if (e.key === CODE) choose(e.newValue); });
     // The key of a shortcut is named as the machine names it.
     if (/Mac|iPhone|iPad/.test(navigator.platform)) root.setAttribute("data-mac", "");
     // The left navigation: back to where the reader left it, with the
@@ -67,9 +79,9 @@
   })();
 </script>
     <link rel="preload" as="font" type="font/woff2" href="/mojaui/fonts/inter-latin.woff2" crossorigin>
-    <link phx-track-static rel="stylesheet" href="/mojaui/assets/css/app-4e875b8286.css">
+    <link phx-track-static rel="stylesheet" href="/mojaui/assets/css/app-b9b3c684bc.css">
     
-    <script defer src="/mojaui/assets/js/static-1a147fdff1.js" data-echarts="/mojaui/assets/js/echarts-c7f1db78b2.js" data-rich-text="/mojaui/assets/js/rich_text-aec39e8490.js" data-emoji="/mojaui/assets/js/emoji-1ae38724a1.js"></script><script defer src="/mojaui/assets/js/site-ef30550353.js"></script><script defer src="/mojaui/assets/js/page-556-c367c98291.js"></script><script defer src="/mojaui/assets/js/page-10-e9e5ea0d2b.js"></script>
+    <script defer src="/mojaui/assets/js/static-7264d75189.js" data-echarts="/mojaui/assets/js/echarts-c7f1db78b2.js" data-rich-text="/mojaui/assets/js/rich_text-aec39e8490.js" data-emoji="/mojaui/assets/js/emoji-1ae38724a1.js"></script><script defer src="/mojaui/assets/js/site-f3dded0fe6.js"></script><script defer src="/mojaui/assets/js/page-556-5efc537f92.js"></script><script defer src="/mojaui/assets/js/page-10-ea811aca74.js"></script>
   <script>
   try {
     const theme = JSON.parse(localStorage.getItem("moja-docs:site-theme"));
@@ -523,6 +535,8 @@
     <h2 class="mb-1.5 px-2 text-xs font-medium text-muted-foreground">Guides</h2>
     <ul class="space-y-0.5">
       <li>
+        <a phx-r href="/mojaui/docs/go/" data-phx-link-state="push">Go and htmx</a>
+      </li><li>
         <a phx-r href="/mojaui/docs/dark-mode/" data-phx-link-state="push">Dark mode</a>
       </li><li>
         <a phx-r href="/mojaui/docs/rtl/" data-phx-link-state="push">Right to left</a>
@@ -1101,6 +1115,8 @@
     <h2 class="mb-1.5 px-2 text-xs font-medium text-muted-foreground">Guides</h2>
     <ul class="space-y-0.5">
       <li>
+        <a phx-r href="/mojaui/docs/go/" data-phx-link-state="push">Go and htmx</a>
+      </li><li>
         <a phx-r href="/mojaui/docs/dark-mode/" data-phx-link-state="push">Dark mode</a>
       </li><li>
         <a phx-r href="/mojaui/docs/rtl/" data-phx-link-state="push">Right to left</a>
@@ -1250,11 +1266,19 @@
     <div class="mt-8">
     <div phx-r class="space-y-12">
       <section id="preview" aria-label="Preview">
+        <div phx-r id="edition-switch" role="group" aria-label="Code for" phx-hook="MojaUIDocsWeb.DocComponents.CodeSwitch" data-code-switch class="flex h-9 w-fit items-center gap-0.5 rounded-lg bg-muted p-[3px] text-muted-foreground mb-4">
+  <button type="button" data-choice="liveview" aria-pressed="true" phx-click="[[&quot;dispatch&quot;,{&quot;detail&quot;:{&quot;code&quot;:&quot;liveview&quot;},&quot;event&quot;:&quot;moja-docs:choose-code&quot;}]]" class="inline-flex h-full items-center rounded-md px-3 text-sm font-medium hover:text-foreground">
+    LiveView
+  </button><button type="button" data-choice="go" aria-pressed="false" phx-click="[[&quot;dispatch&quot;,{&quot;detail&quot;:{&quot;code&quot;:&quot;go&quot;},&quot;event&quot;:&quot;moja-docs:choose-code&quot;}]]" class="inline-flex h-full items-center rounded-md px-3 text-sm font-medium hover:text-foreground">
+    Go
+  </button>
+</div>
+
         <div id="example-basic">
           <div phx-r class="rounded-xl border " data-example-frame>
   
   <div id="preview-basic" phx-hook="MojaUIDocsWeb.ExampleFrame.Reach" class="flex min-h-72 items-center justify-center-safe max-sm:overflow-x-auto overflow-hidden rounded-t-xl">
-    <div data-moja-part="0" phx-r id="example-live-basic" class="relative h-160 w-full transform-gpu overflow-hidden rounded-xl border">
+    <div data-moja-part="1" phx-r id="example-live-basic" class="relative h-160 w-full transform-gpu overflow-hidden rounded-xl border">
   <div phx-r id="example-live-basic-block" data-slot="app-inbox" class="@container w-full bg-background text-foreground h-full">
   <div class="flex h-full min-h-0 flex-col @5xl:flex-row">
     <div class="flex shrink-0 items-center gap-2 border-b p-2 @5xl:w-52 @5xl:flex-col @5xl:items-stretch @5xl:gap-4 @5xl:border-e @5xl:border-b-0 @5xl:p-3 ">
@@ -1481,8 +1505,8 @@
 </div>
 </div>
   </div>
-  <div class="border-t">
-    <div data-moja-part="1" phx-r id="code-basic" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
+  <div class="border-t" data-edition="liveview">
+    <div data-moja-part="2" phx-r id="code-basic" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
   
   <div id="code-basic-body" aria-hidden="true" inert class="h-28 overflow-hidden">
     
@@ -1525,15 +1549,59 @@
   </div>
 </div>
   </div>
+  <div class="border-t" data-edition="go">
+    <div data-moja-part="3" phx-r id="go-basic" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
+  
+  <div id="go-basic-body" aria-hidden="true" inert class="h-28 overflow-hidden">
+    
+    <figure phx-r id="go-basic-start" phx-hook="MojaUI.Components.CodeBlock.CodeBlock" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;data-copied&quot;,&quot;data-expanded&quot;,&quot;data-more-end&quot;]}]]" data-slot="code-block" data-copied-text="Code copied" data-failed-text="Could not copy" class="group/code-block relative m-0 min-w-0 overflow-hidden text-foreground max-sm:[&amp;&gt;[data-slot=code-block-pre]]:me-12 max-sm:[&amp;&gt;[data-slot=code-block-pre]]:pe-2 rounded-none bg-transparent [&amp;_[data-code-block-copy]]:hidden [&amp;_pre]:overflow-hidden">
+  
+  <button phx-r type="button" aria-label="Copy code" class="inline-flex shrink-0 items-center justify-center gap-2 text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-6 rounded-sm [&amp;_svg:not([class*=&#39;size-&#39;])]:size-3 absolute end-2 z-10 bg-muted top-3" data-slot="button" data-variant="ghost" data-size="icon-xs" data-code="package main
+
+// Example and Event are in the guide &quot;Go and htmx&quot;, with what calls them." data-code-block-copy>
+  
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 group-data-[copied=true]/code-block:hidden" aria-hidden="true">
+  
+  <rect phx-r width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
+  <path phx-r d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
+
+</svg>
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 hidden group-data-[copied=true]/code-block:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+
+</button>
+  <pre id="go-basic-start-code" dir="ltr" data-slot="code-block-pre" tabindex="0" style="" class="m-0 overflow-x-auto bg-transparent font-mono outline-none focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring py-4 text-sm leading-6 group-data-more-end/code-block:mask-r-from-[calc(100%-2.5rem)]"><code data-slot="code-block-code" data-line-numbers="true" data-language="templ" style="--gutter: 2ch; counter-reset: line 0" class="block min-w-full w-max"><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]"><span class="hl-k">package</span><span class=""> main</span>
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]">
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]"><span class="hl-c">// Example and Event are in the guide &quot;Go and htmx&quot;, with what calls them.</span>
+</span></code></pre>
+  
+  <span data-slot="code-block-status" role="status" aria-live="polite" class="sr-only" phx-update="ignore" id="go-basic-start-status"></span>
+</figure>
+
+  </div>
+  <div id="go-basic-foot" class="flex justify-center absolute inset-0 items-center bg-linear-to-t from-background/90 to-transparent">
+    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="go-basic-toggle" aria-label="View code: Folders, a list and the open message" phx-click="toggle" phx-target="3" aria-expanded="false">
+  
+      View code
+    
+</button>
+  </div>
+</div>
+  </div>
 </div>
 
         </div>
       </section>
 
-      <section phx-r id="install" class="scroll-m-20">
-  <h2 class="scroll-m-20 font-semibold tracking-tight text-xl">
+      <section id="install" class="scroll-m-20">
+        <h2 class="scroll-m-20 font-semibold tracking-tight text-xl">
   <a phx-r href="#install" class="underline-offset-4 hover:underline">Installation</a>
 </h2>
+        <div data-edition="liveview">
+          <div phx-r>
   <div phx-r id="install-tabs" data-moja-id="install-tabs" class="contents" data-moja-root="attrs" data-moja-value="command" data-moja-open="false" data-moja-items="">
   
   <ui-tabs phx-r data-moja-el id="install-tabs-tabs" default-value="command" orientation="horizontal" activation="automatic" data-orientation="horizontal" class="group/tabs flex data-[orientation=horizontal]:flex-col mt-4 gap-4" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;role&quot;,&quot;aria-*&quot;,&quot;data-*&quot;,&quot;tabindex&quot;,&quot;popover&quot;,&quot;open&quot;,&quot;inert&quot;,&quot;hidden&quot;,&quot;style&quot;]}]]">
@@ -1624,7 +1692,7 @@
       Copy the source into <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">lib/my_app_web/components/ui/app_inbox.ex</code>, and put your app&#39;s name in place of <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">MyAppWeb</code>:
     </p>
     <div class="mt-3 [&_[data-source-fold]]:rounded-xl">
-      <div data-moja-part="2" phx-r id="install-source" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
+      <div data-moja-part="4" phx-r id="install-source" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
   
   <div id="install-source-body" aria-hidden="true" inert class="h-28 overflow-hidden">
     
@@ -1657,7 +1725,7 @@
 
   </div>
   <div id="install-source-foot" class="flex justify-center absolute inset-0 items-center bg-linear-to-t from-background/90 to-transparent">
-    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="install-source-toggle" aria-label="View code: app_inbox.ex" phx-click="toggle" phx-target="3" aria-expanded="false">
+    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="install-source-toggle" aria-label="View code: app_inbox.ex" phx-click="toggle" phx-target="4" aria-expanded="false">
   
       View code
     
@@ -1703,7 +1771,63 @@
 </div>
   
   
-</section>
+</div>
+        </div>
+        <div id="install-go" data-edition="go" class="mt-4 grid grid-cols-1 gap-4">
+          <figure phx-r id="install-go-command" phx-hook="MojaUI.Components.CodeBlock.CodeBlock" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;data-copied&quot;,&quot;data-expanded&quot;,&quot;data-more-end&quot;]}]]" data-slot="code-block" data-copied-text="Code copied" data-failed-text="Could not copy" class="group/code-block relative m-0 min-w-0 overflow-hidden rounded-lg bg-muted/60 text-foreground max-sm:[&amp;&gt;[data-slot=code-block-pre]]:me-12 max-sm:[&amp;&gt;[data-slot=code-block-pre]]:pe-2">
+  
+  <button phx-r type="button" aria-label="Copy code" class="inline-flex shrink-0 items-center justify-center gap-2 text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-6 rounded-sm [&amp;_svg:not([class*=&#39;size-&#39;])]:size-3 absolute end-2 z-10 bg-muted top-3" data-slot="button" data-variant="ghost" data-size="icon-xs" data-code="go get github.com/algolab-cloud/mojaui/go@main" data-code-block-copy>
+  
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 group-data-[copied=true]/code-block:hidden" aria-hidden="true">
+  
+  <rect phx-r width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
+  <path phx-r d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
+
+</svg>
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 hidden group-data-[copied=true]/code-block:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+
+</button>
+  <pre id="install-go-command-code" dir="ltr" data-slot="code-block-pre" tabindex="0" style="" class="m-0 overflow-x-auto bg-transparent font-mono outline-none focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring py-4 text-sm leading-6 group-data-more-end/code-block:mask-r-from-[calc(100%-2.5rem)]"><code data-slot="code-block-code" data-language="bash" style="--gutter: 2ch; counter-reset: line 0" class="block min-w-full w-max"><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-4 pe-12"><span class="hl-f">go</span><span class=""> get github.com/algolab-cloud/mojaui/go@main</span>
+</span></code></pre>
+  
+  <span data-slot="code-block-status" role="status" aria-live="polite" class="sr-only" phx-update="ignore" id="install-go-command-status"></span>
+</figure>
+
+          <p class="leading-7">
+            Once for all components. What else an app needs, and how it answers events, is in the guide:
+            <a phx-r href="/mojaui/docs/go/" data-phx-link-state="push" class="font-medium underline underline-offset-4">
+              Go and htmx
+            </a>
+          </p>
+          <figure phx-r id="install-go-import" phx-hook="MojaUI.Components.CodeBlock.CodeBlock" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;data-copied&quot;,&quot;data-expanded&quot;,&quot;data-more-end&quot;]}]]" data-slot="code-block" data-copied-text="Code copied" data-failed-text="Could not copy" class="group/code-block relative m-0 min-w-0 overflow-hidden rounded-lg bg-muted/60 text-foreground max-sm:[&amp;&gt;[data-slot=code-block-pre]]:me-12 max-sm:[&amp;&gt;[data-slot=code-block-pre]]:pe-2">
+  
+  <button phx-r type="button" aria-label="Copy code" class="inline-flex shrink-0 items-center justify-center gap-2 text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-6 rounded-sm [&amp;_svg:not([class*=&#39;size-&#39;])]:size-3 absolute end-2 z-10 bg-muted top-3" data-slot="button" data-variant="ghost" data-size="icon-xs" data-code="import &quot;github.com/algolab-cloud/mojaui/go/ui&quot;" data-code-block-copy>
+  
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 group-data-[copied=true]/code-block:hidden" aria-hidden="true">
+  
+  <rect phx-r width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
+  <path phx-r d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
+
+</svg>
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 hidden group-data-[copied=true]/code-block:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+
+</button>
+  <pre id="install-go-import-code" dir="ltr" data-slot="code-block-pre" tabindex="0" style="" class="m-0 overflow-x-auto bg-transparent font-mono outline-none focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring py-4 text-sm leading-6 group-data-more-end/code-block:mask-r-from-[calc(100%-2.5rem)]"><code data-slot="code-block-code" data-language="go" style="--gutter: 2ch; counter-reset: line 0" class="block min-w-full w-max"><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-4 pe-12"><span class="hl-k">import</span><span class=""> </span><span class="hl-s">&quot;github.com/algolab-cloud/mojaui/go/ui&quot;</span>
+</span></code></pre>
+  
+  <span data-slot="code-block-status" role="status" aria-live="polite" class="sr-only" phx-update="ignore" id="install-go-import-status"></span>
+</figure>
+
+        </div>
+      </section>
 
       
 
@@ -1837,8 +1961,8 @@
 </div>
 </div>
   </div>
-  <div class="border-t">
-    <div data-moja-part="3" phx-r id="code-empty" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
+  <div class="border-t" data-edition="liveview">
+    <div data-moja-part="5" phx-r id="code-empty" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
   
   <div id="code-empty-body" aria-hidden="true" inert class="h-28 overflow-hidden">
     
@@ -1873,7 +1997,51 @@
 
   </div>
   <div id="code-empty-foot" class="flex justify-center absolute inset-0 items-center bg-linear-to-t from-background/90 to-transparent">
-    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="code-empty-toggle" aria-label="View code: Nothing in the folder" phx-click="toggle" phx-target="5" aria-expanded="false">
+    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="code-empty-toggle" aria-label="View code: Nothing in the folder" phx-click="toggle" phx-target="6" aria-expanded="false">
+  
+      View code
+    
+</button>
+  </div>
+</div>
+  </div>
+  <div class="border-t" data-edition="go">
+    <div data-moja-part="6" phx-r id="go-empty" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
+  
+  <div id="go-empty-body" aria-hidden="true" inert class="h-28 overflow-hidden">
+    
+    <figure phx-r id="go-empty-start" phx-hook="MojaUI.Components.CodeBlock.CodeBlock" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;data-copied&quot;,&quot;data-expanded&quot;,&quot;data-more-end&quot;]}]]" data-slot="code-block" data-copied-text="Code copied" data-failed-text="Could not copy" class="group/code-block relative m-0 min-w-0 overflow-hidden text-foreground max-sm:[&amp;&gt;[data-slot=code-block-pre]]:me-12 max-sm:[&amp;&gt;[data-slot=code-block-pre]]:pe-2 rounded-none bg-transparent [&amp;_[data-code-block-copy]]:hidden [&amp;_pre]:overflow-hidden">
+  
+  <button phx-r type="button" aria-label="Copy code" class="inline-flex shrink-0 items-center justify-center gap-2 text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-6 rounded-sm [&amp;_svg:not([class*=&#39;size-&#39;])]:size-3 absolute end-2 z-10 bg-muted top-3" data-slot="button" data-variant="ghost" data-size="icon-xs" data-code="package main
+
+import (
+	&quot;context&quot;" data-code-block-copy>
+  
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 group-data-[copied=true]/code-block:hidden" aria-hidden="true">
+  
+  <rect phx-r width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
+  <path phx-r d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
+
+</svg>
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 hidden group-data-[copied=true]/code-block:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+
+</button>
+  <pre id="go-empty-start-code" dir="ltr" data-slot="code-block-pre" tabindex="0" style="" class="m-0 overflow-x-auto bg-transparent font-mono outline-none focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring py-4 text-sm leading-6 group-data-more-end/code-block:mask-r-from-[calc(100%-2.5rem)]"><code data-slot="code-block-code" data-line-numbers="true" data-language="templ" style="--gutter: 2ch; counter-reset: line 0" class="block min-w-full w-max"><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]"><span class="hl-k">package</span><span class=""> main</span>
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]">
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]"><span class="hl-k">import</span><span class=""> (</span>
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]"><span class="">	</span><span class="hl-s">&quot;context&quot;</span>
+</span></code></pre>
+  
+  <span data-slot="code-block-status" role="status" aria-live="polite" class="sr-only" phx-update="ignore" id="go-empty-start-status"></span>
+</figure>
+
+  </div>
+  <div id="go-empty-foot" class="flex justify-center absolute inset-0 items-center bg-linear-to-t from-background/90 to-transparent">
+    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="go-empty-toggle" aria-label="View code: Nothing in the folder" phx-click="toggle" phx-target="7" aria-expanded="false">
   
       View code
     
@@ -1891,7 +2059,7 @@
           <div phx-r class="rounded-xl border mt-4" data-example-frame>
   
   <div id="preview-error" phx-hook="MojaUIDocsWeb.ExampleFrame.Reach" class="flex min-h-72 items-center justify-center-safe max-sm:overflow-x-auto overflow-hidden rounded-t-xl">
-    <div data-moja-part="6" phx-r id="example-live-error" class="relative h-160 w-full transform-gpu overflow-hidden rounded-xl border">
+    <div data-moja-part="0" phx-r id="example-live-error" class="relative h-160 w-full transform-gpu overflow-hidden rounded-xl border">
   <div phx-r id="example-live-error-block" data-slot="app-inbox" class="@container w-full bg-background text-foreground h-full">
   <div class="flex h-full min-h-0 flex-col @5xl:flex-row">
     <div class="flex shrink-0 items-center gap-2 border-b p-2 @5xl:w-52 @5xl:flex-col @5xl:items-stretch @5xl:gap-4 @5xl:border-e @5xl:border-b-0 @5xl:p-3 ">
@@ -1978,7 +2146,7 @@
   <p class="min-w-0 flex-1">
     Could not load. Check the connection and try again.
   </p>
-  <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5" data-slot="button" data-variant="outline" data-size="sm" phx-click="again" phx-target="6">
+  <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5" data-slot="button" data-variant="outline" data-size="sm" phx-click="again" phx-target="8">
   
     Try again
   
@@ -2003,8 +2171,8 @@
 </div>
 </div>
   </div>
-  <div class="border-t">
-    <div data-moja-part="4" phx-r id="code-error" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
+  <div class="border-t" data-edition="liveview">
+    <div data-moja-part="7" phx-r id="code-error" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
   
   <div id="code-error-body" aria-hidden="true" inert class="h-28 overflow-hidden">
     
@@ -2039,7 +2207,49 @@
 
   </div>
   <div id="code-error-foot" class="flex justify-center absolute inset-0 items-center bg-linear-to-t from-background/90 to-transparent">
-    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="code-error-toggle" aria-label="View code: When they do not load" phx-click="toggle" phx-target="7" aria-expanded="false">
+    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="code-error-toggle" aria-label="View code: When they do not load" phx-click="toggle" phx-target="9" aria-expanded="false">
+  
+      View code
+    
+</button>
+  </div>
+</div>
+  </div>
+  <div class="border-t" data-edition="go">
+    <div data-moja-part="8" phx-r id="go-error" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
+  
+  <div id="go-error-body" aria-hidden="true" inert class="h-28 overflow-hidden">
+    
+    <figure phx-r id="go-error-start" phx-hook="MojaUI.Components.CodeBlock.CodeBlock" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;data-copied&quot;,&quot;data-expanded&quot;,&quot;data-more-end&quot;]}]]" data-slot="code-block" data-copied-text="Code copied" data-failed-text="Could not copy" class="group/code-block relative m-0 min-w-0 overflow-hidden text-foreground max-sm:[&amp;&gt;[data-slot=code-block-pre]]:me-12 max-sm:[&amp;&gt;[data-slot=code-block-pre]]:pe-2 rounded-none bg-transparent [&amp;_[data-code-block-copy]]:hidden [&amp;_pre]:overflow-hidden">
+  
+  <button phx-r type="button" aria-label="Copy code" class="inline-flex shrink-0 items-center justify-center gap-2 text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-6 rounded-sm [&amp;_svg:not([class*=&#39;size-&#39;])]:size-3 absolute end-2 z-10 bg-muted top-3" data-slot="button" data-variant="ghost" data-size="icon-xs" data-code="package main
+
+// Example and Event are in the guide &quot;Go and htmx&quot;, with what calls them." data-code-block-copy>
+  
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 group-data-[copied=true]/code-block:hidden" aria-hidden="true">
+  
+  <rect phx-r width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
+  <path phx-r d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
+
+</svg>
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 hidden group-data-[copied=true]/code-block:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+
+</button>
+  <pre id="go-error-start-code" dir="ltr" data-slot="code-block-pre" tabindex="0" style="" class="m-0 overflow-x-auto bg-transparent font-mono outline-none focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring py-4 text-sm leading-6 group-data-more-end/code-block:mask-r-from-[calc(100%-2.5rem)]"><code data-slot="code-block-code" data-line-numbers="true" data-language="templ" style="--gutter: 2ch; counter-reset: line 0" class="block min-w-full w-max"><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]"><span class="hl-k">package</span><span class=""> main</span>
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]">
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]"><span class="hl-c">// Example and Event are in the guide &quot;Go and htmx&quot;, with what calls them.</span>
+</span></code></pre>
+  
+  <span data-slot="code-block-status" role="status" aria-live="polite" class="sr-only" phx-update="ignore" id="go-error-start-status"></span>
+</figure>
+
+  </div>
+  <div id="go-error-foot" class="flex justify-center absolute inset-0 items-center bg-linear-to-t from-background/90 to-transparent">
+    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="go-error-toggle" aria-label="View code: When they do not load" phx-click="toggle" phx-target="10" aria-expanded="false">
   
       View code
     
@@ -2178,8 +2388,8 @@
 </div>
 </div>
   </div>
-  <div class="border-t">
-    <div data-moja-part="5" phx-r id="code-loading" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
+  <div class="border-t" data-edition="liveview">
+    <div data-moja-part="9" phx-r id="code-loading" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
   
   <div id="code-loading-body" aria-hidden="true" inert class="h-28 overflow-hidden">
     
@@ -2214,7 +2424,51 @@
 
   </div>
   <div id="code-loading-foot" class="flex justify-center absolute inset-0 items-center bg-linear-to-t from-background/90 to-transparent">
-    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="code-loading-toggle" aria-label="View code: While the messages load" phx-click="toggle" phx-target="9" aria-expanded="false">
+    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="code-loading-toggle" aria-label="View code: While the messages load" phx-click="toggle" phx-target="12" aria-expanded="false">
+  
+      View code
+    
+</button>
+  </div>
+</div>
+  </div>
+  <div class="border-t" data-edition="go">
+    <div data-moja-part="10" phx-r id="go-loading" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
+  
+  <div id="go-loading-body" aria-hidden="true" inert class="h-28 overflow-hidden">
+    
+    <figure phx-r id="go-loading-start" phx-hook="MojaUI.Components.CodeBlock.CodeBlock" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;data-copied&quot;,&quot;data-expanded&quot;,&quot;data-more-end&quot;]}]]" data-slot="code-block" data-copied-text="Code copied" data-failed-text="Could not copy" class="group/code-block relative m-0 min-w-0 overflow-hidden text-foreground max-sm:[&amp;&gt;[data-slot=code-block-pre]]:me-12 max-sm:[&amp;&gt;[data-slot=code-block-pre]]:pe-2 rounded-none bg-transparent [&amp;_[data-code-block-copy]]:hidden [&amp;_pre]:overflow-hidden">
+  
+  <button phx-r type="button" aria-label="Copy code" class="inline-flex shrink-0 items-center justify-center gap-2 text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-6 rounded-sm [&amp;_svg:not([class*=&#39;size-&#39;])]:size-3 absolute end-2 z-10 bg-muted top-3" data-slot="button" data-variant="ghost" data-size="icon-xs" data-code="package main
+
+import (
+	&quot;context&quot;" data-code-block-copy>
+  
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 group-data-[copied=true]/code-block:hidden" aria-hidden="true">
+  
+  <rect phx-r width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
+  <path phx-r d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
+
+</svg>
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 hidden group-data-[copied=true]/code-block:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+
+</button>
+  <pre id="go-loading-start-code" dir="ltr" data-slot="code-block-pre" tabindex="0" style="" class="m-0 overflow-x-auto bg-transparent font-mono outline-none focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring py-4 text-sm leading-6 group-data-more-end/code-block:mask-r-from-[calc(100%-2.5rem)]"><code data-slot="code-block-code" data-line-numbers="true" data-language="templ" style="--gutter: 2ch; counter-reset: line 0" class="block min-w-full w-max"><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]"><span class="hl-k">package</span><span class=""> main</span>
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]">
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]"><span class="hl-k">import</span><span class=""> (</span>
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]"><span class="">	</span><span class="hl-s">&quot;context&quot;</span>
+</span></code></pre>
+  
+  <span data-slot="code-block-status" role="status" aria-live="polite" class="sr-only" phx-update="ignore" id="go-loading-start-status"></span>
+</figure>
+
+  </div>
+  <div id="go-loading-foot" class="flex justify-center absolute inset-0 items-center bg-linear-to-t from-background/90 to-transparent">
+    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="go-loading-toggle" aria-label="View code: While the messages load" phx-click="toggle" phx-target="13" aria-expanded="false">
   
       View code
     
@@ -2298,7 +2552,7 @@
         <h2 class="scroll-m-20 font-semibold tracking-tight text-xl">
   <a phx-r href="#api" class="underline-offset-4 hover:underline">API Reference</a>
 </h2>
-        <div id="api-app_inbox" class="scroll-m-20 space-y-3">
+        <div id="api-app_inbox" data-edition="liveview" class="scroll-m-20 space-y-3">
           <h3 class="scroll-m-20 font-semibold tracking-tight font-mono text-[0.9375rem]">
   <a phx-r href="#api-app_inbox" class="underline-offset-4 hover:underline">
             &lt;.app_inbox&gt;
@@ -2498,6 +2752,291 @@
   </tbody>
 </table>
         </div>
+        <div phx-r id="go-AppInbox" data-edition="go" class="scroll-m-20 space-y-3">
+  <h3 class="scroll-m-20 font-semibold tracking-tight font-mono text-[0.9375rem]">
+  <a phx-r href="#go-AppInbox" class="underline-offset-4 hover:underline">
+    ui.AppInbox
+  </a>
+</h3>
+  <p class="font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+    AppInbox(p AppInboxProps)
+  </p>
+  <p class="text-sm leading-6">AppInbox renders an inbox with responsive folder navigation, message list, and reader pane.</p>
+  <table phx-r id="fields-AppInbox" role="table" class="w-full text-sm max-sm:block">
+  <thead role="rowgroup" class="border-b max-sm:sr-only [&amp;_th]:py-2 [&amp;_th]:pe-4 [&amp;_th]:text-start [&amp;_th]:font-medium">
+    <tr role="row">
+      <th role="columnheader" class="w-[26%]">Field</th>
+      <th role="columnheader" class="w-[28%]">Type</th>
+      <th role="columnheader">Description</th>
+    </tr>
+  </thead>
+  <tbody role="rowgroup" class="max-sm:block">
+    <tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="ID">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">ID</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        string
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">ID is required; part ids derive from it.</p></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Folders">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Folders</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        []AppInboxFolder
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">The folders, or none.</p></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Folder">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Folder</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        string
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">The <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">id</code> of the open folder.</p></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Messages">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Messages</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        []AppInboxMessage
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">The messages of the list, in order.</p></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Message">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Message</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        *AppInboxMessage
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">The open message, as one of <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">messages</code>.</p></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Back">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Back</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        string
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">Back is the patch URL back to the list on narrow containers.</p></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Search">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Search</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        *string
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">Search draws the search input when non-nil.</p></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="OnSearch">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">OnSearch</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        moja.JS
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">What is done then, such as <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">moja.Post(&quot;/save&quot;)</code>.</p></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Unread">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Unread</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        bool
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">Whether only the unread messages show.</p></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="OnUnread">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">OnUnread</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        moja.JS
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">What is done then, such as <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">moja.Post(&quot;/save&quot;)</code>.</p></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Loading">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Loading</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        bool
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">Placeholders in place of the list.</p></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Failed">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Failed</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        bool
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">Failed shows the default error state when true; Error shows a custom error message.</p></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Error">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Error</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        string
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="OnRetry">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">OnRetry</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        moja.JS
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">Shows &quot;Try again&quot; beside <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">error</code>.</p></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="FoldersTop">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">FoldersTop</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        templ.Component
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">Over the folders, such as a button to write.</p></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Body">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Body</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        func(AppInboxMessage) templ.Component
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Actions">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Actions</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        func(AppInboxMessage) templ.Component
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Reply">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Reply</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        func(AppInboxMessage) templ.Component
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Class">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Class</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        string
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">Merged into the classes of the whole block.</p></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Attrs">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Attrs</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        templ.Attributes
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">More attributes of the element, such as <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">hx-get</code>.</p></td>
+    </tr>
+  </tbody>
+</table>
+</div><div phx-r id="go-AppInboxFolder" data-edition="go" class="scroll-m-20 space-y-3">
+  <h3 class="scroll-m-20 font-semibold tracking-tight font-mono text-[0.9375rem]">
+  <a phx-r href="#go-AppInboxFolder" class="underline-offset-4 hover:underline">
+    ui.AppInboxFolder
+  </a>
+</h3>
+  
+  <p class="text-sm leading-6">AppInboxFolder is one folder link in AppInbox.</p>
+  <table phx-r id="fields-AppInboxFolder" role="table" class="w-full text-sm max-sm:block">
+  <thead role="rowgroup" class="border-b max-sm:sr-only [&amp;_th]:py-2 [&amp;_th]:pe-4 [&amp;_th]:text-start [&amp;_th]:font-medium">
+    <tr role="row">
+      <th role="columnheader" class="w-[26%]">Field</th>
+      <th role="columnheader" class="w-[28%]">Type</th>
+      <th role="columnheader">Description</th>
+    </tr>
+  </thead>
+  <tbody role="rowgroup" class="max-sm:block">
+    <tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="ID">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">ID</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        string
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">The id of the element.</p></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Label">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Label</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        string
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Icon">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Icon</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        string
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Count">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Count</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        int
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Href">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Href</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        string
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">Where it leads.</p></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Patch">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Patch</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        string
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"></td>
+    </tr>
+  </tbody>
+</table>
+</div><div phx-r id="go-AppInboxMessage" data-edition="go" class="scroll-m-20 space-y-3">
+  <h3 class="scroll-m-20 font-semibold tracking-tight font-mono text-[0.9375rem]">
+  <a phx-r href="#go-AppInboxMessage" class="underline-offset-4 hover:underline">
+    ui.AppInboxMessage
+  </a>
+</h3>
+  
+  <p class="text-sm leading-6">AppInboxMessage is one message row in AppInbox.</p>
+  <table phx-r id="fields-AppInboxMessage" role="table" class="w-full text-sm max-sm:block">
+  <thead role="rowgroup" class="border-b max-sm:sr-only [&amp;_th]:py-2 [&amp;_th]:pe-4 [&amp;_th]:text-start [&amp;_th]:font-medium">
+    <tr role="row">
+      <th role="columnheader" class="w-[26%]">Field</th>
+      <th role="columnheader" class="w-[28%]">Type</th>
+      <th role="columnheader">Description</th>
+    </tr>
+  </thead>
+  <tbody role="rowgroup" class="max-sm:block">
+    <tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="ID">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">ID</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        string
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">The id of the element.</p></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="From">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">From</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        string
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Email">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Email</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        string
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Subject">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Subject</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        string
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Preview">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Preview</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        string
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Time">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Time</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        string
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Unread">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Unread</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        bool
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Tags">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Tags</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        []string
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Href">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Href</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        string
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">Where it leads.</p></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Patch">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Patch</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        string
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Data">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Data</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        any
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">Data holds caller-specific payload for Body, Actions, and Reply callbacks.</p></td>
+    </tr>
+  </tbody>
+</table>
+</div>
       </section>
 
       <section id="keyboard" class="scroll-m-20 space-y-4">
@@ -2710,5 +3249,5 @@
 </div>
 </div>
     
-  <script type="application/json" id="moja-static">{"code":true,"vsn":"1.2.18","search":["phx-page-1",["a","Elixir.MojaUIDocsWeb.SearchLive"]],"base":"/mojaui","backends":["Elixir.MojaUIDocs.Gettext","Elixir.MojaUI.Host.Gettext"],"files":{"search-en.json":"assets/search-en-10feb27749.json","search-sw.json":"assets/search-sw-f9261ad6fa.json"},"page":{"id":"phx-page-0","session":["m","locale","en"],"title":"App Inbox","parts":[["m",["a","assigns"],["m",["a","next_page"],"/components/app_inbox",["a","query"],["m","locale","en"],["a","this_page"],"/components/app_inbox"],["a","id"],"example-live-basic",["a","module"],["a","Elixir.MojaUI.Examples.AppInbox.Basic"]],["m",["a","assigns"],["m",["a","code"],"defmodule MyAppWeb.AppInboxBasic do\n  use MyAppWeb, :live_component\n\n  import MyAppWeb.Components.UI.AppInbox\n  import MyAppWeb.Components.UI.Button\n  import MyAppWeb.Components.UI.Icon\n  import MyAppWeb.Components.UI.Textarea\n\n  @impl true\n  def mount(socket),\n    do: {:ok, assign(socket, tick: 0, q: \"\", unread: false, sent: nil, read: [])}\n\n  @impl true\n  def update(assigns, socket) do\n    # An open message is read.\n    id = get_in(assigns, [:query, \"message\"])\n\n    {:ok,\n     socket |> assign(assigns) |> update(:read, &if(id && id not in &1, do: [id | &1], else: &1))}\n  end\n\n  @impl true\n  def handle_event(\"search\", %{\"q\" => q}, socket), do: {:noreply, assign(socket, q: q)}\n\n  def handle_event(\"unread\", %{\"value\" => value}, socket),\n    do: {:noreply, assign(socket, unread: value == \"unread\")}\n\n  # An example only: a host sends the answer here.\n  def handle_event(\"reply\", _params, socket),\n    do: {:noreply, assign(socket, sent: socket.assigns.query[\"message\"])}\n\n  @impl true\n  def render(assigns) do\n    folder = assigns[:query][\"folder\"] || \"inbox\"\n    all = messages(folder)\n\n    assigns =\n      assign(assigns,\n        folder: folder,\n        found: found(all, assigns.q, assigns.unread, assigns.read),\n        message: Enum.find(all, &(&1.id == assigns[:query][\"message\"]))\n      )\n\n    ~H\"\"\"\n    <div id={@id} class=\"relative h-160 w-full transform-gpu overflow-hidden rounded-xl border\">\n      <.app_inbox\n        id={\"#{@id}-block\"}\n        folders={folders()}\n        folder={@folder}\n        messages={@found}\n        message={@message}\n        back={\"?folder=\" <> @folder}\n        search={@q}\n        on_search=\"search\"\n        unread={@unread}\n        on_unread=\"unread\"\n        target={@myself}\n        class=\"h-full\"\n      >\n        <:folders_top>\n          <.button size=\"sm\" class=\"w-full max-sm:h-10\">\n            <.icon name=\"plus\" />Write\n          <\/.button>\n        <\/:folders_top>\n        <:body :let={m}>\n          <p :for={line <- m.text}>{line}<\/p>\n        <\/:body>\n        <:actions>\n          <.button\n            variant=\"ghost\"\n            size=\"icon\"\n            label=\"Archive\"\n            title=\"Archive\"\n          >\n            <.icon name=\"archive\" />\n          <\/.button>\n          <.button\n            variant=\"ghost\"\n            size=\"icon\"\n            label=\"Delete\"\n            title=\"Delete\"\n          >\n            <.icon name=\"trash-2\" />\n          <\/.button>\n        <\/:actions>\n        <:reply :let={m}>\n          <form id={\"#{@id}-reply-#{m.id}\"} phx-submit=\"reply\" phx-target={@myself} class=\"grid gap-3\">\n            <.textarea\n              id={\"#{@id}-reply-text-#{m.id}\"}\n              name=\"text\"\n              value=\"\"\n              rows=\"3\"\n              required\n              aria-label=\"Your answer\"\n              placeholder={gettext(\"Answer %{name}\", name: m.from)}\n            />\n            <div class=\"flex items-center justify-between gap-4\">\n              <p role=\"status\" class=\"text-sm text-muted-foreground\">\n                {if @sent == m.id, do: \"Sent.\"}\n              <\/p>\n              <.button type=\"submit\" size=\"sm\" class=\"max-sm:h-10\">\n                <.icon name=\"reply\" />Answer\n              <\/.button>\n            <\/div>\n          <\/form>\n        <\/:reply>\n      <\/.app_inbox>\n    <\/div>\n    \"\"\"\n  end\n\n  defp folders do\n    [\n      %{\n        id: \"inbox\",\n        label: \"Inbox\",\n        icon: \"inbox\",\n        patch: \"?folder=inbox\",\n        count: 2\n      },\n      %{\n        id: \"starred\",\n        label: \"Starred\",\n        icon: \"star\",\n        patch: \"?folder=starred\"\n      },\n      %{id: \"sent\", label: \"Sent\", icon: \"send\", patch: \"?folder=sent\"},\n      %{\n        id: \"archive\",\n        label: \"Archive\",\n        icon: \"archive\",\n        patch: \"?folder=archive\"\n      },\n      %{id: \"bin\", label: \"Bin\", icon: \"trash-2\", patch: \"?folder=bin\"}\n    ]\n  end\n\n  defp found(messages, q, unread, read) do\n    q = String.downcase(q)\n\n    for message <- messages,\n        message = Map.update!(message, :unread, &(&1 and message.id not in read)),\n        message.unread or not unread,\n        String.contains?(String.downcase(message.from <> \" \" <> message.subject), q),\n        do: message\n  end\n\n  defp messages(\"inbox\") do\n    [\n      message(\"1\", \"Asha K.\", \"Order A-1041 is ready?\", \"10:42\", true, [\n        \"Hello, I ordered two chairs on Monday.\",\n        \"Are they ready? I can come for them this afternoon, before five.\",\n        \"Thank you.\"\n      ])\n      |> Map.put(:tags, [\"Orders\"]),\n      message(\"2\", \"Neema J.\", \"Receipt for yesterday\", \"09:15\", true, [\n        \"Good morning. I paid in cash yesterday and forgot the receipt.\",\n        \"Can you send it to this address?\"\n      ]),\n      message(\n        \"3\",\n        \"Juma R.\",\n        \"New delivery address\",\n        \"Yesterday\",\n        false,\n        [\n          \"We have moved. Please bring the next order to the new shop, beside the post office.\",\n          \"The phone number is the same.\"\n        ]\n      )\n      |> Map.put(:tags, [\"Delivery\", \"Orders\"]),\n      message(\n        \"4\",\n        \"Rehema S.\",\n        \"Price for twenty chairs\",\n        \"Yesterday\",\n        false,\n        [\n          \"We are opening a small restaurant and need twenty chairs and five tables.\",\n          \"What is your best price, and how long does it take?\"\n        ]\n      ),\n      message(\n        \"5\",\n        \"Daudi L.\",\n        \"Thank you\",\n        \"Monday\",\n        false,\n        [\n          \"The table came on time and looks very good.\"\n        ]\n      )\n    ]\n  end\n\n  defp messages(_folder), do: []\n\n  defp message(id, from, subject, time, unread, text) do\n    %{\n      id: id,\n      from: from,\n      email: String.downcase(hd(String.split(from))) <> \"@example.com\",\n      subject: subject,\n      preview: Enum.join(text, \" \"),\n      time: time,\n      unread: unread,\n      text: text,\n      patch: \"?folder=inbox&message=\" <> id\n    }\n  end\nend\n",["a","file"],"basic.ex",["a","name"],"Folders, a list and the open message"],["a","id"],"code-basic",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"defmodule MyAppWeb.Components.UI.AppInbox do\n  @moduledoc \"\"\"\n  An inbox: folders, a list of messages, and the open one beside it to read and answer.\n\n  A block. It follows the width it is given: from 64rem the folders stand at the\n  side, from 48rem the list and the message share the page, and below that\n  one shows at a time, with a button back to the list.\n\n      <.app_inbox id=\"inbox\" folders={@folders} folder={@folder} messages={@messages}\n        message={@message} back=\"/inbox\" search={@q} on_search=\"search\">\n        <:body :let={m}>{m.text}<\/:body>\n        <:actions :let={m}><.button …>Archive<\/.button><\/:actions>\n        <:reply :let={m}>…a form…<\/:reply>\n      <\/.app_inbox>\n\n  A folder is `%{id: …, label: …, icon: …}` with an optional `count`. A message is\n  `%{id: …, from: …, subject: …, time: …}`, with an optional `preview`, `email`,\n  `unread` and `tags` (a list of words). Both take `navigate`, `patch` or\n  `href`, so each has an address and the browser's back button works.\n\n  Give the block a height: the list and the message each scroll in their own\n  place.\n\n  ## Keyboard\n\n  Pattern: none\n\n  No keys of its own. `Tab` moves through the folders, the search, the messages\n  and the open one; `Enter` opens a message.\n  \"\"\"\n  use MojaUI.Component\n  use Gettext, backend: MyAppWeb.Gettext\n\n  import MyAppWeb.Components.UI.Avatar\n  import MyAppWeb.Components.UI.Badge, only: [badge: 1]\n  import MyAppWeb.Components.UI.Button, only: [button: 1]\n  import MyAppWeb.Components.UI.Icon, only: [icon: 1]\n  import MyAppWeb.Components.UI.Input, only: [input: 1]\n  import MyAppWeb.Components.UI.ListState, only: [list_empty: 1, list_error: 1]\n  import MyAppWeb.Components.UI.Segmented, only: [segmented_tabs: 1]\n  import MyAppWeb.Components.UI.Skeleton, only: [skeleton: 1]\n\n  @moja_ui_name \"app_inbox\"\n\n  attr :id, :string, required: true, doc: \"Part ids are derived from it.\"\n  attr :folders, :list, default: [], doc: \"The folders, or none.\"\n  attr :folder, :any, default: nil, doc: \"The `id` of the open folder.\"\n  attr :messages, :list, required: true, doc: \"The messages of the list, in order.\"\n  attr :message, :map, default: nil, doc: \"The open message, as one of `messages`.\"\n\n  attr :back, :string,\n    default: nil,\n    doc: \"The list's path, patched by the button back to it where only one shows.\"\n\n  attr :search, :string, default: nil, doc: \"What is typed in the search. `nil` draws no search.\"\n  attr :on_search, :any, default: nil, doc: \"The search's `phx-change`. Sends `q`.\"\n  attr :unread, :boolean, default: false, doc: \"Whether only the unread messages show.\"\n\n  attr :on_unread, :any,\n    default: nil,\n    doc: \"Shows the choice \\\"All\\\" or \\\"Unread\\\". Sends `value`: `all` or `unread`.\"\n\n  attr :target, :any, default: nil, doc: \"`phx-target` for the events.\"\n  attr :loading, :boolean, default: false, doc: \"Placeholders in place of the list.\"\n  attr :error, :any, default: nil, doc: \"A message in place of the list, or `true`.\"\n  attr :on_retry, :any, default: nil, doc: \"Shows \\\"Try again\\\" beside `error`.\"\n  attr :class, :any, default: nil, doc: \"Merged into the classes of the whole block.\"\n  attr :rest, :global\n\n  slot :folders_top, doc: \"Over the folders, such as a button to write.\"\n  slot :body, required: true, doc: \"The open message's text. `:let` gives the message.\"\n  slot :actions, doc: \"Buttons over the open message. `:let` gives it.\"\n  slot :reply, doc: \"Under the open message, such as a form. `:let` gives it.\"\n\n  def app_inbox(assigns) do\n    assigns =\n      assign(\n        assigns,\n        :heading,\n        Enum.find_value(\n          assigns.folders,\n          dgettext(\"moja_ui\", \"Messages\"),\n          &(&1.id == assigns.folder && &1.label)\n        )\n      )\n\n    ~H\"\"\"\n    <div\n      id={@id}\n      data-slot=\"app-inbox\"\n      class={cn([\"@container h-svh w-full bg-background text-foreground\", @class])}\n      {@rest}\n    >\n      <div class=\"flex h-full min-h-0 flex-col @5xl:flex-row\">\n        <div\n          :if={@folders != [] || @folders_top != []}\n          class={[\n            \"flex shrink-0 items-center gap-2 border-b p-2 @5xl:w-52 @5xl:flex-col @5xl:items-stretch @5xl:gap-4 @5xl:border-e @5xl:border-b-0 @5xl:p-3\",\n            @message && \"@max-3xl:hidden\"\n          ]}\n        >\n          <div :if={@folders_top != []} class=\"shrink-0 @max-5xl:order-last\">\n            {render_slot(@folders_top)}\n          <\/div>\n          <nav\n            aria-label={dgettext(\"moja_ui\", \"Folders\")}\n            class=\"min-w-0 flex-1 overflow-x-auto p-0.5 @5xl:overflow-visible\"\n          >\n            <ul class=\"flex w-max gap-1 @5xl:w-full @5xl:flex-col\">\n              <li :for={folder <- @folders}>\n                <.link\n                  id={\"#{@id}-folder-#{folder.id}\"}\n                  {to(folder)}\n                  aria-current={folder.id == @folder && \"page\"}\n                  class={[\n                    \"flex h-10 items-center gap-2 rounded-md px-3 text-sm whitespace-nowrap outline-none @5xl:h-8 @5xl:px-2\",\n                    \"focus-visible:ring-2 focus-visible:ring-ring\",\n                    if(folder.id == @folder,\n                      do: \"bg-accent font-medium text-accent-foreground\",\n                      else: \"text-muted-foreground hover:bg-accent hover:text-accent-foreground\"\n                    )\n                  ]}\n                >\n                  <.icon :if={folder[:icon]} name={folder.icon} />{folder.label}\n                  <span :if={folder[:count]} class=\"ms-auto text-xs tabular-nums\">\n                    {folder.count}\n                  <\/span>\n                <\/.link>\n              <\/li>\n            <\/ul>\n          <\/nav>\n        <\/div>\n\n        <div class=\"flex min-h-0 min-w-0 flex-1\">\n          <section\n            aria-labelledby={\"#{@id}-list-title\"}\n            aria-busy={@loading && \"true\"}\n            class={[\n              \"flex min-h-0 w-full shrink-0 flex-col @3xl:w-80 @3xl:border-e\",\n              @message && \"@max-3xl:hidden\"\n            ]}\n          >\n            <div class=\"grid shrink-0 gap-3 border-b p-4\">\n              <div class=\"flex min-h-8 items-center justify-between gap-2\">\n                <h1 id={\"#{@id}-list-title\"} class=\"truncate font-semibold\">{@heading}<\/h1>\n                <.segmented_tabs\n                  :if={@on_unread}\n                  id={\"#{@id}-unread\"}\n                  label={dgettext(\"moja_ui\", \"Which messages\")}\n                  items={[\n                    %{value: \"all\", label: dgettext(\"moja_ui\", \"All\")},\n                    %{value: \"unread\", label: dgettext(\"moja_ui\", \"Unread\")}\n                  ]}\n                  value={if @unread, do: \"unread\", else: \"all\"}\n                  on_change={@on_unread}\n                  target={@target}\n                />\n              <\/div>\n              <form\n                :if={@search != nil}\n                id={\"#{@id}-search\"}\n                role=\"search\"\n                phx-change={@on_search}\n                phx-submit={@on_search}\n                phx-target={@target}\n                class=\"relative\"\n              >\n                <.icon\n                  name=\"search\"\n                  class=\"pointer-events-none absolute start-2.5 top-1/2 -translate-y-1/2 text-muted-foreground\"\n                />\n                <.input\n                  id={\"#{@id}-search-q\"}\n                  type=\"search\"\n                  name=\"q\"\n                  value={@search}\n                  autocomplete=\"off\"\n                  aria-label={dgettext(\"moja_ui\", \"Search\")}\n                  placeholder={dgettext(\"moja_ui\", \"Search\")}\n                  phx-debounce=\"150\"\n                  class=\"ps-8 max-sm:h-10\"\n                />\n              <\/form>\n            <\/div>\n            <div\n              class=\"min-h-0 flex-1 overflow-y-auto\"\n              tabindex=\"0\"\n              role=\"group\"\n              aria-labelledby={\"#{@id}-list-title\"}\n            >\n              <%= cond do %>\n                <% @loading -> %>\n                  <p role=\"status\" class=\"sr-only\">{dgettext(\"moja_ui\", \"Loading\")}<\/p>\n                  <div :for={_ <- 1..6} class=\"grid gap-2 border-b p-4\">\n                    <.skeleton class=\"h-4 w-32\" />\n                    <.skeleton class=\"h-4 w-48\" />\n                    <.skeleton class=\"h-4 w-full\" />\n                  <\/div>\n                <% @error -> %>\n                  <.list_error\n                    message={if is_binary(@error), do: @error}\n                    on_retry={@on_retry}\n                    target={@target}\n                  />\n                <% @messages == [] && (@unread || @search not in [nil, \"\"]) -> %>\n                  <.list_empty icon=\"search\" title={dgettext(\"moja_ui\", \"No message fits\")} />\n                <% @messages == [] -> %>\n                  <.list_empty icon=\"inbox\" title={dgettext(\"moja_ui\", \"No messages\")} />\n                <% true -> %>\n                  <ul class=\"divide-y\">\n                    <li :for={m <- @messages}>\n                      <.link\n                        id={\"#{@id}-message-#{m.id}\"}\n                        {to(m)}\n                        aria-current={@message && @message.id == m.id && \"true\"}\n                        class={[\n                          \"grid gap-1 p-4 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset\",\n                          if(@message && @message.id == m.id,\n                            do: \"bg-accent text-accent-foreground\",\n                            else: \"hover:bg-accent/50\"\n                          )\n                        ]}\n                      >\n                        <span class=\"flex items-center gap-2\">\n                          <span :if={m[:unread]} class=\"size-2 shrink-0 rounded-full bg-primary\">\n                            <span class=\"sr-only\">{dgettext(\"moja_ui\", \"Unread\")}<\/span>\n                          <\/span>\n                          <span class={[\"min-w-0 flex-1 truncate\", m[:unread] && \"font-semibold\"]}>\n                            {m.from}\n                          <\/span>\n                          <span class=\"shrink-0 text-xs text-muted-foreground tabular-nums\">\n                            {m.time}\n                          <\/span>\n                        <\/span>\n                        <span class={[\"truncate\", m[:unread] && \"font-medium\"]}>{m.subject}<\/span>\n                        <span :if={m[:preview]} class=\"line-clamp-2 text-muted-foreground\">\n                          {m.preview}\n                        <\/span>\n                        <span :if={m[:tags] not in [nil, []]} class=\"mt-1 flex flex-wrap gap-1\">\n                          <.badge :for={tag <- m.tags} variant=\"outline\">{tag}<\/.badge>\n                        <\/span>\n                      <\/.link>\n                    <\/li>\n                  <\/ul>\n              <% end %>\n            <\/div>\n          <\/section>\n\n          <article\n            :if={@message}\n            id={\"#{@id}-open\"}\n            aria-labelledby={\"#{@id}-subject\"}\n            class=\"flex min-h-0 min-w-0 flex-1 flex-col\"\n          >\n            <div class=\"flex min-h-14 shrink-0 items-center gap-2 border-b px-4 py-2\">\n              <.button\n                :if={@back}\n                id={\"#{@id}-back\"}\n                patch={@back}\n                variant=\"ghost\"\n                size=\"sm\"\n                phx-mounted={JS.focus()}\n                class=\"-ms-2 max-sm:h-10 @3xl:hidden\"\n              >\n                <.icon name=\"arrow-left\" class=\"rtl:-scale-x-100\" />{@heading}\n              <\/.button>\n              <div :if={@actions != []} class=\"ms-auto flex items-center gap-1 @3xl:ms-0\">\n                {render_slot(@actions, @message)}\n              <\/div>\n            <\/div>\n            <div\n              id={\"#{@id}-text-#{@message.id}\"}\n              tabindex=\"0\"\n              role=\"group\"\n              aria-labelledby={\"#{@id}-subject\"}\n              class=\"min-h-0 flex-1 overflow-y-auto\"\n            >\n              <header class=\"flex items-start gap-3 px-4 pt-6 md:px-6\">\n                <.avatar class=\"size-10\" aria-hidden=\"true\">\n                  <.avatar_fallback>{initials(@message.from)}<\/.avatar_fallback>\n                <\/.avatar>\n                <div class=\"grid min-w-0 flex-1 gap-0.5 text-sm\">\n                  <h2 id={\"#{@id}-subject\"} class=\"text-base font-semibold text-balance\">\n                    {@message.subject}\n                  <\/h2>\n                  <p class=\"truncate\">\n                    {@message.from}\n                    <span :if={@message[:email]} class=\"text-muted-foreground\">{@message.email}<\/span>\n                  <\/p>\n                <\/div>\n                <span class=\"shrink-0 text-xs text-muted-foreground tabular-nums\">\n                  {@message.time}\n                <\/span>\n              <\/header>\n              <div class=\"max-w-prose space-y-4 px-4 py-6 text-sm leading-relaxed md:px-6\">\n                {render_slot(@body, @message)}\n              <\/div>\n            <\/div>\n            <div :if={@reply != []} class=\"shrink-0 border-t p-4\">\n              {render_slot(@reply, @message)}\n            <\/div>\n          <\/article>\n          <div\n            :if={!@message}\n            class=\"hidden min-w-0 flex-1 place-content-center justify-items-center gap-2 p-6 text-center text-sm text-muted-foreground @3xl:grid\"\n          >\n            <.icon name=\"mail\" class=\"size-6\" />\n            <p>{dgettext(\"moja_ui\", \"Choose a message to read it here.\")}<\/p>\n          <\/div>\n        <\/div>\n      <\/div>\n    <\/div>\n    \"\"\"\n  end\n\n  defp to(item), do: for(k <- [:navigate, :patch, :href], v = item[k], do: {k, v})\n\n  defp initials(name) do\n    name |> String.split() |> Enum.take(2) |> Enum.map_join(&String.first/1) |> String.upcase()\n  end\nend\n",["a","file"],"app_inbox.ex",["a","name"],"app_inbox.ex"],["a","id"],"install-source",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"defmodule MyAppWeb.AppInboxEmpty do\n  use MyAppWeb, :live_component\n\n  import MyAppWeb.Components.UI.AppInbox\n\n  @impl true\n  def render(assigns) do\n    ~H\"\"\"\n    <div id={@id} class=\"relative h-160 w-full transform-gpu overflow-hidden rounded-xl border\">\n      <.app_inbox\n        id={\"#{@id}-block\"}\n        folders={folders()}\n        folder=\"inbox\"\n        messages={[]}\n        class=\"h-full\"\n      >\n        <:body><\/:body>\n      <\/.app_inbox>\n    <\/div>\n    \"\"\"\n  end\n\n  defp folders do\n    [\n      %{id: \"inbox\", label: \"Inbox\", icon: \"inbox\", patch: \"?folder=inbox\"},\n      %{\n        id: \"starred\",\n        label: \"Starred\",\n        icon: \"star\",\n        patch: \"?folder=starred\"\n      },\n      %{id: \"sent\", label: \"Sent\", icon: \"send\", patch: \"?folder=sent\"},\n      %{\n        id: \"archive\",\n        label: \"Archive\",\n        icon: \"archive\",\n        patch: \"?folder=archive\"\n      },\n      %{id: \"bin\", label: \"Bin\", icon: \"trash-2\", patch: \"?folder=bin\"}\n    ]\n  end\nend\n",["a","file"],"empty.ex",["a","name"],"Nothing in the folder"],["a","id"],"code-empty",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"defmodule MyAppWeb.AppInboxError do\n  use MyAppWeb, :live_component\n\n  import MyAppWeb.Components.UI.AppInbox\n\n  @impl true\n  def mount(socket), do: {:ok, assign(socket, :loading, false)}\n\n  @impl true\n  # An example only: the second try fails too.\n  def handle_event(\"again\", _params, socket) do\n    send_update_after(__MODULE__, [id: socket.assigns.id, loading: false], 1000)\n    {:noreply, assign(socket, :loading, true)}\n  end\n\n  @impl true\n  def render(assigns) do\n    ~H\"\"\"\n    <div id={@id} class=\"relative h-160 w-full transform-gpu overflow-hidden rounded-xl border\">\n      <.app_inbox\n        id={\"#{@id}-block\"}\n        folders={folders()}\n        folder=\"inbox\"\n        messages={[]}\n        loading={@loading}\n        error={!@loading}\n        on_retry=\"again\"\n        target={@myself}\n        class=\"h-full\"\n      >\n        <:body><\/:body>\n      <\/.app_inbox>\n    <\/div>\n    \"\"\"\n  end\n\n  defp folders do\n    [\n      %{id: \"inbox\", label: \"Inbox\", icon: \"inbox\", patch: \"?folder=inbox\"},\n      %{\n        id: \"starred\",\n        label: \"Starred\",\n        icon: \"star\",\n        patch: \"?folder=starred\"\n      },\n      %{id: \"sent\", label: \"Sent\", icon: \"send\", patch: \"?folder=sent\"},\n      %{\n        id: \"archive\",\n        label: \"Archive\",\n        icon: \"archive\",\n        patch: \"?folder=archive\"\n      },\n      %{id: \"bin\", label: \"Bin\", icon: \"trash-2\", patch: \"?folder=bin\"}\n    ]\n  end\nend\n",["a","file"],"error.ex",["a","name"],"When they do not load"],["a","id"],"code-error",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"defmodule MyAppWeb.AppInboxLoading do\n  use MyAppWeb, :live_component\n\n  import MyAppWeb.Components.UI.AppInbox\n\n  @impl true\n  def render(assigns) do\n    ~H\"\"\"\n    <div id={@id} class=\"relative h-160 w-full transform-gpu overflow-hidden rounded-xl border\">\n      <.app_inbox\n        id={\"#{@id}-block\"}\n        folders={folders()}\n        folder=\"inbox\"\n        messages={[]}\n        loading\n        class=\"h-full\"\n      >\n        <:body><\/:body>\n      <\/.app_inbox>\n    <\/div>\n    \"\"\"\n  end\n\n  defp folders do\n    [\n      %{id: \"inbox\", label: \"Inbox\", icon: \"inbox\", patch: \"?folder=inbox\"},\n      %{\n        id: \"starred\",\n        label: \"Starred\",\n        icon: \"star\",\n        patch: \"?folder=starred\"\n      },\n      %{id: \"sent\", label: \"Sent\", icon: \"send\", patch: \"?folder=sent\"},\n      %{\n        id: \"archive\",\n        label: \"Archive\",\n        icon: \"archive\",\n        patch: \"?folder=archive\"\n      },\n      %{id: \"bin\", label: \"Bin\", icon: \"trash-2\", patch: \"?folder=bin\"}\n    ]\n  end\nend\n",["a","file"],"loading.ex",["a","name"],"While the messages load"],["a","id"],"code-loading",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","next_page"],"/components/app_inbox",["a","query"],["m","locale","en"],["a","this_page"],"/components/app_inbox"],["a","id"],"example-live-error",["a","module"],["a","Elixir.MojaUI.Examples.AppInbox.Error"]]],"paths":[["/components/app_inbox",["m","name","app_inbox"]]],"own":false,"view":["a","Elixir.MojaUIDocs.Static.Page"]},"locale":"en","bar":"<aside phx-r id=\"site-theme-bar\" aria-label=\"Theme on trial\" class=\"fixed inset-x-0 bottom-4 z-50 mx-auto flex w-fit max-w-[calc(100vw-2rem)] items-center gap-2 rounded-lg border bg-popover py-1.5 ps-4 pe-1.5 text-sm text-popover-foreground shadow-lg [body:has(#theme-builder)_&]:hidden\">\n  <span class=\"truncate\">You are trying a theme on this site.<\/span>\n  <a phx-r href=\"/mojaui/themes/?preset=\u0001\" class=\"inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5\" data-slot=\"button\" data-size=\"sm\" data-variant=\"ghost\">\n  \n    Change it\n  \n<\/a>\n  <form phx-r action=\"/mojaui/theme/stop\" method=\"post\" onsubmit=\"this.elements.to.value = location.pathname\">\n  \n  <input name=\"_csrf_token\" type=\"hidden\" hidden value=\"LX0eIjoWADkYLRx1aB0TKicAJlwzGR0UZ2dnwAgUUjL3XuyMiHJeyJoE\">\n  \n  <input phx-r type=\"hidden\" name=\"to\" value=\"/\">\n  <button phx-r type=\"submit\" class=\"inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) bg-primary text-primary-foreground hover:bg-primary/90 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5\" data-slot=\"button\" data-variant=\"default\" data-size=\"sm\">\n  Back to normal\n<\/button>\n\n<\/form>\n<\/aside>","recorded":[["Elixir.MojaUIDocs.Examples","for_component/1",["app_inbox"],["l",["m",["a","module"],["a","Elixir.MojaUI.Examples.AppInbox.Basic"],["a","name"],"basic",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.AppInbox.Empty"],["a","name"],"empty",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.AppInbox.Error"],["a","name"],"error",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.AppInbox.Loading"],["a","name"],"loading",["a","source"],""]]]],"shared":[]}</script></body>
+  <script type="application/json" id="moja-static">{"code":true,"vsn":"1.2.18","search":["phx-page-1",["a","Elixir.MojaUIDocsWeb.SearchLive"]],"base":"/mojaui","backends":["Elixir.MojaUIDocs.Gettext","Elixir.MojaUI.Host.Gettext"],"files":{"search-en.json":"assets/search-en-2cbb422152.json","search-sw.json":"assets/search-sw-ddc4b9b815.json"},"page":{"id":"phx-page-0","session":["m","locale","en"],"title":"App Inbox","parts":[["m",["a","assigns"],["m",["a","next_page"],"/components/app_inbox",["a","query"],["m","locale","en"],["a","this_page"],"/components/app_inbox"],["a","id"],"example-live-error",["a","module"],["a","Elixir.MojaUI.Examples.AppInbox.Error"]],["m",["a","assigns"],["m",["a","next_page"],"/components/app_inbox",["a","query"],["m","locale","en"],["a","this_page"],"/components/app_inbox"],["a","id"],"example-live-basic",["a","module"],["a","Elixir.MojaUI.Examples.AppInbox.Basic"]],["m",["a","assigns"],["m",["a","code"],"defmodule MyAppWeb.AppInboxBasic do\n  use MyAppWeb, :live_component\n\n  import MyAppWeb.Components.UI.AppInbox\n  import MyAppWeb.Components.UI.Button\n  import MyAppWeb.Components.UI.Icon\n  import MyAppWeb.Components.UI.Textarea\n\n  @impl true\n  def mount(socket),\n    do: {:ok, assign(socket, tick: 0, q: \"\", unread: false, sent: nil, read: [])}\n\n  @impl true\n  def update(assigns, socket) do\n    # An open message is read.\n    id = get_in(assigns, [:query, \"message\"])\n\n    {:ok,\n     socket |> assign(assigns) |> update(:read, &if(id && id not in &1, do: [id | &1], else: &1))}\n  end\n\n  @impl true\n  def handle_event(\"search\", %{\"q\" => q}, socket), do: {:noreply, assign(socket, q: q)}\n\n  def handle_event(\"unread\", %{\"value\" => value}, socket),\n    do: {:noreply, assign(socket, unread: value == \"unread\")}\n\n  # An example only: a host sends the answer here.\n  def handle_event(\"reply\", _params, socket),\n    do: {:noreply, assign(socket, sent: socket.assigns.query[\"message\"])}\n\n  @impl true\n  def render(assigns) do\n    folder = assigns[:query][\"folder\"] || \"inbox\"\n    all = messages(folder)\n\n    assigns =\n      assign(assigns,\n        folder: folder,\n        found: found(all, assigns.q, assigns.unread, assigns.read),\n        message: Enum.find(all, &(&1.id == assigns[:query][\"message\"]))\n      )\n\n    ~H\"\"\"\n    <div id={@id} class=\"relative h-160 w-full transform-gpu overflow-hidden rounded-xl border\">\n      <.app_inbox\n        id={\"#{@id}-block\"}\n        folders={folders()}\n        folder={@folder}\n        messages={@found}\n        message={@message}\n        back={\"?folder=\" <> @folder}\n        search={@q}\n        on_search=\"search\"\n        unread={@unread}\n        on_unread=\"unread\"\n        target={@myself}\n        class=\"h-full\"\n      >\n        <:folders_top>\n          <.button size=\"sm\" class=\"w-full max-sm:h-10\">\n            <.icon name=\"plus\" />Write\n          <\/.button>\n        <\/:folders_top>\n        <:body :let={m}>\n          <p :for={line <- m.text}>{line}<\/p>\n        <\/:body>\n        <:actions>\n          <.button\n            variant=\"ghost\"\n            size=\"icon\"\n            label=\"Archive\"\n            title=\"Archive\"\n          >\n            <.icon name=\"archive\" />\n          <\/.button>\n          <.button\n            variant=\"ghost\"\n            size=\"icon\"\n            label=\"Delete\"\n            title=\"Delete\"\n          >\n            <.icon name=\"trash-2\" />\n          <\/.button>\n        <\/:actions>\n        <:reply :let={m}>\n          <form id={\"#{@id}-reply-#{m.id}\"} phx-submit=\"reply\" phx-target={@myself} class=\"grid gap-3\">\n            <.textarea\n              id={\"#{@id}-reply-text-#{m.id}\"}\n              name=\"text\"\n              value=\"\"\n              rows=\"3\"\n              required\n              aria-label=\"Your answer\"\n              placeholder={gettext(\"Answer %{name}\", name: m.from)}\n            />\n            <div class=\"flex items-center justify-between gap-4\">\n              <p role=\"status\" class=\"text-sm text-muted-foreground\">\n                {if @sent == m.id, do: \"Sent.\"}\n              <\/p>\n              <.button type=\"submit\" size=\"sm\" class=\"max-sm:h-10\">\n                <.icon name=\"reply\" />Answer\n              <\/.button>\n            <\/div>\n          <\/form>\n        <\/:reply>\n      <\/.app_inbox>\n    <\/div>\n    \"\"\"\n  end\n\n  defp folders do\n    [\n      %{\n        id: \"inbox\",\n        label: \"Inbox\",\n        icon: \"inbox\",\n        patch: \"?folder=inbox\",\n        count: 2\n      },\n      %{\n        id: \"starred\",\n        label: \"Starred\",\n        icon: \"star\",\n        patch: \"?folder=starred\"\n      },\n      %{id: \"sent\", label: \"Sent\", icon: \"send\", patch: \"?folder=sent\"},\n      %{\n        id: \"archive\",\n        label: \"Archive\",\n        icon: \"archive\",\n        patch: \"?folder=archive\"\n      },\n      %{id: \"bin\", label: \"Bin\", icon: \"trash-2\", patch: \"?folder=bin\"}\n    ]\n  end\n\n  defp found(messages, q, unread, read) do\n    q = String.downcase(q)\n\n    for message <- messages,\n        message = Map.update!(message, :unread, &(&1 and message.id not in read)),\n        message.unread or not unread,\n        String.contains?(String.downcase(message.from <> \" \" <> message.subject), q),\n        do: message\n  end\n\n  defp messages(\"inbox\") do\n    [\n      message(\"1\", \"Asha K.\", \"Order A-1041 is ready?\", \"10:42\", true, [\n        \"Hello, I ordered two chairs on Monday.\",\n        \"Are they ready? I can come for them this afternoon, before five.\",\n        \"Thank you.\"\n      ])\n      |> Map.put(:tags, [\"Orders\"]),\n      message(\"2\", \"Neema J.\", \"Receipt for yesterday\", \"09:15\", true, [\n        \"Good morning. I paid in cash yesterday and forgot the receipt.\",\n        \"Can you send it to this address?\"\n      ]),\n      message(\n        \"3\",\n        \"Juma R.\",\n        \"New delivery address\",\n        \"Yesterday\",\n        false,\n        [\n          \"We have moved. Please bring the next order to the new shop, beside the post office.\",\n          \"The phone number is the same.\"\n        ]\n      )\n      |> Map.put(:tags, [\"Delivery\", \"Orders\"]),\n      message(\n        \"4\",\n        \"Rehema S.\",\n        \"Price for twenty chairs\",\n        \"Yesterday\",\n        false,\n        [\n          \"We are opening a small restaurant and need twenty chairs and five tables.\",\n          \"What is your best price, and how long does it take?\"\n        ]\n      ),\n      message(\n        \"5\",\n        \"Daudi L.\",\n        \"Thank you\",\n        \"Monday\",\n        false,\n        [\n          \"The table came on time and looks very good.\"\n        ]\n      )\n    ]\n  end\n\n  defp messages(_folder), do: []\n\n  defp message(id, from, subject, time, unread, text) do\n    %{\n      id: id,\n      from: from,\n      email: String.downcase(hd(String.split(from))) <> \"@example.com\",\n      subject: subject,\n      preview: Enum.join(text, \" \"),\n      time: time,\n      unread: unread,\n      text: text,\n      patch: \"?folder=inbox&message=\" <> id\n    }\n  end\nend\n",["a","file"],"basic.ex",["a","name"],"Folders, a list and the open message"],["a","id"],"code-basic",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"context\"\n\t\"fmt\"\n\t\"net/url\"\n\t\"slices\"\n\t\"strings\"\n\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openAppInboxBasic() Example { return &appInboxBasic{folder: \"inbox\"} }\n\ntype appInboxBasic struct {\n\tfolder    string\n\tmessageID string\n\tq         string\n\tunread    bool\n\tsent      string\n\tread      []string\n}\n\nfunc (a *appInboxBasic) params(query url.Values) {\n\tif f := query.Get(\"folder\"); f != \"\" {\n\t\ta.folder = f\n\t} else {\n\t\ta.folder = \"inbox\"\n\t}\n\ta.messageID = query.Get(\"message\")\n\tif a.messageID != \"\" && !slices.Contains(a.read, a.messageID) {\n\t\ta.read = append(a.read, a.messageID)\n\t}\n}\n\nfunc (a *appInboxBasic) handle(e *Event) {\n\tswitch e.Name {\n\tcase \"search\":\n\t\ta.q = e.get(\"q\")\n\tcase \"unread\":\n\t\ta.unread = e.get(\"value\") == \"unread\"\n\tcase \"reply\":\n\t\ta.sent = a.messageID\n\t}\n}\n\ntempl (a *appInboxBasic) view() {\n\t{{\n\t\tall := appInboxMessages(ctx, a.folder)\n\t\tqLower := strings.ToLower(a.q)\n\t\tvar found []ui.AppInboxMessage\n\t\tvar open *ui.AppInboxMessage\n\t\tfor _, m := range all {\n\t\t\tif m.ID == a.messageID {\n\t\t\t\tcopyMsg := m\n\t\t\t\topen = &copyMsg\n\t\t\t}\n\t\t\tm.Unread = m.Unread && !slices.Contains(a.read, m.ID)\n\t\t\tif !m.Unread && a.unread {\n\t\t\t\tcontinue\n\t\t\t}\n\t\t\tif !strings.Contains(strings.ToLower(m.From+\" \"+m.Subject), qLower) {\n\t\t\t\tcontinue\n\t\t\t}\n\t\t\tfound = append(found, m)\n\t\t}\n\t\tq := a.q\n\t}}\n\t<div id=\"example\" class=\"relative h-160 w-full transform-gpu overflow-hidden rounded-xl border\">\n\t\t@ui.AppInbox(ui.AppInboxProps{\n\t\t\tID:         \"example-block\",\n\t\t\tFolders:    appInboxFolders(ctx, true),\n\t\t\tFolder:     a.folder,\n\t\t\tMessages:   found,\n\t\t\tMessage:    open,\n\t\t\tBack:       \"?folder=\" + a.folder,\n\t\t\tSearch:     &q,\n\t\t\tOnSearch:   moja.Post(\"search\"),\n\t\t\tUnread:     a.unread,\n\t\t\tOnUnread:   moja.Post(\"unread\"),\n\t\t\tClass:      \"h-full\",\n\t\t\tFoldersTop: appInboxBasicTop(),\n\t\t\tBody:       appInboxBasicBody,\n\t\t\tActions:    appInboxBasicActions,\n\t\t\tReply: func(m ui.AppInboxMessage) templ.Component {\n\t\t\t\treturn appInboxBasicReply(m, a.sent)\n\t\t\t},\n\t\t})\n\t<\/div>\n}\n\nfunc appInboxFolders(ctx context.Context, withCount bool) []ui.AppInboxFolder {\n\tcount := 0\n\tif withCount {\n\t\tcount = 2\n\t}\n\treturn []ui.AppInboxFolder{\n\t\t{ID: \"inbox\", Label: \"Inbox\", Icon: \"inbox\", Patch: \"?folder=inbox\", Count: count},\n\t\t{ID: \"starred\", Label: \"Starred\", Icon: \"star\", Patch: \"?folder=starred\"},\n\t\t{ID: \"sent\", Label: \"Sent\", Icon: \"send\", Patch: \"?folder=sent\"},\n\t\t{ID: \"archive\", Label: \"Archive\", Icon: \"archive\", Patch: \"?folder=archive\"},\n\t\t{ID: \"bin\", Label: \"Bin\", Icon: \"trash-2\", Patch: \"?folder=bin\"},\n\t}\n}\n\nfunc appInboxMakeMessage(id, from, subject, when string, unread bool, text []string, tags []string) ui.AppInboxMessage {\n\tfirst := strings.ToLower(strings.Fields(from)[0])\n\treturn ui.AppInboxMessage{\n\t\tID:      id,\n\t\tFrom:    from,\n\t\tEmail:   first + \"@example.com\",\n\t\tSubject: subject,\n\t\tPreview: strings.Join(text, \" \"),\n\t\tTime:    when,\n\t\tUnread:  unread,\n\t\tTags:    tags,\n\t\tPatch:   \"?folder=inbox&message=\" + id,\n\t\tData:    text,\n\t}\n}\n\nfunc appInboxMessages(ctx context.Context, folder string) []ui.AppInboxMessage {\n\tif folder != \"inbox\" {\n\t\treturn nil\n\t}\n\treturn []ui.AppInboxMessage{\n\t\tappInboxMakeMessage(\"1\", \"Asha K.\", \"Order A-1041 is ready?\", \"10:42\", true, []string{\n\t\t\t\"Hello, I ordered two chairs on Monday.\",\n\t\t\t\"Are they ready? I can come for them this afternoon, before five.\",\n\t\t\t\"Thank you.\",\n\t\t}, []string{\"Orders\"}),\n\t\tappInboxMakeMessage(\"2\", \"Neema J.\", \"Receipt for yesterday\", \"09:15\", true, []string{\n\t\t\t\"Good morning. I paid in cash yesterday and forgot the receipt.\",\n\t\t\t\"Can you send it to this address?\",\n\t\t}, nil),\n\t\tappInboxMakeMessage(\"3\", \"Juma R.\", \"New delivery address\", \"Yesterday\", false, []string{\n\t\t\t\"We have moved. Please bring the next order to the new shop, beside the post office.\",\n\t\t\t\"The phone number is the same.\",\n\t\t}, []string{\"Delivery\", \"Orders\"}),\n\t\tappInboxMakeMessage(\"4\", \"Rehema S.\", \"Price for twenty chairs\", \"Yesterday\", false, []string{\n\t\t\t\"We are opening a small restaurant and need twenty chairs and five tables.\",\n\t\t\t\"What is your best price, and how long does it take?\",\n\t\t}, nil),\n\t\tappInboxMakeMessage(\"5\", \"Daudi L.\", \"Thank you\", \"Monday\", false, []string{\n\t\t\t\"The table came on time and looks very good.\",\n\t\t}, nil),\n\t}\n}\n\ntempl appInboxBasicTop() {\n\t@ui.Button(ui.ButtonProps{Size: \"sm\", Class: \"w-full max-sm:h-10\"}) {\n\t\t@ui.Icon(ui.IconProps{Name: \"plus\"})\n\t\tWrite\n\t}\n}\n\ntempl appInboxBasicBody(m ui.AppInboxMessage) {\n\tif lines, ok := m.Data.([]string); ok {\n\t\tfor _, line := range lines {\n\t\t\t<p>{ line }<\/p>\n\t\t}\n\t}\n}\n\ntempl appInboxBasicActions(ui.AppInboxMessage) {\n\t@ui.Button(ui.ButtonProps{\n\t\tVariant: \"ghost\",\n\t\tSize:    \"icon\",\n\t\tLabel:   \"Archive\",\n\t\tAttrs:   templ.Attributes{\"title\": \"Archive\"},\n\t}) {\n\t\t@ui.Icon(ui.IconProps{Name: \"archive\"})\n\t}\n\t@ui.Button(ui.ButtonProps{\n\t\tVariant: \"ghost\",\n\t\tSize:    \"icon\",\n\t\tLabel:   \"Delete\",\n\t\tAttrs:   templ.Attributes{\"title\": \"Delete\"},\n\t}) {\n\t\t@ui.Icon(ui.IconProps{Name: \"trash-2\"})\n\t}\n}\n\ntempl appInboxBasicReply(m ui.AppInboxMessage, sent string) {\n\t<form id={ \"example-reply-\" + m.ID } { moja.On(\"submit\", moja.Post(\"reply\"))... } class=\"grid gap-3\">\n\t\t@ui.Textarea(ui.TextareaProps{\n\t\t\tControl: ui.Control{ID: \"example-reply-text-\" + m.ID, Name: \"text\", Value: \"\"},\n\t\t\tAttrs: templ.Attributes{\n\t\t\t\t\"rows\":        \"3\",\n\t\t\t\t\"required\":    true,\n\t\t\t\t\"aria-label\":  \"Your answer\",\n\t\t\t\t\"placeholder\": fmt.Sprintf(\"Answer %v\", m.From),\n\t\t\t},\n\t\t})\n\t\t<div class=\"flex items-center justify-between gap-4\">\n\t\t\t<p role=\"status\" class=\"text-sm text-muted-foreground\">\n\t\t\t\tif sent == m.ID {\n\t\t\t\t\tSent.\n\t\t\t\t}\n\t\t\t<\/p>\n\t\t\t@ui.Button(ui.ButtonProps{Type: \"submit\", Size: \"sm\", Class: \"max-sm:h-10\"}) {\n\t\t\t\t@ui.Icon(ui.IconProps{Name: \"reply\"})\n\t\t\t\tAnswer\n\t\t\t}\n\t\t<\/div>\n\t<\/form>\n}\n",["a","file"],"basic.templ",["a","lang"],"templ",["a","name"],"Folders, a list and the open message"],["a","id"],"go-basic",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"defmodule MyAppWeb.Components.UI.AppInbox do\n  @moduledoc \"\"\"\n  An inbox: folders, a list of messages, and the open one beside it to read and answer.\n\n  A block. It follows the width it is given: from 64rem the folders stand at the\n  side, from 48rem the list and the message share the page, and below that\n  one shows at a time, with a button back to the list.\n\n      <.app_inbox id=\"inbox\" folders={@folders} folder={@folder} messages={@messages}\n        message={@message} back=\"/inbox\" search={@q} on_search=\"search\">\n        <:body :let={m}>{m.text}<\/:body>\n        <:actions :let={m}><.button …>Archive<\/.button><\/:actions>\n        <:reply :let={m}>…a form…<\/:reply>\n      <\/.app_inbox>\n\n  A folder is `%{id: …, label: …, icon: …}` with an optional `count`. A message is\n  `%{id: …, from: …, subject: …, time: …}`, with an optional `preview`, `email`,\n  `unread` and `tags` (a list of words). Both take `navigate`, `patch` or\n  `href`, so each has an address and the browser's back button works.\n\n  Give the block a height: the list and the message each scroll in their own\n  place.\n\n  ## Keyboard\n\n  Pattern: none\n\n  No keys of its own. `Tab` moves through the folders, the search, the messages\n  and the open one; `Enter` opens a message.\n  \"\"\"\n  use MojaUI.Component\n  use Gettext, backend: MyAppWeb.Gettext\n\n  import MyAppWeb.Components.UI.Avatar\n  import MyAppWeb.Components.UI.Badge, only: [badge: 1]\n  import MyAppWeb.Components.UI.Button, only: [button: 1]\n  import MyAppWeb.Components.UI.Icon, only: [icon: 1]\n  import MyAppWeb.Components.UI.Input, only: [input: 1]\n  import MyAppWeb.Components.UI.ListState, only: [list_empty: 1, list_error: 1]\n  import MyAppWeb.Components.UI.Segmented, only: [segmented_tabs: 1]\n  import MyAppWeb.Components.UI.Skeleton, only: [skeleton: 1]\n\n  @moja_ui_name \"app_inbox\"\n\n  attr :id, :string, required: true, doc: \"Part ids are derived from it.\"\n  attr :folders, :list, default: [], doc: \"The folders, or none.\"\n  attr :folder, :any, default: nil, doc: \"The `id` of the open folder.\"\n  attr :messages, :list, required: true, doc: \"The messages of the list, in order.\"\n  attr :message, :map, default: nil, doc: \"The open message, as one of `messages`.\"\n\n  attr :back, :string,\n    default: nil,\n    doc: \"The list's path, patched by the button back to it where only one shows.\"\n\n  attr :search, :string, default: nil, doc: \"What is typed in the search. `nil` draws no search.\"\n  attr :on_search, :any, default: nil, doc: \"The search's `phx-change`. Sends `q`.\"\n  attr :unread, :boolean, default: false, doc: \"Whether only the unread messages show.\"\n\n  attr :on_unread, :any,\n    default: nil,\n    doc: \"Shows the choice \\\"All\\\" or \\\"Unread\\\". Sends `value`: `all` or `unread`.\"\n\n  attr :target, :any, default: nil, doc: \"`phx-target` for the events.\"\n  attr :loading, :boolean, default: false, doc: \"Placeholders in place of the list.\"\n  attr :error, :any, default: nil, doc: \"A message in place of the list, or `true`.\"\n  attr :on_retry, :any, default: nil, doc: \"Shows \\\"Try again\\\" beside `error`.\"\n  attr :class, :any, default: nil, doc: \"Merged into the classes of the whole block.\"\n  attr :rest, :global\n\n  slot :folders_top, doc: \"Over the folders, such as a button to write.\"\n  slot :body, required: true, doc: \"The open message's text. `:let` gives the message.\"\n  slot :actions, doc: \"Buttons over the open message. `:let` gives it.\"\n  slot :reply, doc: \"Under the open message, such as a form. `:let` gives it.\"\n\n  def app_inbox(assigns) do\n    assigns =\n      assign(\n        assigns,\n        :heading,\n        Enum.find_value(\n          assigns.folders,\n          dgettext(\"moja_ui\", \"Messages\"),\n          &(&1.id == assigns.folder && &1.label)\n        )\n      )\n\n    ~H\"\"\"\n    <div\n      id={@id}\n      data-slot=\"app-inbox\"\n      class={cn([\"@container h-svh w-full bg-background text-foreground\", @class])}\n      {@rest}\n    >\n      <div class=\"flex h-full min-h-0 flex-col @5xl:flex-row\">\n        <div\n          :if={@folders != [] || @folders_top != []}\n          class={[\n            \"flex shrink-0 items-center gap-2 border-b p-2 @5xl:w-52 @5xl:flex-col @5xl:items-stretch @5xl:gap-4 @5xl:border-e @5xl:border-b-0 @5xl:p-3\",\n            @message && \"@max-3xl:hidden\"\n          ]}\n        >\n          <div :if={@folders_top != []} class=\"shrink-0 @max-5xl:order-last\">\n            {render_slot(@folders_top)}\n          <\/div>\n          <nav\n            aria-label={dgettext(\"moja_ui\", \"Folders\")}\n            class=\"min-w-0 flex-1 overflow-x-auto p-0.5 @5xl:overflow-visible\"\n          >\n            <ul class=\"flex w-max gap-1 @5xl:w-full @5xl:flex-col\">\n              <li :for={folder <- @folders}>\n                <.link\n                  id={\"#{@id}-folder-#{folder.id}\"}\n                  {to(folder)}\n                  aria-current={folder.id == @folder && \"page\"}\n                  class={[\n                    \"flex h-10 items-center gap-2 rounded-md px-3 text-sm whitespace-nowrap outline-none @5xl:h-8 @5xl:px-2\",\n                    \"focus-visible:ring-2 focus-visible:ring-ring\",\n                    if(folder.id == @folder,\n                      do: \"bg-accent font-medium text-accent-foreground\",\n                      else: \"text-muted-foreground hover:bg-accent hover:text-accent-foreground\"\n                    )\n                  ]}\n                >\n                  <.icon :if={folder[:icon]} name={folder.icon} />{folder.label}\n                  <span :if={folder[:count]} class=\"ms-auto text-xs tabular-nums\">\n                    {folder.count}\n                  <\/span>\n                <\/.link>\n              <\/li>\n            <\/ul>\n          <\/nav>\n        <\/div>\n\n        <div class=\"flex min-h-0 min-w-0 flex-1\">\n          <section\n            aria-labelledby={\"#{@id}-list-title\"}\n            aria-busy={@loading && \"true\"}\n            class={[\n              \"flex min-h-0 w-full shrink-0 flex-col @3xl:w-80 @3xl:border-e\",\n              @message && \"@max-3xl:hidden\"\n            ]}\n          >\n            <div class=\"grid shrink-0 gap-3 border-b p-4\">\n              <div class=\"flex min-h-8 items-center justify-between gap-2\">\n                <h1 id={\"#{@id}-list-title\"} class=\"truncate font-semibold\">{@heading}<\/h1>\n                <.segmented_tabs\n                  :if={@on_unread}\n                  id={\"#{@id}-unread\"}\n                  label={dgettext(\"moja_ui\", \"Which messages\")}\n                  items={[\n                    %{value: \"all\", label: dgettext(\"moja_ui\", \"All\")},\n                    %{value: \"unread\", label: dgettext(\"moja_ui\", \"Unread\")}\n                  ]}\n                  value={if @unread, do: \"unread\", else: \"all\"}\n                  on_change={@on_unread}\n                  target={@target}\n                />\n              <\/div>\n              <form\n                :if={@search != nil}\n                id={\"#{@id}-search\"}\n                role=\"search\"\n                phx-change={@on_search}\n                phx-submit={@on_search}\n                phx-target={@target}\n                class=\"relative\"\n              >\n                <.icon\n                  name=\"search\"\n                  class=\"pointer-events-none absolute start-2.5 top-1/2 -translate-y-1/2 text-muted-foreground\"\n                />\n                <.input\n                  id={\"#{@id}-search-q\"}\n                  type=\"search\"\n                  name=\"q\"\n                  value={@search}\n                  autocomplete=\"off\"\n                  aria-label={dgettext(\"moja_ui\", \"Search\")}\n                  placeholder={dgettext(\"moja_ui\", \"Search\")}\n                  phx-debounce=\"150\"\n                  class=\"ps-8 max-sm:h-10\"\n                />\n              <\/form>\n            <\/div>\n            <div\n              class=\"min-h-0 flex-1 overflow-y-auto\"\n              tabindex=\"0\"\n              role=\"group\"\n              aria-labelledby={\"#{@id}-list-title\"}\n            >\n              <%= cond do %>\n                <% @loading -> %>\n                  <p role=\"status\" class=\"sr-only\">{dgettext(\"moja_ui\", \"Loading\")}<\/p>\n                  <div :for={_ <- 1..6} class=\"grid gap-2 border-b p-4\">\n                    <.skeleton class=\"h-4 w-32\" />\n                    <.skeleton class=\"h-4 w-48\" />\n                    <.skeleton class=\"h-4 w-full\" />\n                  <\/div>\n                <% @error -> %>\n                  <.list_error\n                    message={if is_binary(@error), do: @error}\n                    on_retry={@on_retry}\n                    target={@target}\n                  />\n                <% @messages == [] && (@unread || @search not in [nil, \"\"]) -> %>\n                  <.list_empty icon=\"search\" title={dgettext(\"moja_ui\", \"No message fits\")} />\n                <% @messages == [] -> %>\n                  <.list_empty icon=\"inbox\" title={dgettext(\"moja_ui\", \"No messages\")} />\n                <% true -> %>\n                  <ul class=\"divide-y\">\n                    <li :for={m <- @messages}>\n                      <.link\n                        id={\"#{@id}-message-#{m.id}\"}\n                        {to(m)}\n                        aria-current={@message && @message.id == m.id && \"true\"}\n                        class={[\n                          \"grid gap-1 p-4 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset\",\n                          if(@message && @message.id == m.id,\n                            do: \"bg-accent text-accent-foreground\",\n                            else: \"hover:bg-accent/50\"\n                          )\n                        ]}\n                      >\n                        <span class=\"flex items-center gap-2\">\n                          <span :if={m[:unread]} class=\"size-2 shrink-0 rounded-full bg-primary\">\n                            <span class=\"sr-only\">{dgettext(\"moja_ui\", \"Unread\")}<\/span>\n                          <\/span>\n                          <span class={[\"min-w-0 flex-1 truncate\", m[:unread] && \"font-semibold\"]}>\n                            {m.from}\n                          <\/span>\n                          <span class=\"shrink-0 text-xs text-muted-foreground tabular-nums\">\n                            {m.time}\n                          <\/span>\n                        <\/span>\n                        <span class={[\"truncate\", m[:unread] && \"font-medium\"]}>{m.subject}<\/span>\n                        <span :if={m[:preview]} class=\"line-clamp-2 text-muted-foreground\">\n                          {m.preview}\n                        <\/span>\n                        <span :if={m[:tags] not in [nil, []]} class=\"mt-1 flex flex-wrap gap-1\">\n                          <.badge :for={tag <- m.tags} variant=\"outline\">{tag}<\/.badge>\n                        <\/span>\n                      <\/.link>\n                    <\/li>\n                  <\/ul>\n              <% end %>\n            <\/div>\n          <\/section>\n\n          <article\n            :if={@message}\n            id={\"#{@id}-open\"}\n            aria-labelledby={\"#{@id}-subject\"}\n            class=\"flex min-h-0 min-w-0 flex-1 flex-col\"\n          >\n            <div class=\"flex min-h-14 shrink-0 items-center gap-2 border-b px-4 py-2\">\n              <.button\n                :if={@back}\n                id={\"#{@id}-back\"}\n                patch={@back}\n                variant=\"ghost\"\n                size=\"sm\"\n                phx-mounted={JS.focus()}\n                class=\"-ms-2 max-sm:h-10 @3xl:hidden\"\n              >\n                <.icon name=\"arrow-left\" class=\"rtl:-scale-x-100\" />{@heading}\n              <\/.button>\n              <div :if={@actions != []} class=\"ms-auto flex items-center gap-1 @3xl:ms-0\">\n                {render_slot(@actions, @message)}\n              <\/div>\n            <\/div>\n            <div\n              id={\"#{@id}-text-#{@message.id}\"}\n              tabindex=\"0\"\n              role=\"group\"\n              aria-labelledby={\"#{@id}-subject\"}\n              class=\"min-h-0 flex-1 overflow-y-auto\"\n            >\n              <header class=\"flex items-start gap-3 px-4 pt-6 md:px-6\">\n                <.avatar class=\"size-10\" aria-hidden=\"true\">\n                  <.avatar_fallback>{initials(@message.from)}<\/.avatar_fallback>\n                <\/.avatar>\n                <div class=\"grid min-w-0 flex-1 gap-0.5 text-sm\">\n                  <h2 id={\"#{@id}-subject\"} class=\"text-base font-semibold text-balance\">\n                    {@message.subject}\n                  <\/h2>\n                  <p class=\"truncate\">\n                    {@message.from}\n                    <span :if={@message[:email]} class=\"text-muted-foreground\">{@message.email}<\/span>\n                  <\/p>\n                <\/div>\n                <span class=\"shrink-0 text-xs text-muted-foreground tabular-nums\">\n                  {@message.time}\n                <\/span>\n              <\/header>\n              <div class=\"max-w-prose space-y-4 px-4 py-6 text-sm leading-relaxed md:px-6\">\n                {render_slot(@body, @message)}\n              <\/div>\n            <\/div>\n            <div :if={@reply != []} class=\"shrink-0 border-t p-4\">\n              {render_slot(@reply, @message)}\n            <\/div>\n          <\/article>\n          <div\n            :if={!@message}\n            class=\"hidden min-w-0 flex-1 place-content-center justify-items-center gap-2 p-6 text-center text-sm text-muted-foreground @3xl:grid\"\n          >\n            <.icon name=\"mail\" class=\"size-6\" />\n            <p>{dgettext(\"moja_ui\", \"Choose a message to read it here.\")}<\/p>\n          <\/div>\n        <\/div>\n      <\/div>\n    <\/div>\n    \"\"\"\n  end\n\n  defp to(item), do: for(k <- [:navigate, :patch, :href], v = item[k], do: {k, v})\n\n  defp initials(name) do\n    name |> String.split() |> Enum.take(2) |> Enum.map_join(&String.first/1) |> String.upcase()\n  end\nend\n",["a","file"],"app_inbox.ex",["a","name"],"app_inbox.ex"],["a","id"],"install-source",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"defmodule MyAppWeb.AppInboxEmpty do\n  use MyAppWeb, :live_component\n\n  import MyAppWeb.Components.UI.AppInbox\n\n  @impl true\n  def render(assigns) do\n    ~H\"\"\"\n    <div id={@id} class=\"relative h-160 w-full transform-gpu overflow-hidden rounded-xl border\">\n      <.app_inbox\n        id={\"#{@id}-block\"}\n        folders={folders()}\n        folder=\"inbox\"\n        messages={[]}\n        class=\"h-full\"\n      >\n        <:body><\/:body>\n      <\/.app_inbox>\n    <\/div>\n    \"\"\"\n  end\n\n  defp folders do\n    [\n      %{id: \"inbox\", label: \"Inbox\", icon: \"inbox\", patch: \"?folder=inbox\"},\n      %{\n        id: \"starred\",\n        label: \"Starred\",\n        icon: \"star\",\n        patch: \"?folder=starred\"\n      },\n      %{id: \"sent\", label: \"Sent\", icon: \"send\", patch: \"?folder=sent\"},\n      %{\n        id: \"archive\",\n        label: \"Archive\",\n        icon: \"archive\",\n        patch: \"?folder=archive\"\n      },\n      %{id: \"bin\", label: \"Bin\", icon: \"trash-2\", patch: \"?folder=bin\"}\n    ]\n  end\nend\n",["a","file"],"empty.ex",["a","name"],"Nothing in the folder"],["a","id"],"code-empty",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"package main\n\nimport (\n\t\"context\"\n\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\ntempl appInboxEmpty() {\n\t<div id=\"example\" class=\"relative h-160 w-full transform-gpu overflow-hidden rounded-xl border\">\n\t\t@ui.AppInbox(ui.AppInboxProps{\n\t\t\tID:      \"example-block\",\n\t\t\tFolders: appInboxFolders(ctx, false),\n\t\t\tFolder:  \"inbox\",\n\t\t\tClass:   \"h-full\",\n\t\t})\n\t<\/div>\n}\n\nfunc appInboxFolders(ctx context.Context, withCount bool) []ui.AppInboxFolder {\n\tcount := 0\n\tif withCount {\n\t\tcount = 2\n\t}\n\treturn []ui.AppInboxFolder{\n\t\t{ID: \"inbox\", Label: \"Inbox\", Icon: \"inbox\", Patch: \"?folder=inbox\", Count: count},\n\t\t{ID: \"starred\", Label: \"Starred\", Icon: \"star\", Patch: \"?folder=starred\"},\n\t\t{ID: \"sent\", Label: \"Sent\", Icon: \"send\", Patch: \"?folder=sent\"},\n\t\t{ID: \"archive\", Label: \"Archive\", Icon: \"archive\", Patch: \"?folder=archive\"},\n\t\t{ID: \"bin\", Label: \"Bin\", Icon: \"trash-2\", Patch: \"?folder=bin\"},\n\t}\n}\n",["a","file"],"empty.templ",["a","lang"],"templ",["a","name"],"Nothing in the folder"],["a","id"],"go-empty",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"defmodule MyAppWeb.AppInboxError do\n  use MyAppWeb, :live_component\n\n  import MyAppWeb.Components.UI.AppInbox\n\n  @impl true\n  def mount(socket), do: {:ok, assign(socket, :loading, false)}\n\n  @impl true\n  # An example only: the second try fails too.\n  def handle_event(\"again\", _params, socket) do\n    send_update_after(__MODULE__, [id: socket.assigns.id, loading: false], 1000)\n    {:noreply, assign(socket, :loading, true)}\n  end\n\n  @impl true\n  def render(assigns) do\n    ~H\"\"\"\n    <div id={@id} class=\"relative h-160 w-full transform-gpu overflow-hidden rounded-xl border\">\n      <.app_inbox\n        id={\"#{@id}-block\"}\n        folders={folders()}\n        folder=\"inbox\"\n        messages={[]}\n        loading={@loading}\n        error={!@loading}\n        on_retry=\"again\"\n        target={@myself}\n        class=\"h-full\"\n      >\n        <:body><\/:body>\n      <\/.app_inbox>\n    <\/div>\n    \"\"\"\n  end\n\n  defp folders do\n    [\n      %{id: \"inbox\", label: \"Inbox\", icon: \"inbox\", patch: \"?folder=inbox\"},\n      %{\n        id: \"starred\",\n        label: \"Starred\",\n        icon: \"star\",\n        patch: \"?folder=starred\"\n      },\n      %{id: \"sent\", label: \"Sent\", icon: \"send\", patch: \"?folder=sent\"},\n      %{\n        id: \"archive\",\n        label: \"Archive\",\n        icon: \"archive\",\n        patch: \"?folder=archive\"\n      },\n      %{id: \"bin\", label: \"Bin\", icon: \"trash-2\", patch: \"?folder=bin\"}\n    ]\n  end\nend\n",["a","file"],"error.ex",["a","name"],"When they do not load"],["a","id"],"code-error",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"context\"\n\t\"time\"\n\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openAppInboxError() Example { return &appInboxError{} }\n\ntype appInboxError struct {\n\tloading bool\n}\n\nfunc (a *appInboxError) handle(e *Event) {\n\tswitch e.Name {\n\tcase \"again\":\n\t\ta.loading = true\n\t\te.after(time.Second, \"done_loading\", nil)\n\tcase \"done_loading\":\n\t\ta.loading = false\n\t}\n}\n\ntempl (a *appInboxError) view() {\n\t<div id=\"example\" class=\"relative h-160 w-full transform-gpu overflow-hidden rounded-xl border\">\n\t\t@ui.AppInbox(ui.AppInboxProps{\n\t\t\tID:      \"example-block\",\n\t\t\tFolders: appInboxFolders(ctx, false),\n\t\t\tFolder:  \"inbox\",\n\t\t\tLoading: a.loading,\n\t\t\tFailed:  !a.loading,\n\t\t\tOnRetry: moja.Post(\"again\"),\n\t\t\tClass:   \"h-full\",\n\t\t})\n\t<\/div>\n}\n\nfunc appInboxFolders(ctx context.Context, withCount bool) []ui.AppInboxFolder {\n\tcount := 0\n\tif withCount {\n\t\tcount = 2\n\t}\n\treturn []ui.AppInboxFolder{\n\t\t{ID: \"inbox\", Label: \"Inbox\", Icon: \"inbox\", Patch: \"?folder=inbox\", Count: count},\n\t\t{ID: \"starred\", Label: \"Starred\", Icon: \"star\", Patch: \"?folder=starred\"},\n\t\t{ID: \"sent\", Label: \"Sent\", Icon: \"send\", Patch: \"?folder=sent\"},\n\t\t{ID: \"archive\", Label: \"Archive\", Icon: \"archive\", Patch: \"?folder=archive\"},\n\t\t{ID: \"bin\", Label: \"Bin\", Icon: \"trash-2\", Patch: \"?folder=bin\"},\n\t}\n}\n",["a","file"],"error.templ",["a","lang"],"templ",["a","name"],"When they do not load"],["a","id"],"go-error",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"defmodule MyAppWeb.AppInboxLoading do\n  use MyAppWeb, :live_component\n\n  import MyAppWeb.Components.UI.AppInbox\n\n  @impl true\n  def render(assigns) do\n    ~H\"\"\"\n    <div id={@id} class=\"relative h-160 w-full transform-gpu overflow-hidden rounded-xl border\">\n      <.app_inbox\n        id={\"#{@id}-block\"}\n        folders={folders()}\n        folder=\"inbox\"\n        messages={[]}\n        loading\n        class=\"h-full\"\n      >\n        <:body><\/:body>\n      <\/.app_inbox>\n    <\/div>\n    \"\"\"\n  end\n\n  defp folders do\n    [\n      %{id: \"inbox\", label: \"Inbox\", icon: \"inbox\", patch: \"?folder=inbox\"},\n      %{\n        id: \"starred\",\n        label: \"Starred\",\n        icon: \"star\",\n        patch: \"?folder=starred\"\n      },\n      %{id: \"sent\", label: \"Sent\", icon: \"send\", patch: \"?folder=sent\"},\n      %{\n        id: \"archive\",\n        label: \"Archive\",\n        icon: \"archive\",\n        patch: \"?folder=archive\"\n      },\n      %{id: \"bin\", label: \"Bin\", icon: \"trash-2\", patch: \"?folder=bin\"}\n    ]\n  end\nend\n",["a","file"],"loading.ex",["a","name"],"While the messages load"],["a","id"],"code-loading",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"package main\n\nimport (\n\t\"context\"\n\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\ntempl appInboxLoading() {\n\t<div id=\"example\" class=\"relative h-160 w-full transform-gpu overflow-hidden rounded-xl border\">\n\t\t@ui.AppInbox(ui.AppInboxProps{\n\t\t\tID:      \"example-block\",\n\t\t\tFolders: appInboxFolders(ctx, false),\n\t\t\tFolder:  \"inbox\",\n\t\t\tLoading: true,\n\t\t\tClass:   \"h-full\",\n\t\t})\n\t<\/div>\n}\n\nfunc appInboxFolders(ctx context.Context, withCount bool) []ui.AppInboxFolder {\n\tcount := 0\n\tif withCount {\n\t\tcount = 2\n\t}\n\treturn []ui.AppInboxFolder{\n\t\t{ID: \"inbox\", Label: \"Inbox\", Icon: \"inbox\", Patch: \"?folder=inbox\", Count: count},\n\t\t{ID: \"starred\", Label: \"Starred\", Icon: \"star\", Patch: \"?folder=starred\"},\n\t\t{ID: \"sent\", Label: \"Sent\", Icon: \"send\", Patch: \"?folder=sent\"},\n\t\t{ID: \"archive\", Label: \"Archive\", Icon: \"archive\", Patch: \"?folder=archive\"},\n\t\t{ID: \"bin\", Label: \"Bin\", Icon: \"trash-2\", Patch: \"?folder=bin\"},\n\t}\n}\n",["a","file"],"loading.templ",["a","lang"],"templ",["a","name"],"While the messages load"],["a","id"],"go-loading",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]]],"paths":[["/components/app_inbox",["m","name","app_inbox"]]],"own":false,"view":["a","Elixir.MojaUIDocs.Static.Page"]},"locale":"en","bar":"<aside phx-r id=\"site-theme-bar\" aria-label=\"Theme on trial\" class=\"fixed inset-x-0 bottom-4 z-50 mx-auto flex w-fit max-w-[calc(100vw-2rem)] items-center gap-2 rounded-lg border bg-popover py-1.5 ps-4 pe-1.5 text-sm text-popover-foreground shadow-lg [body:has(#theme-builder)_&]:hidden\">\n  <span class=\"truncate\">You are trying a theme on this site.<\/span>\n  <a phx-r href=\"/mojaui/themes/?preset=\u0001\" class=\"inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5\" data-slot=\"button\" data-size=\"sm\" data-variant=\"ghost\">\n  \n    Change it\n  \n<\/a>\n  <form phx-r action=\"/mojaui/theme/stop\" method=\"post\" onsubmit=\"this.elements.to.value = location.pathname\">\n  \n  <input name=\"_csrf_token\" type=\"hidden\" hidden value=\"cgFtHAROVw4XfDkFMwAKFQJNAQJsHCVC-G4FbxeGmDPBKjAwsymrZeIu\">\n  \n  <input phx-r type=\"hidden\" name=\"to\" value=\"/\">\n  <button phx-r type=\"submit\" class=\"inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) bg-primary text-primary-foreground hover:bg-primary/90 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5\" data-slot=\"button\" data-variant=\"default\" data-size=\"sm\">\n  Back to normal\n<\/button>\n\n<\/form>\n<\/aside>","shared":[],"recorded":[["Elixir.MojaUIDocs.Examples","for_component/1",["app_inbox"],["l",["m",["a","module"],["a","Elixir.MojaUI.Examples.AppInbox.Basic"],["a","name"],"basic",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.AppInbox.Empty"],["a","name"],"empty",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.AppInbox.Error"],["a","name"],"error",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.AppInbox.Loading"],["a","name"],"loading",["a","source"],""]]]]}</script></body>
 </html>

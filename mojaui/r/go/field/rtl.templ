@@ -1,0 +1,19 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ fieldRTL() {
+	{{
+		email := ui.FieldProps{
+			ID:          "field-rtl",
+			Name:        "field-rtl",
+			Label:       "Email",
+			Description: "We never share it.",
+		}
+	}}
+	<div id="example" dir="rtl" class="grid w-full max-w-sm gap-6 p-6">
+		@ui.Field(email) {
+			@ui.Input(ui.InputProps{Control: email.Control(), Type: "email"})
+		}
+	</div>
+}

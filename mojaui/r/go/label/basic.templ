@@ -1,0 +1,26 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ labelBasic() {
+	<div id="example" class="grid w-full max-w-sm gap-6">
+		<div class="grid gap-2">
+			@ui.Label(ui.LabelProps{For: "example-name"}) {
+				Full name
+			}
+			@ui.Input(ui.InputProps{
+				Control: ui.Control{ID: "example-name"},
+				Attrs:   templ.Attributes{"placeholder": "Amina Juma"},
+			})
+		</div>
+		<div class="group grid gap-2" data-disabled="true">
+			@ui.Label(ui.LabelProps{For: "example-phone"}) {
+				Phone, dimmed in a disabled group
+			}
+			@ui.Input(ui.InputProps{
+				Control: ui.Control{ID: "example-phone", Disabled: true},
+				Type:    "tel",
+			})
+		</div>
+	</div>
+}

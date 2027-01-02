@@ -1,0 +1,38 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ tableRTL() {
+	<div id="example" dir="rtl" lang="ar" class="w-full max-w-md">
+		@ui.Table(ui.TableProps{Label: "الفواتير"}) {
+			@ui.TableHeader(ui.PartProps{}) {
+				@ui.TableRow(ui.TableRowProps{}) {
+					@ui.TableHead(ui.PartProps{}) {
+						الفاتورة
+					}
+					@ui.TableHead(ui.PartProps{Class: "text-end"}) {
+						المبلغ
+					}
+				}
+			}
+			@ui.TableBody(ui.PartProps{}) {
+				@ui.TableRow(ui.TableRowProps{}) {
+					@ui.TableCell(ui.PartProps{}) {
+						1042
+					}
+					@ui.TableCell(ui.PartProps{Class: "text-end"}) {
+						12,000
+					}
+				}
+				@ui.TableRow(ui.TableRowProps{}) {
+					@ui.TableCell(ui.PartProps{}) {
+						1043
+					}
+					@ui.TableCell(ui.PartProps{Class: "text-end"}) {
+						18,500
+					}
+				}
+			}
+		}
+	</div>
+}

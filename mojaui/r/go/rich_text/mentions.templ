@@ -1,0 +1,84 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"fmt"
+	"strings"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openRichTextMentions() Example { return &richTextMentions{people: []ui.RichTextMention{}} }
+
+type richTextMentions struct {
+	people []ui.RichTextMention
+	told   []string
+}
+
+func (m *richTextMentions) handle(e *Event) {
+	switch e.Name {
+	case "people":
+		query := strings.ToLower(e.get("query"))
+		found := make([]ui.RichTextMention, 0, 5)
+		for _, p := range richTextPeople {
+			if strings.Contains(strings.ToLower(p[1]), query) {
+				role := "Office"
+				if p[0] == "amina" || p[0] == "daudi" || p[0] == "hadija" {
+					role = "Shop"
+				}
+				found = append(found, ui.RichTextMention{ID: p[0], Label: p[1], Description: role})
+				if len(found) == 5 {
+					break
+				}
+			}
+		}
+		m.people = found
+	case "change":
+		names := make(map[string]string, len(richTextPeople))
+		for _, p := range richTextPeople {
+			names[p[0]] = p[1]
+		}
+		doc := moja.ReadRichText(e.get("message"))
+		var told []string
+		for _, id := range doc.Mentions() {
+			if name, ok := names[id]; ok {
+				told = append(told, name)
+			}
+		}
+		m.told = told
+	}
+}
+
+templ (m *richTextMentions) view() {
+	<form id="example" { moja.On("change", moja.Post("change"))... } class="grid w-full max-w-lg gap-3">
+		@ui.RichText(ui.RichTextProps{
+			Control:     ui.Control{ID: "example-message", Name: "message"},
+			Label:       "Message",
+			Placeholder: "Type @ to tell someone…",
+			Tools:       []string{"bold", "italic", "|", "bullets", "tasks"},
+			Mentions:    m.people,
+			OnMention:   moja.Post("people"),
+			Debounce:    "100",
+		})
+		<p id="example-told" role="status" class="text-sm text-muted-foreground">
+			if len(m.told) == 0 {
+				Nobody is told yet.
+			} else {
+				{ fmt.Sprintf("Will be told: %v", strings.Join(m.told, ", ")) }
+			}
+		</p>
+	</form>
+}
+
+var richTextPeople = [][2]string{
+	{"amina", "Amina Said"},
+	{"baraka", "Baraka John"},
+	{"chausiku", "Chausiku Ally"},
+	{"daudi", "Daudi Peter"},
+	{"eshe", "Eshe Omari"},
+	{"faraji", "Faraji Musa"},
+	{"goma", "Goma Hassan"},
+	{"hadija", "Hadija Rajabu"},
+}

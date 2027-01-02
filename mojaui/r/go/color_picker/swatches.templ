@@ -1,0 +1,47 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openColorPickerSwatches() Example { return &colorPickerSwatches{value: "oklch(0.62 0.13 150)"} }
+
+type colorPickerSwatches struct{ value string }
+
+func (c *colorPickerSwatches) handle(e *Event) {
+	if e.Name == "label" {
+		if v := e.get("value"); ui.ColorValid(v) {
+			c.value = v
+		}
+	}
+}
+
+templ (c *colorPickerSwatches) view() {
+	{{
+		swatches := []ui.ColorSwatch{
+			{Name: "Coral", Color: "oklch(0.68 0.17 25)"},
+			{Name: "Sand", Color: "oklch(0.8 0.1 85)"},
+			{Name: "Leaf", Color: "oklch(0.62 0.13 150)"},
+			{Name: "Lake", Color: "oklch(0.6 0.12 235)"},
+			{Name: "Plum", Color: "oklch(0.5 0.14 320)"},
+		}
+	}}
+	<div id="example" class="grid gap-4">
+		@ui.ColorPicker(ui.ColorPickerProps{
+			Control:  ui.Control{ID: "label-colour", Value: c.value},
+			Variant:  "inline",
+			Parts:    []string{},
+			Swatches: swatches,
+			Class:    "w-auto",
+			Label:    "Colour of the label",
+			OnChange: moja.Post("label"),
+		})
+		<p class="flex items-center gap-2 text-sm">
+			<span class="size-3 rounded-full" style={ templ.SafeCSS("background: " + c.value) }></span>
+			Deliveries
+		</p>
+	</div>
+}

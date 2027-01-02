@@ -85,6 +85,131 @@ defmodule MyAppWeb.ChartAreaAxes do
 end
 ```
 
+```templ
+package main
+
+import (
+	"context"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+templ chartAreaAxes() {
+	{{
+		months := chartMonths(ctx, 6)
+		opts := map[string]any{
+			"tooltip": map[string]any{"trigger": "axis"},
+			"grid":    map[string]any{"left": 12, "right": 16, "top": 12, "bottom": 0},
+			"legend":  map[string]any{"show": false},
+			"xAxis":   map[string]any{"type": "category", "data": months, "boundaryGap": false},
+			"yAxis":   map[string]any{"type": "value", "splitNumber": 4, "axisLine": map[string]any{"show": true}},
+			"series": []map[string]any{
+				{
+					"name":      "Answered",
+					"type":      "line",
+					"data":      chartAnswered6,
+					"smooth":    true,
+					"symbol":    "none",
+					"areaStyle": map[string]any{"opacity": 0.25},
+				},
+				{
+					"name":      "Missed",
+					"type":      "line",
+					"data":      chartMissed6,
+					"smooth":    true,
+					"symbol":    "none",
+					"areaStyle": map[string]any{"opacity": 0.25},
+				},
+			},
+		}
+	}}
+	@chartCard(
+		"Area with axes",
+		"Answered and missed calls, January to June",
+		"52 missed calls in June, the fewest this year.",
+		ui.ChartProps{
+			ID:      "example-chart",
+			Class:   "h-56",
+			Label:   "Answered and missed calls, January to June",
+			Headers: []string{"Month", "Answered", "Missed"},
+			Rows:    chartRows(months, chartAnswered6, chartMissed6),
+			Options: opts,
+		},
+	)
+}
+
+var (
+	chartAnswered6   = []int{420, 510, 468, 590, 640, 702}
+	chartAnswered8   = []int{420, 510, 468, 590, 640, 702, 731, 690}
+	chartMissed6     = []int{96, 142, 118, 71, 88, 52}
+	chartMissedHigh6 = []int{196, 242, 218, 171, 158, 122}
+	chartStaff6      = []int{290, 345, 258, 350, 335, 354}
+	chartAssistant6  = []int{130, 165, 210, 240, 305, 348}
+	chartPartners6   = []int{84, 72, 96, 118, 104, 131}
+	chartVisitors6   = []int{1240, 1810, 1530, 2260, 2410, 2950}
+	chartBarDayCalls = []int{12, 18, 9, 22, 27}
+)
+
+func chartMonths(ctx context.Context, n int) []string {
+	all := []string{
+		"Jan",
+		"Feb",
+		"Mar",
+		"Apr",
+		"May",
+		"Jun",
+		"Jul",
+		"Aug",
+		"Sep",
+		"Oct",
+		"Nov",
+		"Dec",
+	}
+	if n > len(all) {
+		n = len(all)
+	}
+	return all[:n]
+}
+
+func chartRows(labels []string, cols ...[]int) [][]any {
+	rows := make([][]any, len(labels))
+	for i, label := range labels {
+		row := make([]any, 1+len(cols))
+		row[0] = label
+		for j, col := range cols {
+			if i < len(col) {
+				row[1+j] = col[i]
+			}
+		}
+		rows[i] = row
+	}
+	return rows
+}
+
+templ chartCard(title, description, footer string, props ui.ChartProps) {
+	<div id="example" class="w-full max-w-xl p-6">
+		@ui.Card(ui.CardProps{}) {
+			@ui.CardHeader(ui.PartProps{}) {
+				@ui.CardTitle(ui.CardTitleProps{}) {
+					{ title }
+				}
+				@ui.CardDescription(ui.PartProps{}) {
+					{ description }
+				}
+			}
+			@ui.CardContent(ui.PartProps{}) {
+				@ui.Chart(props)
+			}
+			if footer != "" {
+				@ui.CardFooter(ui.PartProps{Class: "text-sm"}) {
+					{ footer }
+				}
+			}
+		}
+	</div>
+}
+```
+
 ## Eneo
 
 ```elixir
@@ -154,6 +279,122 @@ defmodule MyAppWeb.ChartAreaBasic do
     """
   end
 end
+```
+
+```templ
+package main
+
+import (
+	"context"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+templ chartAreaBasic() {
+	{{
+		months := chartMonths(ctx, 6)
+		opts := map[string]any{
+			"tooltip": map[string]any{"trigger": "axis"},
+			"grid":    map[string]any{"left": 16, "right": 16, "top": 12, "bottom": 0},
+			"xAxis":   map[string]any{"type": "category", "data": months, "boundaryGap": false, "axisLine": map[string]any{"show": false}},
+			"yAxis":   map[string]any{"type": "value", "splitNumber": 3, "axisLabel": map[string]any{"show": false}},
+			"series": []map[string]any{
+				{
+					"name":      "Answered",
+					"type":      "line",
+					"data":      chartAnswered6,
+					"smooth":    true,
+					"symbol":    "none",
+					"areaStyle": map[string]any{"opacity": 0.25},
+				},
+			},
+		}
+	}}
+	@chartCard(
+		"Area",
+		"Calls answered, January to June",
+		"702 calls in June, 10% more than in May.",
+		ui.ChartProps{
+			ID:      "example-chart",
+			Class:   "h-56",
+			Label:   "Calls answered, January to June",
+			Headers: []string{"Month", "Answered"},
+			Rows:    chartRows(months, chartAnswered6),
+			Options: opts,
+		},
+	)
+}
+
+var (
+	chartAnswered6   = []int{420, 510, 468, 590, 640, 702}
+	chartAnswered8   = []int{420, 510, 468, 590, 640, 702, 731, 690}
+	chartMissed6     = []int{96, 142, 118, 71, 88, 52}
+	chartMissedHigh6 = []int{196, 242, 218, 171, 158, 122}
+	chartStaff6      = []int{290, 345, 258, 350, 335, 354}
+	chartAssistant6  = []int{130, 165, 210, 240, 305, 348}
+	chartPartners6   = []int{84, 72, 96, 118, 104, 131}
+	chartVisitors6   = []int{1240, 1810, 1530, 2260, 2410, 2950}
+	chartBarDayCalls = []int{12, 18, 9, 22, 27}
+)
+
+func chartMonths(ctx context.Context, n int) []string {
+	all := []string{
+		"Jan",
+		"Feb",
+		"Mar",
+		"Apr",
+		"May",
+		"Jun",
+		"Jul",
+		"Aug",
+		"Sep",
+		"Oct",
+		"Nov",
+		"Dec",
+	}
+	if n > len(all) {
+		n = len(all)
+	}
+	return all[:n]
+}
+
+func chartRows(labels []string, cols ...[]int) [][]any {
+	rows := make([][]any, len(labels))
+	for i, label := range labels {
+		row := make([]any, 1+len(cols))
+		row[0] = label
+		for j, col := range cols {
+			if i < len(col) {
+				row[1+j] = col[i]
+			}
+		}
+		rows[i] = row
+	}
+	return rows
+}
+
+templ chartCard(title, description, footer string, props ui.ChartProps) {
+	<div id="example" class="w-full max-w-xl p-6">
+		@ui.Card(ui.CardProps{}) {
+			@ui.CardHeader(ui.PartProps{}) {
+				@ui.CardTitle(ui.CardTitleProps{}) {
+					{ title }
+				}
+				@ui.CardDescription(ui.PartProps{}) {
+					{ description }
+				}
+			}
+			@ui.CardContent(ui.PartProps{}) {
+				@ui.Chart(props)
+			}
+			if footer != "" {
+				@ui.CardFooter(ui.PartProps{Class: "text-sm"}) {
+					{ footer }
+				}
+			}
+		}
+	</div>
+}
 ```
 
 ## Eneo la kukuza
@@ -246,6 +487,128 @@ defmodule MyAppWeb.ChartAreaBrush do
 end
 ```
 
+```templ
+package main
+
+import (
+	"context"
+	"math"
+	"strconv"
+	"time"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+templ chartAreaBrush() {
+	{{
+		days, calls := chartAreaBrushDays(ctx)
+		opts := map[string]any{
+			"tooltip": map[string]any{"trigger": "axis"},
+			"grid":    map[string]any{"left": 16, "right": 24, "top": 12},
+			"xAxis": map[string]any{
+				"type":        "category",
+				"data":        days,
+				"boundaryGap": false,
+				"axisLine":    map[string]any{"show": false},
+				"axisLabel":   map[string]any{"hideOverlap": true},
+			},
+			"yAxis": map[string]any{"type": "value", "splitNumber": 3, "axisLabel": map[string]any{"show": false}},
+			"series": []map[string]any{
+				{
+					"name":      "Calls",
+					"type":      "line",
+					"data":      calls,
+					"smooth":    true,
+					"symbol":    "none",
+					"lineStyle": map[string]any{"width": 2},
+					"areaStyle": map[string]any{},
+				},
+			},
+		}
+		desc := "Calls day by day, April to June"
+	}}
+	@chartCard(
+		"Area to zoom in on",
+		desc,
+		"Drag the ends of the strip to see fewer days.",
+		ui.ChartProps{
+			ID:      "example-chart",
+			Class:   "h-72",
+			Fill:    "gradient",
+			Brush:   true,
+			Label:   desc,
+			Headers: []string{"Day", "Calls"},
+			Rows:    chartRows(days, calls),
+			Options: opts,
+		},
+	)
+}
+
+func chartRows(labels []string, cols ...[]int) [][]any {
+	rows := make([][]any, len(labels))
+	for i, label := range labels {
+		row := make([]any, 1+len(cols))
+		row[0] = label
+		for j, col := range cols {
+			if i < len(col) {
+				row[1+j] = col[i]
+			}
+		}
+		rows[i] = row
+	}
+	return rows
+}
+
+templ chartCard(title, description, footer string, props ui.ChartProps) {
+	<div id="example" class="w-full max-w-xl p-6">
+		@ui.Card(ui.CardProps{}) {
+			@ui.CardHeader(ui.PartProps{}) {
+				@ui.CardTitle(ui.CardTitleProps{}) {
+					{ title }
+				}
+				@ui.CardDescription(ui.PartProps{}) {
+					{ description }
+				}
+			}
+			@ui.CardContent(ui.PartProps{}) {
+				@ui.Chart(props)
+			}
+			if footer != "" {
+				@ui.CardFooter(ui.PartProps{Class: "text-sm"}) {
+					{ footer }
+				}
+			}
+		}
+	</div>
+}
+
+func chartAreaBrushDays(ctx context.Context) ([]string, []int) {
+	start := time.Date(2026, 4, 1, 0, 0, 0, 0, time.UTC)
+	end := time.Date(2026, 6, 30, 0, 0, 0, 0, time.UTC)
+	var days []string
+	var calls []int
+	for d, i := start, 0; !d.After(end); d, i = d.AddDate(0, 0, 1), i+1 {
+		weekend := 1.0
+		if d.Weekday() == time.Saturday || d.Weekday() == time.Sunday {
+			weekend = 0.55
+		}
+		var month string
+		switch d.Month() {
+		case 4:
+			month = "Apr"
+		case 5:
+			month = "May"
+		case 6:
+			month = "Jun"
+		}
+		days = append(days, strconv.Itoa(d.Day())+" "+month)
+		val := int(math.Round((60.0 + float64((i*i*7+i*13)%43) + float64(i)*0.6) * weekend))
+		calls = append(calls, val)
+	}
+	return days, calls
+}
+```
+
 ## Eneo linalofifia kwenda juu
 
 ```elixir
@@ -317,6 +680,125 @@ defmodule MyAppWeb.ChartAreaFade do
     """
   end
 end
+```
+
+```templ
+package main
+
+import (
+	"context"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+templ chartAreaFade() {
+	{{
+		months := chartMonths(ctx, 6)
+		desc := "Calls answered, January to June"
+		opts := map[string]any{
+			"tooltip": map[string]any{"trigger": "axis"},
+			"grid":    map[string]any{"left": 16, "right": 16, "top": 12, "bottom": 6},
+			"xAxis":   map[string]any{"type": "category", "data": months, "boundaryGap": false, "axisLine": map[string]any{"show": false}},
+			"yAxis":   map[string]any{"type": "value", "splitNumber": 3, "axisLabel": map[string]any{"show": false}},
+			"series": []map[string]any{
+				{
+					"name":      "Answered",
+					"type":      "line",
+					"data":      chartAnswered6,
+					"smooth":    true,
+					"symbol":    "none",
+					"lineStyle": map[string]any{"width": 2},
+					"areaStyle": map[string]any{},
+				},
+			},
+		}
+	}}
+	@chartCard(
+		"Area that fades upwards",
+		desc,
+		"702 calls in June, 10% more than in May.",
+		ui.ChartProps{
+			ID:      "example-chart",
+			Class:   "h-56",
+			Fill:    "fade",
+			Label:   desc,
+			Headers: []string{"Month", "Answered"},
+			Rows:    chartRows(months, chartAnswered6),
+			Options: opts,
+		},
+	)
+}
+
+var (
+	chartAnswered6   = []int{420, 510, 468, 590, 640, 702}
+	chartAnswered8   = []int{420, 510, 468, 590, 640, 702, 731, 690}
+	chartMissed6     = []int{96, 142, 118, 71, 88, 52}
+	chartMissedHigh6 = []int{196, 242, 218, 171, 158, 122}
+	chartStaff6      = []int{290, 345, 258, 350, 335, 354}
+	chartAssistant6  = []int{130, 165, 210, 240, 305, 348}
+	chartPartners6   = []int{84, 72, 96, 118, 104, 131}
+	chartVisitors6   = []int{1240, 1810, 1530, 2260, 2410, 2950}
+	chartBarDayCalls = []int{12, 18, 9, 22, 27}
+)
+
+func chartMonths(ctx context.Context, n int) []string {
+	all := []string{
+		"Jan",
+		"Feb",
+		"Mar",
+		"Apr",
+		"May",
+		"Jun",
+		"Jul",
+		"Aug",
+		"Sep",
+		"Oct",
+		"Nov",
+		"Dec",
+	}
+	if n > len(all) {
+		n = len(all)
+	}
+	return all[:n]
+}
+
+func chartRows(labels []string, cols ...[]int) [][]any {
+	rows := make([][]any, len(labels))
+	for i, label := range labels {
+		row := make([]any, 1+len(cols))
+		row[0] = label
+		for j, col := range cols {
+			if i < len(col) {
+				row[1+j] = col[i]
+			}
+		}
+		rows[i] = row
+	}
+	return rows
+}
+
+templ chartCard(title, description, footer string, props ui.ChartProps) {
+	<div id="example" class="w-full max-w-xl p-6">
+		@ui.Card(ui.CardProps{}) {
+			@ui.CardHeader(ui.PartProps{}) {
+				@ui.CardTitle(ui.CardTitleProps{}) {
+					{ title }
+				}
+				@ui.CardDescription(ui.PartProps{}) {
+					{ description }
+				}
+			}
+			@ui.CardContent(ui.PartProps{}) {
+				@ui.Chart(props)
+			}
+			if footer != "" {
+				@ui.CardFooter(ui.PartProps{Class: "text-sm"}) {
+					{ footer }
+				}
+			}
+		}
+	</div>
+}
 ```
 
 ## Eneo lenye pengo
@@ -391,6 +873,101 @@ defmodule MyAppWeb.ChartAreaGap do
 end
 ```
 
+```templ
+package main
+
+import (
+	"context"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+templ chartAreaGap() {
+	{{
+		months := chartMonths(ctx, 6)
+		answered := []any{420, 510, nil, 590, 640, 702}
+		rows := make([][]any, len(months))
+		for i, m := range months {
+			rows[i] = []any{m, answered[i]}
+		}
+		desc := "Calls answered, no numbers for March"
+		opts := map[string]any{
+			"tooltip": map[string]any{"trigger": "axis"},
+			"grid":    map[string]any{"left": 16, "right": 16, "top": 12, "bottom": 0},
+			"xAxis":   map[string]any{"type": "category", "data": months, "boundaryGap": false, "axisLine": map[string]any{"show": false}},
+			"yAxis":   map[string]any{"type": "value", "splitNumber": 3, "axisLabel": map[string]any{"show": false}},
+			"series": []map[string]any{
+				{
+					"name":       "Answered",
+					"type":       "line",
+					"data":       answered,
+					"symbol":     "circle",
+					"symbolSize": 6,
+					"areaStyle":  map[string]any{"opacity": 0.25},
+				},
+			},
+		}
+	}}
+	@chartCard(
+		"Area with a gap",
+		desc,
+		"702 calls in June, 10% more than in May.",
+		ui.ChartProps{
+			ID:      "example-chart",
+			Class:   "h-56",
+			Label:   desc,
+			Headers: []string{"Month", "Answered"},
+			Rows:    rows,
+			Options: opts,
+		},
+	)
+}
+
+func chartMonths(ctx context.Context, n int) []string {
+	all := []string{
+		"Jan",
+		"Feb",
+		"Mar",
+		"Apr",
+		"May",
+		"Jun",
+		"Jul",
+		"Aug",
+		"Sep",
+		"Oct",
+		"Nov",
+		"Dec",
+	}
+	if n > len(all) {
+		n = len(all)
+	}
+	return all[:n]
+}
+
+templ chartCard(title, description, footer string, props ui.ChartProps) {
+	<div id="example" class="w-full max-w-xl p-6">
+		@ui.Card(ui.CardProps{}) {
+			@ui.CardHeader(ui.PartProps{}) {
+				@ui.CardTitle(ui.CardTitleProps{}) {
+					{ title }
+				}
+				@ui.CardDescription(ui.PartProps{}) {
+					{ description }
+				}
+			}
+			@ui.CardContent(ui.PartProps{}) {
+				@ui.Chart(props)
+			}
+			if footer != "" {
+				@ui.CardFooter(ui.PartProps{Class: "text-sm"}) {
+					{ footer }
+				}
+			}
+		}
+	</div>
+}
+```
+
 ## Eneo lenye mng'ao
 
 ```elixir
@@ -463,6 +1040,126 @@ defmodule MyAppWeb.ChartAreaGlow do
     """
   end
 end
+```
+
+```templ
+package main
+
+import (
+	"context"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+templ chartAreaGlow() {
+	{{
+		months := chartMonths(ctx, 6)
+		desc := "Calls answered, January to June"
+		opts := map[string]any{
+			"tooltip": map[string]any{"trigger": "axis"},
+			"grid":    map[string]any{"left": 16, "right": 16, "top": 12, "bottom": 6},
+			"xAxis":   map[string]any{"type": "category", "data": months, "boundaryGap": false, "axisLine": map[string]any{"show": false}},
+			"yAxis":   map[string]any{"type": "value", "splitNumber": 3, "axisLabel": map[string]any{"show": false}},
+			"series": []map[string]any{
+				{
+					"name":      "Answered",
+					"type":      "line",
+					"data":      chartAnswered6,
+					"smooth":    true,
+					"symbol":    "none",
+					"lineStyle": map[string]any{"width": 2},
+					"areaStyle": map[string]any{},
+				},
+			},
+		}
+	}}
+	@chartCard(
+		"Area with a glow",
+		desc,
+		"702 calls in June, 10% more than in May.",
+		ui.ChartProps{
+			ID:      "example-chart",
+			Class:   "h-56",
+			Fill:    "gradient",
+			Glow:    true,
+			Label:   desc,
+			Headers: []string{"Month", "Answered"},
+			Rows:    chartRows(months, chartAnswered6),
+			Options: opts,
+		},
+	)
+}
+
+var (
+	chartAnswered6   = []int{420, 510, 468, 590, 640, 702}
+	chartAnswered8   = []int{420, 510, 468, 590, 640, 702, 731, 690}
+	chartMissed6     = []int{96, 142, 118, 71, 88, 52}
+	chartMissedHigh6 = []int{196, 242, 218, 171, 158, 122}
+	chartStaff6      = []int{290, 345, 258, 350, 335, 354}
+	chartAssistant6  = []int{130, 165, 210, 240, 305, 348}
+	chartPartners6   = []int{84, 72, 96, 118, 104, 131}
+	chartVisitors6   = []int{1240, 1810, 1530, 2260, 2410, 2950}
+	chartBarDayCalls = []int{12, 18, 9, 22, 27}
+)
+
+func chartMonths(ctx context.Context, n int) []string {
+	all := []string{
+		"Jan",
+		"Feb",
+		"Mar",
+		"Apr",
+		"May",
+		"Jun",
+		"Jul",
+		"Aug",
+		"Sep",
+		"Oct",
+		"Nov",
+		"Dec",
+	}
+	if n > len(all) {
+		n = len(all)
+	}
+	return all[:n]
+}
+
+func chartRows(labels []string, cols ...[]int) [][]any {
+	rows := make([][]any, len(labels))
+	for i, label := range labels {
+		row := make([]any, 1+len(cols))
+		row[0] = label
+		for j, col := range cols {
+			if i < len(col) {
+				row[1+j] = col[i]
+			}
+		}
+		rows[i] = row
+	}
+	return rows
+}
+
+templ chartCard(title, description, footer string, props ui.ChartProps) {
+	<div id="example" class="w-full max-w-xl p-6">
+		@ui.Card(ui.CardProps{}) {
+			@ui.CardHeader(ui.PartProps{}) {
+				@ui.CardTitle(ui.CardTitleProps{}) {
+					{ title }
+				}
+				@ui.CardDescription(ui.PartProps{}) {
+					{ description }
+				}
+			}
+			@ui.CardContent(ui.PartProps{}) {
+				@ui.Chart(props)
+			}
+			if footer != "" {
+				@ui.CardFooter(ui.PartProps{Class: "text-sm"}) {
+					{ footer }
+				}
+			}
+		}
+	</div>
+}
 ```
 
 ## Eneo lenye lengo
@@ -545,6 +1242,134 @@ defmodule MyAppWeb.ChartAreaGoal do
     """
   end
 end
+```
+
+```templ
+package main
+
+import (
+	"context"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+templ chartAreaGoal() {
+	{{
+		months := chartMonths(ctx, 6)
+		desc := "Calls answered, January to June"
+		opts := map[string]any{
+			"tooltip": map[string]any{"trigger": "axis"},
+			"grid":    map[string]any{"left": 16, "right": 16, "top": 12, "bottom": 0},
+			"xAxis":   map[string]any{"type": "category", "data": months, "boundaryGap": false, "axisLine": map[string]any{"show": false}},
+			"yAxis":   map[string]any{"type": "value", "splitNumber": 3, "axisLabel": map[string]any{"show": false}},
+			"series": []map[string]any{
+				{
+					"name":      "Answered",
+					"type":      "line",
+					"data":      chartAnswered6,
+					"smooth":    true,
+					"symbol":    "none",
+					"areaStyle": map[string]any{"opacity": 0.25},
+					"markLine": map[string]any{
+						"silent":    true,
+						"symbol":    "none",
+						"lineStyle": map[string]any{"type": "dashed", "color": "var(--foreground)"},
+						"label": map[string]any{
+							"position":  "insideStartTop",
+							"formatter": "Goal: 550",
+							"color":     "var(--foreground)",
+						},
+						"data": []map[string]any{{"yAxis": 550}},
+					},
+				},
+			},
+		}
+	}}
+	@chartCard(
+		"Area with a goal",
+		desc,
+		"Over the goal of 550 since April.",
+		ui.ChartProps{
+			ID:      "example-chart",
+			Class:   "h-56",
+			Label:   desc,
+			Headers: []string{"Month", "Answered"},
+			Rows:    chartRows(months, chartAnswered6),
+			Options: opts,
+		},
+	)
+}
+
+var (
+	chartAnswered6   = []int{420, 510, 468, 590, 640, 702}
+	chartAnswered8   = []int{420, 510, 468, 590, 640, 702, 731, 690}
+	chartMissed6     = []int{96, 142, 118, 71, 88, 52}
+	chartMissedHigh6 = []int{196, 242, 218, 171, 158, 122}
+	chartStaff6      = []int{290, 345, 258, 350, 335, 354}
+	chartAssistant6  = []int{130, 165, 210, 240, 305, 348}
+	chartPartners6   = []int{84, 72, 96, 118, 104, 131}
+	chartVisitors6   = []int{1240, 1810, 1530, 2260, 2410, 2950}
+	chartBarDayCalls = []int{12, 18, 9, 22, 27}
+)
+
+func chartMonths(ctx context.Context, n int) []string {
+	all := []string{
+		"Jan",
+		"Feb",
+		"Mar",
+		"Apr",
+		"May",
+		"Jun",
+		"Jul",
+		"Aug",
+		"Sep",
+		"Oct",
+		"Nov",
+		"Dec",
+	}
+	if n > len(all) {
+		n = len(all)
+	}
+	return all[:n]
+}
+
+func chartRows(labels []string, cols ...[]int) [][]any {
+	rows := make([][]any, len(labels))
+	for i, label := range labels {
+		row := make([]any, 1+len(cols))
+		row[0] = label
+		for j, col := range cols {
+			if i < len(col) {
+				row[1+j] = col[i]
+			}
+		}
+		rows[i] = row
+	}
+	return rows
+}
+
+templ chartCard(title, description, footer string, props ui.ChartProps) {
+	<div id="example" class="w-full max-w-xl p-6">
+		@ui.Card(ui.CardProps{}) {
+			@ui.CardHeader(ui.PartProps{}) {
+				@ui.CardTitle(ui.CardTitleProps{}) {
+					{ title }
+				}
+				@ui.CardDescription(ui.PartProps{}) {
+					{ description }
+				}
+			}
+			@ui.CardContent(ui.PartProps{}) {
+				@ui.Chart(props)
+			}
+			if footer != "" {
+				@ui.CardFooter(ui.PartProps{Class: "text-sm"}) {
+					{ footer }
+				}
+			}
+		}
+	</div>
+}
 ```
 
 ## Eneo lenye mwinuko wa rangi
@@ -656,6 +1481,148 @@ defmodule MyAppWeb.ChartAreaGradient do
     """
   end
 end
+```
+
+```templ
+package main
+
+import (
+	"context"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+templ chartAreaGradient() {
+	{{
+		months := chartMonths(ctx, 6)
+		opts := map[string]any{
+			"tooltip": map[string]any{"trigger": "axis"},
+			"grid":    map[string]any{"left": 16, "right": 16, "top": 12, "bottom": 32},
+			"legend":  map[string]any{"bottom": 0},
+			"xAxis":   map[string]any{"type": "category", "data": months, "boundaryGap": false, "axisLine": map[string]any{"show": false}},
+			"yAxis":   map[string]any{"type": "value", "splitNumber": 3, "axisLabel": map[string]any{"show": false}},
+			"series": []map[string]any{
+				{
+					"name":      "Answered",
+					"type":      "line",
+					"data":      chartAnswered6,
+					"smooth":    true,
+					"symbol":    "none",
+					"areaStyle": chartAreaLinearGradient("var(--chart-1)"),
+				},
+				{
+					"name":      "Missed",
+					"type":      "line",
+					"data":      chartMissed6,
+					"smooth":    true,
+					"symbol":    "none",
+					"areaStyle": chartAreaLinearGradient("var(--chart-2)"),
+				},
+			},
+		}
+	}}
+	@chartCard(
+		"Area with a gradient",
+		"Answered and missed calls, January to June",
+		"52 missed calls in June, the fewest this year.",
+		ui.ChartProps{
+			ID:      "example-chart",
+			Class:   "h-56",
+			Label:   "Answered and missed calls, January to June",
+			Headers: []string{"Month", "Answered", "Missed"},
+			Rows:    chartRows(months, chartAnswered6, chartMissed6),
+			Options: opts,
+		},
+	)
+}
+
+var (
+	chartAnswered6   = []int{420, 510, 468, 590, 640, 702}
+	chartAnswered8   = []int{420, 510, 468, 590, 640, 702, 731, 690}
+	chartMissed6     = []int{96, 142, 118, 71, 88, 52}
+	chartMissedHigh6 = []int{196, 242, 218, 171, 158, 122}
+	chartStaff6      = []int{290, 345, 258, 350, 335, 354}
+	chartAssistant6  = []int{130, 165, 210, 240, 305, 348}
+	chartPartners6   = []int{84, 72, 96, 118, 104, 131}
+	chartVisitors6   = []int{1240, 1810, 1530, 2260, 2410, 2950}
+	chartBarDayCalls = []int{12, 18, 9, 22, 27}
+)
+
+func chartMonths(ctx context.Context, n int) []string {
+	all := []string{
+		"Jan",
+		"Feb",
+		"Mar",
+		"Apr",
+		"May",
+		"Jun",
+		"Jul",
+		"Aug",
+		"Sep",
+		"Oct",
+		"Nov",
+		"Dec",
+	}
+	if n > len(all) {
+		n = len(all)
+	}
+	return all[:n]
+}
+
+func chartRows(labels []string, cols ...[]int) [][]any {
+	rows := make([][]any, len(labels))
+	for i, label := range labels {
+		row := make([]any, 1+len(cols))
+		row[0] = label
+		for j, col := range cols {
+			if i < len(col) {
+				row[1+j] = col[i]
+			}
+		}
+		rows[i] = row
+	}
+	return rows
+}
+
+templ chartCard(title, description, footer string, props ui.ChartProps) {
+	<div id="example" class="w-full max-w-xl p-6">
+		@ui.Card(ui.CardProps{}) {
+			@ui.CardHeader(ui.PartProps{}) {
+				@ui.CardTitle(ui.CardTitleProps{}) {
+					{ title }
+				}
+				@ui.CardDescription(ui.PartProps{}) {
+					{ description }
+				}
+			}
+			@ui.CardContent(ui.PartProps{}) {
+				@ui.Chart(props)
+			}
+			if footer != "" {
+				@ui.CardFooter(ui.PartProps{Class: "text-sm"}) {
+					{ footer }
+				}
+			}
+		}
+	</div>
+}
+
+func chartAreaLinearGradient(color string) map[string]any {
+	return map[string]any{
+		"opacity": 0.5,
+		"color": map[string]any{
+			"type": "linear",
+			"x":    0,
+			"y":    0,
+			"x2":   0,
+			"y2":   1,
+			"colorStops": []map[string]any{
+				{"offset": 0, "color": color},
+				{"offset": 1, "color": "var(--card)"},
+			},
+		},
+	}
+}
 ```
 
 ## Eneo lenye chaguo la muda
@@ -800,6 +1767,190 @@ defmodule MyAppWeb.ChartAreaInteractive do
 end
 ```
 
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"context"
+	"math"
+	"strconv"
+	"time"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openChartAreaInteractive() Example { return &chartAreaInteractive{window: "90"} }
+
+type chartAreaInteractive struct {
+	window string
+}
+
+func (c *chartAreaInteractive) handle(e *Event) {
+	if e.Name == "range" {
+		if r := e.get("range"); chartAreaInteractiveRanges[r] > 0 {
+			c.window = r
+		}
+	}
+}
+
+templ (c *chartAreaInteractive) view() {
+	{{
+		all := chartDailyCalls(ctx)
+		n := chartAreaInteractiveRanges[c.window]
+		if n == 0 || n > len(all) {
+			n = len(all)
+		}
+		days := all[len(all)-n:]
+		labels := make([]string, len(days))
+		answered := make([]int, len(days))
+		missed := make([]int, len(days))
+		for i, d := range days {
+			labels[i] = d.label
+			answered[i] = d.answered
+			missed[i] = d.missed
+		}
+		ranges := []ui.SelectOption{
+			{Label: "Last 3 months", Value: "90"},
+			{Label: "Last 30 days", Value: "30"},
+			{Label: "Last 7 days", Value: "7"},
+		}
+		desc := "Answered and missed calls, day by day"
+		opts := map[string]any{
+			"tooltip": map[string]any{"trigger": "axis"},
+			"legend":  map[string]any{"bottom": 0},
+			"grid":    map[string]any{"left": 16, "right": 24, "top": 12, "bottom": 32},
+			"xAxis": map[string]any{
+				"type":        "category",
+				"data":        labels,
+				"boundaryGap": false,
+				"axisLine":    map[string]any{"show": false},
+				"axisLabel":   map[string]any{"hideOverlap": true},
+			},
+			"yAxis": map[string]any{"type": "value", "splitNumber": 3, "axisLabel": map[string]any{"show": false}},
+			"series": []map[string]any{
+				{
+					"name":      "Answered",
+					"type":      "line",
+					"smooth":    true,
+					"symbol":    "none",
+					"data":      answered,
+					"areaStyle": chartAreaLinearGradient("var(--chart-1)"),
+				},
+				{
+					"name":      "Missed",
+					"type":      "line",
+					"smooth":    true,
+					"symbol":    "none",
+					"data":      missed,
+					"areaStyle": chartAreaLinearGradient("var(--chart-2)"),
+				},
+			},
+		}
+	}}
+	<div id="example" class="w-full p-6">
+		@ui.Card(ui.CardProps{}) {
+			@ui.CardHeader(ui.PartProps{Class: "border-b max-sm:has-data-[slot=card-action]:grid-cols-1"}) {
+				@ui.CardTitle(ui.CardTitleProps{}) {
+					Area with a choice of time
+				}
+				@ui.CardDescription(ui.PartProps{}) {
+					{ desc }
+				}
+				@ui.CardAction(ui.PartProps{Class: "max-sm:col-start-1 max-sm:row-start-3 max-sm:mt-2 max-sm:justify-self-start"}) {
+					<form id="example-form" { moja.On("change", moja.Post("range"))... }>
+						@ui.NativeSelect(ui.NativeSelectProps{
+							Control: ui.Control{ID: "example-range", Name: "range", Value: c.window},
+							Options: ranges,
+							Attrs:   templ.Attributes{"aria-label": "Period"},
+						})
+					</form>
+				}
+			}
+			@ui.CardContent(ui.PartProps{}) {
+				@ui.Chart(ui.ChartProps{
+					ID:      "example-chart",
+					Class:   "h-64",
+					Label:   desc,
+					Headers: []string{"Day", "Answered", "Missed"},
+					Rows:    chartRows(labels, answered, missed),
+					Options: opts,
+				})
+			}
+		}
+	</div>
+}
+
+type chartDailyCall struct {
+	label            string
+	answered, missed int
+}
+
+// chartDailyCalls returns 91 days of made-up call counts (April to June 2026).
+func chartDailyCalls(ctx context.Context) []chartDailyCall {
+	start := time.Date(2026, 4, 1, 0, 0, 0, 0, time.UTC)
+	end := time.Date(2026, 6, 30, 0, 0, 0, 0, time.UTC)
+	var out []chartDailyCall
+	for d, i := start, 0; !d.After(end); d, i = d.AddDate(0, 0, 1), i+1 {
+		weekend := 1.0
+		if d.Weekday() == time.Saturday || d.Weekday() == time.Sunday {
+			weekend = 0.55
+		}
+		var month string
+		switch d.Month() {
+		case 4:
+			month = "Apr"
+		case 5:
+			month = "May"
+		case 6:
+			month = "Jun"
+		}
+		out = append(out, chartDailyCall{
+			label:    strconv.Itoa(d.Day()) + " " + month,
+			answered: int(math.Round((60.0 + float64((i*i*7+i*13)%43) + float64(i)*0.6) * weekend)),
+			missed:   int(math.Round((34.0 + float64((i*i*5+i*11)%29) - float64(i)*0.2) * weekend)),
+		})
+	}
+	return out
+}
+
+func chartRows(labels []string, cols ...[]int) [][]any {
+	rows := make([][]any, len(labels))
+	for i, label := range labels {
+		row := make([]any, 1+len(cols))
+		row[0] = label
+		for j, col := range cols {
+			if i < len(col) {
+				row[1+j] = col[i]
+			}
+		}
+		rows[i] = row
+	}
+	return rows
+}
+
+func chartAreaLinearGradient(color string) map[string]any {
+	return map[string]any{
+		"opacity": 0.5,
+		"color": map[string]any{
+			"type": "linear",
+			"x":    0,
+			"y":    0,
+			"x2":   0,
+			"y2":   1,
+			"colorStops": []map[string]any{
+				{"offset": 0, "color": color},
+				{"offset": 1, "color": "var(--card)"},
+			},
+		},
+	}
+}
+
+var chartAreaInteractiveRanges = map[string]int{"90": 91, "30": 30, "7": 7}
+```
+
 ## Eneo lenye ufunguo
 
 ```elixir
@@ -885,6 +2036,132 @@ defmodule MyAppWeb.ChartAreaLegend do
 end
 ```
 
+```templ
+package main
+
+import (
+	"context"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+templ chartAreaLegend() {
+	{{
+		months := chartMonths(ctx, 6)
+		desc := "Answered and missed calls, January to June"
+		opts := map[string]any{
+			"tooltip": map[string]any{"trigger": "axis"},
+			"grid":    map[string]any{"left": 16, "right": 16, "top": 12, "bottom": 32},
+			"legend":  map[string]any{"bottom": 0},
+			"xAxis":   map[string]any{"type": "category", "data": months, "boundaryGap": false, "axisLine": map[string]any{"show": false}},
+			"yAxis":   map[string]any{"type": "value", "splitNumber": 3, "axisLabel": map[string]any{"show": false}},
+			"series": []map[string]any{
+				{
+					"name":      "Answered",
+					"type":      "line",
+					"data":      chartAnswered6,
+					"smooth":    true,
+					"symbol":    "none",
+					"areaStyle": map[string]any{"opacity": 0.25},
+				},
+				{
+					"name":      "Missed",
+					"type":      "line",
+					"data":      chartMissed6,
+					"smooth":    true,
+					"symbol":    "none",
+					"areaStyle": map[string]any{"opacity": 0.25},
+				},
+			},
+		}
+	}}
+	@chartCard(
+		"Area with a legend",
+		desc,
+		"52 missed calls in June, the fewest this year.",
+		ui.ChartProps{
+			ID:      "example-chart",
+			Class:   "h-56",
+			Label:   desc,
+			Headers: []string{"Month", "Answered", "Missed"},
+			Rows:    chartRows(months, chartAnswered6, chartMissed6),
+			Options: opts,
+		},
+	)
+}
+
+var (
+	chartAnswered6   = []int{420, 510, 468, 590, 640, 702}
+	chartAnswered8   = []int{420, 510, 468, 590, 640, 702, 731, 690}
+	chartMissed6     = []int{96, 142, 118, 71, 88, 52}
+	chartMissedHigh6 = []int{196, 242, 218, 171, 158, 122}
+	chartStaff6      = []int{290, 345, 258, 350, 335, 354}
+	chartAssistant6  = []int{130, 165, 210, 240, 305, 348}
+	chartPartners6   = []int{84, 72, 96, 118, 104, 131}
+	chartVisitors6   = []int{1240, 1810, 1530, 2260, 2410, 2950}
+	chartBarDayCalls = []int{12, 18, 9, 22, 27}
+)
+
+func chartMonths(ctx context.Context, n int) []string {
+	all := []string{
+		"Jan",
+		"Feb",
+		"Mar",
+		"Apr",
+		"May",
+		"Jun",
+		"Jul",
+		"Aug",
+		"Sep",
+		"Oct",
+		"Nov",
+		"Dec",
+	}
+	if n > len(all) {
+		n = len(all)
+	}
+	return all[:n]
+}
+
+func chartRows(labels []string, cols ...[]int) [][]any {
+	rows := make([][]any, len(labels))
+	for i, label := range labels {
+		row := make([]any, 1+len(cols))
+		row[0] = label
+		for j, col := range cols {
+			if i < len(col) {
+				row[1+j] = col[i]
+			}
+		}
+		rows[i] = row
+	}
+	return rows
+}
+
+templ chartCard(title, description, footer string, props ui.ChartProps) {
+	<div id="example" class="w-full max-w-xl p-6">
+		@ui.Card(ui.CardProps{}) {
+			@ui.CardHeader(ui.PartProps{}) {
+				@ui.CardTitle(ui.CardTitleProps{}) {
+					{ title }
+				}
+				@ui.CardDescription(ui.PartProps{}) {
+					{ description }
+				}
+			}
+			@ui.CardContent(ui.PartProps{}) {
+				@ui.Chart(props)
+			}
+			if footer != "" {
+				@ui.CardFooter(ui.PartProps{Class: "text-sm"}) {
+					{ footer }
+				}
+			}
+		}
+	</div>
+}
+```
+
 ## Eneo lenye mistari iliyonyooka
 
 ```elixir
@@ -953,6 +2230,122 @@ defmodule MyAppWeb.ChartAreaLinear do
     """
   end
 end
+```
+
+```templ
+package main
+
+import (
+	"context"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+templ chartAreaLinear() {
+	{{
+		months := chartMonths(ctx, 6)
+		desc := "Calls answered, January to June"
+		opts := map[string]any{
+			"tooltip": map[string]any{"trigger": "axis"},
+			"grid":    map[string]any{"left": 16, "right": 16, "top": 12, "bottom": 0},
+			"xAxis":   map[string]any{"type": "category", "data": months, "boundaryGap": false, "axisLine": map[string]any{"show": false}},
+			"yAxis":   map[string]any{"type": "value", "splitNumber": 3, "axisLabel": map[string]any{"show": false}},
+			"series": []map[string]any{
+				{
+					"name":      "Answered",
+					"type":      "line",
+					"data":      chartAnswered6,
+					"symbol":    "none",
+					"areaStyle": map[string]any{"opacity": 0.25},
+				},
+			},
+		}
+	}}
+	@chartCard(
+		"Area with straight lines",
+		desc,
+		"702 calls in June, 10% more than in May.",
+		ui.ChartProps{
+			ID:      "example-chart",
+			Class:   "h-56",
+			Label:   desc,
+			Headers: []string{"Month", "Answered"},
+			Rows:    chartRows(months, chartAnswered6),
+			Options: opts,
+		},
+	)
+}
+
+var (
+	chartAnswered6   = []int{420, 510, 468, 590, 640, 702}
+	chartAnswered8   = []int{420, 510, 468, 590, 640, 702, 731, 690}
+	chartMissed6     = []int{96, 142, 118, 71, 88, 52}
+	chartMissedHigh6 = []int{196, 242, 218, 171, 158, 122}
+	chartStaff6      = []int{290, 345, 258, 350, 335, 354}
+	chartAssistant6  = []int{130, 165, 210, 240, 305, 348}
+	chartPartners6   = []int{84, 72, 96, 118, 104, 131}
+	chartVisitors6   = []int{1240, 1810, 1530, 2260, 2410, 2950}
+	chartBarDayCalls = []int{12, 18, 9, 22, 27}
+)
+
+func chartMonths(ctx context.Context, n int) []string {
+	all := []string{
+		"Jan",
+		"Feb",
+		"Mar",
+		"Apr",
+		"May",
+		"Jun",
+		"Jul",
+		"Aug",
+		"Sep",
+		"Oct",
+		"Nov",
+		"Dec",
+	}
+	if n > len(all) {
+		n = len(all)
+	}
+	return all[:n]
+}
+
+func chartRows(labels []string, cols ...[]int) [][]any {
+	rows := make([][]any, len(labels))
+	for i, label := range labels {
+		row := make([]any, 1+len(cols))
+		row[0] = label
+		for j, col := range cols {
+			if i < len(col) {
+				row[1+j] = col[i]
+			}
+		}
+		rows[i] = row
+	}
+	return rows
+}
+
+templ chartCard(title, description, footer string, props ui.ChartProps) {
+	<div id="example" class="w-full max-w-xl p-6">
+		@ui.Card(ui.CardProps{}) {
+			@ui.CardHeader(ui.PartProps{}) {
+				@ui.CardTitle(ui.CardTitleProps{}) {
+					{ title }
+				}
+				@ui.CardDescription(ui.PartProps{}) {
+					{ description }
+				}
+			}
+			@ui.CardContent(ui.PartProps{}) {
+				@ui.Chart(props)
+			}
+			if footer != "" {
+				@ui.CardFooter(ui.PartProps{Class: "text-sm"}) {
+					{ footer }
+				}
+			}
+		}
+	</div>
+}
 ```
 
 ## Eneo lenye rangi hafifu
@@ -1041,6 +2434,135 @@ defmodule MyAppWeb.ChartAreaOutline do
     """
   end
 end
+```
+
+```templ
+package main
+
+import (
+	"context"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+templ chartAreaOutline() {
+	{{
+		months := chartMonths(ctx, 6)
+		desc := "Answered and missed calls, January to June"
+		opts := map[string]any{
+			"tooltip": map[string]any{"trigger": "axis"},
+			"grid":    map[string]any{"left": 16, "right": 16, "top": 12, "bottom": 32},
+			"legend":  map[string]any{"bottom": 0},
+			"xAxis":   map[string]any{"type": "category", "data": months, "boundaryGap": false, "axisLine": map[string]any{"show": false}},
+			"yAxis":   map[string]any{"type": "value", "splitNumber": 3, "axisLabel": map[string]any{"show": false}},
+			"series": []map[string]any{
+				{
+					"name":      "Answered",
+					"type":      "line",
+					"data":      chartAnswered6,
+					"smooth":    true,
+					"symbol":    "none",
+					"lineStyle": map[string]any{"width": 2},
+					"areaStyle": map[string]any{},
+				},
+				{
+					"name":      "Missed",
+					"type":      "line",
+					"data":      chartMissedHigh6,
+					"smooth":    true,
+					"symbol":    "none",
+					"lineStyle": map[string]any{"width": 2},
+					"areaStyle": map[string]any{},
+				},
+			},
+		}
+	}}
+	@chartCard(
+		"Area with a light fill",
+		desc,
+		"122 missed calls in June, the fewest this year.",
+		ui.ChartProps{
+			ID:      "example-chart",
+			Class:   "h-56",
+			Fill:    "outline",
+			Label:   desc,
+			Headers: []string{"Month", "Answered", "Missed"},
+			Rows:    chartRows(months, chartAnswered6, chartMissedHigh6),
+			Options: opts,
+		},
+	)
+}
+
+var (
+	chartAnswered6   = []int{420, 510, 468, 590, 640, 702}
+	chartAnswered8   = []int{420, 510, 468, 590, 640, 702, 731, 690}
+	chartMissed6     = []int{96, 142, 118, 71, 88, 52}
+	chartMissedHigh6 = []int{196, 242, 218, 171, 158, 122}
+	chartStaff6      = []int{290, 345, 258, 350, 335, 354}
+	chartAssistant6  = []int{130, 165, 210, 240, 305, 348}
+	chartPartners6   = []int{84, 72, 96, 118, 104, 131}
+	chartVisitors6   = []int{1240, 1810, 1530, 2260, 2410, 2950}
+	chartBarDayCalls = []int{12, 18, 9, 22, 27}
+)
+
+func chartMonths(ctx context.Context, n int) []string {
+	all := []string{
+		"Jan",
+		"Feb",
+		"Mar",
+		"Apr",
+		"May",
+		"Jun",
+		"Jul",
+		"Aug",
+		"Sep",
+		"Oct",
+		"Nov",
+		"Dec",
+	}
+	if n > len(all) {
+		n = len(all)
+	}
+	return all[:n]
+}
+
+func chartRows(labels []string, cols ...[]int) [][]any {
+	rows := make([][]any, len(labels))
+	for i, label := range labels {
+		row := make([]any, 1+len(cols))
+		row[0] = label
+		for j, col := range cols {
+			if i < len(col) {
+				row[1+j] = col[i]
+			}
+		}
+		rows[i] = row
+	}
+	return rows
+}
+
+templ chartCard(title, description, footer string, props ui.ChartProps) {
+	<div id="example" class="w-full max-w-xl p-6">
+		@ui.Card(ui.CardProps{}) {
+			@ui.CardHeader(ui.PartProps{}) {
+				@ui.CardTitle(ui.CardTitleProps{}) {
+					{ title }
+				}
+				@ui.CardDescription(ui.PartProps{}) {
+					{ description }
+				}
+			}
+			@ui.CardContent(ui.PartProps{}) {
+				@ui.Chart(props)
+			}
+			if footer != "" {
+				@ui.CardFooter(ui.PartProps{Class: "text-sm"}) {
+					{ footer }
+				}
+			}
+		}
+	</div>
+}
 ```
 
 ## Eneo lenye michoro
@@ -1134,6 +2656,138 @@ defmodule MyAppWeb.ChartAreaPatterns do
 end
 ```
 
+```templ
+package main
+
+import (
+	"context"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+templ chartAreaPatterns() {
+	{{
+		months := chartMonths(ctx, 6)
+		desc := "Answered calls, by staff and by the assistant"
+		opts := map[string]any{
+			"tooltip": map[string]any{"trigger": "axis"},
+			"grid":    map[string]any{"left": 16, "right": 16, "top": 12, "bottom": 32},
+			"legend":  map[string]any{"bottom": 0},
+			"xAxis":   map[string]any{"type": "category", "data": months, "boundaryGap": false, "axisLine": map[string]any{"show": false}},
+			"yAxis":   map[string]any{"type": "value", "splitNumber": 3, "axisLabel": map[string]any{"show": false}},
+			"series": []map[string]any{
+				{
+					"name":      "Staff",
+					"type":      "line",
+					"data":      chartStaff6,
+					"stack":     "calls",
+					"fill":      "hatched",
+					"smooth":    true,
+					"symbol":    "none",
+					"lineStyle": map[string]any{"width": 2},
+					"areaStyle": map[string]any{},
+				},
+				{
+					"name":      "Assistant",
+					"type":      "line",
+					"data":      chartAssistant6,
+					"stack":     "calls",
+					"fill":      "dots",
+					"smooth":    true,
+					"symbol":    "none",
+					"lineStyle": map[string]any{"width": 2},
+					"areaStyle": map[string]any{},
+				},
+			},
+		}
+	}}
+	@chartCard(
+		"Area with patterns",
+		desc,
+		"Stripes and dots tell the two apart without colour.",
+		ui.ChartProps{
+			ID:      "example-chart",
+			Class:   "h-56",
+			Label:   desc,
+			Headers: []string{"Month", "Staff", "Assistant"},
+			Rows:    chartRows(months, chartStaff6, chartAssistant6),
+			Options: opts,
+		},
+	)
+}
+
+var (
+	chartAnswered6   = []int{420, 510, 468, 590, 640, 702}
+	chartAnswered8   = []int{420, 510, 468, 590, 640, 702, 731, 690}
+	chartMissed6     = []int{96, 142, 118, 71, 88, 52}
+	chartMissedHigh6 = []int{196, 242, 218, 171, 158, 122}
+	chartStaff6      = []int{290, 345, 258, 350, 335, 354}
+	chartAssistant6  = []int{130, 165, 210, 240, 305, 348}
+	chartPartners6   = []int{84, 72, 96, 118, 104, 131}
+	chartVisitors6   = []int{1240, 1810, 1530, 2260, 2410, 2950}
+	chartBarDayCalls = []int{12, 18, 9, 22, 27}
+)
+
+func chartMonths(ctx context.Context, n int) []string {
+	all := []string{
+		"Jan",
+		"Feb",
+		"Mar",
+		"Apr",
+		"May",
+		"Jun",
+		"Jul",
+		"Aug",
+		"Sep",
+		"Oct",
+		"Nov",
+		"Dec",
+	}
+	if n > len(all) {
+		n = len(all)
+	}
+	return all[:n]
+}
+
+func chartRows(labels []string, cols ...[]int) [][]any {
+	rows := make([][]any, len(labels))
+	for i, label := range labels {
+		row := make([]any, 1+len(cols))
+		row[0] = label
+		for j, col := range cols {
+			if i < len(col) {
+				row[1+j] = col[i]
+			}
+		}
+		rows[i] = row
+	}
+	return rows
+}
+
+templ chartCard(title, description, footer string, props ui.ChartProps) {
+	<div id="example" class="w-full max-w-xl p-6">
+		@ui.Card(ui.CardProps{}) {
+			@ui.CardHeader(ui.PartProps{}) {
+				@ui.CardTitle(ui.CardTitleProps{}) {
+					{ title }
+				}
+				@ui.CardDescription(ui.PartProps{}) {
+					{ description }
+				}
+			}
+			@ui.CardContent(ui.PartProps{}) {
+				@ui.Chart(props)
+			}
+			if footer != "" {
+				@ui.CardFooter(ui.PartProps{Class: "text-sm"}) {
+					{ footer }
+				}
+			}
+		}
+	</div>
+}
+```
+
 ## Eneo lenye mwezi ambao haujaisha
 
 ```elixir
@@ -1208,6 +2862,126 @@ defmodule MyAppWeb.ChartAreaPending do
     """
   end
 end
+```
+
+```templ
+package main
+
+import (
+	"context"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+templ chartAreaPending() {
+	{{
+		months := chartMonths(ctx, 8)
+		desc := "Calls answered, August so far"
+		opts := map[string]any{
+			"tooltip": map[string]any{"trigger": "axis"},
+			"grid":    map[string]any{"left": 16, "right": 16, "top": 12, "bottom": 6},
+			"xAxis":   map[string]any{"type": "category", "data": months, "boundaryGap": false, "axisLine": map[string]any{"show": false}},
+			"yAxis":   map[string]any{"type": "value", "splitNumber": 3, "axisLabel": map[string]any{"show": false}},
+			"series": []map[string]any{
+				{
+					"name":      "Answered",
+					"type":      "line",
+					"data":      chartAnswered8,
+					"pending":   1,
+					"smooth":    true,
+					"symbol":    "none",
+					"lineStyle": map[string]any{"width": 2},
+					"areaStyle": map[string]any{},
+				},
+			},
+		}
+	}}
+	@chartCard(
+		"Area with a month that is not over",
+		desc,
+		"The dashed part can still change: August is not over.",
+		ui.ChartProps{
+			ID:      "example-chart",
+			Class:   "h-56",
+			Fill:    "gradient",
+			Label:   desc,
+			Headers: []string{"Month", "Answered"},
+			Rows:    chartRows(months, chartAnswered8),
+			Options: opts,
+		},
+	)
+}
+
+var (
+	chartAnswered6   = []int{420, 510, 468, 590, 640, 702}
+	chartAnswered8   = []int{420, 510, 468, 590, 640, 702, 731, 690}
+	chartMissed6     = []int{96, 142, 118, 71, 88, 52}
+	chartMissedHigh6 = []int{196, 242, 218, 171, 158, 122}
+	chartStaff6      = []int{290, 345, 258, 350, 335, 354}
+	chartAssistant6  = []int{130, 165, 210, 240, 305, 348}
+	chartPartners6   = []int{84, 72, 96, 118, 104, 131}
+	chartVisitors6   = []int{1240, 1810, 1530, 2260, 2410, 2950}
+	chartBarDayCalls = []int{12, 18, 9, 22, 27}
+)
+
+func chartMonths(ctx context.Context, n int) []string {
+	all := []string{
+		"Jan",
+		"Feb",
+		"Mar",
+		"Apr",
+		"May",
+		"Jun",
+		"Jul",
+		"Aug",
+		"Sep",
+		"Oct",
+		"Nov",
+		"Dec",
+	}
+	if n > len(all) {
+		n = len(all)
+	}
+	return all[:n]
+}
+
+func chartRows(labels []string, cols ...[]int) [][]any {
+	rows := make([][]any, len(labels))
+	for i, label := range labels {
+		row := make([]any, 1+len(cols))
+		row[0] = label
+		for j, col := range cols {
+			if i < len(col) {
+				row[1+j] = col[i]
+			}
+		}
+		rows[i] = row
+	}
+	return rows
+}
+
+templ chartCard(title, description, footer string, props ui.ChartProps) {
+	<div id="example" class="w-full max-w-xl p-6">
+		@ui.Card(ui.CardProps{}) {
+			@ui.CardHeader(ui.PartProps{}) {
+				@ui.CardTitle(ui.CardTitleProps{}) {
+					{ title }
+				}
+				@ui.CardDescription(ui.PartProps{}) {
+					{ description }
+				}
+			}
+			@ui.CardContent(ui.PartProps{}) {
+				@ui.Chart(props)
+			}
+			if footer != "" {
+				@ui.CardFooter(ui.PartProps{Class: "text-sm"}) {
+					{ footer }
+				}
+			}
+		}
+	</div>
+}
 ```
 
 ## Eneo lililorundikwa, kwa asilimia
@@ -1301,6 +3075,115 @@ defmodule MyAppWeb.ChartAreaPercent do
 end
 ```
 
+```templ
+package main
+
+import (
+	"context"
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+templ chartAreaPercent() {
+	{{
+		months := chartMonths(ctx, 6)
+		staff := []int{69, 68, 55, 59, 52, 50}
+		assistant := make([]int, len(staff))
+		rows := make([][]any, len(months))
+		for i, s := range staff {
+			assistant[i] = 100 - s
+			rows[i] = []any{months[i], strconv.Itoa(s) + "%", strconv.Itoa(assistant[i]) + "%"}
+		}
+		desc := "Share of the answered calls, by month"
+		opts := map[string]any{
+			"tooltip": map[string]any{"trigger": "axis", "valueKind": "percent"},
+			"grid":    map[string]any{"left": 16, "right": 16, "top": 12, "bottom": 32},
+			"legend":  map[string]any{"bottom": 0},
+			"xAxis":   map[string]any{"type": "category", "data": months, "boundaryGap": false, "axisLine": map[string]any{"show": false}},
+			"yAxis":   map[string]any{"type": "value", "max": 100, "axisLabel": map[string]any{"show": false}},
+			"series": []map[string]any{
+				{
+					"name":      "Staff",
+					"type":      "line",
+					"data":      staff,
+					"stack":     "calls",
+					"smooth":    true,
+					"symbol":    "none",
+					"areaStyle": map[string]any{"opacity": 0.35},
+				},
+				{
+					"name":      "Assistant",
+					"type":      "line",
+					"data":      assistant,
+					"stack":     "calls",
+					"smooth":    true,
+					"symbol":    "none",
+					"areaStyle": map[string]any{"opacity": 0.35},
+				},
+			},
+		}
+	}}
+	@chartCard(
+		"Stacked area, as shares",
+		desc,
+		"The assistant took half of the calls in June.",
+		ui.ChartProps{
+			ID:      "example-chart",
+			Class:   "h-56",
+			Label:   desc,
+			Headers: []string{"Month", "Staff", "Assistant"},
+			Rows:    rows,
+			Options: opts,
+		},
+	)
+}
+
+func chartMonths(ctx context.Context, n int) []string {
+	all := []string{
+		"Jan",
+		"Feb",
+		"Mar",
+		"Apr",
+		"May",
+		"Jun",
+		"Jul",
+		"Aug",
+		"Sep",
+		"Oct",
+		"Nov",
+		"Dec",
+	}
+	if n > len(all) {
+		n = len(all)
+	}
+	return all[:n]
+}
+
+templ chartCard(title, description, footer string, props ui.ChartProps) {
+	<div id="example" class="w-full max-w-xl p-6">
+		@ui.Card(ui.CardProps{}) {
+			@ui.CardHeader(ui.PartProps{}) {
+				@ui.CardTitle(ui.CardTitleProps{}) {
+					{ title }
+				}
+				@ui.CardDescription(ui.PartProps{}) {
+					{ description }
+				}
+			}
+			@ui.CardContent(ui.PartProps{}) {
+				@ui.Chart(props)
+			}
+			if footer != "" {
+				@ui.CardFooter(ui.PartProps{Class: "text-sm"}) {
+					{ footer }
+				}
+			}
+		}
+	</div>
+}
+```
+
 ## Eneo lililorundikwa
 
 ```elixir
@@ -1388,6 +3271,133 @@ defmodule MyAppWeb.ChartAreaStacked do
 end
 ```
 
+```templ
+package main
+
+import (
+	"context"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+templ chartAreaStacked() {
+	{{
+		months := chartMonths(ctx, 6)
+		opts := map[string]any{
+			"tooltip": map[string]any{"trigger": "axis"},
+			"grid":    map[string]any{"left": 16, "right": 16, "top": 12, "bottom": 32},
+			"legend":  map[string]any{"bottom": 0},
+			"xAxis":   map[string]any{"type": "category", "data": months, "boundaryGap": false, "axisLine": map[string]any{"show": false}},
+			"yAxis":   map[string]any{"type": "value", "splitNumber": 3, "axisLabel": map[string]any{"show": false}},
+			"series": []map[string]any{
+				{
+					"name":      "Staff",
+					"type":      "line",
+					"data":      chartStaff6,
+					"stack":     "calls",
+					"smooth":    true,
+					"symbol":    "none",
+					"areaStyle": map[string]any{"opacity": 0.35},
+				},
+				{
+					"name":      "Assistant",
+					"type":      "line",
+					"data":      chartAssistant6,
+					"stack":     "calls",
+					"smooth":    true,
+					"symbol":    "none",
+					"areaStyle": map[string]any{"opacity": 0.35},
+				},
+			},
+		}
+	}}
+	@chartCard(
+		"Stacked area",
+		"Answered calls, by staff and by the assistant",
+		"The assistant took half of the calls in June.",
+		ui.ChartProps{
+			ID:      "example-chart",
+			Class:   "h-56",
+			Label:   "Answered calls, by staff and by the assistant",
+			Headers: []string{"Month", "Staff", "Assistant"},
+			Rows:    chartRows(months, chartStaff6, chartAssistant6),
+			Options: opts,
+		},
+	)
+}
+
+var (
+	chartAnswered6   = []int{420, 510, 468, 590, 640, 702}
+	chartAnswered8   = []int{420, 510, 468, 590, 640, 702, 731, 690}
+	chartMissed6     = []int{96, 142, 118, 71, 88, 52}
+	chartMissedHigh6 = []int{196, 242, 218, 171, 158, 122}
+	chartStaff6      = []int{290, 345, 258, 350, 335, 354}
+	chartAssistant6  = []int{130, 165, 210, 240, 305, 348}
+	chartPartners6   = []int{84, 72, 96, 118, 104, 131}
+	chartVisitors6   = []int{1240, 1810, 1530, 2260, 2410, 2950}
+	chartBarDayCalls = []int{12, 18, 9, 22, 27}
+)
+
+func chartMonths(ctx context.Context, n int) []string {
+	all := []string{
+		"Jan",
+		"Feb",
+		"Mar",
+		"Apr",
+		"May",
+		"Jun",
+		"Jul",
+		"Aug",
+		"Sep",
+		"Oct",
+		"Nov",
+		"Dec",
+	}
+	if n > len(all) {
+		n = len(all)
+	}
+	return all[:n]
+}
+
+func chartRows(labels []string, cols ...[]int) [][]any {
+	rows := make([][]any, len(labels))
+	for i, label := range labels {
+		row := make([]any, 1+len(cols))
+		row[0] = label
+		for j, col := range cols {
+			if i < len(col) {
+				row[1+j] = col[i]
+			}
+		}
+		rows[i] = row
+	}
+	return rows
+}
+
+templ chartCard(title, description, footer string, props ui.ChartProps) {
+	<div id="example" class="w-full max-w-xl p-6">
+		@ui.Card(ui.CardProps{}) {
+			@ui.CardHeader(ui.PartProps{}) {
+				@ui.CardTitle(ui.CardTitleProps{}) {
+					{ title }
+				}
+				@ui.CardDescription(ui.PartProps{}) {
+					{ description }
+				}
+			}
+			@ui.CardContent(ui.PartProps{}) {
+				@ui.Chart(props)
+			}
+			if footer != "" {
+				@ui.CardFooter(ui.PartProps{Class: "text-sm"}) {
+					{ footer }
+				}
+			}
+		}
+	</div>
+}
+```
+
 ## Eneo la ngazi
 
 ```elixir
@@ -1457,4 +3467,121 @@ defmodule MyAppWeb.ChartAreaStep do
     """
   end
 end
+```
+
+```templ
+package main
+
+import (
+	"context"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+templ chartAreaStep() {
+	{{
+		months := chartMonths(ctx, 6)
+		desc := "Calls answered, January to June"
+		opts := map[string]any{
+			"tooltip": map[string]any{"trigger": "axis"},
+			"grid":    map[string]any{"left": 16, "right": 16, "top": 12, "bottom": 0},
+			"xAxis":   map[string]any{"type": "category", "data": months, "boundaryGap": false, "axisLine": map[string]any{"show": false}},
+			"yAxis":   map[string]any{"type": "value", "splitNumber": 3, "axisLabel": map[string]any{"show": false}},
+			"series": []map[string]any{
+				{
+					"name":      "Answered",
+					"type":      "line",
+					"data":      chartAnswered6,
+					"step":      "middle",
+					"symbol":    "none",
+					"areaStyle": map[string]any{"opacity": 0.25},
+				},
+			},
+		}
+	}}
+	@chartCard(
+		"Area in steps",
+		desc,
+		"702 calls in June, 10% more than in May.",
+		ui.ChartProps{
+			ID:      "example-chart",
+			Class:   "h-56",
+			Label:   desc,
+			Headers: []string{"Month", "Answered"},
+			Rows:    chartRows(months, chartAnswered6),
+			Options: opts,
+		},
+	)
+}
+
+var (
+	chartAnswered6   = []int{420, 510, 468, 590, 640, 702}
+	chartAnswered8   = []int{420, 510, 468, 590, 640, 702, 731, 690}
+	chartMissed6     = []int{96, 142, 118, 71, 88, 52}
+	chartMissedHigh6 = []int{196, 242, 218, 171, 158, 122}
+	chartStaff6      = []int{290, 345, 258, 350, 335, 354}
+	chartAssistant6  = []int{130, 165, 210, 240, 305, 348}
+	chartPartners6   = []int{84, 72, 96, 118, 104, 131}
+	chartVisitors6   = []int{1240, 1810, 1530, 2260, 2410, 2950}
+	chartBarDayCalls = []int{12, 18, 9, 22, 27}
+)
+
+func chartMonths(ctx context.Context, n int) []string {
+	all := []string{
+		"Jan",
+		"Feb",
+		"Mar",
+		"Apr",
+		"May",
+		"Jun",
+		"Jul",
+		"Aug",
+		"Sep",
+		"Oct",
+		"Nov",
+		"Dec",
+	}
+	if n > len(all) {
+		n = len(all)
+	}
+	return all[:n]
+}
+
+func chartRows(labels []string, cols ...[]int) [][]any {
+	rows := make([][]any, len(labels))
+	for i, label := range labels {
+		row := make([]any, 1+len(cols))
+		row[0] = label
+		for j, col := range cols {
+			if i < len(col) {
+				row[1+j] = col[i]
+			}
+		}
+		rows[i] = row
+	}
+	return rows
+}
+
+templ chartCard(title, description, footer string, props ui.ChartProps) {
+	<div id="example" class="w-full max-w-xl p-6">
+		@ui.Card(ui.CardProps{}) {
+			@ui.CardHeader(ui.PartProps{}) {
+				@ui.CardTitle(ui.CardTitleProps{}) {
+					{ title }
+				}
+				@ui.CardDescription(ui.PartProps{}) {
+					{ description }
+				}
+			}
+			@ui.CardContent(ui.PartProps{}) {
+				@ui.Chart(props)
+			}
+			if footer != "" {
+				@ui.CardFooter(ui.PartProps{Class: "text-sm"}) {
+					{ footer }
+				}
+			}
+		}
+	</div>
+}
 ```

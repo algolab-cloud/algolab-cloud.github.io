@@ -1,0 +1,36 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ inputGroupButton() {
+	<div id="example" class="grid w-full max-w-sm gap-4">
+		@ui.InputGroup(ui.InputGroupProps{}) {
+			@ui.InputGroupInput(ui.InputGroupInputProps{
+				Control: ui.Control{Name: "link", Value: "https://example.com/r/4821"},
+				Attrs: templ.Attributes{
+					"readonly":   true,
+					"aria-label": "Link to share",
+				},
+			})
+			@ui.InputGroupAddon(ui.InputGroupAddonProps{Align: "inline-end"}) {
+				@ui.InputGroupButton(ui.InputGroupButtonProps{Size: "icon-xs", Label: "Copy link"}) {
+					@ui.Icon(ui.IconProps{Name: "copy"})
+				}
+			}
+		}
+		@ui.InputGroup(ui.InputGroupProps{}) {
+			@ui.InputGroupInput(ui.InputGroupInputProps{
+				Control: ui.Control{Name: "coupon"},
+				Attrs: templ.Attributes{
+					"aria-label":  "Discount code",
+					"placeholder": "Discount code",
+				},
+			})
+			@ui.InputGroupAddon(ui.InputGroupAddonProps{Align: "inline-end"}) {
+				@ui.InputGroupButton(ui.InputGroupButtonProps{Variant: "secondary"}) {
+					Apply
+				}
+			}
+		}
+	</div>
+}

@@ -1,0 +1,18 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ sliderBasic() {
+	<div id="example" class="grid w-full max-w-sm gap-8">
+		@ui.Slider(ui.SliderProps{
+			Control: ui.Control{ID: "example-volume", Name: "volume", Value: "50"},
+			Min:     new(0.0), Max: new(100.0), Step: 1,
+			Attrs: templ.Attributes{"aria-label": "Volume"},
+		})
+		@ui.Slider(ui.SliderProps{
+			Control: ui.Control{ID: "example-steps", Name: "steps", Value: "25"},
+			Min:     new(0.0), Max: new(100.0), Step: 25,
+			Attrs: templ.Attributes{"aria-label": "Brightness, in steps of 25"},
+		})
+	</div>
+}

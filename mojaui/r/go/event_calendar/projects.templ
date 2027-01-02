@@ -1,0 +1,129 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"context"
+	"strconv"
+	"time"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openEventCalendarProjects() Example {
+	return &eventCalendarProjects{date: ecDay(2026, 12, 29)}
+}
+
+func ecDay(y int, m time.Month, d int) time.Time {
+	return time.Date(y, m, d, 0, 0, 0, 0, time.UTC)
+}
+
+type eventCalendarProjects struct {
+	events []ui.EventCalendarEvent
+	date   time.Time
+}
+
+func (p *eventCalendarProjects) handle(e *Event) {
+	if p.events == nil {
+		p.events = ecProjectEvents(e.ctx)
+	}
+	switch e.Name {
+	case "show":
+		p.date = ecParseDateOr(e.get("date"), p.date)
+	case "move":
+		p.events = ui.EventCalendarMove(p.events, e.Form, false)
+	case "add":
+		long := 0
+		label := "Goal"
+		icon := "star"
+		if e.get("days") == "3" {
+			long = 2
+			label = "New project"
+			icon = "globe"
+		}
+		start := ecDay(2026, 12, 29)
+		p.date = start
+		p.events = append(p.events, ui.EventCalendarEvent{
+			Value:    "new-" + strconv.Itoa(len(p.events)),
+			Label:    label,
+			Category: "plan",
+			Icon:     icon,
+			Start:    start,
+			End:      start.AddDate(0, 0, long),
+			AllDay:   true,
+		})
+	}
+}
+
+func (p *eventCalendarProjects) view() templ.Component { return eventCalendarProjectsView(p) }
+
+func ecDT(y int, m time.Month, d, hh, mm int) time.Time {
+	return time.Date(y, m, d, hh, mm, 0, 0, time.UTC)
+}
+
+func ecParseDateOr(s string, fallback time.Time) time.Time {
+	if len(s) >= 10 {
+		if t, err := time.Parse("2006-01-02", s[:10]); err == nil {
+			return t
+		}
+	}
+	return fallback
+}
+
+func ecProjectEvents(ctx context.Context) []ui.EventCalendarEvent {
+	return []ui.EventCalendarEvent{
+		{Value: "welcome", Label: "Welcome new members", Category: "plan", Icon: "globe", Start: ecDay(2026, 12, 26), End: ecDay(2026, 12, 28), AllDay: true},
+		{Value: "drawings", Label: "Drawings for the shop", Category: "design", Icon: "palette", Start: ecDay(2026, 12, 29), End: ecDay(2026, 12, 31), AllDay: true},
+		{Value: "pump", Label: "New water pump", Category: "build", Icon: "file-code", Start: ecDay(2026, 12, 30), End: ecDay(2027, 1, 2), AllDay: true},
+		{Value: "radio", Label: "On the radio", Category: "tell", Icon: "bell", Start: ecDay(2026, 12, 31), End: ecDay(2027, 1, 1), AllDay: true},
+		{Value: "sign", Label: "A new sign", Category: "design", Icon: "palette", Start: ecDay(2027, 1, 5), End: ecDay(2027, 1, 6), AllDay: true},
+		{Value: "market", Label: "Market week", Category: "tell", Icon: "bell", Start: ecDay(2027, 1, 6), End: ecDay(2027, 1, 9), AllDay: true},
+	}
+}
+
+templ eventCalendarProjectsActions() {
+	@ui.Button(ui.ButtonProps{
+		Size:    "sm",
+		Variant: "outline",
+		Attrs:   moja.Attrs(moja.OnClick(moja.Post("add")), templ.Attributes{"phx-value-days": "1"}),
+	}) {
+		@ui.Icon(ui.IconProps{Name: "star"})
+		{ " " + "Goal" }
+	}
+	@ui.Button(ui.ButtonProps{
+		Size:  "sm",
+		Attrs: moja.Attrs(moja.OnClick(moja.Post("add")), templ.Attributes{"phx-value-days": "3"}),
+	}) {
+		@ui.Icon(ui.IconProps{Name: "plus"})
+		{ " " + "New project" }
+	}
+}
+
+templ eventCalendarProjectsView(p *eventCalendarProjects) {
+	{{
+		if p.events == nil {
+			p.events = ecProjectEvents(ctx)
+		}
+	}}
+	<div id="example" class="w-full">
+		@ui.EventCalendar(ui.EventCalendarProps{
+			ID:     "diary-projects",
+			Label:  "Projects",
+			Events: p.events,
+			Categories: []ui.EventCalendarCategory{
+				{Value: "design", Label: "Design", Tone: "chart-5"},
+				{Value: "build", Label: "Building work", Tone: "chart-1"},
+				{Value: "tell", Label: "Telling people", Tone: "chart-2"},
+				{Value: "plan", Label: "Planning", Tone: "chart-3"},
+			},
+			Date:         p.date,
+			Views:        []string{"month"},
+			WeekStartsOn: new(1),
+			Now:          ecDT(2026, 12, 29, 7, 42),
+			OnNavigate:   moja.Post("show"),
+			OnMove:       moja.Post("move"),
+			Actions:      eventCalendarProjectsActions(),
+		})
+	</div>
+}

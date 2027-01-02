@@ -1,0 +1,183 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"context"
+	"fmt"
+	"net/url"
+	"slices"
+	"time"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openEventCalendarRepeating() Example {
+	return &eventCalendarRepeating{date: ecDay(2027, 3, 10), shown: "month"}
+}
+
+func ecDay(y int, m time.Month, d int) time.Time {
+	return time.Date(y, m, d, 0, 0, 0, 0, time.UTC)
+}
+
+type eventCalendarRepeating struct {
+	events []ui.EventCalendarEvent
+	date   time.Time
+	shown  string
+	asked  url.Values
+}
+
+func (r *eventCalendarRepeating) handle(e *Event) {
+	if r.events == nil {
+		r.events = ecRepeatingEvents(e.ctx)
+	}
+	switch e.Name {
+	case "show":
+		r.date = ecParseDateOr(e.get("date"), r.date)
+		if v := e.get("view"); v != "" {
+			r.shown = v
+		}
+	case "move":
+		if e.get("repeat_day") != "" {
+			cp := url.Values{}
+			for k, v := range e.Form {
+				cp[k] = slices.Clone(v)
+			}
+			r.asked = cp
+		} else {
+			r.events = ui.EventCalendarMove(r.events, e.Form, false)
+		}
+	case "answer":
+		if r.asked != nil {
+			which := e.get("which")
+			asked := r.asked
+			r.asked = nil
+			if which == "one" || which == "all" {
+				r.events = ui.EventCalendarMove(r.events, asked, which == "all")
+			}
+		}
+	}
+}
+
+func (r *eventCalendarRepeating) askedName() string {
+	item := r.asked.Get("item")
+	for _, ev := range r.events {
+		if ev.Value == item {
+			return ev.Label
+		}
+	}
+	return ""
+}
+
+func (r *eventCalendarRepeating) view() templ.Component { return eventCalendarRepeatingView(r) }
+
+func ecDT(y int, m time.Month, d, hh, mm int) time.Time {
+	return time.Date(y, m, d, hh, mm, 0, 0, time.UTC)
+}
+
+func ecParseDateOr(s string, fallback time.Time) time.Time {
+	if len(s) >= 10 {
+		if t, err := time.Parse("2006-01-02", s[:10]); err == nil {
+			return t
+		}
+	}
+	return fallback
+}
+
+func ecRepeatingEvents(ctx context.Context) []ui.EventCalendarEvent {
+	wed := time.Wednesday
+	return []ui.EventCalendarEvent{
+		{
+			Value: "standup", Label: "Morning meeting", Tone: "chart-1",
+			Start: ecDT(2027, 1, 4, 8, 30), End: ecDT(2027, 1, 4, 9, 0),
+			Repeat: &moja.RepeatRule[ui.EventCalendarEvent]{
+				Every:    "week",
+				Weekdays: []time.Weekday{time.Monday, time.Thursday},
+				Except:   []time.Time{ecDay(2027, 3, 18)},
+			},
+		},
+		{
+			Value: "training", Label: "Training", Tone: "chart-3",
+			Start: ecDT(2027, 1, 13, 14, 0), End: ecDT(2027, 1, 13, 16, 0),
+			Repeat: &moja.RepeatRule[ui.EventCalendarEvent]{
+				Every:   "month",
+				Nth:     new(2),
+				Weekday: &wed,
+				Changed: map[time.Time]moja.RepeatChange[ui.EventCalendarEvent]{
+					ecDay(2027, 3, 10): {Start: ecDT(2027, 3, 10, 15, 0), End: ecDT(2027, 3, 10, 17, 0)},
+				},
+			},
+		},
+		{
+			Value: "pay", Label: "Pay day", Tone: "success",
+			Start: ecDay(2027, 1, 31), AllDay: true,
+			Repeat: &moja.RepeatRule[ui.EventCalendarEvent]{
+				Every: "month",
+				Day:   31,
+				Short: "last",
+			},
+		},
+		{
+			Value: "delivery", Label: "Seed delivery", Tone: "chart-2",
+			Start: ecDT(2027, 3, 23, 7, 0), End: ecDT(2027, 3, 23, 8, 0),
+		},
+	}
+}
+
+templ eventCalendarRepeatingView(r *eventCalendarRepeating) {
+	{{
+		if r.events == nil {
+			r.events = ecRepeatingEvents(ctx)
+		}
+	}}
+	<div id="example" class="flex w-full flex-col gap-3">
+		@ui.EventCalendar(ui.EventCalendarProps{
+			ID:           "diary-repeating",
+			Label:        "Diary",
+			Events:       r.events,
+			Date:         r.date,
+			View:         r.shown,
+			Now:          ecDT(2027, 3, 10, 10, 20),
+			WeekStartsOn: new(1),
+			OnNavigate:   moja.Post("show"),
+			OnMove:       moja.Post("move"),
+		})
+		if r.asked != nil {
+			<div
+				id="diary-ask"
+				role="group"
+				aria-labelledby="diary-ask-title"
+				class="flex flex-wrap items-center gap-2 rounded-lg border bg-card p-3 text-sm"
+			>
+				<p id="diary-ask-title" class="me-auto">
+					{ fmt.Sprintf("%v repeats. What do you want to move?", r.askedName()) }
+				</p>
+				@ui.Button(ui.ButtonProps{
+					ID: "diary-ask-one",
+					Attrs: moja.Attrs(
+						moja.OnClick(moja.Post("answer")),
+						moja.On("mounted", moja.Focus("")),
+						templ.Attributes{"phx-value-which": "one"},
+					),
+				}) {
+					Only this one
+				}
+				@ui.Button(ui.ButtonProps{
+					ID:      "diary-ask-all",
+					Variant: "outline",
+					Attrs:   moja.Attrs(moja.OnClick(moja.Post("answer")), templ.Attributes{"phx-value-which": "all"}),
+				}) {
+					All of them
+				}
+				@ui.Button(ui.ButtonProps{
+					ID:      "diary-ask-none",
+					Variant: "ghost",
+					Attrs:   moja.Attrs(moja.OnClick(moja.Post("answer")), templ.Attributes{"phx-value-which": "none"}),
+				}) {
+					Cancel
+				}
+			</div>
+		}
+	</div>
+}

@@ -1,0 +1,130 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"fmt"
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openDataTableQueue() Example {
+	return &dataTableQueue{
+		table: moja.NewTableQuery(moja.TableQueryOptions{
+			SortBy:     "left",
+			SortKeys:   []string{"subject", "left"},
+			FilterKeys: []string{"subject", "priority"},
+		}),
+	}
+}
+
+type dataTableQueue struct {
+	count int
+	table moja.TableQuery
+}
+
+func (q *dataTableQueue) tick(n int) { q.count = n }
+
+func (q *dataTableQueue) handle(e *Event) {
+	switch e.Name {
+	case "sort":
+		q.table = q.table.Sort(e.Form)
+	case "filter":
+		q.table = q.table.Filter(e.Form)
+	case "view":
+		q.table = q.table.View(e.Form)
+	}
+}
+
+templ (q *dataTableQueue) view() {
+	{{
+		reqs := []dataTableQueueReq{
+			{id: 31, subject: "The invoice shows the wrong month", from: "Amina Juma", priority: "high", left: 254 - q.count},
+			{id: 28, subject: "A parcel did not arrive", from: "Baraka Mushi", priority: "high", left: -340 - q.count},
+			{id: 35, subject: "How do I add a second branch?", from: "Neema Kileo", priority: "low", left: 13_500 - q.count},
+			{id: 33, subject: "The app closes when I print", from: "Juma Salim", priority: "normal", left: 2_780 - q.count},
+			{id: 30, subject: "Change the name on my account", from: "Eshe Omari", priority: "normal", left: 5_460 - q.count},
+		}
+		priorities := []ui.SelectOption{
+			{Label: "High", Value: "high"},
+			{Label: "Normal", Value: "normal"},
+			{Label: "Low priority", Value: "low"},
+		}
+		priorityName := func(p string) string {
+			for _, o := range priorities {
+				if o.Value == p {
+					return o.Label
+				}
+			}
+			return p
+		}
+		tq := q.table
+	}}
+	<div id="example" class="w-full p-6">
+		@ui.DataTable(ui.DataTableProps[dataTableQueueReq]{
+			ID:       "queue",
+			Label:    "Requests",
+			Rows:     reqs,
+			Query:    &tq,
+			RowKey:   func(r dataTableQueueReq) string { return strconv.Itoa(r.id) },
+			Variant:  "frame",
+			OnSort:   moja.Post("sort"),
+			OnFilter: moja.Post("filter"),
+			OnView:   moja.Post("view"),
+			Toolbar:  dataTableHeading("Requests"),
+			Columns: []ui.DataTableCol[dataTableQueueReq]{
+				{Label: "Subject", SortKey: "subject", FilterText: true, Always: true, Field: func(r dataTableQueueReq) any { return r.subject }, Class: "font-medium", Cell: func(r dataTableQueueReq) templ.Component { return dataTableText(r.subject) }},
+				{Label: "From", Key: "from", Cell: func(r dataTableQueueReq) templ.Component { return dataTableText(r.from) }},
+				{Label: "Priority", Key: "priority", FilterOptions: priorities, Field: func(r dataTableQueueReq) any { return r.priority }, Cell: func(r dataTableQueueReq) templ.Component {
+					return dataTablePriorityBadge(r.priority, priorityName(r.priority))
+				}},
+				{Label: "Time left", SortKey: "left", Field: func(r dataTableQueueReq) any { return r.left }, Align: "end", Cell: func(r dataTableQueueReq) templ.Component { return dataTableTimeLeft(r.left) }},
+			},
+			Empty: &ui.DataTableEmpty{Title: "No request matches"},
+		})
+	</div>
+}
+
+templ dataTableText(s string) {
+	{ s }
+}
+
+templ dataTableHeading(title string) {
+	<h3 class="text-sm font-medium">{ title }</h3>
+}
+
+type dataTableQueueReq struct {
+	id       int
+	subject  string
+	from     string
+	priority string
+	left     int
+}
+
+func dataTableClock(seconds int) string {
+	return fmt.Sprintf("%02d:%02d:%02d", seconds/3600, (seconds%3600)/60, seconds%60)
+}
+
+templ dataTableTimeLeft(seconds int) {
+	<span class={ "tabular-nums", templ.KV("font-medium text-destructive", seconds < 0), templ.KV("font-medium text-warning", seconds >= 0 && seconds <= 900) }>
+		if seconds < 0 {
+			{ fmt.Sprintf("%v late", dataTableClock(-seconds)) }
+		} else {
+			{ dataTableClock(seconds) }
+		}
+	</span>
+}
+
+templ dataTablePriorityBadge(priority, label string) {
+	if priority == "high" {
+		@ui.Badge(ui.BadgeProps{Variant: "destructive-soft"}) {
+			{ label }
+		}
+	} else {
+		@ui.Badge(ui.BadgeProps{Variant: "secondary"}) {
+			{ label }
+		}
+	}
+}

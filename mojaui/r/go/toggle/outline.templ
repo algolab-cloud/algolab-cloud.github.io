@@ -1,0 +1,18 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ toggleOutline() {
+	<div id="example" class="flex items-center gap-2 p-6">
+		@ui.Toggle(ui.ToggleProps{ID: "toggle-outline-italic", Variant: "outline", Label: "Italic"}) {
+			@ui.Icon(ui.IconProps{Name: "italic"})
+		}
+		@ui.Toggle(ui.ToggleProps{ID: "toggle-outline-bold", Variant: "outline", Label: "Bold", Pressed: true}) {
+			@ui.Icon(ui.IconProps{Name: "bold"})
+		}
+		@ui.Toggle(ui.ToggleProps{ID: "toggle-outline-text", Variant: "outline"}) {
+			@ui.Icon(ui.IconProps{Name: "underline"})
+			Underline
+		}
+	</div>
+}

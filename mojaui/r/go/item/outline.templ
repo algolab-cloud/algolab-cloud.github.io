@@ -1,0 +1,48 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ itemOutline() {
+	<div id="example" class="flex w-full max-w-lg flex-col gap-4 p-6">
+		@ui.Item(ui.ItemProps{Variant: "outline"}) {
+			@ui.ItemContent(ui.PartProps{}) {
+				@ui.ItemTitle(ui.PartProps{}) {
+					Outline
+				}
+				@ui.ItemDescription(ui.PartProps{}) {
+					A border, no fill.
+				}
+			}
+			@ui.ItemActions(ui.PartProps{}) {
+				@ui.Button(ui.ButtonProps{Size: "sm"}) {
+					Open
+				}
+			}
+		}
+		@ui.Item(ui.ItemProps{Variant: "muted"}) {
+			@ui.ItemContent(ui.PartProps{}) {
+				@ui.ItemTitle(ui.PartProps{}) {
+					Muted
+				}
+				@ui.ItemDescription(ui.PartProps{}) {
+					A soft fill.
+				}
+			}
+			@ui.ItemActions(ui.PartProps{}) {
+				@ui.Button(ui.ButtonProps{Size: "sm", Variant: "outline"}) {
+					Open
+				}
+			}
+		}
+		@ui.Item(ui.ItemProps{Variant: "outline", Size: "sm"}) {
+			@ui.ItemMedia(ui.ItemMediaProps{}) {
+				@ui.Icon(ui.IconProps{Name: "circle-check", Class: "text-success"})
+			}
+			@ui.ItemContent(ui.PartProps{}) {
+				@ui.ItemTitle(ui.PartProps{}) {
+					Small, with an icon
+				}
+			}
+		}
+	</div>
+}

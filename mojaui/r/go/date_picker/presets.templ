@@ -1,0 +1,43 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openDatePickerPresets() Example { return &datePickerPresets{} }
+
+type datePickerPresets struct {
+	value string
+}
+
+func (d *datePickerPresets) handle(e *Event) {
+	if e.Name == "changed" {
+		d.value = e.get("value")
+	}
+}
+
+templ (d *datePickerPresets) view() {
+	{{ today := moja.Now(ctx) }}
+	<div id="example" class="flex flex-col items-start gap-4 p-6">
+		@ui.DatePicker(ui.DatePickerProps{
+			Control:   ui.Control{ID: "date-picker-presets", Name: "due", Value: d.value},
+			Label:     "Due date",
+			ShowToday: true,
+			OnChange:  moja.Post("changed"),
+			Class:     "w-[240px]",
+			Presets: []ui.DatePickerPreset{
+				{Value: today.AddDate(0, 0, 1).Format("2006-01-02"), Content: datePickerText("Tomorrow")},
+				{Value: today.AddDate(0, 0, 3).Format("2006-01-02"), Content: datePickerText("In 3 days")},
+				{Value: today.AddDate(0, 0, 7).Format("2006-01-02"), Content: datePickerText("In a week")},
+			},
+		})
+		<span id="date-picker-presets-value" class="sr-only">{ d.value }</span>
+	</div>
+}
+
+templ datePickerText(s string) {
+	{ s }
+}

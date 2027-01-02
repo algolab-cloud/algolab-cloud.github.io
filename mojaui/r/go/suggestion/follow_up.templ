@@ -1,0 +1,56 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"fmt"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openSuggestionFollowUp() Example { return &suggestionFollowUp{} }
+
+type suggestionFollowUp struct {
+	sent string
+}
+
+func (s *suggestionFollowUp) handle(e *Event) {
+	if e.Name == "ask" {
+		s.sent = e.get("prompt")
+	}
+}
+
+templ (s *suggestionFollowUp) view() {
+	{{
+		questions := []string{
+			"And compared with last year?",
+			"Which day was the best?",
+			"Put it in a table",
+		}
+	}}
+	<div id="example" class="grid w-full max-w-md gap-4 text-sm">
+		<p class="leading-relaxed">
+			The market stall sold 312 baskets in May, more than in any month before.
+		</p>
+		<ul aria-label="Ask next" class="divide-y border-y">
+			for _, text := range questions {
+				<li>
+					@ui.Button(ui.ButtonProps{
+						Variant: "ghost",
+						Class:   "w-full justify-between rounded-none px-1 font-normal",
+						Attrs:   moja.Attrs(moja.OnClick(moja.Post("ask")), templ.Attributes{"phx-value-prompt": text}),
+					}) {
+						{ text }
+						@ui.Icon(ui.IconProps{Name: "arrow-up", Class: "text-muted-foreground"})
+					}
+				</li>
+			}
+		</ul>
+		<p role="status" class="min-h-5 text-muted-foreground">
+			if s.sent != "" {
+				{ fmt.Sprintf("Sent: %v", s.sent) }
+			}
+		</p>
+	</div>
+}

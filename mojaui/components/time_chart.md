@@ -43,10 +43,60 @@ defmodule MyAppWeb.TimeChartCallsByHour do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ timeChartCallsByHour() {
+	<div id="example" class="w-full max-w-3xl p-6">
+		@ui.TimeChart(ui.TimeChartProps{
+			ID:     "example-chart",
+			Title:  "Today's calls by hour",
+			XLabel: "Hour",
+			Every:  2,
+			Note:   "Calls",
+			Series: []ui.TimeChartSeries{
+				{Name: "Staff", Color: "chart-1"},
+				{Name: "AI", Color: "chart-3"},
+				{Name: "Missed", Color: "destructive", Hatch: true},
+			},
+			Data: []ui.TimeChartColumn{
+				{Label: "08", Values: timeChartNums(2, 1, 0)},
+				{Label: "09", Values: timeChartNums(5, 3, 1)},
+				{Label: "10", Values: timeChartNums(7, 5, 2)},
+				{Label: "11", Values: timeChartNums(6, 6, 1)},
+				{Label: "12", Values: timeChartNums(4, 4, 3)},
+				{Label: "13", Values: timeChartNums(3, 5, 2)},
+				{Label: "14", Values: timeChartNums(6, 7, 1)},
+				{Label: "15", Values: timeChartNums(8, 6, 0)},
+				{Label: "16", Values: timeChartNums(5, 4, 1)},
+				{Label: "17", Values: timeChartNums(2, 3, 0)},
+			},
+			Cap: &ui.TimeChartCap{Value: 16, Label: "16 channels"},
+		})
+	</div>
+}
+
+func timeChartNums(vals ...float64) []*float64 {
+	out := make([]*float64, len(vals))
+	for i, v := range vals {
+		out[i] = new(v)
+	}
+	return out
+}
+```
+
 ## Installation
 
 ```bash
 mix moja_ui.add time_chart
+```
+
+Go:
+
+```bash
+go get github.com/algolab-cloud/mojaui/go@main
 ```
 
 ## Usage
@@ -105,6 +155,44 @@ defmodule MyAppWeb.TimeChartSingleSeries do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ timeChartSingleSeries() {
+	<div id="example" class="w-full max-w-xl p-6">
+		@ui.TimeChart(ui.TimeChartProps{
+			ID:     "example-chart",
+			Framed: true,
+			Height: 140,
+			Title:  "New customers this week",
+			XLabel: "Day",
+			Series: []ui.TimeChartSeries{
+				{Name: "Customers", Color: "chart-1"},
+			},
+			Data: []ui.TimeChartColumn{
+				{Label: "Mon", Values: timeChartNums(12)},
+				{Label: "Tue", Values: timeChartNums(18)},
+				{Label: "Wed", Values: timeChartNums(9)},
+				{Label: "Thu", Values: timeChartNums(22)},
+				{Label: "Fri", Values: timeChartNums(27)},
+				{Label: "Sat", Values: timeChartNums(14)},
+				{Label: "Sun", Values: timeChartNums(6)},
+			},
+		})
+	</div>
+}
+
+func timeChartNums(vals ...float64) []*float64 {
+	out := make([]*float64, len(vals))
+	for i, v := range vals {
+		out[i] = new(v)
+	}
+	return out
+}
+```
+
 ### Quiet days
 
 Days with nothing keep their place, so the axis stays honest.
@@ -134,6 +222,48 @@ defmodule MyAppWeb.TimeChartEmptyDays do
     """
   end
 end
+```
+
+```templ
+package main
+
+import (
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+templ timeChartEmptyDays() {
+	<div id="example" class="w-full max-w-xl">
+		@ui.TimeChart(ui.TimeChartProps{
+			ID:     "example-chart",
+			Title:  "Orders in two weeks",
+			XLabel: "Day",
+			Every:  2,
+			Series: []ui.TimeChartSeries{
+				{Name: "Orders", Color: "chart-2"},
+			},
+			Data: timeChartEmptyDaysData(),
+		})
+	</div>
+}
+
+func timeChartNums(vals ...float64) []*float64 {
+	out := make([]*float64, len(vals))
+	for i, v := range vals {
+		out[i] = new(v)
+	}
+	return out
+}
+
+func timeChartEmptyDaysData() []ui.TimeChartColumn {
+	counts := []float64{4, 7, 3, 0, 0, 9, 6, 8, 5, 0, 0, 11, 7, 4}
+	out := make([]ui.TimeChartColumn, len(counts))
+	for i, n := range counts {
+		out[i] = ui.TimeChartColumn{Label: strconv.Itoa(i + 1), Values: timeChartNums(n)}
+	}
+	return out
+}
 ```
 
 ### A panel on hover
@@ -184,6 +314,66 @@ defmodule MyAppWeb.TimeChartHover do
 end
 ```
 
+```templ
+package main
+
+import (
+	"fmt"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+templ timeChartHover() {
+	<div id="example" class="w-full max-w-xl p-6">
+		@ui.TimeChart(ui.TimeChartProps{
+			ID:      "example-chart",
+			Animate: true,
+			Values:  "hover",
+			Hover:   "dim",
+			Title:   "Today's calls by hour",
+			XLabel:  "Hour",
+			Every:   2,
+			Series: []ui.TimeChartSeries{
+				{Name: "Staff", Color: "chart-1"},
+				{Name: "Missed", Color: "chart-2", Hatch: true},
+			},
+			Data: timeChartHoverData(),
+		})
+	</div>
+}
+
+func timeChartNums(vals ...float64) []*float64 {
+	out := make([]*float64, len(vals))
+	for i, v := range vals {
+		out[i] = new(v)
+	}
+	return out
+}
+
+func timeChartHoverData() []ui.TimeChartColumn {
+	rows := [][3]int{
+		{2, 1, 8},
+		{5, 0, 9},
+		{9, 2, 10},
+		{12, 3, 11},
+		{7, 1, 12},
+		{4, 0, 13},
+		{8, 2, 14},
+		{11, 1, 15},
+		{6, 1, 16},
+		{3, 0, 17},
+	}
+	out := make([]ui.TimeChartColumn, len(rows))
+	for i, r := range rows {
+		out[i] = ui.TimeChartColumn{
+			Label:  fmt.Sprintf("%02d", r[2]),
+			Values: timeChartNums(float64(r[0]), float64(r[1])),
+		}
+	}
+	return out
+}
+```
+
 ### A total on every column
 
 For a chart with few columns, the total stands on each.
@@ -220,6 +410,45 @@ defmodule MyAppWeb.TimeChartTotals do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ timeChartTotals() {
+	<div id="example" class="w-full max-w-md p-6">
+		@ui.TimeChart(ui.TimeChartProps{
+			ID:      "example-chart",
+			Animate: true,
+			Framed:  true,
+			Values:  "totals",
+			Height:  150,
+			Max:     new(32.0),
+			Title:   "New customers this week",
+			XLabel:  "Day",
+			Series: []ui.TimeChartSeries{
+				{Name: "Customers", Color: "chart-3"},
+			},
+			Data: []ui.TimeChartColumn{
+				{Label: "Mon", Values: timeChartNums(12)},
+				{Label: "Tue", Values: timeChartNums(18)},
+				{Label: "Wed", Values: timeChartNums(9)},
+				{Label: "Thu", Values: timeChartNums(22)},
+				{Label: "Fri", Values: timeChartNums(27)},
+			},
+		})
+	</div>
+}
+
+func timeChartNums(vals ...float64) []*float64 {
+	out := make([]*float64, len(vals))
+	for i, v := range vals {
+		out[i] = new(v)
+	}
+	return out
+}
 ```
 
 ## About
@@ -289,6 +518,62 @@ readers, with `title` as its caption. Visible text comes from the caller
 | `hover` | `"none" \| "dim"` | `"none"` | `dim`: the other columns step back while the pointer is on one. |
 | `class` | `any` | `nil` |  |
 | `rest` | `global` | `—` |  |
+
+## API Reference (Go)
+
+### `ui.TimeChart`
+
+`TimeChart(p TimeChartProps)`
+
+TimeChart renders a stacked-column chart over time in HTML with a hidden accessible table carrying the same numbers.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `ID` | `string` | The id of the element. |
+| `Title` | `string` | Title is the heading and the caption of the hidden accessible table. |
+| `TitleTag` | `string` | TitleTag is the heading level: h2, h3 (default) or h4. |
+| `Series` | `[]TimeChartSeries` |  |
+| `Data` | `[]TimeChartColumn` |  |
+| `XLabel` | `string` | XLabel names the first column of the hidden table. Required. |
+| `Max` | `*float64` | Max raises the y axis to at least this value. |
+| `Cap` | `*TimeChartCap` | Cap draws a dashed limit line with its label. |
+| `Every` | `int` | Every shows every n-th x label (default 1). |
+| `Height` | `int` | Height is the plot height in pixels (default 170). |
+| `Note` | `string` | Note is text beside the heading, such as the unit. |
+| `Framed` | `bool` | Framed draws a border around the chart. |
+| `Values` | `string` | Values controls how column numbers are read: title (default), hover or totals. |
+| `Animate` | `bool` | Animate grows the columns from the axis when the chart first shows. |
+| `Hover` | `string` | none (default) or dim. |
+| `Class` | `string` | More classes. They win over its own. |
+| `Attrs` | `templ.Attributes` | More attributes of the element, such as `hx-get`. |
+
+### `ui.TimeChartSeries`
+
+TimeChartSeries is one stacked series of a TimeChart.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `Name` | `string` |  |
+| `Color` | `string` | chart-1 (default), chart-2, chart-3, chart-4, chart-5, primary, success or destructive. |
+| `Hatch` | `bool` | Hatch draws the series with diagonal stripes instead of a solid fill. |
+
+### `ui.TimeChartColumn`
+
+TimeChartColumn is one column along the horizontal axis of a TimeChart.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `Label` | `string` |  |
+| `Values` | `[]*float64` | Values holds one number per series; nil is missing and renders as a dash. |
+
+### `ui.TimeChartCap`
+
+TimeChartCap is the dashed limit line drawn across a TimeChart.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `Value` | `float64` |  |
+| `Label` | `string` |  |
 
 ## Keyboard
 

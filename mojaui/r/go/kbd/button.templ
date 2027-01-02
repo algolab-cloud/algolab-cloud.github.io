@@ -1,0 +1,20 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ kbdButton() {
+	<div id="example" class="flex gap-2">
+		@ui.Button(ui.ButtonProps{Variant: "outline"}) {
+			Accept
+			@ui.Kbd(ui.KbdProps{}) {
+				Enter
+			}
+		}
+		@ui.Button(ui.ButtonProps{Variant: "outline"}) {
+			Cancel
+			@ui.Kbd(ui.KbdProps{}) {
+				Esc
+			}
+		}
+	</div>
+}

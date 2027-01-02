@@ -1,0 +1,100 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openDrawerNested() Example { return &drawerNested{name: "Amani"} }
+
+type drawerNested struct {
+	count int
+	name  string
+}
+
+func (d *drawerNested) tick(n int) { d.count = n }
+
+func (d *drawerNested) handle(e *Event) {
+	if e.Name == "rename" {
+		d.name = e.get("name")
+	}
+}
+
+templ (d *drawerNested) view() {
+	{{ nameField := ui.FieldProps{ID: "drawer-inner-name", Name: "name", Value: d.name, Label: "Name"} }}
+	<div id="example" data-tick={ strconv.Itoa(d.count) } class="p-6">
+		@ui.Drawer(ui.DrawerProps{ID: "drawer-outer"}) {
+			@ui.DrawerTrigger(ui.DrawerTriggerProps{For: "drawer-outer", Variant: "outline"}) {
+				Account
+			}
+			@ui.DrawerContent(ui.DrawerContentProps{For: "drawer-outer"}) {
+				<div class="mx-auto w-full max-w-sm">
+					@ui.DrawerHeader(ui.PartProps{}) {
+						@ui.DrawerTitle(ui.DrawerPartProps{For: "drawer-outer"}) {
+							Account
+						}
+						@ui.DrawerDescription(ui.DrawerPartProps{For: "drawer-outer"}) {
+							How others see you.
+						}
+					}
+					<dl class="grid gap-3 p-4 text-sm">
+						<div class="flex justify-between gap-4">
+							<dt class="text-muted-foreground">Name</dt>
+							<dd id="drawer-outer-name">{ d.name }</dd>
+						</div>
+						<div class="flex justify-between gap-4">
+							<dt class="text-muted-foreground">Email</dt>
+							<dd>amani@example.com</dd>
+						</div>
+						<div class="flex justify-between gap-4">
+							<dt class="text-muted-foreground">Language</dt>
+							<dd>Kiswahili</dd>
+						</div>
+					</dl>
+					@ui.DrawerFooter(ui.PartProps{}) {
+						@ui.Drawer(ui.DrawerProps{ID: "drawer-inner"}) {
+							@ui.DrawerTrigger(ui.DrawerTriggerProps{For: "drawer-inner"}) {
+								Change the name
+							}
+							@ui.DrawerContent(ui.DrawerContentProps{For: "drawer-inner"}) {
+								<div class="mx-auto w-full max-w-sm">
+									@ui.DrawerHeader(ui.PartProps{}) {
+										@ui.DrawerTitle(ui.DrawerPartProps{For: "drawer-inner"}) {
+											Change the name
+										}
+									}
+									<form
+										id="drawer-inner-form"
+										class="p-4"
+										{ moja.On("change", moja.Post("rename"))... }
+										{ moja.On("submit", moja.Post("rename"))... }
+									>
+										@ui.Field(nameField) {
+											@ui.Input(ui.InputProps{Control: nameField.Control(), Attrs: templ.Attributes{"autocomplete": "off"}})
+										}
+									</form>
+									@ui.DrawerFooter(ui.PartProps{}) {
+										@ui.DrawerClose(ui.DrawerPartProps{For: "drawer-inner"}) {
+											@ui.Button(ui.ButtonProps{Class: "w-full"}) {
+												Close
+											}
+										}
+									}
+								</div>
+							}
+						}
+						@ui.DrawerClose(ui.DrawerPartProps{For: "drawer-outer"}) {
+							@ui.Button(ui.ButtonProps{Variant: "outline", Class: "w-full"}) {
+								Close
+							}
+						}
+					}
+				</div>
+			}
+		}
+	</div>
+}

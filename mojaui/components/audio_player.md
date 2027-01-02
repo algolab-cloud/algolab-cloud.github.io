@@ -47,10 +47,88 @@ defmodule MyAppWeb.AudioPlayerBasic do
 end
 ```
 
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"encoding/base64"
+	"encoding/binary"
+	"math"
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openAudioPlayerBasic() Example {
+	return &audioPlayerBasic{src: audioPlayerTune(12)}
+}
+
+func audioPlayerTune(seconds int) string {
+	const rate = 8000
+	notes := [4]float64{392, 440, 523, 440}
+	half := rate / 2
+	samples := make([]byte, rate*seconds)
+	for n := range samples {
+		note := notes[(n/half)%4]
+		fade := 1 - float64(n%half)/float64(half)
+		samples[n] = byte(math.Round(128 + 40*fade*math.Sin(2*math.Pi*note*float64(n)/rate)))
+	}
+	return audioPlayerWAV(rate, samples)
+}
+
+type audioPlayerBasic struct {
+	count int
+	src   string
+}
+
+func (a *audioPlayerBasic) tick(n int) { a.count = n }
+
+func (a *audioPlayerBasic) view() templ.Component { return audioPlayerBasicView(a) }
+
+func audioPlayerWAV(rate int, samples []byte) string {
+	buf := make([]byte, 44+len(samples))
+	copy(buf[0:4], "RIFF")
+	binary.LittleEndian.PutUint32(buf[4:8], uint32(len(samples)+36))
+	copy(buf[8:16], "WAVEfmt ")
+	binary.LittleEndian.PutUint32(buf[16:20], 16)
+	binary.LittleEndian.PutUint16(buf[20:22], 1)
+	binary.LittleEndian.PutUint16(buf[22:24], 1)
+	binary.LittleEndian.PutUint32(buf[24:28], uint32(rate))
+	binary.LittleEndian.PutUint32(buf[28:32], uint32(rate))
+	binary.LittleEndian.PutUint16(buf[32:34], 1)
+	binary.LittleEndian.PutUint16(buf[34:36], 8)
+	copy(buf[36:40], "data")
+	binary.LittleEndian.PutUint32(buf[40:44], uint32(len(samples)))
+	copy(buf[44:], samples)
+	return "data:audio/wav;base64," + base64.StdEncoding.EncodeToString(buf)
+}
+
+templ audioPlayerBasicView(a *audioPlayerBasic) {
+	<div id="example" class="flex w-full max-w-xl flex-col gap-4 p-6">
+		@ui.AudioPlayer(ui.AudioPlayerProps{
+			ID:       "example-one",
+			Src:      a.src,
+			Label:    "Voice note",
+			Duration: 12,
+			Download: "voice-note.wav",
+		})
+		<span class="sr-only" data-testid="tick">{ strconv.Itoa(a.count) }</span>
+	</div>
+}
+```
+
 ## Installation
 
 ```bash
 mix moja_ui.add audio_player
+```
+
+Go:
+
+```bash
+go get github.com/algolab-cloud/mojaui/go@main
 ```
 
 ## Usage
@@ -120,6 +198,68 @@ defmodule MyAppWeb.AudioPlayerList do
 end
 ```
 
+```templ
+package main
+
+import (
+	"encoding/base64"
+	"encoding/binary"
+	"fmt"
+	"math"
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+templ audioPlayerList() {
+	{{ src := audioPlayerTune(6) }}
+	<ul id="example" class="flex w-full max-w-xl flex-col divide-y p-6">
+		for n := 1; n <= 3; n++ {
+			<li class="py-2">
+				@ui.AudioPlayer(ui.AudioPlayerProps{
+					ID:       "example-" + strconv.Itoa(n),
+					Src:      src,
+					Label:    fmt.Sprintf("Message %v", n),
+					Duration: 6,
+					Compact:  true,
+				})
+			</li>
+		}
+	</ul>
+}
+
+func audioPlayerWAV(rate int, samples []byte) string {
+	buf := make([]byte, 44+len(samples))
+	copy(buf[0:4], "RIFF")
+	binary.LittleEndian.PutUint32(buf[4:8], uint32(len(samples)+36))
+	copy(buf[8:16], "WAVEfmt ")
+	binary.LittleEndian.PutUint32(buf[16:20], 16)
+	binary.LittleEndian.PutUint16(buf[20:22], 1)
+	binary.LittleEndian.PutUint16(buf[22:24], 1)
+	binary.LittleEndian.PutUint32(buf[24:28], uint32(rate))
+	binary.LittleEndian.PutUint32(buf[28:32], uint32(rate))
+	binary.LittleEndian.PutUint16(buf[32:34], 1)
+	binary.LittleEndian.PutUint16(buf[34:36], 8)
+	copy(buf[36:40], "data")
+	binary.LittleEndian.PutUint32(buf[40:44], uint32(len(samples)))
+	copy(buf[44:], samples)
+	return "data:audio/wav;base64," + base64.StdEncoding.EncodeToString(buf)
+}
+
+func audioPlayerTune(seconds int) string {
+	const rate = 8000
+	notes := [4]float64{392, 440, 523, 440}
+	half := rate / 2
+	samples := make([]byte, rate*seconds)
+	for n := range samples {
+		note := notes[(n/half)%4]
+		fade := 1 - float64(n%half)/float64(half)
+		samples[n] = byte(math.Round(128 + 40*fade*math.Sin(2*math.Pi*note*float64(n)/rate)))
+	}
+	return audioPlayerWAV(rate, samples)
+}
+```
+
 ### Loading, errors and no download
 
 While the address is fetched, when it fails, and without a download.
@@ -165,6 +305,58 @@ defmodule MyAppWeb.AudioPlayerStates do
 end
 ```
 
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openAudioPlayerStates() Example { return &audioPlayerStates{} }
+
+type audioPlayerStates struct {
+	asked int
+}
+
+func (a *audioPlayerStates) handle(e *Event) {
+	if e.Name == "retry" {
+		a.asked++
+	}
+}
+
+func (a *audioPlayerStates) view() templ.Component { return audioPlayerStatesView(a) }
+
+templ audioPlayerStatesView(a *audioPlayerStates) {
+	<div id="example" class="flex w-full max-w-xl flex-col gap-6 p-6">
+		@ui.AudioPlayer(ui.AudioPlayerProps{
+			ID:           "example-loading",
+			Label:        "Greeting",
+			Loading:      true,
+			HideDownload: true,
+		})
+		@ui.AudioPlayer(ui.AudioPlayerProps{
+			ID:           "example-server",
+			Label:        "Waiting music",
+			Error:        "The recording is not ready yet",
+			OnRetry:      moja.Post("retry"),
+			HideDownload: true,
+		})
+		<p class="sr-only" data-testid="asked">{ strconv.Itoa(a.asked) }</p>
+		@ui.AudioPlayer(ui.AudioPlayerProps{
+			ID:           "example-broken",
+			Src:          "/missing-recording.wav",
+			Label:        "Old message",
+			HideDownload: true,
+		})
+	</div>
+}
+```
+
 ### Right to left
 
 The controls follow the page direction.
@@ -197,6 +389,55 @@ defmodule MyAppWeb.AudioPlayerRtl do
     """
   end
 end
+```
+
+```templ
+package main
+
+import (
+	"encoding/base64"
+	"encoding/binary"
+	"math"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+templ audioPlayerRTL() {
+	<div id="example" dir="rtl" class="w-full max-w-xl p-6">
+		@ui.AudioPlayer(ui.AudioPlayerProps{
+			ID:       "audio-rtl",
+			Src:      audioPlayerTuneRTL(),
+			Label:    "Greeting",
+			Duration: 4,
+		})
+	</div>
+}
+
+func audioPlayerWAV(rate int, samples []byte) string {
+	buf := make([]byte, 44+len(samples))
+	copy(buf[0:4], "RIFF")
+	binary.LittleEndian.PutUint32(buf[4:8], uint32(len(samples)+36))
+	copy(buf[8:16], "WAVEfmt ")
+	binary.LittleEndian.PutUint32(buf[16:20], 16)
+	binary.LittleEndian.PutUint16(buf[20:22], 1)
+	binary.LittleEndian.PutUint16(buf[22:24], 1)
+	binary.LittleEndian.PutUint32(buf[24:28], uint32(rate))
+	binary.LittleEndian.PutUint32(buf[28:32], uint32(rate))
+	binary.LittleEndian.PutUint16(buf[32:34], 1)
+	binary.LittleEndian.PutUint16(buf[34:36], 8)
+	copy(buf[36:40], "data")
+	binary.LittleEndian.PutUint32(buf[40:44], uint32(len(samples)))
+	copy(buf[44:], samples)
+	return "data:audio/wav;base64," + base64.StdEncoding.EncodeToString(buf)
+}
+
+func audioPlayerTuneRTL() string {
+	samples := make([]byte, 32000)
+	for n := range samples {
+		samples[n] = byte(math.Round(128 + 30*math.Sin(float64(n)/3.0)))
+	}
+	return audioPlayerWAV(8000, samples)
+}
 ```
 
 ## About
@@ -238,6 +479,31 @@ again from the beginning.
 | `disabled` | `boolean` | `false` |  |
 | `class` | `any` | `nil` |  |
 | `rest` | `global` | `—` |  |
+
+## API Reference (Go)
+
+### `ui.AudioPlayer`
+
+`AudioPlayer(p AudioPlayerProps)`
+
+AudioPlayer renders a player for one sound with play/pause, position, time, speed and download controls over a plain <audio> element.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `ID` | `string` | ID is needed by the hook. |
+| `Src` | `string` | Src is the sound's address. With none, the player waits. |
+| `Label` | `string` | Label is the sound's name, shown and used to name every control. |
+| `Duration` | `float64` | Duration is the length in seconds when the server knows it. |
+| `Compact` | `bool` | Compact draws a row for a list, with no speed or download. |
+| `HideDownload` | `bool` | HideDownload hides the download button. |
+| `Download` | `string` | Download is the file name to save as (empty downloads with default name). |
+| `Preload` | `string` | Preload is as on <audio>: none, metadata (default) or auto. |
+| `Loading` | `bool` |  |
+| `Error` | `string` | Error is a message from the server, shown in place of the controls. |
+| `OnRetry` | `moja.JS` | OnRetry is sent by the retry button beside Error. |
+| `Disabled` | `bool` | Whether it is switched off. |
+| `Class` | `string` | More classes. They win over its own. |
+| `Attrs` | `templ.Attributes` | More attributes of the element, such as `hx-get`. |
 
 ## Keyboard
 

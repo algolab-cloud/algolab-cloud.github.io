@@ -52,10 +52,74 @@ defmodule MyAppWeb.TableBasic do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ tableBasic() {
+	<div id="example" class="w-full max-w-lg">
+		@ui.Table(ui.TableProps{Label: "Recent invoices"}) {
+			@ui.TableHeader(ui.PartProps{}) {
+				@ui.TableRow(ui.TableRowProps{}) {
+					@ui.TableHead(ui.PartProps{Class: "w-[100px]"}) {
+						Invoice
+					}
+					@ui.TableHead(ui.PartProps{}) {
+						Status
+					}
+					@ui.TableHead(ui.PartProps{}) {
+						Method
+					}
+					@ui.TableHead(ui.PartProps{Class: "text-end"}) {
+						Amount
+					}
+				}
+			}
+			@ui.TableBody(ui.PartProps{}) {
+				for _, inv := range tableInvoices {
+					@ui.TableRow(ui.TableRowProps{}) {
+						@ui.TableCell(ui.PartProps{Class: "font-medium"}) {
+							{ inv.number }
+						}
+						@ui.TableCell(ui.PartProps{}) {
+							{ inv.status }
+						}
+						@ui.TableCell(ui.PartProps{}) {
+							{ inv.method }
+						}
+						@ui.TableCell(ui.PartProps{Class: "text-end tabular-nums"}) {
+							{ inv.amount }
+						}
+					}
+				}
+			}
+		}
+	</div>
+}
+
+type tableInvoice struct {
+	number, status, method, amount string
+}
+
+var tableInvoices = []tableInvoice{
+	{"INV001", "Paid", "Credit card", "250.00"},
+	{"INV002", "Pending", "Bank transfer", "150.00"},
+	{"INV003", "Unpaid", "Bank transfer", "350.00"},
+	{"INV004", "Paid", "Credit card", "450.00"},
+}
+```
+
 ## Installation
 
 ```bash
 mix moja_ui.add table
+```
+
+Go:
+
+```bash
+go get github.com/algolab-cloud/mojaui/go@main
 ```
 
 ## Usage
@@ -155,6 +219,80 @@ defmodule MyAppWeb.TableActions do
 end
 ```
 
+```templ
+package main
+
+import (
+	"fmt"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+templ tableActions() {
+	{{
+		products := []struct{ key, name, price string }{
+			{"mug", "Ceramic mug", "12,000"},
+			{"tote", "Cotton tote", "18,500"},
+			{"pad", "Notepad", "3,000"},
+		}
+	}}
+	<div id="example" class="w-full max-w-lg">
+		@ui.Table(ui.TableProps{Label: "Products"}) {
+			@ui.TableHeader(ui.PartProps{}) {
+				@ui.TableRow(ui.TableRowProps{}) {
+					@ui.TableHead(ui.PartProps{}) {
+						Product
+					}
+					@ui.TableHead(ui.PartProps{Class: "text-end"}) {
+						Price
+					}
+					@ui.TableHead(ui.PartProps{Class: "w-12"}) {
+						<span class="sr-only">Actions</span>
+					}
+				}
+			}
+			@ui.TableBody(ui.PartProps{}) {
+				for _, p := range products {
+					@ui.TableRow(ui.TableRowProps{}) {
+						@ui.TableCell(ui.PartProps{Class: "font-medium"}) {
+							{ p.name }
+						}
+						@ui.TableCell(ui.PartProps{Class: "text-end tabular-nums"}) {
+							{ p.price }
+						}
+						@ui.TableCell(ui.PartProps{}) {
+							@ui.DropdownMenu(ui.DropdownMenuProps{ID: "example-" + p.key}) {
+								@ui.DropdownMenuTrigger(ui.DropdownMenuTriggerProps{}) {
+									<button
+										type="button"
+										aria-label={ fmt.Sprintf("Actions for %v", p.name) }
+										class="inline-flex size-8 items-center justify-center rounded-md hover:bg-accent"
+									>
+										@ui.Icon(ui.IconProps{Name: "ellipsis"})
+									</button>
+								}
+								@ui.DropdownMenuContent(ui.DropdownMenuContentProps{Align: "end"}) {
+									@ui.DropdownMenuItem(ui.DropdownMenuItemProps{}) {
+										Edit
+									}
+									@ui.DropdownMenuItem(ui.DropdownMenuItemProps{}) {
+										Duplicate
+									}
+									@ui.DropdownMenuSeparator(ui.PartProps{})
+									@ui.DropdownMenuItem(ui.DropdownMenuItemProps{Variant: "destructive"}) {
+										Delete
+									}
+								}
+							}
+						}
+					}
+				}
+			}
+		}
+	</div>
+}
+```
+
 ### With a footer
 
 A total under the columns.
@@ -197,6 +335,57 @@ defmodule MyAppWeb.TableFooter do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ tableFooter() {
+	<div id="example" class="w-full max-w-lg">
+		@ui.Table(ui.TableProps{Label: "Recent invoices"}) {
+			@ui.TableHeader(ui.PartProps{}) {
+				@ui.TableRow(ui.TableRowProps{}) {
+					@ui.TableHead(ui.PartProps{Class: "w-[100px]"}) {
+						Invoice
+					}
+					@ui.TableHead(ui.PartProps{Class: "text-end"}) {
+						Amount
+					}
+				}
+			}
+			@ui.TableBody(ui.PartProps{}) {
+				for _, line := range tableLines {
+					@ui.TableRow(ui.TableRowProps{}) {
+						@ui.TableCell(ui.PartProps{Class: "font-medium"}) {
+							{ line[0] }
+						}
+						@ui.TableCell(ui.PartProps{Class: "text-end tabular-nums"}) {
+							{ line[1] }
+						}
+					}
+				}
+			}
+			@ui.TableFooter(ui.PartProps{}) {
+				@ui.TableRow(ui.TableRowProps{}) {
+					@ui.TableCell(ui.PartProps{}) {
+						Total
+					}
+					@ui.TableCell(ui.PartProps{Class: "text-end tabular-nums"}) {
+						750.00
+					}
+				}
+			}
+		}
+	</div>
+}
+
+var tableLines = [][2]string{
+	{"INV001", "250.00"},
+	{"INV002", "150.00"},
+	{"INV003", "350.00"},
+}
 ```
 
 ### With a checkbox column
@@ -291,6 +480,119 @@ defmodule MyAppWeb.TableCheckbox do
 end
 ```
 
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"fmt"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openTableCheckbox() Example {
+	return &tableCheckbox{selected: map[string]bool{"INV002": true}}
+}
+
+type tableCheckbox struct {
+	selected map[string]bool
+}
+
+func (t *tableCheckbox) allSelected() bool {
+	for _, line := range tableLines {
+		if !t.selected[line[0]] {
+			return false
+		}
+	}
+	return true
+}
+
+func (t *tableCheckbox) handle(e *Event) {
+	switch e.Name {
+	case "toggle":
+		id := e.get("id")
+		if t.selected[id] {
+			delete(t.selected, id)
+		} else {
+			t.selected[id] = true
+		}
+	case "toggle_all":
+		if t.allSelected() {
+			t.selected = map[string]bool{}
+		} else {
+			t.selected = map[string]bool{}
+			for _, line := range tableLines {
+				t.selected[line[0]] = true
+			}
+		}
+	}
+}
+
+templ (t *tableCheckbox) view() {
+	<div id="example" class="w-full max-w-lg">
+		@ui.Table(ui.TableProps{}) {
+			@ui.TableHeader(ui.PartProps{}) {
+				@ui.TableRow(ui.TableRowProps{}) {
+					@ui.TableHead(ui.PartProps{Class: "w-10"}) {
+						<input
+							type="checkbox"
+							id="select-all"
+							class="size-4 accent-primary"
+							aria-label="Select all rows"
+							checked?={ t.allSelected() }
+							phx-click="toggle_all"
+						/>
+					}
+					@ui.TableHead(ui.PartProps{}) {
+						Invoice
+					}
+					@ui.TableHead(ui.PartProps{Class: "text-end"}) {
+						Amount
+					}
+				}
+			}
+			@ui.TableBody(ui.PartProps{}) {
+				for _, line := range tableLines {
+					@ui.TableRow(ui.TableRowProps{Attrs: tableRowSelected(t.selected[line[0]])}) {
+						@ui.TableCell(ui.PartProps{}) {
+							<input
+								type="checkbox"
+								id={ "select-" + line[0] }
+								class="size-4 accent-primary"
+								aria-label={ fmt.Sprintf("Select row %v", line[0]) }
+								checked?={ t.selected[line[0]] }
+								phx-click="toggle"
+								phx-value-id={ line[0] }
+							/>
+						}
+						@ui.TableCell(ui.PartProps{Class: "font-medium"}) {
+							{ line[0] }
+						}
+						@ui.TableCell(ui.PartProps{Class: "text-end tabular-nums"}) {
+							{ line[1] }
+						}
+					}
+				}
+			}
+		}
+	</div>
+}
+
+var tableLines = [][2]string{
+	{"INV001", "250.00"},
+	{"INV002", "150.00"},
+	{"INV003", "350.00"},
+}
+
+func tableRowSelected(on bool) templ.Attributes {
+	if on {
+		return templ.Attributes{"data-state": "selected"}
+	}
+	return nil
+}
+```
+
 ### Rows from a stream
 
 New rows are added with a LiveView stream; the rows already there are not sent again.
@@ -352,6 +654,87 @@ defmodule MyAppWeb.TableStream do
 end
 ```
 
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"fmt"
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openTableStream() Example {
+	return &tableStream{
+		next: 3,
+		calls: []tableCall{
+			{id: 1, minutes: 4},
+			{id: 2, minutes: 7},
+		},
+	}
+}
+
+type tableCall struct {
+	id, minutes int
+	isNew       bool
+}
+
+type tableStream struct {
+	next  int
+	calls []tableCall
+}
+
+func (t *tableStream) handle(e *Event) {
+	if e.Name == "add" {
+		n := t.next
+		t.next++
+		t.calls = []tableCall{{id: n, minutes: (n*3)%11 + 1}}
+	}
+}
+
+templ (t *tableStream) view() {
+	<div id="example" class="grid w-full max-w-md gap-3">
+		@ui.Button(ui.ButtonProps{
+			Variant: "outline",
+			Size:    "sm",
+			Class:   "justify-self-start",
+			Attrs:   moja.OnClick(moja.Post("add")),
+		}) {
+			Add a call
+		}
+		@ui.Table(ui.TableProps{Label: "Calls"}) {
+			@ui.TableHeader(ui.PartProps{}) {
+				@ui.TableRow(ui.TableRowProps{}) {
+					@ui.TableHead(ui.PartProps{}) {
+						Call
+					}
+					@ui.TableHead(ui.PartProps{Class: "text-end"}) {
+						Minutes
+					}
+				}
+			}
+			@ui.TableBody(ui.PartProps{
+				Attrs: moja.Attrs(templ.Attributes{"id": "example-rows"}, moja.Stream(moja.StreamOptions{})),
+			}) {
+				for _, call := range t.calls {
+					@ui.TableRow(ui.TableRowProps{Attrs: templ.Attributes{"id": fmt.Sprintf("call-%d", call.id)}}) {
+						@ui.TableCell(ui.PartProps{}) {
+							{ fmt.Sprintf("Call %v", call.id) }
+						}
+						@ui.TableCell(ui.PartProps{Class: "text-end tabular-nums"}) {
+							{ strconv.Itoa(call.minutes) }
+						}
+					}
+				}
+			}
+		}
+	</div>
+}
+```
+
 ### With a caption
 
 A caption names the table for everyone.
@@ -389,6 +772,50 @@ defmodule MyAppWeb.TableCaption do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ tableCaption() {
+	<div id="example" class="w-full max-w-lg">
+		@ui.Table(ui.TableProps{Label: "Recent invoices"}) {
+			@ui.TableCaption(ui.PartProps{}) {
+				A list of your recent invoices
+			}
+			@ui.TableHeader(ui.PartProps{}) {
+				@ui.TableRow(ui.TableRowProps{}) {
+					@ui.TableHead(ui.PartProps{Class: "w-[100px]"}) {
+						Invoice
+					}
+					@ui.TableHead(ui.PartProps{Class: "text-end"}) {
+						Amount
+					}
+				}
+			}
+			@ui.TableBody(ui.PartProps{}) {
+				for _, line := range tableLines {
+					@ui.TableRow(ui.TableRowProps{}) {
+						@ui.TableCell(ui.PartProps{Class: "font-medium"}) {
+							{ line[0] }
+						}
+						@ui.TableCell(ui.PartProps{Class: "text-end tabular-nums"}) {
+							{ line[1] }
+						}
+					}
+				}
+			}
+		}
+	</div>
+}
+
+var tableLines = [][2]string{
+	{"INV001", "250.00"},
+	{"INV002", "150.00"},
+	{"INV003", "350.00"},
+}
 ```
 
 ### Low rows under a heading that stays
@@ -432,6 +859,52 @@ defmodule MyAppWeb.TableLooks do
     """
   end
 end
+```
+
+```templ
+package main
+
+import (
+	"fmt"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+templ tableLooks() {
+	<div id="example" class="w-full max-w-lg overflow-hidden rounded-md border">
+		@ui.Table(ui.TableProps{
+			Size:           "sm",
+			Striped:        true,
+			Sticky:         true,
+			Lines:          "none",
+			ContainerClass: "max-h-56",
+			Label:          "Orders",
+		}) {
+			@ui.TableHeader(ui.PartProps{}) {
+				@ui.TableRow(ui.TableRowProps{Class: "hover:bg-transparent"}) {
+					@ui.TableHead(ui.PartProps{Class: "ps-4"}) {
+						Order number
+					}
+					@ui.TableHead(ui.PartProps{Class: "pe-4 text-end"}) {
+						Amount
+					}
+				}
+			}
+			@ui.TableBody(ui.PartProps{}) {
+				for n := 1; n <= 14; n++ {
+					@ui.TableRow(ui.TableRowProps{}) {
+						@ui.TableCell(ui.PartProps{Class: "ps-4"}) {
+							{ fmt.Sprintf("A-%d", 1040+n) }
+						}
+						@ui.TableCell(ui.PartProps{Class: "pe-4 text-end tabular-nums"}) {
+							{ fmt.Sprintf("%d,000", (n*37)%90+10) }
+						}
+					}
+				}
+			}
+		}
+	</div>
+}
 ```
 
 ### A row that comes in
@@ -493,6 +966,96 @@ defmodule MyAppWeb.TableEnter do
 end
 ```
 
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"fmt"
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openTableEnter() Example {
+	return &tableEnter{
+		next: 3,
+		calls: []tableCall{
+			{id: 2, minutes: 7},
+			{id: 1, minutes: 4},
+		},
+	}
+}
+
+type tableCall struct {
+	id, minutes int
+	isNew       bool
+}
+
+type tableEnter struct {
+	next  int
+	calls []tableCall
+}
+
+func (t *tableEnter) handle(e *Event) {
+	if e.Name == "add" {
+		n := t.next
+		t.next++
+		t.calls = []tableCall{{id: n, minutes: (n*3)%11 + 1, isNew: true}}
+	}
+}
+
+templ (t *tableEnter) view() {
+	<div id="example" class="grid w-full max-w-md gap-3">
+		@ui.Button(ui.ButtonProps{
+			ID:      "example-add",
+			Variant: "outline",
+			Size:    "sm",
+			Class:   "justify-self-start",
+			Attrs:   templ.Attributes{"phx-click": "add"},
+		}) {
+			Add a call
+		}
+		@ui.Table(ui.TableProps{Label: "Calls"}) {
+			@ui.TableHeader(ui.PartProps{}) {
+				@ui.TableRow(ui.TableRowProps{}) {
+					@ui.TableHead(ui.PartProps{}) {
+						Call
+					}
+					@ui.TableHead(ui.PartProps{Class: "text-end"}) {
+						Minutes
+					}
+				}
+			}
+			@ui.TableBody(ui.PartProps{
+				Attrs: moja.Attrs(templ.Attributes{"id": "example-rows"}, moja.Stream(moja.StreamOptions{})),
+			}) {
+				for _, call := range t.calls {
+					@ui.TableRow(ui.TableRowProps{Enter: call.isNew, Attrs: tableCallAttrs(call)}) {
+						@ui.TableCell(ui.PartProps{}) {
+							{ fmt.Sprintf("Call %v", call.id) }
+						}
+						@ui.TableCell(ui.PartProps{Class: "text-end tabular-nums"}) {
+							{ strconv.Itoa(call.minutes) }
+						}
+					}
+				}
+			}
+		}
+	</div>
+}
+
+func tableCallAttrs(c tableCall) templ.Attributes {
+	attrs := templ.Attributes{"id": fmt.Sprintf("enter-call-%d", c.id)}
+	if c.isNew {
+		return moja.Attrs(attrs, moja.StreamAt(0))
+	}
+	return attrs
+}
+```
+
 ### Right to left
 
 Columns start at the right.
@@ -528,6 +1091,47 @@ defmodule MyAppWeb.TableRtl do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ tableRTL() {
+	<div id="example" dir="rtl" lang="ar" class="w-full max-w-md">
+		@ui.Table(ui.TableProps{Label: "الفواتير"}) {
+			@ui.TableHeader(ui.PartProps{}) {
+				@ui.TableRow(ui.TableRowProps{}) {
+					@ui.TableHead(ui.PartProps{}) {
+						الفاتورة
+					}
+					@ui.TableHead(ui.PartProps{Class: "text-end"}) {
+						المبلغ
+					}
+				}
+			}
+			@ui.TableBody(ui.PartProps{}) {
+				@ui.TableRow(ui.TableRowProps{}) {
+					@ui.TableCell(ui.PartProps{}) {
+						1042
+					}
+					@ui.TableCell(ui.PartProps{Class: "text-end"}) {
+						12,000
+					}
+				}
+				@ui.TableRow(ui.TableRowProps{}) {
+					@ui.TableCell(ui.PartProps{}) {
+						1043
+					}
+					@ui.TableCell(ui.PartProps{Class: "text-end"}) {
+						18,500
+					}
+				}
+			}
+		}
+	</div>
+}
 ```
 
 ## About
@@ -669,6 +1273,103 @@ and not on the rows the page starts with.
 | Slot | Attributes | Description |
 | --- | --- | --- |
 | `inner_block` (Required) |  |  |
+
+## API Reference (Go)
+
+### `ui.Table`
+
+`Table(p TableProps)`
+
+Table renders a <table> inside a horizontal scrolling container.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `Label` | `string` | Label names the scrolling container and makes it focusable, so the arrow keys scroll a table wider than the screen. |
+| `Size` | `string` | Size is the row height: sm, default or lg. |
+| `Striped` | `bool` | Striped shades every second row. |
+| `Lines` | `string` | Lines draws lines between rows (default), cells or none. |
+| `Sticky` | `bool` | Sticky keeps the heading in view while the rows scroll. Needs a height in ContainerClass. |
+| `ContainerClass` | `string` | Merged on the scrolling container, for instance `max-h-96` to scroll down in it too. |
+| `Class` | `string` | Merged after the base classes, on the `<table>`. |
+| `Attrs` | `templ.Attributes` | More attributes of the element, such as `hx-get`. |
+
+### `ui.TableHeader`
+
+`TableHeader(p PartProps)`
+
+TableHeader renders <thead>.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `Class` | `string` | More classes. They win over its own. |
+| `Attrs` | `templ.Attributes` | More attributes of the element, such as `hx-get`. |
+
+### `ui.TableBody`
+
+`TableBody(p PartProps)`
+
+TableBody renders <tbody>.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `Class` | `string` | More classes. They win over its own. |
+| `Attrs` | `templ.Attributes` | More attributes of the element, such as `hx-get`. |
+
+### `ui.TableFooter`
+
+`TableFooter(p PartProps)`
+
+TableFooter renders <tfoot>.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `Class` | `string` | More classes. They win over its own. |
+| `Attrs` | `templ.Attributes` | More attributes of the element, such as `hx-get`. |
+
+### `ui.TableRow`
+
+`TableRow(p TableRowProps)`
+
+TableRow renders <tr>.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `Enter` | `bool` | Enter animates the row in when it is added. Set only on rows added after the initial render. |
+| `Class` | `string` | More classes. They win over its own. |
+| `Attrs` | `templ.Attributes` | More attributes of the element, such as `hx-get`. |
+
+### `ui.TableHead`
+
+`TableHead(p PartProps)`
+
+TableHead renders <th>.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `Class` | `string` | More classes. They win over its own. |
+| `Attrs` | `templ.Attributes` | More attributes of the element, such as `hx-get`. |
+
+### `ui.TableCell`
+
+`TableCell(p PartProps)`
+
+TableCell renders <td>.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `Class` | `string` | More classes. They win over its own. |
+| `Attrs` | `templ.Attributes` | More attributes of the element, such as `hx-get`. |
+
+### `ui.TableCaption`
+
+`TableCaption(p PartProps)`
+
+TableCaption renders <caption> below the table.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `Class` | `string` | More classes. They win over its own. |
+| `Attrs` | `templ.Attributes` | More attributes of the element, such as `hx-get`. |
 
 ## Keyboard
 

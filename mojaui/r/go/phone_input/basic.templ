@@ -1,0 +1,25 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ phoneInputBasic() {
+	<div id="example" class="grid w-full max-w-xs gap-6">
+		<div class="grid gap-2">
+			@ui.Label(ui.LabelProps{For: "example-phone"}) {
+				Phone number
+			}
+			@ui.PhoneInput(ui.PhoneInputProps{
+				Control: ui.Control{ID: "example-phone", Name: "phone", Value: "+255712345678"},
+			})
+		</div>
+		<div class="grid gap-2">
+			@ui.Label(ui.LabelProps{For: "example-other"}) {
+				Another number
+			}
+			@ui.PhoneInput(ui.PhoneInputProps{
+				Control: ui.Control{ID: "example-other", Name: "other"},
+				Attrs:   templ.Attributes{"placeholder": "712 345 678"},
+			})
+		</div>
+	</div>
+}

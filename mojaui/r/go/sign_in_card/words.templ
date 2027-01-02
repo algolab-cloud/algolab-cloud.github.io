@@ -1,0 +1,75 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openSignInCardWords() Example { return &signInCardWords{} }
+
+type signInCardWords struct {
+	email    string
+	password string
+	errMsg   string
+	done     bool
+}
+
+func (s *signInCardWords) handle(e *Event) {
+	s.email = e.get("words[email]")
+	s.password = e.get("words[password]")
+	if e.Name == "sign_in" {
+		if len([]rune(s.password)) < 8 {
+			s.done = false
+			s.errMsg = "Wrong email or password."
+		} else {
+			s.done = true
+			s.errMsg = ""
+		}
+	}
+}
+
+templ (s *signInCardWords) view() {
+	<div id="example" class="w-full">
+		@ui.SignInCard(ui.SignInCardProps{
+			ID:           "example-block",
+			Class:        "min-h-160 rounded-xl",
+			FormName:     "words",
+			Email:        ui.SignInSimpleField{Value: s.email},
+			Password:     ui.SignInSimpleField{Value: s.password},
+			Error:        s.errMsg,
+			OnChange:     moja.Post("change"),
+			OnSubmit:     moja.Post("sign_in"),
+			ForgotHref:   "#forgot",
+			AsideSide:    "start",
+			HideRemember: true,
+			Aside:        signInCardWordsAside(),
+			Footer:       signInCardFooter(s.done),
+		})
+	</div>
+}
+
+templ signInCardFooter(done bool) {
+	if done {
+		<span id="example-done" role="status" class="font-medium text-foreground">
+			That is where the host signs the person in.
+		</span>
+	} else {
+		<span>
+			No account yet?
+			<a href="#sign-up" class="rounded-md font-medium text-link underline-offset-4 hover:underline">
+				Create one
+			</a>
+		</span>
+	}
+}
+
+templ signInCardWordsAside() {
+	<p class="text-xl font-semibold tracking-tight text-balance">
+		Invoices, quotes and receipts in one place.
+	</p>
+	<p class="text-sm text-muted-foreground">
+		See what is paid and what is still owed.
+	</p>
+}

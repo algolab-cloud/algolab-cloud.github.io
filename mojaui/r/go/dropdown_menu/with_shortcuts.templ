@@ -1,0 +1,73 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ dropdownMenuWithShortcuts() {
+	<div id="example">
+		@ui.DropdownMenu(ui.DropdownMenuProps{ID: "shortcuts-menu"}) {
+			@ui.DropdownMenuTrigger(ui.DropdownMenuTriggerProps{}) {
+				@ui.Button(ui.ButtonProps{Variant: "outline", ID: "shortcuts-menu-button"}) {
+					Open
+					@ui.Icon(ui.IconProps{Name: "chevron-down", Class: "size-4 opacity-50"})
+				}
+			}
+			@ui.DropdownMenuContent(ui.DropdownMenuContentProps{Class: "w-56"}) {
+				@ui.DropdownMenuGroup(ui.PartProps{}) {
+					@ui.DropdownMenuLabel(ui.DropdownMenuLabelProps{}) {
+						My Account
+					}
+					@ui.DropdownMenuItem(ui.DropdownMenuItemProps{}) {
+						Profile
+						@ui.DropdownMenuShortcut(ui.PartProps{}) {
+							⇧⌘P
+						}
+					}
+					@ui.DropdownMenuItem(ui.DropdownMenuItemProps{}) {
+						Billing
+						@ui.DropdownMenuShortcut(ui.PartProps{}) {
+							⌘B
+						}
+					}
+					@ui.DropdownMenuItem(ui.DropdownMenuItemProps{}) {
+						Settings
+						@ui.DropdownMenuShortcut(ui.PartProps{}) {
+							⌘S
+						}
+					}
+					@ui.DropdownMenuItem(ui.DropdownMenuItemProps{}) {
+						Keyboard shortcuts
+						@ui.DropdownMenuShortcut(ui.PartProps{}) {
+							⌘K
+						}
+					}
+				}
+				@ui.DropdownMenuSeparator(ui.PartProps{})
+				@ui.DropdownMenuGroup(ui.PartProps{}) {
+					@ui.DropdownMenuItem(ui.DropdownMenuItemProps{}) {
+						Team
+					}
+					@ui.DropdownMenuItem(ui.DropdownMenuItemProps{}) {
+						New Team
+						@ui.DropdownMenuShortcut(ui.PartProps{}) {
+							⌘T
+						}
+					}
+				}
+				@ui.DropdownMenuSeparator(ui.PartProps{})
+				@ui.DropdownMenuItem(ui.DropdownMenuItemProps{}) {
+					Support
+				}
+				@ui.DropdownMenuItem(ui.DropdownMenuItemProps{Disabled: true}) {
+					API
+				}
+				@ui.DropdownMenuSeparator(ui.PartProps{})
+				@ui.DropdownMenuItem(ui.DropdownMenuItemProps{}) {
+					Log out
+					@ui.DropdownMenuShortcut(ui.PartProps{}) {
+						⇧⌘Q
+					}
+				}
+			}
+		}
+	</div>
+}

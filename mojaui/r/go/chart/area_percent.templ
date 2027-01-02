@@ -1,0 +1,106 @@
+package main
+
+import (
+	"context"
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+templ chartAreaPercent() {
+	{{
+		months := chartMonths(ctx, 6)
+		staff := []int{69, 68, 55, 59, 52, 50}
+		assistant := make([]int, len(staff))
+		rows := make([][]any, len(months))
+		for i, s := range staff {
+			assistant[i] = 100 - s
+			rows[i] = []any{months[i], strconv.Itoa(s) + "%", strconv.Itoa(assistant[i]) + "%"}
+		}
+		desc := "Share of the answered calls, by month"
+		opts := map[string]any{
+			"tooltip": map[string]any{"trigger": "axis", "valueKind": "percent"},
+			"grid":    map[string]any{"left": 16, "right": 16, "top": 12, "bottom": 32},
+			"legend":  map[string]any{"bottom": 0},
+			"xAxis":   map[string]any{"type": "category", "data": months, "boundaryGap": false, "axisLine": map[string]any{"show": false}},
+			"yAxis":   map[string]any{"type": "value", "max": 100, "axisLabel": map[string]any{"show": false}},
+			"series": []map[string]any{
+				{
+					"name":      "Staff",
+					"type":      "line",
+					"data":      staff,
+					"stack":     "calls",
+					"smooth":    true,
+					"symbol":    "none",
+					"areaStyle": map[string]any{"opacity": 0.35},
+				},
+				{
+					"name":      "Assistant",
+					"type":      "line",
+					"data":      assistant,
+					"stack":     "calls",
+					"smooth":    true,
+					"symbol":    "none",
+					"areaStyle": map[string]any{"opacity": 0.35},
+				},
+			},
+		}
+	}}
+	@chartCard(
+		"Stacked area, as shares",
+		desc,
+		"The assistant took half of the calls in June.",
+		ui.ChartProps{
+			ID:      "example-chart",
+			Class:   "h-56",
+			Label:   desc,
+			Headers: []string{"Month", "Staff", "Assistant"},
+			Rows:    rows,
+			Options: opts,
+		},
+	)
+}
+
+func chartMonths(ctx context.Context, n int) []string {
+	all := []string{
+		"Jan",
+		"Feb",
+		"Mar",
+		"Apr",
+		"May",
+		"Jun",
+		"Jul",
+		"Aug",
+		"Sep",
+		"Oct",
+		"Nov",
+		"Dec",
+	}
+	if n > len(all) {
+		n = len(all)
+	}
+	return all[:n]
+}
+
+templ chartCard(title, description, footer string, props ui.ChartProps) {
+	<div id="example" class="w-full max-w-xl p-6">
+		@ui.Card(ui.CardProps{}) {
+			@ui.CardHeader(ui.PartProps{}) {
+				@ui.CardTitle(ui.CardTitleProps{}) {
+					{ title }
+				}
+				@ui.CardDescription(ui.PartProps{}) {
+					{ description }
+				}
+			}
+			@ui.CardContent(ui.PartProps{}) {
+				@ui.Chart(props)
+			}
+			if footer != "" {
+				@ui.CardFooter(ui.PartProps{Class: "text-sm"}) {
+					{ footer }
+				}
+			}
+		}
+	</div>
+}

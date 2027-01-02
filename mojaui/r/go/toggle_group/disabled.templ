@@ -1,0 +1,30 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ toggleGroupDisabled() {
+	<div id="example" class="flex flex-col items-start gap-4">
+		@ui.ToggleGroup(ui.ToggleGroupProps{
+			ID:     "toggle-group-disabled-item",
+			Type:   "multiple",
+			Values: []string{"bold"},
+			Label:  "Text formatting",
+			Items: []ui.ToggleGroupItem{
+				{Value: "bold", Text: "Bold"},
+				{Value: "italic", Text: "Italic", Disabled: true},
+				{Value: "underline", Text: "Underline"},
+			},
+		})
+		@ui.ToggleGroup(ui.ToggleGroupProps{
+			ID:       "toggle-group-disabled-all",
+			Disabled: true,
+			Value:    "week",
+			Label:    "Period",
+			Items: []ui.ToggleGroupItem{
+				{Value: "day", Text: "Day"},
+				{Value: "week", Text: "Week"},
+				{Value: "month", Text: "Month"},
+			},
+		})
+	</div>
+}

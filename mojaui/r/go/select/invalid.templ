@@ -1,0 +1,28 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ selectInvalid() {
+	{{
+		branch := ui.FieldProps{
+			ID:     "example-branch",
+			Name:   "branch",
+			Label:  "Branch",
+			Errors: []string{"Choose a branch."},
+		}
+	}}
+	<div id="example" class="w-full max-w-xs">
+		@ui.Field(branch) {
+			@ui.Select(ui.SelectProps{
+				Control:     branch.Control(),
+				Placeholder: "Choose a branch",
+				Options: []ui.SelectOption{
+					{Label: "Kariakoo", Value: "Kariakoo"},
+					{Label: "Mlimani", Value: "Mlimani"},
+					{Label: "Posta", Value: "Posta"},
+				},
+				Class: "w-full",
+			})
+		}
+	</div>
+}

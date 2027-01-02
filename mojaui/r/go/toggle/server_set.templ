@@ -1,0 +1,71 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"fmt"
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openToggleServerSet() Example { return &toggleServerSet{} }
+
+type toggleServerSet struct {
+	count, changes int
+	pressed        bool
+}
+
+func (t *toggleServerSet) tick(n int) { t.count = n }
+
+func (t *toggleServerSet) handle(e *Event) {
+	switch e.Name {
+	case "change":
+		if e.get("value") == "bold" {
+			t.pressed = e.get("pressed") == "true"
+			t.changes++
+		}
+	case "server-set":
+		t.pressed = e.get("pressed") == "true"
+	}
+}
+
+templ (t *toggleServerSet) view() {
+	<div id="example" class="flex flex-col items-start gap-3 p-6" data-tick={ strconv.Itoa(t.count) }>
+		@ui.Toggle(ui.ToggleProps{
+			ID:       "toggle-server",
+			Value:    "bold",
+			Pressed:  t.pressed,
+			OnChange: moja.Post("change"),
+			Variant:  "outline",
+			Label:    "Bold",
+		}) {
+			@ui.Icon(ui.IconProps{Name: "bold"})
+		}
+		<div class="flex flex-wrap gap-2">
+			@ui.Button(ui.ButtonProps{
+				ID: "toggle-server-on", Variant: "outline", Size: "sm",
+				Attrs: moja.Attrs(moja.OnClick(moja.Post("server-set")), templ.Attributes{"phx-value-pressed": "true"}),
+			}) {
+				Press from the server
+			}
+			@ui.Button(ui.ButtonProps{
+				ID: "toggle-server-off", Variant: "ghost", Size: "sm",
+				Attrs: moja.Attrs(moja.OnClick(moja.Post("server-set")), templ.Attributes{"phx-value-pressed": "false"}),
+			}) {
+				Release from the server
+			}
+		</div>
+		<p id="toggle-server-state" class="text-sm text-muted-foreground">
+			if t.pressed {
+				The server sees the toggle pressed.
+			} else {
+				The server sees the toggle not pressed.
+			}
+		</p>
+		<p id="toggle-server-changes" class="text-sm text-muted-foreground">
+			{ fmt.Sprintf("Changes by the person: %v", t.changes) }
+		</p>
+	</div>
+}

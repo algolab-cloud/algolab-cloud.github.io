@@ -1,0 +1,49 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openMarkerLinksButtons() Example { return &markerLinksButtons{} }
+
+type markerLinksButtons struct {
+	shown bool
+}
+
+func (m *markerLinksButtons) handle(e *Event) {
+	if e.Name == "toggle" {
+		m.shown = !m.shown
+	}
+}
+
+templ (m *markerLinksButtons) view() {
+	<div id="example" class="flex w-full max-w-md flex-col gap-3">
+		@ui.Marker(ui.MarkerProps{Href: "#history"}) {
+			@ui.MarkerIcon(ui.PartProps{}) {
+				@ui.Icon(ui.IconProps{Name: "external-link"})
+			}
+			@ui.MarkerContent(ui.MarkerContentProps{}) {
+				Open the full history
+			}
+		}
+		@ui.Marker(ui.MarkerProps{
+			Type:  "button",
+			Attrs: moja.Attrs(moja.OnClick(moja.Post("toggle")), templ.Attributes{"aria-expanded": strconv.FormatBool(m.shown)}),
+		}) {
+			@ui.MarkerIcon(ui.PartProps{}) {
+				@ui.Icon(ui.IconProps{Name: "info"})
+			}
+			@ui.MarkerContent(ui.MarkerContentProps{}) {
+				What changed?
+			}
+		}
+		if m.shown {
+			<p class="text-sm">The delivery day moved to Friday.</p>
+		}
+	</div>
+}

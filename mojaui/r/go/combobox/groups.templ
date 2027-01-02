@@ -1,0 +1,32 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ comboboxGroups() {
+	<div id="example" class="w-full max-w-xs p-6">
+		@ui.Combobox(ui.ComboboxProps{
+			Control:     ui.Control{ID: "combobox-groups", Name: "city"},
+			Separators:  true,
+			Label:       "City",
+			Placeholder: "Choose a city",
+			Class:       "w-full",
+			Options: []ui.ComboboxOption{
+				{
+					Label: "Tanzania",
+					Options: []ui.ComboboxOption{
+						{Label: "Dar es Salaam", Value: "dar"},
+						{Label: "Arusha", Value: "arusha"},
+						{Label: "Dodoma", Value: "dodoma"},
+					},
+				},
+				{
+					Label: "Kenya",
+					Options: []ui.ComboboxOption{
+						{Label: "Nairobi", Value: "nairobi"},
+						{Label: "Mombasa", Value: "mombasa"},
+					},
+				},
+			},
+		})
+	</div>
+}

@@ -1,0 +1,83 @@
+package main
+
+import (
+	"context"
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+templ chartTooltipPercent() {
+	{{
+		names := chartChannelNames(ctx)
+		shares := []float64{34.7, 29.8, 19.3, 10.7, 5.6}
+		rows := make([][]any, len(names))
+		data := make([]map[string]any, len(names))
+		for i, name := range names {
+			rows[i] = []any{name, strconv.FormatFloat(shares[i], 'f', -1, 64) + "%"}
+			data[i] = map[string]any{"name": name, "value": shares[i]}
+		}
+		desc := "Share of the calls in June, by channel"
+		opts := map[string]any{
+			"tooltip": map[string]any{"trigger": "item", "valueKind": "percent"},
+			"legend":  map[string]any{"bottom": 0, "itemGap": 8},
+			"series": []map[string]any{
+				{
+					"name":      "Share of calls",
+					"type":      "pie",
+					"radius":    []string{"48%", "74%"},
+					"center":    []string{"50%", "42%"},
+					"itemStyle": map[string]any{"borderColor": "var(--card)", "borderWidth": 2},
+					"label":     map[string]any{"show": false},
+					"data":      data,
+				},
+			},
+		}
+	}}
+	@chartCard(
+		"Tooltip with percentages",
+		desc,
+		"The phone brings 35% of the calls.",
+		ui.ChartProps{
+			ID:      "example-chart",
+			Class:   "h-56",
+			Label:   desc,
+			Headers: []string{"Channel", "Share of calls"},
+			Rows:    rows,
+			Options: opts,
+		},
+	)
+}
+
+templ chartCard(title, description, footer string, props ui.ChartProps) {
+	<div id="example" class="w-full max-w-xl p-6">
+		@ui.Card(ui.CardProps{}) {
+			@ui.CardHeader(ui.PartProps{}) {
+				@ui.CardTitle(ui.CardTitleProps{}) {
+					{ title }
+				}
+				@ui.CardDescription(ui.PartProps{}) {
+					{ description }
+				}
+			}
+			@ui.CardContent(ui.PartProps{}) {
+				@ui.Chart(props)
+			}
+			if footer != "" {
+				@ui.CardFooter(ui.PartProps{Class: "text-sm"}) {
+					{ footer }
+				}
+			}
+		}
+	</div>
+}
+
+func chartChannelNames(ctx context.Context) []string {
+	return []string{
+		"Phone",
+		"Chat",
+		"Web chat",
+		"SMS",
+		"Other",
+	}
+}

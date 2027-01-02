@@ -1,0 +1,18 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ funnelChartBasic() {
+	<div id="example" class="w-full p-6">
+		@ui.FunnelChart(ui.FunnelChartProps{
+			ID:    "example-chart",
+			Label: "Bills from issued to paid",
+			Stages: []ui.FunnelChartStage{
+				{Label: "Issued", Value: new(1200.0)},
+				{Label: "Opened", Value: new(960.0)},
+				{Label: "Promised", Value: new(610.0)},
+				{Label: "Paid in full", Value: new(540.0)},
+			},
+		})
+	</div>
+}

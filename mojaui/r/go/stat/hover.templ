@@ -1,0 +1,13 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ statHover() {
+	<div id="example" class="w-full max-w-xl p-6">
+		@ui.StatBand(ui.StatBandProps{ID: "example-band", Cols: 3, Framed: true}) {
+			@ui.Stat(ui.StatProps{Label: "Calls today", Value: "128", Hover: "grow"})
+			@ui.Stat(ui.StatProps{Label: "Missed", Value: "9", Hover: "grow"})
+			@ui.Stat(ui.StatProps{Label: "Answer rate", Value: "94.2", Unit: "%", Tone: "accent", Hover: "grow"})
+		}
+	</div>
+}

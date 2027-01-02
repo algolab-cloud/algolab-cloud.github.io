@@ -116,10 +116,164 @@ defmodule MyAppWeb.MenubarBasic do
 end
 ```
 
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"fmt"
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openMenubarBasic() Example { return &menubarBasic{} }
+
+type menubarBasic struct {
+	ticks  int
+	chosen string
+	count  int
+}
+
+func (m *menubarBasic) tick(n int) { m.ticks = n }
+
+func (m *menubarBasic) handle(e *Event) {
+	if e.Name == "choose" {
+		m.chosen = e.get("value")
+		m.count++
+	}
+}
+
+templ (m *menubarBasic) view() {
+	<div id="example" class="flex flex-col items-start gap-4" data-tick={ strconv.Itoa(m.ticks) }>
+		@ui.Menubar(ui.MenubarProps{ID: "app-bar", Label: "Application", Class: "w-fit"}) {
+			@ui.MenubarMenu(ui.PartProps{}) {
+				@ui.MenubarTrigger(ui.MenubarTriggerProps{Attrs: templ.Attributes{"id": "app-bar-file"}}) {
+					File
+				}
+				@ui.MenubarContent(ui.MenubarContentProps{}) {
+					@ui.MenubarItem(ui.MenubarItemProps{OnSelect: moja.Post("choose"), Value: "new_tab"}) {
+						New Tab
+						@ui.MenubarShortcut(ui.PartProps{}) {
+							⌘T
+						}
+					}
+					@ui.MenubarItem(ui.MenubarItemProps{OnSelect: moja.Post("choose"), Value: "new_window"}) {
+						New Window
+						@ui.MenubarShortcut(ui.PartProps{}) {
+							⌘N
+						}
+					}
+					@ui.MenubarItem(ui.MenubarItemProps{Disabled: true}) {
+						New Incognito Window
+					}
+					@ui.MenubarSeparator(ui.PartProps{})
+					@ui.MenubarSub(ui.PartProps{}) {
+						@ui.MenubarSubTrigger(ui.MenubarSubTriggerProps{}) {
+							Share
+						}
+						@ui.MenubarSubContent(ui.MenubarSubContentProps{}) {
+							@ui.MenubarItem(ui.MenubarItemProps{OnSelect: moja.Post("choose"), Value: "email"}) {
+								Email link
+							}
+							@ui.MenubarItem(ui.MenubarItemProps{OnSelect: moja.Post("choose"), Value: "messages"}) {
+								Messages
+							}
+							@ui.MenubarItem(ui.MenubarItemProps{OnSelect: moja.Post("choose"), Value: "notes"}) {
+								Notes
+							}
+						}
+					}
+					@ui.MenubarSeparator(ui.PartProps{})
+					@ui.MenubarItem(ui.MenubarItemProps{OnSelect: moja.Post("choose"), Value: "print"}) {
+						Print...
+						@ui.MenubarShortcut(ui.PartProps{}) {
+							⌘P
+						}
+					}
+				}
+			}
+			@ui.MenubarMenu(ui.PartProps{}) {
+				@ui.MenubarTrigger(ui.MenubarTriggerProps{Attrs: templ.Attributes{"id": "app-bar-edit"}}) {
+					Edit
+				}
+				@ui.MenubarContent(ui.MenubarContentProps{}) {
+					@ui.MenubarItem(ui.MenubarItemProps{OnSelect: moja.Post("choose"), Value: "undo"}) {
+						Undo
+						@ui.MenubarShortcut(ui.PartProps{}) {
+							⌘Z
+						}
+					}
+					@ui.MenubarItem(ui.MenubarItemProps{OnSelect: moja.Post("choose"), Value: "redo"}) {
+						Redo
+						@ui.MenubarShortcut(ui.PartProps{}) {
+							⇧⌘Z
+						}
+					}
+					@ui.MenubarSeparator(ui.PartProps{})
+					@ui.MenubarSub(ui.PartProps{}) {
+						@ui.MenubarSubTrigger(ui.MenubarSubTriggerProps{}) {
+							Find
+						}
+						@ui.MenubarSubContent(ui.MenubarSubContentProps{}) {
+							@ui.MenubarItem(ui.MenubarItemProps{OnSelect: moja.Post("choose"), Value: "search_web"}) {
+								Search the web
+							}
+							@ui.MenubarSeparator(ui.PartProps{})
+							@ui.MenubarItem(ui.MenubarItemProps{OnSelect: moja.Post("choose"), Value: "find"}) {
+								Find...
+							}
+							@ui.MenubarItem(ui.MenubarItemProps{OnSelect: moja.Post("choose"), Value: "find_next"}) {
+								Find Next
+							}
+						}
+					}
+					@ui.MenubarSeparator(ui.PartProps{})
+					@ui.MenubarItem(ui.MenubarItemProps{OnSelect: moja.Post("choose"), Value: "cut"}) {
+						Cut
+					}
+					@ui.MenubarItem(ui.MenubarItemProps{OnSelect: moja.Post("choose"), Value: "copy"}) {
+						Copy
+					}
+					@ui.MenubarItem(ui.MenubarItemProps{OnSelect: moja.Post("choose"), Value: "paste"}) {
+						Paste
+					}
+				}
+			}
+			@ui.MenubarMenu(ui.PartProps{}) {
+				@ui.MenubarTrigger(ui.MenubarTriggerProps{Disabled: true, Attrs: templ.Attributes{"id": "app-bar-help"}}) {
+					Help
+				}
+				@ui.MenubarContent(ui.MenubarContentProps{}) {
+					@ui.MenubarItem(ui.MenubarItemProps{}) {
+						Documentation
+					}
+				}
+			}
+		}
+		<p id="app-bar-chosen" class="text-sm text-muted-foreground" data-count={ strconv.Itoa(m.count) }>
+			if m.chosen != "" {
+				{ fmt.Sprintf("Chosen: %v", m.chosen) }
+			} else {
+				Nothing chosen yet
+			}
+		</p>
+	</div>
+}
+```
+
 ## Usakinishaji
 
 ```bash
 mix moja_ui.add menubar
+```
+
+Go:
+
+```bash
+go get github.com/algolab-cloud/mojaui/go@main
 ```
 
 ## Matumizi
@@ -212,6 +366,65 @@ defmodule MyAppWeb.MenubarCheckbox do
 end
 ```
 
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openMenubarCheckbox() Example {
+	return &menubarCheckbox{columns: map[string]bool{"total": true, "paid": false}}
+}
+
+type menubarCheckbox struct {
+	columns map[string]bool
+}
+
+func (m *menubarCheckbox) handle(e *Event) {
+	if e.Name == "column" {
+		key := e.get("value")
+		if checked := e.get("checked"); checked != "" {
+			m.columns[key] = checked == "true"
+		} else {
+			m.columns[key] = !m.columns[key]
+		}
+	}
+}
+
+templ (m *menubarCheckbox) view() {
+	{{
+		items := []struct{ key, label string }{
+			{"total", "Show total"},
+			{"paid", "Show paid"},
+		}
+	}}
+	<div id="example" class="flex justify-center">
+		@ui.Menubar(ui.MenubarProps{ID: "example-bar", Label: "Table options", Class: "w-fit"}) {
+			@ui.MenubarMenu(ui.PartProps{}) {
+				@ui.MenubarTrigger(ui.MenubarTriggerProps{Attrs: templ.Attributes{"id": "example-view"}}) {
+					View
+				}
+				@ui.MenubarContent(ui.MenubarContentProps{}) {
+					for _, item := range items {
+						@ui.MenubarCheckboxItem(ui.MenubarCheckboxItemProps{
+							Value:    item.key,
+							Checked:  m.columns[item.key],
+							OnChange: moja.Post("column"),
+						}) {
+							{ item.label }
+						}
+					}
+				}
+			}
+		}
+	</div>
+}
+```
+
 ### Vipengee vya redio
 
 Chaguo moja kati ya kadhaa.
@@ -263,6 +476,54 @@ defmodule MyAppWeb.MenubarRadio do
 end
 ```
 
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openMenubarRadio() Example { return &menubarRadio{sort: "new"} }
+
+type menubarRadio struct {
+	sort string
+}
+
+func (m *menubarRadio) handle(e *Event) {
+	if e.Name == "sort" {
+		m.sort = e.get("value")
+	}
+}
+
+templ (m *menubarRadio) view() {
+	<div id="example" class="flex justify-center">
+		@ui.Menubar(ui.MenubarProps{ID: "example-bar", Label: "List options", Class: "w-fit"}) {
+			@ui.MenubarMenu(ui.PartProps{}) {
+				@ui.MenubarTrigger(ui.MenubarTriggerProps{Attrs: templ.Attributes{"id": "example-sort"}}) {
+					Sort
+				}
+				@ui.MenubarContent(ui.MenubarContentProps{}) {
+					@ui.MenubarRadioGroup(ui.MenubarRadioGroupProps{Name: "sort", Value: m.sort, OnChange: moja.Post("sort")}) {
+						@ui.MenubarRadioItem(ui.MenubarRadioItemProps{Value: "new"}) {
+							Newest first
+						}
+						@ui.MenubarRadioItem(ui.MenubarRadioItemProps{Value: "old"}) {
+							Oldest first
+						}
+						@ui.MenubarRadioItem(ui.MenubarRadioItemProps{Value: "amount"}) {
+							Largest amount
+						}
+					}
+				}
+			}
+		}
+	</div>
+}
+```
+
 ### Menyu ndogo
 
 Vitendo vinavyohusiana vinakunjwa katika ngazi ya pili.
@@ -298,6 +559,42 @@ defmodule MyAppWeb.MenubarSubmenu do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ menubarSubmenu() {
+	<div id="example" class="flex justify-center">
+		@ui.Menubar(ui.MenubarProps{ID: "example-bar", Label: "Document", Class: "w-fit"}) {
+			@ui.MenubarMenu(ui.PartProps{}) {
+				@ui.MenubarTrigger(ui.MenubarTriggerProps{Attrs: templ.Attributes{"id": "example-file"}}) {
+					File
+				}
+				@ui.MenubarContent(ui.MenubarContentProps{}) {
+					@ui.MenubarItem(ui.MenubarItemProps{}) {
+						Save
+					}
+					@ui.MenubarSub(ui.PartProps{}) {
+						@ui.MenubarSubTrigger(ui.MenubarSubTriggerProps{}) {
+							Export as
+						}
+						@ui.MenubarSubContent(ui.MenubarSubContentProps{}) {
+							@ui.MenubarItem(ui.MenubarItemProps{}) {
+								PDF
+							}
+							@ui.MenubarItem(ui.MenubarItemProps{}) {
+								CSV
+							}
+						}
+					}
+				}
+			}
+		}
+	</div>
+}
+```
+
 ### Pamoja na aikoni
 
 Aikoni kabla ya kila kipengee, na cha hatari mwisho.
@@ -330,6 +627,39 @@ defmodule MyAppWeb.MenubarIcons do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ menubarIcons() {
+	<div id="example" class="flex justify-center">
+		@ui.Menubar(ui.MenubarProps{ID: "example-bar", Label: "Order actions", Class: "w-fit"}) {
+			@ui.MenubarMenu(ui.PartProps{}) {
+				@ui.MenubarTrigger(ui.MenubarTriggerProps{Attrs: templ.Attributes{"id": "example-order"}}) {
+					Order
+				}
+				@ui.MenubarContent(ui.MenubarContentProps{}) {
+					@ui.MenubarItem(ui.MenubarItemProps{}) {
+						@ui.Icon(ui.IconProps{Name: "copy"})
+						Duplicate
+					}
+					@ui.MenubarItem(ui.MenubarItemProps{}) {
+						@ui.Icon(ui.IconProps{Name: "download"})
+						Download
+					}
+					@ui.MenubarSeparator(ui.PartProps{})
+					@ui.MenubarItem(ui.MenubarItemProps{Variant: "destructive"}) {
+						@ui.Icon(ui.IconProps{Name: "circle-x"})
+						Cancel order
+					}
+				}
+			}
+		}
+	</div>
+}
 ```
 
 ### Vipengee vya kisanduku cha kuteua na vya redio
@@ -453,6 +783,139 @@ defmodule MyAppWeb.MenubarWithOptions do
 end
 ```
 
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"fmt"
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openMenubarWithOptions() Example { return &menubarWithOptions{urls: true, profile: "benoit"} }
+
+type menubarWithOptions struct {
+	ticks     int
+	bookmarks bool
+	urls      bool
+	profile   string
+	changes   int
+}
+
+func (m *menubarWithOptions) tick(n int) { m.ticks = n }
+
+func (m *menubarWithOptions) handle(e *Event) {
+	switch e.Name {
+	case "toggle":
+		checked := e.get("checked") == "true"
+		switch e.get("item") {
+		case "bookmarks":
+			m.bookmarks = checked
+			m.changes++
+		case "urls":
+			m.urls = checked
+			m.changes++
+		}
+	case "profile":
+		m.profile = e.get("value")
+		m.changes++
+	case "set":
+		m.bookmarks = e.get("bookmarks") == "true"
+		m.profile = e.get("profile")
+	}
+}
+
+templ (m *menubarWithOptions) view() {
+	<div id="example" class="flex flex-col items-start gap-4" data-tick={ strconv.Itoa(m.ticks) }>
+		@ui.Menubar(ui.MenubarProps{
+			ID:    "options-bar",
+			Label: "Browser",
+			Class: "w-fit",
+			Attrs: ui.MenubarState(
+				map[string]bool{"bookmarks": m.bookmarks, "urls": m.urls},
+				map[string]string{"profile": m.profile},
+			),
+		}) {
+			@ui.MenubarMenu(ui.PartProps{}) {
+				@ui.MenubarTrigger(ui.MenubarTriggerProps{Attrs: templ.Attributes{"id": "options-bar-view"}}) {
+					View
+				}
+				@ui.MenubarContent(ui.MenubarContentProps{}) {
+					@ui.MenubarCheckboxItem(ui.MenubarCheckboxItemProps{Value: "bookmarks", Checked: m.bookmarks, OnChange: moja.Post("toggle")}) {
+						Always Show Bookmarks Bar
+					}
+					@ui.MenubarCheckboxItem(ui.MenubarCheckboxItemProps{Value: "urls", Checked: m.urls, OnChange: moja.Post("toggle")}) {
+						Always Show Full URLs
+					}
+					@ui.MenubarSeparator(ui.PartProps{})
+					@ui.MenubarItem(ui.MenubarItemProps{Inset: true}) {
+						Reload
+						@ui.MenubarShortcut(ui.PartProps{}) {
+							⌘R
+						}
+					}
+					@ui.MenubarItem(ui.MenubarItemProps{Inset: true, Disabled: true}) {
+						Force Reload
+						@ui.MenubarShortcut(ui.PartProps{}) {
+							⇧⌘R
+						}
+					}
+				}
+			}
+			@ui.MenubarMenu(ui.PartProps{}) {
+				@ui.MenubarTrigger(ui.MenubarTriggerProps{Attrs: templ.Attributes{"id": "options-bar-profiles"}}) {
+					Profiles
+				}
+				@ui.MenubarContent(ui.MenubarContentProps{}) {
+					@ui.MenubarRadioGroup(ui.MenubarRadioGroupProps{Name: "profile", Value: m.profile, OnChange: moja.Post("profile")}) {
+						@ui.MenubarRadioItem(ui.MenubarRadioItemProps{Value: "andy"}) {
+							Andy
+						}
+						@ui.MenubarRadioItem(ui.MenubarRadioItemProps{Value: "benoit"}) {
+							Benoit
+						}
+						@ui.MenubarRadioItem(ui.MenubarRadioItemProps{Value: "luis"}) {
+							Luis
+						}
+					}
+					@ui.MenubarSeparator(ui.PartProps{})
+					@ui.MenubarItem(ui.MenubarItemProps{Inset: true}) {
+						Edit...
+					}
+					@ui.MenubarSeparator(ui.PartProps{})
+					@ui.MenubarItem(ui.MenubarItemProps{Inset: true}) {
+						Add Profile...
+					}
+				}
+			}
+		}
+		<div class="flex flex-wrap gap-2">
+			@ui.Button(ui.ButtonProps{
+				ID:      "options-set-on",
+				Variant: "outline",
+				Size:    "sm",
+				Attrs: moja.Attrs(
+					moja.OnClick(moja.Post("set")),
+					templ.Attributes{"phx-value-bookmarks": "true", "phx-value-profile": "luis"},
+				),
+			}) {
+				Bookmarks on, profile Luis
+			}
+		</div>
+		<p id="options-bar-state" class="text-sm text-muted-foreground">
+			{ fmt.Sprintf("Bookmarks: %v, full URLs: %v, profile: %v", strconv.FormatBool(m.bookmarks), strconv.FormatBool(m.urls), m.profile) }
+		</p>
+		<p id="options-bar-changes" class="text-sm text-muted-foreground" data-count={ strconv.Itoa(m.changes) }>
+			{ fmt.Sprintf("Changes made in the menus: %v", m.changes) }
+		</p>
+	</div>
+}
+```
+
 ### Kulia kwenda kushoto
 
 Menyu zinafunguka kutoka kulia na vitufe vya mishale vinafuata mwelekeo.
@@ -486,6 +949,42 @@ defmodule MyAppWeb.MenubarRtl do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ menubarRTL() {
+	<div id="example" dir="rtl" lang="ar" class="flex justify-center">
+		@ui.Menubar(ui.MenubarProps{ID: "example-bar", Label: "المستند", Class: "w-fit"}) {
+			@ui.MenubarMenu(ui.PartProps{}) {
+				@ui.MenubarTrigger(ui.MenubarTriggerProps{Attrs: templ.Attributes{"id": "example-file"}}) {
+					ملف
+				}
+				@ui.MenubarContent(ui.MenubarContentProps{}) {
+					@ui.MenubarItem(ui.MenubarItemProps{}) {
+						حفظ
+					}
+					@ui.MenubarItem(ui.MenubarItemProps{}) {
+						طباعة
+					}
+				}
+			}
+			@ui.MenubarMenu(ui.PartProps{}) {
+				@ui.MenubarTrigger(ui.MenubarTriggerProps{Attrs: templ.Attributes{"id": "example-edit"}}) {
+					تحرير
+				}
+				@ui.MenubarContent(ui.MenubarContentProps{}) {
+					@ui.MenubarItem(ui.MenubarItemProps{}) {
+						نسخ
+					}
+				}
+			}
+		}
+	</div>
+}
 ```
 
 ## Kuhusu
@@ -716,6 +1215,208 @@ Vifyatuo vina mstari wa kitovu wa kila kidhibiti cha mojaui; kifyatuo cha menyu 
 | Nafasi | Sifa | Maelezo |
 | --- | --- | --- |
 | `inner_block` (Inahitajika) |  |  |
+
+## Marejeo ya API (Go)
+
+### `ui.Menubar`
+
+`Menubar(p MenubarProps)`
+
+Menubar is a horizontal bar of menus with one tab stop and arrow navigation.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `ID` | `string` | Id ya elementi. |
+| `Label` | `string` | Jina la upau linalosomwa na visoma skrini (`aria-label`). |
+| `OnOpenChange` | `moja.JS` | OnOpenChange runs when a menu of the bar opens or closes. |
+| `RemountOn` | `[]any` | RemountOn remounts the bar when any value in the slice changes. |
+| `Class` | `string` | Madarasa ya upau wenyewe, yanaunganishwa mwisho. |
+| `Attrs` | `templ.Attributes` | Sifa za ziada za elementi, kama `hx-get`. |
+
+### `ui.MenubarMenu`
+
+`MenubarMenu(p PartProps)`
+
+MenubarMenu is one menu inside a Menubar, holding a trigger and content.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `Class` | `string` | Madarasa ya ziada, yanaunganishwa mwisho. |
+| `Attrs` | `templ.Attributes` | Sifa za ziada za elementi, kama `hx-get`. |
+
+### `ui.MenubarTrigger`
+
+`MenubarTrigger(p MenubarTriggerProps)`
+
+MenubarTrigger is the button in the bar that opens its menu.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `Disabled` | `bool` | Menyu haifunguki, lakini kitufe bado kinapatikana kwa kibodi. |
+| `Class` | `string` | Madarasa ya ziada, yanaunganishwa mwisho. |
+| `Attrs` | `templ.Attributes` | Sifa za ziada za elementi, kama `hx-get`. |
+
+### `ui.MenubarContent`
+
+`MenubarContent(p MenubarContentProps)`
+
+MenubarContent is the floating panel of a MenubarMenu.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `Align` | `string` | Jinsi menyu inavyojipanga na kifyatuo: `start` (ukingo wa mwanzo, chaguo-msingi), `center` au `end`. |
+| `Side` | `string` | Upande wa kifyatuo ambapo menyu hufunguka: `bottom` (chaguo-msingi), `top`, `right` au `left`. |
+| `SideOffset` | `*int` | Nafasi kati ya kifyatuo na menyu, kwa px. Chaguo-msingi ni 8. |
+| `AlignOffset` | `*int` | Mhamo kando ya kifyatuo, kwa px. Chaguo-msingi ni -4. |
+| `Class` | `string` | Madarasa ya ziada, yanaunganishwa mwisho. |
+| `Attrs` | `templ.Attributes` | Sifa za ziada za elementi, kama `hx-get`. |
+
+### `ui.MenubarItem`
+
+`MenubarItem(p MenubarItemProps)`
+
+MenubarItem is one action or link inside MenubarContent.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `OnSelect` | `moja.JS` | Kinachofanyika hapo, kama `moja.Post("/save")`. |
+| `Value` | `string` |  |
+| `Variant` | `string` | `default`, au `destructive` kwa kitendo cha kufuta. |
+| `Disabled` | `bool` | Kipengee hakiwezi kuchaguliwa, lakini bado kinapatikana kwa kibodi. |
+| `Inset` | `bool` | Husogeza maandishi ndani, ili yajipange na vipengee vyenye aikoni. |
+| `Href` | `string` | Kiungo cha kawaida. |
+| `Patch` | `string` |  |
+| `Class` | `string` | Madarasa ya ziada, yanaunganishwa mwisho. |
+| `Attrs` | `templ.Attributes` | Sifa za ziada za elementi, kama `hx-get`. |
+
+### `ui.MenubarCheckboxItem`
+
+`MenubarCheckboxItem(p MenubarCheckboxItemProps)`
+
+MenubarCheckboxItem toggles on click or Enter/Space and keeps the menu open.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `Value` | `string` |  |
+| `Checked` | `bool` | Hali ya kuanzia: kama kipengee kimeteuliwa. |
+| `OnChange` | `moja.JS` | Kinachofanyika hapo, kama `moja.Post("/save")`. |
+| `Disabled` | `bool` | Kipengee hakiwezi kuchaguliwa, lakini bado kinapatikana kwa kibodi. |
+| `Class` | `string` | Madarasa ya ziada, yanaunganishwa mwisho. |
+| `Attrs` | `templ.Attributes` | Sifa za ziada za elementi, kama `hx-get`. |
+
+### `ui.MenubarRadioGroup`
+
+`MenubarRadioGroup(p MenubarRadioGroupProps)`
+
+MenubarRadioGroup holds radio items where one is chosen at a time.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `Name` | `string` |  |
+| `Value` | `string` | Hali ya kuanzia: thamani ya kipengee kilichochaguliwa. |
+| `OnChange` | `moja.JS` | Kinachofanyika hapo, kama `moja.Post("/save")`. |
+| `Class` | `string` | Madarasa ya ziada, yanaunganishwa mwisho. |
+| `Attrs` | `templ.Attributes` | Sifa za ziada za elementi, kama `hx-get`. |
+
+### `ui.MenubarRadioItem`
+
+`MenubarRadioItem(p MenubarRadioItemProps)`
+
+MenubarRadioItem is one choice in a MenubarRadioGroup.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `Value` | `string` | Thamani ya kipengee; huhitajika. |
+| `Disabled` | `bool` | Kipengee hakiwezi kuchaguliwa, lakini bado kinapatikana kwa kibodi. |
+| `Class` | `string` | Madarasa ya ziada, yanaunganishwa mwisho. |
+| `Attrs` | `templ.Attributes` | Sifa za ziada za elementi, kama `hx-get`. |
+
+### `ui.MenubarLabel`
+
+`MenubarLabel(p MenubarLabelProps)`
+
+MenubarLabel is a heading inside a menu of the Menubar.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `Inset` | `bool` | Husogeza maandishi ndani, ili yajipange na vipengee vyenye aikoni. |
+| `Class` | `string` | Madarasa ya ziada, yanaunganishwa mwisho. |
+| `Attrs` | `templ.Attributes` | Sifa za ziada za elementi, kama `hx-get`. |
+
+### `ui.MenubarSeparator`
+
+`MenubarSeparator(p PartProps)`
+
+MenubarSeparator is a line between groups of items.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `Class` | `string` | Madarasa ya ziada, yanaunganishwa mwisho. |
+| `Attrs` | `templ.Attributes` | Sifa za ziada za elementi, kama `hx-get`. |
+
+### `ui.MenubarShortcut`
+
+`MenubarShortcut(p PartProps)`
+
+MenubarShortcut is a keyboard hint at the end of an item.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `Class` | `string` | Madarasa ya ziada, yanaunganishwa mwisho. |
+| `Attrs` | `templ.Attributes` | Sifa za ziada za elementi, kama `hx-get`. |
+
+### `ui.MenubarGroup`
+
+`MenubarGroup(p PartProps)`
+
+MenubarGroup groups related items under a MenubarLabel.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `Class` | `string` | Madarasa ya ziada, yanaunganishwa mwisho. |
+| `Attrs` | `templ.Attributes` | Sifa za ziada za elementi, kama `hx-get`. |
+
+### `ui.MenubarSub`
+
+`MenubarSub(p PartProps)`
+
+MenubarSub wraps a MenubarSubTrigger and MenubarSubContent.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `Class` | `string` | Madarasa ya ziada, yanaunganishwa mwisho. |
+| `Attrs` | `templ.Attributes` | Sifa za ziada za elementi, kama `hx-get`. |
+
+### `ui.MenubarSubTrigger`
+
+`MenubarSubTrigger(p MenubarSubTriggerProps)`
+
+MenubarSubTrigger is the item that opens a MenubarSubContent.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `Inset` | `bool` | Husogeza maandishi ndani, ili yajipange na vipengee vyenye aikoni. |
+| `Disabled` | `bool` | Menyu ndogo haifunguki, lakini kipengee bado kinapatikana kwa kibodi. |
+| `Class` | `string` | Madarasa ya ziada, yanaunganishwa mwisho. |
+| `Attrs` | `templ.Attributes` | Sifa za ziada za elementi, kama `hx-get`. |
+
+### `ui.MenubarSubContent`
+
+`MenubarSubContent(p MenubarSubContentProps)`
+
+MenubarSubContent is the floating panel of a sub-menu.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `SideOffset` | `int` | Nafasi kati ya kipengee na menyu ndogo, kwa px. Chaguo-msingi ni 0. |
+| `Class` | `string` | Madarasa ya ziada, yanaunganishwa mwisho. |
+| `Attrs` | `templ.Attributes` | Sifa za ziada za elementi, kama `hx-get`. |
+
+### `ui.MenubarState`
+
+`MenubarState(checked map[string]bool, values map[string]string) templ.Attributes`
+
+MenubarState returns wrapper attributes that push server-owned checkbox and radio states into the bar's menus without echoing change events back.
 
 ## Kibodi
 

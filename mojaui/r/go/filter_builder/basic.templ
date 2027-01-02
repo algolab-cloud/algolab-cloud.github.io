@@ -1,0 +1,248 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"context"
+	"math"
+	"slices"
+	"strconv"
+	"strings"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openFilterBuilderBasic() Example {
+	return &filterBuilderBasic{
+		filter: ui.FilterState{
+			Match: "all",
+			Filters: []ui.FilterRule{
+				{ID: "first", Field: "status", Operator: "is", Value: "overdue"},
+			},
+		},
+	}
+}
+
+type filterBuilderBasic struct {
+	filter ui.FilterState
+	count  int
+}
+
+func (f *filterBuilderBasic) tick(n int) { f.count = n }
+
+func (f *filterBuilderBasic) handle(e *Event) {
+	if e.Name == "filter" {
+		f.filter = ui.CastFilters(filterBuilderEventState(e), filterBuilderBasicFields(e.ctx))
+	}
+}
+
+templ (f *filterBuilderBasic) view() {
+	{{
+		fields := filterBuilderBasicFields(ctx)
+		var shown []filterBuilderInvoice
+		for _, inv := range filterBuilderInvoices {
+			if filterBuilderKeep(inv, f.filter) {
+				shown = append(shown, inv)
+			}
+		}
+	}}
+	<div id="example" data-tick={ strconv.Itoa(f.count) } class="grid w-full max-w-2xl gap-4">
+		@ui.FilterBuilder(ui.FilterBuilderProps{
+			ID:       "invoices-filter",
+			Fields:   fields,
+			Value:    f.filter,
+			OnChange: moja.Post("filter"),
+		})
+		<ul id="invoices" class="divide-y rounded-lg border text-sm">
+			for _, inv := range shown {
+				<li class="flex items-center gap-4 px-4 py-2.5">
+					<span class="text-muted-foreground tabular-nums">{ inv.number }</span>
+					<span class="flex-1 truncate font-medium">{ inv.tenant }</span>
+					<span class="text-muted-foreground max-sm:hidden">{ filterBuilderStatusLabel(ctx, inv.status) }</span>
+					<span class="tabular-nums">{ filterBuilderMoney(strconv.Itoa(inv.amount)) }</span>
+				</li>
+			}
+			if len(shown) == 0 {
+				<li class="px-4 py-6 text-center text-muted-foreground">
+					No invoice fits these filters.
+				</li>
+			}
+		</ul>
+	</div>
+}
+
+func filterBuilderEventState(e *Event) ui.FilterState {
+	var rules []ui.FilterRule
+	_ = e.json("filters", &rules)
+	return ui.FilterState{Match: e.get("match"), Filters: rules}
+}
+
+type filterBuilderInvoice struct {
+	number, tenant, status, due string
+	amount                      int
+}
+
+var filterBuilderInvoices = []filterBuilderInvoice{
+	{number: "2041", tenant: "Amina Juma", status: "paid", amount: 450000, due: "2026-10-05"},
+	{number: "2042", tenant: "Baraka Mushi", status: "overdue", amount: 320000, due: "2026-10-05"},
+	{number: "2043", tenant: "Neema Paulo", status: "open", amount: 610000, due: "2026-11-05"},
+	{number: "2044", tenant: "Juma Said", status: "overdue", amount: 275000, due: "2026-11-05"},
+	{number: "2045", tenant: "Rehema Ally", status: "paid", amount: 540000, due: "2026-12-05"},
+}
+
+func filterBuilderMoney(val string) string {
+	n, _ := strconv.ParseFloat(val, 64)
+	s := strconv.Itoa(int(math.Round(n)))
+	neg := ""
+	if strings.HasPrefix(s, "-") {
+		neg = "-"
+		s = s[1:]
+	}
+	var parts []string
+	for len(s) > 3 {
+		parts = append(parts, s[len(s)-3:])
+		s = s[:len(s)-3]
+	}
+	parts = append(parts, s)
+	slices.Reverse(parts)
+	return neg + strings.Join(parts, ",")
+}
+
+func filterBuilderStatusLabel(ctx context.Context, s string) string {
+	switch s {
+	case "paid":
+		return "Paid"
+	case "open":
+		return "Not paid yet"
+	default:
+		return "Overdue"
+	}
+}
+
+func filterBuilderBasicFields(ctx context.Context) []ui.FilterField {
+	return []ui.FilterField{
+		{ID: "tenant", Label: "Tenant", Type: "text", Icon: "user"},
+		{
+			ID:        "status",
+			Label:     "Status",
+			Type:      "select",
+			Icon:      "circle-dashed",
+			Operators: []string{"is", "is_not", "any_of"},
+			Options: []ui.FilterOption{
+				{Label: filterBuilderStatusLabel(ctx, "paid"), Value: "paid"},
+				{Label: filterBuilderStatusLabel(ctx, "open"), Value: "open"},
+				{Label: filterBuilderStatusLabel(ctx, "overdue"), Value: "overdue"},
+			},
+		},
+		{
+			ID:     "amount",
+			Label:  "Amount",
+			Type:   "number",
+			Icon:   "calculator",
+			Unit:   "TZS",
+			Format: filterBuilderMoney,
+		},
+		{ID: "due", Label: "Due date", Type: "date", Icon: "calendar"},
+	}
+}
+
+func filterBuilderKeep(inv filterBuilderInvoice, state ui.FilterState) bool {
+	if len(state.Filters) == 0 {
+		return true
+	}
+	if state.Match == "any" {
+		for _, r := range state.Filters {
+			if filterBuilderFits(inv, r) {
+				return true
+			}
+		}
+		return false
+	}
+	for _, r := range state.Filters {
+		if !filterBuilderFits(inv, r) {
+			return false
+		}
+	}
+	return true
+}
+
+func filterBuilderFits(inv filterBuilderInvoice, r ui.FilterRule) bool {
+	if r.Field == "amount" {
+		have := float64(inv.amount)
+		switch r.Operator {
+		case "empty":
+			return false
+		case "not_empty":
+			return true
+		case "between":
+			if pair, ok := r.Value.([]string); ok && len(pair) == 2 {
+				lo, _ := strconv.ParseFloat(pair[0], 64)
+				hi, _ := strconv.ParseFloat(pair[1], 64)
+				return have >= lo && have <= hi
+			}
+			return false
+		default:
+			s, _ := r.Value.(string)
+			want, _ := strconv.ParseFloat(s, 64)
+			switch r.Operator {
+			case "is":
+				return have == want
+			case "is_not":
+				return have != want
+			case "more":
+				return have > want
+			case "less":
+				return have < want
+			}
+			return false
+		}
+	}
+	var have string
+	switch r.Field {
+	case "tenant":
+		have = strings.ToLower(inv.tenant)
+	case "status":
+		have = inv.status
+	case "due":
+		have = inv.due
+	}
+	switch r.Operator {
+	case "empty":
+		return have == ""
+	case "not_empty":
+		return have != ""
+	case "any_of":
+		if list, ok := r.Value.([]string); ok {
+			return slices.Contains(list, have)
+		}
+		return false
+	case "between":
+		if pair, ok := r.Value.([]string); ok && len(pair) == 2 {
+			return have >= pair[0] && have <= pair[1]
+		}
+		return false
+	default:
+		want, _ := r.Value.(string)
+		if r.Field == "tenant" {
+			want = strings.ToLower(want)
+		}
+		switch r.Operator {
+		case "is":
+			return have == want
+		case "is_not":
+			return have != want
+		case "contains":
+			return strings.Contains(have, want)
+		case "not_contains":
+			return !strings.Contains(have, want)
+		case "starts_with":
+			return strings.HasPrefix(have, want)
+		case "after":
+			return have > want
+		case "before":
+			return have < want
+		}
+		return false
+	}
+}

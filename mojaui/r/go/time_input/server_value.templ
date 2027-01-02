@@ -1,0 +1,62 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openTimeInputServerValue() Example { return &timeInputServerValue{} }
+
+type timeInputServerValue struct {
+	value          string
+	changes, count int
+}
+
+func (t *timeInputServerValue) tick(n int) { t.count = n }
+
+func (t *timeInputServerValue) handle(e *Event) {
+	switch e.Name {
+	case "set":
+		t.value = e.get("to")
+	case "changed":
+		t.value = e.get("time")
+		t.changes++
+	}
+}
+
+templ (t *timeInputServerValue) view() {
+	<div id="example" class="flex w-full max-w-xs flex-col gap-4">
+		<form id="example-form" { moja.On("change", moja.Post("changed"))... } class="grid gap-2">
+			@ui.Label(ui.LabelProps{ID: "example-time-label", For: "example-time"}) {
+				Meeting time
+			}
+			@ui.TimeInput(ui.TimeInputProps{
+				Control: ui.Control{ID: "example-time", Name: "time", Value: t.value},
+			})
+		</form>
+		<div class="flex flex-wrap gap-2">
+			@ui.Button(ui.ButtonProps{
+				Variant: "outline", Size: "sm", ID: "example-set",
+				Attrs: moja.Attrs(moja.OnClick(moja.Post("set")), templ.Attributes{"phx-value-to": "14:30"}),
+			}) {
+				Set to 14:30
+			}
+			@ui.Button(ui.ButtonProps{
+				Variant: "outline", Size: "sm", ID: "example-clear",
+				Attrs: moja.Attrs(moja.OnClick(moja.Post("set")), templ.Attributes{"phx-value-to": ""}),
+			}) {
+				Clear
+			}
+		</div>
+		<p class="text-sm text-muted-foreground">
+			Value on the server:
+			<span id="example-value" dir="ltr" class="font-medium text-foreground">{ t.value }</span>
+			<span id="example-changes" class="sr-only">{ strconv.Itoa(t.changes) }</span>
+			<span id="example-tick" class="sr-only">{ strconv.Itoa(t.count) }</span>
+		</p>
+	</div>
+}

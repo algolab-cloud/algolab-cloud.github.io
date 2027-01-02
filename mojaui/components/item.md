@@ -51,10 +51,70 @@ defmodule MyAppWeb.ItemList do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ itemList() {
+	<div id="example" class="w-full max-w-lg p-6">
+		@ui.ItemGroup(ui.PartProps{Attrs: templ.Attributes{"role": "list"}}) {
+			<div role="listitem">
+				@ui.Item(ui.ItemProps{}) {
+					@ui.ItemMedia(ui.ItemMediaProps{Variant: "icon"}) {
+						@ui.Icon(ui.IconProps{Name: "bell"})
+					}
+					@ui.ItemContent(ui.PartProps{}) {
+						@ui.ItemTitle(ui.PartProps{}) {
+							Notifications
+						}
+						@ui.ItemDescription(ui.PartProps{}) {
+							Choose what we tell you about, and how.
+						}
+					}
+					@ui.ItemActions(ui.PartProps{}) {
+						@ui.Button(ui.ButtonProps{Size: "sm", Variant: "outline"}) {
+							Manage
+						}
+					}
+				}
+			</div>
+			@ui.ItemSeparator(ui.PartProps{})
+			<div role="listitem">
+				@ui.Item(ui.ItemProps{}) {
+					@ui.ItemMedia(ui.ItemMediaProps{Variant: "icon"}) {
+						@ui.Icon(ui.IconProps{Name: "mail"})
+					}
+					@ui.ItemContent(ui.PartProps{}) {
+						@ui.ItemTitle(ui.PartProps{}) {
+							Email digest
+						}
+						@ui.ItemDescription(ui.PartProps{}) {
+							One summary each Monday.
+						}
+					}
+					@ui.ItemActions(ui.PartProps{}) {
+						@ui.Button(ui.ButtonProps{Size: "sm", Variant: "outline"}) {
+							Manage
+						}
+					}
+				}
+			</div>
+		}
+	</div>
+}
+```
+
 ## Installation
 
 ```bash
 mix moja_ui.add item
+```
+
+Go:
+
+```bash
+go get github.com/algolab-cloud/mojaui/go@main
 ```
 
 ## Usage
@@ -138,6 +198,57 @@ defmodule MyAppWeb.ItemOutline do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ itemOutline() {
+	<div id="example" class="flex w-full max-w-lg flex-col gap-4 p-6">
+		@ui.Item(ui.ItemProps{Variant: "outline"}) {
+			@ui.ItemContent(ui.PartProps{}) {
+				@ui.ItemTitle(ui.PartProps{}) {
+					Outline
+				}
+				@ui.ItemDescription(ui.PartProps{}) {
+					A border, no fill.
+				}
+			}
+			@ui.ItemActions(ui.PartProps{}) {
+				@ui.Button(ui.ButtonProps{Size: "sm"}) {
+					Open
+				}
+			}
+		}
+		@ui.Item(ui.ItemProps{Variant: "muted"}) {
+			@ui.ItemContent(ui.PartProps{}) {
+				@ui.ItemTitle(ui.PartProps{}) {
+					Muted
+				}
+				@ui.ItemDescription(ui.PartProps{}) {
+					A soft fill.
+				}
+			}
+			@ui.ItemActions(ui.PartProps{}) {
+				@ui.Button(ui.ButtonProps{Size: "sm", Variant: "outline"}) {
+					Open
+				}
+			}
+		}
+		@ui.Item(ui.ItemProps{Variant: "outline", Size: "sm"}) {
+			@ui.ItemMedia(ui.ItemMediaProps{}) {
+				@ui.Icon(ui.IconProps{Name: "circle-check", Class: "text-success"})
+			}
+			@ui.ItemContent(ui.PartProps{}) {
+				@ui.ItemTitle(ui.PartProps{}) {
+					Small, with an icon
+				}
+			}
+		}
+	</div>
+}
+```
+
 ### Variants
 
 Default, outline and muted.
@@ -176,6 +287,36 @@ defmodule MyAppWeb.ItemVariants do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ itemVariants() {
+	{{
+		variants := []struct{ variant, name, note string }{
+			{"default", "Default", "No border, for lists inside a card."},
+			{"outline", "Outline", "A border to set one row apart."},
+			{"muted", "Muted", "A quiet fill for secondary content."},
+		}
+	}}
+	<div id="example" class="grid w-full max-w-md gap-4">
+		for _, v := range variants {
+			@ui.Item(ui.ItemProps{Variant: v.variant}) {
+				@ui.ItemContent(ui.PartProps{}) {
+					@ui.ItemTitle(ui.PartProps{}) {
+						{ v.name }
+					}
+					@ui.ItemDescription(ui.PartProps{}) {
+						{ v.note }
+					}
+				}
+			}
+		}
+	</div>
+}
+```
+
 ### Size
 
 The small size for dense lists.
@@ -207,6 +348,37 @@ defmodule MyAppWeb.ItemSizes do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ itemSizes() {
+	<div id="example" class="grid w-full max-w-md gap-4">
+		@ui.Item(ui.ItemProps{Variant: "outline"}) {
+			@ui.ItemMedia(ui.ItemMediaProps{}) {
+				@ui.Icon(ui.IconProps{Name: "circle-check"})
+			}
+			@ui.ItemContent(ui.PartProps{}) {
+				@ui.ItemTitle(ui.PartProps{}) {
+					Payment received
+				}
+			}
+		}
+		@ui.Item(ui.ItemProps{Variant: "outline", Size: "sm"}) {
+			@ui.ItemMedia(ui.ItemMediaProps{}) {
+				@ui.Icon(ui.IconProps{Name: "circle-check"})
+			}
+			@ui.ItemContent(ui.PartProps{}) {
+				@ui.ItemTitle(ui.PartProps{}) {
+					Payment received, small
+				}
+			}
+		}
+	</div>
+}
 ```
 
 ### Icon
@@ -241,6 +413,35 @@ defmodule MyAppWeb.ItemIcon do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ itemIcon() {
+	<div id="example" class="w-full max-w-md">
+		@ui.Item(ui.ItemProps{Variant: "outline"}) {
+			@ui.ItemMedia(ui.ItemMediaProps{Variant: "icon"}) {
+				@ui.Icon(ui.IconProps{Name: "triangle-alert"})
+			}
+			@ui.ItemContent(ui.PartProps{}) {
+				@ui.ItemTitle(ui.PartProps{}) {
+					New sign-in to your account
+				}
+				@ui.ItemDescription(ui.PartProps{}) {
+					From a browser we have not seen before.
+				}
+			}
+			@ui.ItemActions(ui.PartProps{}) {
+				@ui.Button(ui.ButtonProps{Size: "sm", Variant: "outline"}) {
+					Review
+				}
+			}
+		}
+	</div>
+}
 ```
 
 ### Avatar
@@ -303,6 +504,68 @@ defmodule MyAppWeb.ItemAvatar do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ itemAvatar() {
+	<div id="example" class="grid w-full max-w-md gap-4">
+		@ui.Item(ui.ItemProps{Variant: "outline"}) {
+			@ui.ItemMedia(ui.ItemMediaProps{}) {
+				@ui.Avatar(ui.AvatarProps{}) {
+					@ui.AvatarFallback(ui.PartProps{}) {
+						FD
+					}
+				}
+			}
+			@ui.ItemContent(ui.PartProps{}) {
+				@ui.ItemTitle(ui.PartProps{}) {
+					Front desk
+				}
+				@ui.ItemDescription(ui.PartProps{}) {
+					Answering calls until 18:00.
+				}
+			}
+			@ui.ItemActions(ui.PartProps{}) {
+				@ui.Button(ui.ButtonProps{Size: "icon-sm", Variant: "ghost", Label: "Add a person"}) {
+					@ui.Icon(ui.IconProps{Name: "plus"})
+				}
+			}
+		}
+		@ui.Item(ui.ItemProps{Variant: "outline"}) {
+			@ui.ItemMedia(ui.ItemMediaProps{}) {
+				@ui.AvatarGroup(ui.AvatarGroupProps{}) {
+					@ui.Avatar(ui.AvatarProps{}) {
+						@ui.AvatarFallback(ui.PartProps{}) {
+							SA
+						}
+					}
+					@ui.Avatar(ui.AvatarProps{}) {
+						@ui.AvatarFallback(ui.PartProps{}) {
+							DL
+						}
+					}
+					@ui.Avatar(ui.AvatarProps{}) {
+						@ui.AvatarFallback(ui.PartProps{}) {
+							AC
+						}
+					}
+				}
+			}
+			@ui.ItemContent(ui.PartProps{}) {
+				@ui.ItemTitle(ui.PartProps{}) {
+					Three teams
+				}
+				@ui.ItemDescription(ui.PartProps{}) {
+					Sales, delivery and accounts.
+				}
+			}
+		}
+	</div>
+}
+```
+
 ### Image
 
 A square picture, for a product or a file preview.
@@ -360,6 +623,52 @@ defmodule MyAppWeb.ItemImage do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ itemImage() {
+	{{
+		art := itemImageArt
+		products := []struct{ name, note, price string }{
+			{"Ceramic mug", "In stock: 24", "TZS 12,000"},
+			{"Cotton tote", "In stock: 8", "TZS 18,500"},
+		}
+	}}
+	<div id="example" class="w-full max-w-md">
+		@ui.ItemGroup(ui.PartProps{Attrs: templ.Attributes{"role": "list"}}) {
+			for _, p := range products {
+				<div role="listitem">
+					@ui.Item(ui.ItemProps{}) {
+						@ui.ItemMedia(ui.ItemMediaProps{Variant: "image"}) {
+							<img src={ art } alt=""/>
+						}
+						@ui.ItemContent(ui.PartProps{}) {
+							@ui.ItemTitle(ui.PartProps{}) {
+								{ p.name }
+							}
+							@ui.ItemDescription(ui.PartProps{}) {
+								{ p.note }
+							}
+						}
+						@ui.ItemContent(ui.PartProps{}) {
+							@ui.ItemDescription(ui.PartProps{}) {
+								{ p.price }
+							}
+						}
+					}
+				</div>
+			}
+		}
+	</div>
+}
+
+// An SVG picture, written out as an address.
+const itemImageArt = templ.SafeURL("data:image/svg+xml," +
+	`%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2040%2040%22%3E%3Crect%20width=%2240%22%20height=%2240%22%20fill=%22slategray%22/%3E%3Ccircle%20cx=%2214%22%20cy=%2214%22%20r=%226%22%20fill=%22gainsboro%22/%3E%3Cpath%20d=%22M0%2040l16-16%208%208%206-6%2010%2010v4z%22%20fill=%22lightsteelblue%22/%3E%3C/svg%3E`)
+```
+
 ### Group
 
 Several items with separators read as one list.
@@ -407,6 +716,53 @@ defmodule MyAppWeb.ItemGroup do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ itemGroup() {
+	{{
+		rows := []struct {
+			mark, name, note string
+			last             bool
+		}{
+			{"SA", "Sales", "4 people online", false},
+			{"DL", "Delivery", "2 people online", false},
+			{"AC", "Accounts", "Nobody online", true},
+		}
+	}}
+	<div id="example" class="w-full max-w-md">
+		@ui.ItemGroup(ui.PartProps{Attrs: templ.Attributes{"role": "list"}}) {
+			for _, row := range rows {
+				<div role="listitem">
+					@ui.Item(ui.ItemProps{}) {
+						@ui.ItemMedia(ui.ItemMediaProps{}) {
+							@ui.Avatar(ui.AvatarProps{}) {
+								@ui.AvatarFallback(ui.PartProps{}) {
+									{ row.mark }
+								}
+							}
+						}
+						@ui.ItemContent(ui.PartProps{}) {
+							@ui.ItemTitle(ui.PartProps{}) {
+								{ row.name }
+							}
+							@ui.ItemDescription(ui.PartProps{}) {
+								{ row.note }
+							}
+						}
+					}
+					if !row.last {
+						@ui.ItemSeparator(ui.PartProps{})
+					}
+				</div>
+			}
+		}
+	</div>
+}
+```
+
 ### Header and footer
 
 A full-width row above or below the main content.
@@ -447,6 +803,40 @@ defmodule MyAppWeb.ItemHeader do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ itemHeader() {
+	{{
+		rounds := []struct{ name, state, note string }{
+			{"Morning round", "On the way", "6 stops, 2 left"},
+			{"Evening round", "Planned", "4 stops"},
+		}
+	}}
+	<div id="example" class="grid w-full max-w-md gap-4 sm:grid-cols-2">
+		for _, r := range rounds {
+			@ui.Item(ui.ItemProps{Variant: "outline"}) {
+				@ui.ItemHeader(ui.PartProps{}) {
+					@ui.Badge(ui.BadgeProps{Variant: "secondary"}) {
+						{ r.state }
+					}
+				}
+				@ui.ItemContent(ui.PartProps{}) {
+					@ui.ItemTitle(ui.PartProps{}) {
+						{ r.name }
+					}
+				}
+				@ui.ItemFooter(ui.PartProps{}) {
+					<span class="text-sm text-muted-foreground">{ r.note }</span>
+				}
+			}
+		}
+	</div>
+}
+```
+
 ### Links
 
 A whole row can be a link.
@@ -484,6 +874,43 @@ defmodule MyAppWeb.ItemLinks do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ itemLinks() {
+	<div id="example" class="flex w-full max-w-lg flex-col gap-4 p-6">
+		@ui.Item(ui.ItemProps{Variant: "outline", Href: "#plain"}) {
+			@ui.ItemContent(ui.PartProps{}) {
+				@ui.ItemTitle(ui.PartProps{}) {
+					A plain link
+				}
+				@ui.ItemDescription(ui.PartProps{}) {
+					The whole row is the link.
+				}
+			}
+			@ui.ItemActions(ui.PartProps{}) {
+				@ui.Icon(ui.IconProps{Name: "chevron-right", Class: "rtl:-scale-x-100"})
+			}
+		}
+		@ui.Item(ui.ItemProps{Variant: "outline", Href: "/components/item"}) {
+			@ui.ItemContent(ui.PartProps{}) {
+				@ui.ItemTitle(ui.PartProps{}) {
+					Another link
+				}
+				@ui.ItemDescription(ui.PartProps{}) {
+					It dims on hover.
+				}
+			}
+			@ui.ItemActions(ui.PartProps{}) {
+				@ui.Icon(ui.IconProps{Name: "chevron-right", Class: "rtl:-scale-x-100"})
+			}
+		}
+	</div>
+}
 ```
 
 ### Dropdown
@@ -535,6 +962,52 @@ defmodule MyAppWeb.ItemDropdown do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ itemDropdown() {
+	<div id="example" class="w-full max-w-md">
+		@ui.Item(ui.ItemProps{Variant: "outline"}) {
+			@ui.ItemContent(ui.PartProps{}) {
+				@ui.ItemTitle(ui.PartProps{}) {
+					Invoice 1042
+				}
+				@ui.ItemDescription(ui.PartProps{}) {
+					Due on Friday.
+				}
+			}
+			@ui.ItemActions(ui.PartProps{}) {
+				@ui.DropdownMenu(ui.DropdownMenuProps{ID: "example-menu"}) {
+					@ui.DropdownMenuTrigger(ui.DropdownMenuTriggerProps{}) {
+						<button
+							type="button"
+							aria-label="Invoice actions"
+							class="inline-flex size-8 items-center justify-center rounded-md hover:bg-accent"
+						>
+							@ui.Icon(ui.IconProps{Name: "ellipsis"})
+						</button>
+					}
+					@ui.DropdownMenuContent(ui.DropdownMenuContentProps{Align: "end"}) {
+						@ui.DropdownMenuItem(ui.DropdownMenuItemProps{}) {
+							Send a reminder
+						}
+						@ui.DropdownMenuItem(ui.DropdownMenuItemProps{}) {
+							Download
+						}
+						@ui.DropdownMenuSeparator(ui.PartProps{})
+						@ui.DropdownMenuItem(ui.DropdownMenuItemProps{Variant: "destructive"}) {
+							Cancel invoice
+						}
+					}
+				}
+			}
+		}
+	</div>
+}
+```
+
 ### Movement under the pointer
 
 The first row goes up a little. In the second, the arrow moves and the icon turns.
@@ -575,6 +1048,45 @@ defmodule MyAppWeb.ItemHover do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ itemHover() {
+	<div id="example" class="flex w-full max-w-lg flex-col gap-4 p-6">
+		@ui.Item(ui.ItemProps{Variant: "outline", Href: "#lift", Hover: "lift"}) {
+			@ui.ItemContent(ui.PartProps{}) {
+				@ui.ItemTitle(ui.PartProps{}) {
+					A plain link
+				}
+				@ui.ItemDescription(ui.PartProps{}) {
+					The whole row is the link.
+				}
+			}
+		}
+		@ui.Item(ui.ItemProps{Variant: "outline", Href: "#nudge", Hover: "nudge"}) {
+			@ui.ItemMedia(ui.ItemMediaProps{}) {
+				@ui.IconTile(ui.IconTileProps{Hover: "tilt"}) {
+					@ui.Icon(ui.IconProps{Name: "bell"})
+				}
+			}
+			@ui.ItemContent(ui.PartProps{}) {
+				@ui.ItemTitle(ui.PartProps{}) {
+					Another link
+				}
+				@ui.ItemDescription(ui.PartProps{}) {
+					The whole row is the link.
+				}
+			}
+			@ui.ItemActions(ui.PartProps{}) {
+				@ui.Icon(ui.IconProps{Name: "chevron-right", Class: "rtl:-scale-x-100"})
+			}
+		}
+	</div>
+}
+```
+
 ### Right to left
 
 Media starts at the right and actions end at the left.
@@ -603,6 +1115,35 @@ defmodule MyAppWeb.ItemRtl do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ itemRTL() {
+	<div id="example" dir="rtl" lang="ar" class="w-full max-w-md">
+		@ui.Item(ui.ItemProps{Variant: "outline"}) {
+			@ui.ItemMedia(ui.ItemMediaProps{Variant: "icon"}) {
+				@ui.Icon(ui.IconProps{Name: "bell"})
+			}
+			@ui.ItemContent(ui.PartProps{}) {
+				@ui.ItemTitle(ui.PartProps{}) {
+					التنبيهات
+				}
+				@ui.ItemDescription(ui.PartProps{}) {
+					اختر ما نخبرك به.
+				}
+			}
+			@ui.ItemActions(ui.PartProps{}) {
+				@ui.Button(ui.ButtonProps{Size: "sm", Variant: "outline"}) {
+					إدارة
+				}
+			}
+		}
+	</div>
+}
 ```
 
 ## About
@@ -760,6 +1301,124 @@ on a link item: it would replace the link).
 | --- | --- | --- | --- |
 | `class` | `any` | `nil` |  |
 | `rest` | `global` | `—` |  |
+
+## API Reference (Go)
+
+### `ui.Item`
+
+`Item(p ItemProps)`
+
+Item renders a row, or a link when Href or Patch is given.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `Variant` | `string` | default, outline or muted. |
+| `Size` | `string` | default or sm. |
+| `Hover` | `string` | none, lift or nudge. |
+| `Href` | `string` | Href renders the item as a link. |
+| `Patch` | `string` | Patch renders the item as an htmx patch link. |
+| `Class` | `string` | More classes. They win over its own. |
+| `Attrs` | `templ.Attributes` | More attributes of the element, such as `hx-get`. |
+
+### `ui.ItemMedia`
+
+`ItemMedia(p ItemMediaProps)`
+
+ItemMedia holds an icon, avatar or image at the start of an Item.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `Variant` | `string` | default, icon or image. |
+| `Class` | `string` | More classes. They win over its own. |
+| `Attrs` | `templ.Attributes` | More attributes of the element, such as `hx-get`. |
+
+### `ui.ItemContent`
+
+`ItemContent(p PartProps)`
+
+ItemContent holds the ItemTitle and ItemDescription.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `Class` | `string` | More classes. They win over its own. |
+| `Attrs` | `templ.Attributes` | More attributes of the element, such as `hx-get`. |
+
+### `ui.ItemTitle`
+
+`ItemTitle(p PartProps)`
+
+ItemTitle is the primary line of an Item.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `Class` | `string` | More classes. They win over its own. |
+| `Attrs` | `templ.Attributes` | More attributes of the element, such as `hx-get`. |
+
+### `ui.ItemDescription`
+
+`ItemDescription(p PartProps)`
+
+ItemDescription is the secondary line under ItemTitle.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `Class` | `string` | More classes. They win over its own. |
+| `Attrs` | `templ.Attributes` | More attributes of the element, such as `hx-get`. |
+
+### `ui.ItemActions`
+
+`ItemActions(p PartProps)`
+
+ItemActions holds buttons or links at the end of an Item.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `Class` | `string` | More classes. They win over its own. |
+| `Attrs` | `templ.Attributes` | More attributes of the element, such as `hx-get`. |
+
+### `ui.ItemHeader`
+
+`ItemHeader(p PartProps)`
+
+ItemHeader spans the full width above the row content.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `Class` | `string` | More classes. They win over its own. |
+| `Attrs` | `templ.Attributes` | More attributes of the element, such as `hx-get`. |
+
+### `ui.ItemFooter`
+
+`ItemFooter(p PartProps)`
+
+ItemFooter spans the full width below the row content.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `Class` | `string` | More classes. They win over its own. |
+| `Attrs` | `templ.Attributes` | More attributes of the element, such as `hx-get`. |
+
+### `ui.ItemGroup`
+
+`ItemGroup(p PartProps)`
+
+ItemGroup stacks items and separators vertically.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `Class` | `string` | More classes. They win over its own. |
+| `Attrs` | `templ.Attributes` | More attributes of the element, such as `hx-get`. |
+
+### `ui.ItemSeparator`
+
+`ItemSeparator(p PartProps)`
+
+ItemSeparator draws a decorative line between two items.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `Class` | `string` | More classes. They win over its own. |
+| `Attrs` | `templ.Attributes` | More attributes of the element, such as `hx-get`. |
 
 ## Keyboard
 

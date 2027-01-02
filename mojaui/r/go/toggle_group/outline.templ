@@ -1,0 +1,22 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ toggleGroupOutline() {
+	<div id="example" class="flex flex-col items-start gap-4">
+		for _, size := range []string{"sm", "default", "lg"} {
+			@ui.ToggleGroup(ui.ToggleGroupProps{
+				ID:      "toggle-group-outline-" + size,
+				Variant: "outline",
+				Size:    size,
+				Value:   "left",
+				Label:   "Alignment",
+				Items: []ui.ToggleGroupItem{
+					{Value: "left", Text: "Left"},
+					{Value: "center", Text: "Centre"},
+					{Value: "right", Text: "Right"},
+				},
+			})
+		}
+	</div>
+}

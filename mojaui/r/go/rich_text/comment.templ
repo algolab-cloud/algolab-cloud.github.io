@@ -1,0 +1,64 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openRichTextComment() Example { return &richTextComment{} }
+
+type richTextComment struct {
+	added []moja.RichText
+}
+
+func (c *richTextComment) handle(e *Event) {
+	if e.Name != "send" {
+		return
+	}
+	doc := moja.ReadRichText(e.get("body"))
+	if doc.Empty() {
+		return
+	}
+	c.added = append(c.added, doc)
+	e.then(moja.SetRichText("example-body", moja.RichText{}))
+}
+
+templ (c *richTextComment) view() {
+	{{
+		comments := make([]moja.RichText, 0, 1+len(c.added))
+		comments = append(comments, moja.NewRichText("The new shelves came this morning."))
+		comments = append(comments, c.added...)
+	}}
+	<div id="example" class="grid w-full max-w-lg gap-4">
+		<ul id="example-list" aria-label="Comments" class="grid gap-2">
+			for i, body := range comments {
+				<li id={ "example-" + strconv.Itoa(i+1) } class="rounded-md bg-muted px-3 py-2">
+					@ui.RichTextContent(ui.RichTextContentProps{Value: body})
+				</li>
+			}
+		</ul>
+		<form id="example-form" { moja.On("submit", moja.Post("send"))... }>
+			@ui.RichText(ui.RichTextProps{
+				Control:      ui.Control{ID: "example-body", Name: "body"},
+				Label:        "Comment",
+				Placeholder:  "Write a comment…",
+				Tools:        []string{"bold", "italic", "link", "|", "bullets"},
+				NoSlash:      true,
+				Limit:        200,
+				Counter:      true,
+				ContentClass: "min-h-20",
+				Actions:      richTextCommentSend(),
+			})
+		</form>
+	</div>
+}
+
+templ richTextCommentSend() {
+	@ui.Button(ui.ButtonProps{Type: "submit", Size: "sm"}) {
+		Send
+	}
+}

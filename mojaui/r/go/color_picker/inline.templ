@@ -1,0 +1,28 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openColorPickerInline() Example { return &colorPickerInline{} }
+
+type colorPickerInline struct{ count int }
+
+func (c *colorPickerInline) tick(n int) { c.count = n }
+
+templ (c *colorPickerInline) view() {
+	<div id="example" data-tick={ strconv.Itoa(c.count) }>
+		@ui.ColorPicker(ui.ColorPickerProps{
+			Control:  ui.Control{ID: "inline", Value: "rgb(47 127 184 / 90%)"},
+			Variant:  "inline",
+			Format:   "rgb",
+			Alpha:    true,
+			Contrast: "#ffffff",
+			Label:    "Colour of the text",
+		})
+	</div>
+}

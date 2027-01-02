@@ -1,0 +1,18 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ barListFramed() {
+	<div id="example" class="w-full max-w-xl p-6">
+		@ui.BarList(ui.BarListProps{
+			ID:     "example-list",
+			Framed: true,
+			Title:  "Revenue by line",
+			Items: []ui.BarListItem{
+				{Label: "Support", Value: new(1200000.0), Display: "TZS 1.2M"},
+				{Label: "Sales", Value: new(800000.0), Display: "TZS 0.8M"},
+				{Label: "Billing", Value: new(300000.0), Display: "TZS 0.3M"},
+			},
+		})
+	</div>
+}

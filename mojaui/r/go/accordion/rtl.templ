@@ -1,0 +1,28 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ accordionRTL() {
+	{{ props := ui.AccordionProps{ID: "accordion-rtl", Value: "reset"} }}
+	{{ grp := props.Group() }}
+	<div id="example" dir="rtl" class="w-full max-w-lg p-6">
+		@ui.Accordion(props) {
+			@ui.AccordionItem(ui.AccordionItemProps{AccordionGroup: grp, Value: "reset"}) {
+				@ui.AccordionTrigger(ui.AccordionTriggerProps{}) {
+					How do I reset my password?
+				}
+				@ui.AccordionContent(ui.PartProps{}) {
+					{ `Press "Forgot password" and follow the link we email you.` }
+				}
+			}
+			@ui.AccordionItem(ui.AccordionItemProps{AccordionGroup: grp, Value: "pay"}) {
+				@ui.AccordionTrigger(ui.AccordionTriggerProps{}) {
+					How can I pay?
+				}
+				@ui.AccordionContent(ui.PartProps{}) {
+					By mobile money, bank card or bank transfer.
+				}
+			}
+		}
+	</div>
+}

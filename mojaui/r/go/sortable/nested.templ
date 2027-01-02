@@ -1,0 +1,80 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"context"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openSortableNested() Example { return &sortableNested{} }
+
+type sortableNested struct{ pages []sortablePage }
+
+func (s *sortableNested) init(ctx context.Context) {
+	if s.pages != nil {
+		return
+	}
+	s.pages = []sortablePage{
+		{id: "home", depth: 0, name: "Home"},
+		{id: "products", depth: 0, name: "Products"},
+		{id: "solar", depth: 1, name: "Solar panels"},
+		{id: "batteries", depth: 1, name: "Batteries"},
+		{id: "help", depth: 0, name: "Help"},
+		{id: "contact", depth: 1, name: "Contact"},
+	}
+}
+
+func (s *sortableNested) handle(e *Event) {
+	s.init(e.ctx)
+	if e.Name == "reorder" {
+		s.pages = ui.SortableReorderNested(
+			s.pages,
+			e.all("value"),
+			e.get("item"),
+			e.int("depth"),
+			func(p sortablePage) string { return p.id },
+			func(p sortablePage) int { return p.depth },
+			func(p sortablePage, d int) sortablePage { p.depth = d; return p },
+		)
+	}
+}
+
+templ (s *sortableNested) view() {
+	{{
+		s.init(ctx)
+		items := make([]ui.SortableItem, len(s.pages))
+		for i, page := range s.pages {
+			items[i] = ui.SortableItem{
+				Value:   page.id,
+				Label:   page.name,
+				Depth:   new(page.depth),
+				Content: sortablePageContent(page.name),
+			}
+		}
+	}}
+	<div id="example" class="mx-auto w-full max-w-md">
+		@ui.Sortable(ui.SortableProps{
+			ID:       "pages",
+			Label:    "Pages",
+			Size:     "sm",
+			MaxDepth: 2,
+			OnChange: moja.Post("reorder"),
+			Items:    items,
+		})
+	</div>
+}
+
+type sortablePage struct {
+	id, name string
+	depth    int
+}
+
+templ sortablePageContent(name string) {
+	<span class="flex items-center gap-2">
+		@ui.Icon(ui.IconProps{Name: "file-text", Class: "text-muted-foreground"})
+		<span class="truncate">{ name }</span>
+	</span>
+}

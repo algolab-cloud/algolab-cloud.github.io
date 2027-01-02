@@ -1,0 +1,29 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ breadcrumbBasic() {
+	<div id="example" class="p-6">
+		@ui.Breadcrumb(ui.BreadcrumbProps{}) {
+			@ui.BreadcrumbList(ui.PartProps{}) {
+				@ui.BreadcrumbItem(ui.PartProps{}) {
+					@ui.BreadcrumbLink(ui.BreadcrumbLinkProps{Href: "#"}) {
+						Home
+					}
+				}
+				@ui.BreadcrumbSeparator(ui.BreadcrumbSeparatorProps{})
+				@ui.BreadcrumbItem(ui.PartProps{}) {
+					@ui.BreadcrumbLink(ui.BreadcrumbLinkProps{Href: "#"}) {
+						Components
+					}
+				}
+				@ui.BreadcrumbSeparator(ui.BreadcrumbSeparatorProps{})
+				@ui.BreadcrumbItem(ui.PartProps{}) {
+					@ui.BreadcrumbPage(ui.PartProps{}) {
+						Breadcrumb
+					}
+				}
+			}
+		}
+	</div>
+}

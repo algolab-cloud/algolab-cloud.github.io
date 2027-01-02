@@ -1,0 +1,115 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"context"
+	"strconv"
+	"strings"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openFilterBuilderUrl() Example {
+	return &filterBuilderURL{
+		filter: ui.FilterState{
+			Match: "all",
+			Filters: []ui.FilterRule{
+				{ID: "a", Field: "city", Operator: "any_of", Value: []string{"dar", "mwanza"}},
+				{ID: "b", Field: "rent", Operator: "between", Value: []string{"200000", "500000"}},
+			},
+		},
+	}
+}
+
+type filterBuilderURL struct{ filter ui.FilterState }
+
+func (f *filterBuilderURL) handle(e *Event) {
+	if e.Name == "filter" {
+		next := ui.CastFilters(filterBuilderEventState(e), filterBuilderURLFields(e.ctx))
+		if len(next.Filters) <= 3 {
+			f.filter = next
+		}
+	}
+}
+
+templ (f *filterBuilderURL) view() {
+	<div id="example" class="grid w-full max-w-2xl gap-4">
+		@ui.FilterBuilder(ui.FilterBuilderProps{
+			ID:       "rooms-filter",
+			Fields:   filterBuilderURLFields(ctx),
+			Value:    f.filter,
+			OnChange: moja.Post("filter"),
+			Label:    "Filters for rooms",
+		})
+		<pre
+			id="example-kept"
+			tabindex="0"
+			class="overflow-x-auto rounded-lg bg-muted p-4 text-xs whitespace-pre-wrap"
+		>{ filterBuilderInspect(f.filter) }</pre>
+	</div>
+}
+
+func filterBuilderEventState(e *Event) ui.FilterState {
+	var rules []ui.FilterRule
+	_ = e.json("filters", &rules)
+	return ui.FilterState{Match: e.get("match"), Filters: rules}
+}
+
+func filterBuilderURLFields(ctx context.Context) []ui.FilterField {
+	return []ui.FilterField{
+		{
+			ID: "city", Label: "City", Type: "select",
+			Options: []ui.FilterOption{
+				{Label: "Dar es Salaam", Value: "dar"},
+				{Label: "Mwanza", Value: "mwanza"},
+				{Label: "Arusha", Value: "arusha"},
+				{Label: "Dodoma", Value: "dodoma"},
+			},
+		},
+		{ID: "rent", Label: "Monthly rent", Type: "number"},
+		{ID: "free", Label: "Free now", Type: "boolean"},
+	}
+}
+
+func filterBuilderInspect(s ui.FilterState) string {
+	match := s.Match
+	if match == "" {
+		match = "all"
+	}
+	var b strings.Builder
+	b.WriteString(`%{"filters" => [`)
+	for i, r := range s.Filters {
+		if i > 0 {
+			b.WriteString(", ")
+		}
+		b.WriteString(`%{"field" => `)
+		b.WriteString(strconv.Quote(r.Field))
+		b.WriteString(`, "id" => `)
+		b.WriteString(strconv.Quote(r.ID))
+		b.WriteString(`, "operator" => `)
+		b.WriteString(strconv.Quote(r.Operator))
+		b.WriteString(`, "value" => `)
+		switch v := r.Value.(type) {
+		case nil:
+			b.WriteString("nil")
+		case string:
+			b.WriteString(strconv.Quote(v))
+		case []string:
+			b.WriteByte('[')
+			for j, item := range v {
+				if j > 0 {
+					b.WriteString(", ")
+				}
+				b.WriteString(strconv.Quote(item))
+			}
+			b.WriteByte(']')
+		}
+		b.WriteByte('}')
+	}
+	b.WriteString(`], "match" => `)
+	b.WriteString(strconv.Quote(match))
+	b.WriteByte('}')
+	return b.String()
+}

@@ -1,0 +1,110 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"fmt"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openTableCheckbox() Example {
+	return &tableCheckbox{selected: map[string]bool{"INV002": true}}
+}
+
+type tableCheckbox struct {
+	selected map[string]bool
+}
+
+func (t *tableCheckbox) allSelected() bool {
+	for _, line := range tableLines {
+		if !t.selected[line[0]] {
+			return false
+		}
+	}
+	return true
+}
+
+func (t *tableCheckbox) handle(e *Event) {
+	switch e.Name {
+	case "toggle":
+		id := e.get("id")
+		if t.selected[id] {
+			delete(t.selected, id)
+		} else {
+			t.selected[id] = true
+		}
+	case "toggle_all":
+		if t.allSelected() {
+			t.selected = map[string]bool{}
+		} else {
+			t.selected = map[string]bool{}
+			for _, line := range tableLines {
+				t.selected[line[0]] = true
+			}
+		}
+	}
+}
+
+templ (t *tableCheckbox) view() {
+	<div id="example" class="w-full max-w-lg">
+		@ui.Table(ui.TableProps{}) {
+			@ui.TableHeader(ui.PartProps{}) {
+				@ui.TableRow(ui.TableRowProps{}) {
+					@ui.TableHead(ui.PartProps{Class: "w-10"}) {
+						<input
+							type="checkbox"
+							id="select-all"
+							class="size-4 accent-primary"
+							aria-label="Select all rows"
+							checked?={ t.allSelected() }
+							phx-click="toggle_all"
+						/>
+					}
+					@ui.TableHead(ui.PartProps{}) {
+						Invoice
+					}
+					@ui.TableHead(ui.PartProps{Class: "text-end"}) {
+						Amount
+					}
+				}
+			}
+			@ui.TableBody(ui.PartProps{}) {
+				for _, line := range tableLines {
+					@ui.TableRow(ui.TableRowProps{Attrs: tableRowSelected(t.selected[line[0]])}) {
+						@ui.TableCell(ui.PartProps{}) {
+							<input
+								type="checkbox"
+								id={ "select-" + line[0] }
+								class="size-4 accent-primary"
+								aria-label={ fmt.Sprintf("Select row %v", line[0]) }
+								checked?={ t.selected[line[0]] }
+								phx-click="toggle"
+								phx-value-id={ line[0] }
+							/>
+						}
+						@ui.TableCell(ui.PartProps{Class: "font-medium"}) {
+							{ line[0] }
+						}
+						@ui.TableCell(ui.PartProps{Class: "text-end tabular-nums"}) {
+							{ line[1] }
+						}
+					}
+				}
+			}
+		}
+	</div>
+}
+
+var tableLines = [][2]string{
+	{"INV001", "250.00"},
+	{"INV002", "150.00"},
+	{"INV003", "350.00"},
+}
+
+func tableRowSelected(on bool) templ.Attributes {
+	if on {
+		return templ.Attributes{"data-state": "selected"}
+	}
+	return nil
+}

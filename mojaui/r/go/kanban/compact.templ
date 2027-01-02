@@ -1,0 +1,140 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"fmt"
+	"slices"
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openKanbanCompact() Example { return newKanbanCompact() }
+
+func newKanbanCompact() *kanbanCompact {
+	makeRange := func(from, to int) []kanbanExCard {
+		out := make([]kanbanExCard, 0, to-from+1)
+		for n := from; n <= to; n++ {
+			out = append(out, kanbanExCard{value: strconv.Itoa(n), num: 100 + n, sum: n * 25})
+		}
+		return out
+	}
+	return &kanbanCompact{
+		cols: []kanbanExCol{
+			{value: "open", label: "Open", cards: makeRange(1, 12)},
+			{value: "sent", label: "Sent", cards: makeRange(13, 16)},
+			{value: "paid", label: "Paid", cards: makeRange(17, 19)},
+		},
+	}
+}
+
+type kanbanExCard struct {
+	value  string
+	label  string // the text in English
+	num    int    // when > 0, label is formatted with number
+	who    string
+	urgent string
+	sum    int
+	start  int
+	paid   bool
+}
+
+type kanbanExCol struct {
+	value     string
+	label     string
+	tone      string
+	limit     *int
+	collapsed bool
+	cards     []kanbanExCard
+}
+
+func kanbanMoveCard(cols []kanbanExCol, item, to string, index int) {
+	var found *kanbanExCard
+	toIdx := -1
+	for i := range cols {
+		if cols[i].value == to {
+			toIdx = i
+		}
+		for j := range cols[i].cards {
+			if cols[i].cards[j].value == item {
+				c := cols[i].cards[j]
+				found = &c
+			}
+		}
+	}
+	if found == nil || toIdx < 0 {
+		return
+	}
+	for i := range cols {
+		cols[i].cards = slices.DeleteFunc(cols[i].cards, func(c kanbanExCard) bool { return c.value == item })
+	}
+	idx := max(index, 0)
+	if idx > len(cols[toIdx].cards) {
+		idx = len(cols[toIdx].cards)
+	}
+	cols[toIdx].cards = slices.Insert(cols[toIdx].cards, idx, *found)
+}
+
+type kanbanCompact struct {
+	cols []kanbanExCol
+}
+
+func (k *kanbanCompact) handle(e *Event) {
+	if e.Name == "move" {
+		kanbanMoveCard(k.cols, e.get("item"), e.get("to"), e.int("index"))
+	}
+}
+
+templ kanbanCompactCard(label string, sum int) {
+	<span class="flex justify-between gap-2">
+		<span class="truncate">{ label }</span>
+		<span class="text-muted-foreground tabular-nums">{ strconv.Itoa(sum) }</span>
+	</span>
+}
+
+templ kanbanCompactFooter(total int) {
+	<p class="flex justify-between border-t px-1 pt-2 text-xs text-muted-foreground tabular-nums">
+		<span>Total</span>
+		<span>{ strconv.Itoa(total) }</span>
+	</p>
+}
+
+templ (k *kanbanCompact) view() {
+	{{
+		cols := make([]ui.KanbanColumn, 0, len(k.cols))
+		for _, c := range k.cols {
+			cards := make([]ui.KanbanCard, 0, len(c.cards))
+			total := 0
+			for _, card := range c.cards {
+				total += card.sum
+				lbl := fmt.Sprintf("Invoice %v", card.num)
+				cards = append(cards, ui.KanbanCard{
+					Value:   card.value,
+					Label:   lbl,
+					Content: kanbanCompactCard(lbl, card.sum),
+				})
+			}
+			cols = append(cols, ui.KanbanColumn{
+				Value:  c.value,
+				Label:  c.label,
+				Cards:  cards,
+				Footer: kanbanCompactFooter(total),
+			})
+		}
+	}}
+	<div id="example" class="w-full">
+		@ui.Kanban(ui.KanbanProps{
+			ID:          "invoices",
+			Label:       "Invoices",
+			Columns:     cols,
+			Size:        "sm",
+			ColumnWidth: "sm",
+			Handle:      "start",
+			Indicator:   "line",
+			ListClass:   "max-h-64",
+			OnChange:    moja.Post("move"),
+		})
+	</div>
+}

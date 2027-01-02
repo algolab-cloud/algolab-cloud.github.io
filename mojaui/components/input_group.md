@@ -46,10 +46,63 @@ defmodule MyAppWeb.InputGroupBasic do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ inputGroupBasic() {
+	<div id="example" class="grid w-full max-w-sm gap-6">
+		@ui.InputGroup(ui.InputGroupProps{}) {
+			@ui.InputGroupAddon(ui.InputGroupAddonProps{}) {
+				@ui.Icon(ui.IconProps{Name: "search"})
+			}
+			@ui.InputGroupInput(ui.InputGroupInputProps{
+				Control: ui.Control{ID: "example-search"},
+				Attrs: templ.Attributes{
+					"aria-label":  "Search",
+					"placeholder": "Search…",
+				},
+			})
+			@ui.InputGroupAddon(ui.InputGroupAddonProps{Align: "inline-end"}) {
+				@ui.InputGroupText(ui.PartProps{}) {
+					12 results
+				}
+			}
+		}
+		@ui.InputGroup(ui.InputGroupProps{}) {
+			@ui.InputGroupAddon(ui.InputGroupAddonProps{}) {
+				@ui.InputGroupText(ui.PartProps{}) {
+					https://
+				}
+			}
+			@ui.InputGroupInput(ui.InputGroupInputProps{
+				Control: ui.Control{ID: "example-site"},
+				Attrs: templ.Attributes{
+					"aria-label":  "Website",
+					"placeholder": "example.com",
+				},
+			})
+			@ui.InputGroupAddon(ui.InputGroupAddonProps{Align: "inline-end"}) {
+				@ui.InputGroupText(ui.PartProps{}) {
+					.com
+				}
+			}
+		}
+	</div>
+}
+```
+
 ## Installation
 
 ```bash
 mix moja_ui.add input_group
+```
+
+Go:
+
+```bash
+go get github.com/algolab-cloud/mojaui/go@main
 ```
 
 ## Usage
@@ -112,6 +165,30 @@ defmodule MyAppWeb.InputGroupInlineStart do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ inputGroupInlineStart() {
+	<div id="example" class="w-full max-w-sm">
+		@ui.InputGroup(ui.InputGroupProps{}) {
+			@ui.InputGroupAddon(ui.InputGroupAddonProps{Align: "inline-start"}) {
+				@ui.Icon(ui.IconProps{Name: "mail"})
+			}
+			@ui.InputGroupInput(ui.InputGroupInputProps{
+				Control: ui.Control{Name: "email"},
+				Type:    "email",
+				Attrs: templ.Attributes{
+					"aria-label":  "Email",
+					"placeholder": "name@example.com",
+				},
+			})
+		}
+	</div>
+}
+```
+
 ### Inline end
 
 An addon after the text, for a unit or a status.
@@ -141,6 +218,32 @@ defmodule MyAppWeb.InputGroupInlineEnd do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ inputGroupInlineEnd() {
+	<div id="example" class="w-full max-w-sm">
+		@ui.InputGroup(ui.InputGroupProps{}) {
+			@ui.InputGroupInput(ui.InputGroupInputProps{
+				Control: ui.Control{Name: "weight"},
+				Attrs: templ.Attributes{
+					"inputmode":   "decimal",
+					"aria-label":  "Weight in kilograms",
+					"placeholder": "0.0",
+				},
+			})
+			@ui.InputGroupAddon(ui.InputGroupAddonProps{Align: "inline-end"}) {
+				@ui.InputGroupText(ui.PartProps{}) {
+					kg
+				}
+			}
+		}
+	</div>
+}
 ```
 
 ### Block start
@@ -184,6 +287,46 @@ defmodule MyAppWeb.InputGroupBlockStart do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ inputGroupBlockStart() {
+	<div id="example" class="grid w-full max-w-sm gap-6">
+		@ui.InputGroup(ui.InputGroupProps{}) {
+			@ui.InputGroupAddon(ui.InputGroupAddonProps{Align: "block-start"}) {
+				@ui.InputGroupText(ui.PartProps{}) {
+					Full name
+				}
+			}
+			@ui.InputGroupInput(ui.InputGroupInputProps{
+				Control: ui.Control{Name: "name"},
+				Attrs: templ.Attributes{
+					"aria-label":  "Full name",
+					"placeholder": "As it is on your ID",
+				},
+			})
+		}
+		@ui.InputGroup(ui.InputGroupProps{}) {
+			@ui.InputGroupAddon(ui.InputGroupAddonProps{Align: "block-start"}) {
+				@ui.InputGroupText(ui.PartProps{}) {
+					Note to the driver
+				}
+			}
+			@ui.InputGroupTextarea(ui.InputGroupTextareaProps{
+				Control: ui.Control{Name: "note"},
+				Attrs: templ.Attributes{
+					"rows":        "3",
+					"aria-label":  "Note to the driver",
+					"placeholder": "Gate, floor or landmark",
+				},
+			})
+		}
+	</div>
+}
+```
+
 ### Block end
 
 A footer row under the control, for a count and the main action.
@@ -214,6 +357,35 @@ defmodule MyAppWeb.InputGroupBlockEnd do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ inputGroupBlockEnd() {
+	<div id="example" class="w-full max-w-sm">
+		@ui.InputGroup(ui.InputGroupProps{}) {
+			@ui.InputGroupTextarea(ui.InputGroupTextareaProps{
+				Control: ui.Control{Name: "reply"},
+				Attrs: templ.Attributes{
+					"rows":        "3",
+					"aria-label":  "Reply",
+					"placeholder": "Write a reply…",
+				},
+			})
+			@ui.InputGroupAddon(ui.InputGroupAddonProps{Align: "block-end"}) {
+				@ui.InputGroupText(ui.PartProps{}) {
+					Up to 160 characters
+				}
+				@ui.InputGroupButton(ui.InputGroupButtonProps{Variant: "default", Size: "sm", Class: "ms-auto"}) {
+					Send
+				}
+			}
+		}
+	</div>
+}
 ```
 
 ### Icon
@@ -255,6 +427,45 @@ defmodule MyAppWeb.InputGroupIcon do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ inputGroupIcon() {
+	<div id="example" class="grid w-full max-w-sm gap-4">
+		@ui.InputGroup(ui.InputGroupProps{}) {
+			@ui.InputGroupAddon(ui.InputGroupAddonProps{}) {
+				@ui.Icon(ui.IconProps{Name: "search"})
+			}
+			@ui.InputGroupInput(ui.InputGroupInputProps{
+				Control: ui.Control{Name: "q"},
+				Attrs: templ.Attributes{
+					"aria-label":  "Search",
+					"placeholder": "Search…",
+				},
+			})
+		}
+		@ui.InputGroup(ui.InputGroupProps{}) {
+			@ui.InputGroupAddon(ui.InputGroupAddonProps{}) {
+				@ui.Icon(ui.IconProps{Name: "phone"})
+			}
+			@ui.InputGroupInput(ui.InputGroupInputProps{
+				Control: ui.Control{Name: "phone"},
+				Type:    "tel",
+				Attrs: templ.Attributes{
+					"aria-label":  "Phone number",
+					"placeholder": "Phone number",
+				},
+			})
+			@ui.InputGroupAddon(ui.InputGroupAddonProps{Align: "inline-end"}) {
+				@ui.Icon(ui.IconProps{Name: "circle-check"})
+			}
+		}
+	</div>
+}
+```
+
 ### Text
 
 Fixed text such as a currency or a domain stays in the box and is not typed.
@@ -294,6 +505,46 @@ defmodule MyAppWeb.InputGroupText do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ inputGroupText() {
+	<div id="example" class="grid w-full max-w-sm gap-4">
+		@ui.InputGroup(ui.InputGroupProps{}) {
+			@ui.InputGroupAddon(ui.InputGroupAddonProps{}) {
+				@ui.InputGroupText(ui.PartProps{}) {
+					TZS
+				}
+			}
+			@ui.InputGroupInput(ui.InputGroupInputProps{
+				Control: ui.Control{Name: "price"},
+				Attrs: templ.Attributes{
+					"inputmode":   "numeric",
+					"aria-label":  "Price in shillings",
+					"placeholder": "0",
+				},
+			})
+		}
+		@ui.InputGroup(ui.InputGroupProps{}) {
+			@ui.InputGroupInput(ui.InputGroupInputProps{
+				Control: ui.Control{Name: "address"},
+				Attrs: templ.Attributes{
+					"aria-label":  "Page address",
+					"placeholder": "your-shop",
+				},
+			})
+			@ui.InputGroupAddon(ui.InputGroupAddonProps{Align: "inline-end"}) {
+				@ui.InputGroupText(ui.PartProps{}) {
+					.example.com
+				}
+			}
+		}
+	</div>
+}
 ```
 
 ### Button
@@ -338,6 +589,45 @@ defmodule MyAppWeb.InputGroupButton do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ inputGroupButton() {
+	<div id="example" class="grid w-full max-w-sm gap-4">
+		@ui.InputGroup(ui.InputGroupProps{}) {
+			@ui.InputGroupInput(ui.InputGroupInputProps{
+				Control: ui.Control{Name: "link", Value: "https://example.com/r/4821"},
+				Attrs: templ.Attributes{
+					"readonly":   true,
+					"aria-label": "Link to share",
+				},
+			})
+			@ui.InputGroupAddon(ui.InputGroupAddonProps{Align: "inline-end"}) {
+				@ui.InputGroupButton(ui.InputGroupButtonProps{Size: "icon-xs", Label: "Copy link"}) {
+					@ui.Icon(ui.IconProps{Name: "copy"})
+				}
+			}
+		}
+		@ui.InputGroup(ui.InputGroupProps{}) {
+			@ui.InputGroupInput(ui.InputGroupInputProps{
+				Control: ui.Control{Name: "coupon"},
+				Attrs: templ.Attributes{
+					"aria-label":  "Discount code",
+					"placeholder": "Discount code",
+				},
+			})
+			@ui.InputGroupAddon(ui.InputGroupAddonProps{Align: "inline-end"}) {
+				@ui.InputGroupButton(ui.InputGroupButtonProps{Variant: "secondary"}) {
+					Apply
+				}
+			}
+		}
+	</div>
+}
+```
+
 ### Keyboard hint
 
 Show the shortcut that moves focus here.
@@ -369,6 +659,34 @@ defmodule MyAppWeb.InputGroupKbd do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ inputGroupKbd() {
+	<div id="example" class="w-full max-w-sm">
+		@ui.InputGroup(ui.InputGroupProps{}) {
+			@ui.InputGroupAddon(ui.InputGroupAddonProps{}) {
+				@ui.Icon(ui.IconProps{Name: "search"})
+			}
+			@ui.InputGroupInput(ui.InputGroupInputProps{
+				Control: ui.Control{Name: "docs"},
+				Attrs: templ.Attributes{
+					"aria-label":  "Search the help pages",
+					"placeholder": "Search the help pages",
+				},
+			})
+			@ui.InputGroupAddon(ui.InputGroupAddonProps{Align: "inline-end"}) {
+				@ui.Kbd(ui.KbdProps{}) {
+					Ctrl K
+				}
+			}
+		}
+	</div>
+}
 ```
 
 ### Dropdown
@@ -417,6 +735,50 @@ defmodule MyAppWeb.InputGroupDropdown do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ inputGroupDropdown() {
+	<div id="example" class="w-full max-w-sm">
+		@ui.InputGroup(ui.InputGroupProps{}) {
+			@ui.InputGroupInput(ui.InputGroupInputProps{
+				Control: ui.Control{Name: "find"},
+				Attrs: templ.Attributes{
+					"aria-label":  "Search",
+					"placeholder": "Search…",
+				},
+			})
+			@ui.InputGroupAddon(ui.InputGroupAddonProps{Align: "inline-end"}) {
+				@ui.DropdownMenu(ui.DropdownMenuProps{ID: "example-scope"}) {
+					@ui.DropdownMenuTrigger(ui.DropdownMenuTriggerProps{}) {
+						<button
+							type="button"
+							class="inline-flex h-6 items-center gap-1 rounded-xs px-2 text-sm text-muted-foreground hover:bg-accent hover:text-accent-foreground"
+						>
+							Orders
+							@ui.Icon(ui.IconProps{Name: "chevron-down", Class: "size-3.5"})
+						</button>
+					}
+					@ui.DropdownMenuContent(ui.DropdownMenuContentProps{Align: "end"}) {
+						@ui.DropdownMenuItem(ui.DropdownMenuItemProps{}) {
+							Orders
+						}
+						@ui.DropdownMenuItem(ui.DropdownMenuItemProps{}) {
+							Customers
+						}
+						@ui.DropdownMenuItem(ui.DropdownMenuItemProps{}) {
+							Products
+						}
+					}
+				}
+			}
+		}
+	</div>
+}
+```
+
 ### Spinner
 
 Show that the server is still looking.
@@ -460,6 +822,41 @@ defmodule MyAppWeb.InputGroupSpinner do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ inputGroupSpinner() {
+	<div id="example" class="grid w-full max-w-sm gap-4">
+		@ui.InputGroup(ui.InputGroupProps{}) {
+			@ui.InputGroupInput(ui.InputGroupInputProps{
+				Control: ui.Control{Name: "check", Value: "corner-supplies"},
+				Attrs: templ.Attributes{
+					"readonly":   true,
+					"aria-label": "Page address",
+				},
+			})
+			@ui.InputGroupAddon(ui.InputGroupAddonProps{Align: "inline-end"}) {
+				@ui.Spinner(ui.SpinnerProps{Label: "Checking"})
+			}
+		}
+		@ui.InputGroup(ui.InputGroupProps{}) {
+			@ui.InputGroupInput(ui.InputGroupInputProps{
+				Control: ui.Control{Name: "save", Disabled: true},
+				Attrs: templ.Attributes{
+					"aria-label":  "Note",
+					"placeholder": "Saving your note…",
+				},
+			})
+			@ui.InputGroupAddon(ui.InputGroupAddonProps{Align: "inline-end"}) {
+				@ui.Spinner(ui.SpinnerProps{Label: "Saving"})
+			}
+		}
+	</div>
+}
+```
+
 ### Textarea
 
 A toolbar and a footer around several lines of text.
@@ -499,6 +896,43 @@ defmodule MyAppWeb.InputGroupTextarea do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ inputGroupTextarea() {
+	<div id="example" class="w-full max-w-md">
+		@ui.InputGroup(ui.InputGroupProps{}) {
+			@ui.InputGroupAddon(ui.InputGroupAddonProps{Align: "block-start", Class: "border-b"}) {
+				@ui.InputGroupText(ui.PartProps{}) {
+					@ui.Icon(ui.IconProps{Name: "file-text"})
+					delivery-note.txt
+				}
+				@ui.InputGroupButton(ui.InputGroupButtonProps{Size: "icon-xs", Class: "ms-auto", Label: "Copy"}) {
+					@ui.Icon(ui.IconProps{Name: "copy"})
+				}
+			}
+			@ui.InputGroupTextarea(ui.InputGroupTextareaProps{
+				Control: ui.Control{Name: "doc", Value: "Two cartons, leave at the front desk."},
+				Attrs: templ.Attributes{
+					"rows":       "5",
+					"aria-label": "Delivery note",
+				},
+			})
+			@ui.InputGroupAddon(ui.InputGroupAddonProps{Align: "block-end"}) {
+				@ui.InputGroupText(ui.PartProps{}) {
+					Line 1, column 1
+				}
+				@ui.InputGroupButton(ui.InputGroupButtonProps{Variant: "default", Size: "sm", Class: "ms-auto"}) {
+					Save
+				}
+			}
+		}
+	</div>
+}
+```
+
 ### Auto-growing text
 
 The textarea grows with what you type in browsers that support field-sizing.
@@ -528,6 +962,32 @@ defmodule MyAppWeb.InputGroupCustomInput do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ inputGroupCustomInput() {
+	<div id="example" class="w-full max-w-sm">
+		@ui.InputGroup(ui.InputGroupProps{}) {
+			@ui.InputGroupTextarea(ui.InputGroupTextareaProps{
+				Control: ui.Control{Name: "message"},
+				Class:   "field-sizing-content min-h-16",
+				Attrs: templ.Attributes{
+					"aria-label":  "Message",
+					"placeholder": "Type and watch it grow…",
+				},
+			})
+			@ui.InputGroupAddon(ui.InputGroupAddonProps{Align: "block-end"}) {
+				@ui.InputGroupButton(ui.InputGroupButtonProps{Variant: "default", Size: "sm", Class: "ms-auto"}) {
+					Send
+				}
+			}
+		}
+	</div>
+}
 ```
 
 ### Disabled
@@ -563,6 +1023,34 @@ defmodule MyAppWeb.InputGroupDisabled do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ inputGroupDisabled() {
+	<div id="example" class="grid w-full max-w-sm gap-6">
+		@ui.InputGroup(ui.InputGroupProps{Disabled: true}) {
+			@ui.InputGroupAddon(ui.InputGroupAddonProps{}) {
+				@ui.Icon(ui.IconProps{Name: "search"})
+			}
+			@ui.InputGroupInput(ui.InputGroupInputProps{
+				Control: ui.Control{ID: "example-search", Disabled: true},
+				Attrs: templ.Attributes{
+					"aria-label":  "Search",
+					"placeholder": "Search…",
+				},
+			})
+			@ui.InputGroupAddon(ui.InputGroupAddonProps{Align: "inline-end"}) {
+				@ui.InputGroupButton(ui.InputGroupButtonProps{Disabled: true}) {
+					Go
+				}
+			}
+		}
+	</div>
+}
 ```
 
 ### In a field
@@ -613,6 +1101,56 @@ defmodule MyAppWeb.InputGroupWithField do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ inputGroupWithField() {
+	{{
+		name := ui.FieldProps{ID: "example-name", Name: "name", Label: "Name"}
+		site := ui.FieldProps{
+			ID:          "example-site",
+			Name:        "site",
+			Label:       "Website",
+			Description: "Without the https://",
+		}
+		handle := ui.FieldProps{
+			ID:     "example-handle",
+			Name:   "handle",
+			Value:  "amina",
+			Label:  "Handle",
+			Errors: []string{"That address is taken."},
+		}
+	}}
+	<div id="example" class="grid w-full max-w-sm gap-8">
+		@ui.Field(name) {
+			@ui.Input(ui.InputProps{Control: name.Control()})
+		}
+		@ui.Field(site) {
+			@ui.InputGroup(ui.InputGroupProps{}) {
+				@ui.InputGroupAddon(ui.InputGroupAddonProps{}) {
+					@ui.InputGroupText(ui.PartProps{}) {
+						https://
+					}
+				}
+				@ui.InputGroupInput(ui.InputGroupInputProps{Control: site.Control()})
+			}
+		}
+		@ui.Field(handle) {
+			@ui.InputGroup(ui.InputGroupProps{}) {
+				@ui.InputGroupAddon(ui.InputGroupAddonProps{}) {
+					@ui.InputGroupText(ui.PartProps{}) {
+						{ "@" }
+					}
+				}
+				@ui.InputGroupInput(ui.InputGroupInputProps{Control: handle.Control()})
+			}
+		}
+	</div>
+}
 ```
 
 ### Icons, text and buttons
@@ -680,6 +1218,66 @@ defmodule MyAppWeb.InputGroupAddons do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ inputGroupAddons() {
+	<div id="example" class="grid w-full max-w-sm gap-6">
+		@ui.InputGroup(ui.InputGroupProps{}) {
+			@ui.InputGroupInput(ui.InputGroupInputProps{
+				Control: ui.Control{ID: "example-link", Value: "https://example.com/join"},
+				Attrs: templ.Attributes{
+					"readonly":   true,
+					"aria-label": "Invite link",
+				},
+			})
+			@ui.InputGroupAddon(ui.InputGroupAddonProps{Align: "inline-end"}) {
+				@ui.InputGroupButton(ui.InputGroupButtonProps{Size: "icon-xs", Label: "Copy the link"}) {
+					@ui.Icon(ui.IconProps{Name: "copy"})
+				}
+			}
+		}
+		@ui.InputGroup(ui.InputGroupProps{}) {
+			@ui.InputGroupAddon(ui.InputGroupAddonProps{}) {
+				@ui.Icon(ui.IconProps{Name: "info"})
+			}
+			@ui.InputGroupInput(ui.InputGroupInputProps{
+				Control: ui.Control{ID: "example-code"},
+				Attrs: templ.Attributes{
+					"aria-label":  "Code",
+					"placeholder": "Code",
+				},
+			})
+			@ui.InputGroupAddon(ui.InputGroupAddonProps{Align: "inline-end"}) {
+				@ui.InputGroupButton(ui.InputGroupButtonProps{Variant: "secondary"}) {
+					Apply
+				}
+			}
+		}
+		@ui.InputGroup(ui.InputGroupProps{}) {
+			@ui.InputGroupTextarea(ui.InputGroupTextareaProps{
+				Control: ui.Control{ID: "example-message"},
+				Attrs: templ.Attributes{
+					"rows":        "3",
+					"aria-label":  "Message",
+					"placeholder": "Ask a question",
+				},
+			})
+			@ui.InputGroupAddon(ui.InputGroupAddonProps{Align: "block-end"}) {
+				@ui.InputGroupText(ui.PartProps{}) {
+					0 of 200
+				}
+				@ui.InputGroupButton(ui.InputGroupButtonProps{Variant: "default", Size: "sm", Class: "ms-auto"}) {
+					Send
+				}
+			}
+		}
+	</div>
+}
+```
+
 ### Right to left
 
 Start and end addons swap sides with the reading direction.
@@ -710,6 +1308,34 @@ defmodule MyAppWeb.InputGroupRtl do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ inputGroupRTL() {
+	<div id="example" dir="rtl" lang="ar" class="w-full max-w-sm">
+		@ui.InputGroup(ui.InputGroupProps{}) {
+			@ui.InputGroupAddon(ui.InputGroupAddonProps{}) {
+				@ui.Icon(ui.IconProps{Name: "search"})
+			}
+			@ui.InputGroupInput(ui.InputGroupInputProps{
+				Control: ui.Control{Name: "q_ar"},
+				Attrs: templ.Attributes{
+					"aria-label":  "بحث",
+					"placeholder": "ابحث في الطلبات",
+				},
+			})
+			@ui.InputGroupAddon(ui.InputGroupAddonProps{Align: "inline-end"}) {
+				@ui.InputGroupButton(ui.InputGroupButtonProps{Variant: "secondary"}) {
+					بحث
+				}
+			}
+		}
+	</div>
+}
 ```
 
 ## About
@@ -837,6 +1463,94 @@ field draws none of its own.
 | `disabled` | `boolean` | `false` |  |
 | `class` | `any` | `nil` |  |
 | `rest` | `global` | `—` |  |
+
+## API Reference (Go)
+
+### `ui.InputGroup`
+
+`InputGroup(p InputGroupProps)`
+
+InputGroup renders the outer role="group" box around an input or textarea and its addons.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `Disabled` | `bool` | Disabled dims the addons (data-disabled="true"). Disable the field too. |
+| `Class` | `string` | Merged after the base classes, so the caller wins. |
+| `Attrs` | `templ.Attributes` | More attributes of the element, such as `hx-get`. |
+
+### `ui.InputGroupAddon`
+
+`InputGroupAddon(p InputGroupAddonProps)`
+
+InputGroupAddon holds icons, text or buttons inside an InputGroup.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `Align` | `string` | inline-start (the default), inline-end, block-start or block-end. |
+| `Class` | `string` | More classes. They win over its own. |
+| `Attrs` | `templ.Attributes` | More attributes of the element, such as `hx-get`. |
+
+### `ui.InputGroupButton`
+
+`InputGroupButton(p InputGroupButtonProps)`
+
+InputGroupButton renders a Button sized to sit inside an InputGroupAddon.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `Type` | `string` | button (the default), submit or reset. |
+| `Variant` | `string` | ghost (the default), default, destructive, outline, secondary or link. |
+| `Size` | `string` | xs (the default), sm, icon-xs or icon-sm. |
+| `Disabled` | `bool` | Whether it is switched off. |
+| `Label` | `string` | Label is the accessible name, required for icon-xs and icon-sm. |
+| `Class` | `string` | More classes. They win over its own. |
+| `Attrs` | `templ.Attributes` | More attributes of the element, such as `hx-get`. |
+
+### `ui.InputGroupText`
+
+`InputGroupText(p PartProps)`
+
+InputGroupText renders muted inline text inside an InputGroupAddon.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `Class` | `string` | More classes. They win over its own. |
+| `Attrs` | `templ.Attributes` | More attributes of the element, such as `hx-get`. |
+
+### `ui.InputGroupInput`
+
+`InputGroupInput(p InputGroupInputProps)`
+
+InputGroupInput renders an Input with its own border and ring stripped.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `Control.ID` | `string` | The id of the control, which its label points to. |
+| `Control.Name` | `string` | The name of the field in the form. |
+| `Control.Value` | `string` | The value it shows. |
+| `Control.DescribedBy` | `string` | DescribedBy holds the ids of the description and of the error. |
+| `Control.Invalid` | `bool` | Whether the value is wrong. |
+| `Control.Disabled` | `bool` | Whether it is switched off. |
+| `Type` | `string` |  |
+| `Class` | `string` | More classes. They win over its own. |
+| `Attrs` | `templ.Attributes` | More attributes of the element, such as `hx-get`. |
+
+### `ui.InputGroupTextarea`
+
+`InputGroupTextarea(p InputGroupTextareaProps)`
+
+InputGroupTextarea renders a Textarea with its own border and ring stripped.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `Control.ID` | `string` | The id of the control, which its label points to. |
+| `Control.Name` | `string` | The name of the field in the form. |
+| `Control.Value` | `string` | The value it shows. |
+| `Control.DescribedBy` | `string` | DescribedBy holds the ids of the description and of the error. |
+| `Control.Invalid` | `bool` | Whether the value is wrong. |
+| `Control.Disabled` | `bool` | Whether it is switched off. |
+| `Class` | `string` | More classes. They win over its own. |
+| `Attrs` | `templ.Attributes` | More attributes of the element, such as `hx-get`. |
 
 ## Keyboard
 

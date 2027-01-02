@@ -1,0 +1,26 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ kbdGroup() {
+	<p id="example" class="text-sm text-muted-foreground">
+		Save with
+		@ui.KbdGroup(ui.PartProps{}) {
+			@ui.Kbd(ui.KbdProps{}) {
+				Ctrl
+			}
+			@ui.Kbd(ui.KbdProps{}) {
+				S
+			}
+		}
+		and search with
+		@ui.KbdGroup(ui.PartProps{}) {
+			@ui.Kbd(ui.KbdProps{}) {
+				Ctrl
+			}
+			@ui.Kbd(ui.KbdProps{}) {
+				K
+			}
+		}
+	</p>
+}

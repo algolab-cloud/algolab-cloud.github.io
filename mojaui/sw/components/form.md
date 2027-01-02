@@ -145,6 +145,173 @@ defmodule MyAppWeb.FormSignup do
 end
 ```
 
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"context"
+	"fmt"
+	"net/url"
+	"strings"
+	"unicode/utf8"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openFormSignup() Example { return &formSignup{plan: "free"} }
+
+type formSignup struct {
+	name, email, password, country, plan, terms string
+	saved                                       string
+	form                                        url.Values
+	submitted                                   bool
+}
+
+func (f *formSignup) handle(e *Event) {
+	f.name = e.get("signup[name]")
+	f.email = e.get("signup[email]")
+	f.password = e.get("signup[password]")
+	f.country = e.get("signup[country]")
+	f.plan = e.get("signup[plan]")
+	f.terms = e.get("signup[terms]")
+	f.form = e.Form
+	switch e.Name {
+	case "validate":
+		f.submitted = false
+		f.saved = ""
+	case "save":
+		f.submitted = true
+		if len(f.errors(e.ctx, true)) == 0 {
+			f.saved = f.name
+			f.name, f.email, f.password, f.country, f.plan, f.terms = "", "", "", "", "free", ""
+			f.form = nil
+			f.submitted = false
+		} else {
+			f.saved = ""
+		}
+	}
+}
+
+func (f *formSignup) errors(ctx context.Context, all bool) map[string][]string {
+	errs := map[string][]string{}
+	used := func(name string) bool { return all || f.submitted || moja.Used(f.form, name) }
+	if used("signup[name]") && f.name == "" {
+		errs["name"] = []string{"can't be blank"}
+	}
+	if used("signup[email]") {
+		if f.email == "" {
+			errs["email"] = []string{"can't be blank"}
+		} else if !strings.Contains(f.email, "@") {
+			errs["email"] = []string{"has invalid format"}
+		}
+	}
+	if used("signup[password]") {
+		if f.password == "" {
+			errs["password"] = []string{"can't be blank"}
+		} else if utf8.RuneCountInString(f.password) < 8 {
+			errs["password"] = []string{fmt.Sprintf("should be at least %v character(s)", 8)}
+		}
+	}
+	if used("signup[country]") && f.country == "" {
+		errs["country"] = []string{"can't be blank"}
+	}
+	if used("signup[terms]") && f.terms != "true" {
+		errs["terms"] = []string{"You must accept the terms."}
+	}
+	return errs
+}
+
+templ (f *formSignup) view() {
+	{{
+		errs := f.errors(ctx, false)
+		countries := []ui.SelectOption{
+			{Label: "Kenya", Value: "ke"},
+			{Label: "Tanzania", Value: "tz"},
+			{Label: "Uganda", Value: "ug"},
+		}
+		name := ui.FieldProps{
+			ID: "signup_name", Name: "signup[name]", Value: f.name,
+			Label: "Name", Errors: errs["name"],
+		}
+		email := ui.FieldProps{
+			ID: "signup_email", Name: "signup[email]", Value: f.email,
+			Label:       "Email",
+			Description: "We use it to send your receipt.",
+			Errors:      errs["email"],
+		}
+		password := ui.FieldProps{
+			ID: "signup_password", Name: "signup[password]", Value: f.password,
+			Label: "Password", Errors: errs["password"],
+		}
+		country := ui.FieldProps{
+			ID: "signup_country", Name: "signup[country]", Value: f.country,
+			Label: "Country", Errors: errs["country"],
+		}
+		plan := ui.FieldProps{
+			ID: "signup_plan", Name: "signup[plan]", Value: f.plan,
+			Label:       "Plan",
+			Description: "You can change it later.",
+		}
+		terms := ui.FieldProps{
+			ID: "signup_terms", Name: "signup[terms]", Value: f.terms,
+			Orientation: "horizontal",
+			Label:       "Accept terms and conditions",
+			Description: "You can read them at any time.",
+			Errors:      errs["terms"],
+		}
+	}}
+	<div id="example" class="w-full max-w-xl">
+		<form
+			id="example-form"
+			{ moja.On("change", moja.Post("validate"))... }
+			{ moja.On("submit", moja.Post("save"))... }
+			class="grid gap-6"
+		>
+			@ui.Field(name) {
+				@ui.Input(ui.InputProps{Control: name.Control(), Attrs: templ.Attributes{"autocomplete": "name"}})
+			}
+			@ui.Field(email) {
+				@ui.Input(ui.InputProps{Control: email.Control(), Type: "email", Attrs: templ.Attributes{"autocomplete": "email"}})
+			}
+			@ui.Field(password) {
+				@ui.Input(ui.InputProps{Control: password.Control(), Type: "password", Attrs: templ.Attributes{"autocomplete": "new-password"}})
+			}
+			@ui.Field(country) {
+				@ui.NativeSelect(ui.NativeSelectProps{
+					Control: country.Control(),
+					Options: countries,
+					Prompt:  "Choose a country",
+				})
+			}
+			@ui.Field(plan) {
+				@ui.RadioGroup(ui.RadioGroupProps{
+					Control: plan.Control(),
+					Attrs:   templ.Attributes{"aria-labelledby": plan.ID + "-label"},
+					Items: []ui.RadioGroupOption{
+						{Value: "free", Label: "Free"},
+						{Value: "pro", Label: "Pro"},
+					},
+				})
+			}
+			@ui.Field(terms) {
+				@ui.Checkbox(ui.CheckboxProps{Control: terms.Control()})
+			}
+			@ui.Button(ui.ButtonProps{Type: "submit"}) {
+				Create account
+			}
+			if f.saved != "" {
+				<p id="signup-saved" role="status" class="text-sm text-muted-foreground">
+					{ fmt.Sprintf("Account created for %v.", f.saved) }
+				</p>
+			}
+		</form>
+	</div>
+}
+```
+
 ## Matumizi
 
 ```heex
@@ -307,6 +474,147 @@ defmodule MyAppWeb.FormSettings do
 end
 ```
 
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"context"
+	"fmt"
+	"net/url"
+	"unicode/utf8"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openFormSettings() Example { return &formSettings{notifications: "true", volume: "40"} }
+
+type formSettings struct {
+	username, bio, notifications, volume string
+	saved                                string
+	form                                 url.Values
+	submitted                            bool
+}
+
+func (f *formSettings) handle(e *Event) {
+	f.username = e.get("settings[username]")
+	f.bio = e.get("settings[bio]")
+	f.notifications = e.get("settings[notifications]")
+	f.volume = e.get("settings[volume]")
+	f.form = e.Form
+	switch e.Name {
+	case "validate":
+		f.submitted = false
+		f.saved = ""
+	case "save":
+		f.submitted = true
+		if len(f.errors(e.ctx, true)) == 0 {
+			f.saved = f.username
+			f.submitted = false
+		} else {
+			f.saved = ""
+		}
+	}
+}
+
+func (f *formSettings) errors(ctx context.Context, all bool) map[string][]string {
+	errs := map[string][]string{}
+	used := func(name string) bool { return all || f.submitted || moja.Used(f.form, name) }
+	if used("settings[username]") {
+		if f.username == "" {
+			errs["username"] = []string{"can't be blank"}
+		} else if utf8.RuneCountInString(f.username) < 3 {
+			errs["username"] = []string{fmt.Sprintf("should be at least %v character(s)", 3)}
+		}
+	}
+	if used("settings[bio]") && f.bio != "" && utf8.RuneCountInString(f.bio) > 160 {
+		errs["bio"] = []string{"Keep the bio under 160 characters."}
+	}
+	return errs
+}
+
+templ (f *formSettings) view() {
+	{{
+		errs := f.errors(ctx, false)
+		username := ui.FieldProps{
+			ID: "settings_username", Name: "settings[username]", Value: f.username,
+			Label:       "Username",
+			Description: "This is your public name. You can change it later.",
+			Errors:      errs["username"],
+		}
+		bio := ui.FieldProps{
+			ID: "settings_bio", Name: "settings[bio]", Value: f.bio,
+			Label:       "Bio",
+			Description: "A few words about you.",
+			Errors:      errs["bio"],
+		}
+		notifications := ui.FieldProps{
+			ID: "settings_notifications", Name: "settings[notifications]", Value: f.notifications,
+			Orientation: "horizontal",
+			Label:       "Notifications",
+			Description: "Get an email when someone signs in.",
+		}
+		volume := ui.FieldProps{
+			ID: "settings_volume", Name: "settings[volume]", Value: f.volume,
+			Label:       "Volume",
+			Description: "How loud the alarm rings.",
+		}
+	}}
+	<div id="example" class="w-full max-w-xl">
+		<form
+			id="example-form"
+			{ moja.On("change", moja.Post("validate"))... }
+			{ moja.On("submit", moja.Post("save"))... }
+			class="grid gap-6"
+		>
+			@ui.Field(username) {
+				@ui.InputGroup(ui.InputGroupProps{}) {
+					@ui.InputGroupAddon(ui.InputGroupAddonProps{}) {
+						@ui.InputGroupText(ui.PartProps{}) {
+							{ "@" }
+						}
+					}
+					@ui.InputGroupInput(ui.InputGroupInputProps{
+						Control: username.Control(),
+						Attrs:   templ.Attributes{"autocomplete": "username"},
+					})
+				}
+			}
+			@ui.Field(bio) {
+				@ui.Textarea(ui.TextareaProps{
+					Control: bio.Control(),
+					Attrs: templ.Attributes{
+						"rows":        "4",
+						"placeholder": "Tell us about yourself.",
+					},
+				})
+			}
+			@ui.Field(notifications) {
+				@ui.Switch(ui.SwitchProps{Control: notifications.Control()})
+			}
+			@ui.Field(volume) {
+				<div class="grid gap-2">
+					@ui.Slider(ui.SliderProps{Control: volume.Control(), Min: new(0.0), Max: new(100.0), Step: 1})
+					<output for={ volume.ID } class="text-sm text-muted-foreground tabular-nums">
+						{ f.volume }
+					</output>
+				</div>
+			}
+			@ui.Button(ui.ButtonProps{Type: "submit"}) {
+				Save settings
+			}
+			if f.saved != "" {
+				<p id="settings-saved" role="status" class="text-sm text-muted-foreground">
+					{ fmt.Sprintf("Settings saved for %v.", f.saved) }
+				</p>
+			}
+		</form>
+	</div>
+}
+```
+
 ### Fomu ya mawasiliano
 
 Seva inakagua kila sehemu ikishatumika, kisha inathibitisha kutuma.
@@ -370,6 +678,99 @@ defmodule MyAppWeb.FormContact do
     """
   end
 end
+```
+
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"context"
+	"net/url"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openFormContact() Example { return &formContact{} }
+
+type formContact struct {
+	name, message string
+	sent          bool
+	form          url.Values
+	submitted     bool
+}
+
+func (f *formContact) handle(e *Event) {
+	f.name = e.get("contact[name]")
+	f.message = e.get("contact[message]")
+	f.form = e.Form
+	switch e.Name {
+	case "validate":
+		f.submitted = false
+		f.sent = false
+	case "send":
+		f.submitted = true
+		if len(f.errors(e.ctx, true)) == 0 {
+			f.name, f.message = "", ""
+			f.form = nil
+			f.submitted = false
+			f.sent = true
+		} else {
+			f.sent = false
+		}
+	}
+}
+
+func (f *formContact) errors(ctx context.Context, all bool) map[string][]string {
+	errs := map[string][]string{}
+	used := func(name string) bool { return all || f.submitted || moja.Used(f.form, name) }
+	if used("contact[name]") && f.name == "" {
+		errs["name"] = []string{"can't be blank"}
+	}
+	if used("contact[message]") && f.message == "" {
+		errs["message"] = []string{"can't be blank"}
+	}
+	return errs
+}
+
+templ (f *formContact) view() {
+	{{
+		errs := f.errors(ctx, false)
+		name := ui.FieldProps{
+			ID: "contact_name", Name: "contact[name]", Value: f.name,
+			Label: "Name", Errors: errs["name"],
+		}
+		message := ui.FieldProps{
+			ID: "contact_message", Name: "contact[message]", Value: f.message,
+			Label: "Message", Errors: errs["message"],
+		}
+	}}
+	<div id="example" class="w-full max-w-sm p-6">
+		<form
+			id="form-contact"
+			{ moja.On("change", moja.Post("validate"))... }
+			{ moja.On("submit", moja.Post("send"))... }
+			class="grid gap-6"
+		>
+			@ui.Field(name) {
+				@ui.Input(ui.InputProps{Control: name.Control(), Attrs: templ.Attributes{"autocomplete": "name"}})
+			}
+			@ui.Field(message) {
+				@ui.Textarea(ui.TextareaProps{Control: message.Control(), Attrs: templ.Attributes{"rows": "4"}})
+			}
+			@ui.Button(ui.ButtonProps{Type: "submit"}) {
+				Send message
+			}
+			if f.sent {
+				<p role="status" class="text-sm text-muted-foreground">
+					Message sent.
+				</p>
+			}
+		</form>
+	</div>
+}
 ```
 
 ## Kuhusu

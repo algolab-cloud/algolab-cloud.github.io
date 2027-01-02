@@ -1,0 +1,22 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ iconTileHover() {
+	<div id="example" class="flex flex-wrap items-center justify-center gap-6 p-6">
+		@ui.IconTile(ui.IconTileProps{Hover: "grow", Variant: "soft", Size: "lg"}) {
+			@ui.Icon(ui.IconProps{Name: "package"})
+		}
+		@ui.IconTile(ui.IconTileProps{Hover: "tilt", Variant: "soft", Size: "lg"}) {
+			@ui.Icon(ui.IconProps{Name: "bell"})
+		}
+		@ui.Card(ui.CardProps{Size: "sm", Variant: "outline"}) {
+			@ui.CardContent(ui.PartProps{Class: "flex items-center gap-3 text-sm"}) {
+				@ui.IconTile(ui.IconTileProps{Hover: "tilt"}) {
+					@ui.Icon(ui.IconProps{Name: "calendar"})
+				}
+				Invoice due soon
+			}
+		}
+	</div>
+}

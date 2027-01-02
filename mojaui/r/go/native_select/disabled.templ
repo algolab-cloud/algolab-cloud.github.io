@@ -1,0 +1,28 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ nativeSelectDisabled() {
+	{{
+		fruits := []ui.SelectOption{
+			{Label: "Apple", Value: "apple"},
+			{Label: "Banana", Value: "banana"},
+		}
+	}}
+	<div id="example" class="grid w-full max-w-sm gap-6">
+		@ui.NativeSelect(ui.NativeSelectProps{
+			Control: ui.Control{ID: "example-bare", Disabled: true},
+			Options: fruits,
+			Attrs:   templ.Attributes{"aria-label": "Fruit"},
+		})
+		<div class="group grid gap-2" data-disabled="true">
+			@ui.Label(ui.LabelProps{For: "example-labelled"}) {
+				Fruit, dimmed with its select
+			}
+			@ui.NativeSelect(ui.NativeSelectProps{
+				Control: ui.Control{ID: "example-labelled", Value: "banana", Disabled: true},
+				Options: fruits,
+			})
+		</div>
+	</div>
+}

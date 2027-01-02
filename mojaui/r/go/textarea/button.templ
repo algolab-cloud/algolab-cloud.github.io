@@ -1,0 +1,18 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ textareaButton() {
+	<form id="example" class="grid w-full max-w-sm gap-2" onsubmit="return false">
+		@ui.Textarea(ui.TextareaProps{
+			Control: ui.Control{Name: "message"},
+			Attrs: templ.Attributes{
+				"aria-label":  "Message",
+				"placeholder": "Write your message…",
+			},
+		})
+		@ui.Button(ui.ButtonProps{Type: "submit"}) {
+			Send message
+		}
+	</form>
+}

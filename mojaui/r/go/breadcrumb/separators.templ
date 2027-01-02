@@ -1,0 +1,37 @@
+package main
+
+import (
+	"fmt"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+templ breadcrumbSeparators() {
+	<div id="example" class="grid gap-4">
+		for i, variant := range breadcrumbSeparatorVariants {
+			@ui.Breadcrumb(ui.BreadcrumbProps{Label: fmt.Sprintf("Path %v", i+1)}) {
+				@ui.BreadcrumbList(ui.PartProps{}) {
+					@ui.BreadcrumbItem(ui.PartProps{}) {
+						@ui.BreadcrumbLink(ui.BreadcrumbLinkProps{Href: "#home"}) {
+							Home
+						}
+					}
+					@ui.BreadcrumbSeparator(ui.BreadcrumbSeparatorProps{Variant: variant})
+					@ui.BreadcrumbItem(ui.PartProps{}) {
+						@ui.BreadcrumbLink(ui.BreadcrumbLinkProps{Href: "#reports"}) {
+							Reports
+						}
+					}
+					@ui.BreadcrumbSeparator(ui.BreadcrumbSeparatorProps{Variant: variant})
+					@ui.BreadcrumbItem(ui.PartProps{}) {
+						@ui.BreadcrumbPage(ui.PartProps{}) {
+							Sales
+						}
+					}
+				}
+			}
+		}
+	</div>
+}
+
+var breadcrumbSeparatorVariants = []string{"slash", "dot", "arrow"}

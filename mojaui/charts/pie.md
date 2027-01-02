@@ -69,6 +69,108 @@ defmodule MyAppWeb.ChartPieBasic do
 end
 ```
 
+```templ
+package main
+
+import (
+	"context"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+templ chartPieBasic() {
+	{{
+		names := chartChannelNames(ctx)
+		desc := "900 calls in June, by channel"
+		opts := map[string]any{
+			"tooltip": map[string]any{"trigger": "item"},
+			"legend":  map[string]any{"show": false},
+			"series": []map[string]any{
+				{
+					"name":      "Calls",
+					"type":      "pie",
+					"radius":    "85%",
+					"itemStyle": map[string]any{"borderColor": "var(--card)", "borderWidth": 2},
+					"label":     map[string]any{"show": false},
+					"data":      chartChannelData(names, chartChannelValues),
+				},
+			},
+		}
+	}}
+	@chartCard(
+		"Pie",
+		desc,
+		"The phone brings 35% of the calls.",
+		ui.ChartProps{
+			ID:      "example-chart",
+			Class:   "h-64",
+			Label:   desc,
+			Headers: []string{"Channel", "Calls"},
+			Rows:    chartRows(names, chartChannelValues),
+			Options: opts,
+		},
+	)
+}
+
+func chartRows(labels []string, cols ...[]int) [][]any {
+	rows := make([][]any, len(labels))
+	for i, label := range labels {
+		row := make([]any, 1+len(cols))
+		row[0] = label
+		for j, col := range cols {
+			if i < len(col) {
+				row[1+j] = col[i]
+			}
+		}
+		rows[i] = row
+	}
+	return rows
+}
+
+templ chartCard(title, description, footer string, props ui.ChartProps) {
+	<div id="example" class="w-full max-w-xl p-6">
+		@ui.Card(ui.CardProps{}) {
+			@ui.CardHeader(ui.PartProps{}) {
+				@ui.CardTitle(ui.CardTitleProps{}) {
+					{ title }
+				}
+				@ui.CardDescription(ui.PartProps{}) {
+					{ description }
+				}
+			}
+			@ui.CardContent(ui.PartProps{}) {
+				@ui.Chart(props)
+			}
+			if footer != "" {
+				@ui.CardFooter(ui.PartProps{Class: "text-sm"}) {
+					{ footer }
+				}
+			}
+		}
+	</div>
+}
+
+var chartChannelValues = []int{312, 268, 174, 96, 50}
+
+func chartChannelNames(ctx context.Context) []string {
+	return []string{
+		"Phone",
+		"Chat",
+		"Web chat",
+		"SMS",
+		"Other",
+	}
+}
+
+func chartChannelData(names []string, values []int) []map[string]any {
+	out := make([]map[string]any, len(names))
+	for i, name := range names {
+		out[i] = map[string]any{"name": name, "value": values[i]}
+	}
+	return out
+}
+```
+
 ## Donut with a choice of channel
 
 ```elixir
@@ -174,6 +276,146 @@ defmodule MyAppWeb.ChartPieInteractive do
 end
 ```
 
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"context"
+	"slices"
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openChartPieInteractive() Example { return &chartPieInteractive{channel: "phone"} }
+
+type chartPieInteractive struct {
+	channel string
+}
+
+func (c *chartPieInteractive) handle(e *Event) {
+	if e.Name == "channel" {
+		if ch := e.get("channel"); slices.Contains(chartPieInteractiveKeys, ch) {
+			c.channel = ch
+		}
+	}
+}
+
+templ (c *chartPieInteractive) view() {
+	{{
+		names := chartChannelNames(ctx)
+		choices := make([]ui.SelectOption, len(names))
+		data := make([]map[string]any, len(names))
+		calls := 0
+		for i, key := range chartPieInteractiveKeys {
+			choices[i] = ui.SelectOption{Label: names[i], Value: key}
+			chosen := key == c.channel
+			if chosen {
+				calls = chartChannelValues[i]
+			}
+			data[i] = map[string]any{
+				"name":     names[i],
+				"value":    chartChannelValues[i],
+				"selected": chosen,
+				"label":    map[string]any{"show": chosen},
+			}
+		}
+		desc := "900 calls in June, by channel"
+		opts := map[string]any{
+			"tooltip": map[string]any{"trigger": "item"},
+			"legend":  map[string]any{"show": false},
+			"series": []map[string]any{
+				{
+					"name":           "Calls",
+					"type":           "pie",
+					"radius":         []string{"52%", "78%"},
+					"selectedMode":   "single",
+					"selectedOffset": 10,
+					"itemStyle":      map[string]any{"borderColor": "var(--card)", "borderWidth": 2},
+					"label": map[string]any{
+						"show":      false,
+						"position":  "center",
+						"formatter": "{number|" + strconv.Itoa(calls) + "}\n{unit|" + "Calls" + "}",
+						"rich": map[string]any{
+							"number": map[string]any{
+								"fontSize":   30,
+								"fontWeight": 700,
+								"lineHeight": 36,
+								"color":      "var(--foreground)",
+							},
+							"unit": map[string]any{"fontSize": 12, "color": "var(--muted-foreground)"},
+						},
+					},
+					"data": data,
+				},
+			},
+		}
+	}}
+	<div id="example" class="w-full max-w-xl p-6">
+		@ui.Card(ui.CardProps{}) {
+			@ui.CardHeader(ui.PartProps{}) {
+				@ui.CardTitle(ui.CardTitleProps{}) {
+					Donut with a choice of channel
+				}
+				@ui.CardDescription(ui.PartProps{}) {
+					{ desc }
+				}
+			}
+			@ui.CardContent(ui.PartProps{Class: "flex flex-col gap-4"}) {
+				<form id="example-form" { moja.On("change", moja.Post("channel"))... }>
+					@ui.NativeSelect(ui.NativeSelectProps{
+						Control: ui.Control{ID: "example-channel", Name: "channel", Value: c.channel},
+						Size:    "sm",
+						Options: choices,
+						Attrs:   templ.Attributes{"aria-label": "Channel"},
+					})
+				</form>
+				@ui.Chart(ui.ChartProps{
+					ID:      "example-chart",
+					Class:   "h-64",
+					Label:   desc,
+					Headers: []string{"Channel", "Calls"},
+					Rows:    chartRows(names, chartChannelValues),
+					Options: opts,
+				})
+			}
+		}
+	</div>
+}
+
+func chartRows(labels []string, cols ...[]int) [][]any {
+	rows := make([][]any, len(labels))
+	for i, label := range labels {
+		row := make([]any, 1+len(cols))
+		row[0] = label
+		for j, col := range cols {
+			if i < len(col) {
+				row[1+j] = col[i]
+			}
+		}
+		rows[i] = row
+	}
+	return rows
+}
+
+var chartChannelValues = []int{312, 268, 174, 96, 50}
+
+func chartChannelNames(ctx context.Context) []string {
+	return []string{
+		"Phone",
+		"Chat",
+		"Web chat",
+		"SMS",
+		"Other",
+	}
+}
+
+var chartPieInteractiveKeys = []string{"phone", "chat", "web", "sms", "other"}
+```
+
 ## Pie with numbers
 
 ```elixir
@@ -242,6 +484,109 @@ defmodule MyAppWeb.ChartPieLabels do
     """
   end
 end
+```
+
+```templ
+package main
+
+import (
+	"context"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+templ chartPieLabels() {
+	{{
+		names := chartChannelNames(ctx)
+		desc := "900 calls in June, by channel"
+		opts := map[string]any{
+			"tooltip": map[string]any{"trigger": "item"},
+			"legend":  map[string]any{"show": false},
+			"series": []map[string]any{
+				{
+					"name":      "Calls",
+					"type":      "pie",
+					"radius":    "72%",
+					"itemStyle": map[string]any{"borderColor": "var(--card)", "borderWidth": 2},
+					"label":     map[string]any{"formatter": "{c}", "color": "var(--foreground)"},
+					"labelLine": map[string]any{"length": 8, "length2": 6},
+					"data":      chartChannelData(names, chartChannelValues),
+				},
+			},
+		}
+	}}
+	@chartCard(
+		"Pie with numbers",
+		desc,
+		"The phone brings 35% of the calls.",
+		ui.ChartProps{
+			ID:      "example-chart",
+			Class:   "h-64",
+			Label:   desc,
+			Headers: []string{"Channel", "Calls"},
+			Rows:    chartRows(names, chartChannelValues),
+			Options: opts,
+		},
+	)
+}
+
+func chartRows(labels []string, cols ...[]int) [][]any {
+	rows := make([][]any, len(labels))
+	for i, label := range labels {
+		row := make([]any, 1+len(cols))
+		row[0] = label
+		for j, col := range cols {
+			if i < len(col) {
+				row[1+j] = col[i]
+			}
+		}
+		rows[i] = row
+	}
+	return rows
+}
+
+templ chartCard(title, description, footer string, props ui.ChartProps) {
+	<div id="example" class="w-full max-w-xl p-6">
+		@ui.Card(ui.CardProps{}) {
+			@ui.CardHeader(ui.PartProps{}) {
+				@ui.CardTitle(ui.CardTitleProps{}) {
+					{ title }
+				}
+				@ui.CardDescription(ui.PartProps{}) {
+					{ description }
+				}
+			}
+			@ui.CardContent(ui.PartProps{}) {
+				@ui.Chart(props)
+			}
+			if footer != "" {
+				@ui.CardFooter(ui.PartProps{Class: "text-sm"}) {
+					{ footer }
+				}
+			}
+		}
+	</div>
+}
+
+var chartChannelValues = []int{312, 268, 174, 96, 50}
+
+func chartChannelNames(ctx context.Context) []string {
+	return []string{
+		"Phone",
+		"Chat",
+		"Web chat",
+		"SMS",
+		"Other",
+	}
+}
+
+func chartChannelData(names []string, values []int) []map[string]any {
+	out := make([]map[string]any, len(names))
+	for i, name := range names {
+		out[i] = map[string]any{"name": name, "value": values[i]}
+	}
+	return out
+}
 ```
 
 ## Pie with a legend
@@ -314,6 +659,109 @@ defmodule MyAppWeb.ChartPieLegend do
 end
 ```
 
+```templ
+package main
+
+import (
+	"context"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+templ chartPieLegend() {
+	{{
+		names := chartChannelNames(ctx)
+		desc := "900 calls in June, by channel"
+		opts := map[string]any{
+			"tooltip": map[string]any{"trigger": "item"},
+			"legend":  map[string]any{"bottom": 0, "itemGap": 8},
+			"series": []map[string]any{
+				{
+					"name":      "Calls",
+					"type":      "pie",
+					"radius":    "70%",
+					"center":    []string{"50%", "42%"},
+					"itemStyle": map[string]any{"borderColor": "var(--card)", "borderWidth": 2},
+					"label":     map[string]any{"show": false},
+					"data":      chartChannelData(names, chartChannelValues),
+				},
+			},
+		}
+	}}
+	@chartCard(
+		"Pie with a legend",
+		desc,
+		"The phone brings 35% of the calls.",
+		ui.ChartProps{
+			ID:      "example-chart",
+			Class:   "h-64",
+			Label:   desc,
+			Headers: []string{"Channel", "Calls"},
+			Rows:    chartRows(names, chartChannelValues),
+			Options: opts,
+		},
+	)
+}
+
+func chartRows(labels []string, cols ...[]int) [][]any {
+	rows := make([][]any, len(labels))
+	for i, label := range labels {
+		row := make([]any, 1+len(cols))
+		row[0] = label
+		for j, col := range cols {
+			if i < len(col) {
+				row[1+j] = col[i]
+			}
+		}
+		rows[i] = row
+	}
+	return rows
+}
+
+templ chartCard(title, description, footer string, props ui.ChartProps) {
+	<div id="example" class="w-full max-w-xl p-6">
+		@ui.Card(ui.CardProps{}) {
+			@ui.CardHeader(ui.PartProps{}) {
+				@ui.CardTitle(ui.CardTitleProps{}) {
+					{ title }
+				}
+				@ui.CardDescription(ui.PartProps{}) {
+					{ description }
+				}
+			}
+			@ui.CardContent(ui.PartProps{}) {
+				@ui.Chart(props)
+			}
+			if footer != "" {
+				@ui.CardFooter(ui.PartProps{Class: "text-sm"}) {
+					{ footer }
+				}
+			}
+		}
+	</div>
+}
+
+var chartChannelValues = []int{312, 268, 174, 96, 50}
+
+func chartChannelNames(ctx context.Context) []string {
+	return []string{
+		"Phone",
+		"Chat",
+		"Web chat",
+		"SMS",
+		"Other",
+	}
+}
+
+func chartChannelData(names []string, values []int) []map[string]any {
+	out := make([]map[string]any, len(names))
+	for i, name := range names {
+		out[i] = map[string]any{"name": name, "value": values[i]}
+	}
+	return out
+}
+```
+
 ## Pie with names
 
 ```elixir
@@ -382,6 +830,109 @@ defmodule MyAppWeb.ChartPieNames do
     """
   end
 end
+```
+
+```templ
+package main
+
+import (
+	"context"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+templ chartPieNames() {
+	{{
+		names := chartChannelNames(ctx)
+		desc := "900 calls in June, by channel"
+		opts := map[string]any{
+			"tooltip": map[string]any{"trigger": "item"},
+			"legend":  map[string]any{"show": false},
+			"series": []map[string]any{
+				{
+					"name":      "Calls",
+					"type":      "pie",
+					"radius":    "60%",
+					"itemStyle": map[string]any{"borderColor": "var(--card)", "borderWidth": 2},
+					"label":     map[string]any{"formatter": "{b}", "color": "var(--foreground)"},
+					"labelLine": map[string]any{"length": 6, "length2": 4},
+					"data":      chartChannelData(names, chartChannelValues),
+				},
+			},
+		}
+	}}
+	@chartCard(
+		"Pie with names",
+		desc,
+		"The phone brings 35% of the calls.",
+		ui.ChartProps{
+			ID:      "example-chart",
+			Class:   "h-64",
+			Label:   desc,
+			Headers: []string{"Channel", "Calls"},
+			Rows:    chartRows(names, chartChannelValues),
+			Options: opts,
+		},
+	)
+}
+
+func chartRows(labels []string, cols ...[]int) [][]any {
+	rows := make([][]any, len(labels))
+	for i, label := range labels {
+		row := make([]any, 1+len(cols))
+		row[0] = label
+		for j, col := range cols {
+			if i < len(col) {
+				row[1+j] = col[i]
+			}
+		}
+		rows[i] = row
+	}
+	return rows
+}
+
+templ chartCard(title, description, footer string, props ui.ChartProps) {
+	<div id="example" class="w-full max-w-xl p-6">
+		@ui.Card(ui.CardProps{}) {
+			@ui.CardHeader(ui.PartProps{}) {
+				@ui.CardTitle(ui.CardTitleProps{}) {
+					{ title }
+				}
+				@ui.CardDescription(ui.PartProps{}) {
+					{ description }
+				}
+			}
+			@ui.CardContent(ui.PartProps{}) {
+				@ui.Chart(props)
+			}
+			if footer != "" {
+				@ui.CardFooter(ui.PartProps{Class: "text-sm"}) {
+					{ footer }
+				}
+			}
+		}
+	</div>
+}
+
+var chartChannelValues = []int{312, 268, 174, 96, 50}
+
+func chartChannelNames(ctx context.Context) []string {
+	return []string{
+		"Phone",
+		"Chat",
+		"Web chat",
+		"SMS",
+		"Other",
+	}
+}
+
+func chartChannelData(names []string, values []int) []map[string]any {
+	out := make([]map[string]any, len(names))
+	for i, name := range names {
+		out[i] = map[string]any{"name": name, "value": values[i]}
+	}
+	return out
+}
 ```
 
 ## Pie with patterns
@@ -461,6 +1012,106 @@ defmodule MyAppWeb.ChartPiePatterns do
 end
 ```
 
+```templ
+package main
+
+import (
+	"context"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+templ chartPiePatterns() {
+	{{
+		names := chartChannelNames(ctx)
+		fills := []string{"solid", "hatched", "dots", "lines", "checks"}
+		data := make([]map[string]any, len(names))
+		for i, name := range names {
+			data[i] = map[string]any{"name": name, "value": chartChannelValues[i], "fill": fills[i]}
+		}
+		desc := "900 calls in June, by channel"
+		opts := map[string]any{
+			"tooltip": map[string]any{"trigger": "item"},
+			"legend":  map[string]any{"bottom": 0, "itemGap": 8},
+			"series": []map[string]any{
+				{
+					"name":     "Calls",
+					"type":     "pie",
+					"radius":   "74%",
+					"center":   []string{"50%", "42%"},
+					"padAngle": 2,
+					"label":    map[string]any{"show": false},
+					"data":     data,
+				},
+			},
+		}
+	}}
+	@chartCard(
+		"Pie with patterns",
+		desc,
+		"The phone brings 35% of the calls.",
+		ui.ChartProps{
+			ID:      "example-chart",
+			Class:   "h-64",
+			Label:   desc,
+			Headers: []string{"Channel", "Calls"},
+			Rows:    chartRows(names, chartChannelValues),
+			Options: opts,
+		},
+	)
+}
+
+func chartRows(labels []string, cols ...[]int) [][]any {
+	rows := make([][]any, len(labels))
+	for i, label := range labels {
+		row := make([]any, 1+len(cols))
+		row[0] = label
+		for j, col := range cols {
+			if i < len(col) {
+				row[1+j] = col[i]
+			}
+		}
+		rows[i] = row
+	}
+	return rows
+}
+
+templ chartCard(title, description, footer string, props ui.ChartProps) {
+	<div id="example" class="w-full max-w-xl p-6">
+		@ui.Card(ui.CardProps{}) {
+			@ui.CardHeader(ui.PartProps{}) {
+				@ui.CardTitle(ui.CardTitleProps{}) {
+					{ title }
+				}
+				@ui.CardDescription(ui.PartProps{}) {
+					{ description }
+				}
+			}
+			@ui.CardContent(ui.PartProps{}) {
+				@ui.Chart(props)
+			}
+			if footer != "" {
+				@ui.CardFooter(ui.PartProps{Class: "text-sm"}) {
+					{ footer }
+				}
+			}
+		}
+	</div>
+}
+
+var chartChannelValues = []int{312, 268, 174, 96, 50}
+
+func chartChannelNames(ctx context.Context) []string {
+	return []string{
+		"Phone",
+		"Chat",
+		"Web chat",
+		"SMS",
+		"Other",
+	}
+}
+```
+
 ## Pie without lines between
 
 ```elixir
@@ -527,6 +1178,107 @@ defmodule MyAppWeb.ChartPiePlain do
     """
   end
 end
+```
+
+```templ
+package main
+
+import (
+	"context"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+templ chartPiePlain() {
+	{{
+		names := chartChannelNames(ctx)
+		desc := "900 calls in June, by channel"
+		opts := map[string]any{
+			"tooltip": map[string]any{"trigger": "item"},
+			"legend":  map[string]any{"show": false},
+			"series": []map[string]any{
+				{
+					"name":   "Calls",
+					"type":   "pie",
+					"radius": "85%",
+					"label":  map[string]any{"show": false},
+					"data":   chartChannelData(names, chartChannelValues),
+				},
+			},
+		}
+	}}
+	@chartCard(
+		"Pie without lines between",
+		desc,
+		"The phone brings 35% of the calls.",
+		ui.ChartProps{
+			ID:      "example-chart",
+			Class:   "h-64",
+			Label:   desc,
+			Headers: []string{"Channel", "Calls"},
+			Rows:    chartRows(names, chartChannelValues),
+			Options: opts,
+		},
+	)
+}
+
+func chartRows(labels []string, cols ...[]int) [][]any {
+	rows := make([][]any, len(labels))
+	for i, label := range labels {
+		row := make([]any, 1+len(cols))
+		row[0] = label
+		for j, col := range cols {
+			if i < len(col) {
+				row[1+j] = col[i]
+			}
+		}
+		rows[i] = row
+	}
+	return rows
+}
+
+templ chartCard(title, description, footer string, props ui.ChartProps) {
+	<div id="example" class="w-full max-w-xl p-6">
+		@ui.Card(ui.CardProps{}) {
+			@ui.CardHeader(ui.PartProps{}) {
+				@ui.CardTitle(ui.CardTitleProps{}) {
+					{ title }
+				}
+				@ui.CardDescription(ui.PartProps{}) {
+					{ description }
+				}
+			}
+			@ui.CardContent(ui.PartProps{}) {
+				@ui.Chart(props)
+			}
+			if footer != "" {
+				@ui.CardFooter(ui.PartProps{Class: "text-sm"}) {
+					{ footer }
+				}
+			}
+		}
+	</div>
+}
+
+var chartChannelValues = []int{312, 268, 174, 96, 50}
+
+func chartChannelNames(ctx context.Context) []string {
+	return []string{
+		"Phone",
+		"Chat",
+		"Web chat",
+		"SMS",
+		"Other",
+	}
+}
+
+func chartChannelData(names []string, values []int) []map[string]any {
+	out := make([]map[string]any, len(names))
+	for i, name := range names {
+		out[i] = map[string]any{"name": name, "value": values[i]}
+	}
+	return out
+}
 ```
 
 ## Pie as a rose
@@ -598,6 +1350,110 @@ defmodule MyAppWeb.ChartPieRose do
     """
   end
 end
+```
+
+```templ
+package main
+
+import (
+	"context"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+templ chartPieRose() {
+	{{
+		names := chartChannelNames(ctx)
+		desc := "900 calls in June, by channel"
+		opts := map[string]any{
+			"tooltip": map[string]any{"trigger": "item"},
+			"legend":  map[string]any{"bottom": 0, "itemGap": 8},
+			"series": []map[string]any{
+				{
+					"name":      "Calls",
+					"type":      "pie",
+					"radius":    []string{"15%", "74%"},
+					"center":    []string{"50%", "42%"},
+					"roseType":  "area",
+					"itemStyle": map[string]any{"borderColor": "var(--card)", "borderWidth": 2, "borderRadius": 4},
+					"label":     map[string]any{"show": false},
+					"data":      chartChannelData(names, chartChannelValues),
+				},
+			},
+		}
+	}}
+	@chartCard(
+		"Pie as a rose",
+		desc,
+		"The phone brings 35% of the calls.",
+		ui.ChartProps{
+			ID:      "example-chart",
+			Class:   "h-64",
+			Label:   desc,
+			Headers: []string{"Channel", "Calls"},
+			Rows:    chartRows(names, chartChannelValues),
+			Options: opts,
+		},
+	)
+}
+
+func chartRows(labels []string, cols ...[]int) [][]any {
+	rows := make([][]any, len(labels))
+	for i, label := range labels {
+		row := make([]any, 1+len(cols))
+		row[0] = label
+		for j, col := range cols {
+			if i < len(col) {
+				row[1+j] = col[i]
+			}
+		}
+		rows[i] = row
+	}
+	return rows
+}
+
+templ chartCard(title, description, footer string, props ui.ChartProps) {
+	<div id="example" class="w-full max-w-xl p-6">
+		@ui.Card(ui.CardProps{}) {
+			@ui.CardHeader(ui.PartProps{}) {
+				@ui.CardTitle(ui.CardTitleProps{}) {
+					{ title }
+				}
+				@ui.CardDescription(ui.PartProps{}) {
+					{ description }
+				}
+			}
+			@ui.CardContent(ui.PartProps{}) {
+				@ui.Chart(props)
+			}
+			if footer != "" {
+				@ui.CardFooter(ui.PartProps{Class: "text-sm"}) {
+					{ footer }
+				}
+			}
+		}
+	</div>
+}
+
+var chartChannelValues = []int{312, 268, 174, 96, 50}
+
+func chartChannelNames(ctx context.Context) []string {
+	return []string{
+		"Phone",
+		"Chat",
+		"Web chat",
+		"SMS",
+		"Other",
+	}
+}
+
+func chartChannelData(names []string, values []int) []map[string]any {
+	out := make([]map[string]any, len(names))
+	for i, name := range names {
+		out[i] = map[string]any{"name": name, "value": values[i]}
+	}
+	return out
+}
 ```
 
 ## Pie in two rings
@@ -683,4 +1539,115 @@ defmodule MyAppWeb.ChartPieStacked do
     """
   end
 end
+```
+
+```templ
+package main
+
+import (
+	"context"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+templ chartPieStacked() {
+	{{
+		names := chartChannelNames(ctx)
+		may := []int{330, 190, 120, 88, 60}
+		desc := "Calls by channel, May inside and June outside"
+		opts := map[string]any{
+			"tooltip": map[string]any{"trigger": "item"},
+			"legend":  map[string]any{"show": false},
+			"series": []map[string]any{
+				{
+					"name":      "May",
+					"type":      "pie",
+					"radius":    "48%",
+					"itemStyle": map[string]any{"borderColor": "var(--card)", "borderWidth": 2},
+					"label":     map[string]any{"show": false},
+					"data":      chartChannelData(names, may),
+				},
+				{
+					"name":      "Jun",
+					"type":      "pie",
+					"radius":    []string{"56%", "85%"},
+					"itemStyle": map[string]any{"borderColor": "var(--card)", "borderWidth": 2},
+					"label":     map[string]any{"show": false},
+					"data":      chartChannelData(names, chartChannelValues),
+				},
+			},
+		}
+	}}
+	@chartCard(
+		"Pie in two rings",
+		desc,
+		"Chat grew the most, from 190 to 268.",
+		ui.ChartProps{
+			ID:      "example-chart",
+			Class:   "h-64",
+			Label:   desc,
+			Headers: []string{"Channel", "May", "Jun"},
+			Rows:    chartRows(names, may, chartChannelValues),
+			Options: opts,
+		},
+	)
+}
+
+func chartRows(labels []string, cols ...[]int) [][]any {
+	rows := make([][]any, len(labels))
+	for i, label := range labels {
+		row := make([]any, 1+len(cols))
+		row[0] = label
+		for j, col := range cols {
+			if i < len(col) {
+				row[1+j] = col[i]
+			}
+		}
+		rows[i] = row
+	}
+	return rows
+}
+
+templ chartCard(title, description, footer string, props ui.ChartProps) {
+	<div id="example" class="w-full max-w-xl p-6">
+		@ui.Card(ui.CardProps{}) {
+			@ui.CardHeader(ui.PartProps{}) {
+				@ui.CardTitle(ui.CardTitleProps{}) {
+					{ title }
+				}
+				@ui.CardDescription(ui.PartProps{}) {
+					{ description }
+				}
+			}
+			@ui.CardContent(ui.PartProps{}) {
+				@ui.Chart(props)
+			}
+			if footer != "" {
+				@ui.CardFooter(ui.PartProps{Class: "text-sm"}) {
+					{ footer }
+				}
+			}
+		}
+	</div>
+}
+
+var chartChannelValues = []int{312, 268, 174, 96, 50}
+
+func chartChannelNames(ctx context.Context) []string {
+	return []string{
+		"Phone",
+		"Chat",
+		"Web chat",
+		"SMS",
+		"Other",
+	}
+}
+
+func chartChannelData(names []string, values []int) []map[string]any {
+	out := make([]map[string]any, len(names))
+	for i, name := range names {
+		out[i] = map[string]any{"name": name, "value": values[i]}
+	}
+	return out
+}
 ```

@@ -1,0 +1,77 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"context"
+	"time"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openGanttProject() Example { return &ganttProject{scale: "week"} }
+
+type ganttProject struct {
+	scale  string
+	chosen string
+}
+
+func (g *ganttProject) handle(e *Event) {
+	switch e.Name {
+	case "scale":
+		g.scale = e.get("value")
+	case "choose":
+		g.chosen = e.get("value")
+	}
+}
+
+func (g *ganttProject) view() templ.Component { return ganttProjectView(g) }
+
+func ganttDate(y int, m time.Month, d int) time.Time {
+	return time.Date(y, m, d, 0, 0, 0, 0, time.UTC)
+}
+
+func ganttProjectTasks(ctx context.Context) []ui.GanttTask {
+	return []ui.GanttTask{
+		{
+			ID: "plan", Label: "Planning",
+			Children: []ui.GanttTask{
+				{ID: "ask", Label: "Ask the readers", Start: ganttDate(2026, 9, 28), End: ganttDate(2026, 10, 6), Progress: new(100)},
+				{ID: "budget", Label: "Budget", Start: ganttDate(2026, 10, 7), End: ganttDate(2026, 10, 9), Progress: new(100), After: []string{"ask"}},
+				{ID: "go", Label: "Go-ahead", Start: ganttDate(2026, 10, 12), Milestone: true, After: []string{"budget"}},
+			},
+		},
+		{
+			ID: "rooms", Label: "Rooms",
+			Children: []ui.GanttTask{
+				{ID: "paint", Label: "Paint the walls", Start: ganttDate(2026, 10, 13), End: ganttDate(2026, 10, 20), Progress: new(40), After: []string{"go"}, Tone: "chart-3"},
+				{ID: "shelves", Label: "Put up the shelves", Start: ganttDate(2026, 10, 19), End: ganttDate(2026, 10, 28), Progress: new(0), After: []string{"paint"}, Tone: "chart-3"},
+				{ID: "light", Label: "New lamps", Start: ganttDate(2026, 10, 26), End: ganttDate(2026, 10, 30), After: []string{"paint"}, Tentative: true, Tone: "chart-3"},
+			},
+		},
+		{
+			ID: "opening", Label: "Opening",
+			Children: []ui.GanttTask{
+				{ID: "books", Label: "Bring in the books", Start: ganttDate(2026, 11, 2), End: ganttDate(2026, 11, 10), After: []string{"shelves", "light"}, Tone: "chart-5"},
+				{ID: "invite", Label: "Invitations", Start: ganttDate(2026, 10, 22), End: ganttDate(2026, 10, 27), After: []string{"go"}, Tone: "chart-5"},
+				{ID: "open", Label: "Doors open", Start: ganttDate(2026, 11, 14), Milestone: true, After: []string{"books", "invite"}, Tone: "chart-5"},
+			},
+		},
+	}
+}
+
+templ ganttProjectView(g *ganttProject) {
+	<div id="example" class="w-full">
+		@ui.Gantt(ui.GanttProps{
+			ID:            "gantt-project",
+			Label:         "A new reading room",
+			Tasks:         ganttProjectTasks(ctx),
+			Scale:         g.scale,
+			Today:         ganttDate(2026, 10, 16),
+			OnScaleChange: moja.Post("scale"),
+			Value:         g.chosen,
+			OnSelect:      moja.Post("choose"),
+		})
+	</div>
+}

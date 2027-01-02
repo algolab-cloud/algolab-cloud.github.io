@@ -1,0 +1,30 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ avatarFallback() {
+	<div id="example" class="flex flex-col gap-6 p-6">
+		<div class="flex items-center gap-4">
+			@ui.Avatar(ui.AvatarProps{ID: "example-no-src"}) {
+				@ui.AvatarImage(ui.AvatarImageProps{Src: "", Alt: "Neema Kileo"})
+				@ui.AvatarFallback(ui.PartProps{}) {
+					NK
+				}
+			}
+			<p class="text-sm text-muted-foreground">
+				No picture: the initials show.
+			</p>
+		</div>
+		<div class="flex items-center gap-4">
+			@ui.Avatar(ui.AvatarProps{ID: "example-broken"}) {
+				@ui.AvatarImage(ui.AvatarImageProps{Src: "/images/missing-avatar.png", Alt: "Juma Ally"})
+				@ui.AvatarFallback(ui.PartProps{}) {
+					JA
+				}
+			}
+			<p class="text-sm text-muted-foreground">
+				The picture did not load: the initials stay.
+			</p>
+		</div>
+	</div>
+}

@@ -55,10 +55,81 @@ defmodule MyAppWeb.AttachmentDemo do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ attachmentDemo() {
+	<div id="example" class="flex w-full max-w-md flex-col gap-3 p-6">
+		@ui.Attachment(ui.AttachmentProps{Class: "w-full"}) {
+			@ui.AttachmentMedia(ui.AttachmentMediaProps{}) {
+				@ui.Icon(ui.IconProps{Name: "file-text"})
+			}
+			@ui.AttachmentContent(ui.PartProps{}) {
+				@ui.AttachmentTitle(ui.PartProps{}) {
+					site-survey.pdf
+				}
+				@ui.AttachmentDescription(ui.PartProps{}) {
+					2.4 MB
+				}
+			}
+			@ui.AttachmentActions(ui.PartProps{}) {
+				@ui.AttachmentAction(ui.AttachmentActionProps{Label: "Remove site-survey.pdf"}) {
+					@ui.Icon(ui.IconProps{Name: "x"})
+				}
+			}
+		}
+		@ui.Attachment(ui.AttachmentProps{Class: "w-full"}) {
+			@ui.AttachmentMedia(ui.AttachmentMediaProps{}) {
+				@ui.Icon(ui.IconProps{Name: "image"})
+			}
+			@ui.AttachmentContent(ui.PartProps{}) {
+				@ui.AttachmentTitle(ui.PartProps{}) {
+					entrance-photo.jpg
+				}
+				@ui.AttachmentDescription(ui.PartProps{}) {
+					860 KB
+				}
+			}
+			@ui.AttachmentActions(ui.PartProps{}) {
+				@ui.AttachmentAction(ui.AttachmentActionProps{Label: "Remove entrance-photo.jpg"}) {
+					@ui.Icon(ui.IconProps{Name: "x"})
+				}
+			}
+		}
+		@ui.Attachment(ui.AttachmentProps{State: "uploading", Class: "w-full"}) {
+			@ui.AttachmentMedia(ui.AttachmentMediaProps{}) {
+				@ui.Spinner(ui.SpinnerProps{})
+			}
+			@ui.AttachmentContent(ui.PartProps{}) {
+				@ui.AttachmentTitle(ui.PartProps{}) {
+					quote-march.xlsx
+				}
+				@ui.AttachmentDescription(ui.PartProps{}) {
+					Uploading, 64%
+				}
+			}
+			@ui.AttachmentActions(ui.PartProps{}) {
+				@ui.AttachmentAction(ui.AttachmentActionProps{Label: "Cancel the upload"}) {
+					@ui.Icon(ui.IconProps{Name: "x"})
+				}
+			}
+		}
+	</div>
+}
+```
+
 ## Installation
 
 ```bash
 mix moja_ui.add attachment
+```
+
+Go:
+
+```bash
+go get github.com/algolab-cloud/mojaui/go@main
 ```
 
 ## Usage
@@ -138,6 +209,67 @@ defmodule MyAppWeb.AttachmentImage do
     """
   end
 end
+```
+
+```templ
+package main
+
+import (
+	"fmt"
+	"net/url"
+	"strings"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+templ attachmentImage() {
+	{{
+		photos := []struct {
+			name string
+			hue  int
+		}{
+			{"hill.jpg", 205},
+			{"farm.jpg", 140},
+			{"sunset.jpg", 30},
+		}
+	}}
+	<div id="example" class="w-full min-w-0 p-6">
+		@ui.AttachmentGroup(ui.PartProps{Attrs: templ.Attributes{"aria-label": "Photos"}}) {
+			for _, photo := range photos {
+				@ui.Attachment(ui.AttachmentProps{Orientation: "vertical"}) {
+					@ui.AttachmentMedia(ui.AttachmentMediaProps{Variant: "image"}) {
+						<img src={ attachmentScene(photo.hue) } alt=""/>
+					}
+					@ui.AttachmentContent(ui.PartProps{}) {
+						@ui.AttachmentTitle(ui.PartProps{}) {
+							{ photo.name }
+						}
+						@ui.AttachmentDescription(ui.PartProps{}) {
+							JPG
+						}
+					}
+					@ui.AttachmentTrigger(ui.AttachmentTriggerProps{Label: fmt.Sprintf("Open %v", photo.name)})
+				}
+			}
+		}
+	</div>
+}
+
+func attachmentScene(hue int) templ.SafeURL {
+	svg := fmt.Sprintf(
+		`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 120">`+
+			`<rect width="160" height="120" fill="hsl(%d 40%% 82%%)"/>`+
+			`<circle cx="118" cy="34" r="16" fill="hsl(%d 60%% 94%%)"/>`+
+			`<path d="M0 120 52 52l34 44 22-26 52 50z" fill="hsl(%d 28%% 42%%)"/></svg>`,
+		hue, hue, hue,
+	)
+	return templ.SafeURL(drawing(svg))
+}
+
+// drawing is the address of an SVG picture that stands in the address itself.
+func drawing(svg string) string {
+	return "data:image/svg+xml," + strings.ReplaceAll(url.QueryEscape(svg), "+", "%20")
+}
 ```
 
 ### States, sizes and orientation
@@ -237,6 +369,138 @@ defmodule MyAppWeb.AttachmentStates do
 end
 ```
 
+```templ
+package main
+
+import (
+	"fmt"
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+templ attachmentStates() {
+	<div id="example" class="flex w-full max-w-xl flex-col gap-6 p-6">
+		<div class="flex flex-col items-start gap-3">
+			@ui.Attachment(ui.AttachmentProps{State: "idle"}) {
+				@ui.AttachmentMedia(ui.AttachmentMediaProps{}) {
+					@ui.Icon(ui.IconProps{Name: "plus"})
+				}
+				@ui.AttachmentContent(ui.PartProps{}) {
+					@ui.AttachmentTitle(ui.PartProps{}) {
+						Add a file
+					}
+					@ui.AttachmentDescription(ui.PartProps{}) {
+						Drop it here
+					}
+				}
+				@ui.AttachmentTrigger(ui.AttachmentTriggerProps{Label: "Add a file"})
+			}
+			@ui.Attachment(ui.AttachmentProps{State: "uploading"}) {
+				@ui.AttachmentMedia(ui.AttachmentMediaProps{}) {
+					@ui.Spinner(ui.SpinnerProps{})
+				}
+				@ui.AttachmentContent(ui.PartProps{}) {
+					@ui.AttachmentTitle(ui.PartProps{}) {
+						budget-2027.pdf
+					}
+					@ui.AttachmentDescription(ui.PartProps{}) {
+						42%
+					}
+				}
+			}
+			@ui.Attachment(ui.AttachmentProps{State: "processing"}) {
+				@ui.AttachmentMedia(ui.AttachmentMediaProps{}) {
+					@ui.Spinner(ui.SpinnerProps{})
+				}
+				@ui.AttachmentContent(ui.PartProps{}) {
+					@ui.AttachmentTitle(ui.PartProps{}) {
+						meeting-notes.txt
+					}
+					@ui.AttachmentDescription(ui.PartProps{}) {
+						Reading the file
+					}
+				}
+			}
+			@ui.Attachment(ui.AttachmentProps{State: "error"}) {
+				@ui.AttachmentMedia(ui.AttachmentMediaProps{}) {
+					@ui.Icon(ui.IconProps{Name: "circle-alert"})
+				}
+				@ui.AttachmentContent(ui.PartProps{}) {
+					@ui.AttachmentTitle(ui.PartProps{}) {
+						holiday.exe
+					}
+					@ui.AttachmentDescription(ui.PartProps{}) {
+						This kind of file is not allowed
+					}
+				}
+				@ui.AttachmentActions(ui.PartProps{}) {
+					@ui.AttachmentAction(ui.AttachmentActionProps{Label: "Remove"}) {
+						@ui.Icon(ui.IconProps{Name: "x"})
+					}
+				}
+			}
+			@ui.Attachment(ui.AttachmentProps{State: "done"}) {
+				@ui.AttachmentMedia(ui.AttachmentMediaProps{}) {
+					@ui.Icon(ui.IconProps{Name: "scroll-text"})
+				}
+				@ui.AttachmentContent(ui.PartProps{}) {
+					@ui.AttachmentTitle(ui.PartProps{}) {
+						contract.pdf
+					}
+					@ui.AttachmentDescription(ui.PartProps{}) {
+						1.2 MB
+					}
+				}
+				@ui.AttachmentTrigger(ui.AttachmentTriggerProps{Label: "Open contract.pdf"})
+			}
+		</div>
+		<div class="flex flex-col items-start gap-3">
+			@ui.Attachment(ui.AttachmentProps{Size: "sm"}) {
+				@ui.AttachmentMedia(ui.AttachmentMediaProps{}) {
+					@ui.Icon(ui.IconProps{Name: "scroll-text"})
+				}
+				@ui.AttachmentContent(ui.PartProps{}) {
+					@ui.AttachmentTitle(ui.PartProps{}) {
+						A small one
+					}
+					@ui.AttachmentDescription(ui.PartProps{}) {
+						96 KB
+					}
+				}
+			}
+			@ui.Attachment(ui.AttachmentProps{Size: "xs"}) {
+				@ui.AttachmentMedia(ui.AttachmentMediaProps{}) {
+					@ui.Icon(ui.IconProps{Name: "scroll-text"})
+				}
+				@ui.AttachmentContent(ui.PartProps{}) {
+					@ui.AttachmentTitle(ui.PartProps{}) {
+						An extra small one
+					}
+				}
+			}
+		</div>
+		@ui.AttachmentGroup(ui.PartProps{}) {
+			for n := 1; n <= 4; n++ {
+				@ui.Attachment(ui.AttachmentProps{Orientation: "vertical"}) {
+					@ui.AttachmentMedia(ui.AttachmentMediaProps{}) {
+						@ui.Icon(ui.IconProps{Name: "scroll-text"})
+					}
+					@ui.AttachmentContent(ui.PartProps{}) {
+						@ui.AttachmentTitle(ui.PartProps{}) {
+							{ fmt.Sprintf("Page %v", n) + ".pdf" }
+						}
+						@ui.AttachmentDescription(ui.PartProps{}) {
+							{ strconv.Itoa(n*120) + " KB" }
+						}
+					}
+				}
+			}
+		}
+	</div>
+}
+```
+
 ### Sizes
 
 default, sm and xs.
@@ -278,6 +542,56 @@ defmodule MyAppWeb.AttachmentSizes do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ attachmentSizes() {
+	<div id="example" class="flex w-full max-w-sm flex-col gap-3 p-6">
+		@ui.Attachment(ui.AttachmentProps{Class: "w-full"}) {
+			@ui.AttachmentMedia(ui.AttachmentMediaProps{}) {
+				@ui.Icon(ui.IconProps{Name: "file-text"})
+			}
+			@ui.AttachmentContent(ui.PartProps{}) {
+				@ui.AttachmentTitle(ui.PartProps{}) {
+					Default size
+				}
+				@ui.AttachmentDescription(ui.PartProps{}) {
+					1.2 MB
+				}
+			}
+		}
+		@ui.Attachment(ui.AttachmentProps{Size: "sm", Class: "w-full"}) {
+			@ui.AttachmentMedia(ui.AttachmentMediaProps{}) {
+				@ui.Icon(ui.IconProps{Name: "file-text"})
+			}
+			@ui.AttachmentContent(ui.PartProps{}) {
+				@ui.AttachmentTitle(ui.PartProps{}) {
+					Small
+				}
+				@ui.AttachmentDescription(ui.PartProps{}) {
+					1.2 MB
+				}
+			}
+		}
+		@ui.Attachment(ui.AttachmentProps{Size: "xs", Class: "w-full"}) {
+			@ui.AttachmentMedia(ui.AttachmentMediaProps{}) {
+				@ui.Icon(ui.IconProps{Name: "file-text"})
+			}
+			@ui.AttachmentContent(ui.PartProps{}) {
+				@ui.AttachmentTitle(ui.PartProps{}) {
+					Extra small
+				}
+				@ui.AttachmentDescription(ui.PartProps{}) {
+					1.2 MB
+				}
+			}
+		}
+	</div>
+}
+```
+
 ### Group
 
 A row that scrolls sideways and takes keyboard focus, for many files.
@@ -305,6 +619,39 @@ defmodule MyAppWeb.AttachmentGroup do
     """
   end
 end
+```
+
+```templ
+package main
+
+import (
+	"fmt"
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+templ attachmentGroup() {
+	<div id="example" class="w-full max-w-sm p-6">
+		@ui.AttachmentGroup(ui.PartProps{Attrs: templ.Attributes{"aria-label": "Monthly reports"}}) {
+			for n := 1; n <= 6; n++ {
+				@ui.Attachment(ui.AttachmentProps{Size: "sm", Class: "w-52 shrink-0"}) {
+					@ui.AttachmentMedia(ui.AttachmentMediaProps{}) {
+						@ui.Icon(ui.IconProps{Name: "file-text"})
+					}
+					@ui.AttachmentContent(ui.PartProps{}) {
+						@ui.AttachmentTitle(ui.PartProps{}) {
+							{ fmt.Sprintf("Report %v", n) + ".pdf" }
+						}
+						@ui.AttachmentDescription(ui.PartProps{}) {
+							{ strconv.Itoa(n*140) + " KB" }
+						}
+					}
+				}
+			}
+		}
+	</div>
+}
 ```
 
 ### Whole card as a button
@@ -351,6 +698,63 @@ defmodule MyAppWeb.AttachmentTrigger do
     """
   end
 end
+```
+
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openAttachmentTrigger() Example { return &attachmentTrigger{} }
+
+type attachmentTrigger struct {
+	opened bool
+}
+
+func (a *attachmentTrigger) handle(e *Event) {
+	if e.Name == "open" {
+		a.opened = true
+	}
+}
+
+templ (a *attachmentTrigger) view() {
+	<div id="example" class="flex w-full max-w-sm flex-col gap-3 p-6">
+		@ui.Attachment(ui.AttachmentProps{Class: "w-full"}) {
+			@ui.AttachmentMedia(ui.AttachmentMediaProps{}) {
+				@ui.Icon(ui.IconProps{Name: "file-text"})
+			}
+			@ui.AttachmentContent(ui.PartProps{}) {
+				@ui.AttachmentTitle(ui.PartProps{}) {
+					contract.pdf
+				}
+				@ui.AttachmentDescription(ui.PartProps{}) {
+					Press to open
+				}
+			}
+			@ui.AttachmentActions(ui.PartProps{}) {
+				@ui.AttachmentAction(ui.AttachmentActionProps{Label: "Remove contract.pdf"}) {
+					@ui.Icon(ui.IconProps{Name: "x"})
+				}
+			}
+			@ui.AttachmentTrigger(ui.AttachmentTriggerProps{
+				Label: "Open contract.pdf",
+				Attrs: moja.OnClick(moja.Post("open")),
+			})
+		}
+		<p role="status" class="text-sm text-muted-foreground">
+			if a.opened {
+				The server opened the file.
+			} else {
+				Nothing opened yet.
+			}
+		</p>
+	</div>
+}
 ```
 
 ### A LiveView upload
@@ -473,6 +877,149 @@ defmodule MyAppWeb.AttachmentUpload do
 end
 ```
 
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"math"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openAttachmentUpload() Example {
+	return &attachmentUpload{
+		files: moja.NewUpload(moja.UploadOptions{
+			Name:        "files",
+			Accept:      []string{".png", ".jpg", ".jpeg", ".txt", ".pdf"},
+			MaxEntries:  3,
+			MaxFileSize: 200_000,
+			Auto:        true,
+		}),
+	}
+}
+
+type attachmentUpload struct {
+	files *moja.Upload
+}
+
+func (u *attachmentUpload) uploads() []*moja.Upload { return []*moja.Upload{u.files} }
+
+func (u *attachmentUpload) handle(e *Event) {
+	if e.Name == "cancel" {
+		u.files.Cancel(e.get("ref"))
+	}
+}
+
+templ (u *attachmentUpload) view() {
+	{{ btnCls, _ := ui.ButtonClasses("outline", "") }}
+	<div id="example" class="flex w-full max-w-md flex-col gap-4 p-6">
+		<form id="example-form" { moja.On("change", moja.Post("validate"))... } class="flex flex-col gap-3">
+			@moja.FileInput(u.files, templ.Attributes{"class": "peer sr-only"})
+			<label
+				for={ u.files.ID }
+				class={ moja.CN(btnCls, "peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ring") }
+				data-testid="pick-file"
+			>
+				@ui.Icon(ui.IconProps{Name: "plus"})
+				Choose files
+			</label>
+			<p class="text-xs text-muted-foreground">
+				Images, text or PDF, up to 200 KB each.
+			</p>
+		</form>
+		if u.files.Err() != nil {
+			<p class="text-sm text-destructive" role="alert" data-testid="upload-error">
+				{ attachmentUploadErrorText(ctx, u.files.Err()) }
+			</p>
+		}
+		<div id="example-list" class="flex flex-col items-start gap-3">
+			for _, entry := range u.files.Entries {
+				{{ state := attachmentUploadState(entry) }}
+				@ui.Attachment(ui.AttachmentProps{ID: "example-" + entry.Ref, State: state}) {
+					@ui.AttachmentMedia(ui.AttachmentMediaProps{}) {
+						if state == "uploading" {
+							@ui.Spinner(ui.SpinnerProps{})
+						}
+						if state == "error" {
+							@ui.Icon(ui.IconProps{Name: "circle-alert"})
+						}
+						if state == "done" {
+							@ui.Icon(ui.IconProps{Name: "scroll-text"})
+						}
+					}
+					@ui.AttachmentContent(ui.PartProps{}) {
+						@ui.AttachmentTitle(ui.PartProps{}) {
+							{ entry.Name }
+						}
+						@ui.AttachmentDescription(ui.PartProps{Attrs: attachmentUploadRoleAttrs(state)}) {
+							{ attachmentUploadDescribe(ctx, entry) }
+						}
+					}
+					@ui.AttachmentActions(ui.PartProps{}) {
+						@ui.AttachmentAction(ui.AttachmentActionProps{
+							Label: fmt.Sprintf("Remove %v", entry.Name),
+							Attrs: moja.Attrs(moja.OnClick(moja.Post("cancel")), templ.Attributes{"phx-value-ref": entry.Ref}),
+						}) {
+							@ui.Icon(ui.IconProps{Name: "x"})
+						}
+					}
+				}
+			}
+		</div>
+	</div>
+}
+
+func attachmentUploadErrorText(ctx context.Context, err error) string {
+	switch {
+	case errors.Is(err, moja.ErrTooLarge):
+		return "The file is larger than 200 KB"
+	case errors.Is(err, moja.ErrNotAccepted):
+		return "This kind of file is not allowed"
+	case errors.Is(err, moja.ErrTooManyFiles):
+		return "Too many files"
+	default:
+		return "The file could not be uploaded"
+	}
+}
+
+func attachmentUploadState(e *moja.UploadEntry) string {
+	switch {
+	case e.Err != nil:
+		return "error"
+	case e.Done:
+		return "done"
+	default:
+		return "uploading"
+	}
+}
+
+func attachmentUploadDescribe(ctx context.Context, e *moja.UploadEntry) string {
+	if e.Err != nil {
+		return attachmentUploadErrorText(ctx, e.Err)
+	}
+	if e.Done {
+		if e.Size < 1000 {
+			return fmt.Sprintf("%d B", e.Size)
+		}
+		return fmt.Sprintf("%.1f KB", math.Round(float64(e.Size)/100.0)/10.0)
+	}
+	return fmt.Sprintf("%d%%", e.Progress())
+}
+
+func attachmentUploadRoleAttrs(state string) templ.Attributes {
+	if state == "error" {
+		return templ.Attributes{"role": "alert"}
+	}
+	return nil
+}
+```
+
 ### Right to left
 
 The media moves to the right and the actions to the left.
@@ -503,6 +1050,35 @@ defmodule MyAppWeb.AttachmentRtl do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ attachmentRTL() {
+	<div id="example" dir="rtl" class="w-full max-w-sm p-6">
+		@ui.Attachment(ui.AttachmentProps{Class: "w-full"}) {
+			@ui.AttachmentMedia(ui.AttachmentMediaProps{}) {
+				@ui.Icon(ui.IconProps{Name: "file-text"})
+			}
+			@ui.AttachmentContent(ui.PartProps{}) {
+				@ui.AttachmentTitle(ui.PartProps{}) {
+					contract.pdf
+				}
+				@ui.AttachmentDescription(ui.PartProps{}) {
+					1.2 MB
+				}
+			}
+			@ui.AttachmentActions(ui.PartProps{}) {
+				@ui.AttachmentAction(ui.AttachmentActionProps{Label: "Remove"}) {
+					@ui.Icon(ui.IconProps{Name: "x"})
+				}
+			}
+		}
+	</div>
+}
 ```
 
 ## About
@@ -648,6 +1224,122 @@ Tailwind utility; the group scrolls without a fade.
 | Slot | Attributes | Description |
 | --- | --- | --- |
 | `inner_block` (Required) |  | `attachment`s. |
+
+## API Reference (Go)
+
+### `ui.Attachment`
+
+`Attachment(p AttachmentProps)`
+
+Attachment renders the outer frame carrying state, size and orientation for its parts.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `ID` | `string` | The id of the element. |
+| `State` | `string` | idle, uploading, processing, error or done (default). |
+| `Size` | `string` | default, sm or xs. |
+| `Orientation` | `string` | horizontal (default) or vertical. |
+| `Class` | `string` | More classes. They win over its own. |
+| `Attrs` | `templ.Attributes` | More attributes of the element, such as `hx-get`. |
+
+### `ui.AttachmentMedia`
+
+`AttachmentMedia(p AttachmentMediaProps)`
+
+AttachmentMedia holds an icon, spinner or thumbnail.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `Variant` | `string` | icon (default) or image. |
+| `Class` | `string` | More classes. They win over its own. |
+| `Attrs` | `templ.Attributes` | More attributes of the element, such as `hx-get`. |
+
+### `ui.AttachmentContent`
+
+`AttachmentContent(p PartProps)`
+
+AttachmentContent holds AttachmentTitle and AttachmentDescription.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `Class` | `string` | More classes. They win over its own. |
+| `Attrs` | `templ.Attributes` | More attributes of the element, such as `hx-get`. |
+
+### `ui.AttachmentTitle`
+
+`AttachmentTitle(p PartProps)`
+
+AttachmentTitle renders the file name, truncated when it does not fit.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `Class` | `string` | More classes. They win over its own. |
+| `Attrs` | `templ.Attributes` | More attributes of the element, such as `hx-get`. |
+
+### `ui.AttachmentDescription`
+
+`AttachmentDescription(p PartProps)`
+
+AttachmentDescription renders the secondary line under AttachmentTitle.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `Class` | `string` | More classes. They win over its own. |
+| `Attrs` | `templ.Attributes` | More attributes of the element, such as `hx-get`. |
+
+### `ui.AttachmentActions`
+
+`AttachmentActions(p PartProps)`
+
+AttachmentActions holds AttachmentAction buttons above any AttachmentTrigger.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `Class` | `string` | More classes. They win over its own. |
+| `Attrs` | `templ.Attributes` | More attributes of the element, such as `hx-get`. |
+
+### `ui.AttachmentAction`
+
+`AttachmentAction(p AttachmentActionProps)`
+
+AttachmentAction renders a small ghost Button for removing, retrying or downloading.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `Variant` | `string` | Variant of the underlying Button. Defaults to "ghost". |
+| `Size` | `string` | Size of the underlying Button. Defaults to "icon-xs". |
+| `Label` | `string` | The accessible name. Required for the icon sizes, which show no text. |
+| `Href` | `string` | Where it leads. |
+| `Patch` | `string` |  |
+| `Disabled` | `bool` | Whether it is switched off. |
+| `Class` | `string` | More classes. They win over its own. |
+| `Attrs` | `templ.Attributes` | More attributes of the element, such as `hx-get`. |
+
+### `ui.AttachmentTrigger`
+
+`AttachmentTrigger(p AttachmentTriggerProps)`
+
+AttachmentTrigger lays a button or link over the whole Attachment.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `Label` | `string` | Label is the required accessible name. |
+| `Href` | `string` | Where it leads. |
+| `Patch` | `string` |  |
+| `Type` | `string` | button (default), submit or reset. |
+| `Class` | `string` | More classes. They win over its own. |
+| `Attrs` | `templ.Attributes` | More attributes of the element, such as `hx-get`. |
+
+### `ui.AttachmentGroup`
+
+`AttachmentGroup(p PartProps)`
+
+AttachmentGroup renders a horizontally scrollable row of Attachments.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `Class` | `string` | More classes. They win over its own. |
+| `Attrs` | `templ.Attributes` | More attributes of the element, such as `hx-get`. |
 
 ## Keyboard
 

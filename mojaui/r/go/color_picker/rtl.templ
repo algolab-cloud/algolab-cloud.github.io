@@ -1,0 +1,19 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ colorPickerRTL() {
+	{{ value := "#8a4fbf" }}
+	<div id="example" dir="rtl" lang="ar" class="grid justify-items-start gap-6">
+		@ui.ColorPicker(ui.ColorPickerProps{
+			Control: ui.Control{ID: "rtl-colour", Value: value},
+			Label:   "لون الخلفية",
+		})
+		@ui.ColorPicker(ui.ColorPickerProps{
+			Control: ui.Control{ID: "rtl-inline", Value: value},
+			Variant: "inline",
+			Alpha:   true,
+			Label:   "لون الخط",
+		})
+	</div>
+}

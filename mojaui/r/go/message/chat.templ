@@ -1,0 +1,70 @@
+package main
+
+import (
+	"fmt"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+templ messageChat() {
+	<div id="example" class="flex w-full max-w-lg flex-col gap-8 p-6">
+		@ui.Marker(ui.MarkerProps{Variant: "separator"}) {
+			@ui.MarkerContent(ui.MarkerContentProps{}) {
+				Today
+			}
+		}
+		@ui.Message(ui.MessageProps{}) {
+			@ui.MessageAvatar(ui.PartProps{}) {
+				@ui.Avatar(ui.AvatarProps{}) {
+					@ui.AvatarFallback(ui.PartProps{}) {
+						AJ
+					}
+				}
+			}
+			@ui.MessageContent(ui.PartProps{}) {
+				@ui.MessageHeader(ui.PartProps{}) {
+					{ fmt.Sprintf("%v · %v", "Amina Juma", "09:41") }
+				}
+				@ui.Bubble(ui.BubbleProps{Variant: "muted"}) {
+					@ui.BubbleContent(ui.BubbleContentProps{}) {
+						Morning! Did the notes from the call go out?
+					}
+					@ui.BubbleReactions(ui.BubbleReactionsProps{Side: "top", Align: "end"}) {
+						👍
+					}
+				}
+			}
+		}
+		@ui.MessageGroup(ui.MessageGroupProps{}) {
+			@ui.Message(ui.MessageProps{Align: "end"}) {
+				@ui.MessageContent(ui.PartProps{}) {
+					@ui.Bubble(ui.BubbleProps{}) {
+						@ui.BubbleContent(ui.BubbleContentProps{}) {
+							Just now — check your inbox.
+						}
+					}
+				}
+			}
+			@ui.Message(ui.MessageProps{Align: "end"}) {
+				@ui.MessageContent(ui.PartProps{}) {
+					@ui.Bubble(ui.BubbleProps{}) {
+						@ui.BubbleContent(ui.BubbleContentProps{}) {
+							There's a section on the rollout.
+						}
+					}
+					@ui.MessageFooter(ui.PartProps{}) {
+						Delivered · 09:44
+					}
+				}
+			}
+		}
+		@ui.Marker(ui.MarkerProps{Attrs: templ.Attributes{"role": "status"}}) {
+			@ui.MarkerIcon(ui.PartProps{}) {
+				@ui.Icon(ui.IconProps{Name: "loader-circle", Class: "animate-spin motion-reduce:animate-none"})
+			}
+			@ui.MarkerContent(ui.MarkerContentProps{}) {
+				{ fmt.Sprintf("%v is typing", "Amina") }
+			}
+		}
+	</div>
+}

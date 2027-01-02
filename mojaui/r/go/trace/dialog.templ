@@ -1,0 +1,27 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ traceDialog() {
+	<div id="example">
+		@ui.Dialog(ui.DialogProps{ID: "example-dialog"}) {
+			@ui.DialogTrigger(ui.DialogTriggerProps{For: "example-dialog"}) {
+				See how it was done
+			}
+			@ui.DialogContent(ui.DialogContentProps{For: "example-dialog"}) {
+				@ui.DialogHeader(ui.PartProps{}) {
+					@ui.DialogTitle(ui.DialogPartProps{For: "example-dialog"}) {
+						Steps
+					}
+					@ui.DialogDescription(ui.DialogPartProps{For: "example-dialog"}) {
+						What happened to this request.
+					}
+				}
+				@ui.Trace(ui.TraceProps{Label: "Steps"}) {
+					@ui.TraceStep(ui.TraceStepProps{Title: "Request received"})
+					@ui.TraceStep(ui.TraceStepProps{Title: "Sent to the front desk"})
+				}
+			}
+		}
+	</div>
+}

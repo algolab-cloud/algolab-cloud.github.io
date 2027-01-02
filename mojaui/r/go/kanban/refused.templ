@@ -1,0 +1,145 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"fmt"
+	"slices"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openKanbanRefused() Example { return newKanbanRefused() }
+
+func newKanbanRefused() *kanbanRefused {
+	return &kanbanRefused{
+		cols: []kanbanExCol{
+			{
+				value: "ready", label: "Ready",
+				cards: []kanbanExCard{
+					{value: "a", num: 21, paid: true},
+					{value: "b", num: 22, paid: false},
+				},
+			},
+			{value: "sent", label: "Sent", cards: nil},
+		},
+	}
+}
+
+type kanbanExCard struct {
+	value  string
+	label  string // the text in English
+	num    int    // when > 0, label is formatted with number
+	who    string
+	urgent string
+	sum    int
+	start  int
+	paid   bool
+}
+
+type kanbanExCol struct {
+	value     string
+	label     string
+	tone      string
+	limit     *int
+	collapsed bool
+	cards     []kanbanExCard
+}
+
+func kanbanMoveCard(cols []kanbanExCol, item, to string, index int) {
+	var found *kanbanExCard
+	toIdx := -1
+	for i := range cols {
+		if cols[i].value == to {
+			toIdx = i
+		}
+		for j := range cols[i].cards {
+			if cols[i].cards[j].value == item {
+				c := cols[i].cards[j]
+				found = &c
+			}
+		}
+	}
+	if found == nil || toIdx < 0 {
+		return
+	}
+	for i := range cols {
+		cols[i].cards = slices.DeleteFunc(cols[i].cards, func(c kanbanExCard) bool { return c.value == item })
+	}
+	idx := max(index, 0)
+	if idx > len(cols[toIdx].cards) {
+		idx = len(cols[toIdx].cards)
+	}
+	cols[toIdx].cards = slices.Insert(cols[toIdx].cards, idx, *found)
+}
+
+type kanbanRefused struct {
+	cols    []kanbanExCol
+	refused string
+}
+
+func (k *kanbanRefused) handle(e *Event) {
+	if e.Name == "move" {
+		item, to := e.get("item"), e.get("to")
+		for _, c := range k.cols {
+			for _, card := range c.cards {
+				if card.value == item {
+					if to == "sent" && !card.paid {
+						k.refused = fmt.Sprintf("Order %v", card.num)
+						return
+					}
+				}
+			}
+		}
+		k.refused = ""
+		kanbanMoveCard(k.cols, item, to, e.int("index"))
+	}
+}
+
+templ kanbanRefusedCard(label string, paid bool) {
+	<p class="font-medium">{ label }</p>
+	<p class="text-xs text-muted-foreground">
+		if paid {
+			Paid
+		} else {
+			Not paid
+		}
+	</p>
+}
+
+templ (k *kanbanRefused) view() {
+	{{
+		cols := make([]ui.KanbanColumn, 0, len(k.cols))
+		for _, c := range k.cols {
+			cards := make([]ui.KanbanCard, 0, len(c.cards))
+			for _, card := range c.cards {
+				lbl := fmt.Sprintf("Order %v", card.num)
+				cards = append(cards, ui.KanbanCard{
+					Value:   card.value,
+					Label:   lbl,
+					Content: kanbanRefusedCard(lbl, card.paid),
+				})
+			}
+			cols = append(cols, ui.KanbanColumn{
+				Value: c.value,
+				Label: c.label,
+				Cards: cards,
+			})
+		}
+	}}
+	<div id="example" class="mx-auto grid w-full max-w-2xl gap-3">
+		@ui.Kanban(ui.KanbanProps{
+			ID:          "sending",
+			Label:       "Orders",
+			Columns:     cols,
+			ColumnWidth: "fill",
+			OnChange:    moja.Post("move"),
+		})
+		<p role="status" class="min-h-5 text-sm text-destructive">
+			if k.refused != "" {
+				{ fmt.Sprintf("%v is not paid yet.", k.refused) }
+			}
+		</p>
+	</div>
+}

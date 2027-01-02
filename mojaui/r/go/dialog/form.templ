@@ -1,0 +1,118 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"context"
+	"fmt"
+	"net/url"
+	"strings"
+	"unicode/utf8"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openDialogForm() Example { return &dialogForm{} }
+
+type dialogForm struct {
+	open        bool
+	name, email string
+	saved       string
+	form        url.Values // of the last check or save
+	count       int
+}
+
+func (d *dialogForm) tick(n int) { d.count = n }
+
+func (d *dialogForm) handle(e *Event) {
+	switch e.Name {
+	case "open-change":
+		d.open = e.get("open") == "true"
+		return
+	case "save":
+		d.name, d.email, d.form = e.get("profile[name]"), e.get("profile[email]"), e.Form
+		if len(d.errors(e.ctx)) == 0 {
+			d.open, d.saved, d.form = false, d.name, nil
+		}
+	case "validate":
+		d.name, d.email, d.form = e.get("profile[name]"), e.get("profile[email]"), e.Form
+	}
+}
+
+func (d *dialogForm) errors(ctx context.Context) map[string][]string {
+	errs := map[string][]string{}
+	name, email := strings.TrimSpace(d.name), strings.TrimSpace(d.email)
+	if moja.Used(d.form, "profile[name]") && utf8.RuneCountInString(name) < 2 {
+		errs["name"] = []string{"Name must be at least 2 characters."}
+	}
+	if moja.Used(d.form, "profile[email]") && email != "" && !strings.Contains(email, "@") {
+		errs["email"] = []string{"Enter a valid email address."}
+	}
+	return errs
+}
+
+templ (d *dialogForm) view() {
+	{{ errs := d.errors(ctx) }}
+	{{ name := ui.FieldProps{ID: "dialog-form-name", Name: "profile[name]", Value: d.name, Label: "Name", Errors: errs["name"]} }}
+	{{ email := ui.FieldProps{ID: "dialog-form-email", Name: "profile[email]", Value: d.email, Label: "Email", Errors: errs["email"]} }}
+	<div id="example" class="flex flex-col items-start gap-3">
+		@ui.Dialog(ui.DialogProps{ID: "dialog-form", Open: d.open, OnOpenChange: moja.Post("open-change")}) {
+			@ui.DialogTrigger(ui.DialogTriggerProps{For: "dialog-form", Variant: "outline"}) {
+				Invite a member
+			}
+			@ui.DialogContent(ui.DialogContentProps{For: "dialog-form"}) {
+				@ui.DialogHeader(ui.PartProps{}) {
+					@ui.DialogTitle(ui.DialogPartProps{For: "dialog-form"}) {
+						Invite a member
+					}
+					@ui.DialogDescription(ui.DialogPartProps{For: "dialog-form"}) {
+						The form is checked as you type.
+					}
+				}
+				<form
+					id="dialog-form-form"
+					class="grid gap-4"
+					{ moja.On("change", moja.Post("validate"))... }
+					{ moja.On("submit", moja.Post("save"))... }
+				>
+					@ui.Field(name) {
+						@ui.Input(ui.InputProps{Control: name.Control(), Attrs: templ.Attributes{"autocomplete": "off"}})
+					}
+					@ui.Field(email) {
+						@ui.Input(ui.InputProps{Control: email.Control(), Type: "email", Attrs: templ.Attributes{"autocomplete": "off"}})
+					}
+					<p id="dialog-form-tick" class="text-xs text-muted-foreground">
+						{ fmt.Sprintf("Server updates: %v", d.count) }
+					</p>
+				</form>
+				@ui.DialogFooter(ui.PartProps{}) {
+					@ui.DialogClose(ui.DialogPartProps{For: "dialog-form"}) {
+						@ui.Button(ui.ButtonProps{Variant: "outline"}) {
+							Cancel
+						}
+					}
+					@ui.Button(ui.ButtonProps{Type: "submit", Attrs: templ.Attributes{"form": "dialog-form-form"}}) {
+						Send invite
+					}
+				}
+			}
+		}
+		<p id="dialog-form-state" class="text-sm text-muted-foreground">
+			@seen(d.open)
+		</p>
+		if d.saved != "" {
+			<p id="dialog-form-saved" class="text-sm">
+				{ fmt.Sprintf("Invited %v.", d.saved) }
+			</p>
+		}
+	</div>
+}
+
+templ seen(open bool) {
+	if open {
+		The server sees the dialog open.
+	} else {
+		The server sees the dialog closed.
+	}
+}

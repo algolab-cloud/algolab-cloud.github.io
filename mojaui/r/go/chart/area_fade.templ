@@ -1,0 +1,116 @@
+package main
+
+import (
+	"context"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+templ chartAreaFade() {
+	{{
+		months := chartMonths(ctx, 6)
+		desc := "Calls answered, January to June"
+		opts := map[string]any{
+			"tooltip": map[string]any{"trigger": "axis"},
+			"grid":    map[string]any{"left": 16, "right": 16, "top": 12, "bottom": 6},
+			"xAxis":   map[string]any{"type": "category", "data": months, "boundaryGap": false, "axisLine": map[string]any{"show": false}},
+			"yAxis":   map[string]any{"type": "value", "splitNumber": 3, "axisLabel": map[string]any{"show": false}},
+			"series": []map[string]any{
+				{
+					"name":      "Answered",
+					"type":      "line",
+					"data":      chartAnswered6,
+					"smooth":    true,
+					"symbol":    "none",
+					"lineStyle": map[string]any{"width": 2},
+					"areaStyle": map[string]any{},
+				},
+			},
+		}
+	}}
+	@chartCard(
+		"Area that fades upwards",
+		desc,
+		"702 calls in June, 10% more than in May.",
+		ui.ChartProps{
+			ID:      "example-chart",
+			Class:   "h-56",
+			Fill:    "fade",
+			Label:   desc,
+			Headers: []string{"Month", "Answered"},
+			Rows:    chartRows(months, chartAnswered6),
+			Options: opts,
+		},
+	)
+}
+
+var (
+	chartAnswered6   = []int{420, 510, 468, 590, 640, 702}
+	chartAnswered8   = []int{420, 510, 468, 590, 640, 702, 731, 690}
+	chartMissed6     = []int{96, 142, 118, 71, 88, 52}
+	chartMissedHigh6 = []int{196, 242, 218, 171, 158, 122}
+	chartStaff6      = []int{290, 345, 258, 350, 335, 354}
+	chartAssistant6  = []int{130, 165, 210, 240, 305, 348}
+	chartPartners6   = []int{84, 72, 96, 118, 104, 131}
+	chartVisitors6   = []int{1240, 1810, 1530, 2260, 2410, 2950}
+	chartBarDayCalls = []int{12, 18, 9, 22, 27}
+)
+
+func chartMonths(ctx context.Context, n int) []string {
+	all := []string{
+		"Jan",
+		"Feb",
+		"Mar",
+		"Apr",
+		"May",
+		"Jun",
+		"Jul",
+		"Aug",
+		"Sep",
+		"Oct",
+		"Nov",
+		"Dec",
+	}
+	if n > len(all) {
+		n = len(all)
+	}
+	return all[:n]
+}
+
+func chartRows(labels []string, cols ...[]int) [][]any {
+	rows := make([][]any, len(labels))
+	for i, label := range labels {
+		row := make([]any, 1+len(cols))
+		row[0] = label
+		for j, col := range cols {
+			if i < len(col) {
+				row[1+j] = col[i]
+			}
+		}
+		rows[i] = row
+	}
+	return rows
+}
+
+templ chartCard(title, description, footer string, props ui.ChartProps) {
+	<div id="example" class="w-full max-w-xl p-6">
+		@ui.Card(ui.CardProps{}) {
+			@ui.CardHeader(ui.PartProps{}) {
+				@ui.CardTitle(ui.CardTitleProps{}) {
+					{ title }
+				}
+				@ui.CardDescription(ui.PartProps{}) {
+					{ description }
+				}
+			}
+			@ui.CardContent(ui.PartProps{}) {
+				@ui.Chart(props)
+			}
+			if footer != "" {
+				@ui.CardFooter(ui.PartProps{Class: "text-sm"}) {
+					{ footer }
+				}
+			}
+		}
+	</div>
+}

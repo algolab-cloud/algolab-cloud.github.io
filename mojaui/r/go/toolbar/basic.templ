@@ -1,0 +1,87 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openToolbarBasic() Example { return &toolbarBasic{rangeVal: "7"} }
+
+type toolbarBasic struct {
+	q        string
+	status   string
+	rangeVal string
+}
+
+func (t *toolbarBasic) handle(e *Event) {
+	switch e.Name {
+	case "filter":
+		t.q = e.get("filters[q]")
+		t.status = e.get("filters[status]")
+	case "clear":
+		t.q = ""
+		t.status = ""
+	case "range":
+		t.rangeVal = e.get("value")
+	}
+}
+
+func (t *toolbarBasic) view() templ.Component { return toolbarBasicView(t) }
+
+templ toolbarBasicView(t *toolbarBasic) {
+	{{
+		statuses := []ui.SelectOption{
+			{Label: "Paid", Value: "paid"},
+			{Label: "Overdue", Value: "overdue"},
+		}
+		ranges := []ui.SegmentedItem{
+			{Value: "7", Label: "7D"},
+			{Value: "30", Label: "30D"},
+		}
+	}}
+	<div id="example" class="p-6">
+		@ui.Toolbar(ui.ToolbarProps{
+			ID:       "basic-toolbar",
+			OnChange: moja.Post("filter"),
+			Active:   t.q != "" || t.status != "",
+			OnClear:  moja.Post("clear"),
+			Range:    toolbarRange(ranges, t.rangeVal, moja.Post("range")),
+			Actions:  toolbarExportAction(),
+		}) {
+			@ui.ToolbarSearch(ui.ToolbarSearchProps{
+				ID:          "basic-q",
+				Name:        "filters[q]",
+				Value:       t.q,
+				Label:       "Search invoices",
+				Placeholder: "Search invoices",
+				OnClear:     moja.Post("clear"),
+				Attrs:       templ.Attributes{"phx-debounce": "100"},
+			})
+			<div class="w-44">
+				@ui.Select(ui.SelectProps{
+					Control:     ui.Control{ID: "basic-status", Name: "filters[status]", Value: t.status},
+					Label:       "Status",
+					Placeholder: "All statuses",
+					Options:     statuses,
+				})
+			</div>
+		}
+	</div>
+}
+
+templ toolbarRange(items []ui.SegmentedItem, value string, onChange moja.JS) {
+	@ui.RangeButtons(ui.RangeButtonsProps{
+		Label:    "Range",
+		Items:    items,
+		Value:    value,
+		OnChange: onChange,
+	})
+}
+
+templ toolbarExportAction() {
+	@ui.Button(ui.ButtonProps{Variant: "outline", Type: "button"}) {
+		Export
+	}
+}

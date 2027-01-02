@@ -1,0 +1,27 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ buttonGroupPopover() {
+	<div id="example" class="flex justify-center p-6">
+		@ui.ButtonGroup(ui.ButtonGroupProps{Label: "Call actions"}) {
+			@ui.Button(ui.ButtonProps{Variant: "outline"}) {
+				@ui.Icon(ui.IconProps{Name: "phone"})
+				Call
+			}
+			@ui.Popover(ui.PopoverProps{ID: "group-popover"}) {
+				@ui.PopoverTrigger(ui.PopoverTriggerProps{
+					For:     "group-popover",
+					Variant: "outline",
+					Size:    "icon",
+					Label:   "Call options",
+				}) {
+					@ui.Icon(ui.IconProps{Name: "chevron-down"})
+				}
+				@ui.PopoverContent(ui.PopoverContentProps{For: "group-popover", Align: "end", Class: "w-64 text-sm"}) {
+					Calls go out from your company number.
+				}
+			}
+		}
+	</div>
+}

@@ -168,10 +168,202 @@ defmodule MyAppWeb.AppSettingsBasic do
 end
 ```
 
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"context"
+	"net/url"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openAppSettingsBasic() Example {
+	initial := appSettingsPrefs{
+		name:     "Asha K.",
+		email:    "asha@example.com",
+		language: "en",
+		day:      true,
+		news:     false,
+	}
+	return &appSettingsBasic{page: "profile", saved: initial, values: initial}
+}
+
+type appSettingsPrefs struct {
+	name, email, language string
+	day, news             bool
+}
+
+type appSettingsBasic struct {
+	page   string
+	saved  appSettingsPrefs
+	values appSettingsPrefs
+}
+
+func (a *appSettingsBasic) params(query url.Values) {
+	if p := query.Get("page"); p != "" {
+		a.page = p
+	} else {
+		a.page = "profile"
+	}
+}
+
+func (a *appSettingsBasic) handle(e *Event) {
+	switch e.Name {
+	case "change":
+		if e.has("prefs[name]") {
+			a.values.name = e.get("prefs[name]")
+		}
+		if e.has("prefs[email]") {
+			a.values.email = e.get("prefs[email]")
+		}
+		if e.has("prefs[language]") {
+			a.values.language = e.get("prefs[language]")
+		}
+		if e.has("prefs[day]") {
+			a.values.day = e.get("prefs[day]") == "true"
+		}
+		if e.has("prefs[news]") {
+			a.values.news = e.get("prefs[news]") == "true"
+		}
+	case "save":
+		a.saved = a.values
+	case "discard":
+		a.values = a.saved
+	}
+}
+
+templ (a *appSettingsBasic) view() {
+	<div id="example" class="w-full">
+		@ui.AppSettings(ui.AppSettingsProps{
+			ID:          "example-block",
+			Sections:    appSettingsSections(ctx),
+			Section:     a.page,
+			Description: "Your account, and how the app works for you.",
+			Class:       "min-h-160",
+		}) {
+			<form
+				id="example-form"
+				{ moja.On("change", moja.Post("change"))... }
+				{ moja.On("submit", moja.Post("save"))... }
+				class="flex flex-1 flex-col gap-10"
+			>
+				if a.page == "profile" {
+					@ui.SettingsGroup(ui.SettingsGroupProps{
+						Title:       "Profile",
+						Description: "The people you work with see this.",
+					}) {
+						@ui.Setting(ui.SettingProps{Label: "Name", For: "example-form_name", Stacked: true}) {
+							@ui.Input(ui.InputProps{
+								Control: ui.Control{ID: "example-form_name", Name: "prefs[name]", Value: a.values.name},
+								Attrs:   templ.Attributes{"autocomplete": "name"},
+							})
+						}
+						@ui.Setting(ui.SettingProps{
+							Label:       "Email",
+							Description: "Receipts go here too.",
+							For:         "example-form_email",
+							Stacked:     true,
+						}) {
+							@ui.Input(ui.InputProps{
+								Control: ui.Control{ID: "example-form_email", Name: "prefs[email]", Value: a.values.email},
+								Type:    "email",
+								Attrs:   templ.Attributes{"autocomplete": "email"},
+							})
+						}
+						@ui.Setting(ui.SettingProps{Label: "Language", For: "example-form_language", Stacked: true}) {
+							@ui.NativeSelect(ui.NativeSelectProps{
+								Control: ui.Control{ID: "example-form_language", Name: "prefs[language]", Value: a.values.language},
+								Options: []ui.SelectOption{
+									{Label: "English", Value: "en"},
+									{Label: "Kiswahili", Value: "sw"},
+								},
+							})
+						}
+					}
+				}
+				if a.page == "profile" || a.page == "alerts" {
+					@ui.SettingsGroup(ui.SettingsGroupProps{
+						Title:       "Notifications",
+						Description: "What we tell you by email.",
+					}) {
+						@ui.Setting(ui.SettingProps{
+							Label:       "Daily summary",
+							Description: "One email every evening.",
+							For:         "example-form_day",
+						}) {
+							@ui.Switch(ui.SwitchProps{
+								Control: ui.Control{ID: "example-form_day", Name: "prefs[day]"},
+								Checked: a.values.day,
+							})
+						}
+						@ui.Setting(ui.SettingProps{
+							Label:       "News about the app",
+							Description: "A few times a year.",
+							For:         "example-form_news",
+						}) {
+							@ui.Switch(ui.SwitchProps{
+								Control: ui.Control{ID: "example-form_news", Name: "prefs[news]"},
+								Checked: a.values.news,
+							})
+						}
+					}
+				}
+				if a.page == "profile" {
+					@ui.SettingsGroup(ui.SettingsGroupProps{
+						Title:  "Close the account",
+						Danger: true,
+					}) {
+						@ui.Setting(ui.SettingProps{
+							Label:       "Delete everything",
+							Description: "Orders, customers and files. This cannot be undone.",
+						}) {
+							@ui.Button(ui.ButtonProps{Type: "button", Variant: "destructive", Size: "sm", Class: "max-sm:h-10"}) {
+								Delete
+							}
+						}
+					}
+				}
+				if a.page != "profile" && a.page != "alerts" {
+					<p class="text-sm text-muted-foreground">
+						The fields of this section go here.
+					</p>
+				}
+				if a.values != a.saved {
+					@ui.SaveBar(ui.SaveBarProps{
+						Form:      "example-form",
+						OnDiscard: moja.Post("discard"),
+					})
+				}
+			</form>
+		}
+	</div>
+}
+
+func appSettingsSections(ctx context.Context) []ui.AppSettingsSection {
+	return []ui.AppSettingsSection{
+		{ID: "profile", Label: "Profile", Icon: "user", Patch: "?page=profile"},
+		{ID: "alerts", Label: "Notifications", Icon: "bell", Patch: "?page=alerts"},
+		{ID: "look", Label: "Appearance", Icon: "palette", Patch: "?page=look"},
+		{ID: "members", Label: "Members", Icon: "users", Patch: "?page=members"},
+		{ID: "billing", Label: "Billing", Icon: "credit-card", Patch: "?page=billing"},
+	}
+}
+```
+
 ## Installation
 
 ```bash
 mix moja_ui.add app_settings
+```
+
+Go:
+
+```bash
+go get github.com/algolab-cloud/mojaui/go@main
 ```
 
 ## Examples
@@ -232,6 +424,56 @@ defmodule MyAppWeb.AppSettingsLoading do
     ]
   end
 end
+```
+
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"context"
+	"net/url"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openAppSettingsLoading() Example { return &appSettingsLoading{page: "profile"} }
+
+type appSettingsLoading struct {
+	page string
+}
+
+func (a *appSettingsLoading) params(query url.Values) {
+	if p := query.Get("page"); p != "" {
+		a.page = p
+	} else {
+		a.page = "profile"
+	}
+}
+
+templ (a *appSettingsLoading) view() {
+	<div id="example" class="w-full">
+		@ui.AppSettings(ui.AppSettingsProps{
+			ID:       "example-block",
+			Sections: appSettingsSections(ctx),
+			Section:  a.page,
+			Loading:  true,
+		}) {
+			<span></span>
+		}
+	</div>
+}
+
+func appSettingsSections(ctx context.Context) []ui.AppSettingsSection {
+	return []ui.AppSettingsSection{
+		{ID: "profile", Label: "Profile", Icon: "user", Patch: "?page=profile"},
+		{ID: "alerts", Label: "Notifications", Icon: "bell", Patch: "?page=alerts"},
+		{ID: "look", Label: "Appearance", Icon: "palette", Patch: "?page=look"},
+		{ID: "members", Label: "Members", Icon: "users", Patch: "?page=members"},
+		{ID: "billing", Label: "Billing", Icon: "credit-card", Patch: "?page=billing"},
+	}
+}
 ```
 
 ## About
@@ -312,6 +554,79 @@ scrolls while there is something to save; the host says when.
 | `on_discard` | `any` | `nil` | Shows "Discard" and sends this event. |
 | `target` | `any` | `nil` | `phx-target` for `on_discard`. |
 | `loading` | `boolean` | `false` |  |
+
+## API Reference (Go)
+
+### `ui.AppSettings`
+
+`AppSettings(p AppSettingsProps)`
+
+AppSettings renders a settings page with side navigation and a content area.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `ID` | `string` | ID is required; part ids derive from it. |
+| `Sections` | `[]AppSettingsSection` |  |
+| `Section` | `string` | The `id` of the section being shown. |
+| `Title` | `string` | The page's heading. Defaults to "Settings". |
+| `Description` | `string` | A line under the title. |
+| `Loading` | `bool` | Placeholders in place of the section. |
+| `Actions` | `templ.Component` | Buttons beside the title. |
+| `Class` | `string` | Merged into the classes of the whole block. |
+| `Attrs` | `templ.Attributes` | More attributes of the element, such as `hx-get`. |
+
+### `ui.SettingsGroup`
+
+`SettingsGroup(p SettingsGroupProps)`
+
+SettingsGroup groups Setting rows under a heading.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `Title` | `string` |  |
+| `Description` | `string` |  |
+| `Danger` | `bool` | For what cannot be undone. |
+| `Class` | `string` | More classes. They win over its own. |
+| `Attrs` | `templ.Attributes` | More attributes of the element, such as `hx-get`. |
+
+### `ui.Setting`
+
+`Setting(p SettingProps)`
+
+Setting renders one setting row with its label, description, and control.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `Label` | `string` |  |
+| `Description` | `string` |  |
+| `For` | `string` | For is the control's id; when set, Label renders as a <label for>. |
+| `Stacked` | `bool` | Stacked puts the control under the label on narrow containers. |
+| `Class` | `string` | More classes. They win over its own. |
+
+### `ui.SaveBar`
+
+`SaveBar(p SaveBarProps)`
+
+SaveBar renders a sticky bar at the bottom of the scroll area with Discard and Save buttons.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `Form` | `string` | Form is the id of the form that Save submits. |
+| `Text` | `string` | Defaults to "You have changes that are not saved." |
+| `OnDiscard` | `moja.JS` | Shows "Discard" and sends this event. |
+| `Loading` | `bool` |  |
+
+### `ui.AppSettingsSection`
+
+AppSettingsSection is one link in the AppSettings navigation rail.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `ID` | `string` | The id of the element. |
+| `Label` | `string` |  |
+| `Icon` | `string` |  |
+| `Href` | `string` | Where it leads. |
+| `Patch` | `string` |  |
 
 ## Keyboard
 

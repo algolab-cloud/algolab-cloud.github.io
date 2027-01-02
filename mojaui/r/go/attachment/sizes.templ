@@ -1,0 +1,47 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ attachmentSizes() {
+	<div id="example" class="flex w-full max-w-sm flex-col gap-3 p-6">
+		@ui.Attachment(ui.AttachmentProps{Class: "w-full"}) {
+			@ui.AttachmentMedia(ui.AttachmentMediaProps{}) {
+				@ui.Icon(ui.IconProps{Name: "file-text"})
+			}
+			@ui.AttachmentContent(ui.PartProps{}) {
+				@ui.AttachmentTitle(ui.PartProps{}) {
+					Default size
+				}
+				@ui.AttachmentDescription(ui.PartProps{}) {
+					1.2 MB
+				}
+			}
+		}
+		@ui.Attachment(ui.AttachmentProps{Size: "sm", Class: "w-full"}) {
+			@ui.AttachmentMedia(ui.AttachmentMediaProps{}) {
+				@ui.Icon(ui.IconProps{Name: "file-text"})
+			}
+			@ui.AttachmentContent(ui.PartProps{}) {
+				@ui.AttachmentTitle(ui.PartProps{}) {
+					Small
+				}
+				@ui.AttachmentDescription(ui.PartProps{}) {
+					1.2 MB
+				}
+			}
+		}
+		@ui.Attachment(ui.AttachmentProps{Size: "xs", Class: "w-full"}) {
+			@ui.AttachmentMedia(ui.AttachmentMediaProps{}) {
+				@ui.Icon(ui.IconProps{Name: "file-text"})
+			}
+			@ui.AttachmentContent(ui.PartProps{}) {
+				@ui.AttachmentTitle(ui.PartProps{}) {
+					Extra small
+				}
+				@ui.AttachmentDescription(ui.PartProps{}) {
+					1.2 MB
+				}
+			}
+		}
+	</div>
+}

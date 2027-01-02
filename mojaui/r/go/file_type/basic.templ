@@ -1,0 +1,23 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ fileTypeBasic() {
+	<ul id="example" class="grid w-full max-w-2xl grid-cols-3 gap-x-4 gap-y-6 sm:grid-cols-5">
+		for _, file := range fileTypeAllFiles {
+			<li class="flex min-w-0 flex-col items-center gap-2 text-center">
+				@ui.FileType(ui.FileTypeProps{Name: file, Size: "lg"})
+				<span class="w-full truncate text-sm">{ file }</span>
+				<span class="-mt-2 text-xs text-muted-foreground">
+					{ ui.FileTypeFamilyName(ctx, ui.FileTypeFamily(file, "")) }
+				</span>
+			</li>
+		}
+	</ul>
+}
+
+var fileTypeAllFiles = []string{
+	"lease.pdf", "letter.docx", "notes.txt", "rent.xlsx", "plan.pptx", "roof.jpg", "logo.svg",
+	"tour.mp4", "call.mp3", "photos.zip", "app.ex", "rooms.json", "title.woff2", "guide.epub",
+	"hello.eml", "visit.ics", "setup.apk", "server.pem", "contracts/",
+}

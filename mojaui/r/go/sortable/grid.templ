@@ -1,0 +1,76 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"context"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openSortableGrid() Example { return &sortableGrid{} }
+
+type sortableGrid struct{ tiles []sortableTile }
+
+func (s *sortableGrid) init(ctx context.Context) {
+	if s.tiles != nil {
+		return
+	}
+	s.tiles = []sortableTile{
+		{id: "sales", icon: "chart-column", name: "Sales", wide: true},
+		{id: "orders", icon: "shopping-cart", name: "Orders"},
+		{id: "people", icon: "users", name: "People"},
+		{id: "files", icon: "folder", name: "Files"},
+		{id: "messages", icon: "mail", name: "Messages"},
+		{id: "stock", icon: "package", name: "Stock", wide: true},
+	}
+}
+
+func (s *sortableGrid) handle(e *Event) {
+	s.init(e.ctx)
+	if e.Name == "reorder" {
+		s.tiles = ui.SortableReorder(s.tiles, e.all("value"), func(t sortableTile) string { return t.id })
+	}
+}
+
+templ (s *sortableGrid) view() {
+	{{
+		s.init(ctx)
+		items := make([]ui.SortableItem, len(s.tiles))
+		for i, tile := range s.tiles {
+			cls := "min-h-24 items-start"
+			if tile.wide {
+				cls += " col-span-2"
+			}
+			items[i] = ui.SortableItem{
+				Value:   tile.id,
+				Label:   tile.name,
+				Class:   cls,
+				Content: sortableTileContent(tile.icon, tile.name),
+			}
+		}
+	}}
+	<div id="example" class="mx-auto w-full max-w-xl">
+		@ui.Sortable(ui.SortableProps{
+			ID:        "tiles",
+			Label:     "Tiles",
+			Layout:    "grid",
+			Handle:    "item",
+			Indicator: "gap",
+			ListClass: "grid-cols-2 gap-3 sm:grid-cols-4",
+			OnChange:  moja.Post("reorder"),
+			Items:     items,
+		})
+	</div>
+}
+
+type sortableTile struct {
+	id, icon, name string
+	wide           bool
+}
+
+templ sortableTileContent(icon, name string) {
+	@ui.Icon(ui.IconProps{Name: icon, Class: "mb-3 text-muted-foreground"})
+	<p class="truncate font-medium">{ name }</p>
+}

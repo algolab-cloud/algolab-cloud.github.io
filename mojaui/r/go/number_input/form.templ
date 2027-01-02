@@ -1,0 +1,54 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openNumberInputForm() Example { return &numberInputForm{quantity: "2"} }
+
+type numberInputForm struct {
+	quantity, ordered string
+	used              bool
+}
+
+func (n *numberInputForm) handle(e *Event) {
+	n.quantity, n.used = e.get("order[quantity]"), moja.Used(e.Form, "order[quantity]")
+	if e.Name == "save" {
+		n.ordered = n.quantity
+	}
+}
+
+templ (n *numberInputForm) view() {
+	{{
+		quantity := ui.FieldProps{
+			ID: "order_quantity", Name: "order[quantity]", Value: n.quantity,
+			Label: "Quantity", Description: "How many to order, 1 to 10.",
+		}
+	}}
+	if n.used && n.quantity == "" {
+		{{ quantity.Errors = []string{"can't be blank"} }}
+	}
+	<div id="example" class="w-full max-w-sm">
+		<form
+			id="example-form"
+			{ moja.On("change", moja.Post("validate"))... }
+			{ moja.On("submit", moja.Post("save"))... }
+			class="grid gap-6"
+		>
+			@ui.Field(quantity) {
+				@ui.NumberInput(ui.NumberInputProps{Control: quantity.Control(), Min: new(1.0), Max: new(10.0)})
+			}
+			@ui.Button(ui.ButtonProps{Type: "submit", Class: "w-fit"}) {
+				Order
+			}
+			if n.ordered != "" {
+				<p id="example-ordered" role="status" class="text-sm font-medium">
+					Ordered: { n.ordered }
+				</p>
+			}
+		</form>
+	</div>
+}

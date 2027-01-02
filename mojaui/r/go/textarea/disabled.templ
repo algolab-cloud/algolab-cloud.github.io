@@ -1,0 +1,23 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ textareaDisabled() {
+	<div id="example" class="grid w-full max-w-sm gap-6">
+		@ui.Textarea(ui.TextareaProps{
+			Control: ui.Control{ID: "example-bare", Disabled: true},
+			Attrs: templ.Attributes{
+				"aria-label":  "Message",
+				"placeholder": "Type your message here.",
+			},
+		})
+		<div class="group grid gap-2" data-disabled="true">
+			@ui.Label(ui.LabelProps{For: "example-labelled"}) {
+				Message, dimmed with its textarea
+			}
+			@ui.Textarea(ui.TextareaProps{
+				Control: ui.Control{ID: "example-labelled", Value: "This note is locked.", Disabled: true},
+			})
+		</div>
+	</div>
+}

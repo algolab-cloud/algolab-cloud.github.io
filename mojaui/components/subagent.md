@@ -35,10 +35,47 @@ defmodule MyAppWeb.SubagentDemo do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ subagentDemo() {
+	<div id="example" class="w-full max-w-md">
+		@ui.Trace(ui.TraceProps{}) {
+			@ui.TraceStep(ui.TraceStepProps{
+				ID:       "example-helper",
+				Icon:     "bot",
+				Title:    "The stock helper finished",
+				Duration: "48 s",
+				Open:     true,
+				Content:  subagentDemoBody(),
+			})
+		}
+	</div>
+}
+
+templ subagentDemoBody() {
+	@ui.Trace(ui.TraceProps{}) {
+		@ui.TraceStep(ui.TraceStepProps{Title: "Counted the boxes in the store room"})
+		@ui.TraceStep(ui.TraceStepProps{Title: "Compared them with the orders"})
+	}
+	<p class="mt-3 text-foreground">
+		Six boxes of soap are missing. They were sold on Friday and not written down.
+	</p>
+}
+```
+
 ## Installation
 
 ```bash
 mix moja_ui.add trace badge
+```
+
+Go:
+
+```bash
+go get github.com/algolab-cloud/mojaui/go@main
 ```
 
 ## Usage
@@ -122,4 +159,59 @@ defmodule MyAppWeb.SubagentSeveral do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ subagentSeveral() {
+	<div id="example" class="w-full max-w-md">
+		@ui.Trace(ui.TraceProps{Label: "Helpers"}) {
+			@ui.TraceStep(ui.TraceStepProps{
+				ID:       "example-prices",
+				Icon:     "bot",
+				Title:    "Price helper",
+				Duration: "21 s",
+				Content:  subagentSeveralPrices(),
+			})
+			@ui.TraceStep(ui.TraceStepProps{
+				ID:      "example-text",
+				Icon:    "bot",
+				Status:  "running",
+				Title:   "Text helper",
+				Open:    true,
+				Content: subagentSeveralText(),
+			})
+			@ui.TraceStep(ui.TraceStepProps{
+				Icon:   "bot",
+				Status: "pending",
+				Title:  "Picture helper",
+			})
+		}
+	</div>
+}
+
+templ subagentSeveralPrices() {
+	Two of the eleven prices are below cost.
+}
+
+templ subagentSeveralText() {
+	<div class="mb-3 flex flex-wrap gap-1.5">
+		@ui.Badge(ui.BadgeProps{Variant: "secondary"}) {
+			Reads files
+		}
+		@ui.Badge(ui.BadgeProps{Variant: "outline"}) {
+			Cannot send
+		}
+	</div>
+	<p class="mb-3">
+		Write a short text about each product, in both languages.
+	</p>
+	@ui.Trace(ui.TraceProps{}) {
+		@ui.TraceStep(ui.TraceStepProps{Title: "Read the product list"})
+		@ui.TraceStep(ui.TraceStepProps{Title: "Writing text 4 of 11", Status: "running"})
+	}
+}
 ```

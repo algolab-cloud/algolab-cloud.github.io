@@ -1,0 +1,18 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ bubbleAlignment() {
+	<div id="example" class="flex w-full max-w-md flex-col gap-3 p-6">
+		@ui.Bubble(ui.BubbleProps{Variant: "muted", Align: "start"}) {
+			@ui.BubbleContent(ui.BubbleContentProps{}) {
+				This one is at the start.
+			}
+		}
+		@ui.Bubble(ui.BubbleProps{Align: "end"}) {
+			@ui.BubbleContent(ui.BubbleContentProps{}) {
+				This one is at the end.
+			}
+		}
+	</div>
+}

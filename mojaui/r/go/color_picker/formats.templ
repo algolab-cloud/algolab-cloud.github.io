@@ -1,0 +1,30 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ colorPickerFormats() {
+	{{ value := "oklch(0.6 0.12 235)" }}
+	<div id="example" class="flex flex-wrap items-start gap-8">
+		@ui.ColorPicker(ui.ColorPickerProps{
+			Control: ui.Control{ID: "only-oklch", Value: value},
+			Variant: "inline",
+			Size:    "sm",
+			Format:  "oklch",
+			Formats: []string{},
+			Label:   "Small, only OKLCH",
+		})
+		@ui.ColorPicker(ui.ColorPickerProps{
+			Control: ui.Control{ID: "large", Value: value},
+			Variant: "inline",
+			Size:    "lg",
+			Format:  "hsl",
+			Formats: []string{"hex", "hsl"},
+			Parts:   []string{"area", "sliders", "text"},
+			Label:   "Large, hex or HSL",
+		})
+		@ui.ColorPicker(ui.ColorPickerProps{
+			Control: ui.Control{ID: "off", Value: value, Disabled: true},
+			Label:   "Disabled",
+		})
+	</div>
+}

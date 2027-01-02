@@ -1,0 +1,152 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"context"
+	"strconv"
+	"time"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openEventCalendarTeam() Example {
+	return &eventCalendarTeam{
+		date:     ecDay(2026, 12, 29),
+		shown:    "month",
+		settings: ui.EventCalendarSettings{TimeFormat: "12"},
+	}
+}
+
+func ecDay(y int, m time.Month, d int) time.Time {
+	return time.Date(y, m, d, 0, 0, 0, 0, time.UTC)
+}
+
+type eventCalendarTeam struct {
+	events   []ui.EventCalendarEvent
+	date     time.Time
+	shown    string
+	settings ui.EventCalendarSettings
+}
+
+func (t *eventCalendarTeam) handle(e *Event) {
+	if t.events == nil {
+		t.events = ecTeamEvents(e.ctx)
+	}
+	switch e.Name {
+	case "show":
+		t.date = ecParseDateOr(e.get("date"), t.date)
+		if v := e.get("view"); v != "" {
+			t.shown = v
+		}
+	case "move":
+		t.events = ui.EventCalendarMove(t.events, e.Form, false)
+	case "settings":
+		t.settings = ui.EventCalendarSettingsUpdate(t.settings, e.Form)
+	case "add":
+		whole := e.get("all_day") == "true"
+		start, ok1 := ecParseISO(e.get("start"), whole)
+		if !ok1 {
+			start = ecDT(2026, 12, 29, 13, 0)
+		}
+		end, ok2 := ecParseISO(e.get("end"), whole)
+		if !ok2 {
+			end = ecDT(2026, 12, 29, 14, 0)
+		}
+		lane := e.get("lane")
+		if lane == "" {
+			lane = "north"
+		}
+		t.events = append(t.events, ui.EventCalendarEvent{
+			Value:  "new-" + strconv.Itoa(len(t.events)),
+			Label:  "New event",
+			Tone:   "chart-1",
+			Lane:   lane,
+			AllDay: whole,
+			Start:  start,
+			End:    end,
+		})
+	}
+}
+
+func (t *eventCalendarTeam) view() templ.Component { return eventCalendarTeamView(t) }
+
+func ecDT(y int, m time.Month, d, hh, mm int) time.Time {
+	return time.Date(y, m, d, hh, mm, 0, 0, time.UTC)
+}
+
+func ecParseDateOr(s string, fallback time.Time) time.Time {
+	if len(s) >= 10 {
+		if t, err := time.Parse("2006-01-02", s[:10]); err == nil {
+			return t
+		}
+	}
+	return fallback
+}
+
+func ecParseISO(s string, whole bool) (time.Time, bool) {
+	if whole {
+		t, err := time.Parse("2006-01-02", s)
+		return t, err == nil
+	}
+	t, err := time.Parse("2006-01-02T15:04:05", s)
+	return t, err == nil
+}
+
+func ecTeamEvents(ctx context.Context) []ui.EventCalendarEvent {
+	return []ui.EventCalendarEvent{
+		{Value: "meeting", Label: "Morning meeting", Lane: "north", Start: ecDT(2026, 12, 28, 9, 0), End: ecDT(2026, 12, 28, 9, 30)},
+		{
+			Value: "plans", Label: "Review the plans", Tone: "chart-5", Lane: "south",
+			Avatars: []ui.EventCalendarAvatar{
+				{Name: "Amina Juma", Tone: "chart-5"},
+				{Name: "Baraka Mushi", Tone: "chart-3"},
+			},
+			Start: ecDT(2026, 12, 29, 11, 0), End: ecDT(2026, 12, 29, 12, 0),
+		},
+		{Value: "visit", Label: "Visit the farm", Tone: "chart-3", Lane: "office", Start: ecDT(2026, 12, 30, 15, 0), End: ecDT(2026, 12, 30, 16, 0)},
+		{Value: "order", Label: "Order the seed", Tone: "chart-1", Lane: "north", Start: ecDT(2026, 12, 31, 10, 0), End: ecDT(2026, 12, 31, 11, 30)},
+		{Value: "call", Label: "Call the bank", Tone: "chart-2", Lane: "south", Badge: "30m", Start: ecDT(2027, 1, 1, 14, 0), End: ecDT(2027, 1, 1, 15, 0)},
+		{Value: "fair", Label: "Farm fair", Tone: "chart-4", Start: ecDay(2026, 12, 31), End: ecDay(2027, 1, 1), AllDay: true},
+		{Value: "training", Label: "Training", Tone: "info", Lane: "office", Start: ecDT(2027, 1, 5, 9, 30), End: ecDT(2027, 1, 5, 10, 30)},
+		{Value: "stock", Label: "Count the stock", Tone: "success", Lane: "north", Start: ecDT(2027, 1, 13, 13, 0), End: ecDT(2027, 1, 13, 14, 30)},
+	}
+}
+
+templ eventCalendarTeamActions() {
+	@ui.Button(ui.ButtonProps{Size: "sm", Attrs: moja.OnClick(moja.Post("add"))}) {
+		@ui.Icon(ui.IconProps{Name: "plus"})
+		{ " " + "New event" }
+	}
+}
+
+templ eventCalendarTeamView(t *eventCalendarTeam) {
+	{{
+		if t.events == nil {
+			t.events = ecTeamEvents(ctx)
+		}
+		props := ui.EventCalendarProps{
+			ID:     "diary-team",
+			Label:  "Diary",
+			Events: t.events,
+			Lanes: []ui.EventCalendarLane{
+				{Value: "north", Label: "North farm"},
+				{Value: "south", Label: "South farm"},
+				{Value: "office", Label: "Office"},
+			},
+			Date:         t.date,
+			View:         t.shown,
+			Now:          ecDT(2026, 12, 29, 7, 42),
+			OnNavigate:   moja.Post("show"),
+			OnMove:       moja.Post("move"),
+			OnSlotSelect: moja.Post("add"),
+			OnSettings:   moja.Post("settings"),
+			Actions:      eventCalendarTeamActions(),
+		}
+		ui.EventCalendarApplySettings(&props, t.settings)
+	}}
+	<div id="example" class="w-full">
+		@ui.EventCalendar(props)
+	</div>
+}

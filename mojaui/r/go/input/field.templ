@@ -1,0 +1,22 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ inputField() {
+	{{
+		shop := ui.FieldProps{
+			ID:          "example-shop",
+			Name:        "shop",
+			Label:       "Shop name",
+			Description: "Customers see this on every receipt.",
+		}
+	}}
+	<div id="example" class="w-full max-w-sm">
+		@ui.Field(shop) {
+			@ui.Input(ui.InputProps{
+				Control: shop.Control(),
+				Attrs:   templ.Attributes{"placeholder": "For example, Corner Supplies"},
+			})
+		}
+	</div>
+}

@@ -1,0 +1,40 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ emojiPickerLooks() {
+	<div id="example" class="flex flex-wrap items-start justify-center gap-6">
+		@ui.EmojiPicker(ui.EmojiPickerProps{
+			Control:     ui.Control{ID: "example-small"},
+			Label:       "Small",
+			Size:        "sm",
+			Columns:     7,
+			Tabs:        "bottom",
+			Groups:      []string{"nature", "food", "travel"},
+			Recent:      new(0),
+			HideTones:   true,
+			HidePreview: true,
+			GridClass:   "h-48",
+		})
+		@ui.EmojiPicker(ui.EmojiPickerProps{
+			Control:   ui.Control{ID: "example-large"},
+			Label:     "Large",
+			Size:      "lg",
+			Columns:   6,
+			Tabs:      "none",
+			Recent:    new(0),
+			GridClass: "h-56",
+		})
+		@ui.EmojiPicker(ui.EmojiPickerProps{
+			Control:     ui.Control{ID: "example-few"},
+			Label:       "How was it?",
+			Emojis:      []string{"😍", "🙂", "😐", "🙁", "😡"},
+			Columns:     5,
+			Size:        "lg",
+			HideSearch:  true,
+			HideTones:   true,
+			HidePreview: true,
+			GridClass:   "h-auto",
+		})
+	</div>
+}

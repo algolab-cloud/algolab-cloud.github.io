@@ -1,0 +1,63 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"context"
+	"time"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openGanttRtl() Example { return &ganttRTL{} }
+
+type ganttRTL struct {
+	tasks []ui.GanttTask
+}
+
+func (g *ganttRTL) handle(e *Event) {
+	if g.tasks == nil {
+		g.tasks = ganttRTLInit(e.ctx)
+	}
+	if e.Name == "change" {
+		g.tasks = ui.GanttPutChange(g.tasks, e.Form)
+	}
+}
+
+func (g *ganttRTL) view() templ.Component { return ganttRTLView(g) }
+
+func ganttDate(y int, m time.Month, d int) time.Time {
+	return time.Date(y, m, d, 0, 0, 0, 0, time.UTC)
+}
+
+func ganttRTLInit(ctx context.Context) []ui.GanttTask {
+	return []ui.GanttTask{
+		{
+			ID: "garden", Label: "Garden",
+			Children: []ui.GanttTask{
+				{ID: "dig", Label: "Dig the beds", Start: ganttDate(2026, 10, 5), End: ganttDate(2026, 10, 14), Progress: new(60)},
+				{ID: "plant", Label: "Plant the trees", Start: ganttDate(2026, 10, 19), End: ganttDate(2026, 10, 30), After: []string{"dig"}, Tone: "chart-3"},
+				{ID: "water", Label: "First watering", Start: ganttDate(2026, 10, 31), Milestone: true, After: []string{"plant"}, Tone: "chart-3"},
+			},
+		},
+	}
+}
+
+templ ganttRTLView(g *ganttRTL) {
+	{{
+		if g.tasks == nil {
+			g.tasks = ganttRTLInit(ctx)
+		}
+	}}
+	<div id="example" dir="rtl" class="w-full">
+		@ui.Gantt(ui.GanttProps{
+			ID:       "gantt-rtl",
+			Label:    "Garden",
+			Tasks:    g.tasks,
+			Today:    ganttDate(2026, 10, 12),
+			ScrollTo: "start",
+			OnChange: moja.Post("change"),
+		})
+	</div>
+}

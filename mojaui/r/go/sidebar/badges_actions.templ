@@ -1,0 +1,68 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ sidebarBadgesActions() {
+	{{
+		rows := []struct{ icon, label, count string }{
+			{"inbox", "Messages", "12"},
+			{"phone", "Missed calls", "3"},
+		}
+	}}
+	<div id="example" class="relative h-[28rem] w-full transform-gpu overflow-hidden rounded-xl border">
+		@ui.SidebarProvider(ui.SidebarProviderProps{Class: "h-full min-h-0"}) {
+			@ui.Sidebar(ui.SidebarProps{
+				ID:          "example-bar",
+				NoCookie:    true,
+				NoShortcut:  true,
+				Collapsible: "icon",
+				Label:       "Menu",
+				Class:       "absolute h-full",
+			}) {
+				@ui.SidebarContent(ui.PartProps{}) {
+					@ui.SidebarGroup(ui.PartProps{}) {
+						@ui.SidebarGroupLabel(ui.PartProps{}) {
+							Inbox
+						}
+						@ui.SidebarMenu(ui.PartProps{}) {
+							for _, row := range rows {
+								@ui.SidebarMenuItem(ui.PartProps{}) {
+									@ui.SidebarMenuButton(ui.SidebarMenuButtonProps{Href: "#menu"}) {
+										@ui.Icon(ui.IconProps{Name: row.icon})
+										<span>{ row.label }</span>
+									}
+									@ui.SidebarMenuBadge(ui.PartProps{}) {
+										{ row.count }
+									}
+								}
+							}
+							@ui.SidebarMenuItem(ui.PartProps{}) {
+								@ui.SidebarMenuButton(ui.SidebarMenuButtonProps{Href: "#menu"}) {
+									@ui.Icon(ui.IconProps{Name: "list-checks"})
+									<span>Tasks</span>
+								}
+								@ui.SidebarMenuAction(ui.SidebarMenuActionProps{Label: "Add a task"}) {
+									@ui.Icon(ui.IconProps{Name: "plus"})
+								}
+							}
+						}
+					}
+				}
+			}
+			@sidebarSimpleInset()
+		}
+	</div>
+}
+
+templ sidebarSimpleInset() {
+	@ui.SidebarInset(ui.SidebarInsetProps{Tag: "div"}) {
+		<header class="flex h-12 items-center gap-2 border-b px-3">
+			@ui.SidebarTrigger(ui.SidebarTriggerProps{For: "example-bar"})
+			<span class="text-sm font-medium">Overview</span>
+		</header>
+		<div class="grid flex-1 content-start gap-3 p-4">
+			<div class="h-24 rounded-xl bg-muted/50"></div>
+			<div class="h-40 rounded-xl bg-muted/50"></div>
+		</div>
+	}
+}

@@ -1,0 +1,41 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"fmt"
+	"net/url"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openTabsNav() Example { return &tabsNav{section: "profile"} }
+
+type tabsNav struct{ section string }
+
+func (t *tabsNav) params(query url.Values) {
+	switch s := query.Get("section"); s {
+	case "profile", "billing", "team":
+		t.section = s
+	default:
+		t.section = "profile"
+	}
+}
+
+templ (t *tabsNav) view() {
+	<div id="example" class="flex flex-col gap-4">
+		@ui.NavTabs(ui.NavTabsProps{
+			ID:    "tabs-nav",
+			Label: "Settings",
+			Value: t.section,
+			Items: []ui.NavTabsItem{
+				{Value: "profile", Patch: "?section=profile", Label: "Profile"},
+				{Value: "billing", Patch: "?section=billing", Label: "Billing"},
+				{Value: "team", Patch: "?section=team", Label: "Team"},
+			},
+		})
+		<p id="tabs-nav-section" class="text-sm text-muted-foreground">
+			{ fmt.Sprintf("Section: %v", t.section) }
+		</p>
+	</div>
+}

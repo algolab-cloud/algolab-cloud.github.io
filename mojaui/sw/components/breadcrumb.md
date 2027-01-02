@@ -32,10 +32,48 @@ defmodule MyAppWeb.BreadcrumbBasic do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ breadcrumbBasic() {
+	<div id="example" class="p-6">
+		@ui.Breadcrumb(ui.BreadcrumbProps{}) {
+			@ui.BreadcrumbList(ui.PartProps{}) {
+				@ui.BreadcrumbItem(ui.PartProps{}) {
+					@ui.BreadcrumbLink(ui.BreadcrumbLinkProps{Href: "#"}) {
+						Home
+					}
+				}
+				@ui.BreadcrumbSeparator(ui.BreadcrumbSeparatorProps{})
+				@ui.BreadcrumbItem(ui.PartProps{}) {
+					@ui.BreadcrumbLink(ui.BreadcrumbLinkProps{Href: "#"}) {
+						Components
+					}
+				}
+				@ui.BreadcrumbSeparator(ui.BreadcrumbSeparatorProps{})
+				@ui.BreadcrumbItem(ui.PartProps{}) {
+					@ui.BreadcrumbPage(ui.PartProps{}) {
+						Breadcrumb
+					}
+				}
+			}
+		}
+	</div>
+}
+```
+
 ## Usakinishaji
 
 ```bash
 mix moja_ui.add breadcrumb
+```
+
+Go:
+
+```bash
+go get github.com/algolab-cloud/mojaui/go@main
 ```
 
 ## Matumizi
@@ -105,6 +143,42 @@ defmodule MyAppWeb.BreadcrumbSeparator do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ breadcrumbSeparator() {
+	<div id="example" class="p-6">
+		@ui.Breadcrumb(ui.BreadcrumbProps{}) {
+			@ui.BreadcrumbList(ui.PartProps{}) {
+				@ui.BreadcrumbItem(ui.PartProps{}) {
+					@ui.BreadcrumbLink(ui.BreadcrumbLinkProps{Href: "#"}) {
+						Home
+					}
+				}
+				@ui.BreadcrumbSeparator(ui.BreadcrumbSeparatorProps{Content: breadcrumbSlashIcon()})
+				@ui.BreadcrumbItem(ui.PartProps{}) {
+					@ui.BreadcrumbLink(ui.BreadcrumbLinkProps{Href: "#"}) {
+						Components
+					}
+				}
+				@ui.BreadcrumbSeparator(ui.BreadcrumbSeparatorProps{Content: breadcrumbSlashIcon()})
+				@ui.BreadcrumbItem(ui.PartProps{}) {
+					@ui.BreadcrumbPage(ui.PartProps{}) {
+						Breadcrumb
+					}
+				}
+			}
+		}
+	</div>
+}
+
+templ breadcrumbSlashIcon() {
+	@ui.Icon(ui.IconProps{Name: "slash", Class: "rtl:-scale-x-100"})
+}
+```
+
 ### Na nukta tatu na menyu
 
 Ngazi zilizoachwa, zinazofunguliwa kutoka menyu.
@@ -164,6 +238,66 @@ defmodule MyAppWeb.BreadcrumbEllipsis do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ breadcrumbEllipsis() {
+	<div id="example" class="p-6">
+		@ui.Breadcrumb(ui.BreadcrumbProps{}) {
+			@ui.BreadcrumbList(ui.PartProps{}) {
+				@ui.BreadcrumbItem(ui.PartProps{}) {
+					@ui.BreadcrumbLink(ui.BreadcrumbLinkProps{Href: "#"}) {
+						Home
+					}
+				}
+				@ui.BreadcrumbSeparator(ui.BreadcrumbSeparatorProps{})
+				@ui.BreadcrumbItem(ui.PartProps{}) {
+					@ui.DropdownMenu(ui.DropdownMenuProps{ID: "breadcrumb-levels", Class: "flex items-center"}) {
+						@ui.DropdownMenuTrigger(ui.DropdownMenuTriggerProps{}) {
+							<button
+								type="button"
+								id="breadcrumb-levels-button"
+								class="flex items-center gap-1 rounded-md hover:text-foreground"
+							>
+								@ui.BreadcrumbEllipsis(ui.BreadcrumbEllipsisProps{
+									Class: "size-4",
+									Label: "Show hidden levels",
+								})
+							</button>
+						}
+						@ui.DropdownMenuContent(ui.DropdownMenuContentProps{Align: "start"}) {
+							@ui.DropdownMenuItem(ui.DropdownMenuItemProps{Href: "#"}) {
+								Documentation
+							}
+							@ui.DropdownMenuItem(ui.DropdownMenuItemProps{Href: "#"}) {
+								Themes
+							}
+							@ui.DropdownMenuItem(ui.DropdownMenuItemProps{Href: "#"}) {
+								GitHub
+							}
+						}
+					}
+				}
+				@ui.BreadcrumbSeparator(ui.BreadcrumbSeparatorProps{})
+				@ui.BreadcrumbItem(ui.PartProps{}) {
+					@ui.BreadcrumbLink(ui.BreadcrumbLinkProps{Href: "#"}) {
+						Components
+					}
+				}
+				@ui.BreadcrumbSeparator(ui.BreadcrumbSeparatorProps{})
+				@ui.BreadcrumbItem(ui.PartProps{}) {
+					@ui.BreadcrumbPage(ui.PartProps{}) {
+						Breadcrumb
+					}
+				}
+			}
+		}
+	</div>
+}
+```
+
 ### Na menyu
 
 Ngazi inayofungua menyu ya kurasa zinazolingana nayo.
@@ -215,6 +349,58 @@ defmodule MyAppWeb.BreadcrumbDropdown do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ breadcrumbDropdown() {
+	<div id="example" class="p-6">
+		@ui.Breadcrumb(ui.BreadcrumbProps{}) {
+			@ui.BreadcrumbList(ui.PartProps{}) {
+				@ui.BreadcrumbItem(ui.PartProps{}) {
+					@ui.BreadcrumbLink(ui.BreadcrumbLinkProps{Href: "#"}) {
+						Home
+					}
+				}
+				@ui.BreadcrumbSeparator(ui.BreadcrumbSeparatorProps{})
+				@ui.BreadcrumbItem(ui.PartProps{}) {
+					@ui.DropdownMenu(ui.DropdownMenuProps{ID: "breadcrumb-dropdown-menu"}) {
+						@ui.DropdownMenuTrigger(ui.DropdownMenuTriggerProps{}) {
+							<button
+								type="button"
+								id="breadcrumb-dropdown-button"
+								class="flex items-center gap-1 rounded-md hover:text-foreground"
+							>
+								Components
+								@ui.Icon(ui.IconProps{Name: "chevron-down", Class: "size-3.5"})
+							</button>
+						}
+						@ui.DropdownMenuContent(ui.DropdownMenuContentProps{Align: "start"}) {
+							@ui.DropdownMenuItem(ui.DropdownMenuItemProps{Href: "#"}) {
+								Guides
+							}
+							@ui.DropdownMenuItem(ui.DropdownMenuItemProps{Href: "#"}) {
+								Blocks
+							}
+							@ui.DropdownMenuItem(ui.DropdownMenuItemProps{Href: "#"}) {
+								Charts
+							}
+						}
+					}
+				}
+				@ui.BreadcrumbSeparator(ui.BreadcrumbSeparatorProps{})
+				@ui.BreadcrumbItem(ui.PartProps{}) {
+					@ui.BreadcrumbPage(ui.PartProps{}) {
+						Breadcrumb
+					}
+				}
+			}
+		}
+	</div>
+}
+```
+
 ### Urambazaji wa LiveView
 
 navigate na patch huhama kati ya LiveView bila kupakia ukurasa wote.
@@ -247,6 +433,38 @@ defmodule MyAppWeb.BreadcrumbLinkComponent do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ breadcrumbLinkComponent() {
+	<div id="example" class="p-6">
+		@ui.Breadcrumb(ui.BreadcrumbProps{Label: "Documentation path"}) {
+			@ui.BreadcrumbList(ui.PartProps{}) {
+				@ui.BreadcrumbItem(ui.PartProps{}) {
+					@ui.BreadcrumbLink(ui.BreadcrumbLinkProps{Href: "/"}) {
+						Home
+					}
+				}
+				@ui.BreadcrumbSeparator(ui.BreadcrumbSeparatorProps{})
+				@ui.BreadcrumbItem(ui.PartProps{}) {
+					@ui.BreadcrumbLink(ui.BreadcrumbLinkProps{Href: "/components/button"}) {
+						Button
+					}
+				}
+				@ui.BreadcrumbSeparator(ui.BreadcrumbSeparatorProps{})
+				@ui.BreadcrumbItem(ui.PartProps{}) {
+					@ui.BreadcrumbPage(ui.PartProps{}) {
+						Breadcrumb
+					}
+				}
+			}
+		}
+	</div>
+}
 ```
 
 ### Kutoka kwenye orodha, imekunjwa
@@ -284,6 +502,37 @@ defmodule MyAppWeb.BreadcrumbTrail do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ breadcrumbTrail() {
+	{{
+		items := []ui.BreadcrumbTrailItem{
+			{Label: "Home", Href: "#home"},
+			{Label: "Reports", Href: "#reports"},
+			{Label: "Sales", Href: "#sales"},
+			{Label: "Northern region", Href: "#north"},
+			{Label: "Orders by month"},
+		}
+	}}
+	<div id="example" class="grid gap-6">
+		@ui.BreadcrumbTrail(ui.BreadcrumbTrailProps{
+			ID:    "example-long",
+			Max:   3,
+			Items: items,
+		})
+		@ui.BreadcrumbTrail(ui.BreadcrumbTrailProps{
+			ID:        "example-short",
+			Label:     "Reports",
+			Separator: "slash",
+			Items:     items[:3],
+		})
+	</div>
+}
 ```
 
 ### Alama nyingine
@@ -324,6 +573,46 @@ defmodule MyAppWeb.BreadcrumbSeparators do
 end
 ```
 
+```templ
+package main
+
+import (
+	"fmt"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+templ breadcrumbSeparators() {
+	<div id="example" class="grid gap-4">
+		for i, variant := range breadcrumbSeparatorVariants {
+			@ui.Breadcrumb(ui.BreadcrumbProps{Label: fmt.Sprintf("Path %v", i+1)}) {
+				@ui.BreadcrumbList(ui.PartProps{}) {
+					@ui.BreadcrumbItem(ui.PartProps{}) {
+						@ui.BreadcrumbLink(ui.BreadcrumbLinkProps{Href: "#home"}) {
+							Home
+						}
+					}
+					@ui.BreadcrumbSeparator(ui.BreadcrumbSeparatorProps{Variant: variant})
+					@ui.BreadcrumbItem(ui.PartProps{}) {
+						@ui.BreadcrumbLink(ui.BreadcrumbLinkProps{Href: "#reports"}) {
+							Reports
+						}
+					}
+					@ui.BreadcrumbSeparator(ui.BreadcrumbSeparatorProps{Variant: variant})
+					@ui.BreadcrumbItem(ui.PartProps{}) {
+						@ui.BreadcrumbPage(ui.PartProps{}) {
+							Sales
+						}
+					}
+				}
+			}
+		}
+	</div>
+}
+
+var breadcrumbSeparatorVariants = []string{"slash", "dot", "arrow"}
+```
+
 ### Kulia kwenda kushoto
 
 Njia inasomwa kutoka kulia na mishale inageuka.
@@ -356,6 +645,38 @@ defmodule MyAppWeb.BreadcrumbRtl do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ breadcrumbRTL() {
+	<div id="example" dir="rtl" class="p-6">
+		@ui.Breadcrumb(ui.BreadcrumbProps{}) {
+			@ui.BreadcrumbList(ui.PartProps{}) {
+				@ui.BreadcrumbItem(ui.PartProps{}) {
+					@ui.BreadcrumbLink(ui.BreadcrumbLinkProps{Href: "#"}) {
+						Home
+					}
+				}
+				@ui.BreadcrumbSeparator(ui.BreadcrumbSeparatorProps{})
+				@ui.BreadcrumbItem(ui.PartProps{}) {
+					@ui.BreadcrumbLink(ui.BreadcrumbLinkProps{Href: "#"}) {
+						Customers
+					}
+				}
+				@ui.BreadcrumbSeparator(ui.BreadcrumbSeparatorProps{})
+				@ui.BreadcrumbItem(ui.PartProps{}) {
+					@ui.BreadcrumbPage(ui.PartProps{}) {
+						Details
+					}
+				}
+			}
+		}
+	</div>
+}
 ```
 
 ## Kuhusu
@@ -491,6 +812,120 @@ Maandishi ya HTML tu, hakuna JavaScript. Unganisha sehemu kama katika shadcn/ui 
 | `label` | `string` | `nil` | maandishi yaliyofichwa. Kawaida ni neno lililotafsiriwa la "Zaidi". |
 | `class` | `any` | `nil` | madarasa ya ziada. |
 | `rest` | `global` | `—` | sifa nyingine zinazopelekwa kwenye `<span>`. |
+
+## Marejeo ya API (Go)
+
+### `ui.Breadcrumb`
+
+`Breadcrumb(p BreadcrumbProps)`
+
+Breadcrumb wraps a BreadcrumbList in a labelled nav element.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `ID` | `string` | Id ya elementi. |
+| `Label` | `string` | jina la `<nav>` kwa teknolojia saidizi. Kawaida ni neno lililotafsiriwa la "Njia ya ukurasa". |
+| `Class` | `string` | madarasa ya ziada. Yanaunganishwa na ya kijenzi, na yako yanashinda. |
+| `Attrs` | `templ.Attributes` | Sifa za ziada za elementi, kama `hx-get`. |
+
+### `ui.BreadcrumbList`
+
+`BreadcrumbList(p PartProps)`
+
+BreadcrumbList is the ordered list of items and separators.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `Class` | `string` | madarasa ya ziada. |
+| `Attrs` | `templ.Attributes` | Sifa za ziada za elementi, kama `hx-get`. |
+
+### `ui.BreadcrumbItem`
+
+`BreadcrumbItem(p PartProps)`
+
+BreadcrumbItem is one level of the path.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `Class` | `string` | madarasa ya ziada. |
+| `Attrs` | `templ.Attributes` | Sifa za ziada za elementi, kama `hx-get`. |
+
+### `ui.BreadcrumbLink`
+
+`BreadcrumbLink(p BreadcrumbLinkProps)`
+
+BreadcrumbLink renders a link to a parent level.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `ID` | `string` | Id ya elementi. |
+| `Href` | `string` | unatoa kiungo cha kawaida. |
+| `Patch` | `string` |  |
+| `Class` | `string` | madarasa ya ziada. |
+| `Attrs` | `templ.Attributes` | Sifa za ziada za elementi, kama `hx-get`. |
+
+### `ui.BreadcrumbPage`
+
+`BreadcrumbPage(p PartProps)`
+
+BreadcrumbPage is the current page: not a link, with aria-current="page".
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `Class` | `string` | madarasa ya ziada. |
+| `Attrs` | `templ.Attributes` | Sifa za ziada za elementi, kama `hx-get`. |
+
+### `ui.BreadcrumbSeparator`
+
+`BreadcrumbSeparator(p BreadcrumbSeparatorProps)`
+
+BreadcrumbSeparator draws a decorative separator between breadcrumb items.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `Variant` | `string` | alama pasipo maudhui: `chevron` (kawaida), `slash`, `dot` au `arrow`. |
+| `Content` | `templ.Component` | Content replaces the default mark icon. |
+| `Class` | `string` | madarasa ya ziada. |
+| `Attrs` | `templ.Attributes` | Sifa za ziada za elementi, kama `hx-get`. |
+
+### `ui.BreadcrumbTrail`
+
+`BreadcrumbTrail(p BreadcrumbTrailProps)`
+
+BreadcrumbTrail renders a breadcrumb path from a slice, folding long middle runs.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `ID` | `string` | inahitajika: nukta tatu na ngazi zilizofichwa hupatikana kwa kitambulisho hiki. |
+| `Items` | `[]BreadcrumbTrailItem` |  |
+| `Max` | `int` | ngazi ngapi zionekane kwa wingi, pamoja na ya kwanza. Angalau 2. |
+| `Separator` | `string` | alama kati ya ngazi mbili: `chevron`, `slash`, `dot` au `arrow`. |
+| `Label` | `string` | jina la `<nav>` kwa teknolojia saidizi. Kawaida ni "Njia ya ukurasa". |
+| `ExpandLabel` | `string` | jina la kitufe cha nukta tatu. Kawaida ni "Onyesha njia nzima". |
+| `Class` | `string` | madarasa ya ziada. |
+| `Attrs` | `templ.Attributes` | Sifa za ziada za elementi, kama `hx-get`. |
+
+### `ui.BreadcrumbEllipsis`
+
+`BreadcrumbEllipsis(p BreadcrumbEllipsisProps)`
+
+BreadcrumbEllipsis stands for omitted levels, typically inside a menu trigger.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `Label` | `string` | maandishi yaliyofichwa. Kawaida ni neno lililotafsiriwa la "Zaidi". |
+| `Class` | `string` | madarasa ya ziada. |
+| `Attrs` | `templ.Attributes` | Sifa za ziada za elementi, kama `hx-get`. |
+
+### `ui.BreadcrumbTrailItem`
+
+BreadcrumbTrailItem is one level in a BreadcrumbTrail. The last item is the current page.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `Label` | `string` |  |
+| `Href` | `string` | Kinakoelekeza. |
+| `Patch` | `string` |  |
 
 ## Kibodi
 

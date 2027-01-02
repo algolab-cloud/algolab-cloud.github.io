@@ -35,10 +35,55 @@ defmodule MyAppWeb.MarkerStatus do
 end
 ```
 
+```templ
+package main
+
+import (
+	"fmt"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+templ markerStatus() {
+	<div id="example" class="flex w-full max-w-lg flex-col gap-4 p-6">
+		@ui.Marker(ui.MarkerProps{Attrs: templ.Attributes{"role": "status"}}) {
+			@ui.MarkerIcon(ui.PartProps{}) {
+				@ui.Icon(ui.IconProps{Name: "loader-circle", Class: "animate-spin motion-reduce:animate-none"})
+			}
+			@ui.MarkerContent(ui.MarkerContentProps{}) {
+				Searching the notes…
+			}
+		}
+		@ui.Marker(ui.MarkerProps{}) {
+			@ui.MarkerIcon(ui.PartProps{}) {
+				@ui.Icon(ui.IconProps{Name: "check"})
+			}
+			@ui.MarkerContent(ui.MarkerContentProps{}) {
+				{ fmt.Sprintf("Notes found · %v matches", 3) }
+			}
+		}
+		@ui.Marker(ui.MarkerProps{Href: "#results"}) {
+			@ui.MarkerIcon(ui.PartProps{}) {
+				@ui.Icon(ui.IconProps{Name: "chevron-right", Class: "rtl:-scale-x-100"})
+			}
+			@ui.MarkerContent(ui.MarkerContentProps{}) {
+				Show all results
+			}
+		}
+	</div>
+}
+```
+
 ## Usakinishaji
 
 ```bash
 mix moja_ui.add marker
+```
+
+Go:
+
+```bash
+go get github.com/algolab-cloud/mojaui/go@main
 ```
 
 ## Matumizi
@@ -122,6 +167,60 @@ defmodule MyAppWeb.MarkerShimmer do
 end
 ```
 
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openMarkerShimmer() Example { return &markerShimmer{working: true} }
+
+type markerShimmer struct {
+	working bool
+}
+
+func (m *markerShimmer) handle(e *Event) {
+	if e.Name == "toggle" {
+		m.working = !m.working
+	}
+}
+
+templ (m *markerShimmer) view() {
+	<div id="example" class="flex w-full max-w-lg flex-col items-start gap-4 p-6">
+		@ui.Marker(ui.MarkerProps{Attrs: templ.Attributes{"role": "status"}}) {
+			if !m.working {
+				@ui.MarkerIcon(ui.PartProps{}) {
+					@ui.Icon(ui.IconProps{Name: "check"})
+				}
+			}
+			@ui.MarkerContent(ui.MarkerContentProps{Shimmer: m.working}) {
+				if m.working {
+					Reading 12 invoices…
+				} else {
+					12 invoices read
+				}
+			}
+		}
+		@ui.Button(ui.ButtonProps{
+			ID:      "example-toggle",
+			Variant: "outline",
+			Size:    "sm",
+			Attrs:   moja.OnClick(moja.Post("toggle")),
+		}) {
+			if m.working {
+				Finish
+			} else {
+				Start again
+			}
+		}
+	</div>
+}
+```
+
 ### Aina
 
 Kawaida, kitenganishi na yenye mstari.
@@ -151,6 +250,32 @@ defmodule MyAppWeb.MarkerVariants do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ markerVariants() {
+	<div id="example" class="flex w-full max-w-md flex-col gap-4">
+		@ui.Marker(ui.MarkerProps{}) {
+			@ui.MarkerContent(ui.MarkerContentProps{}) {
+				A quiet note
+			}
+		}
+		@ui.Marker(ui.MarkerProps{Variant: "separator"}) {
+			@ui.MarkerContent(ui.MarkerContentProps{}) {
+				A separator
+			}
+		}
+		@ui.Marker(ui.MarkerProps{Variant: "border"}) {
+			@ui.MarkerContent(ui.MarkerContentProps{}) {
+				A row with a line under it
+			}
+		}
+	</div>
+}
+```
+
 ### Kitenganishi na mpaka
 
 Lebo kati ya mistari miwili inaonyesha siku mpya au sehemu mpya.
@@ -178,6 +303,32 @@ defmodule MyAppWeb.MarkerSeparator do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ markerSeparator() {
+	<div id="example" class="flex w-full max-w-lg flex-col gap-6 p-6">
+		@ui.Marker(ui.MarkerProps{Variant: "separator"}) {
+			@ui.MarkerContent(ui.MarkerContentProps{}) {
+				Today
+			}
+		}
+		@ui.Marker(ui.MarkerProps{Variant: "separator"}) {
+			@ui.MarkerContent(ui.MarkerContentProps{}) {
+				Unread
+			}
+		}
+		@ui.Marker(ui.MarkerProps{Variant: "border"}) {
+			@ui.MarkerContent(ui.MarkerContentProps{}) {
+				Session ended
+			}
+		}
+	</div>
+}
 ```
 
 ### Mstari chini
@@ -211,6 +362,35 @@ defmodule MyAppWeb.MarkerBorder do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ markerBorder() {
+	<div id="example" class="flex w-full max-w-md flex-col gap-3">
+		@ui.Marker(ui.MarkerProps{Variant: "border"}) {
+			@ui.MarkerIcon(ui.PartProps{}) {
+				@ui.Icon(ui.IconProps{Name: "calendar"})
+			}
+			@ui.MarkerContent(ui.MarkerContentProps{}) {
+				Monday
+			}
+		}
+		<p class="text-sm">Order placed and paid.</p>
+		@ui.Marker(ui.MarkerProps{Variant: "border"}) {
+			@ui.MarkerIcon(ui.PartProps{}) {
+				@ui.Icon(ui.IconProps{Name: "calendar"})
+			}
+			@ui.MarkerContent(ui.MarkerContentProps{}) {
+				Tuesday
+			}
+		}
+		<p class="text-sm">Parcel handed to the driver.</p>
+	</div>
+}
+```
+
 ### Na ikoni
 
 Aikoni inaonyesha kilichotokea. Ni mapambo, kwa hiyo maneno ndiyo yanayobeba maana.
@@ -240,6 +420,34 @@ defmodule MyAppWeb.MarkerWithIcon do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ markerWithIcon() {
+	{{
+		rows := []struct{ name, text string }{
+			{"user", "The chat was given to the front desk"},
+			{"file-text", "A receipt was attached"},
+			{"circle-check", "The request was closed"},
+		}
+	}}
+	<div id="example" class="flex w-full max-w-md flex-col gap-3">
+		for _, r := range rows {
+			@ui.Marker(ui.MarkerProps{}) {
+				@ui.MarkerIcon(ui.PartProps{}) {
+					@ui.Icon(ui.IconProps{Name: r.name})
+				}
+				@ui.MarkerContent(ui.MarkerContentProps{}) {
+					{ r.text }
+				}
+			}
+		}
+	</div>
+}
 ```
 
 ### Viungo na vitufe
@@ -284,6 +492,58 @@ defmodule MyAppWeb.MarkerLinksButtons do
 end
 ```
 
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openMarkerLinksButtons() Example { return &markerLinksButtons{} }
+
+type markerLinksButtons struct {
+	shown bool
+}
+
+func (m *markerLinksButtons) handle(e *Event) {
+	if e.Name == "toggle" {
+		m.shown = !m.shown
+	}
+}
+
+templ (m *markerLinksButtons) view() {
+	<div id="example" class="flex w-full max-w-md flex-col gap-3">
+		@ui.Marker(ui.MarkerProps{Href: "#history"}) {
+			@ui.MarkerIcon(ui.PartProps{}) {
+				@ui.Icon(ui.IconProps{Name: "external-link"})
+			}
+			@ui.MarkerContent(ui.MarkerContentProps{}) {
+				Open the full history
+			}
+		}
+		@ui.Marker(ui.MarkerProps{
+			Type:  "button",
+			Attrs: moja.Attrs(moja.OnClick(moja.Post("toggle")), templ.Attributes{"aria-expanded": strconv.FormatBool(m.shown)}),
+		}) {
+			@ui.MarkerIcon(ui.PartProps{}) {
+				@ui.Icon(ui.IconProps{Name: "info"})
+			}
+			@ui.MarkerContent(ui.MarkerContentProps{}) {
+				What changed?
+			}
+		}
+		if m.shown {
+			<p class="text-sm">The delivery day moved to Friday.</p>
+		}
+	</div>
+}
+```
+
 ### Kulia kwenda kushoto
 
 Aikoni inaanzia kulia.
@@ -310,6 +570,30 @@ defmodule MyAppWeb.MarkerRtl do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ markerRTL() {
+	<div id="example" dir="rtl" lang="ar" class="flex w-full max-w-md flex-col gap-3">
+		@ui.Marker(ui.MarkerProps{Variant: "separator"}) {
+			@ui.MarkerContent(ui.MarkerContentProps{}) {
+				اليوم
+			}
+		}
+		@ui.Marker(ui.MarkerProps{}) {
+			@ui.MarkerIcon(ui.PartProps{}) {
+				@ui.Icon(ui.IconProps{Name: "check"})
+			}
+			@ui.MarkerContent(ui.MarkerContentProps{}) {
+				تم تسليم الطلب
+			}
+		}
+	</div>
+}
 ```
 
 ## Kuhusu
@@ -376,6 +660,47 @@ ya "onyesha mitikio yote" — na kwa `type` kitufe. Viungo ndani ya
 | Nafasi | Sifa | Maelezo |
 | --- | --- | --- |
 | `inner_block` (Inahitajika) |  | The marker text. |
+
+## Marejeo ya API (Go)
+
+### `ui.Marker`
+
+`Marker(p MarkerProps)`
+
+Marker renders a separator or status line inside a conversation or timeline.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `ID` | `string` | Id ya elementi. |
+| `Variant` | `string` | default, separator (content centred between two hairlines) or border (a bottom hairline under the row). |
+| `Href` | `string` | Renders a plain link. |
+| `Patch` | `string` | Patch renders the marker as an htmx patch link. |
+| `Type` | `string` | Renders a `<button>` of this type (`button`, `submit`, `reset`) instead of a `div`. |
+| `Class` | `string` | Klasi za ziada. Zinashinda zake mwenyewe. |
+| `Attrs` | `templ.Attributes` | Sifa za ziada za elementi, kama `hx-get`. |
+
+### `ui.MarkerIcon`
+
+`MarkerIcon(p PartProps)`
+
+MarkerIcon renders a decorative icon at the start of a Marker.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `Class` | `string` | Klasi za ziada. Zinashinda zake mwenyewe. |
+| `Attrs` | `templ.Attributes` | Sifa za ziada za elementi, kama `hx-get`. |
+
+### `ui.MarkerContent`
+
+`MarkerContent(p MarkerContentProps)`
+
+MarkerContent renders the text of a Marker.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `Shimmer` | `bool` | A calm shine moves over the text, for work in progress. Off with reduced motion. |
+| `Class` | `string` | Klasi za ziada. Zinashinda zake mwenyewe. |
+| `Attrs` | `templ.Attributes` | Sifa za ziada za elementi, kama `hx-get`. |
 
 ## Kibodi
 

@@ -1,0 +1,17 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ spinnerButton() {
+	<div id="example" class="flex flex-wrap gap-3">
+		@ui.Button(ui.ButtonProps{Loading: true}) {
+			Saving
+		}
+		@ui.Button(ui.ButtonProps{Loading: true, Variant: "outline"}) {
+			Sending
+		}
+		@ui.Button(ui.ButtonProps{Loading: true, Variant: "secondary"}) {
+			Loading
+		}
+	</div>
+}

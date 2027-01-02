@@ -1,0 +1,67 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"context"
+	"fmt"
+	"net/url"
+	"unicode/utf8"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openSignUpSimpleBasic() Example { return &signUpSimpleBasic{} }
+
+type signUpSimpleBasic struct {
+	name      string
+	email     string
+	password  string
+	form      url.Values
+	submitted bool
+	done      bool
+}
+
+func (s *signUpSimpleBasic) passwordErrors(ctx context.Context) []string {
+	if !s.submitted && !moja.Used(s.form, "account[password]") {
+		return nil
+	}
+	if utf8.RuneCountInString(s.password) < 8 {
+		return []string{fmt.Sprintf("should be at least %v character(s)", 8)}
+	}
+	return nil
+}
+
+func (s *signUpSimpleBasic) handle(e *Event) {
+	s.form = e.Form
+	s.name = e.get("account[name]")
+	s.email = e.get("account[email]")
+	s.password = e.get("account[password]")
+	if e.Name == "create" {
+		s.submitted = true
+		s.done = utf8.RuneCountInString(s.password) >= 8
+	} else {
+		s.done = false
+	}
+}
+
+templ (s *signUpSimpleBasic) view() {
+	<div id="example" class="w-full">
+		@ui.SignUpSimple(ui.SignUpSimpleProps{
+			ID:           "example-block",
+			FormName:     "account",
+			Name:         ui.SignInSimpleField{Value: s.name},
+			Email:        ui.SignInSimpleField{Value: s.email},
+			Password:     ui.SignInSimpleField{Value: s.password, Errors: s.passwordErrors(ctx)},
+			OnChange:     moja.Post("check"),
+			OnSubmit:     moja.Post("create"),
+			PasswordHint: "At least 8 characters.",
+		})
+		if s.done {
+			<p id="example-done" role="status" class="mt-4 text-center text-sm font-medium">
+				That is where the host makes the account.
+			</p>
+		}
+	</div>
+}

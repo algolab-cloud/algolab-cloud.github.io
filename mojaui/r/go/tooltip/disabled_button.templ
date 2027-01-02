@@ -1,0 +1,20 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ tooltipDisabledButton() {
+	<div id="example" class="flex justify-center p-12">
+		@ui.Tooltip(ui.TooltipProps{ID: "example-tip"}) {
+			@ui.TooltipTrigger(ui.PartProps{}) {
+				<span tabindex="0" class="inline-block rounded-md">
+					@ui.Button(ui.ButtonProps{Disabled: true}) {
+						Send
+					}
+				</span>
+			}
+			@ui.TooltipContent(ui.TooltipContentProps{}) {
+				Add a phone number first.
+			}
+		}
+	</div>
+}

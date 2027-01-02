@@ -1,0 +1,17 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ radioGroupBasic() {
+	<div id="example" class="w-full max-w-sm">
+		@ui.RadioGroup(ui.RadioGroupProps{
+			Control: ui.Control{ID: "example-density", Name: "density", Value: "comfortable"},
+			Attrs:   templ.Attributes{"aria-label": "Density"},
+			Items: []ui.RadioGroupOption{
+				{Value: "default", Label: "Default"},
+				{Value: "comfortable", Label: "Comfortable"},
+				{Value: "compact", Label: "Compact"},
+			},
+		})
+	</div>
+}

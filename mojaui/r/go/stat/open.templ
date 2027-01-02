@@ -1,0 +1,46 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ statOpen() {
+	<div id="example" class="w-full p-6">
+		@ui.StatBand(ui.StatBandProps{ID: "example-band", Cols: 4}) {
+			@ui.Stat(ui.StatProps{
+				ID:         "example-calls",
+				Label:      "Calls today",
+				Value:      "128",
+				Delta:      "12%",
+				DeltaDir:   "up",
+				Spark:      []any{12, 18, 15, 22, 30, 28, 34},
+				SparkLabel: "Calls, last seven days",
+				Note:       "Answered by the line",
+			})
+			@ui.Stat(ui.StatProps{
+				ID:         "example-missed",
+				Label:      "Missed",
+				Value:      "9",
+				Delta:      "3%",
+				DeltaDir:   "down",
+				DeltaGood:  "down",
+				Spark:      []any{14, 12, 13, 10, 11, 9, 9},
+				SparkLabel: "Missed calls, last seven days",
+			})
+			@ui.Stat(ui.StatProps{
+				ID:    "example-answer",
+				Label: "Answer rate",
+				Value: "94.2",
+				Unit:  "%",
+				Tone:  "accent",
+				Spark: []any{88, 90, 91, 90, 93, 94, 94},
+			})
+			@ui.Stat(ui.StatProps{
+				ID:       "example-busy",
+				Label:    "Lines busy",
+				Value:    "12",
+				Of:       "16",
+				Delta:    "1",
+				DeltaDir: "flat",
+			})
+		}
+	</div>
+}

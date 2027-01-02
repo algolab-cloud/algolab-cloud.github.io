@@ -1,0 +1,18 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ radioGroupCards() {
+	<div id="example" class="w-full max-w-md">
+		@ui.RadioGroup(ui.RadioGroupProps{
+			Control:     ui.Control{ID: "example-send", Name: "send", Value: "phone"},
+			Variant:     "card",
+			Orientation: "horizontal",
+			Attrs:       templ.Attributes{"aria-label": "Send the receipt by"},
+			Items: []ui.RadioGroupOption{
+				{Value: "phone", Icon: "phone", Label: "Phone", Description: "Arrives at once."},
+				{Value: "email", Icon: "mail", Label: "Email", Description: "With the receipt attached."},
+			},
+		})
+	</div>
+}

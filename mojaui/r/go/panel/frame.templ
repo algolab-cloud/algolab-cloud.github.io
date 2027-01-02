@@ -1,0 +1,30 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ panelFrame() {
+	<div id="example" class="p-6">
+		@ui.Frame(ui.FrameProps{ID: "frame", Class: "max-w-xl"}) {
+			@ui.FrameHeader(ui.PartProps{}) {
+				@ui.FrameTitle(ui.PartProps{}) {
+					Create your account
+				}
+				@ui.FrameDescription(ui.PartProps{}) {
+					We will send you a code.
+				}
+			}
+			@ui.FramePanel(ui.PartProps{}) {
+				@ui.Panel(ui.PanelProps{Unframed: true}) {
+					@ui.Facts(ui.FactsProps{
+						Rows: []ui.FactsRow{
+							{Label: "Plan", Value: "TZS 350,000"},
+						},
+					})
+				}
+			}
+			@ui.FrameFooter(ui.PartProps{Class: "text-sm text-muted-foreground"}) {
+				You can change this later.
+			}
+		}
+	</div>
+}

@@ -1,0 +1,33 @@
+package main
+
+import (
+	"context"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+templ appInboxLoading() {
+	<div id="example" class="relative h-160 w-full transform-gpu overflow-hidden rounded-xl border">
+		@ui.AppInbox(ui.AppInboxProps{
+			ID:      "example-block",
+			Folders: appInboxFolders(ctx, false),
+			Folder:  "inbox",
+			Loading: true,
+			Class:   "h-full",
+		})
+	</div>
+}
+
+func appInboxFolders(ctx context.Context, withCount bool) []ui.AppInboxFolder {
+	count := 0
+	if withCount {
+		count = 2
+	}
+	return []ui.AppInboxFolder{
+		{ID: "inbox", Label: "Inbox", Icon: "inbox", Patch: "?folder=inbox", Count: count},
+		{ID: "starred", Label: "Starred", Icon: "star", Patch: "?folder=starred"},
+		{ID: "sent", Label: "Sent", Icon: "send", Patch: "?folder=sent"},
+		{ID: "archive", Label: "Archive", Icon: "archive", Patch: "?folder=archive"},
+		{ID: "bin", Label: "Bin", Icon: "trash-2", Patch: "?folder=bin"},
+	}
+}

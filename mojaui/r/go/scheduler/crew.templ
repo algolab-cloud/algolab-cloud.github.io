@@ -1,0 +1,130 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"context"
+	"time"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openSchedulerCrew() Example { return newSchedulerCrew() }
+
+func newSchedulerCrew() *schedulerCrew {
+	job := func(value, label, category, person string, start time.Time, hours int) ui.SchedulerEvent {
+		return ui.SchedulerEvent{
+			Value:    value,
+			Label:    label,
+			Category: category,
+			Resource: person,
+			Start:    start,
+			End:      start.Add(time.Duration(hours) * time.Hour),
+		}
+	}
+	return &schedulerCrew{
+		date: schedDate(2026, 12, 29),
+		mode: "week",
+		jobs: []ui.SchedulerEvent{
+			job("a", "Wire the shop", "install", "amina", schedAt(2026, 12, 28, 8, 0), 7),
+			job("b", "Meter check", "visit", "amina", schedAt(2026, 12, 29, 9, 0), 5),
+			job("c", "New fuse box", "install", "baraka", schedAt(2026, 12, 28, 9, 0), 8),
+			job("d", "Lights at the school", "repair", "baraka", schedAt(2026, 12, 30, 8, 0), 9),
+			job("e", "Street lamps", "repair", "eshe", schedAt(2026, 12, 29, 10, 0), 7),
+			job("f", "Safety visit", "visit", "eshe", schedAt(2026, 12, 29, 13, 0), 4),
+			job("g", "Water tank", "install", "daudi", schedAt(2026, 12, 28, 8, 0), 9),
+			job("h", "Leaking pipe", "repair", "daudi", schedAt(2026, 12, 30, 8, 0), 6),
+			job("i", "Two taps", "repair", "hadija", schedAt(2026, 12, 29, 8, 0), 6),
+			job("j", "Pump service", "visit", "hadija", schedAt(2026, 12, 31, 9, 0), 8),
+			{Value: "k", Label: "Broken socket", Category: "repair", Minutes: 240},
+			{Value: "l", Label: "New kitchen", Category: "install", Minutes: 540},
+			{Value: "m", Label: "Meter reading", Category: "visit", Minutes: 180, Badge: "Urgent"},
+		},
+	}
+}
+
+func schedDate(y, m, d int) time.Time {
+	return time.Date(y, time.Month(m), d, 0, 0, 0, 0, time.UTC)
+}
+
+func schedAt(y, m, d, hh, mm int) time.Time {
+	return time.Date(y, time.Month(m), d, hh, mm, 0, 0, time.UTC)
+}
+
+func schedParseDate(s string, fallback time.Time) time.Time {
+	if t, err := time.Parse("2006-01-02", s); err == nil {
+		return t
+	}
+	return fallback
+}
+
+type schedulerCrew struct {
+	date time.Time
+	mode string
+	jobs []ui.SchedulerEvent
+}
+
+func (c *schedulerCrew) handle(e *Event) {
+	switch e.Name {
+	case "show":
+		c.date = schedParseDate(e.get("date"), c.date)
+		if v := e.get("view"); v != "" {
+			c.mode = v
+		}
+	case "move":
+		c.jobs = ui.SchedulerMove(c.jobs, e.Form)
+	}
+}
+
+func schedulerCrewPeople(ctx context.Context) []ui.SchedulerResource {
+	electric := "Electricity"
+	water := "Water"
+	days := []int{1, 2, 3, 4, 5, 6}
+	hours := [2]int{8, 17}
+	return []ui.SchedulerResource{
+		{Value: "amina", Label: "Amina Said", Note: "Leads the team", Group: electric, Avatar: true, Hours: hours, Days: days},
+		{
+			Value: "baraka", Label: "Baraka John", Note: "Electrician", Group: electric, Avatar: true, Hours: hours, Days: days,
+			Off: []ui.SchedulerOff{{Start: schedDate(2026, 12, 31), End: schedDate(2027, 1, 1), AllDay: true, Label: "Leave"}},
+		},
+		{Value: "eshe", Label: "Eshe Omari", Note: "Electrician", Group: electric, Avatar: true, Hours: hours, Days: days},
+		{Value: "daudi", Label: "Daudi Peter", Note: "Plumber", Group: water, Avatar: true, Hours: hours, Days: days},
+		{Value: "hadija", Label: "Hadija Rajabu", Note: "Plumber", Group: water, Avatar: true, Hours: hours, Days: days},
+	}
+}
+
+templ (c *schedulerCrew) view() {
+	{{
+		jobs := make([]ui.SchedulerEvent, len(c.jobs))
+		for i, j := range c.jobs {
+			j.Label = j.Label
+			if j.Badge != "" {
+				j.Badge = j.Badge
+			}
+			jobs[i] = j
+		}
+	}}
+	<div id="example" class="w-full p-4">
+		@ui.Scheduler(ui.SchedulerProps{
+			ID:        "example-board",
+			Label:     "Jobs of the crew",
+			NameLabel: "Crew",
+			Resources: schedulerCrewPeople(ctx),
+			Events:    jobs,
+			Categories: []ui.SchedulerCategory{
+				{Value: "install", Label: "Installation", Tone: "chart-1"},
+				{Value: "repair", Label: "Repair", Tone: "chart-2"},
+				{Value: "visit", Label: "Visit", Tone: "chart-4"},
+			},
+			Date:         c.date,
+			View:         c.mode,
+			Now:          schedAt(2026, 12, 29, 10, 40),
+			WeekStartsOn: new(1),
+			Waiting:      "always",
+			Load:         true,
+			OnNavigate:   moja.Post("show"),
+			OnMove:       moja.Post("move"),
+		})
+	</div>
+}

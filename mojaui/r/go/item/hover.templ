@@ -1,0 +1,36 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ itemHover() {
+	<div id="example" class="flex w-full max-w-lg flex-col gap-4 p-6">
+		@ui.Item(ui.ItemProps{Variant: "outline", Href: "#lift", Hover: "lift"}) {
+			@ui.ItemContent(ui.PartProps{}) {
+				@ui.ItemTitle(ui.PartProps{}) {
+					A plain link
+				}
+				@ui.ItemDescription(ui.PartProps{}) {
+					The whole row is the link.
+				}
+			}
+		}
+		@ui.Item(ui.ItemProps{Variant: "outline", Href: "#nudge", Hover: "nudge"}) {
+			@ui.ItemMedia(ui.ItemMediaProps{}) {
+				@ui.IconTile(ui.IconTileProps{Hover: "tilt"}) {
+					@ui.Icon(ui.IconProps{Name: "bell"})
+				}
+			}
+			@ui.ItemContent(ui.PartProps{}) {
+				@ui.ItemTitle(ui.PartProps{}) {
+					Another link
+				}
+				@ui.ItemDescription(ui.PartProps{}) {
+					The whole row is the link.
+				}
+			}
+			@ui.ItemActions(ui.PartProps{}) {
+				@ui.Icon(ui.IconProps{Name: "chevron-right", Class: "rtl:-scale-x-100"})
+			}
+		}
+	</div>
+}

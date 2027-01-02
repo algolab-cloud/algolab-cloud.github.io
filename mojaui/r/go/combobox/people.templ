@@ -1,0 +1,63 @@
+package main
+
+import (
+	"strings"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+templ comboboxPeople() {
+	{{
+		people := []ui.ComboboxOption{
+			comboboxPersonOption("Amina Juma", "amina", "Owner"),
+			comboboxPersonOption("Baraka Mushi", "baraka", "Editor"),
+			comboboxPersonOption("Neema Kileo", "neema.k", "Editor"),
+			comboboxPersonOption("Juma Salim", "jsalim", "Viewer"),
+		}
+	}}
+	<div id="example" class="p-6">
+		@ui.Combobox(ui.ComboboxProps{
+			Control:     ui.Control{ID: "people-assignee", Name: "assignee"},
+			Label:       "Assignee",
+			Placeholder: "Choose a person",
+			Options:     people,
+			Item:        comboboxPersonItem,
+			Class:       "w-[280px]",
+		})
+	</div>
+}
+
+type comboboxPersonData struct {
+	Role     string
+	Initials string
+}
+
+func comboboxPersonOption(name, user, role string) ui.ComboboxOption {
+	var initials strings.Builder
+	for _, part := range strings.Fields(name) {
+		for _, r := range part {
+			initials.WriteRune(r)
+			break
+		}
+	}
+	return ui.ComboboxOption{
+		Label:    name,
+		Value:    user,
+		Keywords: []string{user},
+		Data:     comboboxPersonData{Role: role, Initials: initials.String()},
+	}
+}
+
+templ comboboxPersonItem(opt ui.ComboboxOption) {
+	{{ data := opt.Data.(comboboxPersonData) }}
+	@ui.Avatar(ui.AvatarProps{Class: "size-7"}) {
+		@ui.AvatarFallback(ui.PartProps{Class: "text-xs"}) {
+			{ data.Initials }
+		}
+	}
+	<span class="flex min-w-0 flex-col">
+		<span class="truncate">{ opt.Label }</span>
+		<span class="truncate text-xs text-muted-foreground">{ "@" + opt.Value }</span>
+	</span>
+	<span class="ms-auto text-xs text-muted-foreground">{ data.Role }</span>
+}

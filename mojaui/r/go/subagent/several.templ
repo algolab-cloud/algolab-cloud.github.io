@@ -1,0 +1,52 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ subagentSeveral() {
+	<div id="example" class="w-full max-w-md">
+		@ui.Trace(ui.TraceProps{Label: "Helpers"}) {
+			@ui.TraceStep(ui.TraceStepProps{
+				ID:       "example-prices",
+				Icon:     "bot",
+				Title:    "Price helper",
+				Duration: "21 s",
+				Content:  subagentSeveralPrices(),
+			})
+			@ui.TraceStep(ui.TraceStepProps{
+				ID:      "example-text",
+				Icon:    "bot",
+				Status:  "running",
+				Title:   "Text helper",
+				Open:    true,
+				Content: subagentSeveralText(),
+			})
+			@ui.TraceStep(ui.TraceStepProps{
+				Icon:   "bot",
+				Status: "pending",
+				Title:  "Picture helper",
+			})
+		}
+	</div>
+}
+
+templ subagentSeveralPrices() {
+	Two of the eleven prices are below cost.
+}
+
+templ subagentSeveralText() {
+	<div class="mb-3 flex flex-wrap gap-1.5">
+		@ui.Badge(ui.BadgeProps{Variant: "secondary"}) {
+			Reads files
+		}
+		@ui.Badge(ui.BadgeProps{Variant: "outline"}) {
+			Cannot send
+		}
+	</div>
+	<p class="mb-3">
+		Write a short text about each product, in both languages.
+	</p>
+	@ui.Trace(ui.TraceProps{}) {
+		@ui.TraceStep(ui.TraceStepProps{Title: "Read the product list"})
+		@ui.TraceStep(ui.TraceStepProps{Title: "Writing text 4 of 11", Status: "running"})
+	}
+}

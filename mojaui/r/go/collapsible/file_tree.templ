@@ -1,0 +1,42 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ collapsibleFileTree() {
+	<div id="example" class="w-full max-w-xs p-6">
+		@ui.Collapsible(ui.CollapsibleProps{ID: "collapsible-tree-lib", Open: true, Class: "group"}) {
+			@ui.CollapsibleTrigger(ui.CollapsibleTriggerProps{
+				Class: "flex w-full items-center gap-2 rounded-md px-2 py-1 text-sm hover:bg-accent",
+			}) {
+				@ui.Icon(ui.IconProps{
+					Name:  "chevron-right",
+					Class: "transition-transform group-open:rotate-90 rtl:-scale-x-100",
+				})
+				lib
+			}
+			@ui.CollapsibleContent(ui.PartProps{Class: "ms-4 border-s ps-2"}) {
+				@ui.Collapsible(ui.CollapsibleProps{ID: "collapsible-tree-web", Class: "group/web"}) {
+					@ui.CollapsibleTrigger(ui.CollapsibleTriggerProps{
+						Class: "flex w-full items-center gap-2 rounded-md px-2 py-1 text-sm hover:bg-accent",
+					}) {
+						@ui.Icon(ui.IconProps{
+							Name:  "chevron-right",
+							Class: "transition-transform group-open/web:rotate-90 rtl:-scale-x-100",
+						})
+						web
+					}
+					@ui.CollapsibleContent(ui.PartProps{Class: "ms-4 border-s ps-2"}) {
+						<p class="flex items-center gap-2 px-2 py-1 text-sm">
+							@ui.Icon(ui.IconProps{Name: "file-text"})
+							router.ex
+						</p>
+					}
+				}
+				<p class="flex items-center gap-2 px-2 py-1 text-sm">
+					@ui.Icon(ui.IconProps{Name: "file-text"})
+					app.ex
+				</p>
+			}
+		}
+	</div>
+}

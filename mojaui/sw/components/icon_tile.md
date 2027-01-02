@@ -23,10 +23,42 @@ defmodule MyAppWeb.IconTileVariants do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ iconTileVariants() {
+	<div id="example" class="flex flex-wrap items-center gap-4 p-6">
+		@ui.IconTile(ui.IconTileProps{}) {
+			@ui.Icon(ui.IconProps{Name: "bell"})
+		}
+		@ui.IconTile(ui.IconTileProps{Variant: "raised"}) {
+			@ui.Icon(ui.IconProps{Name: "mail"})
+		}
+		@ui.IconTile(ui.IconTileProps{Variant: "soft"}) {
+			@ui.Icon(ui.IconProps{Name: "sparkles"})
+		}
+		@ui.IconTile(ui.IconTileProps{Variant: "solid"}) {
+			@ui.Icon(ui.IconProps{Name: "package"})
+		}
+		@ui.IconTile(ui.IconTileProps{Variant: "frame"}) {
+			@ui.Icon(ui.IconProps{Name: "layers"})
+		}
+	</div>
+}
+```
+
 ## Usakinishaji
 
 ```bash
 mix moja_ui.add icon_tile
+```
+
+Go:
+
+```bash
+go get github.com/algolab-cloud/mojaui/go@main
 ```
 
 ## Matumizi
@@ -79,6 +111,38 @@ defmodule MyAppWeb.IconTileTones do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ iconTileTones() {
+	<div id="example" class="flex flex-wrap items-center gap-4 p-6">
+		@ui.IconTile(ui.IconTileProps{Variant: "soft", Tone: "primary"}) {
+			@ui.Icon(ui.IconProps{Name: "star"})
+		}
+		@ui.IconTile(ui.IconTileProps{Variant: "soft", Tone: "success"}) {
+			@ui.Icon(ui.IconProps{Name: "circle-check"})
+		}
+		@ui.IconTile(ui.IconTileProps{Variant: "soft", Tone: "warning"}) {
+			@ui.Icon(ui.IconProps{Name: "triangle-alert"})
+		}
+		@ui.IconTile(ui.IconTileProps{Variant: "soft", Tone: "info"}) {
+			@ui.Icon(ui.IconProps{Name: "info"})
+		}
+		@ui.IconTile(ui.IconTileProps{Variant: "soft", Tone: "destructive"}) {
+			@ui.Icon(ui.IconProps{Name: "circle-x"})
+		}
+		@ui.IconTile(ui.IconTileProps{Variant: "solid", Tone: "success"}) {
+			@ui.Icon(ui.IconProps{Name: "check"})
+		}
+		@ui.IconTile(ui.IconTileProps{Variant: "solid", Tone: "destructive"}) {
+			@ui.Icon(ui.IconProps{Name: "x"})
+		}
+	</div>
+}
+```
+
 ### Ukubwa
 
 Ikoni na pembe hukua pamoja na kigae.
@@ -100,6 +164,22 @@ defmodule MyAppWeb.IconTileSizes do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ iconTileSizes() {
+	<div id="example" class="flex flex-wrap items-center gap-4 p-6">
+		for _, size := range []string{"xs", "sm", "default", "lg", "xl"} {
+			@ui.IconTile(ui.IconTileProps{Size: size, Variant: "frame"}) {
+				@ui.Icon(ui.IconProps{Name: "credit-card"})
+			}
+		}
+	</div>
+}
 ```
 
 ### Ndani ya orodha
@@ -136,6 +216,35 @@ defmodule MyAppWeb.IconTileRows do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ iconTileRows() {
+	<ul id="example" class="grid w-full max-w-sm gap-4 p-6 text-sm">
+		<li class="flex items-center gap-3">
+			@ui.IconTile(ui.IconTileProps{Variant: "soft", Tone: "success"}) {
+				@ui.Icon(ui.IconProps{Name: "download"})
+			}
+			<div>
+				<p class="font-medium">Payment received</p>
+				<p class="text-muted-foreground">Added to the main account</p>
+			</div>
+		</li>
+		<li class="flex items-center gap-3">
+			@ui.IconTile(ui.IconTileProps{Variant: "soft", Tone: "warning"}) {
+				@ui.Icon(ui.IconProps{Name: "calendar"})
+			}
+			<div>
+				<p class="font-medium">Invoice due soon</p>
+				<p class="text-muted-foreground">Three days left</p>
+			</div>
+		</li>
+	</ul>
+}
+```
+
 ### Mwendo chini ya kielekezi
 
 Kigae kinachokua, kimoja ambacho ikoni yake inageuka, na kimoja kinachofuata kadi yake.
@@ -166,6 +275,31 @@ defmodule MyAppWeb.IconTileHover do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ iconTileHover() {
+	<div id="example" class="flex flex-wrap items-center justify-center gap-6 p-6">
+		@ui.IconTile(ui.IconTileProps{Hover: "grow", Variant: "soft", Size: "lg"}) {
+			@ui.Icon(ui.IconProps{Name: "package"})
+		}
+		@ui.IconTile(ui.IconTileProps{Hover: "tilt", Variant: "soft", Size: "lg"}) {
+			@ui.Icon(ui.IconProps{Name: "bell"})
+		}
+		@ui.Card(ui.CardProps{Size: "sm", Variant: "outline"}) {
+			@ui.CardContent(ui.PartProps{Class: "flex items-center gap-3 text-sm"}) {
+				@ui.IconTile(ui.IconTileProps{Hover: "tilt"}) {
+					@ui.Icon(ui.IconProps{Name: "calendar"})
+				}
+				Invoice due soon
+			}
+		}
+	</div>
+}
+```
+
 ### Kulia kwenda kushoto
 
 Kigae kiko mwanzoni mwa safu, upande wa kulia.
@@ -186,6 +320,21 @@ defmodule MyAppWeb.IconTileRtl do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ iconTileRTL() {
+	<div id="example" dir="rtl" class="flex items-center gap-3 p-6 text-sm">
+		@ui.IconTile(ui.IconTileProps{Variant: "frame"}) {
+			@ui.Icon(ui.IconProps{Name: "users"})
+		}
+		<span class="font-medium">Team</span>
+	</div>
+}
 ```
 
 ## Kuhusu
@@ -220,6 +369,23 @@ Kigae hakisemi chochote kwa kisoma skrini: weka maana kwenye maandishi yaliyo ka
 | Nafasi | Sifa | Maelezo |
 | --- | --- | --- |
 | `inner_block` (Inahitajika) |  | ikoni moja, au herufi moja au mbili. |
+
+## Marejeo ya API (Go)
+
+### `ui.IconTile`
+
+`IconTile(p IconTileProps)`
+
+IconTile renders a small square that gives an icon a consistent size and surface.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `Variant` | `string` | uso: `outline`, `raised`, `soft`, `solid` au `frame`. |
+| `Size` | `string` | ukubwa: `xs`, `sm`, `default`, `lg` au `xl`. |
+| `Tone` | `string` | rangi ya mandhari. `solid` inakubali `primary`, `success` na `destructive`. |
+| `Hover` | `string` | `none`, `grow` (kigae kinakua kidogo) au `tilt` (ikoni inageuka kidogo). |
+| `Class` | `string` | madarasa ya ziada. Yanaunganishwa na ya kijenzi, na yako yanashinda. |
+| `Attrs` | `templ.Attributes` | Sifa za ziada za elementi, kama `hx-get`. |
 
 ## Kibodi
 

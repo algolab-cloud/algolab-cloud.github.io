@@ -1,0 +1,181 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"net/url"
+	"slices"
+	"strconv"
+	"time"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openNavigationMenuViewport() Example {
+	return &navigationMenuViewport{page: "profile", mounted: "profile"}
+}
+
+type navigationMenuViewport struct {
+	ticks   int
+	value   string
+	changes int
+	page    string
+	mounted string
+	closing bool
+}
+
+func (n *navigationMenuViewport) tick(t int) {
+	n.ticks = t
+	n.mount()
+}
+
+func (n *navigationMenuViewport) params(query url.Values) {
+	n.page = navigationMenuValidPage(query.Get("page"))
+	n.mount()
+}
+
+// mount puts a new menu there once the last one is closed and its panel gone:
+// while it is open or closing, the new one could show an old panel.
+func (n *navigationMenuViewport) mount() {
+	if n.value == "" && !n.closing {
+		n.mounted = n.page
+	}
+}
+
+func (n *navigationMenuViewport) handle(e *Event) {
+	switch e.Name {
+	case "open":
+		n.value = e.get("item")
+	case "close":
+		n.value = ""
+	case "changed":
+		n.value = e.get("value")
+		n.closing = n.value == ""
+		n.changes++
+		if n.closing {
+			e.after(400*time.Millisecond, "settled", nil)
+		}
+	case "settled":
+		n.closing = false
+		n.mount()
+	}
+}
+
+templ (n *navigationMenuViewport) view() {
+	{{
+		settings := []struct{ key, title string }{
+			{"profile", "Profile"},
+			{"security", "Security"},
+			{"notifications", "Notifications"},
+		}
+		billing := []struct{ key, title string }{
+			{"plan", "Plan"},
+			{"invoices", "Invoices"},
+			{"payment-methods", "Payment methods"},
+		}
+		shownValue := n.value
+		if shownValue == "" {
+			shownValue = "-"
+		}
+	}}
+	<div id="example" class="flex min-h-80 w-full flex-col gap-4">
+		<div class="flex flex-wrap justify-center gap-2">
+			@ui.Button(ui.ButtonProps{
+				ID:      "nav-viewport-open-billing",
+				Variant: "outline",
+				Size:    "sm",
+				Attrs:   moja.Attrs(moja.OnClick(moja.Post("open")), templ.Attributes{"phx-value-item": "billing"}),
+			}) {
+				Open billing
+			}
+			@ui.Button(ui.ButtonProps{
+				ID:      "nav-viewport-close",
+				Variant: "outline",
+				Size:    "sm",
+				Attrs:   moja.OnClick(moja.Post("close")),
+			}) {
+				Close
+			}
+		</div>
+		<p class="text-center text-sm text-muted-foreground">
+			Page:
+			<span id="nav-viewport-page" class="font-medium text-foreground">{ n.page }</span>
+			· Open on the server:
+			<span id="nav-viewport-value" class="font-medium text-foreground">{ shownValue }</span>
+			<span id="nav-viewport-changes" class="sr-only">{ strconv.Itoa(n.changes) }</span>
+			<span id="nav-viewport-tick" class="sr-only">{ strconv.Itoa(n.ticks) }</span>
+		</p>
+		<div class="flex items-start justify-center">
+			@ui.NavigationMenu(ui.NavigationMenuProps{
+				ID:       "nav-viewport",
+				Label:    "Account",
+				Viewport: true,
+				Remount:  []any{n.mounted},
+				Value:    n.value,
+				OnChange: moja.Post("changed"),
+			}) {
+				@ui.NavigationMenuList(ui.NavigationMenuListProps{For: "nav-viewport"}) {
+					@ui.NavigationMenuItem(ui.NavigationMenuItemProps{For: "nav-viewport", Value: "settings"}) {
+						@ui.NavigationMenuTrigger(ui.NavigationMenuTriggerProps{For: "nav-viewport", Value: "settings"}) {
+							Settings
+						}
+						@ui.NavigationMenuContent(ui.NavigationMenuContentProps{For: "nav-viewport", Value: "settings"}) {
+							<ul class="grid w-[220px] gap-1">
+								for _, item := range settings {
+									<li>
+										@ui.NavigationMenuLink(ui.NavigationMenuLinkProps{
+											For:     "nav-viewport",
+											Patch:   "?page=" + item.key,
+											Current: n.page == item.key,
+										}) {
+											{ item.title }
+										}
+									</li>
+								}
+							</ul>
+						}
+					}
+					@ui.NavigationMenuItem(ui.NavigationMenuItemProps{For: "nav-viewport", Value: "billing"}) {
+						@ui.NavigationMenuTrigger(ui.NavigationMenuTriggerProps{For: "nav-viewport", Value: "billing"}) {
+							Billing
+						}
+						@ui.NavigationMenuContent(ui.NavigationMenuContentProps{For: "nav-viewport", Value: "billing"}) {
+							<ul class="grid w-[300px] gap-1">
+								for _, item := range billing {
+									<li>
+										@ui.NavigationMenuLink(ui.NavigationMenuLinkProps{
+											For:     "nav-viewport",
+											Patch:   "?page=" + item.key,
+											Current: n.page == item.key,
+										}) {
+											{ item.title }
+										}
+									</li>
+								}
+							</ul>
+						}
+					}
+					@ui.NavigationMenuItem(ui.NavigationMenuItemProps{For: "nav-viewport", Value: "help"}) {
+						@ui.NavigationMenuLink(ui.NavigationMenuLinkProps{
+							For:     "nav-viewport",
+							Patch:   "?page=help",
+							Current: n.page == "help",
+							Class:   ui.NavigationMenuTriggerStyle(),
+						}) {
+							Help
+						}
+					}
+				}
+			}
+		</div>
+	</div>
+}
+
+func navigationMenuValidPage(p string) string {
+	valid := []string{"profile", "security", "notifications", "plan", "invoices", "payment-methods", "help"}
+	if slices.Contains(valid, p) {
+		return p
+	}
+	return "profile"
+}

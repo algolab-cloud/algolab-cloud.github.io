@@ -1,0 +1,122 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"context"
+	"strings"
+	"time"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openEventCalendarLoading() Example {
+	return &eventCalendarLoading{date: ecDay(2027, 3, 10), shown: "month", loading: true}
+}
+
+func ecDay(y int, m time.Month, d int) time.Time {
+	return time.Date(y, m, d, 0, 0, 0, 0, time.UTC)
+}
+
+type eventCalendarLoading struct {
+	events    []ui.EventCalendarEvent
+	date      time.Time
+	shown     string
+	loading   bool
+	scheduled bool
+}
+
+func (l *eventCalendarLoading) handle(e *Event) {
+	switch e.Name {
+	case "show":
+		l.date = ecParseDateOr(e.get("date"), l.date)
+		if v := e.get("view"); v != "" {
+			l.shown = v
+		}
+		l.events = nil
+		l.loading = true
+		l.scheduled = true
+		e.after(1200*time.Millisecond, "arrive", nil)
+	case "arrive":
+		ws := 1
+		if strings.HasPrefix(moja.Locale(e.ctx), "en") {
+			ws = 0
+		}
+		from, to := ui.EventCalendarPeriod(l.shown, l.date, ws, 5, false, 30)
+		expanded, err := moja.RepeatExpand(ecLoadingSeries(e.ctx), from, to)
+		if err == nil {
+			evs := make([]ui.EventCalendarEvent, len(expanded))
+			for i, re := range expanded {
+				ev := re.Data
+				ev.Start = re.Start
+				ev.End = re.End
+				ev.RepeatDay = re.RepeatDay
+				evs[i] = ev
+			}
+			l.events = evs
+		}
+		l.loading = false
+		l.scheduled = false
+	}
+}
+
+func (l *eventCalendarLoading) view() templ.Component { return eventCalendarLoadingView(l) }
+
+func ecDT(y int, m time.Month, d, hh, mm int) time.Time {
+	return time.Date(y, m, d, hh, mm, 0, 0, time.UTC)
+}
+
+func ecParseDateOr(s string, fallback time.Time) time.Time {
+	if len(s) >= 10 {
+		if t, err := time.Parse("2006-01-02", s[:10]); err == nil {
+			return t
+		}
+	}
+	return fallback
+}
+
+func ecLoadingSeries(ctx context.Context) []moja.RepeatEvent[ui.EventCalendarEvent] {
+	standup := ui.EventCalendarEvent{
+		Value: "standup", Label: "Morning meeting",
+		Start: ecDT(2027, 1, 4, 8, 30), End: ecDT(2027, 1, 4, 9, 0),
+		Repeat: &moja.RepeatRule[ui.EventCalendarEvent]{
+			Every:    "week",
+			Weekdays: []time.Weekday{time.Monday, time.Wednesday},
+		},
+	}
+	pay := ui.EventCalendarEvent{
+		Value: "pay", Label: "Pay day", Tone: "chart-3",
+		Start: ecDay(2027, 1, 31), AllDay: true,
+		Repeat: &moja.RepeatRule[ui.EventCalendarEvent]{
+			Every: "month",
+			Short: "last",
+		},
+	}
+	return []moja.RepeatEvent[ui.EventCalendarEvent]{
+		{Start: standup.Start, End: standup.End, Repeat: standup.Repeat, Data: standup},
+		{Start: pay.Start, End: pay.End, Repeat: pay.Repeat, Data: pay},
+	}
+}
+
+templ eventCalendarLoadingView(l *eventCalendarLoading) {
+	<div
+		id="example"
+		class="w-full"
+		if l.loading && !l.scheduled {
+			hx-post="arrive"
+			hx-trigger="load delay:1200ms"
+		}
+	>
+		@ui.EventCalendar(ui.EventCalendarProps{
+			ID:         "diary-loading",
+			Label:      "Diary",
+			Events:     l.events,
+			Date:       l.date,
+			View:       l.shown,
+			Loading:    l.loading,
+			Now:        ecDT(2027, 3, 10, 10, 20),
+			OnNavigate: moja.Post("show"),
+		})
+	</div>
+}

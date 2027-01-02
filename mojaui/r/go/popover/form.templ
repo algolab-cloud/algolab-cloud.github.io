@@ -1,0 +1,106 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"context"
+	"fmt"
+	"net/url"
+	"strings"
+	"unicode/utf8"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openPopoverForm() Example { return &popoverForm{} }
+
+type popoverForm struct {
+	open  bool
+	name  string
+	saved string
+	form  url.Values
+	count int
+}
+
+func (p *popoverForm) tick(n int) { p.count = n }
+
+func (p *popoverForm) handle(e *Event) {
+	switch e.Name {
+	case "open-change":
+		p.open = e.get("open") == "true"
+	case "validate":
+		p.name, p.form = e.get("label[name]"), e.Form
+	case "save":
+		p.name, p.form = e.get("label[name]"), e.Form
+		if len(p.errors(e.ctx, true)) == 0 {
+			p.open, p.saved, p.form = false, strings.TrimSpace(p.name), nil
+		}
+	}
+}
+
+func (p *popoverForm) errors(ctx context.Context, force bool) []string {
+	if !force && !moja.Used(p.form, "label[name]") {
+		return nil
+	}
+	if utf8.RuneCountInString(strings.TrimSpace(p.name)) < 2 {
+		return []string{"A label needs at least 2 characters."}
+	}
+	return nil
+}
+
+templ (p *popoverForm) view() {
+	{{ name := ui.FieldProps{ID: "popover-form-name", Name: "label[name]", Value: p.name, Label: "Name", Errors: p.errors(ctx, false)} }}
+	<div id="example" class="flex flex-col items-start gap-3">
+		@ui.Popover(ui.PopoverProps{ID: "popover-form", Open: p.open, OnOpenChange: moja.Post("open-change")}) {
+			@ui.PopoverTrigger(ui.PopoverTriggerProps{For: "popover-form"}) {
+				Add a label
+			}
+			@ui.PopoverContent(ui.PopoverContentProps{For: "popover-form"}) {
+				<form
+					id="popover-form-form"
+					class="grid gap-4"
+					{ moja.On("change", moja.Post("validate"))... }
+					{ moja.On("submit", moja.Post("save"))... }
+				>
+					@ui.PopoverHeader(ui.PartProps{}) {
+						@ui.PopoverTitle(ui.PopoverPartProps{For: "popover-form"}) {
+							New label
+						}
+						@ui.PopoverDescription(ui.PopoverPartProps{For: "popover-form"}) {
+							The name is checked as you type.
+						}
+					}
+					@ui.Field(name) {
+						@ui.Input(ui.InputProps{Control: name.Control(), Attrs: templ.Attributes{"autocomplete": "off"}})
+					}
+					<p id="popover-form-tick" class="text-xs text-muted-foreground">
+						{ fmt.Sprintf("Server updates: %v", p.count) }
+					</p>
+					<div class="flex justify-end gap-2">
+						@ui.PopoverClose(ui.PopoverPartProps{For: "popover-form"}) {
+							@ui.Button(ui.ButtonProps{Variant: "outline", Size: "sm"}) {
+								Cancel
+							}
+						}
+						@ui.Button(ui.ButtonProps{Type: "submit", Size: "sm"}) {
+							Save
+						}
+					</div>
+				</form>
+			}
+		}
+		<p id="popover-form-state" class="text-sm text-muted-foreground">
+			if p.open {
+				The server sees the popover open.
+			} else {
+				The server sees the popover closed.
+			}
+		</p>
+		if p.saved != "" {
+			<p id="popover-form-saved" class="text-sm">
+				{ fmt.Sprintf("Saved the label %v.", p.saved) }
+			</p>
+		}
+	</div>
+}

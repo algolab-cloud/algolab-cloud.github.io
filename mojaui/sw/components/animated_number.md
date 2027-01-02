@@ -43,10 +43,68 @@ defmodule MyAppWeb.AnimatedNumberBasic do
 end
 ```
 
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openAnimatedNumberBasic() Example { return &animatedNumberBasic{orders: 962} }
+
+type animatedNumberBasic struct {
+	orders int
+}
+
+func (a *animatedNumberBasic) handle(e *Event) {
+	if e.Name == "add" {
+		a.orders += e.int("by")
+	}
+}
+
+templ (a *animatedNumberBasic) view() {
+	<div id="example" class="grid justify-items-start gap-4">
+		<p class="grid gap-1">
+			<span class="text-sm text-muted-foreground">Orders today</span>
+			@ui.AnimatedNumber(ui.AnimatedNumberProps{
+				ID:    "example-orders",
+				Value: a.orders,
+				Class: "text-4xl font-semibold tracking-tight",
+			})
+		</p>
+		<div class="flex gap-2">
+			@ui.Button(ui.ButtonProps{
+				Variant: "outline",
+				Size:    "sm",
+				Attrs:   moja.Attrs(moja.OnClick(moja.Post("add")), templ.Attributes{"phx-value-by": "1"}),
+			}) {
+				Add one
+			}
+			@ui.Button(ui.ButtonProps{
+				Variant: "outline",
+				Size:    "sm",
+				Attrs:   moja.Attrs(moja.OnClick(moja.Post("add")), templ.Attributes{"phx-value-by": "137"}),
+			}) {
+				Add 137
+			}
+		</div>
+	</div>
+}
+```
+
 ## Usakinishaji
 
 ```bash
 mix moja_ui.add animated_number
+```
+
+Go:
+
+```bash
+go get github.com/algolab-cloud/mojaui/go@main
 ```
 
 ## Kuhusu
@@ -75,6 +133,21 @@ Tarakimu zinahesabiwa kutoka kulia, kwa hiyo `id` inahitajika. Mwendo unachukua 
 | `value` (Inahitajika) | `any` | `—` | nambari kamili, au maandishi ya kuonyesha kama `98.4%`. `nil` inaonyesha kistari. |
 | `class` | `any` | `nil` | ukubwa na uzito wa maandishi. |
 | `rest` | `global` | `—` | sifa nyingine zinazopelekwa kwenye `span`. |
+
+## Marejeo ya API (Go)
+
+### `ui.AnimatedNumber`
+
+`AnimatedNumber(p AnimatedNumberProps)`
+
+AnimatedNumber renders a number whose digits roll to their new value on change.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `ID` | `string` | inahitajika. Vitambulisho vya tarakimu vinatokana nayo. |
+| `Value` | `any` | Value is an integer (grouped with commas), a string (such as "98.4%"), or nil (shown as an em dash). |
+| `Class` | `string` | ukubwa na uzito wa maandishi. |
+| `Attrs` | `templ.Attributes` | Sifa za ziada za elementi, kama `hx-get`. |
 
 ## Kibodi
 

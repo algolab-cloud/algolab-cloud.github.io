@@ -64,10 +64,98 @@ defmodule MyAppWeb.DropdownMenuExtrasCheckboxItems do
 end
 ```
 
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"fmt"
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openDropdownMenuExtrasCheckboxItems() Example { return &dropdownExtrasCheckbox{} }
+
+type dropdownExtrasCheckbox struct {
+	count   int
+	last    string
+	checked bool
+	changes int
+}
+
+func (d *dropdownExtrasCheckbox) tick(n int) { d.count = n }
+
+func (d *dropdownExtrasCheckbox) handle(e *Event) {
+	if e.Name == "toggle" {
+		d.last = e.get("item")
+		d.checked = e.get("checked") == "true"
+		d.changes++
+	}
+}
+
+templ (d *dropdownExtrasCheckbox) view() {
+	<div id="example" class="flex flex-col items-start gap-4" data-tick={ strconv.Itoa(d.count) }>
+		@ui.DropdownMenu(ui.DropdownMenuProps{ID: "view-menu"}) {
+			@ui.DropdownMenuTrigger(ui.DropdownMenuTriggerProps{}) {
+				@ui.Button(ui.ButtonProps{Variant: "outline", ID: "view-menu-button"}) {
+					Open
+					@ui.Icon(ui.IconProps{Name: "chevron-down", Class: "size-4 opacity-50"})
+				}
+			}
+			@ui.DropdownMenuContent(ui.DropdownMenuContentProps{Class: "w-56"}) {
+				@ui.DropdownMenuLabel(ui.DropdownMenuLabelProps{}) {
+					Appearance
+				}
+				@ui.DropdownMenuSeparator(ui.PartProps{})
+				@ui.DropdownMenuCheckboxItem(ui.DropdownMenuCheckboxItemProps{
+					Value:    "status_bar",
+					Checked:  true,
+					OnChange: moja.Post("toggle"),
+				}) {
+					Status Bar
+				}
+				@ui.DropdownMenuCheckboxItem(ui.DropdownMenuCheckboxItemProps{
+					Value:    "activity_bar",
+					Disabled: true,
+				}) {
+					Activity Bar
+				}
+				@ui.DropdownMenuCheckboxItem(ui.DropdownMenuCheckboxItemProps{
+					Value:    "panel",
+					OnChange: moja.Post("toggle"),
+				}) {
+					Panel
+				}
+			}
+		}
+		<p id="view-menu-last" class="text-sm text-muted-foreground" data-count={ strconv.Itoa(d.changes) }>
+			if d.last != "" {
+				if d.checked {
+					{ fmt.Sprintf("%v is %v", d.last, "on") }
+				} else {
+					{ fmt.Sprintf("%v is %v", d.last, "off") }
+				}
+			} else {
+				Nothing changed yet
+			}
+		</p>
+	</div>
+}
+```
+
 ## Usakinishaji
 
 ```bash
 mix moja_ui.add dropdown_menu_extras
+```
+
+Go:
+
+```bash
+go get github.com/algolab-cloud/mojaui/go@main
 ```
 
 ## Matumizi
@@ -160,6 +248,71 @@ defmodule MyAppWeb.DropdownMenuExtrasRadioGroup do
 end
 ```
 
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"fmt"
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openDropdownMenuExtrasRadioGroup() Example { return &dropdownExtrasRadio{position: "bottom"} }
+
+type dropdownExtrasRadio struct {
+	position string
+	changes  int
+}
+
+func (d *dropdownExtrasRadio) handle(e *Event) {
+	if e.Name == "position" && e.get("group") == "position" {
+		d.position = e.get("value")
+		d.changes++
+	}
+}
+
+templ (d *dropdownExtrasRadio) view() {
+	<div id="example" class="flex flex-col items-start gap-4">
+		@ui.DropdownMenu(ui.DropdownMenuProps{ID: "position-menu"}) {
+			@ui.DropdownMenuTrigger(ui.DropdownMenuTriggerProps{}) {
+				@ui.Button(ui.ButtonProps{Variant: "outline", ID: "position-menu-button"}) {
+					Open
+					@ui.Icon(ui.IconProps{Name: "chevron-down", Class: "size-4 opacity-50"})
+				}
+			}
+			@ui.DropdownMenuContent(ui.DropdownMenuContentProps{Class: "w-56"}) {
+				@ui.DropdownMenuLabel(ui.DropdownMenuLabelProps{}) {
+					Panel Position
+				}
+				@ui.DropdownMenuSeparator(ui.PartProps{})
+				@ui.DropdownMenuRadioGroup(ui.DropdownMenuRadioGroupProps{
+					Name:     "position",
+					Value:    "bottom",
+					OnChange: moja.Post("position"),
+				}) {
+					@ui.DropdownMenuRadioItem(ui.DropdownMenuRadioItemProps{Value: "top"}) {
+						Top
+					}
+					@ui.DropdownMenuRadioItem(ui.DropdownMenuRadioItemProps{Value: "bottom"}) {
+						Bottom
+					}
+					@ui.DropdownMenuRadioItem(ui.DropdownMenuRadioItemProps{Value: "right"}) {
+						Right
+					}
+				}
+			}
+		}
+		<p id="position-menu-chosen" class="text-sm text-muted-foreground" data-count={ strconv.Itoa(d.changes) }>
+			{ fmt.Sprintf("Position: %v", d.position) }
+		</p>
+	</div>
+}
+```
+
 ### Menyu ndogo
 
 Menyu ndani ya menyu.
@@ -244,6 +397,106 @@ defmodule MyAppWeb.DropdownMenuExtrasSubMenu do
     """
   end
 end
+```
+
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"fmt"
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openDropdownMenuExtrasSubMenu() Example { return &dropdownExtrasSubMenu{} }
+
+type dropdownExtrasSubMenu struct {
+	ticks  int
+	chosen string
+	count  int
+}
+
+func (d *dropdownExtrasSubMenu) tick(n int) { d.ticks = n }
+
+func (d *dropdownExtrasSubMenu) handle(e *Event) {
+	if e.Name == "choose" {
+		d.chosen = e.get("value")
+		d.count++
+	}
+}
+
+templ (d *dropdownExtrasSubMenu) view() {
+	<div id="example" class="flex flex-col items-start gap-4" data-tick={ strconv.Itoa(d.ticks) }>
+		@ui.DropdownMenu(ui.DropdownMenuProps{ID: "tools-menu"}) {
+			@ui.DropdownMenuTrigger(ui.DropdownMenuTriggerProps{}) {
+				@ui.Button(ui.ButtonProps{Variant: "outline", ID: "tools-menu-button"}) {
+					Open
+					@ui.Icon(ui.IconProps{Name: "chevron-down", Class: "size-4 opacity-50"})
+				}
+			}
+			@ui.DropdownMenuContent(ui.DropdownMenuContentProps{Class: "w-56"}) {
+				@ui.DropdownMenuItem(ui.DropdownMenuItemProps{OnSelect: moja.Post("choose"), Value: "new_tab"}) {
+					New Tab
+					@ui.DropdownMenuShortcut(ui.PartProps{}) {
+						⌘T
+					}
+				}
+				@ui.DropdownMenuItem(ui.DropdownMenuItemProps{OnSelect: moja.Post("choose"), Value: "new_window"}) {
+					New Window
+					@ui.DropdownMenuShortcut(ui.PartProps{}) {
+						⌘N
+					}
+				}
+				@ui.DropdownMenuSeparator(ui.PartProps{})
+				@ui.DropdownMenuSub(ui.PartProps{}) {
+					@ui.DropdownMenuSubTrigger(ui.DropdownMenuSubTriggerProps{}) {
+						More Tools
+					}
+					@ui.DropdownMenuSubContent(ui.DropdownMenuSubContentProps{Class: "w-52"}) {
+						@ui.DropdownMenuItem(ui.DropdownMenuItemProps{OnSelect: moja.Post("choose"), Value: "save_page"}) {
+							Save Page...
+							@ui.DropdownMenuShortcut(ui.PartProps{}) {
+								⌘S
+							}
+						}
+						@ui.DropdownMenuItem(ui.DropdownMenuItemProps{OnSelect: moja.Post("choose"), Value: "shortcut"}) {
+							Create Shortcut...
+						}
+						@ui.DropdownMenuSeparator(ui.PartProps{})
+						@ui.DropdownMenuSub(ui.PartProps{}) {
+							@ui.DropdownMenuSubTrigger(ui.DropdownMenuSubTriggerProps{}) {
+								Developer
+							}
+							@ui.DropdownMenuSubContent(ui.DropdownMenuSubContentProps{}) {
+								@ui.DropdownMenuItem(ui.DropdownMenuItemProps{OnSelect: moja.Post("choose"), Value: "inspect"}) {
+									Inspect
+								}
+								@ui.DropdownMenuItem(ui.DropdownMenuItemProps{OnSelect: moja.Post("choose"), Value: "console"}) {
+									Console
+								}
+							}
+						}
+					}
+				}
+				@ui.DropdownMenuSeparator(ui.PartProps{})
+				@ui.DropdownMenuItem(ui.DropdownMenuItemProps{OnSelect: moja.Post("choose"), Value: "settings"}) {
+					Settings
+				}
+			}
+		}
+		<p id="tools-menu-chosen" class="text-sm text-muted-foreground" data-count={ strconv.Itoa(d.count) }>
+			if d.chosen != "" {
+				{ fmt.Sprintf("Chosen: %v", d.chosen) }
+			} else {
+				Nothing chosen yet
+			}
+		</p>
+	</div>
+}
 ```
 
 ### Hali inayowekwa na seva
@@ -354,6 +607,118 @@ defmodule MyAppWeb.DropdownMenuExtrasServerState do
     """
   end
 end
+```
+
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"fmt"
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openDropdownMenuExtrasServerState() Example { return &dropdownExtrasServerState{theme: "system"} }
+
+type dropdownExtrasServerState struct {
+	ticks   int
+	ruler   bool
+	theme   string
+	changes int
+}
+
+func (d *dropdownExtrasServerState) tick(n int) { d.ticks = n }
+
+func (d *dropdownExtrasServerState) handle(e *Event) {
+	switch e.Name {
+	case "ruler":
+		d.ruler = e.get("checked") == "true"
+		d.changes++
+	case "theme":
+		d.theme = e.get("value")
+		d.changes++
+	case "set":
+		d.ruler = e.get("ruler") == "true"
+		d.theme = e.get("theme")
+	}
+}
+
+templ (d *dropdownExtrasServerState) view() {
+	<div id="example" class="flex flex-col items-start gap-4" data-tick={ strconv.Itoa(d.ticks) }>
+		@ui.DropdownMenu(ui.DropdownMenuProps{
+			ID: "server-menu",
+			Attrs: ui.DropdownMenuState(ui.DropdownMenuStateProps{
+				Checked: map[string]bool{"ruler": d.ruler},
+				Values:  map[string]string{"theme": d.theme},
+			}),
+		}) {
+			@ui.DropdownMenuTrigger(ui.DropdownMenuTriggerProps{}) {
+				@ui.Button(ui.ButtonProps{Variant: "outline", ID: "server-menu-button"}) {
+					View
+					@ui.Icon(ui.IconProps{Name: "chevron-down", Class: "size-4 opacity-50"})
+				}
+			}
+			@ui.DropdownMenuContent(ui.DropdownMenuContentProps{Class: "w-56"}) {
+				@ui.DropdownMenuCheckboxItem(ui.DropdownMenuCheckboxItemProps{
+					Value:    "ruler",
+					Checked:  d.ruler,
+					OnChange: moja.Post("ruler"),
+				}) {
+					Show Ruler
+				}
+				@ui.DropdownMenuSeparator(ui.PartProps{})
+				@ui.DropdownMenuLabel(ui.DropdownMenuLabelProps{}) {
+					Theme
+				}
+				@ui.DropdownMenuRadioGroup(ui.DropdownMenuRadioGroupProps{
+					Name:     "theme",
+					Value:    d.theme,
+					OnChange: moja.Post("theme"),
+				}) {
+					@ui.DropdownMenuRadioItem(ui.DropdownMenuRadioItemProps{Value: "light"}) {
+						Light
+					}
+					@ui.DropdownMenuRadioItem(ui.DropdownMenuRadioItemProps{Value: "dark"}) {
+						Dark
+					}
+					@ui.DropdownMenuRadioItem(ui.DropdownMenuRadioItemProps{Value: "system"}) {
+						System
+					}
+				}
+			}
+		}
+		<div class="flex flex-wrap gap-2">
+			@ui.Button(ui.ButtonProps{
+				ID: "server-set-on", Variant: "outline", Size: "sm",
+				Attrs: moja.Attrs(moja.OnClick(moja.Post("set")), templ.Attributes{
+					"phx-value-ruler": "true",
+					"phx-value-theme": "dark",
+				}),
+			}) {
+				Ruler on, theme dark
+			}
+			@ui.Button(ui.ButtonProps{
+				ID: "server-set-off", Variant: "outline", Size: "sm",
+				Attrs: moja.Attrs(moja.OnClick(moja.Post("set")), templ.Attributes{
+					"phx-value-ruler": "false",
+					"phx-value-theme": "light",
+				}),
+			}) {
+				Ruler off, theme light
+			}
+		</div>
+		<p id="server-state" class="text-sm text-muted-foreground">
+			{ fmt.Sprintf("Ruler: %v, theme: %v", strconv.FormatBool(d.ruler), d.theme) }
+		</p>
+		<p id="server-changes" class="text-sm text-muted-foreground" data-count={ strconv.Itoa(d.changes) }>
+			{ fmt.Sprintf("Changes made in the menu: %v", d.changes) }
+		</p>
+	</div>
+}
 ```
 
 ## Kuhusu
@@ -479,6 +844,101 @@ Ndani ya menyu hakubadiliki baada ya kupachikwa, kwa hiyo hali ya kuteuliwa amba
 | Nafasi | Sifa | Maelezo |
 | --- | --- | --- |
 | `inner_block` (Inahitajika) |  |  |
+
+## Marejeo ya API (Go)
+
+### `ui.DropdownMenuCheckboxItem`
+
+`DropdownMenuCheckboxItem(p DropdownMenuCheckboxItemProps)`
+
+DropdownMenuCheckboxItem is a toggleable menu item that keeps the menu open.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `Value` | `string` |  |
+| `Checked` | `bool` | Hali ya kuanzia: kama kipengee kimeteuliwa. |
+| `OnChange` | `moja.JS` | Kinachofanyika hapo, kama `moja.Post("/save")`. |
+| `Disabled` | `bool` | Kipengee hakiwezi kuchaguliwa, lakini bado kinapatikana kwa kibodi. |
+| `Class` | `string` | Madarasa ya ziada, yanaunganishwa mwisho. |
+| `Attrs` | `templ.Attributes` | Sifa za ziada za elementi, kama `hx-get`. |
+
+### `ui.DropdownMenuRadioGroup`
+
+`DropdownMenuRadioGroup(p DropdownMenuRadioGroupProps)`
+
+DropdownMenuRadioGroup groups DropdownMenuRadioItem choices so one is chosen.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `Name` | `string` |  |
+| `Value` | `string` | Hali ya kuanzia: thamani ya kipengee kilichochaguliwa. |
+| `OnChange` | `moja.JS` | Kinachofanyika hapo, kama `moja.Post("/save")`. |
+| `Class` | `string` | Madarasa ya ziada, yanaunganishwa mwisho. |
+| `Attrs` | `templ.Attributes` | Sifa za ziada za elementi, kama `hx-get`. |
+
+### `ui.DropdownMenuRadioItem`
+
+`DropdownMenuRadioItem(p DropdownMenuRadioItemProps)`
+
+DropdownMenuRadioItem is one choice inside a DropdownMenuRadioGroup.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `Value` | `string` | Thamani ya kipengee; huhitajika. |
+| `Disabled` | `bool` | Kipengee hakiwezi kuchaguliwa, lakini bado kinapatikana kwa kibodi. |
+| `Class` | `string` | Madarasa ya ziada, yanaunganishwa mwisho. |
+| `Attrs` | `templ.Attributes` | Sifa za ziada za elementi, kama `hx-get`. |
+
+### `ui.DropdownMenuSub`
+
+`DropdownMenuSub(p PartProps)`
+
+DropdownMenuSub wraps a DropdownMenuSubTrigger and DropdownMenuSubContent.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `Class` | `string` | Madarasa ya ziada, yanaunganishwa mwisho. |
+| `Attrs` | `templ.Attributes` | Sifa za ziada za elementi, kama `hx-get`. |
+
+### `ui.DropdownMenuSubTrigger`
+
+`DropdownMenuSubTrigger(p DropdownMenuSubTriggerProps)`
+
+DropdownMenuSubTrigger opens its sibling DropdownMenuSubContent.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `Inset` | `bool` | Husogeza maandishi ndani, ili yajipange na vipengee vyenye aikoni. |
+| `Disabled` | `bool` | Menyu ndogo haifunguki, lakini kipengee bado kinapatikana kwa kibodi. |
+| `Class` | `string` | Madarasa ya ziada, yanaunganishwa mwisho. |
+| `Attrs` | `templ.Attributes` | Sifa za ziada za elementi, kama `hx-get`. |
+
+### `ui.DropdownMenuSubContent`
+
+`DropdownMenuSubContent(p DropdownMenuSubContentProps)`
+
+DropdownMenuSubContent is the floating panel of a sub-menu.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `SideOffset` | `int` | Nafasi kati ya kipengee na menyu ndogo, kwa px. Chaguo-msingi ni 0. |
+| `Class` | `string` | Madarasa ya ziada, yanaunganishwa mwisho. |
+| `Attrs` | `templ.Attributes` | Sifa za ziada za elementi, kama `hx-get`. |
+
+### `ui.DropdownMenuStateProps`
+
+DropdownMenuStateProps carries server-controlled checkbox and radio states to a DropdownMenu wrapper.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `Checked` | `map[string]bool` | Checked maps checkbox item values to their checked state. |
+| `Values` | `map[string]string` | Values maps radio group names to their chosen value. |
+
+### `ui.DropdownMenuState`
+
+`DropdownMenuState(p DropdownMenuStateProps) templ.Attributes`
+
+DropdownMenuState returns data attributes for DropdownMenuProps.Attrs so server-side state changes reach checkbox and radio items without echo.
 
 ## Kibodi
 

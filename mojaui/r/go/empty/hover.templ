@@ -1,0 +1,26 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ emptyHover() {
+	<div id="example" class="w-full max-w-sm">
+		@ui.Empty(ui.EmptyProps{Variant: "outline", Size: "sm"}) {
+			@ui.EmptyHeader(ui.PartProps{}) {
+				@ui.EmptyMedia(ui.EmptyMediaProps{Variant: "stack", Hover: "spread"}) {
+					@ui.Icon(ui.IconProps{Name: "file-text", Class: "size-6"})
+				}
+				@ui.EmptyTitle(ui.PartProps{}) {
+					No files yet
+				}
+				@ui.EmptyDescription(ui.PartProps{}) {
+					Upload a file to share it with the team.
+				}
+			}
+			@ui.EmptyContent(ui.PartProps{}) {
+				@ui.Button(ui.ButtonProps{Variant: "outline", Size: "sm"}) {
+					Upload a file
+				}
+			}
+		}
+	</div>
+}

@@ -1,0 +1,55 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ popoverPlacement() {
+	{{
+		sides := []struct{ side, label string }{
+			{"top", "Top"},
+			{"right", "Right"},
+			{"bottom", "Bottom"},
+			{"left", "Left"},
+		}
+		aligns := []struct{ align, label string }{
+			{"start", "Start"},
+			{"center", "Centre"},
+			{"end", "End"},
+		}
+	}}
+	<div id="example" class="grid gap-6 py-32">
+		<div class="flex flex-wrap items-center justify-center gap-4">
+			for _, s := range sides {
+				@ui.Popover(ui.PopoverProps{ID: "popover-side-" + s.side}) {
+					@ui.PopoverTrigger(ui.PopoverTriggerProps{For: "popover-side-" + s.side}) {
+						{ s.label }
+					}
+					@ui.PopoverContent(ui.PopoverContentProps{For: "popover-side-" + s.side, Side: s.side, Class: "w-48 text-sm"}) {
+						@ui.PopoverTitle(ui.PopoverPartProps{For: "popover-side-" + s.side}) {
+							{ s.label }
+						}
+						@ui.PopoverDescription(ui.PopoverPartProps{For: "popover-side-" + s.side}) {
+							It opens on this side of the button.
+						}
+					}
+				}
+			}
+		</div>
+		<div class="flex flex-wrap items-center justify-center gap-4">
+			for _, a := range aligns {
+				@ui.Popover(ui.PopoverProps{ID: "popover-align-" + a.align}) {
+					@ui.PopoverTrigger(ui.PopoverTriggerProps{For: "popover-align-" + a.align, Class: "w-40"}) {
+						{ a.label }
+					}
+					@ui.PopoverContent(ui.PopoverContentProps{For: "popover-align-" + a.align, Align: a.align, Class: "text-sm"}) {
+						@ui.PopoverTitle(ui.PopoverPartProps{For: "popover-align-" + a.align}) {
+							{ a.label }
+						}
+						@ui.PopoverDescription(ui.PopoverPartProps{For: "popover-align-" + a.align}) {
+							It lines up with this edge of the button.
+						}
+					}
+				}
+			}
+		</div>
+	</div>
+}

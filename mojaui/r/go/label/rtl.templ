@@ -1,0 +1,12 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ labelRTL() {
+	<div id="example" dir="rtl" lang="ar" class="grid w-full max-w-sm gap-2">
+		@ui.Label(ui.LabelProps{For: "example-name"}) {
+			الاسم الكامل
+		}
+		@ui.Input(ui.InputProps{Control: ui.Control{ID: "example-name", Name: "name_ar"}})
+	</div>
+}

@@ -35,10 +35,51 @@ defmodule MyAppWeb.EmptyInbox do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ emptyInbox() {
+	<div id="example" class="flex w-full p-6">
+		@ui.Empty(ui.EmptyProps{Class: "border"}) {
+			@ui.EmptyHeader(ui.PartProps{}) {
+				@ui.EmptyMedia(ui.EmptyMediaProps{Variant: "icon"}) {
+					@ui.Icon(ui.IconProps{Name: "inbox", Class: "size-6"})
+				}
+				@ui.EmptyTitle(ui.PartProps{}) {
+					Your inbox is empty
+				}
+				@ui.EmptyDescription(ui.PartProps{}) {
+					New messages will show up here. You can also
+					<a href="#compose">write the first one</a>.
+				}
+			}
+			@ui.EmptyContent(ui.PartProps{}) {
+				<div class="flex flex-wrap justify-center gap-2">
+					@ui.Button(ui.ButtonProps{}) {
+						Write a message
+					}
+					@ui.Button(ui.ButtonProps{Variant: "outline"}) {
+						Import messages
+					}
+				</div>
+			}
+		}
+	</div>
+}
+```
+
 ## Installation
 
 ```bash
 mix moja_ui.add empty
+```
+
+Go:
+
+```bash
+go get github.com/algolab-cloud/mojaui/go@main
 ```
 
 ## Usage
@@ -102,6 +143,35 @@ defmodule MyAppWeb.EmptyOutline do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ emptyOutline() {
+	<div id="example" class="w-full max-w-xl p-6">
+		@ui.Empty(ui.EmptyProps{Class: "border border-dashed"}) {
+			@ui.EmptyHeader(ui.PartProps{}) {
+				@ui.EmptyMedia(ui.EmptyMediaProps{Variant: "icon"}) {
+					@ui.Icon(ui.IconProps{Name: "upload", Class: "size-6"})
+				}
+				@ui.EmptyTitle(ui.PartProps{}) {
+					No files yet
+				}
+				@ui.EmptyDescription(ui.PartProps{}) {
+					Upload a file to share it with the team.
+				}
+			}
+			@ui.EmptyContent(ui.PartProps{}) {
+				@ui.Button(ui.ButtonProps{Variant: "outline", Size: "sm"}) {
+					Upload a file
+				}
+			}
+		}
+	</div>
+}
+```
+
 ### With a background
 
 A soft surface in place of a border.
@@ -131,6 +201,35 @@ defmodule MyAppWeb.EmptyBackground do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ emptyBackground() {
+	<div id="example" class="w-full max-w-xl p-6">
+		@ui.Empty(ui.EmptyProps{Class: "bg-muted/50"}) {
+			@ui.EmptyHeader(ui.PartProps{}) {
+				@ui.EmptyMedia(ui.EmptyMediaProps{Variant: "icon"}) {
+					@ui.Icon(ui.IconProps{Name: "bell", Class: "size-6"})
+				}
+				@ui.EmptyTitle(ui.PartProps{}) {
+					No notifications
+				}
+				@ui.EmptyDescription(ui.PartProps{}) {
+					You are up to date.
+				}
+			}
+			@ui.EmptyContent(ui.PartProps{}) {
+				@ui.Button(ui.ButtonProps{Variant: "outline", Size: "sm"}) {
+					Refresh
+				}
+			}
+		}
+	</div>
+}
 ```
 
 ### With an avatar
@@ -168,6 +267,39 @@ defmodule MyAppWeb.EmptyAvatar do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ emptyAvatar() {
+	<div id="example" class="w-full max-w-xl p-6">
+		@ui.Empty(ui.EmptyProps{}) {
+			@ui.EmptyHeader(ui.PartProps{}) {
+				@ui.EmptyMedia(ui.EmptyMediaProps{}) {
+					@ui.Avatar(ui.AvatarProps{Size: "lg"}) {
+						@ui.AvatarFallback(ui.PartProps{}) {
+							NK
+						}
+					}
+				}
+				@ui.EmptyTitle(ui.PartProps{}) {
+					Neema is offline
+				}
+				@ui.EmptyDescription(ui.PartProps{}) {
+					Leave a message and they will see it later.
+				}
+			}
+			@ui.EmptyContent(ui.PartProps{}) {
+				@ui.Button(ui.ButtonProps{Size: "sm"}) {
+					Leave a message
+				}
+			}
+		}
+	</div>
+}
 ```
 
 ### With an avatar group
@@ -216,6 +348,52 @@ defmodule MyAppWeb.EmptyAvatarGroup do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ emptyAvatarGroup() {
+	<div id="example" class="w-full max-w-xl p-6">
+		@ui.Empty(ui.EmptyProps{}) {
+			@ui.EmptyHeader(ui.PartProps{}) {
+				@ui.EmptyMedia(ui.EmptyMediaProps{}) {
+					@ui.AvatarGroup(ui.AvatarGroupProps{}) {
+						@ui.Avatar(ui.AvatarProps{}) {
+							@ui.AvatarFallback(ui.PartProps{}) {
+								AJ
+							}
+						}
+						@ui.Avatar(ui.AvatarProps{}) {
+							@ui.AvatarFallback(ui.PartProps{}) {
+								BM
+							}
+						}
+						@ui.Avatar(ui.AvatarProps{}) {
+							@ui.AvatarFallback(ui.PartProps{}) {
+								NK
+							}
+						}
+					}
+				}
+				@ui.EmptyTitle(ui.PartProps{}) {
+					No one in this team
+				}
+				@ui.EmptyDescription(ui.PartProps{}) {
+					Invite your colleagues to answer calls with you.
+				}
+			}
+			@ui.EmptyContent(ui.PartProps{}) {
+				@ui.Button(ui.ButtonProps{Size: "sm"}) {
+					@ui.Icon(ui.IconProps{Name: "plus"})
+					Invite
+				}
+			}
+		}
+	</div>
+}
+```
+
 ### With a search field
 
 Search again without leaving the empty screen.
@@ -255,6 +433,43 @@ defmodule MyAppWeb.EmptyInputGroup do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ emptyInputGroup() {
+	<div id="example" class="w-full max-w-xl p-6">
+		@ui.Empty(ui.EmptyProps{}) {
+			@ui.EmptyHeader(ui.PartProps{}) {
+				@ui.EmptyMedia(ui.EmptyMediaProps{Variant: "icon"}) {
+					@ui.Icon(ui.IconProps{Name: "search", Class: "size-6"})
+				}
+				@ui.EmptyTitle(ui.PartProps{}) {
+					Page not found
+				}
+				@ui.EmptyDescription(ui.PartProps{}) {
+					Search for what you need instead.
+				}
+			}
+			@ui.EmptyContent(ui.PartProps{}) {
+				@ui.InputGroup(ui.InputGroupProps{Class: "sm:w-3/4"}) {
+					@ui.InputGroupAddon(ui.InputGroupAddonProps{}) {
+						@ui.Icon(ui.IconProps{Name: "search"})
+					}
+					@ui.InputGroupInput(ui.InputGroupInputProps{
+						Attrs: templ.Attributes{
+							"aria-label":  "Search",
+							"placeholder": "Search pages…",
+						},
+					})
+				}
+			}
+		}
+	</div>
+}
+```
+
 ### No results
 
 After a search that found nothing, with a way back.
@@ -286,6 +501,35 @@ defmodule MyAppWeb.EmptyNoResults do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ emptyNoResults() {
+	<div id="example" class="flex w-full p-6">
+		@ui.Empty(ui.EmptyProps{Class: "border"}) {
+			@ui.EmptyHeader(ui.PartProps{}) {
+				@ui.EmptyMedia(ui.EmptyMediaProps{Variant: "icon"}) {
+					@ui.Icon(ui.IconProps{Name: "search", Class: "size-6"})
+				}
+				@ui.EmptyTitle(ui.PartProps{}) {
+					No results found
+				}
+				@ui.EmptyDescription(ui.PartProps{}) {
+					Nothing matches your filters. Try fewer words, or clear them.
+				}
+			}
+			@ui.EmptyContent(ui.PartProps{}) {
+				@ui.Button(ui.ButtonProps{Variant: "outline"}) {
+					Clear filters
+				}
+			}
+		}
+	</div>
+}
 ```
 
 ### A small one that comes in
@@ -331,6 +575,48 @@ defmodule MyAppWeb.EmptyLooks do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ emptyLooks() {
+	<div id="example" class="grid w-full max-w-2xl gap-4 sm:grid-cols-2">
+		@ui.Empty(ui.EmptyProps{Variant: "outline", Size: "sm", Animate: true}) {
+			@ui.EmptyHeader(ui.PartProps{}) {
+				@ui.EmptyMedia(ui.EmptyMediaProps{Variant: "stack"}) {
+					@ui.Icon(ui.IconProps{Name: "file-text", Class: "size-6"})
+				}
+				@ui.EmptyTitle(ui.PartProps{}) {
+					No files yet
+				}
+				@ui.EmptyDescription(ui.PartProps{}) {
+					Upload a file to share it with the team.
+				}
+			}
+			@ui.EmptyContent(ui.PartProps{}) {
+				@ui.Button(ui.ButtonProps{Variant: "outline", Size: "sm"}) {
+					Upload a file
+				}
+			}
+		}
+		@ui.Empty(ui.EmptyProps{Variant: "muted", Size: "sm"}) {
+			@ui.EmptyHeader(ui.PartProps{}) {
+				@ui.EmptyMedia(ui.EmptyMediaProps{Variant: "icon"}) {
+					@ui.Icon(ui.IconProps{Name: "bell", Class: "size-6"})
+				}
+				@ui.EmptyTitle(ui.PartProps{}) {
+					No reminders today
+				}
+				@ui.EmptyDescription(ui.PartProps{}) {
+					New ones show up here in the morning.
+				}
+			}
+		}
+	</div>
+}
+```
+
 ### Movement under the pointer
 
 The tiles behind the icon fan out while the pointer is on the box.
@@ -367,6 +653,35 @@ defmodule MyAppWeb.EmptyHover do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ emptyHover() {
+	<div id="example" class="w-full max-w-sm">
+		@ui.Empty(ui.EmptyProps{Variant: "outline", Size: "sm"}) {
+			@ui.EmptyHeader(ui.PartProps{}) {
+				@ui.EmptyMedia(ui.EmptyMediaProps{Variant: "stack", Hover: "spread"}) {
+					@ui.Icon(ui.IconProps{Name: "file-text", Class: "size-6"})
+				}
+				@ui.EmptyTitle(ui.PartProps{}) {
+					No files yet
+				}
+				@ui.EmptyDescription(ui.PartProps{}) {
+					Upload a file to share it with the team.
+				}
+			}
+			@ui.EmptyContent(ui.PartProps{}) {
+				@ui.Button(ui.ButtonProps{Variant: "outline", Size: "sm"}) {
+					Upload a file
+				}
+			}
+		}
+	</div>
+}
+```
+
 ### Right to left
 
 Centred content reads from the right.
@@ -396,6 +711,35 @@ defmodule MyAppWeb.EmptyRtl do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ emptyRTL() {
+	<div id="example" dir="rtl" class="w-full max-w-xl p-6">
+		@ui.Empty(ui.EmptyProps{}) {
+			@ui.EmptyHeader(ui.PartProps{}) {
+				@ui.EmptyMedia(ui.EmptyMediaProps{Variant: "icon"}) {
+					@ui.Icon(ui.IconProps{Name: "inbox", Class: "size-6"})
+				}
+				@ui.EmptyTitle(ui.PartProps{}) {
+					No messages
+				}
+				@ui.EmptyDescription(ui.PartProps{}) {
+					New messages show here.
+				}
+			}
+			@ui.EmptyContent(ui.PartProps{}) {
+				@ui.Button(ui.ButtonProps{Size: "sm"}) {
+					Write a message
+				}
+			}
+		}
+	</div>
+}
 ```
 
 ## About
@@ -513,6 +857,79 @@ is wanted.
 | Slot | Attributes | Description |
 | --- | --- | --- |
 | `inner_block` (Required) |  | The actions, such as a button or a link. |
+
+## API Reference (Go)
+
+### `ui.Empty`
+
+`Empty(p EmptyProps)`
+
+Empty shows what a list, table or page displays when there is nothing yet.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `Variant` | `string` | default (none), outline (dashed border) or muted (quiet fill). |
+| `Size` | `string` | default, or sm for a card or narrow column. |
+| `Animate` | `bool` | Animate staggers the parts in when it first shows. |
+| `Class` | `string` | More classes. They win over its own. |
+| `Attrs` | `templ.Attributes` | More attributes of the element, such as `hx-get`. |
+
+### `ui.EmptyHeader`
+
+`EmptyHeader(p PartProps)`
+
+EmptyHeader groups the media, title and description.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `Class` | `string` | More classes. They win over its own. |
+| `Attrs` | `templ.Attributes` | More attributes of the element, such as `hx-get`. |
+
+### `ui.EmptyMedia`
+
+`EmptyMedia(p EmptyMediaProps)`
+
+EmptyMedia renders an icon tile, a stack of tiles, or plain media.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `Variant` | `string` | default (plain), icon (muted tile) or stack (three fanned tiles). |
+| `Hover` | `string` | none (default) or spread (only valid with Variant "stack"). |
+| `Class` | `string` | More classes. They win over its own. |
+| `Attrs` | `templ.Attributes` | More attributes of the element, such as `hx-get`. |
+
+### `ui.EmptyTitle`
+
+`EmptyTitle(p PartProps)`
+
+EmptyTitle is the title of an Empty state.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `Class` | `string` | More classes. They win over its own. |
+| `Attrs` | `templ.Attributes` | More attributes of the element, such as `hx-get`. |
+
+### `ui.EmptyDescription`
+
+`EmptyDescription(p PartProps)`
+
+EmptyDescription is the line under the title; links inside are underlined.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `Class` | `string` | More classes. They win over its own. |
+| `Attrs` | `templ.Attributes` | More attributes of the element, such as `hx-get`. |
+
+### `ui.EmptyContent`
+
+`EmptyContent(p PartProps)`
+
+EmptyContent holds the actions of an Empty state.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `Class` | `string` | More classes. They win over its own. |
+| `Attrs` | `templ.Attributes` | More attributes of the element, such as `hx-get`. |
 
 ## Keyboard
 

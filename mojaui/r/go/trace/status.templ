@@ -1,0 +1,14 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ traceStatus() {
+	<div id="example" class="w-full max-w-md">
+		@ui.Trace(ui.TraceProps{Label: "Order steps"}) {
+			@ui.TraceStep(ui.TraceStepProps{Title: "Payment checked", Status: "done", Duration: "1 s"})
+			@ui.TraceStep(ui.TraceStepProps{Title: "Packing", Status: "running"})
+			@ui.TraceStep(ui.TraceStepProps{Title: "Text message failed", Status: "error"})
+			@ui.TraceStep(ui.TraceStepProps{Title: "Delivery", Status: "pending"})
+		}
+	</div>
+}

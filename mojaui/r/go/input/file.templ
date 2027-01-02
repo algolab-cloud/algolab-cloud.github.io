@@ -1,0 +1,23 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ inputFile() {
+	{{
+		logo := ui.FieldProps{
+			ID:          "example-logo",
+			Name:        "logo",
+			Label:       "Logo",
+			Description: "PNG or SVG, up to 1 MB.",
+		}
+	}}
+	<div id="example" class="w-full max-w-sm">
+		@ui.Field(logo) {
+			@ui.Input(ui.InputProps{
+				Control: logo.Control(),
+				Type:    "file",
+				Attrs:   templ.Attributes{"accept": "image/png,image/svg+xml"},
+			})
+		}
+	</div>
+}

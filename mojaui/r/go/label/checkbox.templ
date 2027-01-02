@@ -1,0 +1,12 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ labelCheckbox() {
+	<div id="example" class="flex items-center gap-2">
+		@ui.Checkbox(ui.CheckboxProps{Control: ui.Control{ID: "example-news", Name: "news"}})
+		@ui.Label(ui.LabelProps{For: "example-news"}) {
+			Send me price changes
+		}
+	</div>
+}

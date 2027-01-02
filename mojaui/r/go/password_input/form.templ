@@ -1,0 +1,74 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"fmt"
+	"unicode/utf8"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openPasswordInputForm() Example { return &passwordInputForm{} }
+
+type passwordInputForm struct {
+	password string
+	used     bool
+	saved    bool
+}
+
+func (p *passwordInputForm) handle(e *Event) {
+	p.password = e.get("account[password]")
+	switch e.Name {
+	case "validate":
+		p.saved = false
+		p.used = moja.Used(e.Form, "account[password]")
+	case "save":
+		if utf8.RuneCountInString(p.password) < 8 {
+			p.saved = false
+			p.used = true
+		} else {
+			p.saved = true
+			p.password = ""
+			p.used = false
+		}
+	}
+}
+
+templ (p *passwordInputForm) view() {
+	{{
+		field := ui.FieldProps{
+			ID:    "account_password",
+			Name:  "account[password]",
+			Value: p.password,
+			Label: "New password",
+		}
+	}}
+	if p.used && utf8.RuneCountInString(p.password) < 8 {
+		{{ field.Errors = []string{fmt.Sprintf("should be at least %v character(s)", 8)} }}
+	}
+	<div id="example" class="w-full max-w-sm">
+		<form
+			id="example-form"
+			{ moja.On("change", moja.Post("validate"))... }
+			{ moja.On("submit", moja.Post("save"))... }
+			class="grid gap-4"
+		>
+			@ui.Field(field) {
+				@ui.PasswordInput(ui.PasswordInputProps{
+					Control: field.Control(),
+					Attrs:   templ.Attributes{"autocomplete": "new-password"},
+				})
+			}
+			@ui.Button(ui.ButtonProps{Type: "submit", Class: "w-fit"}) {
+				Save
+			}
+			if p.saved {
+				<p id="example-saved" role="status" class="text-sm font-medium">
+					Password changed.
+				</p>
+			}
+		</form>
+	</div>
+}

@@ -1,0 +1,54 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openCalendarMultiple() Example {
+	return &calendarMultiple{days: []string{"2026-10-06", "2026-10-08", "2026-10-13"}}
+}
+
+type calendarMultiple struct{ days []string }
+
+func (c *calendarMultiple) handle(e *Event) {
+	switch e.Name {
+	case "changed":
+		c.days = e.all("value")
+	case "clear":
+		c.days = nil
+	}
+}
+
+templ (c *calendarMultiple) view() {
+	<div id="example" class="flex flex-col items-center gap-4 p-6">
+		@ui.Calendar(ui.CalendarProps{
+			ID:       "calendar-multiple",
+			Mode:     "multiple",
+			Month:    "2026-10",
+			Values:   c.days,
+			OnChange: moja.Post("changed"),
+			Class:    "rounded-md border shadow-sm",
+		})
+		<div class="flex items-center gap-4 text-sm text-muted-foreground">
+			<p>
+				Shifts this month:
+				<span id="calendar-multiple-count" class="font-medium text-foreground tabular-nums">
+					{ strconv.Itoa(len(c.days)) }
+				</span>
+			</p>
+			@ui.Button(ui.ButtonProps{
+				ID:      "calendar-multiple-clear",
+				Variant: "outline",
+				Size:    "sm",
+				Attrs:   moja.OnClick(moja.Post("clear")),
+			}) {
+				Clear all
+			}
+		</div>
+	</div>
+}

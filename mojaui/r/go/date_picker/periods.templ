@@ -1,0 +1,58 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"fmt"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openDatePickerPeriods() Example { return &datePickerPeriods{} }
+
+type datePickerPeriods struct {
+	values  []string
+	display string
+}
+
+func (d *datePickerPeriods) handle(e *Event) {
+	if e.Name == "changed" {
+		if pair := e.all("value"); len(pair) == 2 {
+			d.values = pair
+			d.display = fmt.Sprintf("[%q, %q]", pair[0], pair[1])
+		} else {
+			d.values = nil
+			d.display = "nil"
+		}
+	}
+}
+
+templ (d *datePickerPeriods) view() {
+	{{
+		display := d.display
+		if display == "" {
+			display = "nil"
+		}
+	}}
+	<div id="example" class="flex flex-col items-start gap-4 p-6">
+		@ui.DatePicker(ui.DatePickerProps{
+			Control:  ui.Control{ID: "date-picker-periods", Name: "period"},
+			Mode:     "range",
+			Values:   d.values,
+			Label:    "Report period",
+			Periods:  []string{"today", "last_7_days", "last_30_days", "this_month", "last_month", "this_year"},
+			Today:    "2026-10-16",
+			OnChange: moja.Post("changed"),
+			Class:    "w-[280px]",
+			Presets: []ui.DatePickerPreset{
+				{Values: []string{"2026-07-01", "2026-09-30"}, Content: datePickerText("Third quarter")},
+			},
+		})
+		<span id="date-picker-periods-value" class="sr-only">{ display }</span>
+	</div>
+}
+
+templ datePickerText(s string) {
+	{ s }
+}

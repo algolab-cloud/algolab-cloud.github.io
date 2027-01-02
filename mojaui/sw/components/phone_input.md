@@ -27,10 +27,44 @@ defmodule MyAppWeb.PhoneInputBasic do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ phoneInputBasic() {
+	<div id="example" class="grid w-full max-w-xs gap-6">
+		<div class="grid gap-2">
+			@ui.Label(ui.LabelProps{For: "example-phone"}) {
+				Phone number
+			}
+			@ui.PhoneInput(ui.PhoneInputProps{
+				Control: ui.Control{ID: "example-phone", Name: "phone", Value: "+255712345678"},
+			})
+		</div>
+		<div class="grid gap-2">
+			@ui.Label(ui.LabelProps{For: "example-other"}) {
+				Another number
+			}
+			@ui.PhoneInput(ui.PhoneInputProps{
+				Control: ui.Control{ID: "example-other", Name: "other"},
+				Attrs:   templ.Attributes{"placeholder": "712 345 678"},
+			})
+		</div>
+	</div>
+}
+```
+
 ## Usakinishaji
 
 ```bash
 mix moja_ui.add phone_input
+```
+
+Go:
+
+```bash
+go get github.com/algolab-cloud/mojaui/go@main
 ```
 
 ## Matumizi
@@ -72,6 +106,25 @@ defmodule MyAppWeb.PhoneInputCountries do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ phoneInputCountries() {
+	<div id="example" class="grid w-full max-w-xs gap-2">
+		@ui.Label(ui.LabelProps{For: "example-mobile"}) {
+			Mobile money number
+		}
+		@ui.PhoneInput(ui.PhoneInputProps{
+			Control:        ui.Control{ID: "example-mobile", Name: "mobile"},
+			DefaultCountry: "KE",
+			Countries:      []string{"KE", "TZ", "UG", "RW"},
+		})
+	</div>
+}
 ```
 
 ### Ndani ya fomu
@@ -148,6 +201,78 @@ defmodule MyAppWeb.PhoneInputForm do
 end
 ```
 
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"net/url"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openPhoneInputForm() Example { return &phoneInputForm{} }
+
+type phoneInputForm struct {
+	phone, saved string
+	submitted    bool
+	used         url.Values
+}
+
+func (f *phoneInputForm) handle(e *Event) {
+	f.used = e.Form
+	switch e.Name {
+	case "validate":
+		f.phone = e.get("booking[phone]")
+	case "save":
+		f.phone = e.get("booking[phone]")
+		f.submitted = true
+		if f.phone != "" {
+			f.saved = f.phone
+		} else {
+			f.saved = ""
+		}
+	}
+}
+
+templ (f *phoneInputForm) view() {
+	{{
+		field := ui.FieldProps{
+			ID:          "booking_phone",
+			Name:        "booking[phone]",
+			Value:       f.phone,
+			Label:       "Phone number",
+			Description: "We send the receipt to it.",
+		}
+		if f.phone == "" && (f.submitted || moja.Used(f.used, "booking[phone]")) {
+			field.Errors = []string{"can't be blank"}
+		}
+	}}
+	<div id="example" class="w-full max-w-xs">
+		<form
+			id="example-form"
+			{ moja.On("change", moja.Post("validate"))... }
+			{ moja.On("submit", moja.Post("save"))... }
+			class="grid gap-6"
+		>
+			@ui.Field(field) {
+				@ui.PhoneInput(ui.PhoneInputProps{Control: field.Control()})
+			}
+			@ui.Button(ui.ButtonProps{Type: "submit", Class: "w-fit"}) {
+				Save
+			}
+			if f.saved != "" {
+				<p id="example-saved" role="status" class="text-sm font-medium">
+					Saved: <span dir="ltr">{ f.saved }</span>
+				</p>
+			}
+		</form>
+	</div>
+}
+```
+
 ### Thamani iliyowekwa na seva
 
 Namba iliyowekwa na seva inachagua nchi yake.
@@ -217,6 +342,71 @@ defmodule MyAppWeb.PhoneInputServerValue do
 end
 ```
 
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openPhoneInputServerValue() Example { return &phoneInputServerValue{} }
+
+type phoneInputServerValue struct {
+	value          string
+	changes, count int
+}
+
+func (s *phoneInputServerValue) tick(n int) { s.count = n }
+
+func (s *phoneInputServerValue) handle(e *Event) {
+	switch e.Name {
+	case "set":
+		s.value = e.get("to")
+	case "changed":
+		s.value = e.get("number")
+		s.changes++
+	}
+}
+
+templ (s *phoneInputServerValue) view() {
+	<div id="example" class="flex w-full max-w-xs flex-col gap-4">
+		<form id="example-form" { moja.On("change", moja.Post("changed"))... } class="grid gap-2">
+			@ui.Label(ui.LabelProps{ID: "example-number-label", For: "example-number"}) {
+				Contact number
+			}
+			@ui.PhoneInput(ui.PhoneInputProps{
+				Control: ui.Control{ID: "example-number", Name: "number", Value: s.value},
+			})
+		</form>
+		<div class="flex flex-wrap gap-2">
+			@ui.Button(ui.ButtonProps{
+				Variant: "outline", Size: "sm", ID: "example-set",
+				Attrs: moja.Attrs(moja.OnClick(moja.Post("set")), templ.Attributes{"phx-value-to": "+254712000111"}),
+			}) {
+				Set a Kenyan number
+			}
+			@ui.Button(ui.ButtonProps{
+				Variant: "outline", Size: "sm", ID: "example-clear",
+				Attrs: moja.Attrs(moja.OnClick(moja.Post("set")), templ.Attributes{"phx-value-to": ""}),
+			}) {
+				Clear
+			}
+		</div>
+		<p class="text-sm text-muted-foreground">
+			Value on the server:
+			<span id="example-value" dir="ltr" class="font-medium text-foreground">{ s.value }</span>
+			<span id="example-changes" class="sr-only">{ strconv.Itoa(s.changes) }</span>
+			<span id="example-tick" class="sr-only">{ strconv.Itoa(s.count) }</span>
+		</p>
+	</div>
+}
+```
+
 ### Mionekano
 
 Mionekano ya sehemu ya kuandika.
@@ -262,6 +452,44 @@ defmodule MyAppWeb.PhoneInputLooks do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ phoneInputLooks() {
+	<div id="example" class="grid w-full max-w-sm gap-6">
+		<div class="grid gap-2">
+			@ui.Label(ui.LabelProps{For: "example-outline"}) {
+				Outline
+			}
+			@ui.PhoneInput(ui.PhoneInputProps{
+				Control: ui.Control{ID: "example-outline", Name: "outline"},
+				Variant: "outline",
+			})
+		</div>
+		<div class="grid gap-2">
+			@ui.Label(ui.LabelProps{For: "example-filled"}) {
+				Filled
+			}
+			@ui.PhoneInput(ui.PhoneInputProps{
+				Control: ui.Control{ID: "example-filled", Name: "filled"},
+				Variant: "filled",
+			})
+		</div>
+		<div class="grid gap-2">
+			@ui.Label(ui.LabelProps{For: "example-underline"}) {
+				Underline
+			}
+			@ui.PhoneInput(ui.PhoneInputProps{
+				Control: ui.Control{ID: "example-underline", Name: "underline"},
+				Variant: "underline",
+			})
+		</div>
+	</div>
+}
+```
+
 ## Kuhusu
 
 Kimeundwa kwa `popover` yenye `command` kwa ajili ya nchi, na hook yetu (`.PhoneInput`) kwa ajili ya namba.
@@ -298,6 +526,30 @@ Seva hupokea E.164 (`"+255712345678"`) kupitia `<input hidden>`. Namba inaweza k
 | `required` | `boolean` | `false` | namba lazima ijazwe. |
 | `class` | `any` | `nil` | huunganishwa na madarasa ya kisanduku. |
 | `rest` | `global` | `—` | sifa zinazopelekwa kwenye sehemu ya namba. |
+
+## Marejeo ya API (Go)
+
+### `ui.PhoneInput`
+
+`PhoneInput(p PhoneInputProps)`
+
+PhoneInput is a phone number field with a searchable country list, shown in groups and submitted in E.164 international form.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `Control.ID` | `string` | Control.ID is the number field's id: a Label's For names it. |
+| `Control.Name` | `string` | Jina la sehemu kwenye fomu. |
+| `Control.Value` | `string` | Thamani inayoonyesha. |
+| `Control.DescribedBy` | `string` | DescribedBy holds the ids of the description and of the error. |
+| `Control.Invalid` | `bool` | Kama thamani ina kosa. |
+| `Control.Disabled` | `bool` | Kama kimezimwa. |
+| `DefaultCountry` | `string` | msimbo wa herufi mbili unaochaguliwa uga ukiwa mtupu. |
+| `Countries` | `[]string` | misimbo ya nchi za kuorodhesha, kwa mpangilio. |
+| `Variant` | `string` | mwonekano wa umbo: `outline` ina mpaka, `filled` ina usuli wa kijivu na `underline` ina mstari mmoja chini. Majina ni yale yale kwenye kila sehemu ya maandishi. |
+| `Size` | `string` | `default` ni `h-9` (px 36), `sm` ni `h-8` na `lg` ni `h-10`. |
+| `Required` | `bool` | namba lazima ijazwe. |
+| `Class` | `string` | huunganishwa na madarasa ya kisanduku. |
+| `Attrs` | `templ.Attributes` | Sifa za ziada za elementi, kama `hx-get`. |
 
 ## Kibodi
 

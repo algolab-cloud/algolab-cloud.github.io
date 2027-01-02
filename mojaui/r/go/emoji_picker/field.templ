@@ -1,0 +1,59 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openEmojiPickerField() Example { return &emojiPickerField{icon: "🌱"} }
+
+type emojiPickerField struct {
+	icon  string
+	name  string
+	saved string
+}
+
+func (f *emojiPickerField) handle(e *Event) {
+	switch e.Name {
+	case "change":
+		f.icon = e.get("icon")
+		f.name = e.get("name")
+	case "save":
+		f.icon = e.get("icon")
+		f.name = e.get("name")
+		f.saved = f.icon + " " + f.name
+	}
+}
+
+templ (f *emojiPickerField) view() {
+	<form
+		id="example"
+		{ moja.On("change", moja.Post("change"))... }
+		{ moja.On("submit", moja.Post("save"))... }
+		class="grid w-full max-w-sm gap-3"
+	>
+		@ui.Label(ui.LabelProps{For: "example-name"}) {
+			Name of the project
+		}
+		<div class="flex gap-2">
+			@ui.EmojiButton(ui.EmojiButtonProps{
+				ID:      "example-icon",
+				Label:   "Icon of the project",
+				Name:    "icon",
+				Value:   f.icon,
+				Variant: "outline",
+			})
+			@ui.Input(ui.InputProps{
+				Control: ui.Control{ID: "example-name", Name: "name", Value: f.name},
+			})
+			@ui.Button(ui.ButtonProps{Type: "submit"}) {
+				Save
+			}
+		</div>
+		if f.saved != "" {
+			<p role="status" class="text-sm text-muted-foreground">{ f.saved }</p>
+		}
+	</form>
+}

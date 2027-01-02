@@ -1,0 +1,26 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ emptyNoResults() {
+	<div id="example" class="flex w-full p-6">
+		@ui.Empty(ui.EmptyProps{Class: "border"}) {
+			@ui.EmptyHeader(ui.PartProps{}) {
+				@ui.EmptyMedia(ui.EmptyMediaProps{Variant: "icon"}) {
+					@ui.Icon(ui.IconProps{Name: "search", Class: "size-6"})
+				}
+				@ui.EmptyTitle(ui.PartProps{}) {
+					No results found
+				}
+				@ui.EmptyDescription(ui.PartProps{}) {
+					Nothing matches your filters. Try fewer words, or clear them.
+				}
+			}
+			@ui.EmptyContent(ui.PartProps{}) {
+				@ui.Button(ui.ButtonProps{Variant: "outline"}) {
+					Clear filters
+				}
+			}
+		}
+	</div>
+}

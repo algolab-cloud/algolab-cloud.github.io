@@ -1,0 +1,41 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ contextMenuGroups() {
+	<div id="example" class="w-full max-w-xs p-6">
+		@ui.ContextMenu(ui.ContextMenuProps{ID: "context-groups"}) {
+			@ui.ContextMenuTrigger(ui.ContextMenuTriggerProps{
+				Class: "flex h-36 w-full items-center justify-center rounded-md border border-dashed text-sm",
+				Attrs: templ.Attributes{"id": "context-groups-area"},
+			}) {
+				Right click here
+			}
+			@ui.ContextMenuContent(ui.ContextMenuContentProps{Class: "w-52"}) {
+				@ui.ContextMenuGroup(ui.PartProps{}) {
+					@ui.ContextMenuLabel(ui.ContextMenuLabelProps{}) {
+						File
+					}
+					@ui.ContextMenuItem(ui.ContextMenuItemProps{}) {
+						New
+					}
+					@ui.ContextMenuItem(ui.ContextMenuItemProps{}) {
+						Open
+					}
+				}
+				@ui.ContextMenuSeparator(ui.PartProps{})
+				@ui.ContextMenuGroup(ui.PartProps{}) {
+					@ui.ContextMenuLabel(ui.ContextMenuLabelProps{}) {
+						Edit
+					}
+					@ui.ContextMenuItem(ui.ContextMenuItemProps{}) {
+						Copy
+					}
+					@ui.ContextMenuItem(ui.ContextMenuItemProps{}) {
+						Paste
+					}
+				}
+			}
+		}
+	</div>
+}

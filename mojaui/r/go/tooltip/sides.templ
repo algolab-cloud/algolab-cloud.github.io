@@ -1,0 +1,28 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ tooltipSides() {
+	{{
+		sides := []struct{ side, label string }{
+			{"left", "Left"},
+			{"top", "Top"},
+			{"bottom", "Bottom"},
+			{"right", "Right"},
+		}
+	}}
+	<div id="example" class="flex flex-wrap items-center justify-center gap-4 p-20">
+		for _, s := range sides {
+			@ui.Tooltip(ui.TooltipProps{ID: "sides-" + s.side}) {
+				@ui.TooltipTrigger(ui.PartProps{}) {
+					@ui.Button(ui.ButtonProps{Variant: "outline"}) {
+						{ s.label }
+					}
+				}
+				@ui.TooltipContent(ui.TooltipContentProps{Side: s.side}) {
+					<p>Add to library</p>
+				}
+			}
+		}
+	</div>
+}

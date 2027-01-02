@@ -1,0 +1,156 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"net/url"
+	"slices"
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openNavigationMenuServerState() Example { return &navigationMenuServerState{page: "profile"} }
+
+type navigationMenuServerState struct {
+	ticks   int
+	value   string
+	changes int
+	page    string
+}
+
+func (n *navigationMenuServerState) tick(t int) { n.ticks = t }
+
+func (n *navigationMenuServerState) params(query url.Values) {
+	n.page = navigationMenuValidPage(query.Get("page"))
+}
+
+func (n *navigationMenuServerState) handle(e *Event) {
+	switch e.Name {
+	case "open":
+		n.value = e.get("item")
+	case "close":
+		n.value = ""
+	case "changed":
+		n.value = e.get("value")
+		n.changes++
+	}
+}
+
+templ (n *navigationMenuServerState) view() {
+	{{
+		settings := []struct{ key, title string }{
+			{"profile", "Profile"},
+			{"security", "Security"},
+			{"notifications", "Notifications"},
+		}
+		billing := []struct{ key, title string }{
+			{"plan", "Plan"},
+			{"invoices", "Invoices"},
+			{"payment-methods", "Payment methods"},
+		}
+		shownValue := n.value
+		if shownValue == "" {
+			shownValue = "-"
+		}
+	}}
+	<div id="example" class="flex min-h-80 w-full flex-col gap-4">
+		<div class="flex flex-wrap justify-center gap-2">
+			@ui.Button(ui.ButtonProps{
+				ID:      "nav-server-open-billing",
+				Variant: "outline",
+				Size:    "sm",
+				Attrs:   moja.Attrs(moja.OnClick(moja.Post("open")), templ.Attributes{"phx-value-item": "billing"}),
+			}) {
+				Open billing
+			}
+			@ui.Button(ui.ButtonProps{
+				ID:      "nav-server-close",
+				Variant: "outline",
+				Size:    "sm",
+				Attrs:   moja.OnClick(moja.Post("close")),
+			}) {
+				Close
+			}
+		</div>
+		<p class="text-center text-sm text-muted-foreground">
+			Page:
+			<span id="nav-server-page" class="font-medium text-foreground">{ n.page }</span>
+			· Open on the server:
+			<span id="nav-server-value" class="font-medium text-foreground">{ shownValue }</span>
+			<span id="nav-server-changes" class="sr-only">{ strconv.Itoa(n.changes) }</span>
+			<span id="nav-server-tick" class="sr-only">{ strconv.Itoa(n.ticks) }</span>
+		</p>
+		<div class="flex items-start justify-center">
+			@ui.NavigationMenu(ui.NavigationMenuProps{
+				ID:       "nav-server",
+				Label:    "Account",
+				Value:    n.value,
+				OnChange: moja.Post("changed"),
+			}) {
+				@ui.NavigationMenuList(ui.NavigationMenuListProps{For: "nav-server"}) {
+					@ui.NavigationMenuItem(ui.NavigationMenuItemProps{For: "nav-server", Value: "settings"}) {
+						@ui.NavigationMenuTrigger(ui.NavigationMenuTriggerProps{For: "nav-server", Value: "settings"}) {
+							Settings
+						}
+						@ui.NavigationMenuContent(ui.NavigationMenuContentProps{For: "nav-server", Value: "settings"}) {
+							<ul class="grid w-[220px] gap-1">
+								for _, item := range settings {
+									<li>
+										@ui.NavigationMenuLink(ui.NavigationMenuLinkProps{
+											For:     "nav-server",
+											Patch:   "?page=" + item.key,
+											Current: n.page == item.key,
+										}) {
+											{ item.title }
+										}
+									</li>
+								}
+							</ul>
+						}
+					}
+					@ui.NavigationMenuItem(ui.NavigationMenuItemProps{For: "nav-server", Value: "billing"}) {
+						@ui.NavigationMenuTrigger(ui.NavigationMenuTriggerProps{For: "nav-server", Value: "billing"}) {
+							Billing
+						}
+						@ui.NavigationMenuContent(ui.NavigationMenuContentProps{For: "nav-server", Value: "billing"}) {
+							<ul class="grid w-[220px] gap-1">
+								for _, item := range billing {
+									<li>
+										@ui.NavigationMenuLink(ui.NavigationMenuLinkProps{
+											For:     "nav-server",
+											Patch:   "?page=" + item.key,
+											Current: n.page == item.key,
+										}) {
+											{ item.title }
+										}
+									</li>
+								}
+							</ul>
+						}
+					}
+					@ui.NavigationMenuItem(ui.NavigationMenuItemProps{For: "nav-server", Value: "help"}) {
+						@ui.NavigationMenuLink(ui.NavigationMenuLinkProps{
+							For:     "nav-server",
+							Patch:   "?page=help",
+							Current: n.page == "help",
+							Class:   ui.NavigationMenuTriggerStyle(),
+						}) {
+							Help
+						}
+					}
+				}
+				@ui.NavigationMenuIndicator(ui.NavigationMenuIndicatorProps{For: "nav-server"})
+			}
+		</div>
+	</div>
+}
+
+func navigationMenuValidPage(p string) string {
+	valid := []string{"profile", "security", "notifications", "plan", "invoices", "payment-methods", "help"}
+	if slices.Contains(valid, p) {
+		return p
+	}
+	return "profile"
+}

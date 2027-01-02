@@ -1,0 +1,79 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openDrawerDemo() Example { return &drawerDemo{targetCount: 60} }
+
+type drawerDemo struct {
+	targetCount int
+}
+
+func (d *drawerDemo) handle(e *Event) {
+	if e.Name == "step" {
+		d.targetCount += e.int("by")
+	}
+}
+
+templ (d *drawerDemo) view() {
+	<div id="example" class="p-6">
+		@ui.Drawer(ui.DrawerProps{ID: "drawer-demo"}) {
+			@ui.DrawerTrigger(ui.DrawerTriggerProps{For: "drawer-demo", Variant: "outline"}) {
+				Set a target
+			}
+			@ui.DrawerContent(ui.DrawerContentProps{For: "drawer-demo"}) {
+				<div class="mx-auto w-full max-w-sm">
+					@ui.DrawerHeader(ui.PartProps{}) {
+						@ui.DrawerTitle(ui.DrawerPartProps{For: "drawer-demo"}) {
+							Calls a day
+						}
+						@ui.DrawerDescription(ui.DrawerPartProps{For: "drawer-demo"}) {
+							How many calls should the team answer?
+						}
+					}
+					<div class="flex items-center justify-center gap-6 p-4">
+						@ui.Button(ui.ButtonProps{
+							Variant:  "outline",
+							Size:     "icon",
+							Label:    "Fewer",
+							Disabled: d.targetCount <= 10,
+							Attrs:    moja.Attrs(moja.OnClick(moja.Post("step")), templ.Attributes{"phx-value-by": "-10"}),
+						}) {
+							@ui.Icon(ui.IconProps{Name: "minus"})
+						}
+						<p class="w-24 text-center text-5xl font-semibold tabular-nums" role="status">
+							{ strconv.Itoa(d.targetCount) }
+						</p>
+						@ui.Button(ui.ButtonProps{
+							Variant:  "outline",
+							Size:     "icon",
+							Label:    "More",
+							Disabled: d.targetCount >= 200,
+							Attrs:    moja.Attrs(moja.OnClick(moja.Post("step")), templ.Attributes{"phx-value-by": "10"}),
+						}) {
+							@ui.Icon(ui.IconProps{Name: "plus"})
+						}
+					</div>
+					@ui.DrawerFooter(ui.PartProps{}) {
+						@ui.DrawerClose(ui.DrawerPartProps{For: "drawer-demo"}) {
+							@ui.Button(ui.ButtonProps{}) {
+								Save target
+							}
+						}
+						@ui.DrawerClose(ui.DrawerPartProps{For: "drawer-demo", ID: "drawer-demo-close-2"}) {
+							@ui.Button(ui.ButtonProps{Variant: "outline"}) {
+								Cancel
+							}
+						}
+					}
+				</div>
+			}
+		}
+	</div>
+}

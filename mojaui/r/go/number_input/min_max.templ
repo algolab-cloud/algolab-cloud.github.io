@@ -1,0 +1,28 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ numberInputMinMax() {
+	<div id="example" class="grid w-full max-w-sm gap-6">
+		<div class="grid gap-2">
+			@ui.Label(ui.LabelProps{For: "example-guests"}) {
+				Guests
+			}
+			@ui.NumberInput(ui.NumberInputProps{
+				Control: ui.Control{ID: "example-guests", Name: "guests", Value: "5"},
+				Min:     new(0.0), Max: new(10.0),
+			})
+			<p class="text-sm text-muted-foreground">From 0 to 10.</p>
+		</div>
+		<div class="grid gap-2">
+			@ui.Label(ui.LabelProps{For: "example-rooms"}) {
+				Rooms
+			}
+			@ui.NumberInput(ui.NumberInputProps{
+				Control: ui.Control{ID: "example-rooms", Name: "rooms", Value: "1"},
+				Min:     new(1.0), Max: new(3.0),
+			})
+			<p class="text-sm text-muted-foreground">From 1 to 3.</p>
+		</div>
+	</div>
+}

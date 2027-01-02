@@ -1,0 +1,133 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"fmt"
+	"slices"
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openKanbanLimits() Example { return newKanbanLimits() }
+
+func newKanbanLimits() *kanbanLimits {
+	makeTickets := func(nums ...int) []kanbanExCard {
+		out := make([]kanbanExCard, 0, len(nums))
+		for _, n := range nums {
+			out = append(out, kanbanExCard{value: strconv.Itoa(n), num: n})
+		}
+		return out
+	}
+	return &kanbanLimits{
+		cols: []kanbanExCol{
+			{value: "todo", label: "To do", cards: makeTickets(1, 2, 3)},
+			{value: "doing", label: "In progress", limit: new(2), cards: makeTickets(4, 5)},
+			{value: "done", label: "Done", cards: nil},
+		},
+	}
+}
+
+type kanbanExCard struct {
+	value  string
+	label  string // the text in English
+	num    int    // when > 0, label is formatted with number
+	who    string
+	urgent string
+	sum    int
+	start  int
+	paid   bool
+}
+
+type kanbanExCol struct {
+	value     string
+	label     string
+	tone      string
+	limit     *int
+	collapsed bool
+	cards     []kanbanExCard
+}
+
+func kanbanMoveCard(cols []kanbanExCol, item, to string, index int) {
+	var found *kanbanExCard
+	toIdx := -1
+	for i := range cols {
+		if cols[i].value == to {
+			toIdx = i
+		}
+		for j := range cols[i].cards {
+			if cols[i].cards[j].value == item {
+				c := cols[i].cards[j]
+				found = &c
+			}
+		}
+	}
+	if found == nil || toIdx < 0 {
+		return
+	}
+	for i := range cols {
+		cols[i].cards = slices.DeleteFunc(cols[i].cards, func(c kanbanExCard) bool { return c.value == item })
+	}
+	idx := max(index, 0)
+	if idx > len(cols[toIdx].cards) {
+		idx = len(cols[toIdx].cards)
+	}
+	cols[toIdx].cards = slices.Insert(cols[toIdx].cards, idx, *found)
+}
+
+templ kanbanText(s string) {
+	{ s }
+}
+
+type kanbanLimits struct {
+	cols []kanbanExCol
+}
+
+func (k *kanbanLimits) handle(e *Event) {
+	if e.Name == "move" {
+		from, to := e.get("from"), e.get("to")
+		for _, c := range k.cols {
+			if c.value == to && from != to && c.limit != nil && len(c.cards) >= *c.limit {
+				return
+			}
+		}
+		kanbanMoveCard(k.cols, e.get("item"), to, e.int("index"))
+	}
+}
+
+templ (k *kanbanLimits) view() {
+	{{
+		cols := make([]ui.KanbanColumn, 0, len(k.cols))
+		for _, c := range k.cols {
+			cards := make([]ui.KanbanCard, 0, len(c.cards))
+			for _, card := range c.cards {
+				lbl := fmt.Sprintf("Ticket %v", card.num)
+				cards = append(cards, ui.KanbanCard{
+					Value:   card.value,
+					Label:   lbl,
+					Content: kanbanText(lbl),
+				})
+			}
+			cols = append(cols, ui.KanbanColumn{
+				Value: c.value,
+				Label: c.label,
+				Limit: c.limit,
+				Cards: cards,
+			})
+		}
+	}}
+	<div id="example" class="w-full">
+		@ui.Kanban(ui.KanbanProps{
+			ID:          "limits",
+			Label:       "Tickets",
+			Columns:     cols,
+			ColumnWidth: "fill",
+			Variant:     "outline",
+			Indicator:   "gap",
+			OnChange:    moja.Post("move"),
+			Empty:       kanbanText("Drop a finished ticket here."),
+		})
+	</div>
+}

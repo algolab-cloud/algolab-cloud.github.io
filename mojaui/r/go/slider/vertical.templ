@@ -1,0 +1,24 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ sliderVertical() {
+	<div id="example" class="flex w-full justify-center gap-10">
+		@ui.Slider(ui.SliderProps{
+			Control:     ui.Control{ID: "example-low", Name: "low", Value: "60"},
+			Orientation: "vertical",
+			Attrs:       templ.Attributes{"aria-label": "Low tones"},
+		})
+		@ui.Slider(ui.SliderProps{
+			Control:     ui.Control{ID: "example-high", Name: "high", Value: "30"},
+			Orientation: "vertical",
+			Attrs:       templ.Attributes{"aria-label": "High tones"},
+		})
+		@ui.Slider(ui.SliderProps{
+			Control:     ui.Control{ID: "example-heat", Name: "heat"},
+			Values:      []string{"25", "75"},
+			Orientation: "vertical",
+			Attrs:       templ.Attributes{"aria-label": "Temperature"},
+		})
+	</div>
+}

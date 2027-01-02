@@ -1,0 +1,89 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"fmt"
+	"strconv"
+	"time"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openEventCalendarLive() Example {
+	return &eventCalendarLive{date: ecDay(2027, 3, 10), shown: "week"}
+}
+
+func ecDay(y int, m time.Month, d int) time.Time {
+	return time.Date(y, m, d, 0, 0, 0, 0, time.UTC)
+}
+
+type eventCalendarLive struct {
+	events []ui.EventCalendarEvent
+	date   time.Time
+	shown  string
+	count  int
+}
+
+func (l *eventCalendarLive) tick(n int) { l.count = n }
+
+func (l *eventCalendarLive) initEvents() {
+	if l.events == nil {
+		l.events = []ui.EventCalendarEvent{
+			{Value: "a", Label: "a", Tone: "chart-1", Start: ecDT(2027, 3, 9, 9, 0), End: ecDT(2027, 3, 9, 10, 0)},
+			{Value: "b", Label: "b", Tone: "chart-3", Start: ecDT(2027, 3, 10, 9, 0), End: ecDT(2027, 3, 10, 11, 0)},
+		}
+	}
+}
+
+func (l *eventCalendarLive) handle(e *Event) {
+	l.initEvents()
+	switch e.Name {
+	case "show":
+		l.date = ecParseDateOr(e.get("date"), l.date)
+		if v := e.get("view"); v != "" {
+			l.shown = v
+		}
+	case "move":
+		l.events = ui.EventCalendarMove(l.events, e.Form, false)
+	}
+}
+
+func (l *eventCalendarLive) view() templ.Component { return eventCalendarLiveView(l) }
+
+func ecDT(y int, m time.Month, d, hh, mm int) time.Time {
+	return time.Date(y, m, d, hh, mm, 0, 0, time.UTC)
+}
+
+func ecParseDateOr(s string, fallback time.Time) time.Time {
+	if len(s) >= 10 {
+		if t, err := time.Parse("2006-01-02", s[:10]); err == nil {
+			return t
+		}
+	}
+	return fallback
+}
+
+templ eventCalendarLiveView(l *eventCalendarLive) {
+	{{
+		l.initEvents()
+		named := make([]ui.EventCalendarEvent, len(l.events))
+		for i, ev := range l.events {
+			ev.Label = fmt.Sprintf("Meeting %v", ev.Value+" "+strconv.Itoa(l.count))
+			named[i] = ev
+		}
+	}}
+	<div id="example" class="w-full">
+		@ui.EventCalendar(ui.EventCalendarProps{
+			ID:         "diary-live",
+			Label:      "Diary",
+			Events:     named,
+			Date:       l.date,
+			View:       l.shown,
+			Now:        ecDT(2027, 3, 10, 10, 20),
+			OnNavigate: moja.Post("show"),
+			OnMove:     moja.Post("move"),
+		})
+	</div>
+}

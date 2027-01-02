@@ -1,0 +1,20 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ reasoningFolded() {
+	<div id="example" class="w-full max-w-md">
+		@ui.Trace(ui.TraceProps{}) {
+			@ui.TraceStep(ui.TraceStepProps{
+				ID:       "example-thought",
+				Title:    "Thought",
+				Duration: "12 s",
+				Content:  reasoningFoldedText(),
+			})
+		}
+	</div>
+}
+
+templ reasoningFoldedText() {
+	Two suppliers have the part. One is cheaper, the other delivers this week. The machine stands still, so days cost more than the part.
+}

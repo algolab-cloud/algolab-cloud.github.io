@@ -43,10 +43,63 @@ defmodule MyAppWeb.InputOtpBasic do
 end
 ```
 
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openInputOtpBasic() Example { return &inputOtpBasic{} }
+
+type inputOtpBasic struct {
+	entered     string
+	completions int
+}
+
+func (o *inputOtpBasic) handle(e *Event) {
+	if e.Name == "complete" {
+		o.entered = e.get("value")
+		o.completions++
+	}
+}
+
+templ (o *inputOtpBasic) view() {
+	<div id="example" class="flex flex-col gap-4">
+		<div class="grid gap-2">
+			@ui.Label(ui.LabelProps{For: "example-code"}) {
+				Verification code
+			}
+			@ui.InputOtp(ui.InputOtpProps{
+				Control:    ui.Control{ID: "example-code", Name: "code"},
+				Length:     6,
+				OnComplete: moja.Post("complete"),
+			})
+		</div>
+		<p class="text-sm text-muted-foreground">
+			Full code:
+			<span id="example-entered" class="font-medium text-foreground">{ o.entered }</span>
+			<span id="example-completions" class="sr-only">{ strconv.Itoa(o.completions) }</span>
+		</p>
+	</div>
+}
+```
+
 ## Usakinishaji
 
 ```bash
 mix moja_ui.add input_otp
+```
+
+Go:
+
+```bash
+go get github.com/algolab-cloud/mojaui/go@main
 ```
 
 ## Matumizi
@@ -100,6 +153,28 @@ defmodule MyAppWeb.InputOtpSeparator do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ inputOtpSeparator() {
+	<div id="example" class="grid gap-2">
+		@ui.Label(ui.LabelProps{For: "example-code"}) {
+			Verification code
+		}
+		@ui.InputOtp(ui.InputOtpProps{
+			Control: ui.Control{ID: "example-code", Name: "code"},
+			Length:  6,
+			Groups:  []int{3, 3},
+		})
+		<p class="text-sm text-muted-foreground">
+			Six digits, in two groups of three.
+		</p>
+	</div>
+}
+```
+
 ### Tarakimu nne
 
 Msimbo mfupi kama PIN.
@@ -126,6 +201,22 @@ defmodule MyAppWeb.InputOtpFourDigits do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ inputOtpFourDigits() {
+	<div id="example" class="flex justify-center">
+		@ui.InputOtp(ui.InputOtpProps{
+			Control: ui.Control{ID: "example-pin", Name: "pin"},
+			Length:  4,
+			Label:   "Four digit PIN",
+		})
+	</div>
+}
+```
+
 ### Herufi na tarakimu
 
 Mtindo unaokubali herufi na tarakimu.
@@ -150,6 +241,28 @@ defmodule MyAppWeb.InputOtpAlphanumeric do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ inputOtpAlphanumeric() {
+	<div id="example" class="grid gap-2">
+		@ui.Label(ui.LabelProps{For: "example-code"}) {
+			Backup code
+		}
+		@ui.InputOtp(ui.InputOtpProps{
+			Control: ui.Control{ID: "example-code", Name: "backup"},
+			Length:  6,
+			Pattern: "alphanumeric",
+		})
+		<p class="text-sm text-muted-foreground">
+			Letters and digits are allowed.
+		</p>
+	</div>
+}
 ```
 
 ### Mtindo
@@ -192,6 +305,35 @@ defmodule MyAppWeb.InputOtpPattern do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ inputOtpPattern() {
+	<div id="example" class="flex flex-col items-center gap-6">
+		<div class="grid justify-items-center gap-2">
+			<p class="text-sm font-medium">Digits only</p>
+			@ui.InputOtp(ui.InputOtpProps{
+				Control: ui.Control{ID: "example-digits", Name: "digits"},
+				Length:  4,
+				Pattern: "digits",
+				Label:   "Digits only",
+			})
+		</div>
+		<div class="grid justify-items-center gap-2">
+			<p class="text-sm font-medium">Letters and digits</p>
+			@ui.InputOtp(ui.InputOtpProps{
+				Control: ui.Control{ID: "example-mixed", Name: "mixed"},
+				Length:  4,
+				Pattern: "alphanumeric",
+				Label:   "Letters and digits",
+			})
+		</div>
+	</div>
+}
+```
+
 ### Imezimwa
 
 Uga wa msimbo uliozimwa unaonyesha thamani yake bila kupokea maandishi.
@@ -218,6 +360,22 @@ defmodule MyAppWeb.InputOtpDisabled do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ inputOtpDisabled() {
+	<div id="example" class="flex justify-center">
+		@ui.InputOtp(ui.InputOtpProps{
+			Control: ui.Control{ID: "example-code", Name: "code", Value: "4821", Disabled: true},
+			Length:  6,
+			Label:   "Code already used",
+		})
+	</div>
+}
 ```
 
 ### Si sahihi
@@ -251,6 +409,32 @@ defmodule MyAppWeb.InputOtpInvalid do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ inputOtpInvalid() {
+	<div id="example" class="flex flex-col items-center gap-2">
+		@ui.InputOtp(ui.InputOtpProps{
+			Control: ui.Control{
+				ID:          "example-code",
+				Name:        "code",
+				Value:       "000000",
+				Invalid:     true,
+				DescribedBy: "example-error",
+			},
+			Length: 6,
+			Groups: []int{3, 3},
+			Label:  "Verification code",
+		})
+		<p id="example-error" class="text-sm text-destructive">
+			That code is not right. Ask for a new one.
+		</p>
+	</div>
+}
 ```
 
 ### Ndani ya fomu
@@ -333,6 +517,81 @@ defmodule MyAppWeb.InputOtpForm do
 end
 ```
 
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"fmt"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openInputOtpForm() Example { return &inputOtpForm{} }
+
+type inputOtpForm struct {
+	code     string
+	used     bool
+	verified bool
+}
+
+func (o *inputOtpForm) handle(e *Event) {
+	o.code = e.get("verify[code]")
+	switch e.Name {
+	case "validate":
+		o.used = moja.Used(e.Form, "verify[code]")
+	case "save":
+		o.used = true
+		o.verified = len(o.code) >= 6
+	}
+}
+
+templ (o *inputOtpForm) view() {
+	{{
+		field := ui.FieldProps{
+			ID:          "verify_code",
+			Name:        "verify[code]",
+			Value:       o.code,
+			Label:       "Verification code",
+			Description: "We sent it to your phone.",
+		}
+		if o.used {
+			if o.code == "" {
+				field.Errors = []string{"can't be blank"}
+			} else if len(o.code) < 6 {
+				field.Errors = []string{fmt.Sprintf("should be at least %v character(s)", 6)}
+			}
+		}
+	}}
+	<div id="example" class="w-full max-w-sm">
+		<form
+			id="example-form"
+			{ moja.On("change", moja.Post("validate"))... }
+			{ moja.On("submit", moja.Post("save"))... }
+			class="grid gap-6"
+		>
+			@ui.Field(field) {
+				@ui.InputOtp(ui.InputOtpProps{
+					Control: field.Control(),
+					Length:  6,
+					Groups:  []int{3, 3},
+				})
+			}
+			@ui.Button(ui.ButtonProps{Type: "submit", Class: "w-fit"}) {
+				Verify
+			}
+			if o.verified {
+				<p id="example-verified" role="status" class="text-sm font-medium">
+					Code accepted.
+				</p>
+			}
+		</form>
+	</div>
+}
+```
+
 ### Thamani iliyowekwa na seva
 
 Seva inamiliki thamani na inaweza kuijaza au kuifuta.
@@ -406,6 +665,72 @@ defmodule MyAppWeb.InputOtpServerValue do
 end
 ```
 
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openInputOtpServerValue() Example { return &inputOtpServerValue{} }
+
+type inputOtpServerValue struct {
+	value              string
+	completions, count int
+}
+
+func (o *inputOtpServerValue) tick(n int) { o.count = n }
+
+func (o *inputOtpServerValue) handle(e *Event) {
+	switch e.Name {
+	case "set":
+		o.value = e.get("code")
+	case "complete":
+		o.value = e.get("value")
+		o.completions++
+	}
+}
+
+templ (o *inputOtpServerValue) view() {
+	<div id="example" class="flex flex-col gap-4">
+		<div class="grid gap-2">
+			@ui.Label(ui.LabelProps{For: "example-code"}) {
+				Verification code
+			}
+			@ui.InputOtp(ui.InputOtpProps{
+				Control:    ui.Control{ID: "example-code", Name: "code", Value: o.value},
+				OnComplete: moja.Post("complete"),
+			})
+		</div>
+		<div class="flex flex-wrap gap-2">
+			@ui.Button(ui.ButtonProps{
+				Variant: "outline", Size: "sm", ID: "example-set",
+				Attrs: moja.Attrs(moja.OnClick(moja.Post("set")), templ.Attributes{"phx-value-code": "123456"}),
+			}) {
+				Fill with 123456
+			}
+			@ui.Button(ui.ButtonProps{
+				Variant: "outline", Size: "sm", ID: "example-clear",
+				Attrs: moja.Attrs(moja.OnClick(moja.Post("set")), templ.Attributes{"phx-value-code": ""}),
+			}) {
+				Clear
+			}
+		</div>
+		<p class="text-sm text-muted-foreground">
+			Value on the server:
+			<span id="example-value" class="font-medium text-foreground">{ o.value }</span>
+			<span id="example-completions" class="sr-only">{ strconv.Itoa(o.completions) }</span>
+			<span id="example-tick" class="sr-only">{ strconv.Itoa(o.count) }</span>
+		</p>
+	</div>
+}
+```
+
 ### Visanduku tofauti, imekubaliwa na imekataliwa
 
 Seva inajibu msimbo uliokamilika: tiki ukiwa sahihi, mtikisiko usipokuwa sahihi. Hapa 1234 ni sahihi.
@@ -464,6 +789,68 @@ defmodule MyAppWeb.InputOtpStates do
 end
 ```
 
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openInputOtpStates() Example { return &inputOtpStates{} }
+
+type inputOtpStates struct {
+	result string
+}
+
+func (o *inputOtpStates) handle(e *Event) {
+	if e.Name == "check" {
+		if e.get("value") == "1234" {
+			o.result = "accepted"
+		} else {
+			o.result = "refused"
+		}
+	}
+}
+
+templ (o *inputOtpStates) view() {
+	<div id="example" class="grid w-full max-w-sm gap-6">
+		<div class="grid gap-2">
+			@ui.Label(ui.LabelProps{For: "example-code"}) {
+				Verification code
+			}
+			@ui.InputOtp(ui.InputOtpProps{
+				Control:    ui.Control{ID: "example-code", Name: "code", Invalid: o.result == "refused"},
+				Length:     4,
+				Variant:    "separate",
+				Size:       "lg",
+				Animate:    true,
+				Success:    new(o.result == "accepted"),
+				OnComplete: moja.Post("check"),
+			})
+			<p id="example-result" role="alert" class="text-sm text-destructive empty:hidden">
+				if o.result == "refused" {
+					That code is not right.
+				}
+			</p>
+		</div>
+		<div class="grid gap-2">
+			@ui.Label(ui.LabelProps{For: "example-pin"}) {
+				PIN
+			}
+			@ui.InputOtp(ui.InputOtpProps{
+				Control: ui.Control{ID: "example-pin", Name: "pin", Value: "12"},
+				Length:  4,
+				Size:    "sm",
+				Mask:    true,
+			})
+		</div>
+	</div>
+}
+```
+
 ### Kulia kwenda kushoto
 
 Misimbo husomwa kushoto kwenda kulia hata kwenye ukurasa wa kulia kwenda kushoto, kwa hiyo uga wenyewe ubaki hivyo.
@@ -492,6 +879,26 @@ defmodule MyAppWeb.InputOtpRtl do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ inputOtpRtl() {
+	<div id="example" dir="rtl" lang="ar" class="flex flex-col items-center gap-2">
+		<p class="text-sm">رمز التحقق</p>
+		<div dir="ltr">
+			@ui.InputOtp(ui.InputOtpProps{
+				Control: ui.Control{ID: "example-code", Name: "code_ar"},
+				Length:  6,
+				Groups:  []int{3, 3},
+				Label:   "رمز التحقق",
+			})
+		</div>
+	</div>
+}
 ```
 
 ## Kuhusu
@@ -578,6 +985,72 @@ Kishale bandia hupepesa kupitia Web Animations API, si kwa CSS, kwa hiyo kijenzi
 | --- | --- | --- | --- |
 | `class` | `any` | `nil` | madarasa ya ziada. |
 | `rest` | `global` | `—` | sifa nyingine, huwekwa kwenye kipengele. |
+
+## Marejeo ya API (Go)
+
+### `ui.InputOtp`
+
+`InputOtp(p InputOtpProps)`
+
+InputOtp is a one-time code field drawn as a row of single-character slots.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `Control.ID` | `string` | Control.ID is the id of the input: a Label's For names it. |
+| `Control.Name` | `string` | Jina la sehemu kwenye fomu. |
+| `Control.Value` | `string` | Thamani inayoonyesha. |
+| `Control.DescribedBy` | `string` | DescribedBy holds the ids of the description and of the error. |
+| `Control.Invalid` | `bool` | Kama thamani ina kosa. |
+| `Control.Disabled` | `bool` | Kama kimezimwa. |
+| `Length` | `int` | idadi ya visanduku. |
+| `Groups` | `[]int` | visanduku kwa kila kundi, kama `[3, 3]`. Kitenganishi huchorwa kati ya makundi. Jumla ni `length`. |
+| `Pattern` | `string` | `digits` (kibodi ya namba) au `alphanumeric` (herufi na tarakimu). |
+| `Variant` | `string` | `joined` (visanduku vinavyoshiriki mistari) au `separate` (kisanduku kwa kila herufi). |
+| `Size` | `string` | visanduku vya px 36 (`default`), px 32 (`sm`) au px 40 (`lg`). |
+| `Mask` | `bool` | inachora nukta badala ya kila herufi. |
+| `Success` | `*bool` | Success shows the accepted state when true. Pass new(false) before then so the status region is present. |
+| `Animate` | `bool` | herufi zinapanda kwenye visanduku vyake, na safu inatikisika msimbo unapokataliwa. |
+| `Label` | `string` | jina linalosomwa na visoma skrini, halionyeshwi. Liache ikiwa `<.label for>` au `<.field>` tayari inaipa jina. |
+| `OnComplete` | `moja.JS` | OnComplete runs when the person fills the last slot. |
+| `Class` | `string` | huunganishwa na madarasa ya kipengele cha msingi. |
+| `Attrs` | `templ.Attributes` | Sifa za ziada za elementi, kama `hx-get`. |
+
+### `ui.InputOtpGroup`
+
+`InputOtpGroup(p PartProps)`
+
+InputOtpGroup is a row of slots.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `Class` | `string` | madarasa ya ziada, yanaunganishwa mwisho. |
+| `Attrs` | `templ.Attributes` | Sifa za ziada za elementi, kama `hx-get`. |
+
+### `ui.InputOtpSlot`
+
+`InputOtpSlot(p InputOtpSlotProps)`
+
+InputOtpSlot is one character box.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `Index` | `int` | mahali pake katika msimbo, kuanzia 0. |
+| `Char` | `string` | herufi ambayo seva huchora ndani yake. |
+| `Variant` | `string` | `joined` au `separate`. |
+| `Size` | `string` | `default`, `sm` au `lg`. |
+| `Class` | `string` | madarasa ya ziada, yanaunganishwa mwisho. |
+| `Attrs` | `templ.Attributes` | Sifa za ziada za elementi, kama `hx-get`. |
+
+### `ui.InputOtpSeparator`
+
+`InputOtpSeparator(p PartProps)`
+
+InputOtpSeparator is the dash between two groups.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `Class` | `string` | madarasa ya ziada. |
+| `Attrs` | `templ.Attributes` | Sifa za ziada za elementi, kama `hx-get`. |
 
 ## Kibodi
 

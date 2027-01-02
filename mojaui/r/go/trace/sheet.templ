@@ -1,0 +1,34 @@
+package main
+
+import (
+	"fmt"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+templ traceSheet() {
+	<div id="example">
+		@ui.Sheet(ui.SheetProps{ID: "example-sheet"}) {
+			@ui.SheetTrigger(ui.SheetTriggerProps{For: "example-sheet", Variant: "outline"}) {
+				Activity
+			}
+			@ui.SheetContent(ui.SheetContentProps{For: "example-sheet"}) {
+				@ui.SheetHeader(ui.PartProps{}) {
+					@ui.SheetTitle(ui.SheetPartProps{For: "example-sheet"}) {
+						Activity
+					}
+					@ui.SheetDescription(ui.SheetPartProps{For: "example-sheet"}) {
+						Today, newest last.
+					}
+				}
+				<div class="px-4">
+					@ui.Trace(ui.TraceProps{Label: "Activity"}) {
+						for n := 1; n <= 6; n++ {
+							@ui.TraceStep(ui.TraceStepProps{Title: fmt.Sprintf("Call %v answered", n)})
+						}
+					}
+				</div>
+			}
+		}
+	</div>
+}

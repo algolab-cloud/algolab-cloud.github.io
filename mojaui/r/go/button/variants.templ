@@ -1,0 +1,29 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ buttonVariants() {
+	<div id="example" class="flex flex-wrap items-center gap-4 p-6">
+		@ui.Button(ui.ButtonProps{Variant: "default"}) {
+			Default
+		}
+		@ui.Button(ui.ButtonProps{Variant: "secondary"}) {
+			Secondary
+		}
+		@ui.Button(ui.ButtonProps{Variant: "destructive"}) {
+			Destructive
+		}
+		@ui.Button(ui.ButtonProps{Variant: "outline"}) {
+			Outline
+		}
+		@ui.Button(ui.ButtonProps{Variant: "ghost"}) {
+			Ghost
+		}
+		@ui.Button(ui.ButtonProps{Variant: "link"}) {
+			Link
+		}
+		@ui.Button(ui.ButtonProps{Disabled: true}) {
+			Disabled
+		}
+	</div>
+}

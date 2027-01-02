@@ -91,6 +91,126 @@ defmodule MyAppWeb.ChartRadialBar do
 end
 ```
 
+```templ
+package main
+
+import (
+	"context"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+templ chartRadialBar() {
+	{{
+		names := chartChannelNames(ctx)
+		desc := "900 calls in June, by channel"
+	}}
+	@chartCard(
+		"Radial bar",
+		desc,
+		"The phone brings 35% of the calls.",
+		ui.ChartProps{
+			ID:      "example-chart",
+			Class:   "h-64",
+			Label:   desc,
+			Headers: []string{"Channel", "Calls"},
+			Rows:    chartRows(names, chartChannelValues),
+			Options: chartRadialBarOptions(ctx, names, chartChannelValues),
+		},
+	)
+}
+
+func chartRows(labels []string, cols ...[]int) [][]any {
+	rows := make([][]any, len(labels))
+	for i, label := range labels {
+		row := make([]any, 1+len(cols))
+		row[0] = label
+		for j, col := range cols {
+			if i < len(col) {
+				row[1+j] = col[i]
+			}
+		}
+		rows[i] = row
+	}
+	return rows
+}
+
+templ chartCard(title, description, footer string, props ui.ChartProps) {
+	<div id="example" class="w-full max-w-xl p-6">
+		@ui.Card(ui.CardProps{}) {
+			@ui.CardHeader(ui.PartProps{}) {
+				@ui.CardTitle(ui.CardTitleProps{}) {
+					{ title }
+				}
+				@ui.CardDescription(ui.PartProps{}) {
+					{ description }
+				}
+			}
+			@ui.CardContent(ui.PartProps{}) {
+				@ui.Chart(props)
+			}
+			if footer != "" {
+				@ui.CardFooter(ui.PartProps{Class: "text-sm"}) {
+					{ footer }
+				}
+			}
+		}
+	</div>
+}
+
+var chartChannelValues = []int{312, 268, 174, 96, 50}
+
+func chartChannelNames(ctx context.Context) []string {
+	return []string{
+		"Phone",
+		"Chat",
+		"Web chat",
+		"SMS",
+		"Other",
+	}
+}
+
+func chartRadialBarOptions(ctx context.Context, names []string, values []int) map[string]any {
+	series := make([]map[string]any, len(names))
+	for i, name := range names {
+		data := make([]any, len(names))
+		data[i] = values[i]
+		series[i] = map[string]any{
+			"name":             name,
+			"type":             "bar",
+			"stack":            "ring",
+			"coordinateSystem": "polar",
+			"roundCap":         true,
+			"barWidth":         14,
+			"data":             data,
+			"showBackground":   i == 0,
+			"backgroundStyle":  map[string]any{"color": "var(--muted)"},
+		}
+	}
+	return map[string]any{
+		"tooltip": map[string]any{"trigger": "item"},
+		"legend":  map[string]any{"bottom": 0, "itemGap": 8},
+		"angleAxis": map[string]any{
+			"type":      "value",
+			"max":       360,
+			"axisLabel": map[string]any{"show": false},
+			"splitLine": map[string]any{"show": false},
+			"axisLine":  map[string]any{"show": false},
+		},
+		"radiusAxis": map[string]any{
+			"type":      "category",
+			"data":      names,
+			"inverse":   true,
+			"axisLabel": map[string]any{"show": false},
+			"axisLine":  map[string]any{"show": false},
+			"splitLine": map[string]any{"show": false},
+		},
+		"polar":  map[string]any{"radius": []string{"22%", "78%"}, "center": []string{"50%", "43%"}},
+		"series": series,
+	}
+}
+```
+
 ## Radial dial
 
 ```elixir
@@ -162,6 +282,87 @@ defmodule MyAppWeb.ChartRadialDial do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ chartRadialDial() {
+	{{
+		opts := map[string]any{
+			"series": []map[string]any{
+				{
+					"type":       "gauge",
+					"radius":     "85%",
+					"startAngle": 220,
+					"endAngle":   -40,
+					"pointer":    map[string]any{"show": false},
+					"progress": map[string]any{
+						"show":      true,
+						"overlap":   false,
+						"roundCap":  true,
+						"width":     16,
+						"itemStyle": map[string]any{"color": "var(--chart-1)"},
+					},
+					"axisLine": map[string]any{
+						"roundCap":  true,
+						"lineStyle": map[string]any{"width": 16, "color": []any{[]any{1, "var(--muted)"}}},
+					},
+					"axisTick":  map[string]any{"show": false},
+					"splitLine": map[string]any{"show": false},
+					"axisLabel": map[string]any{"show": false},
+					"detail": map[string]any{
+						"formatter":    "{value}%",
+						"fontSize":     32,
+						"fontWeight":   600,
+						"color":        "var(--foreground)",
+						"offsetCenter": []int{0, 0},
+					},
+					"title": map[string]any{"offsetCenter": []any{0, "24%"}, "color": "var(--muted-foreground)", "fontSize": 13},
+					"data":  []map[string]any{{"value": 72, "name": "happy"}},
+				},
+			},
+		}
+	}}
+	@chartCard(
+		"Radial dial",
+		"Happy customers, June",
+		"Up from 68% in May.",
+		ui.ChartProps{
+			ID:      "example-chart",
+			Class:   "h-64",
+			Label:   "Happy customers, 72 percent",
+			Headers: []string{"Measure", "Value"},
+			Rows:    [][]any{{"Happy customers", "72%"}},
+			Options: opts,
+		},
+	)
+}
+
+templ chartCard(title, description, footer string, props ui.ChartProps) {
+	<div id="example" class="w-full max-w-xl p-6">
+		@ui.Card(ui.CardProps{}) {
+			@ui.CardHeader(ui.PartProps{}) {
+				@ui.CardTitle(ui.CardTitleProps{}) {
+					{ title }
+				}
+				@ui.CardDescription(ui.PartProps{}) {
+					{ description }
+				}
+			}
+			@ui.CardContent(ui.PartProps{}) {
+				@ui.Chart(props)
+			}
+			if footer != "" {
+				@ui.CardFooter(ui.PartProps{Class: "text-sm"}) {
+					{ footer }
+				}
+			}
+		}
+	</div>
+}
 ```
 
 ## Radial progress
@@ -236,6 +437,86 @@ defmodule MyAppWeb.ChartRadialGauge do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ chartRadialGauge() {
+	{{
+		opts := map[string]any{
+			"series": []map[string]any{
+				{
+					"type":       "gauge",
+					"radius":     "85%",
+					"startAngle": 90,
+					"endAngle":   -270,
+					"pointer":    map[string]any{"show": false},
+					"progress": map[string]any{
+						"show":      true,
+						"overlap":   false,
+						"roundCap":  true,
+						"width":     16,
+						"itemStyle": map[string]any{"color": "var(--chart-1)"},
+					},
+					"axisLine": map[string]any{
+						"roundCap":  true,
+						"lineStyle": map[string]any{"width": 16, "color": []any{[]any{1, "var(--muted)"}}},
+					},
+					"axisTick":  map[string]any{"show": false},
+					"splitLine": map[string]any{"show": false},
+					"axisLabel": map[string]any{"show": false},
+					"detail": map[string]any{
+						"formatter":    "{value}%",
+						"fontSize":     32,
+						"fontWeight":   600,
+						"color":        "var(--foreground)",
+						"offsetCenter": []int{0, 0},
+					},
+					"data": []map[string]any{{"value": 93}},
+				},
+			},
+		}
+	}}
+	@chartCard(
+		"Radial progress",
+		"Answer rate, June",
+		"52 of 754 calls were missed.",
+		ui.ChartProps{
+			ID:      "example-chart",
+			Class:   "h-64",
+			Label:   "Answer rate, 93 percent",
+			Headers: []string{"Measure", "Value"},
+			Rows:    [][]any{{"Answer rate", "93%"}},
+			Options: opts,
+		},
+	)
+}
+
+templ chartCard(title, description, footer string, props ui.ChartProps) {
+	<div id="example" class="w-full max-w-xl p-6">
+		@ui.Card(ui.CardProps{}) {
+			@ui.CardHeader(ui.PartProps{}) {
+				@ui.CardTitle(ui.CardTitleProps{}) {
+					{ title }
+				}
+				@ui.CardDescription(ui.PartProps{}) {
+					{ description }
+				}
+			}
+			@ui.CardContent(ui.PartProps{}) {
+				@ui.Chart(props)
+			}
+			if footer != "" {
+				@ui.CardFooter(ui.PartProps{Class: "text-sm"}) {
+					{ footer }
+				}
+			}
+		}
+	</div>
+}
 ```
 
 ## Radial bar with a glow
@@ -326,6 +607,125 @@ defmodule MyAppWeb.ChartRadialGlow do
     """
   end
 end
+```
+
+```templ
+package main
+
+import (
+	"context"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+templ chartRadialGlow() {
+	{{
+		names := chartChannelNames(ctx)[:3]
+		values := chartChannelValues[:3]
+		series := make([]map[string]any, len(names))
+		for i, name := range names {
+			data := make([]any, len(names))
+			data[i] = values[i]
+			series[i] = map[string]any{
+				"name":             name,
+				"type":             "bar",
+				"stack":            "ring",
+				"coordinateSystem": "polar",
+				"roundCap":         true,
+				"barWidth":         16,
+				"data":             data,
+				"showBackground":   i == 0,
+				"backgroundStyle":  map[string]any{"color": "var(--muted)"},
+			}
+		}
+		desc := "Calls in June, by channel"
+		opts := map[string]any{
+			"tooltip": map[string]any{"trigger": "item"},
+			"legend":  map[string]any{"bottom": 0, "itemGap": 8},
+			"angleAxis": map[string]any{
+				"type":      "value",
+				"max":       360,
+				"axisLabel": map[string]any{"show": false},
+				"splitLine": map[string]any{"show": false},
+				"axisLine":  map[string]any{"show": false},
+			},
+			"radiusAxis": map[string]any{
+				"type":      "category",
+				"data":      names,
+				"inverse":   true,
+				"axisLabel": map[string]any{"show": false},
+				"axisLine":  map[string]any{"show": false},
+				"splitLine": map[string]any{"show": false},
+			},
+			"polar":  map[string]any{"radius": []string{"22%", "78%"}, "center": []string{"50%", "43%"}},
+			"series": series,
+		}
+	}}
+	@chartCard(
+		"Radial bar with a glow",
+		desc,
+		"The phone leads, and chat is close behind.",
+		ui.ChartProps{
+			ID:      "example-chart",
+			Class:   "h-64",
+			Glow:    true,
+			Label:   desc,
+			Headers: []string{"Channel", "Calls"},
+			Rows:    chartRows(names, values),
+			Options: opts,
+		},
+	)
+}
+
+func chartRows(labels []string, cols ...[]int) [][]any {
+	rows := make([][]any, len(labels))
+	for i, label := range labels {
+		row := make([]any, 1+len(cols))
+		row[0] = label
+		for j, col := range cols {
+			if i < len(col) {
+				row[1+j] = col[i]
+			}
+		}
+		rows[i] = row
+	}
+	return rows
+}
+
+templ chartCard(title, description, footer string, props ui.ChartProps) {
+	<div id="example" class="w-full max-w-xl p-6">
+		@ui.Card(ui.CardProps{}) {
+			@ui.CardHeader(ui.PartProps{}) {
+				@ui.CardTitle(ui.CardTitleProps{}) {
+					{ title }
+				}
+				@ui.CardDescription(ui.PartProps{}) {
+					{ description }
+				}
+			}
+			@ui.CardContent(ui.PartProps{}) {
+				@ui.Chart(props)
+			}
+			if footer != "" {
+				@ui.CardFooter(ui.PartProps{Class: "text-sm"}) {
+					{ footer }
+				}
+			}
+		}
+	</div>
+}
+
+var chartChannelValues = []int{312, 268, 174, 96, 50}
+
+func chartChannelNames(ctx context.Context) []string {
+	return []string{
+		"Phone",
+		"Chat",
+		"Web chat",
+		"SMS",
+		"Other",
+	}
+}
 ```
 
 ## Radial bar with a gradient
@@ -420,6 +820,127 @@ defmodule MyAppWeb.ChartRadialGradient do
 end
 ```
 
+```templ
+package main
+
+import (
+	"context"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+templ chartRadialGradient() {
+	{{
+		names := chartChannelNames(ctx)
+		desc := "900 calls in June, by channel"
+	}}
+	@chartCard(
+		"Radial bar with a gradient",
+		desc,
+		"The phone brings 35% of the calls.",
+		ui.ChartProps{
+			ID:      "example-chart",
+			Class:   "h-64",
+			Fill:    "gradient",
+			Label:   desc,
+			Headers: []string{"Channel", "Calls"},
+			Rows:    chartRows(names, chartChannelValues),
+			Options: chartRadialBarOptions(ctx, names, chartChannelValues),
+		},
+	)
+}
+
+func chartRows(labels []string, cols ...[]int) [][]any {
+	rows := make([][]any, len(labels))
+	for i, label := range labels {
+		row := make([]any, 1+len(cols))
+		row[0] = label
+		for j, col := range cols {
+			if i < len(col) {
+				row[1+j] = col[i]
+			}
+		}
+		rows[i] = row
+	}
+	return rows
+}
+
+templ chartCard(title, description, footer string, props ui.ChartProps) {
+	<div id="example" class="w-full max-w-xl p-6">
+		@ui.Card(ui.CardProps{}) {
+			@ui.CardHeader(ui.PartProps{}) {
+				@ui.CardTitle(ui.CardTitleProps{}) {
+					{ title }
+				}
+				@ui.CardDescription(ui.PartProps{}) {
+					{ description }
+				}
+			}
+			@ui.CardContent(ui.PartProps{}) {
+				@ui.Chart(props)
+			}
+			if footer != "" {
+				@ui.CardFooter(ui.PartProps{Class: "text-sm"}) {
+					{ footer }
+				}
+			}
+		}
+	</div>
+}
+
+var chartChannelValues = []int{312, 268, 174, 96, 50}
+
+func chartChannelNames(ctx context.Context) []string {
+	return []string{
+		"Phone",
+		"Chat",
+		"Web chat",
+		"SMS",
+		"Other",
+	}
+}
+
+func chartRadialBarOptions(ctx context.Context, names []string, values []int) map[string]any {
+	series := make([]map[string]any, len(names))
+	for i, name := range names {
+		data := make([]any, len(names))
+		data[i] = values[i]
+		series[i] = map[string]any{
+			"name":             name,
+			"type":             "bar",
+			"stack":            "ring",
+			"coordinateSystem": "polar",
+			"roundCap":         true,
+			"barWidth":         14,
+			"data":             data,
+			"showBackground":   i == 0,
+			"backgroundStyle":  map[string]any{"color": "var(--muted)"},
+		}
+	}
+	return map[string]any{
+		"tooltip": map[string]any{"trigger": "item"},
+		"legend":  map[string]any{"bottom": 0, "itemGap": 8},
+		"angleAxis": map[string]any{
+			"type":      "value",
+			"max":       360,
+			"axisLabel": map[string]any{"show": false},
+			"splitLine": map[string]any{"show": false},
+			"axisLine":  map[string]any{"show": false},
+		},
+		"radiusAxis": map[string]any{
+			"type":      "category",
+			"data":      names,
+			"inverse":   true,
+			"axisLabel": map[string]any{"show": false},
+			"axisLine":  map[string]any{"show": false},
+			"splitLine": map[string]any{"show": false},
+		},
+		"polar":  map[string]any{"radius": []string{"22%", "78%"}, "center": []string{"50%", "43%"}},
+		"series": series,
+	}
+}
+```
+
 ## Radial bar on a grid
 
 ```elixir
@@ -511,6 +1032,123 @@ defmodule MyAppWeb.ChartRadialGrid do
 end
 ```
 
+```templ
+package main
+
+import (
+	"context"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+templ chartRadialGrid() {
+	{{
+		names := chartChannelNames(ctx)
+		series := make([]map[string]any, len(names))
+		for i, name := range names {
+			data := make([]any, len(names))
+			data[i] = chartChannelValues[i]
+			series[i] = map[string]any{
+				"name":             name,
+				"type":             "bar",
+				"stack":            "ring",
+				"coordinateSystem": "polar",
+				"roundCap":         true,
+				"barWidth":         10,
+				"data":             data,
+				"showBackground":   false,
+				"backgroundStyle":  map[string]any{"color": "var(--muted)"},
+			}
+		}
+		desc := "900 calls in June, by channel"
+		opts := map[string]any{
+			"tooltip": map[string]any{"trigger": "item"},
+			"legend":  map[string]any{"bottom": 0, "itemGap": 8},
+			"angleAxis": map[string]any{
+				"type":      "value",
+				"max":       360,
+				"axisLabel": map[string]any{"show": false},
+				"splitLine": map[string]any{"show": true},
+				"axisLine":  map[string]any{"show": false},
+			},
+			"radiusAxis": map[string]any{
+				"type":      "category",
+				"data":      names,
+				"inverse":   true,
+				"axisLabel": map[string]any{"show": false},
+				"axisLine":  map[string]any{"show": false},
+				"splitLine": map[string]any{"show": true},
+			},
+			"polar":  map[string]any{"radius": []string{"22%", "78%"}, "center": []string{"50%", "43%"}},
+			"series": series,
+		}
+	}}
+	@chartCard(
+		"Radial bar on a grid",
+		desc,
+		"The phone brings 35% of the calls.",
+		ui.ChartProps{
+			ID:      "example-chart",
+			Class:   "h-64",
+			Label:   desc,
+			Headers: []string{"Channel", "Calls"},
+			Rows:    chartRows(names, chartChannelValues),
+			Options: opts,
+		},
+	)
+}
+
+func chartRows(labels []string, cols ...[]int) [][]any {
+	rows := make([][]any, len(labels))
+	for i, label := range labels {
+		row := make([]any, 1+len(cols))
+		row[0] = label
+		for j, col := range cols {
+			if i < len(col) {
+				row[1+j] = col[i]
+			}
+		}
+		rows[i] = row
+	}
+	return rows
+}
+
+templ chartCard(title, description, footer string, props ui.ChartProps) {
+	<div id="example" class="w-full max-w-xl p-6">
+		@ui.Card(ui.CardProps{}) {
+			@ui.CardHeader(ui.PartProps{}) {
+				@ui.CardTitle(ui.CardTitleProps{}) {
+					{ title }
+				}
+				@ui.CardDescription(ui.PartProps{}) {
+					{ description }
+				}
+			}
+			@ui.CardContent(ui.PartProps{}) {
+				@ui.Chart(props)
+			}
+			if footer != "" {
+				@ui.CardFooter(ui.PartProps{Class: "text-sm"}) {
+					{ footer }
+				}
+			}
+		}
+	</div>
+}
+
+var chartChannelValues = []int{312, 268, 174, 96, 50}
+
+func chartChannelNames(ctx context.Context) []string {
+	return []string{
+		"Phone",
+		"Chat",
+		"Web chat",
+		"SMS",
+		"Other",
+	}
+}
+```
+
 ## Radial half dial
 
 ```elixir
@@ -600,6 +1238,102 @@ defmodule MyAppWeb.ChartRadialHalf do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ chartRadialHalf() {
+	{{
+		desc := "Orders sent on time, June"
+		opts := map[string]any{
+			"series": []map[string]any{
+				{
+					"type":       "gauge",
+					"radius":     "138%",
+					"center":     []string{"50%", "88%"},
+					"startAngle": 180,
+					"endAngle":   0,
+					"pointer":    map[string]any{"show": false},
+					"progress": map[string]any{
+						"show":     true,
+						"overlap":  false,
+						"roundCap": true,
+						"width":    18,
+						"itemStyle": map[string]any{
+							"color": map[string]any{
+								"type": "linear",
+								"x":    0,
+								"y":    0,
+								"x2":   1,
+								"y2":   0,
+								"colorStops": []map[string]any{
+									{"offset": 0, "color": "var(--chart-3)"},
+									{"offset": 1, "color": "var(--chart-1)"},
+								},
+							},
+						},
+					},
+					"axisLine": map[string]any{
+						"roundCap":  true,
+						"lineStyle": map[string]any{"width": 18, "color": []any{[]any{1, "var(--muted)"}}},
+					},
+					"axisTick":  map[string]any{"show": false},
+					"splitLine": map[string]any{"show": false},
+					"axisLabel": map[string]any{"show": false},
+					"detail": map[string]any{
+						"formatter":    "{value}%",
+						"fontSize":     34,
+						"fontWeight":   600,
+						"color":        "var(--foreground)",
+						"offsetCenter": []any{0, "-18%"},
+					},
+					"title": map[string]any{"offsetCenter": []any{0, "4%"}, "color": "var(--muted-foreground)", "fontSize": 13},
+					"data":  []map[string]any{{"value": 87, "name": "sent on time"}},
+				},
+			},
+		}
+	}}
+	@chartCard(
+		"Radial half dial",
+		desc,
+		"Up from 81% in May.",
+		ui.ChartProps{
+			ID:      "example-chart",
+			Class:   "h-52",
+			Reveal:  "start",
+			Label:   desc,
+			Headers: []string{"Measure", "Value"},
+			Rows:    [][]any{{"Sent on time", "87%"}},
+			Options: opts,
+		},
+	)
+}
+
+templ chartCard(title, description, footer string, props ui.ChartProps) {
+	<div id="example" class="w-full max-w-xl p-6">
+		@ui.Card(ui.CardProps{}) {
+			@ui.CardHeader(ui.PartProps{}) {
+				@ui.CardTitle(ui.CardTitleProps{}) {
+					{ title }
+				}
+				@ui.CardDescription(ui.PartProps{}) {
+					{ description }
+				}
+			}
+			@ui.CardContent(ui.PartProps{}) {
+				@ui.Chart(props)
+			}
+			if footer != "" {
+				@ui.CardFooter(ui.PartProps{Class: "text-sm"}) {
+					{ footer }
+				}
+			}
+		}
+	</div>
+}
 ```
 
 ## Radial bar with labels
@@ -699,6 +1433,129 @@ defmodule MyAppWeb.ChartRadialLabels do
 end
 ```
 
+```templ
+package main
+
+import (
+	"context"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+templ chartRadialLabels() {
+	{{
+		names := chartChannelNames(ctx)
+		series := make([]map[string]any, len(names))
+		for i, name := range names {
+			data := make([]any, len(names))
+			data[i] = chartChannelValues[i]
+			series[i] = map[string]any{
+				"name":             name,
+				"type":             "bar",
+				"stack":            "ring",
+				"coordinateSystem": "polar",
+				"roundCap":         false,
+				"barWidth":         18,
+				"data":             data,
+				"showBackground":   i == 0,
+				"backgroundStyle":  map[string]any{"color": "var(--muted)"},
+				"label": map[string]any{
+					"show":      true,
+					"position":  "start",
+					"formatter": "{a}",
+					"color":     "var(--foreground)",
+				},
+			}
+		}
+		desc := "900 calls in June, by channel"
+		opts := map[string]any{
+			"tooltip": map[string]any{"trigger": "item"},
+			"legend":  map[string]any{"show": false},
+			"angleAxis": map[string]any{
+				"type":      "value",
+				"max":       360,
+				"axisLabel": map[string]any{"show": false},
+				"splitLine": map[string]any{"show": false},
+				"axisLine":  map[string]any{"show": false},
+			},
+			"radiusAxis": map[string]any{
+				"type":      "category",
+				"data":      names,
+				"inverse":   true,
+				"axisLabel": map[string]any{"show": false},
+				"axisLine":  map[string]any{"show": false},
+				"splitLine": map[string]any{"show": false},
+			},
+			"polar":  map[string]any{"radius": []string{"22%", "92%"}},
+			"series": series,
+		}
+	}}
+	@chartCard(
+		"Radial bar with labels",
+		desc,
+		"The phone brings 35% of the calls.",
+		ui.ChartProps{
+			ID:      "example-chart",
+			Class:   "h-64",
+			Label:   desc,
+			Headers: []string{"Channel", "Calls"},
+			Rows:    chartRows(names, chartChannelValues),
+			Options: opts,
+		},
+	)
+}
+
+func chartRows(labels []string, cols ...[]int) [][]any {
+	rows := make([][]any, len(labels))
+	for i, label := range labels {
+		row := make([]any, 1+len(cols))
+		row[0] = label
+		for j, col := range cols {
+			if i < len(col) {
+				row[1+j] = col[i]
+			}
+		}
+		rows[i] = row
+	}
+	return rows
+}
+
+templ chartCard(title, description, footer string, props ui.ChartProps) {
+	<div id="example" class="w-full max-w-xl p-6">
+		@ui.Card(ui.CardProps{}) {
+			@ui.CardHeader(ui.PartProps{}) {
+				@ui.CardTitle(ui.CardTitleProps{}) {
+					{ title }
+				}
+				@ui.CardDescription(ui.PartProps{}) {
+					{ description }
+				}
+			}
+			@ui.CardContent(ui.PartProps{}) {
+				@ui.Chart(props)
+			}
+			if footer != "" {
+				@ui.CardFooter(ui.PartProps{Class: "text-sm"}) {
+					{ footer }
+				}
+			}
+		}
+	</div>
+}
+
+var chartChannelValues = []int{312, 268, 174, 96, 50}
+
+func chartChannelNames(ctx context.Context) []string {
+	return []string{
+		"Phone",
+		"Chat",
+		"Web chat",
+		"SMS",
+		"Other",
+	}
+}
+```
+
 ## Stacked half circle
 
 ```elixir
@@ -778,4 +1635,88 @@ defmodule MyAppWeb.ChartRadialStacked do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ chartRadialStacked() {
+	{{
+		staff := 354
+		assistant := 348
+		desc := "Answered calls, by staff and by the assistant"
+		opts := map[string]any{
+			"tooltip": map[string]any{"trigger": "item"},
+			"legend":  map[string]any{"bottom": 0, "itemGap": 8},
+			"angleAxis": map[string]any{
+				"type":       "value",
+				"max":        staff + assistant,
+				"startAngle": 180,
+				"endAngle":   0,
+				"show":       false,
+			},
+			"radiusAxis": map[string]any{"type": "category", "data": []string{"Jun"}, "show": false},
+			"polar":      map[string]any{"radius": []string{"85%", "125%"}, "center": []string{"50%", "72%"}},
+			"series": []map[string]any{
+				{
+					"name":             "Staff",
+					"type":             "bar",
+					"stack":            "calls",
+					"coordinateSystem": "polar",
+					"data":             []int{staff},
+					"itemStyle":        map[string]any{"borderColor": "var(--card)", "borderWidth": 2, "borderRadius": 6},
+				},
+				{
+					"name":             "Assistant",
+					"type":             "bar",
+					"stack":            "calls",
+					"coordinateSystem": "polar",
+					"data":             []int{assistant},
+					"itemStyle":        map[string]any{"borderColor": "var(--card)", "borderWidth": 2, "borderRadius": 6},
+				},
+			},
+		}
+	}}
+	@chartCard(
+		"Stacked half circle",
+		desc,
+		"The assistant took half of the calls in June.",
+		ui.ChartProps{
+			ID:      "example-chart",
+			Class:   "h-64",
+			Label:   desc,
+			Headers: []string{"Answered by", "Calls"},
+			Rows: [][]any{
+				{"Staff", staff},
+				{"Assistant", assistant},
+			},
+			Options: opts,
+		},
+	)
+}
+
+templ chartCard(title, description, footer string, props ui.ChartProps) {
+	<div id="example" class="w-full max-w-xl p-6">
+		@ui.Card(ui.CardProps{}) {
+			@ui.CardHeader(ui.PartProps{}) {
+				@ui.CardTitle(ui.CardTitleProps{}) {
+					{ title }
+				}
+				@ui.CardDescription(ui.PartProps{}) {
+					{ description }
+				}
+			}
+			@ui.CardContent(ui.PartProps{}) {
+				@ui.Chart(props)
+			}
+			if footer != "" {
+				@ui.CardFooter(ui.PartProps{Class: "text-sm"}) {
+					{ footer }
+				}
+			}
+		}
+	</div>
+}
 ```

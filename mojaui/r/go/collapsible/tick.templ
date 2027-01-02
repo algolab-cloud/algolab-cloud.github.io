@@ -1,0 +1,43 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"fmt"
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openCollapsibleTick() Example { return &collapsibleTick{} }
+
+type collapsibleTick struct{ count int }
+
+func (c *collapsibleTick) tick(n int) { c.count = n }
+
+templ (c *collapsibleTick) view() {
+	<div id="example" class="p-6" data-tick={ strconv.Itoa(c.count) }>
+		@ui.Collapsible(ui.CollapsibleProps{
+			ID:    "collapsible-tick",
+			Class: "flex w-full max-w-sm flex-col gap-2",
+		}) {
+			@ui.CollapsibleTrigger(ui.CollapsibleTriggerProps{
+				Label: "Toggle details",
+				Class: collapsibleBtn("outline", "icon", "self-start"),
+				Attrs: templ.Attributes{"id": "collapsible-tick-trigger"},
+			}) {
+				@ui.Icon(ui.IconProps{Name: "chevrons-up-down"})
+			}
+			@ui.CollapsibleContent(ui.PartProps{Class: "rounded-md border px-4 py-3 text-sm"}) {
+				<p id="collapsible-tick-count">
+					{ fmt.Sprintf("Server updates: %v", c.count) }
+				</p>
+			}
+		}
+	</div>
+}
+
+func collapsibleBtn(variant, size, extra string) string {
+	cls, _ := ui.ButtonClasses(variant, size)
+	return cls + " " + extra
+}

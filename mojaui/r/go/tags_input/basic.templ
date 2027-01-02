@@ -1,0 +1,27 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ tagsInputBasic() {
+	<div id="example" class="grid w-full max-w-sm gap-6">
+		<div class="grid gap-2">
+			@ui.Label(ui.LabelProps{For: "example-topics"}) {
+				Topics
+			}
+			@ui.TagsInput(ui.TagsInputProps{
+				Control: ui.Control{ID: "example-topics", Name: "topics"},
+				Values:  []string{"Water", "Roads"},
+				Attrs:   templ.Attributes{"placeholder": "Add a topic"},
+			})
+		</div>
+		<div class="grid gap-2">
+			@ui.Label(ui.LabelProps{For: "example-off"}) {
+				Disabled
+			}
+			@ui.TagsInput(ui.TagsInputProps{
+				Control: ui.Control{ID: "example-off", Name: "off", Disabled: true},
+				Values:  []string{"Schools"},
+			})
+		</div>
+	</div>
+}

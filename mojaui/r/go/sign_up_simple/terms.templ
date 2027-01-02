@@ -1,0 +1,100 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"context"
+	"fmt"
+	"net/url"
+	"unicode/utf8"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openSignUpSimpleTerms() Example { return &signUpSimpleTerms{} }
+
+type signUpSimpleTerms struct {
+	name      string
+	email     string
+	password  string
+	terms     bool
+	form      url.Values
+	submitted bool
+	done      bool
+}
+
+func (s *signUpSimpleTerms) fieldErrors(ctx context.Context) (pwErr, termsErr []string) {
+	if (s.submitted || moja.Used(s.form, "terms_account[password]")) && utf8.RuneCountInString(s.password) < 8 {
+		pwErr = []string{fmt.Sprintf("should be at least %v character(s)", 8)}
+	}
+	if (s.submitted || moja.Used(s.form, "terms_account[terms]")) && !s.terms {
+		termsErr = []string{"Tick this box to go on."}
+	}
+	return pwErr, termsErr
+}
+
+func (s *signUpSimpleTerms) handle(e *Event) {
+	s.form = e.Form
+	s.name = e.get("terms_account[name]")
+	s.email = e.get("terms_account[email]")
+	s.password = e.get("terms_account[password]")
+	s.terms = e.get("terms_account[terms]") == "true"
+	if e.Name == "create" {
+		s.submitted = true
+		s.done = utf8.RuneCountInString(s.password) >= 8 && s.terms
+	} else {
+		s.done = false
+	}
+}
+
+templ (s *signUpSimpleTerms) view() {
+	{{ pwErr, termsErr := s.fieldErrors(ctx) }}
+	<div id="example" class="w-full">
+		@ui.SignUpSimple(ui.SignUpSimpleProps{
+			ID:           "example-block",
+			FormName:     "terms_account",
+			Name:         ui.SignInSimpleField{Value: s.name},
+			Email:        ui.SignInSimpleField{Value: s.email},
+			Password:     ui.SignInSimpleField{Value: s.password, Errors: pwErr},
+			TermsField:   ui.SignInSimpleField{Errors: termsErr},
+			TermsChecked: s.terms,
+			OnChange:     moja.Post("check"),
+			OnSubmit:     moja.Post("create"),
+			PasswordHint: "At least 8 characters.",
+			Terms:        "I accept the terms of use",
+			TermsHref:    "#terms",
+			Logo:         signUpSimpleLogo(),
+			Providers:    signUpSimpleTermsProviders(),
+			Footer:       signUpSimpleTermsFooter(),
+		})
+		if s.done {
+			<p id="example-done" role="status" class="mt-4 text-center text-sm font-medium">
+				That is where the host makes the account.
+			</p>
+		}
+	</div>
+}
+
+templ signUpSimpleTermsProviders() {
+	@ui.Button(ui.ButtonProps{Variant: "outline", Class: "max-sm:h-10"}) {
+		@ui.Icon(ui.IconProps{Name: "mail"})
+		Email me a sign-up link
+	}
+}
+
+templ signUpSimpleTermsFooter() {
+	Already have an account?
+	<a
+		href="#sign-in"
+		class="rounded-md font-medium text-link underline-offset-4 hover:underline"
+	>
+		Sign in
+	</a>
+}
+
+templ signUpSimpleLogo() {
+	<span class="flex size-9 items-center justify-center rounded-md bg-primary text-primary-foreground">
+		@ui.Icon(ui.IconProps{Name: "check"})
+	</span>
+}

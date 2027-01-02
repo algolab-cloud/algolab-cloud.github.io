@@ -1,0 +1,45 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ fieldDescription() {
+	{{
+		username := ui.FieldProps{
+			ID:          "example-username",
+			Label:       "Username",
+			Description: "This is your public name. You can change it later.",
+		}
+		city := ui.FieldProps{
+			ID:          "example-city",
+			Orientation: "horizontal",
+			Label:       "City",
+			Description: "Where you live.",
+		}
+		locked := ui.FieldProps{
+			ID:          "example-locked",
+			Disabled:    true,
+			Label:       "Account number",
+			Description: "A disabled field dims its label.",
+		}
+		lockedControl := locked.Control()
+		lockedControl.Value = "0042-1187"
+	}}
+	<div id="example" class="grid w-full max-w-sm gap-8">
+		@ui.Field(username) {
+			@ui.Input(ui.InputProps{
+				Control: username.Control(),
+				Attrs:   templ.Attributes{"placeholder": "amina"},
+			})
+		}
+		@ui.Field(city) {
+			@ui.Input(ui.InputProps{
+				Control: city.Control(),
+				Class:   "w-40",
+				Attrs:   templ.Attributes{"placeholder": "Dodoma"},
+			})
+		}
+		@ui.Field(locked) {
+			@ui.Input(ui.InputProps{Control: lockedControl})
+		}
+	</div>
+}

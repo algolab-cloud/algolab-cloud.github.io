@@ -1,0 +1,68 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"context"
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openScrollSpyBasic() Example { return &scrollSpyBasic{} }
+
+type scrollSpyBasic struct{ count int }
+
+func (s *scrollSpyBasic) tick(n int) { s.count = n }
+
+templ (s *scrollSpyBasic) view() {
+	{{ sections := scrollSpySections(ctx, "lease") }}
+	<div id="example" data-tick={ strconv.Itoa(s.count) } class="grid w-full max-w-2xl gap-6 sm:grid-cols-[10rem_1fr]">
+		@ui.ScrollSpy(ui.ScrollSpyProps{
+			ID:     "lease-spy",
+			Title:  "House rules",
+			Items:  scrollSpyItems(sections),
+			Root:   "#lease-text",
+			Offset: new(24),
+		})
+		<div
+			id="lease-text"
+			tabindex="0"
+			role="region"
+			aria-label="House rules"
+			class="h-72 overflow-y-auto rounded-lg border px-5"
+		>
+			for _, sec := range sections {
+				<section id={ sec.id } class="grid gap-2 py-5">
+					<h3 class="font-medium">{ sec.label }</h3>
+					<p class="text-sm text-muted-foreground">{ sec.text }</p>
+					if sec.id == "lease-rent" || sec.id == "lease-deposit" {
+						<div class="h-40 rounded-md bg-muted"></div>
+					}
+				</section>
+			}
+		</div>
+	</div>
+}
+
+type scrollSpySection struct {
+	id, label, text string
+}
+
+func scrollSpySections(ctx context.Context, prefix string) []scrollSpySection {
+	return []scrollSpySection{
+		{prefix + "-rent", "Rent", "The rent is paid before the fifth of the month, by phone or at the office."},
+		{prefix + "-deposit", "Deposit", "The deposit is one month's rent. It comes back when the keys do."},
+		{prefix + "-repairs", "Repairs", "Tell us what is broken. Water and power come first, the same day."},
+		{prefix + "-guests", "Guests", "Guests are welcome. Tell the guard who stays the night."},
+		{prefix + "-leaving", "Leaving", "Give notice a month before, and we look at the rooms together."},
+	}
+}
+
+func scrollSpyItems(sections []scrollSpySection) []ui.ScrollSpyItem {
+	items := make([]ui.ScrollSpyItem, len(sections))
+	for i, s := range sections {
+		items[i] = ui.ScrollSpyItem{Label: s.label, ID: s.id}
+	}
+	return items
+}

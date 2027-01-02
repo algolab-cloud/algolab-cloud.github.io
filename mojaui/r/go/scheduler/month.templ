@@ -1,0 +1,120 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"context"
+	"fmt"
+	"time"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openSchedulerMonth() Example { return newSchedulerMonth() }
+
+func newSchedulerMonth() *schedulerMonth {
+	hire := func(value, label, category, car string, from, to int) ui.SchedulerEvent {
+		return ui.SchedulerEvent{
+			Value:    value,
+			Label:    label,
+			Category: category,
+			Resource: car,
+			Start:    schedDate(2026, 12, from),
+			End:      schedDate(2026, 12, to),
+			AllDay:   true,
+		}
+	}
+	return &schedulerMonth{
+		date: schedDate(2026, 12, 29),
+		mode: "month",
+		hires: []ui.SchedulerEvent{
+			hire("a", "Asha K.", "out", "s1", 1, 5),
+			hire("b", "Neema J.", "out", "s1", 8, 15),
+			hire("c", "Juma R.", "booked", "s1", 21, 30),
+			hire("d", "Rehema S.", "out", "s2", 3, 12),
+			hire("e", "Baraka M.", "booked", "s2", 18, 24),
+			hire("f", "Amina S.", "out", "s3", 2, 8),
+			hire("g", "Daudi P.", "booked", "s3", 19, 28),
+			hire("h", "Eshe O.", "out", "v1", 5, 19),
+			hire("i", "Goma H.", "booked", "v1", 22, 27),
+			hire("j", "Hadija R.", "out", "v2", 9, 11),
+			hire("k", "Faraji M.", "booked", "v2", 15, 29),
+		},
+	}
+}
+
+func schedDate(y, m, d int) time.Time {
+	return time.Date(y, time.Month(m), d, 0, 0, 0, 0, time.UTC)
+}
+
+func schedAt(y, m, d, hh, mm int) time.Time {
+	return time.Date(y, time.Month(m), d, hh, mm, 0, 0, time.UTC)
+}
+
+func schedParseDate(s string, fallback time.Time) time.Time {
+	if t, err := time.Parse("2006-01-02", s); err == nil {
+		return t
+	}
+	return fallback
+}
+
+type schedulerMonth struct {
+	date  time.Time
+	mode  string
+	hires []ui.SchedulerEvent
+}
+
+func schedulerMonthCars(ctx context.Context) []ui.SchedulerResource {
+	small := "Small cars"
+	vans := "Vans"
+	return []ui.SchedulerResource{
+		{Value: "s1", Label: fmt.Sprintf("Small %v", 1), Group: small},
+		{Value: "s2", Label: fmt.Sprintf("Small %v", 2), Group: small},
+		{
+			Value: "s3", Label: fmt.Sprintf("Small %v", 3), Group: small,
+			Off: []ui.SchedulerOff{{Start: schedDate(2026, 12, 10), End: schedDate(2026, 12, 16), AllDay: true, Label: "Repair"}},
+		},
+		{Value: "v1", Label: fmt.Sprintf("Van %v", 1), Group: vans},
+		{Value: "v2", Label: fmt.Sprintf("Van %v", 2), Group: vans},
+	}
+}
+
+func (m *schedulerMonth) handle(e *Event) {
+	switch e.Name {
+	case "show":
+		m.date = schedParseDate(e.get("date"), m.date)
+		if v := e.get("view"); v != "" {
+			m.mode = v
+		}
+	case "move":
+		if ui.SchedulerFree(m.hires, schedulerMonthCars(e.ctx), e.Form) {
+			m.hires = ui.SchedulerMove(m.hires, e.Form)
+		}
+	}
+}
+
+templ (m *schedulerMonth) view() {
+	<div id="example" class="w-full p-4">
+		@ui.Scheduler(ui.SchedulerProps{
+			ID:        "example-board",
+			Label:     "Hired cars",
+			NameLabel: "Car",
+			Resources: schedulerMonthCars(ctx),
+			Events:    m.hires,
+			Categories: []ui.SchedulerCategory{
+				{Value: "out", Label: "Hired out", Tone: "chart-2"},
+				{Value: "booked", Label: "Booked", Tone: "chart-1"},
+			},
+			Date:       m.date,
+			View:       m.mode,
+			Views:      []string{"weeks", "month"},
+			Now:        schedAt(2026, 12, 17, 9, 0),
+			Size:       "sm",
+			NameWidth:  "9rem",
+			Refuse:     []string{"overlap", "off"},
+			OnNavigate: moja.Post("show"),
+			OnMove:     moja.Post("move"),
+		})
+	</div>
+}

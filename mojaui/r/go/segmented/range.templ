@@ -1,0 +1,38 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openSegmentedRange() Example { return &segmentedRange{rangeVal: "14"} }
+
+type segmentedRange struct{ rangeVal string }
+
+func (s *segmentedRange) handle(e *Event) {
+	if e.Name == "range" {
+		s.rangeVal = e.get("value")
+	}
+}
+
+templ (s *segmentedRange) view() {
+	<div id="example" class="flex flex-wrap items-center gap-4 p-6">
+		@ui.RangeButtons(ui.RangeButtonsProps{
+			ID:       "range-buttons",
+			Label:    "Range",
+			Value:    s.rangeVal,
+			OnChange: moja.Post("range"),
+			Items: []ui.SegmentedItem{
+				{Value: "7", Label: "7D"},
+				{Value: "14", Label: "14D"},
+				{Value: "30", Label: "30D"},
+			},
+		})
+		@ui.LiveDot(ui.LiveDotProps{ID: "live-text", Class: "text-sm"}) {
+			Live
+		}
+		@ui.LiveDot(ui.LiveDotProps{ID: "live-bare"})
+	</div>
+}

@@ -1,0 +1,63 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"strconv"
+	"time"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openDatePickerLinked() Example { return &datePickerLinked{from: "2026-10-05", to: "2026-10-25"} }
+
+type datePickerLinked struct {
+	from, to string
+	count    int
+}
+
+func (d *datePickerLinked) tick(n int) { d.count = n }
+
+func (d *datePickerLinked) handle(e *Event) {
+	switch e.Name {
+	case "range":
+		d.from = datePickerValidISO(e.get("start"))
+		d.to = datePickerValidISO(e.get("end"))
+	case "move":
+		d.from = "2026-10-20"
+	}
+}
+
+templ (d *datePickerLinked) view() {
+	<div id="example" class="flex flex-col items-start gap-4 p-6">
+		<form id="linked-form" { moja.On("change", moja.Post("range"))... } class="flex flex-wrap gap-2">
+			@ui.DatePicker(ui.DatePickerProps{
+				Control: ui.Control{ID: "linked-start", Name: "start", Value: d.from},
+				Max:     d.to,
+				Label:   "From",
+				Class:   "w-[240px]",
+			})
+			@ui.DatePicker(ui.DatePickerProps{
+				Control: ui.Control{ID: "linked-end", Name: "end", Value: d.to},
+				Min:     d.from,
+				Label:   "To",
+				Class:   "w-[240px]",
+			})
+		</form>
+		@ui.Button(ui.ButtonProps{
+			Variant: "outline", Size: "sm", ID: "linked-move",
+			Attrs: moja.OnClick(moja.Post("move")),
+		}) {
+			Start on October 20
+		}
+		<p id="linked-state" data-tick={ strconv.Itoa(d.count) } class="text-sm text-muted-foreground">{ d.from } { d.to }</p>
+	</div>
+}
+
+func datePickerValidISO(s string) string {
+	if _, err := time.Parse("2006-01-02", s); err == nil && len(s) == 10 {
+		return s
+	}
+	return ""
+}

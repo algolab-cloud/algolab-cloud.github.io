@@ -1,0 +1,16 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ toggleDisabled() {
+	<div id="example" class="flex items-center gap-2 p-6">
+		@ui.Toggle(ui.ToggleProps{ID: "toggle-disabled", Disabled: true}) {
+			@ui.Icon(ui.IconProps{Name: "underline"})
+			Underline
+		}
+		@ui.Toggle(ui.ToggleProps{ID: "toggle-disabled-pressed", Variant: "outline", Disabled: true, Pressed: true}) {
+			@ui.Icon(ui.IconProps{Name: "underline"})
+			Underline
+		}
+	</div>
+}

@@ -1,0 +1,26 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ emptyRTL() {
+	<div id="example" dir="rtl" class="w-full max-w-xl p-6">
+		@ui.Empty(ui.EmptyProps{}) {
+			@ui.EmptyHeader(ui.PartProps{}) {
+				@ui.EmptyMedia(ui.EmptyMediaProps{Variant: "icon"}) {
+					@ui.Icon(ui.IconProps{Name: "inbox", Class: "size-6"})
+				}
+				@ui.EmptyTitle(ui.PartProps{}) {
+					No messages
+				}
+				@ui.EmptyDescription(ui.PartProps{}) {
+					New messages show here.
+				}
+			}
+			@ui.EmptyContent(ui.PartProps{}) {
+				@ui.Button(ui.ButtonProps{Size: "sm"}) {
+					Write a message
+				}
+			}
+		}
+	</div>
+}

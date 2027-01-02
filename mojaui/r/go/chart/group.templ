@@ -1,0 +1,121 @@
+package main
+
+import (
+	"context"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+templ chartGroup() {
+	{{
+		months := chartMonths(ctx, 6)
+		charts := []struct {
+			key, name, color string
+			values           []int
+		}{
+			{"calls", "Calls", "var(--chart-1)", chartAnswered6},
+			{"visitors", "Visitors", "var(--chart-3)", chartVisitors6},
+		}
+	}}
+	<div id="example" class="w-full max-w-xl p-6">
+		@ui.Card(ui.CardProps{}) {
+			@ui.CardHeader(ui.PartProps{}) {
+				@ui.CardTitle(ui.CardTitleProps{}) {
+					Two charts, one pointer
+				}
+				@ui.CardDescription(ui.PartProps{}) {
+					Calls and visitors, January to June
+				}
+			}
+			@ui.CardContent(ui.PartProps{Class: "flex flex-col gap-4"}) {
+				for _, ch := range charts {
+					<div class="grid gap-1">
+						<p class="text-sm font-medium">{ ch.name }</p>
+						@ui.Chart(ui.ChartProps{
+							ID:      "example-" + ch.key,
+							Class:   "h-32",
+							Group:   "example-group",
+							Fill:    "gradient",
+							Label:   ch.name,
+							Headers: []string{"Month", ch.name},
+							Rows:    chartRows(months, ch.values),
+							Options: chartGroupOptions(ch.name, ch.color, months, ch.values),
+						})
+					</div>
+				}
+			}
+			@ui.CardFooter(ui.PartProps{Class: "text-sm"}) {
+				Point at a month in one: the other shows the same month.
+			}
+		}
+	</div>
+}
+
+var (
+	chartAnswered6   = []int{420, 510, 468, 590, 640, 702}
+	chartAnswered8   = []int{420, 510, 468, 590, 640, 702, 731, 690}
+	chartMissed6     = []int{96, 142, 118, 71, 88, 52}
+	chartMissedHigh6 = []int{196, 242, 218, 171, 158, 122}
+	chartStaff6      = []int{290, 345, 258, 350, 335, 354}
+	chartAssistant6  = []int{130, 165, 210, 240, 305, 348}
+	chartPartners6   = []int{84, 72, 96, 118, 104, 131}
+	chartVisitors6   = []int{1240, 1810, 1530, 2260, 2410, 2950}
+	chartBarDayCalls = []int{12, 18, 9, 22, 27}
+)
+
+func chartMonths(ctx context.Context, n int) []string {
+	all := []string{
+		"Jan",
+		"Feb",
+		"Mar",
+		"Apr",
+		"May",
+		"Jun",
+		"Jul",
+		"Aug",
+		"Sep",
+		"Oct",
+		"Nov",
+		"Dec",
+	}
+	if n > len(all) {
+		n = len(all)
+	}
+	return all[:n]
+}
+
+func chartRows(labels []string, cols ...[]int) [][]any {
+	rows := make([][]any, len(labels))
+	for i, label := range labels {
+		row := make([]any, 1+len(cols))
+		row[0] = label
+		for j, col := range cols {
+			if i < len(col) {
+				row[1+j] = col[i]
+			}
+		}
+		rows[i] = row
+	}
+	return rows
+}
+
+func chartGroupOptions(name, color string, months []string, values []int) map[string]any {
+	return map[string]any{
+		"tooltip": map[string]any{"trigger": "axis"},
+		"grid":    map[string]any{"left": 16, "right": 16, "top": 8, "bottom": 6},
+		"xAxis":   map[string]any{"type": "category", "data": months, "boundaryGap": false, "axisLine": map[string]any{"show": false}},
+		"yAxis":   map[string]any{"type": "value", "splitNumber": 2, "axisLabel": map[string]any{"show": false}},
+		"series": []map[string]any{
+			{
+				"name":      name,
+				"type":      "line",
+				"data":      values,
+				"color":     color,
+				"smooth":    true,
+				"symbol":    "none",
+				"lineStyle": map[string]any{"width": 2},
+				"areaStyle": map[string]any{},
+			},
+		},
+	}
+}

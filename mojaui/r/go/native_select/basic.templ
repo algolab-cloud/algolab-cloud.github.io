@@ -1,0 +1,42 @@
+package main
+
+import (
+	"context"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+templ nativeSelectBasic() {
+	{{ fruits := nativeSelectFruits(ctx) }}
+	<div id="example" class="grid w-full max-w-sm gap-6">
+		<div class="grid gap-2">
+			@ui.Label(ui.LabelProps{For: "example-fruit"}) {
+				Fruit
+			}
+			@ui.NativeSelect(ui.NativeSelectProps{
+				Control: ui.Control{ID: "example-fruit", Name: "fruit"},
+				Options: fruits,
+				Prompt:  "Choose a fruit",
+			})
+		</div>
+		<div class="grid gap-2">
+			@ui.Label(ui.LabelProps{For: "example-small"}) {
+				Small
+			}
+			@ui.NativeSelect(ui.NativeSelectProps{
+				Control: ui.Control{ID: "example-small", Name: "small", Value: "banana"},
+				Size:    "sm",
+				Options: fruits,
+			})
+		</div>
+	</div>
+}
+
+func nativeSelectFruits(ctx context.Context) []ui.SelectOption {
+	return []ui.SelectOption{
+		{Label: "Apple", Value: "apple"},
+		{Label: "Banana", Value: "banana"},
+		{Label: "Mango", Value: "mango"},
+		{Label: "Orange", Value: "orange"},
+	}
+}

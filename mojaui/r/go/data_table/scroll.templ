@@ -1,0 +1,106 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"strconv"
+	"strings"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openDataTableScroll() Example {
+	return &dataTableScroll{
+		table: moja.NewTableQuery(moja.TableQueryOptions{SortKeys: []string{"name"}}),
+	}
+}
+
+type dataTableScroll struct {
+	table moja.TableQuery
+}
+
+func (s *dataTableScroll) handle(e *Event) {
+	if e.Name == "sort" {
+		s.table = s.table.Sort(e.Form)
+	}
+}
+
+templ (s *dataTableScroll) view() {
+	{{
+		months := []string{
+			"January", "February", "March",
+			"April", "May", "June",
+		}
+		cols := make([]ui.DataTableCol[dataTableBranch], 0, 7)
+		cols = append(cols, ui.DataTableCol[dataTableBranch]{
+			Label:   "Branch",
+			SortKey: "name",
+			Field:   func(b dataTableBranch) any { return b.name },
+			Class:   "font-medium",
+			Pinned:  true,
+			Cell:    func(b dataTableBranch) templ.Component { return dataTableText(b.name) },
+		})
+		for idx, month := range months {
+			mIdx := idx
+			cols = append(cols, ui.DataTableCol[dataTableBranch]{
+				Label: month,
+				Align: "end",
+				Cell:  func(b dataTableBranch) templ.Component { return dataTableText(dataTableMoney(b.income[mIdx])) },
+			})
+		}
+		q := s.table
+	}}
+	<div id="example" class="w-full max-w-xl p-6">
+		@ui.DataTable(ui.DataTableProps[dataTableBranch]{
+			ID:          "branches",
+			ScrollClass: "max-h-72",
+			Label:       "Income by branch",
+			Rows:        dataTableBranches(),
+			Query:       &q,
+			RowKey:      func(b dataTableBranch) string { return strconv.Itoa(b.id) },
+			OnSort:      moja.Post("sort"),
+			Columns:     cols,
+		})
+	</div>
+}
+
+func dataTableGroupedInt(n int) string {
+	s := strconv.Itoa(n)
+	from := 0
+	if strings.HasPrefix(s, "-") {
+		from = 1
+	}
+	for at := len(s) - 3; at > from; at -= 3 {
+		s = s[:at] + "," + s[at:]
+	}
+	return s
+}
+
+func dataTableMoney(amount int) string {
+	return "TZS " + dataTableGroupedInt(amount)
+}
+
+templ dataTableText(s string) {
+	{ s }
+}
+
+type dataTableBranch struct {
+	id     int
+	name   string
+	income [6]int
+}
+
+func dataTableBranches() []dataTableBranch {
+	names := []string{"Arusha", "Dodoma", "Iringa", "Kigoma", "Mbeya", "Morogoro", "Moshi", "Mtwara", "Mwanza", "Songea", "Tabora", "Tanga"}
+	out := make([]dataTableBranch, len(names))
+	for i, name := range names {
+		n := i + 1
+		var inc [6]int
+		for m := 0; m < 6; m++ {
+			inc[m] = 100_000*n + 35_000*(m+1)
+		}
+		out[i] = dataTableBranch{id: n, name: name, income: inc}
+	}
+	return out
+}

@@ -1,0 +1,23 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ switchBasic() {
+	<div id="example" class="flex w-full max-w-sm items-center gap-6">
+		@ui.Switch(ui.SwitchProps{
+			Control: ui.Control{ID: "example-off", Name: "off"},
+			Attrs:   templ.Attributes{"aria-label": "Airplane mode"},
+		})
+		@ui.Switch(ui.SwitchProps{
+			Control: ui.Control{ID: "example-on", Name: "on"},
+			Checked: true,
+			Attrs:   templ.Attributes{"aria-label": "Wi-Fi"},
+		})
+		@ui.Switch(ui.SwitchProps{
+			Control: ui.Control{ID: "example-small", Name: "small"},
+			Size:    "sm",
+			Checked: true,
+			Attrs:   templ.Attributes{"aria-label": "Bluetooth"},
+		})
+	</div>
+}

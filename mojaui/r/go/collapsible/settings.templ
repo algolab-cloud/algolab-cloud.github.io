@@ -1,0 +1,41 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ collapsibleSettings() {
+	{{
+		ring := ui.FieldProps{ID: "collapsible-settings-ring", Name: "ring", Label: "Ring for (seconds)"}
+		retry := ui.FieldProps{ID: "collapsible-settings-retry", Name: "retry", Label: "Retry after (minutes)"}
+		limit := ui.FieldProps{ID: "collapsible-settings-limit", Name: "limit", Label: "Calls at once"}
+	}}
+	<div id="example" class="w-full max-w-sm p-6">
+		@ui.Card(ui.CardProps{}) {
+			@ui.CardHeader(ui.PartProps{}) {
+				@ui.CardTitle(ui.CardTitleProps{}) {
+					Call settings
+				}
+			}
+			@ui.CardContent(ui.PartProps{Class: "grid gap-4"}) {
+				@ui.Field(ring) {
+					@ui.Input(ui.InputProps{Control: ui.Control{ID: ring.ID, Name: ring.Name, Value: "20"}, Type: "number"})
+				}
+				@ui.Collapsible(ui.CollapsibleProps{ID: "collapsible-settings", Class: "group grid gap-4"}) {
+					@ui.CollapsibleTrigger(ui.CollapsibleTriggerProps{
+						Class: "flex w-full items-center justify-between rounded-md text-sm font-medium",
+					}) {
+						Advanced
+						@ui.Icon(ui.IconProps{Name: "chevrons-up-down"})
+					}
+					@ui.CollapsibleContent(ui.PartProps{Class: "grid gap-4"}) {
+						@ui.Field(retry) {
+							@ui.Input(ui.InputProps{Control: ui.Control{ID: retry.ID, Name: retry.Name, Value: "5"}, Type: "number"})
+						}
+						@ui.Field(limit) {
+							@ui.Input(ui.InputProps{Control: ui.Control{ID: limit.ID, Name: limit.Name, Value: "3"}, Type: "number"})
+						}
+					}
+				}
+			}
+		}
+	</div>
+}

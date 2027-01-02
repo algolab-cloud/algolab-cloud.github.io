@@ -1,0 +1,37 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ inputGroupText() {
+	<div id="example" class="grid w-full max-w-sm gap-4">
+		@ui.InputGroup(ui.InputGroupProps{}) {
+			@ui.InputGroupAddon(ui.InputGroupAddonProps{}) {
+				@ui.InputGroupText(ui.PartProps{}) {
+					TZS
+				}
+			}
+			@ui.InputGroupInput(ui.InputGroupInputProps{
+				Control: ui.Control{Name: "price"},
+				Attrs: templ.Attributes{
+					"inputmode":   "numeric",
+					"aria-label":  "Price in shillings",
+					"placeholder": "0",
+				},
+			})
+		}
+		@ui.InputGroup(ui.InputGroupProps{}) {
+			@ui.InputGroupInput(ui.InputGroupInputProps{
+				Control: ui.Control{Name: "address"},
+				Attrs: templ.Attributes{
+					"aria-label":  "Page address",
+					"placeholder": "your-shop",
+				},
+			})
+			@ui.InputGroupAddon(ui.InputGroupAddonProps{Align: "inline-end"}) {
+				@ui.InputGroupText(ui.PartProps{}) {
+					.example.com
+				}
+			}
+		}
+	</div>
+}

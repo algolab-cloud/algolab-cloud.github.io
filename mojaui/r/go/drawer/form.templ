@@ -1,0 +1,115 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"context"
+	"fmt"
+	"net/url"
+	"strings"
+	"unicode/utf8"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openDrawerForm() Example { return &drawerForm{} }
+
+type drawerForm struct {
+	open        bool
+	name, email string
+	saved       string
+	form        url.Values
+	count       int
+}
+
+func (d *drawerForm) tick(n int) { d.count = n }
+
+func (d *drawerForm) handle(e *Event) {
+	switch e.Name {
+	case "open-change":
+		d.open = e.get("open") == "true"
+	case "validate":
+		d.name, d.email, d.form = e.get("profile[name]"), e.get("profile[email]"), e.Form
+	case "save":
+		d.name, d.email, d.form = e.get("profile[name]"), e.get("profile[email]"), e.Form
+		if len(d.errors(e.ctx, true)) == 0 {
+			d.open, d.saved, d.form = false, d.name, nil
+		}
+	}
+}
+
+func (d *drawerForm) errors(ctx context.Context, force bool) map[string][]string {
+	errs := map[string][]string{}
+	name, email := strings.TrimSpace(d.name), strings.TrimSpace(d.email)
+	if (force || moja.Used(d.form, "profile[name]")) && utf8.RuneCountInString(name) < 2 {
+		errs["name"] = []string{"Name must be at least 2 characters."}
+	}
+	if (force || moja.Used(d.form, "profile[email]")) && email != "" && !strings.Contains(email, "@") {
+		errs["email"] = []string{"Enter a valid email address."}
+	}
+	return errs
+}
+
+templ (d *drawerForm) view() {
+	{{ errs := d.errors(ctx, false) }}
+	{{ name := ui.FieldProps{ID: "drawer-form-name", Name: "profile[name]", Value: d.name, Label: "Name", Errors: errs["name"]} }}
+	{{ email := ui.FieldProps{ID: "drawer-form-email", Name: "profile[email]", Value: d.email, Label: "Email", Errors: errs["email"]} }}
+	<div id="example" class="flex flex-col items-start gap-3">
+		@ui.Drawer(ui.DrawerProps{ID: "drawer-form", Open: d.open, OnOpenChange: moja.Post("open-change")}) {
+			@ui.DrawerTrigger(ui.DrawerTriggerProps{For: "drawer-form", Variant: "outline"}) {
+				Invite a member
+			}
+			@ui.DrawerContent(ui.DrawerContentProps{For: "drawer-form"}) {
+				<div class="mx-auto w-full max-w-sm">
+					@ui.DrawerHeader(ui.PartProps{}) {
+						@ui.DrawerTitle(ui.DrawerPartProps{For: "drawer-form"}) {
+							Invite a member
+						}
+						@ui.DrawerDescription(ui.DrawerPartProps{For: "drawer-form"}) {
+							The form is checked as you type.
+						}
+					}
+					<form
+						id="drawer-form-form"
+						class="grid gap-4 px-4"
+						{ moja.On("change", moja.Post("validate"))... }
+						{ moja.On("submit", moja.Post("save"))... }
+					>
+						@ui.Field(name) {
+							@ui.Input(ui.InputProps{Control: name.Control(), Attrs: templ.Attributes{"autocomplete": "off"}})
+						}
+						@ui.Field(email) {
+							@ui.Input(ui.InputProps{Control: email.Control(), Type: "email", Attrs: templ.Attributes{"autocomplete": "off"}})
+						}
+						<p id="drawer-form-tick" class="text-xs text-muted-foreground">
+							{ fmt.Sprintf("Server updates: %v", d.count) }
+						</p>
+					</form>
+					@ui.DrawerFooter(ui.PartProps{}) {
+						@ui.Button(ui.ButtonProps{Type: "submit", Attrs: templ.Attributes{"form": "drawer-form-form"}}) {
+							Send invite
+						}
+						@ui.DrawerClose(ui.DrawerPartProps{For: "drawer-form"}) {
+							@ui.Button(ui.ButtonProps{Variant: "outline", Class: "w-full"}) {
+								Cancel
+							}
+						}
+					}
+				</div>
+			}
+		}
+		<p id="drawer-form-state" class="text-sm text-muted-foreground">
+			if d.open {
+				The server sees the drawer open.
+			} else {
+				The server sees the drawer closed.
+			}
+		</p>
+		if d.saved != "" {
+			<p id="drawer-form-saved" class="text-sm">
+				{ fmt.Sprintf("Invited %v.", d.saved) }
+			</p>
+		}
+	</div>
+}

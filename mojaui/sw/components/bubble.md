@@ -36,10 +36,50 @@ defmodule MyAppWeb.BubbleDemo do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ bubbleDemo() {
+	<div id="example" class="flex w-full max-w-md flex-col gap-3 p-6">
+		@ui.Bubble(ui.BubbleProps{Variant: "muted"}) {
+			@ui.BubbleContent(ui.BubbleContentProps{}) {
+				Hello, is the order still on the way?
+			}
+		}
+		@ui.Bubble(ui.BubbleProps{Align: "end"}) {
+			@ui.BubbleContent(ui.BubbleContentProps{}) {
+				Yes, the driver left ten minutes ago.
+			}
+		}
+		@ui.Bubble(ui.BubbleProps{Variant: "muted"}) {
+			@ui.BubbleContent(ui.BubbleContentProps{}) {
+				Great. Please ring the bell at the gate.
+			}
+		}
+		@ui.Bubble(ui.BubbleProps{Align: "end"}) {
+			@ui.BubbleContent(ui.BubbleContentProps{}) {
+				I will tell them now.
+			}
+			@ui.BubbleReactions(ui.BubbleReactionsProps{Align: "start"}) {
+				👍
+			}
+		}
+	</div>
+}
+```
+
 ## Usakinishaji
 
 ```bash
 mix moja_ui.add bubble
+```
+
+Go:
+
+```bash
+go get github.com/algolab-cloud/mojaui/go@main
 ```
 
 ## Matumizi
@@ -109,6 +149,42 @@ defmodule MyAppWeb.BubbleVariants do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ bubbleVariants() {
+	{{
+		variants := []struct{ name, label string }{
+			{"default", "Default"},
+			{"secondary", "Secondary"},
+			{"muted", "Muted"},
+			{"tinted", "Tinted"},
+			{"outline", "Outline"},
+			{"ghost", "Ghost"},
+			{"destructive", "Destructive"},
+		}
+	}}
+	<div id="example" class="flex w-full max-w-lg flex-col gap-8 p-6">
+		@ui.BubbleGroup(ui.BubbleGroupProps{}) {
+			for _, v := range variants {
+				@ui.Bubble(ui.BubbleProps{Variant: v.name}) {
+					@ui.BubbleContent(ui.BubbleContentProps{}) {
+						{ v.label }
+					}
+				}
+			}
+		}
+		@ui.Bubble(ui.BubbleProps{Variant: "tinted", Align: "end"}) {
+			@ui.BubbleContent(ui.BubbleContentProps{}) {
+				Aligned to the end.
+			}
+		}
+	</div>
+}
+```
+
 ### Mpangilio
 
 align="start" au "end" huweka kiputo upande wake wa safu.
@@ -132,6 +208,27 @@ defmodule MyAppWeb.BubbleAlignment do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ bubbleAlignment() {
+	<div id="example" class="flex w-full max-w-md flex-col gap-3 p-6">
+		@ui.Bubble(ui.BubbleProps{Variant: "muted", Align: "start"}) {
+			@ui.BubbleContent(ui.BubbleContentProps{}) {
+				This one is at the start.
+			}
+		}
+		@ui.Bubble(ui.BubbleProps{Align: "end"}) {
+			@ui.BubbleContent(ui.BubbleContentProps{}) {
+				This one is at the end.
+			}
+		}
+	</div>
+}
 ```
 
 ### Kikundi
@@ -170,6 +267,46 @@ defmodule MyAppWeb.BubbleGroup do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ bubbleGroup() {
+	<div id="example" class="flex w-full max-w-md flex-col gap-4 p-6">
+		@ui.BubbleGroup(ui.BubbleGroupProps{}) {
+			@ui.Bubble(ui.BubbleProps{Variant: "muted"}) {
+				@ui.BubbleContent(ui.BubbleContentProps{}) {
+					I checked the meter.
+				}
+			}
+			@ui.Bubble(ui.BubbleProps{Variant: "muted"}) {
+				@ui.BubbleContent(ui.BubbleContentProps{}) {
+					It reads 4,821.
+				}
+			}
+			@ui.Bubble(ui.BubbleProps{Variant: "muted"}) {
+				@ui.BubbleContent(ui.BubbleContentProps{}) {
+					I will send a photo.
+				}
+			}
+		}
+		@ui.BubbleGroup(ui.BubbleGroupProps{}) {
+			@ui.Bubble(ui.BubbleProps{Align: "end"}) {
+				@ui.BubbleContent(ui.BubbleContentProps{}) {
+					Thank you.
+				}
+			}
+			@ui.Bubble(ui.BubbleProps{Align: "end"}) {
+				@ui.BubbleContent(ui.BubbleContentProps{}) {
+					No rush.
+				}
+			}
+		}
+	</div>
+}
 ```
 
 ### Kiungo na kitufe
@@ -220,6 +357,67 @@ defmodule MyAppWeb.BubbleLink do
     """
   end
 end
+```
+
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"fmt"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openBubbleLink() Example { return &bubbleLink{} }
+
+type bubbleLink struct {
+	picked string
+}
+
+func (b *bubbleLink) handle(e *Event) {
+	if e.Name == "pick" {
+		b.picked = e.get("reply")
+	}
+}
+
+templ (b *bubbleLink) view() {
+	<div id="example" class="flex w-full max-w-lg flex-col gap-8 p-6">
+		@ui.Bubble(ui.BubbleProps{Variant: "muted"}) {
+			@ui.BubbleContent(ui.BubbleContentProps{}) {
+				Where should we meet?
+			}
+		}
+		@ui.Bubble(ui.BubbleProps{Variant: "outline", Align: "end"}) {
+			@ui.BubbleContent(ui.BubbleContentProps{
+				Type:  "button",
+				Attrs: moja.Attrs(moja.OnClick(moja.Post("pick")), templ.Attributes{"phx-value-reply": "office"}),
+			}) {
+				The office
+			}
+		}
+		@ui.Bubble(ui.BubbleProps{Variant: "outline", Align: "end"}) {
+			@ui.BubbleContent(ui.BubbleContentProps{
+				Type:  "button",
+				Attrs: moja.Attrs(moja.OnClick(moja.Post("pick")), templ.Attributes{"phx-value-reply": "online"}),
+			}) {
+				A call
+			}
+		}
+		@ui.Bubble(ui.BubbleProps{Variant: "outline", Align: "end"}) {
+			@ui.BubbleContent(ui.BubbleContentProps{Href: "#"}) {
+				The shared document
+			}
+		}
+		if b.picked != "" {
+			<p id="bubble-picked" class="text-xs text-muted-foreground">
+				{ fmt.Sprintf("Picked: %v", b.picked) }
+			</p>
+		}
+	</div>
+}
 ```
 
 ### Mitikio
@@ -286,6 +484,74 @@ defmodule MyAppWeb.BubbleReactions do
 end
 ```
 
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openBubbleReactions() Example { return &bubbleReactions{} }
+
+type bubbleReactions struct {
+	liked bool
+}
+
+func (b *bubbleReactions) handle(e *Event) {
+	if e.Name == "like" {
+		b.liked = !b.liked
+	}
+}
+
+templ (b *bubbleReactions) view() {
+	<div id="example" class="flex w-full max-w-lg flex-col gap-8 p-6">
+		@ui.Bubble(ui.BubbleProps{Variant: "muted"}) {
+			@ui.BubbleContent(ui.BubbleContentProps{}) {
+				The draft is ready for review.
+			}
+			@ui.BubbleReactions(ui.BubbleReactionsProps{}) {
+				👍 ❤️ 🎉
+			}
+		}
+		@ui.Bubble(ui.BubbleProps{Variant: "muted"}) {
+			@ui.BubbleContent(ui.BubbleContentProps{}) {
+				Can we move the call to Thursday?
+			}
+			@ui.BubbleReactions(ui.BubbleReactionsProps{Side: "top", Align: "start"}) {
+				<button
+					type="button"
+					{ moja.OnClick(moja.Post("like"))... }
+					aria-label="Thumbs up"
+					aria-pressed?={ b.liked }
+					class="rounded-sm px-1.5 py-0.5 text-sm transition-colors hover:bg-accent data-[on=true]:bg-accent"
+					data-on?={ b.liked }
+				>
+					👍
+				</button>
+				<button
+					type="button"
+					aria-label="Thumbs down"
+					class="rounded-sm px-1.5 py-0.5 text-sm transition-colors hover:bg-accent"
+				>
+					👎
+				</button>
+			}
+		}
+		@ui.Bubble(ui.BubbleProps{Variant: "muted", Align: "end"}) {
+			@ui.BubbleContent(ui.BubbleContentProps{}) {
+				Either day works for me.
+			}
+			@ui.BubbleReactions(ui.BubbleReactionsProps{}) {
+				✅
+			}
+		}
+	</div>
+}
+```
+
 ### Onyesha zaidi
 
 Ujumbe mrefu unakatwa hadi mtu aombe kinachobaki.
@@ -319,6 +585,32 @@ defmodule MyAppWeb.BubbleCollapsible do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ bubbleCollapsible() {
+	<div id="example" class="w-full max-w-md p-6">
+		@ui.Bubble(ui.BubbleProps{Variant: "muted"}) {
+			@ui.BubbleContent(ui.BubbleContentProps{}) {
+				The visit is booked for Tuesday morning.
+				@ui.Collapsible(ui.CollapsibleProps{ID: "bubble-more"}) {
+					@ui.CollapsibleTrigger(ui.CollapsibleTriggerProps{Class: "mt-1 text-sm font-medium underline underline-offset-4"}) {
+						Show more or less
+					}
+					@ui.CollapsibleContent(ui.PartProps{}) {
+						<p class="mt-2">
+							Please have someone at home between 9 and 11, and keep the meter box unlocked so that the technician can reach it.
+						</p>
+					}
+				}
+			}
+		}
+	</div>
+}
 ```
 
 ### Na kidokezo
@@ -356,6 +648,36 @@ defmodule MyAppWeb.BubbleTooltip do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ bubbleTooltip() {
+	<div id="example" class="w-full max-w-md p-6 pb-10">
+		@ui.Bubble(ui.BubbleProps{Variant: "muted"}) {
+			@ui.BubbleContent(ui.BubbleContentProps{}) {
+				The invoice is paid.
+			}
+			@ui.BubbleReactions(ui.BubbleReactionsProps{}) {
+				@ui.Tooltip(ui.TooltipProps{ID: "bubble-tip"}) {
+					@ui.TooltipTrigger(ui.PartProps{}) {
+						<button
+							type="button"
+							aria-label={ "👍 2 · " + "Thumbs up from two people" }
+							class="rounded-sm px-1.5 py-0.5 text-sm hover:bg-accent"
+						>👍 2</button>
+					}
+					@ui.TooltipContent(ui.TooltipContentProps{}) {
+						Amina and Baraka
+					}
+				}
+			}
+		}
+	</div>
+}
+```
+
 ### Na maelezo
 
 Kitufe ndani ya kiputo hufungua maelezo pembeni.
@@ -389,6 +711,30 @@ defmodule MyAppWeb.BubblePopover do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ bubblePopover() {
+	<div id="example" class="w-full max-w-md p-6">
+		@ui.Bubble(ui.BubbleProps{Variant: "muted"}) {
+			@ui.BubbleContent(ui.BubbleContentProps{}) {
+				Your payment did not go through.
+			}
+		}
+		@ui.Popover(ui.PopoverProps{ID: "bubble-why"}) {
+			@ui.PopoverTrigger(ui.PopoverTriggerProps{For: "bubble-why", Variant: "link", Class: "h-auto px-3 py-1"}) {
+				Why?
+			}
+			@ui.PopoverContent(ui.PopoverContentProps{For: "bubble-why", Align: "start", Class: "w-64 text-sm"}) {
+				The balance on the phone number was too low. Top up and try again.
+			}
+		}
+	</div>
+}
+```
+
 ### Kulia kwenda kushoto
 
 Upande wa mwanzo uko kulia.
@@ -412,6 +758,27 @@ defmodule MyAppWeb.BubbleRtl do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ bubbleRTL() {
+	<div id="example" dir="rtl" class="flex w-full max-w-md flex-col gap-3 p-6">
+		@ui.Bubble(ui.BubbleProps{Variant: "muted"}) {
+			@ui.BubbleContent(ui.BubbleContentProps{}) {
+				Good morning.
+			}
+		}
+		@ui.Bubble(ui.BubbleProps{Align: "end"}) {
+			@ui.BubbleContent(ui.BubbleContentProps{}) {
+				Good morning, how can we help?
+			}
+		}
+	</div>
+}
 ```
 
 ## Kuhusu
@@ -500,6 +867,67 @@ mfano katika kichaguzi.
 | Nafasi | Sifa | Maelezo |
 | --- | --- | --- |
 | `inner_block` (Inahitajika) |  | Emoji, or `button`s of emoji. |
+
+## Marejeo ya API (Go)
+
+### `ui.BubbleGroup`
+
+`BubbleGroup(p BubbleGroupProps)`
+
+BubbleGroup stacks several bubbles from one speaker without a message wrapper.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `ID` | `string` | Id ya elementi. |
+| `Class` | `string` | Klasi za ziada. Zinashinda zake mwenyewe. |
+| `Attrs` | `templ.Attributes` | Sifa za ziada za elementi, kama `hx-get`. |
+
+### `ui.Bubble`
+
+`Bubble(p BubbleProps)`
+
+Bubble renders the coloured box a chat message sits in.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `ID` | `string` | Id ya elementi. |
+| `Variant` | `string` | default, secondary, muted, tinted, outline, ghost or destructive. |
+| `Align` | `string` | `end` pins the bubble to the end edge of the column. |
+| `Class` | `string` | Klasi za ziada. Zinashinda zake mwenyewe. |
+| `Attrs` | `templ.Attributes` | Sifa za ziada za elementi, kama `hx-get`. |
+
+### `ui.BubbleContent`
+
+`BubbleContent(p BubbleContentProps)`
+
+BubbleContent is the rounded, coloured box inside a Bubble.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `Href` | `string` | Renders a plain link. |
+| `Patch` | `string` | Patch renders an htmx patch link. |
+| `Type` | `string` | Renders a `<button>` of this type (`button`, `submit`, `reset`) instead of a `div`. |
+| `Class` | `string` | Klasi za ziada. Zinashinda zake mwenyewe. |
+| `Attrs` | `templ.Attributes` | Sifa za ziada za elementi, kama `hx-get`. |
+
+### `ui.BubbleReactions`
+
+`BubbleReactions(p BubbleReactionsProps)`
+
+BubbleReactions pins emoji or reaction buttons to a corner of a Bubble.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `Side` | `string` | The bubble edge the reactions overlap. |
+| `Align` | `string` | The corner the reactions pin to. |
+| `Class` | `string` | Klasi za ziada. Zinashinda zake mwenyewe. |
+| `Attrs` | `templ.Attributes` | Sifa za ziada za elementi, kama `hx-get`. |
+
+### `ui.BubbleVariants`
+
+`BubbleVariants(variant string) (string, error)`
+
+BubbleVariants returns the bubble class string for a variant.
 
 ## Kibodi
 

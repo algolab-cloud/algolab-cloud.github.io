@@ -1,0 +1,27 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ cardTones() {
+	{{
+		tones := []struct{ tone, title, text string }{
+			{"primary", "Monthly", "Our suggestion"},
+			{"success", "Payment", "Paid"},
+			{"destructive", "Upload stopped", "Try again"},
+		}
+	}}
+	<div id="example" class="grid w-full max-w-3xl gap-4 sm:grid-cols-3">
+		for _, t := range tones {
+			@ui.Card(ui.CardProps{Tone: t.tone, Size: "sm", Animate: true}) {
+				@ui.CardHeader(ui.PartProps{}) {
+					@ui.CardTitle(ui.CardTitleProps{}) {
+						{ t.title }
+					}
+					@ui.CardDescription(ui.PartProps{}) {
+						{ t.text }
+					}
+				}
+			}
+		}
+	</div>
+}

@@ -1,0 +1,114 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"fmt"
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openContextMenuWithOptions() Example {
+	return &contextMenuWithOptions{bookmarks: true, person: "amina"}
+}
+
+type contextMenuWithOptions struct {
+	bookmarks bool
+	urls      bool
+	person    string
+	chosen    string
+}
+
+func (c *contextMenuWithOptions) handle(e *Event) {
+	switch e.Name {
+	case "toggle":
+		checked := e.get("checked") == "true"
+		switch e.get("item") {
+		case "bookmarks":
+			c.bookmarks = checked
+		case "urls":
+			c.urls = checked
+		}
+	case "person":
+		c.person = e.get("value")
+	case "choose":
+		c.chosen = e.get("value")
+	case "reset":
+		c.bookmarks, c.urls, c.person = false, true, "juma"
+	}
+}
+
+templ (c *contextMenuWithOptions) view() {
+	<div id="example" class="flex flex-col items-start gap-4">
+		@ui.ContextMenu(ui.ContextMenuProps{
+			ID: "options-menu",
+			Attrs: ui.ContextMenuState(
+				map[string]bool{"bookmarks": c.bookmarks, "urls": c.urls},
+				map[string]string{"person": c.person},
+			),
+		}) {
+			@ui.ContextMenuTrigger(ui.ContextMenuTriggerProps{
+				Class: "flex h-[150px] w-[300px] items-center justify-center rounded-md border border-dashed text-sm",
+				Attrs: templ.Attributes{"id": "options-menu-area"},
+			}) {
+				Right click here
+			}
+			@ui.ContextMenuContent(ui.ContextMenuContentProps{Class: "w-64"}) {
+				@ui.ContextMenuSub(ui.PartProps{}) {
+					@ui.ContextMenuSubTrigger(ui.ContextMenuSubTriggerProps{Inset: true}) {
+						More Tools
+					}
+					@ui.ContextMenuSubContent(ui.ContextMenuSubContentProps{Class: "w-48"}) {
+						@ui.ContextMenuItem(ui.ContextMenuItemProps{OnSelect: moja.Post("choose"), Value: "save_page"}) {
+							Save Page...
+						}
+						@ui.ContextMenuItem(ui.ContextMenuItemProps{OnSelect: moja.Post("choose"), Value: "shortcut"}) {
+							Create Shortcut...
+						}
+						@ui.ContextMenuSeparator(ui.PartProps{})
+						@ui.ContextMenuItem(ui.ContextMenuItemProps{Variant: "destructive", OnSelect: moja.Post("choose"), Value: "delete"}) {
+							Delete
+						}
+					}
+				}
+				@ui.ContextMenuSeparator(ui.PartProps{})
+				@ui.ContextMenuCheckboxItem(ui.ContextMenuCheckboxItemProps{Value: "bookmarks", Checked: c.bookmarks, OnChange: moja.Post("toggle")}) {
+					Show Bookmarks
+				}
+				@ui.ContextMenuCheckboxItem(ui.ContextMenuCheckboxItemProps{Value: "urls", Checked: c.urls, OnChange: moja.Post("toggle")}) {
+					Show Full URLs
+				}
+				@ui.ContextMenuSeparator(ui.PartProps{})
+				@ui.ContextMenuLabel(ui.ContextMenuLabelProps{Inset: true}) {
+					People
+				}
+				@ui.ContextMenuRadioGroup(ui.ContextMenuRadioGroupProps{Name: "person", Value: c.person, OnChange: moja.Post("person")}) {
+					@ui.ContextMenuRadioItem(ui.ContextMenuRadioItemProps{Value: "amina"}) {
+						Amina Hassan
+					}
+					@ui.ContextMenuRadioItem(ui.ContextMenuRadioItemProps{Value: "juma"}) {
+						Juma Mwita
+					}
+				}
+			}
+		}
+		@ui.Button(ui.ButtonProps{
+			ID:      "options-reset",
+			Variant: "outline",
+			Size:    "sm",
+			Attrs:   moja.OnClick(moja.Post("reset")),
+		}) {
+			Reset the options
+		}
+		<p id="options-menu-state" class="text-sm text-muted-foreground">
+			{ fmt.Sprintf("Bookmarks: %v, full URLs: %v, person: %v", strconv.FormatBool(c.bookmarks), strconv.FormatBool(c.urls), c.person) }
+		</p>
+		<p id="options-menu-chosen" class="text-sm text-muted-foreground">
+			if c.chosen != "" {
+				{ fmt.Sprintf("Chosen: %v", c.chosen) }
+			}
+		</p>
+	</div>
+}

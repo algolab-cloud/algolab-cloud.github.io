@@ -1,0 +1,85 @@
+package main
+
+import (
+	"context"
+	"fmt"
+	"time"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+templ ganttCapacity() {
+	<div id="example" class="w-full">
+		@ui.Gantt(ui.GanttProps{
+			ID:        "gantt-capacity",
+			Label:     "Work in October",
+			Tasks:     ganttCapacityPeople(ctx),
+			Scale:     "day",
+			From:      ganttDate(2026, 10, 5),
+			To:        ganttDate(2026, 10, 30),
+			Today:     ganttDate(2026, 10, 7),
+			Holidays:  []time.Time{ganttDate(2026, 10, 20)},
+			ScrollTo:  "start",
+			NameLabel: "Person",
+			NameWidth: "15rem",
+			NameSlot:  ganttCapacityName,
+		})
+	</div>
+}
+
+func ganttDate(y int, m time.Month, d int) time.Time {
+	return time.Date(y, m, d, 0, 0, 0, 0, time.UTC)
+}
+
+func ganttCapacityPeople(ctx context.Context) []ui.GanttTask {
+	kitchen := "Kitchen"
+	stairs := "Stairs"
+	garden := "Garden wall"
+	leave := "Leave"
+	job := func(id, label string, from, to time.Time, tone string, tentative bool) ui.GanttTask {
+		return ui.GanttTask{ID: id, Label: label, Start: from, End: to, Tone: tone, Tentative: tentative}
+	}
+	return []ui.GanttTask{
+		{
+			ID: "p1", Label: "Carpenter 1", Extra: 9,
+			Bars: []ui.GanttTask{
+				job("p1-a", stairs, ganttDate(2026, 10, 5), ganttDate(2026, 10, 9), "chart-1", false),
+				job("p1-b", kitchen, ganttDate(2026, 10, 12), ganttDate(2026, 10, 15), "chart-3", false),
+			},
+		},
+		{
+			ID: "p2", Label: "Carpenter 2", Extra: 13,
+			Bars: []ui.GanttTask{
+				job("p2-a", kitchen, ganttDate(2026, 10, 5), ganttDate(2026, 10, 13), "chart-3", false),
+				job("p2-b", stairs, ganttDate(2026, 10, 12), ganttDate(2026, 10, 16), "chart-1", false),
+				job("p2-c", garden, ganttDate(2026, 10, 19), ganttDate(2026, 10, 21), "chart-2", true),
+			},
+		},
+		{
+			ID: "p3", Label: "Mason", Extra: 6,
+			Bars: []ui.GanttTask{
+				job("p3-a", leave, ganttDate(2026, 10, 5), ganttDate(2026, 10, 8), "muted", false),
+				job("p3-b", garden, ganttDate(2026, 10, 9), ganttDate(2026, 10, 16), "chart-2", false),
+			},
+		},
+		{
+			ID: "p4", Label: "Painter", Extra: 0,
+		},
+	}
+}
+
+templ ganttCapacityName(row ui.GanttItem) {
+	{{
+		days, _ := row.Task.Extra.(int)
+		cls := "text-xs tabular-nums text-muted-foreground"
+		if days > 10 {
+			cls = "text-xs tabular-nums font-medium text-destructive"
+		}
+	}}
+	<span class="flex items-center justify-between gap-2">
+		<span class="truncate">{ row.Task.Label }</span>
+		<span class={ cls }>
+			{ fmt.Sprintf("%v of 10 days", days) }
+		</span>
+	</span>
+}

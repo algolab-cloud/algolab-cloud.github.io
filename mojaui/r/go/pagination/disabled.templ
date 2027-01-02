@@ -1,0 +1,58 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ paginationDisabled() {
+	<div id="example" class="flex flex-col gap-6 p-6">
+		@ui.Pagination(ui.PaginationProps{ID: "first-page", Label: "First page"}) {
+			@ui.PaginationContent(ui.PartProps{}) {
+				@ui.PaginationItem(ui.PartProps{}) {
+					@ui.PaginationPrevious(ui.PaginationNavProps{Disabled: true})
+				}
+				@ui.PaginationItem(ui.PartProps{}) {
+					@ui.PaginationLink(ui.PaginationLinkProps{Href: "#", Current: true}) {
+						1
+					}
+				}
+				@ui.PaginationItem(ui.PartProps{}) {
+					@ui.PaginationLink(ui.PaginationLinkProps{Href: "#"}) {
+						2
+					}
+				}
+				@ui.PaginationItem(ui.PartProps{}) {
+					@ui.PaginationLink(ui.PaginationLinkProps{Href: "#"}) {
+						3
+					}
+				}
+				@ui.PaginationItem(ui.PartProps{}) {
+					@ui.PaginationNext(ui.PaginationNavProps{Href: "#"})
+				}
+			}
+		}
+		@ui.Pagination(ui.PaginationProps{ID: "last-page", Label: "Last page"}) {
+			@ui.PaginationContent(ui.PartProps{}) {
+				@ui.PaginationItem(ui.PartProps{}) {
+					@ui.PaginationPrevious(ui.PaginationNavProps{Href: "#"})
+				}
+				@ui.PaginationItem(ui.PartProps{}) {
+					@ui.PaginationLink(ui.PaginationLinkProps{Href: "#"}) {
+						8
+					}
+				}
+				@ui.PaginationItem(ui.PartProps{}) {
+					@ui.PaginationLink(ui.PaginationLinkProps{Href: "#"}) {
+						9
+					}
+				}
+				@ui.PaginationItem(ui.PartProps{}) {
+					@ui.PaginationLink(ui.PaginationLinkProps{Href: "#", Current: true}) {
+						10
+					}
+				}
+				@ui.PaginationItem(ui.PartProps{}) {
+					@ui.PaginationNext(ui.PaginationNavProps{Disabled: true})
+				}
+			}
+		}
+	</div>
+}

@@ -1,0 +1,35 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ timeChartSingleSeries() {
+	<div id="example" class="w-full max-w-xl p-6">
+		@ui.TimeChart(ui.TimeChartProps{
+			ID:     "example-chart",
+			Framed: true,
+			Height: 140,
+			Title:  "New customers this week",
+			XLabel: "Day",
+			Series: []ui.TimeChartSeries{
+				{Name: "Customers", Color: "chart-1"},
+			},
+			Data: []ui.TimeChartColumn{
+				{Label: "Mon", Values: timeChartNums(12)},
+				{Label: "Tue", Values: timeChartNums(18)},
+				{Label: "Wed", Values: timeChartNums(9)},
+				{Label: "Thu", Values: timeChartNums(22)},
+				{Label: "Fri", Values: timeChartNums(27)},
+				{Label: "Sat", Values: timeChartNums(14)},
+				{Label: "Sun", Values: timeChartNums(6)},
+			},
+		})
+	</div>
+}
+
+func timeChartNums(vals ...float64) []*float64 {
+	out := make([]*float64, len(vals))
+	for i, v := range vals {
+		out[i] = new(v)
+	}
+	return out
+}

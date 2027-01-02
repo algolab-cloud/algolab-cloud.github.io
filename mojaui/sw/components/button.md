@@ -22,10 +22,39 @@ defmodule MyAppWeb.ButtonDemo do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ buttonDemo() {
+	<div id="example" class="flex flex-wrap items-center justify-center gap-3 p-6">
+		@ui.Button(ui.ButtonProps{}) {
+			Send quote
+		}
+		@ui.Button(ui.ButtonProps{Variant: "outline"}) {
+			Save draft
+		}
+		@ui.Button(ui.ButtonProps{Variant: "ghost"}) {
+			Discard
+		}
+		@ui.Button(ui.ButtonProps{Variant: "outline", Size: "icon", Label: "More options"}) {
+			@ui.Icon(ui.IconProps{Name: "ellipsis"})
+		}
+	</div>
+}
+```
+
 ## Usakinishaji
 
 ```bash
 mix moja_ui.add button
+```
+
+Go:
+
+```bash
+go get github.com/algolab-cloud/mojaui/go@main
 ```
 
 ## Matumizi
@@ -71,6 +100,29 @@ defmodule MyAppWeb.ButtonSizes do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ buttonSizes() {
+	<div id="example" class="flex flex-wrap items-center gap-4 p-6">
+		@ui.Button(ui.ButtonProps{Size: "xs", Variant: "outline"}) {
+			Extra small
+		}
+		@ui.Button(ui.ButtonProps{Size: "sm", Variant: "outline"}) {
+			Small
+		}
+		@ui.Button(ui.ButtonProps{Size: "default", Variant: "outline"}) {
+			Default
+		}
+		@ui.Button(ui.ButtonProps{Size: "lg", Variant: "outline"}) {
+			Large
+		}
+	</div>
+}
+```
+
 ### Kawaida
 
 Kitendo kikuu cha skrini. Tumia kimoja.
@@ -90,6 +142,23 @@ defmodule MyAppWeb.ButtonDefault do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ buttonDefault() {
+	<div id="example" class="flex flex-wrap items-center justify-center gap-3 p-6">
+		@ui.Button(ui.ButtonProps{Variant: "default"}) {
+			Create order
+		}
+		@ui.Button(ui.ButtonProps{Variant: "default", Disabled: true}) {
+			Disabled
+		}
+	</div>
+}
 ```
 
 ### Ya mstari
@@ -113,6 +182,23 @@ defmodule MyAppWeb.ButtonOutline do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ buttonOutline() {
+	<div id="example" class="flex flex-wrap items-center justify-center gap-3 p-6">
+		@ui.Button(ui.ButtonProps{Variant: "outline"}) {
+			Export
+		}
+		@ui.Button(ui.ButtonProps{Variant: "outline", Disabled: true}) {
+			Disabled
+		}
+	</div>
+}
+```
+
 ### Ya pili
 
 Kitendo kilichojazwa lakini cha utulivu.
@@ -132,6 +218,23 @@ defmodule MyAppWeb.ButtonSecondary do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ buttonSecondary() {
+	<div id="example" class="flex flex-wrap items-center justify-center gap-3 p-6">
+		@ui.Button(ui.ButtonProps{Variant: "secondary"}) {
+			Preview
+		}
+		@ui.Button(ui.ButtonProps{Variant: "secondary", Disabled: true}) {
+			Disabled
+		}
+	</div>
+}
 ```
 
 ### Ya kimya
@@ -155,6 +258,23 @@ defmodule MyAppWeb.ButtonGhost do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ buttonGhost() {
+	<div id="example" class="flex flex-wrap items-center justify-center gap-3 p-6">
+		@ui.Button(ui.ButtonProps{Variant: "ghost"}) {
+			Skip for now
+		}
+		@ui.Button(ui.ButtonProps{Variant: "ghost", Disabled: true}) {
+			Disabled
+		}
+	</div>
+}
+```
+
 ### Ya hatari
 
 Kwa vitendo vinavyoondoa kitu.
@@ -176,6 +296,23 @@ defmodule MyAppWeb.ButtonDestructive do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ buttonDestructive() {
+	<div id="example" class="flex flex-wrap items-center justify-center gap-3 p-6">
+		@ui.Button(ui.ButtonProps{Variant: "destructive"}) {
+			Delete account
+		}
+		@ui.Button(ui.ButtonProps{Variant: "destructive", Disabled: true}) {
+			Disabled
+		}
+	</div>
+}
+```
+
 ### Kiungo
 
 Kitufe kinachoonekana kama kiungo cha maandishi.
@@ -195,6 +332,23 @@ defmodule MyAppWeb.ButtonTextLink do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ buttonTextLink() {
+	<div id="example" class="flex flex-wrap items-center justify-center gap-3 p-6">
+		@ui.Button(ui.ButtonProps{Variant: "link"}) {
+			Read the terms
+		}
+		@ui.Button(ui.ButtonProps{Variant: "link", Disabled: true}) {
+			Disabled
+		}
+	</div>
+}
 ```
 
 ### Aikoni
@@ -244,6 +398,44 @@ defmodule MyAppWeb.ButtonIcon do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ buttonIcon() {
+	<div id="example" class="flex flex-col gap-6 p-6">
+		<div class="flex flex-wrap items-center gap-4">
+			@ui.Button(ui.ButtonProps{Size: "icon-xs", Variant: "outline", Label: "Add item"}) {
+				@ui.Icon(ui.IconProps{Name: "plus"})
+			}
+			@ui.Button(ui.ButtonProps{Size: "icon-sm", Variant: "outline", Label: "Add item"}) {
+				@ui.Icon(ui.IconProps{Name: "plus"})
+			}
+			@ui.Button(ui.ButtonProps{Size: "icon", Variant: "outline", Label: "Add item"}) {
+				@ui.Icon(ui.IconProps{Name: "plus"})
+			}
+			@ui.Button(ui.ButtonProps{Size: "icon-lg", Variant: "outline", Label: "Add item"}) {
+				@ui.Icon(ui.IconProps{Name: "plus"})
+			}
+			@ui.Button(ui.ButtonProps{Size: "icon", Variant: "ghost", Label: "More options"}) {
+				@ui.Icon(ui.IconProps{Name: "ellipsis"})
+			}
+		</div>
+		<div class="flex flex-wrap items-center gap-4">
+			@ui.Button(ui.ButtonProps{}) {
+				@ui.Icon(ui.IconProps{Name: "plus"})
+				New item
+			}
+			@ui.Button(ui.ButtonProps{Variant: "secondary"}) {
+				Next
+				@ui.Icon(ui.IconProps{Name: "arrow-right", Class: "rtl:-scale-x-100"})
+			}
+		</div>
+	</div>
+}
+```
+
 ### Na aikoni
 
 Ikoni kabla au baada ya maandishi.
@@ -270,6 +462,29 @@ defmodule MyAppWeb.ButtonWithIcon do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ buttonWithIcon() {
+	<div id="example" class="flex flex-wrap items-center justify-center gap-3 p-6">
+		@ui.Button(ui.ButtonProps{}) {
+			@ui.Icon(ui.IconProps{Name: "plus"})
+			New contact
+		}
+		@ui.Button(ui.ButtonProps{Variant: "outline"}) {
+			@ui.Icon(ui.IconProps{Name: "download"})
+			Download
+		}
+		@ui.Button(ui.ButtonProps{Variant: "secondary"}) {
+			Next step
+			@ui.Icon(ui.IconProps{Name: "arrow-right", Class: "rtl:-scale-x-100"})
+		}
+	</div>
+}
+```
+
 ### Inapakia
 
 loading inaonyesha kizunguko na kuzuia bonyezo la pili.
@@ -291,6 +506,29 @@ defmodule MyAppWeb.ButtonLoading do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ buttonLoading() {
+	<div id="example" class="flex flex-wrap items-center gap-4 p-6">
+		@ui.Button(ui.ButtonProps{Loading: true}) {
+			Saving
+		}
+		@ui.Button(ui.ButtonProps{Loading: true, Variant: "outline"}) {
+			Saving
+		}
+		@ui.Button(ui.ButtonProps{Loading: true, Variant: "secondary", Size: "sm"}) {
+			Saving
+		}
+		@ui.Button(ui.ButtonProps{Loading: true, Variant: "destructive"}) {
+			Deleting
+		}
+	</div>
+}
 ```
 
 ### Kitufe kinachotoa taarifa
@@ -360,6 +598,71 @@ defmodule MyAppWeb.ButtonStates do
 end
 ```
 
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"time"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openButtonStates() Example { return &buttonStates{save: "idle", send: "idle"} }
+
+type buttonStates struct {
+	save, send string
+}
+
+func (b *buttonStates) handle(e *Event) {
+	switch e.Name {
+	case "save":
+		b.save = "loading"
+		e.after(1400*time.Millisecond, "step", map[string]any{"button": "save", "state": "success"})
+	case "send":
+		b.send = "loading"
+		e.after(1400*time.Millisecond, "step", map[string]any{"button": "send", "state": "error"})
+	case "step":
+		button, state := e.get("button"), e.get("state")
+		switch button {
+		case "save":
+			b.save = state
+		case "send":
+			b.send = state
+		}
+		if state != "idle" {
+			e.after(1800*time.Millisecond, "step", map[string]any{"button": button, "state": "idle"})
+		}
+	}
+}
+
+templ (b *buttonStates) view() {
+	<div id="example" class="flex flex-wrap items-center gap-4 p-6">
+		@ui.Button(ui.ButtonProps{
+			ID:           "button-state-save",
+			State:        b.save,
+			LoadingLabel: "Saving",
+			Attrs:        moja.OnClick(moja.Post("save")),
+		}) {
+			Save changes
+		}
+		@ui.Button(ui.ButtonProps{
+			ID:           "button-state-send",
+			Variant:      "outline",
+			State:        b.send,
+			LoadingLabel: "Sending",
+			ErrorLabel:   "Not sent",
+			Attrs:        moja.OnClick(moja.Post("send")),
+		}) {
+			@ui.Icon(ui.IconProps{Name: "send"})
+			Send receipt
+		}
+	</div>
+}
+```
+
 ### Kundi la vitufe
 
 Vitendo vinavyohusiana vilivyounganishwa kuwa kidhibiti kimoja.
@@ -384,6 +687,28 @@ defmodule MyAppWeb.ButtonButtonGroup do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ buttonButtonGroup() {
+	<div id="example" class="flex flex-wrap items-center justify-center gap-3 p-6">
+		@ui.ButtonGroup(ui.ButtonGroupProps{Label: "Message actions"}) {
+			@ui.Button(ui.ButtonProps{Variant: "outline"}) {
+				Reply
+			}
+			@ui.Button(ui.ButtonProps{Variant: "outline"}) {
+				Forward
+			}
+			@ui.Button(ui.ButtonProps{Variant: "outline", Size: "icon", Label: "More options"}) {
+				@ui.Icon(ui.IconProps{Name: "ellipsis"})
+			}
+		}
+	</div>
+}
 ```
 
 ### Kama kiungo
@@ -415,6 +740,29 @@ defmodule MyAppWeb.ButtonLink do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ buttonLink() {
+	<div id="example" class="flex flex-wrap items-center gap-4 p-6">
+		@ui.Button(ui.ButtonProps{Href: "/components/button"}) {
+			Navigate
+		}
+		@ui.Button(ui.ButtonProps{Href: "/docs/installation", Variant: "outline"}) {
+			Plain link
+		}
+		@ui.Button(ui.ButtonProps{Href: "/docs/installation", Variant: "link"}) {
+			Text link
+		}
+		@ui.Button(ui.ButtonProps{Href: "/docs/installation", Variant: "secondary", Disabled: true}) {
+			Disabled link
+		}
+	</div>
+}
+```
+
 ### Aina
 
 Mitindo yote sita kando kwa kando.
@@ -439,6 +787,38 @@ defmodule MyAppWeb.ButtonVariants do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ buttonVariants() {
+	<div id="example" class="flex flex-wrap items-center gap-4 p-6">
+		@ui.Button(ui.ButtonProps{Variant: "default"}) {
+			Default
+		}
+		@ui.Button(ui.ButtonProps{Variant: "secondary"}) {
+			Secondary
+		}
+		@ui.Button(ui.ButtonProps{Variant: "destructive"}) {
+			Destructive
+		}
+		@ui.Button(ui.ButtonProps{Variant: "outline"}) {
+			Outline
+		}
+		@ui.Button(ui.ButtonProps{Variant: "ghost"}) {
+			Ghost
+		}
+		@ui.Button(ui.ButtonProps{Variant: "link"}) {
+			Link
+		}
+		@ui.Button(ui.ButtonProps{Disabled: true}) {
+			Disabled
+		}
+	</div>
+}
 ```
 
 ### Mwendo chini ya kielekezi
@@ -468,6 +848,25 @@ defmodule MyAppWeb.ButtonHover do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ buttonHover() {
+	<div id="example" class="flex flex-wrap items-center justify-center gap-3 p-6">
+		@ui.Button(ui.ButtonProps{Variant: "outline", Hover: "nudge-back"}) {
+			@ui.Icon(ui.IconProps{Name: "arrow-left", Class: "rtl:-scale-x-100"})
+			Back
+		}
+		@ui.Button(ui.ButtonProps{Hover: "nudge"}) {
+			Next step
+			@ui.Icon(ui.IconProps{Name: "arrow-right", Class: "rtl:-scale-x-100"})
+		}
+	</div>
+}
+```
+
 ### Kulia kwenda kushoto
 
 Ikoni zinabaki upande wa mwanzo na mishale inageuka.
@@ -491,6 +890,25 @@ defmodule MyAppWeb.ButtonRtl do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ buttonRTL() {
+	<div id="example" dir="rtl" class="flex flex-wrap items-center gap-3 p-6">
+		@ui.Button(ui.ButtonProps{}) {
+			@ui.Icon(ui.IconProps{Name: "plus"})
+			New contact
+		}
+		@ui.Button(ui.ButtonProps{Variant: "outline"}) {
+			Next step
+			@ui.Icon(ui.IconProps{Name: "arrow-right", Class: "rtl:-scale-x-100"})
+		}
+	</div>
+}
 ```
 
 ## Kuhusu
@@ -547,6 +965,39 @@ Ukubwa wa aikoni (`icon`, `icon-xs`, `icon-sm`, `icon-lg`) hauna maandishi yanay
 | Nafasi | Sifa | Maelezo |
 | --- | --- | --- |
 | `inner_block` (Inahitajika) |  | maudhui ya kitufe. |
+
+## Marejeo ya API (Go)
+
+### `ui.Button`
+
+`Button(p ButtonProps)`
+
+Button is a button, or with Href or Patch a link that looks like one.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `ID` | `string` | Id ya elementi. |
+| `Type` | `string` | Type is the button's type: button (the default), submit or reset. |
+| `Variant` | `string` | mwonekano: `default`, `destructive`, `outline`, `secondary`, `ghost` au `link`. |
+| `Size` | `string` | ukubwa: `default`, `xs`, `sm`, `lg`, `icon`, `icon-xs`, `icon-sm` au `icon-lg`. Ukubwa wa `icon` ni miraba na unahitaji `label`. |
+| `Hover` | `string` | `none`, `nudge` (ikoni ya mwisho inasogea mbele) au `nudge-back` (ya kwanza inarudi nyuma). |
+| `Href` | `string` | unatoa kiungo cha kawaida. |
+| `Patch` | `string` | Patch is a link that changes the query of the page that is open. |
+| `Loading` | `bool` | inazima kitufe, inaweka `aria-busy`, na inaonyesha kiashiria cha kuzunguka na neno la "Inapakia" lililofichwa mbele ya maudhui. |
+| `State` | `string` | hali ya kitufe kinachotoa taarifa: `idle`, `loading`, `success` au `error`. Maneno hubadilika papo hapo, na `loading` pia inazima kitufe. Seva ndiyo inayoimiliki. |
+| `LoadingLabel` | `string` | maneno ya hali `loading`. Kawaida ni "Inapakia". |
+| `SuccessLabel` | `string` | maneno ya hali `success`. Kawaida ni "Imekamilika". |
+| `ErrorLabel` | `string` | maneno ya hali `error`. Kawaida ni "Imeshindwa". |
+| `Disabled` | `bool` | inazima kitufe. Kiungo kinakosa `href` na kinapata `aria-disabled="true"`. |
+| `Label` | `string` | jina la kitufe kwa teknolojia saidizi (`aria-label`). Inahitajika kwa ukubwa wa aikoni. |
+| `Class` | `string` | madarasa ya ziada. Yanaunganishwa na ya kijenzi, na yako yanashinda. |
+| `Attrs` | `templ.Attributes` | Attrs are spread on the button or the link: hx-post, form, name, aria-*. |
+
+### `ui.ButtonClasses`
+
+`ButtonClasses(variant, size string) (string, error)`
+
+ButtonClasses gives a button's classes to something else that looks like one.
 
 ## Kibodi
 

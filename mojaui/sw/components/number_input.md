@@ -32,10 +32,50 @@ defmodule MyAppWeb.NumberInputBasic do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ numberInputBasic() {
+	<div id="example" class="grid w-full max-w-sm gap-6">
+		<div class="grid gap-2">
+			@ui.Label(ui.LabelProps{For: "example-quantity"}) {
+				Quantity
+			}
+			@ui.NumberInput(ui.NumberInputProps{Control: ui.Control{ID: "example-quantity", Name: "quantity", Value: "1"}})
+		</div>
+		<div class="grid gap-2">
+			@ui.Label(ui.LabelProps{For: "example-name"}) {
+				Name
+			}
+			@ui.Input(ui.InputProps{
+				Control: ui.Control{ID: "example-name", Name: "name"},
+				Attrs:   templ.Attributes{"placeholder": "Your name"},
+			})
+		</div>
+		<div class="grid gap-2">
+			@ui.Label(ui.LabelProps{For: "example-small"}) {
+				Small
+			}
+			@ui.NumberInput(ui.NumberInputProps{
+				Control: ui.Control{ID: "example-small", Name: "small", Value: "3"}, Size: "sm",
+			})
+		</div>
+	</div>
+}
+```
+
 ## Usakinishaji
 
 ```bash
 mix moja_ui.add number_input
+```
+
+Go:
+
+```bash
+go get github.com/algolab-cloud/mojaui/go@main
 ```
 
 ## Matumizi
@@ -82,6 +122,37 @@ defmodule MyAppWeb.NumberInputMinMax do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ numberInputMinMax() {
+	<div id="example" class="grid w-full max-w-sm gap-6">
+		<div class="grid gap-2">
+			@ui.Label(ui.LabelProps{For: "example-guests"}) {
+				Guests
+			}
+			@ui.NumberInput(ui.NumberInputProps{
+				Control: ui.Control{ID: "example-guests", Name: "guests", Value: "5"},
+				Min:     new(0.0), Max: new(10.0),
+			})
+			<p class="text-sm text-muted-foreground">From 0 to 10.</p>
+		</div>
+		<div class="grid gap-2">
+			@ui.Label(ui.LabelProps{For: "example-rooms"}) {
+				Rooms
+			}
+			@ui.NumberInput(ui.NumberInputProps{
+				Control: ui.Control{ID: "example-rooms", Name: "rooms", Value: "1"},
+				Min:     new(1.0), Max: new(3.0),
+			})
+			<p class="text-sm text-muted-foreground">From 1 to 3.</p>
+		</div>
+	</div>
+}
+```
+
 ### Hatua ya desimali
 
 Hatua ndogo kuliko moja kwa uzito na bei.
@@ -106,6 +177,27 @@ defmodule MyAppWeb.NumberInputDecimal do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ numberInputDecimal() {
+	<div id="example" class="grid w-full max-w-sm gap-2">
+		@ui.Label(ui.LabelProps{For: "example-rating"}) {
+			Rating
+		}
+		@ui.NumberInput(ui.NumberInputProps{
+			Control: ui.Control{ID: "example-rating", Name: "rating", Value: "2.5"},
+			Min:     new(0.0), Max: new(5.0), Step: 0.5,
+		})
+		<p class="text-sm text-muted-foreground">
+			Steps of 0.5, from 0 to 5.
+		</p>
+	</div>
+}
 ```
 
 ### Ndani ya fomu
@@ -183,6 +275,63 @@ defmodule MyAppWeb.NumberInputForm do
 end
 ```
 
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openNumberInputForm() Example { return &numberInputForm{quantity: "2"} }
+
+type numberInputForm struct {
+	quantity, ordered string
+	used              bool
+}
+
+func (n *numberInputForm) handle(e *Event) {
+	n.quantity, n.used = e.get("order[quantity]"), moja.Used(e.Form, "order[quantity]")
+	if e.Name == "save" {
+		n.ordered = n.quantity
+	}
+}
+
+templ (n *numberInputForm) view() {
+	{{
+		quantity := ui.FieldProps{
+			ID: "order_quantity", Name: "order[quantity]", Value: n.quantity,
+			Label: "Quantity", Description: "How many to order, 1 to 10.",
+		}
+	}}
+	if n.used && n.quantity == "" {
+		{{ quantity.Errors = []string{"can't be blank"} }}
+	}
+	<div id="example" class="w-full max-w-sm">
+		<form
+			id="example-form"
+			{ moja.On("change", moja.Post("validate"))... }
+			{ moja.On("submit", moja.Post("save"))... }
+			class="grid gap-6"
+		>
+			@ui.Field(quantity) {
+				@ui.NumberInput(ui.NumberInputProps{Control: quantity.Control(), Min: new(1.0), Max: new(10.0)})
+			}
+			@ui.Button(ui.ButtonProps{Type: "submit", Class: "w-fit"}) {
+				Order
+			}
+			if n.ordered != "" {
+				<p id="example-ordered" role="status" class="text-sm font-medium">
+					Ordered: { n.ordered }
+				</p>
+			}
+		</form>
+	</div>
+}
+```
+
 ### Thamani iliyowekwa na seva
 
 Seva inaweza kuweka thamani na sehemu ya kuandika inafuata.
@@ -257,6 +406,72 @@ defmodule MyAppWeb.NumberInputServerValue do
 end
 ```
 
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openNumberInputServerValue() Example { return &numberInputServer{} }
+
+type numberInputServer struct {
+	value          string
+	changes, count int
+}
+
+func (n *numberInputServer) tick(count int) { n.count = count }
+
+func (n *numberInputServer) handle(e *Event) {
+	switch e.Name {
+	case "set":
+		n.value = e.get("number")
+	case "changed": // the person's typing and stepping
+		n.value = e.get("quantity")
+		n.changes++
+	}
+}
+
+templ (n *numberInputServer) view() {
+	<div id="example" class="flex flex-col gap-4">
+		<form id="example-form" { moja.On("change", moja.Post("changed"))... } class="grid gap-2">
+			@ui.Label(ui.LabelProps{For: "example-quantity"}) {
+				Quantity
+			}
+			@ui.NumberInput(ui.NumberInputProps{
+				Control: ui.Control{ID: "example-quantity", Name: "quantity", Value: n.value},
+				Min:     new(0.0), Max: new(10.0), Class: "max-w-xs",
+			})
+		</form>
+		<div class="flex flex-wrap gap-2">
+			@ui.Button(ui.ButtonProps{
+				Variant: "outline", Size: "sm", ID: "example-set",
+				Attrs: moja.Attrs(moja.OnClick(moja.Post("set")), templ.Attributes{"phx-value-number": "7"}),
+			}) {
+				Set to 7
+			}
+			@ui.Button(ui.ButtonProps{
+				Variant: "outline", Size: "sm", ID: "example-clear",
+				Attrs: moja.Attrs(moja.OnClick(moja.Post("set")), templ.Attributes{"phx-value-number": ""}),
+			}) {
+				Clear
+			}
+		</div>
+		<p class="text-sm text-muted-foreground">
+			Value on the server:
+			<span id="example-value" class="font-medium text-foreground">{ n.value }</span>
+			<span id="example-changes" class="sr-only">{ strconv.Itoa(n.changes) }</span>
+			<span id="example-tick" class="sr-only">{ strconv.Itoa(n.count) }</span>
+		</p>
+	</div>
+}
+```
+
 ### Vitufe na mwendo
 
 Vitufe vyote viwili mwishoni, au bila vitufe, na namba inayosogea inapobadilishwa kwa hatua.
@@ -302,6 +517,43 @@ defmodule MyAppWeb.NumberInputControls do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ numberInputControls() {
+	<div id="example" class="grid w-full max-w-sm gap-6">
+		<div class="grid gap-2">
+			@ui.Label(ui.LabelProps{For: "example-split"}) {
+				One at each end
+			}
+			@ui.NumberInput(ui.NumberInputProps{
+				Control: ui.Control{ID: "example-split", Name: "split", Value: "2"}, Animate: true,
+			})
+		</div>
+		<div class="grid gap-2">
+			@ui.Label(ui.LabelProps{For: "example-end"}) {
+				Both at the end
+			}
+			@ui.NumberInput(ui.NumberInputProps{
+				Control: ui.Control{ID: "example-end", Name: "end", Value: "12"},
+				Min:     new(0.0), Controls: "end", Variant: "filled", Animate: true,
+			})
+		</div>
+		<div class="grid gap-2">
+			@ui.Label(ui.LabelProps{For: "example-none"}) {
+				No buttons
+			}
+			@ui.NumberInput(ui.NumberInputProps{
+				Control:  ui.Control{ID: "example-none", Name: "none", Value: "5"},
+				Controls: "none", Variant: "underline",
+			})
+		</div>
+	</div>
+}
 ```
 
 ## Kuhusu
@@ -358,6 +610,34 @@ Sehemu ya kuandika haina maandishi yanayoonekana yenyewe. Ipe jina kwa `<.label 
 | `increase_label` | `string` | `nil` | jina la kitufe cha kupandisha. Chaguo-msingi ni "Ongeza" kwa lugha ya ukurasa. |
 | `class` | `any` | `nil` | huunganishwa na madarasa ya kisanduku, kwa hiyo yako yanashinda. |
 | `rest` | `global` | `—` | sifa nyingine zinazopelekwa kwenye `input`: `placeholder`, `aria-*` (kama `aria-describedby`), `phx-*`. |
+
+## Marejeo ya API (Go)
+
+### `ui.NumberInput`
+
+`NumberInput(p NumberInputProps)`
+
+NumberInput is a number field with a button to take one step down and one to take one step up.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `Control.ID` | `string` | Control.ID is the id of the input: a Label's For names it. |
+| `Control.Name` | `string` | Jina la sehemu kwenye fomu. |
+| `Control.Value` | `string` | Thamani inayoonyesha. |
+| `Control.DescribedBy` | `string` | DescribedBy holds the ids of the description and of the error. |
+| `Control.Invalid` | `bool` | Kama thamani ina kosa. |
+| `Control.Disabled` | `bool` | Kama kimezimwa. |
+| `Min` | `*float64` | Min and Max bound the value: new(0.0). Without them there is no bound. |
+| `Max` | `*float64` |  |
+| `Step` | `float64` | ukubwa wa hatua moja. `PageUp` na `PageDown` huchukua kumi. |
+| `Variant` | `string` | mwonekano wa umbo: `outline` ina mpaka, `filled` ina usuli wa kijivu na `underline` ina mstari mmoja chini. Majina ni yale yale kwenye kila sehemu ya maandishi. |
+| `Size` | `string` | `default` ni `h-9` (px 36), `sm` ni `h-8` na `lg` ni `h-10`. |
+| `Controls` | `string` | vitufe: `split` (kimoja kila upande), `end` (vyote viwili mwishoni) au `none`. |
+| `Animate` | `bool` | namba inasogea kidogo juu au chini inapobadilishwa kwa hatua. |
+| `DecreaseLabel` | `string` | jina la kitufe cha kushusha. Chaguo-msingi ni "Punguza" kwa lugha ya ukurasa. |
+| `IncreaseLabel` | `string` | jina la kitufe cha kupandisha. Chaguo-msingi ni "Ongeza" kwa lugha ya ukurasa. |
+| `Class` | `string` | huunganishwa na madarasa ya kisanduku, kwa hiyo yako yanashinda. |
+| `Attrs` | `templ.Attributes` | Sifa za ziada za elementi, kama `hx-get`. |
 
 ## Kibodi
 

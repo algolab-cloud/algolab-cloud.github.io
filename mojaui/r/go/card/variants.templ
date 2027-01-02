@@ -1,0 +1,31 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ cardVariants() {
+	{{
+		surfaces := []struct{ variant, title string }{
+			{"default", "Shadow"},
+			{"outline", "Line"},
+			{"muted", "Quiet"},
+			{"frame", "Frame"},
+		}
+	}}
+	<div id="example" class="grid w-full max-w-3xl gap-6 p-6 sm:grid-cols-2">
+		for _, s := range surfaces {
+			@ui.Card(ui.CardProps{Variant: s.variant}) {
+				@ui.CardHeader(ui.PartProps{}) {
+					@ui.CardTitle(ui.CardTitleProps{}) {
+						{ s.title }
+					}
+					@ui.CardDescription(ui.PartProps{}) {
+						Outstanding on the main account
+					}
+				}
+				@ui.CardContent(ui.PartProps{}) {
+					<p class="text-2xl font-semibold tabular-nums">TZS 1,240,000</p>
+				}
+			}
+		}
+	</div>
+}

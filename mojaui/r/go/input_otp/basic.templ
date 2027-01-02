@@ -1,0 +1,44 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openInputOtpBasic() Example { return &inputOtpBasic{} }
+
+type inputOtpBasic struct {
+	entered     string
+	completions int
+}
+
+func (o *inputOtpBasic) handle(e *Event) {
+	if e.Name == "complete" {
+		o.entered = e.get("value")
+		o.completions++
+	}
+}
+
+templ (o *inputOtpBasic) view() {
+	<div id="example" class="flex flex-col gap-4">
+		<div class="grid gap-2">
+			@ui.Label(ui.LabelProps{For: "example-code"}) {
+				Verification code
+			}
+			@ui.InputOtp(ui.InputOtpProps{
+				Control:    ui.Control{ID: "example-code", Name: "code"},
+				Length:     6,
+				OnComplete: moja.Post("complete"),
+			})
+		</div>
+		<p class="text-sm text-muted-foreground">
+			Full code:
+			<span id="example-entered" class="font-medium text-foreground">{ o.entered }</span>
+			<span id="example-completions" class="sr-only">{ strconv.Itoa(o.completions) }</span>
+		</p>
+	</div>
+}

@@ -1,0 +1,88 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openQuestionnaireBar() Example { return &questionnaireBar{step: 1} }
+
+type questionnaireBar struct {
+	step  int
+	work  string
+	tools []string
+	notes string
+}
+
+func (q *questionnaireBar) answer(e *Event) {
+	if e.has("visit[work]") {
+		q.work = e.get("visit[work]")
+	}
+	if e.has("visit[tools][]") {
+		q.tools = questionnaireNonEmpty(e.all("visit[tools][]"))
+	}
+	if e.has("visit[notes]") {
+		q.notes = e.get("visit[notes]")
+	}
+}
+
+func (q *questionnaireBar) handle(e *Event) {
+	q.answer(e)
+	if e.Name == "step" {
+		q.step = e.int("step")
+	}
+}
+
+templ (q *questionnaireBar) view() {
+	<div id="example" class="w-full max-w-md">
+		@ui.Questionnaire(ui.QuestionnaireProps{
+			ID:       "visit-questions",
+			FormName: "visit",
+			Step:     q.step,
+			Progress: "bar",
+			Animate:  true,
+			OnChange: moja.Post("change"),
+			OnStep:   "step",
+			OnSubmit: moja.Post("change"),
+			Questions: []ui.QuestionnaireQuestion{
+				{
+					Field: "work",
+					Title: "What do you work on most?",
+					Options: []ui.QuestionnaireOption{
+						{Label: "Design", Value: "design"},
+						{Label: "Engineering", Value: "engineering"},
+					},
+					Value: q.work,
+				},
+				{
+					Field: "tools",
+					Type:  "multiple",
+					Title: "Which tools do you use today?",
+					Options: []ui.QuestionnaireOption{
+						{Label: "Spreadsheets", Value: "spreadsheets"},
+						{Label: "Calendar", Value: "calendar"},
+					},
+					Values: q.tools,
+				},
+				{
+					Field: "notes",
+					Type:  "text",
+					Title: "Is there anything else we should know?",
+					Value: q.notes,
+				},
+			},
+		})
+	</div>
+}
+
+func questionnaireNonEmpty(vals []string) []string {
+	var out []string
+	for _, v := range vals {
+		if v != "" {
+			out = append(out, v)
+		}
+	}
+	return out
+}

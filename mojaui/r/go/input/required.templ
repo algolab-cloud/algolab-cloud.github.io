@@ -1,0 +1,16 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ inputRequired() {
+	{{ phone := ui.FieldProps{ID: "example-phone", Name: "phone", Label: "Phone number (required)"} }}
+	<div id="example" class="w-full max-w-sm">
+		@ui.Field(phone) {
+			@ui.Input(ui.InputProps{
+				Control: phone.Control(),
+				Type:    "tel",
+				Attrs:   templ.Attributes{"autocomplete": "tel", "required": true},
+			})
+		}
+	</div>
+}

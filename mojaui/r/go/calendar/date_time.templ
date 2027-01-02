@@ -1,0 +1,25 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ calendarDateTime() {
+	{{
+		start := ui.FieldProps{ID: "calendar-date-time-start", Name: "start", Label: "Starts at"}
+		end := ui.FieldProps{ID: "calendar-date-time-end", Name: "end", Label: "Ends at"}
+	}}
+	<div id="example" class="flex justify-center p-6">
+		@ui.Card(ui.CardProps{Class: "w-fit gap-3 py-3"}) {
+			@ui.CardContent(ui.PartProps{Class: "px-3"}) {
+				@ui.Calendar(ui.CalendarProps{ID: "calendar-date-time"})
+			}
+			@ui.CardFooter(ui.PartProps{Class: "grid gap-3 border-t px-3 pt-3"}) {
+				@ui.Field(start) {
+					@ui.Input(ui.InputProps{Control: ui.Control{ID: start.ID, Name: start.Name, Value: "09:00"}, Type: "time"})
+				}
+				@ui.Field(end) {
+					@ui.Input(ui.InputProps{Control: ui.Control{ID: end.ID, Name: end.Name, Value: "11:00"}, Type: "time"})
+				}
+			}
+		}
+	</div>
+}

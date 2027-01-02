@@ -62,10 +62,81 @@ defmodule MyAppWeb.ContextDemo do
 end
 ```
 
+```templ
+package main
+
+import (
+	"fmt"
+	"math"
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+templ contextDemo() {
+	{{
+		const limit = 200_000
+		parts := []struct {
+			name   string
+			tokens int
+		}{
+			{"Messages", 31_400},
+			{"Files", 12_250},
+			{"Instructions", 4_350},
+		}
+		used := 0
+		for _, p := range parts {
+			used += p.tokens
+		}
+		percent := int(math.Round(float64(used) * 100 / float64(limit)))
+	}}
+	<div id="example">
+		@ui.Popover(ui.PopoverProps{ID: "example-context"}) {
+			@ui.PopoverTrigger(ui.PopoverTriggerProps{For: "example-context", Size: "sm"}) {
+				{ fmt.Sprintf("%v%% of the context", percent) }
+			}
+			@ui.PopoverContent(ui.PopoverContentProps{For: "example-context", Class: "grid w-64 gap-3"}) {
+				@ui.PopoverHeader(ui.PartProps{}) {
+					@ui.PopoverTitle(ui.PopoverPartProps{For: "example-context"}) {
+						Context
+					}
+					@ui.PopoverDescription(ui.PopoverPartProps{For: "example-context"}) {
+						{ fmt.Sprintf("%v of %v tokens", contextFormatNumber(used), contextFormatNumber(limit)) }
+					}
+				}
+				@ui.Progress(ui.ProgressProps{Value: new(float64(percent)), Label: "Context used"})
+				<dl class="grid gap-1.5 text-sm">
+					for _, part := range parts {
+						<div class="flex justify-between gap-4">
+							<dt class="text-muted-foreground">{ part.name }</dt>
+							<dd class="tabular-nums">{ contextFormatNumber(part.tokens) }</dd>
+						</div>
+					}
+				</dl>
+			}
+		}
+	</div>
+}
+
+func contextFormatNumber(n int) string {
+	s := strconv.Itoa(n)
+	for at := len(s) - 3; at > 0; at -= 3 {
+		s = s[:at] + "," + s[at:]
+	}
+	return s
+}
+```
+
 ## Usakinishaji
 
 ```bash
 mix moja_ui.add popover progress
+```
+
+Go:
+
+```bash
+go get github.com/algolab-cloud/mojaui/go@main
 ```
 
 ## Matumizi
@@ -144,6 +215,57 @@ defmodule MyAppWeb.ContextNearlyFull do
     """
   end
 end
+```
+
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"fmt"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openContextNearlyFull() Example { return &contextNearlyFull{percent: 94} }
+
+type contextNearlyFull struct {
+	percent int
+}
+
+func (c *contextNearlyFull) handle(e *Event) {
+	if e.Name == "shorten" {
+		c.percent = 21
+	}
+}
+
+templ (c *contextNearlyFull) view() {
+	<div id="example" class="grid w-full max-w-md gap-3 text-sm">
+		<div class="flex items-center justify-between gap-4">
+			<p role="status">
+				if c.percent > 90 {
+					{ fmt.Sprintf("The conversation is nearly full: %v%%", c.percent) }
+				} else {
+					{ fmt.Sprintf("There is room again: %v%% is used", c.percent) }
+				}
+			</p>
+			@ui.Button(ui.ButtonProps{
+				Variant:  "outline",
+				Size:     "sm",
+				Disabled: c.percent <= 90,
+				Attrs:    moja.OnClick(moja.Post("shorten")),
+			}) {
+				Shorten it
+			}
+		</div>
+		@ui.Progress(ui.ProgressProps{Value: new(float64(c.percent)), Label: "Context used"})
+		<p class="text-muted-foreground">
+			The assistant sums up the older messages. You can still read them all.
+		</p>
+	</div>
+}
 ```
 
 ## Kuhusu

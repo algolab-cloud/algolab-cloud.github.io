@@ -1,0 +1,112 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"context"
+	"net/url"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openSidebarTeamsEmpty() Example { return &sidebarTeamsEmpty{page: "overview"} }
+
+type sidebarTeamsEmpty struct{ page string }
+
+func (s *sidebarTeamsEmpty) params(query url.Values) {
+	if p := query.Get("page"); p != "" {
+		s.page = p
+	} else {
+		s.page = "overview"
+	}
+}
+
+templ (s *sidebarTeamsEmpty) view() {
+	<div id="example" class="relative h-160 w-full transform-gpu overflow-hidden rounded-xl border">
+		@ui.SidebarTeams(ui.SidebarTeamsProps{
+			ID:         "example-app",
+			Items:      sidebarTeamsItems(ctx),
+			ItemsTitle: "Workspace",
+			Current:    s.page,
+			User:       sidebarTeamsUser(ctx),
+			Teams: []ui.SidebarTeam{
+				{ID: "north", Name: "North shop", Note: "8 people"},
+			},
+			Projects:     []ui.SidebarNavItem{},
+			NoShortcut:   true,
+			NoCookie:     true,
+			AccountMenu:  sidebarTeamsAccountMenu(),
+			Class:        "h-full min-h-0 [&>main]:overflow-auto",
+			SidebarClass: "absolute h-full",
+		}) {
+			@ui.Empty(ui.EmptyProps{Class: "m-auto"}) {
+				@ui.EmptyHeader(ui.PartProps{}) {
+					@ui.EmptyMedia(ui.EmptyMediaProps{Variant: "icon"}) {
+						@ui.Icon(ui.IconProps{Name: "folder"})
+					}
+					@ui.EmptyTitle(ui.PartProps{}) {
+						No projects yet
+					}
+					@ui.EmptyDescription(ui.PartProps{}) {
+						A project keeps orders, notes and people together.
+					}
+				}
+				@ui.EmptyContent(ui.PartProps{}) {
+					@ui.Button(ui.ButtonProps{Size: "sm"}) {
+						Add a project
+					}
+				}
+			}
+		}
+	</div>
+}
+
+func sidebarTeamsUser(ctx context.Context) *ui.SidebarUser {
+	return &ui.SidebarUser{Name: "Alex Morgan", Email: "alex@example.com"}
+}
+
+func sidebarTeamsItems(ctx context.Context) []ui.SidebarNavItem {
+	return []ui.SidebarNavItem{
+		{
+			ID:    "work",
+			Label: "Work",
+			Icon:  "layout-dashboard",
+			Children: []ui.SidebarNavItem{
+				{ID: "overview", Label: "Overview", Patch: "?page=overview"},
+				{ID: "orders", Label: "Orders", Patch: "?page=orders"},
+				{ID: "reports", Label: "Reports", Patch: "?page=reports"},
+			},
+		},
+		{
+			ID:    "stock",
+			Label: "Store room",
+			Icon:  "package",
+			Children: []ui.SidebarNavItem{
+				{ID: "products", Label: "Products", Patch: "?page=products"},
+				{ID: "suppliers", Label: "Suppliers", Patch: "?page=suppliers"},
+			},
+		},
+		{ID: "messages", Label: "Messages", Icon: "mail", Patch: "?page=messages", Count: "5"},
+		{
+			ID:    "setup",
+			Label: "Settings",
+			Icon:  "settings",
+			Children: []ui.SidebarNavItem{
+				{ID: "general", Label: "General", Patch: "?page=general"},
+				{ID: "members", Label: "Members", Patch: "?page=members"},
+				{ID: "billing", Label: "Billing", Patch: "?page=billing"},
+			},
+		},
+	}
+}
+
+templ sidebarTeamsAccountMenu() {
+	@ui.DropdownMenuItem(ui.DropdownMenuItemProps{Patch: "?page=settings"}) {
+		@ui.Icon(ui.IconProps{Name: "settings"})
+		Settings
+	}
+	@ui.DropdownMenuItem(ui.DropdownMenuItemProps{}) {
+		@ui.Icon(ui.IconProps{Name: "log-out"})
+		Sign out
+	}
+}

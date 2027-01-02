@@ -1,0 +1,22 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ skeletonWave() {
+	<div
+		id="example"
+		class="grid w-full max-w-sm gap-6"
+		role="status"
+		aria-label="Loading"
+	>
+		for _, kind := range []string{"pulse", "wave", "none"} {
+			<div class="flex items-center gap-4">
+				@ui.Skeleton(ui.SkeletonProps{Animation: kind, Class: "size-12 shrink-0 rounded-full"})
+				<div class="grid flex-1 gap-2">
+					@ui.Skeleton(ui.SkeletonProps{Animation: kind, Class: "h-4 w-full"})
+					@ui.Skeleton(ui.SkeletonProps{Animation: kind, Class: "h-4 w-3/4"})
+				</div>
+			</div>
+		}
+	</div>
+}

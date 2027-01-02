@@ -1,0 +1,77 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ chartRadialGauge() {
+	{{
+		opts := map[string]any{
+			"series": []map[string]any{
+				{
+					"type":       "gauge",
+					"radius":     "85%",
+					"startAngle": 90,
+					"endAngle":   -270,
+					"pointer":    map[string]any{"show": false},
+					"progress": map[string]any{
+						"show":      true,
+						"overlap":   false,
+						"roundCap":  true,
+						"width":     16,
+						"itemStyle": map[string]any{"color": "var(--chart-1)"},
+					},
+					"axisLine": map[string]any{
+						"roundCap":  true,
+						"lineStyle": map[string]any{"width": 16, "color": []any{[]any{1, "var(--muted)"}}},
+					},
+					"axisTick":  map[string]any{"show": false},
+					"splitLine": map[string]any{"show": false},
+					"axisLabel": map[string]any{"show": false},
+					"detail": map[string]any{
+						"formatter":    "{value}%",
+						"fontSize":     32,
+						"fontWeight":   600,
+						"color":        "var(--foreground)",
+						"offsetCenter": []int{0, 0},
+					},
+					"data": []map[string]any{{"value": 93}},
+				},
+			},
+		}
+	}}
+	@chartCard(
+		"Radial progress",
+		"Answer rate, June",
+		"52 of 754 calls were missed.",
+		ui.ChartProps{
+			ID:      "example-chart",
+			Class:   "h-64",
+			Label:   "Answer rate, 93 percent",
+			Headers: []string{"Measure", "Value"},
+			Rows:    [][]any{{"Answer rate", "93%"}},
+			Options: opts,
+		},
+	)
+}
+
+templ chartCard(title, description, footer string, props ui.ChartProps) {
+	<div id="example" class="w-full max-w-xl p-6">
+		@ui.Card(ui.CardProps{}) {
+			@ui.CardHeader(ui.PartProps{}) {
+				@ui.CardTitle(ui.CardTitleProps{}) {
+					{ title }
+				}
+				@ui.CardDescription(ui.PartProps{}) {
+					{ description }
+				}
+			}
+			@ui.CardContent(ui.PartProps{}) {
+				@ui.Chart(props)
+			}
+			if footer != "" {
+				@ui.CardFooter(ui.PartProps{Class: "text-sm"}) {
+					{ footer }
+				}
+			}
+		}
+	</div>
+}

@@ -105,10 +105,138 @@ defmodule MyAppWeb.AppWelcomeBasic do
 end
 ```
 
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"context"
+	"slices"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openAppWelcomeBasic() Example { return &appWelcomeState{done: []string{"shop"}} }
+
+type appWelcomeState struct {
+	done []string
+}
+
+func (a *appWelcomeState) handle(e *Event) {
+	if e.Name == "step" {
+		id := e.get("id")
+		if id != "" && !slices.Contains(a.done, id) {
+			a.done = append(a.done, id)
+		}
+	}
+}
+
+templ (a *appWelcomeState) view() {
+	<div id="example" class="w-full">
+		@ui.AppWelcome(ui.AppWelcomeProps{
+			ID:          "example-block",
+			Title:       "Welcome, Asha",
+			Description: "Four short steps, and the shop is open.",
+			Steps:       appWelcomeSteps(ctx, a.done),
+			OnStep:      moja.Post("step"),
+			OnSkip:      moja.Post("skip"),
+			Ready:       appWelcomeReadyButton(),
+			Help:        appWelcomeHelpLinks(),
+		})
+	</div>
+}
+
+func appWelcomeSteps(ctx context.Context, done []string) []ui.AppWelcomeStep {
+	return []ui.AppWelcomeStep{
+		{
+			ID:          "shop",
+			Title:       "Name your shop",
+			Description: "It stands on every receipt.",
+			Action:      "Give a name",
+			Icon:        "building-2",
+			Note:        "1 minute",
+			Done:        slices.Contains(done, "shop"),
+		},
+		{
+			ID:          "product",
+			Title:       "Add what you sell",
+			Description: "A name and a price are enough to begin.",
+			Action:      "Add a product",
+			Icon:        "package",
+			Note:        "2 minutes",
+			Done:        slices.Contains(done, "product"),
+		},
+		{
+			ID:          "people",
+			Title:       "Invite the people you work with",
+			Description: "Each one gets a sign-in of their own.",
+			Action:      "Invite",
+			Icon:        "users",
+			Note:        "1 minute",
+			Done:        slices.Contains(done, "people"),
+		},
+		{
+			ID:          "order",
+			Title:       "Make a first order",
+			Description: "Try it with a small one. You can delete it after.",
+			Action:      "New order",
+			Icon:        "shopping-cart",
+			Note:        "1 minute",
+			Done:        slices.Contains(done, "order"),
+		},
+	}
+}
+
+templ appWelcomeReadyButton() {
+	@ui.Button(ui.ButtonProps{Size: "sm"}) {
+		Open the shop
+	}
+}
+
+templ appWelcomeHelpLinks() {
+	<div class="grid gap-2 sm:grid-cols-2">
+		@ui.Item(ui.ItemProps{Variant: "outline", Size: "sm", Href: "#guide"}) {
+			@ui.ItemMedia(ui.ItemMediaProps{Variant: "icon"}) {
+				@ui.Icon(ui.IconProps{Name: "scroll-text"})
+			}
+			@ui.ItemContent(ui.PartProps{}) {
+				@ui.ItemTitle(ui.PartProps{}) {
+					Read the guide
+				}
+				@ui.ItemDescription(ui.PartProps{}) {
+					Every step, with pictures.
+				}
+			}
+		}
+		@ui.Item(ui.ItemProps{Variant: "outline", Size: "sm", Href: "#ask"}) {
+			@ui.ItemMedia(ui.ItemMediaProps{Variant: "icon"}) {
+				@ui.Icon(ui.IconProps{Name: "life-buoy"})
+			}
+			@ui.ItemContent(ui.PartProps{}) {
+				@ui.ItemTitle(ui.PartProps{}) {
+					Ask us
+				}
+				@ui.ItemDescription(ui.PartProps{}) {
+					A person answers.
+				}
+			}
+		}
+	</div>
+}
+```
+
 ## Usakinishaji
 
 ```bash
 mix moja_ui.add app_welcome
+```
+
+Go:
+
+```bash
+go get github.com/algolab-cloud/mojaui/go@main
 ```
 
 ## Mifano
@@ -218,6 +346,130 @@ defmodule MyAppWeb.AppWelcomeReady do
 end
 ```
 
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"context"
+	"slices"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openAppWelcomeReady() Example {
+	return &appWelcomeState{done: []string{"shop", "product", "people", "order"}}
+}
+
+type appWelcomeState struct {
+	done []string
+}
+
+func (a *appWelcomeState) handle(e *Event) {
+	if e.Name == "step" {
+		id := e.get("id")
+		if id != "" && !slices.Contains(a.done, id) {
+			a.done = append(a.done, id)
+		}
+	}
+}
+
+templ (a *appWelcomeState) view() {
+	<div id="example" class="w-full">
+		@ui.AppWelcome(ui.AppWelcomeProps{
+			ID:          "example-block",
+			Title:       "Welcome, Asha",
+			Description: "Four short steps, and the shop is open.",
+			Steps:       appWelcomeSteps(ctx, a.done),
+			OnStep:      moja.Post("step"),
+			OnSkip:      moja.Post("skip"),
+			Ready:       appWelcomeReadyButton(),
+			Help:        appWelcomeHelpLinks(),
+		})
+	</div>
+}
+
+func appWelcomeSteps(ctx context.Context, done []string) []ui.AppWelcomeStep {
+	return []ui.AppWelcomeStep{
+		{
+			ID:          "shop",
+			Title:       "Name your shop",
+			Description: "It stands on every receipt.",
+			Action:      "Give a name",
+			Icon:        "building-2",
+			Note:        "1 minute",
+			Done:        slices.Contains(done, "shop"),
+		},
+		{
+			ID:          "product",
+			Title:       "Add what you sell",
+			Description: "A name and a price are enough to begin.",
+			Action:      "Add a product",
+			Icon:        "package",
+			Note:        "2 minutes",
+			Done:        slices.Contains(done, "product"),
+		},
+		{
+			ID:          "people",
+			Title:       "Invite the people you work with",
+			Description: "Each one gets a sign-in of their own.",
+			Action:      "Invite",
+			Icon:        "users",
+			Note:        "1 minute",
+			Done:        slices.Contains(done, "people"),
+		},
+		{
+			ID:          "order",
+			Title:       "Make a first order",
+			Description: "Try it with a small one. You can delete it after.",
+			Action:      "New order",
+			Icon:        "shopping-cart",
+			Note:        "1 minute",
+			Done:        slices.Contains(done, "order"),
+		},
+	}
+}
+
+templ appWelcomeReadyButton() {
+	@ui.Button(ui.ButtonProps{Size: "sm"}) {
+		Open the shop
+	}
+}
+
+templ appWelcomeHelpLinks() {
+	<div class="grid gap-2 sm:grid-cols-2">
+		@ui.Item(ui.ItemProps{Variant: "outline", Size: "sm", Href: "#guide"}) {
+			@ui.ItemMedia(ui.ItemMediaProps{Variant: "icon"}) {
+				@ui.Icon(ui.IconProps{Name: "scroll-text"})
+			}
+			@ui.ItemContent(ui.PartProps{}) {
+				@ui.ItemTitle(ui.PartProps{}) {
+					Read the guide
+				}
+				@ui.ItemDescription(ui.PartProps{}) {
+					Every step, with pictures.
+				}
+			}
+		}
+		@ui.Item(ui.ItemProps{Variant: "outline", Size: "sm", Href: "#ask"}) {
+			@ui.ItemMedia(ui.ItemMediaProps{Variant: "icon"}) {
+				@ui.Icon(ui.IconProps{Name: "life-buoy"})
+			}
+			@ui.ItemContent(ui.PartProps{}) {
+				@ui.ItemTitle(ui.PartProps{}) {
+					Ask us
+				}
+				@ui.ItemDescription(ui.PartProps{}) {
+					A person answers.
+				}
+			}
+		}
+	</div>
+}
+```
+
 ### Wakati hatua zinapakia
 
 ```elixir
@@ -242,6 +494,23 @@ defmodule MyAppWeb.AppWelcomeLoading do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ appWelcomeLoading() {
+	<div id="example" class="w-full">
+		@ui.AppWelcome(ui.AppWelcomeProps{
+			ID:          "example-block",
+			Title:       "Welcome, Asha",
+			Description: "Four short steps, and the shop is open.",
+			Loading:     true,
+		})
+	</div>
+}
 ```
 
 ## Kuhusu
@@ -275,6 +544,46 @@ Hatua zote zikikamilika sehemu inasema hivyo na kuonyesha `:ready`.
 | `logo` |  | alama juu ya kichwa. |
 | `help` |  | chini ya hatua: mahali pa kupata msaada. |
 | `ready` |  | cha kufanya baada ya hatua zote kukamilika. |
+
+## Marejeo ya API (Go)
+
+### `ui.AppWelcome`
+
+`AppWelcome(p AppWelcomeProps)`
+
+AppWelcome renders an onboarding checklist with progress, next-step highlight, and ready banner.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `ID` | `string` | vitambulisho vya sehemu zake vinatokana nayo. |
+| `Title` | `string` | kichwa cha ukurasa. |
+| `Description` | `string` | mstari chini ya kichwa. |
+| `Steps` | `[]AppWelcomeStep` | hatua, kwa mpangilio. |
+| `OnStep` | `moja.JS` | hutuma `id` ya hatua isiyo na kiungo. |
+| `OnSkip` | `moja.JS` | inaonyesha "Nitafanya baadaye" na kutuma tukio hili. |
+| `ReadyTitle` | `string` | chaguo-msingi ni "Kila kitu kiko tayari". |
+| `Loading` | `bool` | vishika-nafasi mahali pa hatua. |
+| `Logo` | `templ.Component` | alama juu ya kichwa. |
+| `Help` | `templ.Component` | chini ya hatua: mahali pa kupata msaada. |
+| `Ready` | `templ.Component` | cha kufanya baada ya hatua zote kukamilika. |
+| `Class` | `string` | madarasa ya ziada, yanaunganishwa mwisho. |
+| `Attrs` | `templ.Attributes` | Sifa za ziada za elementi, kama `hx-get`. |
+
+### `ui.AppWelcomeStep`
+
+AppWelcomeStep is one onboarding step in AppWelcome.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `ID` | `string` | Id ya elementi. |
+| `Title` | `string` |  |
+| `Description` | `string` |  |
+| `Action` | `string` |  |
+| `Icon` | `string` |  |
+| `Note` | `string` |  |
+| `Done` | `bool` |  |
+| `Href` | `string` | Kinakoelekeza. |
+| `Patch` | `string` |  |
 
 ## Kibodi
 

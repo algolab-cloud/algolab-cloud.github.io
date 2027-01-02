@@ -105,10 +105,122 @@ defmodule MyAppWeb.SidebarEndBasic do
 end
 ```
 
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"context"
+	"net/url"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openSidebarEndBasic() Example { return &sidebarEndBasic{page: "orders"} }
+
+type sidebarEndBasic struct{ page string }
+
+func (s *sidebarEndBasic) params(query url.Values) {
+	if p := query.Get("page"); p != "" {
+		s.page = p
+	} else {
+		s.page = "orders"
+	}
+}
+
+templ (s *sidebarEndBasic) view() {
+	<div id="example" class="relative h-160 w-full transform-gpu overflow-hidden rounded-xl border">
+		@ui.SidebarEnd(ui.SidebarEndProps{
+			ID:           "example-app",
+			Current:      s.page,
+			Brand:        "Workspace",
+			BrandNote:    "Main branch",
+			User:         sidebarEndUser(ctx),
+			Items:        sidebarEndItems(ctx),
+			DetailsTitle: "Order A-1041",
+			AccountMenu:  sidebarEndAccountMenu(),
+			Details:      sidebarEndDetailsList,
+			Class:        "h-full min-h-0 [&>main]:overflow-auto",
+			SidebarClass: "absolute h-full",
+		}) {
+			@sidebarEndStats()
+			<div aria-hidden="true" class="grid gap-4 md:grid-cols-3">
+				for range 3 {
+					<div class="aspect-video rounded-xl bg-muted/60"></div>
+				}
+			</div>
+			<div aria-hidden="true" class="h-80 rounded-xl bg-muted/60"></div>
+		}
+	</div>
+}
+
+func sidebarEndUser(ctx context.Context) *ui.SidebarUser {
+	return &ui.SidebarUser{Name: "Alex Morgan", Email: "alex@example.com"}
+}
+
+func sidebarEndItems(ctx context.Context) []ui.SidebarNavItem {
+	return []ui.SidebarNavItem{
+		{ID: "orders", Label: "Orders", Icon: "list-checks", Patch: "?page=orders", Count: "3"},
+		{ID: "overview", Label: "Overview", Icon: "layout-dashboard", Patch: "?page=overview"},
+		{ID: "customers", Label: "Customers", Icon: "users", Patch: "?page=customers"},
+		{ID: "reports", Label: "Reports", Icon: "scroll-text", Patch: "?page=reports"},
+	}
+}
+
+templ sidebarEndAccountMenu() {
+	@ui.DropdownMenuItem(ui.DropdownMenuItemProps{Patch: "?page=settings"}) {
+		@ui.Icon(ui.IconProps{Name: "settings"})
+		Settings
+	}
+	@ui.DropdownMenuItem(ui.DropdownMenuItemProps{}) {
+		@ui.Icon(ui.IconProps{Name: "log-out"})
+		Sign out
+	}
+}
+
+templ sidebarEndDetailsList(_ ui.SidebarContext) {
+	<dl class="space-y-3">
+		<div>
+			<dt class="text-xs text-muted-foreground">Customer</dt>
+			<dd class="font-medium">Asha K.</dd>
+		</div>
+		<div>
+			<dt class="text-xs text-muted-foreground">Amount</dt>
+			<dd class="font-medium tabular-nums">TZS 42,000</dd>
+		</div>
+		<div>
+			<dt class="text-xs text-muted-foreground">Status</dt>
+			<dd class="font-medium">Waiting for payment</dd>
+		</div>
+	</dl>
+}
+
+templ sidebarEndStats() {
+	<p class="text-sm text-muted-foreground">The page goes here.</p>
+	<dl class="max-w-md divide-y text-sm">
+		<div class="flex justify-between gap-4 py-2">
+			<dt class="text-muted-foreground">Open orders</dt>
+			<dd class="font-medium tabular-nums">12</dd>
+		</div>
+		<div class="flex justify-between gap-4 py-2">
+			<dt class="text-muted-foreground">Unread messages</dt>
+			<dd class="font-medium tabular-nums">5</dd>
+		</div>
+	</dl>
+}
+```
+
 ## Installation
 
 ```bash
 mix moja_ui.add sidebar_end
+```
+
+Go:
+
+```bash
+go get github.com/algolab-cloud/mojaui/go@main
 ```
 
 ## Examples
@@ -215,6 +327,109 @@ defmodule MyAppWeb.SidebarEndClosed do
     ]
   end
 end
+```
+
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"context"
+	"net/url"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openSidebarEndClosed() Example { return &sidebarEndClosed{page: "orders"} }
+
+type sidebarEndClosed struct{ page string }
+
+func (s *sidebarEndClosed) params(query url.Values) {
+	if p := query.Get("page"); p != "" {
+		s.page = p
+	} else {
+		s.page = "orders"
+	}
+}
+
+templ (s *sidebarEndClosed) view() {
+	<div id="example" class="relative h-160 w-full transform-gpu overflow-hidden rounded-xl border">
+		@ui.SidebarEnd(ui.SidebarEndProps{
+			ID:               "example-app",
+			Current:          s.page,
+			Brand:            "Workspace",
+			BrandNote:        "Main branch",
+			User:             sidebarEndUser(ctx),
+			Items:            sidebarEndItems(ctx),
+			DetailsCollapsed: true,
+			NoDetailsCookie:  true,
+			NoShortcut:       true,
+			NoCookie:         true,
+			AccountMenu:      sidebarEndAccountMenu(),
+			Details:          sidebarEndDetailsList,
+			Class:            "h-full min-h-0 [&>main]:overflow-auto",
+			SidebarClass:     "absolute h-full",
+		}) {
+			@sidebarEndStats()
+		}
+	</div>
+}
+
+func sidebarEndUser(ctx context.Context) *ui.SidebarUser {
+	return &ui.SidebarUser{Name: "Alex Morgan", Email: "alex@example.com"}
+}
+
+func sidebarEndItems(ctx context.Context) []ui.SidebarNavItem {
+	return []ui.SidebarNavItem{
+		{ID: "orders", Label: "Orders", Icon: "list-checks", Patch: "?page=orders", Count: "3"},
+		{ID: "overview", Label: "Overview", Icon: "layout-dashboard", Patch: "?page=overview"},
+		{ID: "customers", Label: "Customers", Icon: "users", Patch: "?page=customers"},
+		{ID: "reports", Label: "Reports", Icon: "scroll-text", Patch: "?page=reports"},
+	}
+}
+
+templ sidebarEndAccountMenu() {
+	@ui.DropdownMenuItem(ui.DropdownMenuItemProps{Patch: "?page=settings"}) {
+		@ui.Icon(ui.IconProps{Name: "settings"})
+		Settings
+	}
+	@ui.DropdownMenuItem(ui.DropdownMenuItemProps{}) {
+		@ui.Icon(ui.IconProps{Name: "log-out"})
+		Sign out
+	}
+}
+
+templ sidebarEndDetailsList(_ ui.SidebarContext) {
+	<dl class="space-y-3">
+		<div>
+			<dt class="text-xs text-muted-foreground">Customer</dt>
+			<dd class="font-medium">Asha K.</dd>
+		</div>
+		<div>
+			<dt class="text-xs text-muted-foreground">Amount</dt>
+			<dd class="font-medium tabular-nums">TZS 42,000</dd>
+		</div>
+		<div>
+			<dt class="text-xs text-muted-foreground">Status</dt>
+			<dd class="font-medium">Waiting for payment</dd>
+		</div>
+	</dl>
+}
+
+templ sidebarEndStats() {
+	<p class="text-sm text-muted-foreground">The page goes here.</p>
+	<dl class="max-w-md divide-y text-sm">
+		<div class="flex justify-between gap-4 py-2">
+			<dt class="text-muted-foreground">Open orders</dt>
+			<dd class="font-medium tabular-nums">12</dd>
+		</div>
+		<div class="flex justify-between gap-4 py-2">
+			<dt class="text-muted-foreground">Unread messages</dt>
+			<dd class="font-medium tabular-nums">5</dd>
+		</div>
+	</dl>
+}
 ```
 
 ### The server opens the details
@@ -347,6 +562,139 @@ defmodule MyAppWeb.SidebarEndServer do
 end
 ```
 
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"context"
+	"net/url"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openSidebarEndServer() Example { return &sidebarEndServer{page: "orders"} }
+
+type sidebarEndServer struct {
+	page string
+	open bool
+}
+
+func (s *sidebarEndServer) params(query url.Values) {
+	if p := query.Get("page"); p != "" {
+		s.page = p
+	} else {
+		s.page = "orders"
+	}
+}
+
+func (s *sidebarEndServer) handle(e *Event) {
+	switch e.Name {
+	case "open_change":
+		s.open = e.get("open") == "true"
+	case "server_toggle":
+		s.open = !s.open
+	}
+}
+
+templ (s *sidebarEndServer) actions() {
+	@ui.Button(ui.ButtonProps{
+		ID:      "example-server",
+		Variant: "outline",
+		Size:    "sm",
+		Attrs:   moja.OnClick(moja.Post("server_toggle")),
+	}) {
+		if s.open {
+			Hide details
+		} else {
+			Show details
+		}
+	}
+}
+
+templ (s *sidebarEndServer) view() {
+	<div id="example" class="relative h-160 w-full transform-gpu overflow-hidden rounded-xl border">
+		@ui.SidebarEnd(ui.SidebarEndProps{
+			ID:                  "example-app",
+			Current:             s.page,
+			Brand:               "Workspace",
+			BrandNote:           "Main branch",
+			User:                sidebarEndUser(ctx),
+			Items:               sidebarEndItems(ctx),
+			DetailsCollapsed:    !s.open,
+			OnDetailsOpenChange: moja.Post("open_change"),
+			NoDetailsCookie:     true,
+			NoShortcut:          true,
+			NoCookie:            true,
+			AccountMenu:         sidebarEndAccountMenu(),
+			Actions:             s.actions(),
+			Details:             sidebarEndDetailsList,
+			Class:               "h-full min-h-0 [&>main]:overflow-auto",
+			SidebarClass:        "absolute h-full",
+		}) {
+			@sidebarEndStats()
+		}
+	</div>
+}
+
+func sidebarEndUser(ctx context.Context) *ui.SidebarUser {
+	return &ui.SidebarUser{Name: "Alex Morgan", Email: "alex@example.com"}
+}
+
+func sidebarEndItems(ctx context.Context) []ui.SidebarNavItem {
+	return []ui.SidebarNavItem{
+		{ID: "orders", Label: "Orders", Icon: "list-checks", Patch: "?page=orders", Count: "3"},
+		{ID: "overview", Label: "Overview", Icon: "layout-dashboard", Patch: "?page=overview"},
+		{ID: "customers", Label: "Customers", Icon: "users", Patch: "?page=customers"},
+		{ID: "reports", Label: "Reports", Icon: "scroll-text", Patch: "?page=reports"},
+	}
+}
+
+templ sidebarEndAccountMenu() {
+	@ui.DropdownMenuItem(ui.DropdownMenuItemProps{Patch: "?page=settings"}) {
+		@ui.Icon(ui.IconProps{Name: "settings"})
+		Settings
+	}
+	@ui.DropdownMenuItem(ui.DropdownMenuItemProps{}) {
+		@ui.Icon(ui.IconProps{Name: "log-out"})
+		Sign out
+	}
+}
+
+templ sidebarEndDetailsList(_ ui.SidebarContext) {
+	<dl class="space-y-3">
+		<div>
+			<dt class="text-xs text-muted-foreground">Customer</dt>
+			<dd class="font-medium">Asha K.</dd>
+		</div>
+		<div>
+			<dt class="text-xs text-muted-foreground">Amount</dt>
+			<dd class="font-medium tabular-nums">TZS 42,000</dd>
+		</div>
+		<div>
+			<dt class="text-xs text-muted-foreground">Status</dt>
+			<dd class="font-medium">Waiting for payment</dd>
+		</div>
+	</dl>
+}
+
+templ sidebarEndStats() {
+	<p class="text-sm text-muted-foreground">The page goes here.</p>
+	<dl class="max-w-md divide-y text-sm">
+		<div class="flex justify-between gap-4 py-2">
+			<dt class="text-muted-foreground">Open orders</dt>
+			<dd class="font-medium tabular-nums">12</dd>
+		</div>
+		<div class="flex justify-between gap-4 py-2">
+			<dt class="text-muted-foreground">Unread messages</dt>
+			<dd class="font-medium tabular-nums">5</dd>
+		</div>
+	</dl>
+}
+```
+
 ## About
 
 A block. The frame and the menu are `sidebar_simple`'s. A second sidebar at
@@ -396,6 +744,86 @@ the end side (the right, or the left in a right-to-left page) holds
 | `actions` |  | Buttons at the end of the header. |
 | `inner_block` (Required) |  | The page. |
 | `details` (Required) |  | What the second sidebar holds. |
+
+## API Reference (Go)
+
+### `ui.SidebarEnd`
+
+`SidebarEnd(p SidebarEndProps)`
+
+SidebarEnd renders a page with a start menu sidebar and an end details sidebar.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `ID` | `string` | Part ids are derived from it. The sidebar is `<id>-sidebar`. |
+| `Items` | `[]SidebarNavItem` |  |
+| `Current` | `string` | The `id` of the item of the page being shown. |
+| `Brand` | `string` | The name at the top of the sidebar. |
+| `BrandNote` | `string` | A small line under `brand`. |
+| `BrandIcon` | `string` | The icon beside `brand`. |
+| `User` | `*SidebarUser` |  |
+| `Breadcrumb` | `[]PagePathItem` |  |
+| `Collapsed` | `bool` |  |
+| `OnOpenChange` | `moja.JS` | What is done then, such as `moja.Post("/save")`. |
+| `Cookie` | `string` |  |
+| `NoCookie` | `bool` |  |
+| `Shortcut` | `string` |  |
+| `NoShortcut` | `bool` |  |
+| `Label` | `string` | The navigation's name. Defaults to "Main menu". |
+| `SidebarClass` | `string` | Merged onto the sidebar's container. |
+| `DetailsTitle` | `string` | The second sidebar's heading. Defaults to "Details". |
+| `DetailsCollapsed` | `bool` |  |
+| `OnDetailsOpenChange` | `moja.JS` | What is done then, such as `moja.Post("/save")`. |
+| `DetailsCookie` | `string` | DetailsCookie defaults to "sidebar_end_state". |
+| `NoDetailsCookie` | `bool` |  |
+| `AccountMenu` | `templ.Component` |  |
+| `Actions` | `templ.Component` | Buttons at the end of the header. |
+| `Details` | `func(SidebarContext) templ.Component` | Details renders the body of the end sidebar. |
+| `Class` | `string` | Merged into the classes of the whole block. |
+| `Attrs` | `templ.Attributes` | More attributes of the element, such as `hx-get`. |
+
+### `ui.SidebarNavItem`
+
+SidebarNavItem is one item in a sidebar navigation menu.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `ID` | `string` | The id of the element. |
+| `Label` | `string` |  |
+| `Icon` | `string` |  |
+| `Href` | `string` | Where it leads. |
+| `Patch` | `string` |  |
+| `Count` | `string` |  |
+| `Open` | `bool` |  |
+| `Children` | `[]SidebarNavItem` |  |
+
+### `ui.SidebarUser`
+
+SidebarUser is the signed-in person shown in the account menu.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `Name` | `string` |  |
+| `Email` | `string` |  |
+
+### `ui.PagePathItem`
+
+PagePathItem is one level in the header breadcrumb path.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `Label` | `string` |  |
+| `Href` | `string` | Where it leads. |
+| `Patch` | `string` |  |
+
+### `ui.SidebarContext`
+
+SidebarContext is passed to SidebarProps.Content so desktop and mobile copies can build distinct element ids with Suffix ("" on desktop, "-mobile" in the sheet).
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `Mobile` | `bool` |  |
+| `Suffix` | `string` |  |
 
 ## Keyboard
 

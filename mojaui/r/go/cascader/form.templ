@@ -1,0 +1,127 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"net/url"
+	"slices"
+	"strings"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openCascaderForm() Example { return &cascaderForm{} }
+
+type cascaderForm struct {
+	ward, saved string
+	submitted   bool
+	used        url.Values
+}
+
+func (c *cascaderForm) handle(e *Event) {
+	c.used = e.Form
+	switch e.Name {
+	case "change":
+		c.ward = e.get("address[ward]")
+		c.saved = ""
+	case "save":
+		c.ward = e.get("address[ward]")
+		c.submitted = true
+		way := ui.CascaderPath(cascaderPlaces, c.ward)
+		if len(way) > 0 {
+			labels := make([]string, len(way))
+			for i, node := range way {
+				labels[i] = node.Label
+			}
+			slices.Reverse(labels)
+			c.saved = strings.Join(labels, ", ")
+		} else {
+			c.saved = ""
+		}
+	}
+}
+
+templ (c *cascaderForm) view() {
+	{{
+		field := ui.FieldProps{
+			ID:          "address_ward",
+			Name:        "address[ward]",
+			Value:       c.ward,
+			Label:       "Where the house is",
+			Description: "Region, district and ward.",
+		}
+		if len(ui.CascaderPath(cascaderPlaces, c.ward)) == 0 && (c.submitted || moja.Used(c.used, "address[ward]")) {
+			field.Errors = []string{"can't be blank"}
+		}
+	}}
+	<div id="example" class="w-full max-w-xs">
+		<form
+			id="example-form"
+			{ moja.On("change", moja.Post("change"))... }
+			{ moja.On("submit", moja.Post("save"))... }
+			class="grid gap-6"
+		>
+			@ui.Field(field) {
+				@ui.Cascader(ui.CascaderProps{
+					Control:   field.Control(),
+					Options:   cascaderPlaces,
+					Clearable: true,
+				})
+			}
+			@ui.Button(ui.ButtonProps{Type: "submit", Class: "w-fit"}) {
+				Save
+			}
+			if c.saved != "" {
+				<p id="example-saved" role="status" class="text-sm font-medium">{ c.saved }</p>
+			}
+		</form>
+	</div>
+}
+
+var cascaderPlaces = []ui.CascaderOption{
+	{
+		Label: "Dar es Salaam", Value: "dar",
+		Children: []ui.CascaderOption{
+			{Label: "Ilala", Value: "ilala", Children: []ui.CascaderOption{
+				{Label: "Kariakoo", Value: "kariakoo"},
+				{Label: "Upanga", Value: "upanga"},
+				{Label: "Gerezani", Value: "gerezani"},
+			}},
+			{Label: "Kinondoni", Value: "kinondoni", Children: []ui.CascaderOption{
+				{Label: "Mikocheni", Value: "mikocheni"},
+				{Label: "Msasani", Value: "msasani"},
+			}},
+			{Label: "Temeke", Value: "temeke", Children: []ui.CascaderOption{
+				{Label: "Chang'ombe", Value: "changombe"},
+				{Label: "Mbagala", Value: "mbagala"},
+			}},
+		},
+	},
+	{
+		Label: "Arusha", Value: "arusha",
+		Children: []ui.CascaderOption{
+			{Label: "Arusha Mjini", Value: "arusha-mjini", Children: []ui.CascaderOption{
+				{Label: "Kaloleni", Value: "kaloleni"},
+				{Label: "Sekei", Value: "sekei"},
+			}},
+			{Label: "Karatu", Value: "karatu", Children: []ui.CascaderOption{
+				{Label: "Rhotia", Value: "rhotia"},
+				{Label: "Mang'ola", Value: "mangola"},
+			}},
+		},
+	},
+	{
+		Label: "Mwanza", Value: "mwanza",
+		Children: []ui.CascaderOption{
+			{Label: "Ilemela", Value: "ilemela", Children: []ui.CascaderOption{
+				{Label: "Kirumba", Value: "kirumba"},
+				{Label: "Buswelu", Value: "buswelu"},
+			}},
+			{Label: "Nyamagana", Value: "nyamagana", Children: []ui.CascaderOption{
+				{Label: "Pamba", Value: "pamba"},
+				{Label: "Igoma", Value: "igoma"},
+			}},
+		},
+	},
+}

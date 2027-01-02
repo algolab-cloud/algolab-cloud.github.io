@@ -1,0 +1,90 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"fmt"
+	"net/url"
+	"slices"
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openDataTablePatch() Example {
+	return &dataTablePatch{
+		table: moja.NewTableQuery(moja.TableQueryOptions{PageSize: 4, SortBy: "name", SortKeys: []string{"name"}}),
+	}
+}
+
+type dataTablePatch struct {
+	query url.Values
+	table moja.TableQuery
+}
+
+func (p *dataTablePatch) params(query url.Values) {
+	p.query = query
+	base := moja.NewTableQuery(moja.TableQueryOptions{PageSize: 4, SortBy: "name", SortKeys: []string{"name"}})
+	p.table = base.PutParams(query)
+}
+
+templ (p *dataTablePatch) view() {
+	{{
+		names := []string{"Amina", "Baraka", "Chausiku", "Daudi", "Eshe", "Faraji", "Goma", "Hadija", "Imara"}
+		all := make([]dataTablePatchContact, len(names))
+		for i, name := range names {
+			all[i] = dataTablePatchContact{id: i + 1, name: name, calls: (i + 1) * 3}
+		}
+		rows, info := moja.TablePage(p.table, all, func(c dataTablePatchContact) any { return c.name })
+		q := p.table
+		patchURL := func(next moja.TableQuery) string {
+			out := url.Values{}
+			for k, vals := range p.query {
+				if k != "sort" && k != "dir" && k != "page" {
+					out[k] = slices.Clone(vals)
+				}
+			}
+			for k, vals := range next.ToParams() {
+				out[k] = vals
+			}
+			return "?" + out.Encode()
+		}
+	}}
+	<div id="example" class="w-full p-6">
+		@ui.DataTable(ui.DataTableProps[dataTablePatchContact]{
+			ID:     "contacts",
+			Label:  "Contacts",
+			Rows:   rows,
+			Total:  new(info.Total),
+			Query:  &q,
+			RowKey: func(c dataTablePatchContact) string { return strconv.Itoa(c.id) },
+			Patch:  patchURL,
+			Columns: []ui.DataTableCol[dataTablePatchContact]{
+				{Label: "Name", SortKey: "name", Class: "font-medium", Cell: func(c dataTablePatchContact) templ.Component { return dataTableText(c.name) }},
+				{Label: "Calls", Align: "end", Cell: func(c dataTablePatchContact) templ.Component { return dataTableText(strconv.Itoa(c.calls)) }},
+			},
+			Action: func(c dataTablePatchContact) templ.Component { return dataTablePatchAction(c.name) },
+		})
+	</div>
+}
+
+templ dataTableText(s string) {
+	{ s }
+}
+
+type dataTablePatchContact struct {
+	id    int
+	name  string
+	calls int
+}
+
+templ dataTablePatchAction(name string) {
+	@ui.Button(ui.ButtonProps{
+		Variant: "ghost",
+		Size:    "sm",
+		Attrs:   templ.Attributes{"aria-label": fmt.Sprintf("Edit %v", name)},
+	}) {
+		Edit
+	}
+}

@@ -1,0 +1,68 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"context"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openSortableLooks() Example { return &sortableLooks{} }
+
+type sortableLooks struct{ columns []sortableColumn }
+
+func (s *sortableLooks) init(ctx context.Context) {
+	if s.columns != nil {
+		return
+	}
+	s.columns = []sortableColumn{
+		{id: "name", name: "Name"},
+		{id: "phone", name: "Phone"},
+		{id: "town", name: "Town"},
+		{id: "balance", name: "Balance"},
+	}
+}
+
+func (s *sortableLooks) handle(e *Event) {
+	s.init(e.ctx)
+	if e.Name == "reorder" {
+		s.columns = ui.SortableReorder(s.columns, e.all("value"), func(c sortableColumn) string { return c.id })
+	}
+}
+
+templ (s *sortableLooks) view() {
+	{{
+		s.init(ctx)
+		items := make([]ui.SortableItem, len(s.columns))
+		for i, col := range s.columns {
+			items[i] = ui.SortableItem{Value: col.id, Label: col.name, Content: sortableTextContent(col.name)}
+		}
+	}}
+	<div id="example" class="mx-auto grid w-full max-w-md gap-6">
+		@ui.Sortable(ui.SortableProps{
+			ID:        "lines",
+			Label:     "Columns",
+			Variant:   "lines",
+			Handle:    "end",
+			Indicator: "line",
+			OnChange:  moja.Post("reorder"),
+			Items:     items,
+		})
+		@ui.Sortable(ui.SortableProps{
+			ID:       "row",
+			Label:    "Columns, side by side",
+			Layout:   "row",
+			Size:     "sm",
+			OnChange: moja.Post("reorder"),
+			Items:    items,
+		})
+	</div>
+}
+
+type sortableColumn struct{ id, name string }
+
+templ sortableTextContent(text string) {
+	{ text }
+}

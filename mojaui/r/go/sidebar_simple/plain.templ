@@ -1,0 +1,61 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"context"
+	"net/url"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openSidebarSimplePlain() Example { return &sidebarSimplePlain{page: "overview"} }
+
+type sidebarSimplePlain struct{ page string }
+
+func (s *sidebarSimplePlain) params(query url.Values) {
+	if p := query.Get("page"); p != "" {
+		s.page = p
+	} else {
+		s.page = "overview"
+	}
+}
+
+templ (s *sidebarSimplePlain) view() {
+	<div id="example" class="relative h-160 w-full transform-gpu overflow-hidden rounded-xl border">
+		@ui.SidebarSimple(ui.SidebarSimpleProps{
+			ID:           "example-app",
+			Current:      s.page,
+			Items:        sidebarSimplePlainItems(ctx),
+			NoShortcut:   true,
+			NoCookie:     true,
+			Class:        "h-full min-h-0 [&>main]:overflow-auto",
+			SidebarClass: "absolute h-full",
+		}) {
+			@sidebarSimpleStats()
+		}
+	</div>
+}
+
+func sidebarSimplePlainItems(ctx context.Context) []ui.SidebarNavItem {
+	return []ui.SidebarNavItem{
+		{ID: "overview", Label: "Overview", Icon: "layout-dashboard", Patch: "?page=overview"},
+		{ID: "calls", Label: "Calls", Icon: "phone", Patch: "?page=calls"},
+		{ID: "team", Label: "Team", Icon: "contact", Patch: "?page=team"},
+		{ID: "settings", Label: "Settings", Icon: "settings", Patch: "?page=settings"},
+	}
+}
+
+templ sidebarSimpleStats() {
+	<p class="text-sm text-muted-foreground">The page goes here.</p>
+	<dl class="max-w-md divide-y text-sm">
+		<div class="flex justify-between gap-4 py-2">
+			<dt class="text-muted-foreground">Open orders</dt>
+			<dd class="font-medium tabular-nums">12</dd>
+		</div>
+		<div class="flex justify-between gap-4 py-2">
+			<dt class="text-muted-foreground">Unread messages</dt>
+			<dd class="font-medium tabular-nums">5</dd>
+		</div>
+	</dl>
+}

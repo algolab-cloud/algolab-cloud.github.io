@@ -30,10 +30,39 @@ defmodule MyAppWeb.SpinnerInline do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ spinnerInline() {
+	<div id="example" class="flex flex-wrap items-center gap-6 p-6">
+		<div class="flex items-center gap-2 text-sm text-muted-foreground">
+			@ui.Spinner(ui.SpinnerProps{Label: "Searching"})
+			<span aria-hidden="true">Searching</span>
+		</div>
+		@ui.Button(ui.ButtonProps{Disabled: true, Variant: "secondary"}) {
+			@ui.Spinner(ui.SpinnerProps{Label: "Saving"})
+			Saving
+		}
+		@ui.Badge(ui.BadgeProps{Variant: "outline"}) {
+			@ui.Spinner(ui.SpinnerProps{Size: "sm", Label: "Syncing"})
+			Syncing
+		}
+	</div>
+}
+```
+
 ## Usakinishaji
 
 ```bash
 mix moja_ui.add spinner
+```
+
+Go:
+
+```bash
+go get github.com/algolab-cloud/mojaui/go@main
 ```
 
 ## Matumizi
@@ -74,6 +103,21 @@ defmodule MyAppWeb.SpinnerSizes do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ spinnerSizes() {
+	<div id="example" class="flex flex-wrap items-center gap-6 p-6">
+		@ui.Spinner(ui.SpinnerProps{Size: "sm"})
+		@ui.Spinner(ui.SpinnerProps{})
+		@ui.Spinner(ui.SpinnerProps{Size: "lg"})
+		@ui.Spinner(ui.SpinnerProps{Size: "xl"})
+	</div>
+}
+```
+
 ### Kitufe
 
 Kitufe kinachopakia kinaonyesha kizunguko na hakiwezi kubonyezwa tena.
@@ -95,6 +139,26 @@ defmodule MyAppWeb.SpinnerButton do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ spinnerButton() {
+	<div id="example" class="flex flex-wrap gap-3">
+		@ui.Button(ui.ButtonProps{Loading: true}) {
+			Saving
+		}
+		@ui.Button(ui.ButtonProps{Loading: true, Variant: "outline"}) {
+			Sending
+		}
+		@ui.Button(ui.ButtonProps{Loading: true, Variant: "secondary"}) {
+			Loading
+		}
+	</div>
+}
 ```
 
 ### Alama
@@ -119,6 +183,29 @@ defmodule MyAppWeb.SpinnerBadge do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ spinnerBadge() {
+	<div id="example" class="flex flex-wrap gap-3">
+		@ui.Badge(ui.BadgeProps{}) {
+			@ui.Spinner(ui.SpinnerProps{Size: "sm"})
+			Syncing
+		}
+		@ui.Badge(ui.BadgeProps{Variant: "secondary"}) {
+			@ui.Spinner(ui.SpinnerProps{Size: "sm"})
+			Checking
+		}
+		@ui.Badge(ui.BadgeProps{Variant: "outline"}) {
+			@ui.Spinner(ui.SpinnerProps{Size: "sm"})
+			Waiting
+		}
+	</div>
+}
 ```
 
 ### Kikundi cha sehemu ya kuandika
@@ -148,6 +235,29 @@ defmodule MyAppWeb.SpinnerInputGroup do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ spinnerInputGroup() {
+	<div id="example" class="w-full max-w-sm">
+		@ui.InputGroup(ui.InputGroupProps{}) {
+			@ui.InputGroupInput(ui.InputGroupInputProps{
+				Control: ui.Control{Name: "q"},
+				Attrs: templ.Attributes{
+					"aria-label":  "Search",
+					"placeholder": "Search…",
+				},
+			})
+			@ui.InputGroupAddon(ui.InputGroupAddonProps{Align: "inline-end"}) {
+				@ui.Spinner(ui.SpinnerProps{})
+			}
+		}
+	</div>
+}
 ```
 
 ### Hali tupu
@@ -180,6 +290,30 @@ defmodule MyAppWeb.SpinnerEmpty do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ spinnerEmpty() {
+	<div id="example" class="w-full max-w-md">
+		@ui.Empty(ui.EmptyProps{}) {
+			@ui.EmptyHeader(ui.PartProps{}) {
+				@ui.EmptyMedia(ui.EmptyMediaProps{Variant: "icon"}) {
+					@ui.Spinner(ui.SpinnerProps{})
+				}
+				@ui.EmptyTitle(ui.PartProps{}) {
+					Preparing your report
+				}
+				@ui.EmptyDescription(ui.PartProps{}) {
+					This can take a minute. You can leave the page.
+				}
+			}
+		}
+	</div>
+}
+```
+
 ### Rangi na kasi
 
 Darasa la rangi ya maandishi linabadilisha rangi; darasa la mwendo linabadilisha kasi.
@@ -201,6 +335,20 @@ defmodule MyAppWeb.SpinnerCustom do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ spinnerCustom() {
+	<div id="example" class="flex items-center gap-6">
+		@ui.Spinner(ui.SpinnerProps{Size: "lg"})
+		@ui.Spinner(ui.SpinnerProps{Size: "lg", Class: "text-muted-foreground"})
+		@ui.Spinner(ui.SpinnerProps{Size: "lg", Class: "text-success [animation-duration:2s]"})
+	</div>
+}
 ```
 
 ### Alama nne
@@ -226,6 +374,27 @@ defmodule MyAppWeb.SpinnerVariants do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ spinnerVariants() {
+	<div id="example" class="grid grid-cols-4 items-center justify-items-center gap-x-10 gap-y-6">
+		for _, size := range spinnerSizesList {
+			for _, variant := range spinnerVariantsList {
+				@ui.Spinner(ui.SpinnerProps{Variant: variant, Size: size})
+			}
+		}
+	</div>
+}
+
+var (
+	spinnerSizesList    = []string{"default", "lg", "xl"}
+	spinnerVariantsList = []string{"ring", "dots", "bars", "grid"}
+)
+```
+
 ### Kulia kwenda kushoto
 
 Maneno yanafuata kizunguko kutoka kulia.
@@ -245,6 +414,19 @@ defmodule MyAppWeb.SpinnerRtl do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ spinnerRTL() {
+	<p id="example" dir="rtl" lang="ar" class="flex items-center gap-2 text-sm">
+		@ui.Spinner(ui.SpinnerProps{Label: "جارٍ التحميل"})
+		جارٍ تجهيز الطلب
+	</p>
+}
 ```
 
 ## Kuhusu
@@ -275,6 +457,22 @@ Ukubwa ni `sm` (`size-3`), `default` (`size-4`), `lg` (`size-6`) na `xl` (`size-
 | `label` | `string` | `nil` | jina linalosomwa. Kwa kawaida ni neno lililotafsiriwa la "Inapakia". |
 | `class` | `any` | `nil` | madarasa ya ziada. Yanaunganishwa na ya kijenzi, na yako yanashinda. |
 | `rest` | `global` | `—` | sifa nyingine zinazopelekwa kwenye aikoni. |
+
+## Marejeo ya API (Go)
+
+### `ui.Spinner`
+
+`Spinner(p SpinnerProps)`
+
+Spinner is a small moving sign that says something is loading.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `Variant` | `string` | alama: pete inayozunguka (`ring`, kawaida), au `dots`, `bars` au `grid` zinazofifia kwa zamu. |
+| `Size` | `string` | ukubwa: `sm`, `default`, `lg` au `xl`. |
+| `Label` | `string` | jina linalosomwa. Kwa kawaida ni neno lililotafsiriwa la "Inapakia". |
+| `Class` | `string` | madarasa ya ziada. Yanaunganishwa na ya kijenzi, na yako yanashinda. |
+| `Attrs` | `templ.Attributes` | Sifa za ziada za elementi, kama `hx-get`. |
 
 ## Kibodi
 

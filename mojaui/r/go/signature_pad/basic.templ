@@ -1,0 +1,32 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openSignaturePadBasic() Example { return &signaturePadBasic{} }
+
+type signaturePadBasic struct{ value, typed string }
+
+func (s *signaturePadBasic) handle(e *Event) {
+	if e.Name == "signed" {
+		s.value = e.get("value")
+		s.typed = e.get("typed")
+	}
+}
+
+templ (s *signaturePadBasic) view() {
+	<div id="example" class="grid w-full max-w-md gap-6">
+		@ui.SignaturePad(ui.SignaturePadProps{
+			Control:  ui.Control{ID: "agreement"},
+			OnChange: moja.Post("signed"),
+		})
+		<div id="example-kept" class="flex min-h-20 items-center gap-4 text-sm">
+			<span class="text-muted-foreground">On the server:</span>
+			@ui.Signature(ui.SignatureProps{Value: s.value, Typed: s.typed, Class: "w-40"})
+		</div>
+	</div>
+}

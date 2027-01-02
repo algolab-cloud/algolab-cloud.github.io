@@ -1,0 +1,15 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ dateInputCalendar() {
+	<div id="example" class="grid w-full max-w-xs gap-2">
+		@ui.Label(ui.LabelProps{ID: "example-travel-label", For: "example-travel"}) {
+			Travel date
+		}
+		@ui.DateInput(ui.DateInputProps{
+			Control:  ui.Control{ID: "example-travel", Name: "travel", Value: "2026-12-22"},
+			Calendar: true,
+		})
+	</div>
+}

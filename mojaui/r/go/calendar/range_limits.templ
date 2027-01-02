@@ -1,0 +1,18 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ calendarRangeLimits() {
+	<div id="example" class="flex justify-center p-6">
+		@ui.Calendar(ui.CalendarProps{
+			ID:          "calendar-limits",
+			Mode:        "range",
+			Month:       "2027-03",
+			Values:      []string{"2027-03-09", "2027-03-12"},
+			MinDays:     new(2),
+			MaxDays:     new(7),
+			Unavailable: []string{"2027-03-15", "2027-03-16", "2027-03-17", "2027-03-26"},
+			Class:       "rounded-md border shadow-sm",
+		})
+	</div>
+}

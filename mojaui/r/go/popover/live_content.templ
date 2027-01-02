@@ -1,0 +1,66 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"fmt"
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openPopoverLiveContent() Example { return &popoverLiveContent{} }
+
+type popoverLiveContent struct{ count int }
+
+func (p *popoverLiveContent) tick(n int) { p.count = n }
+
+templ (p *popoverLiveContent) view() {
+	<div id="example">
+		@ui.Popover(ui.PopoverProps{ID: "popover-live"}) {
+			@ui.PopoverTrigger(ui.PopoverTriggerProps{For: "popover-live"}) {
+				Queue
+			}
+			@ui.PopoverContent(ui.PopoverContentProps{For: "popover-live"}) {
+				<div class="grid gap-4">
+					@ui.PopoverHeader(ui.PartProps{}) {
+						@ui.PopoverTitle(ui.PopoverPartProps{For: "popover-live"}) {
+							Calls waiting
+						}
+						@ui.PopoverDescription(ui.PopoverPartProps{For: "popover-live"}) {
+							{ fmt.Sprintf("%v people are waiting.", p.count%5+1) }
+						}
+					}
+					<ul id="popover-live-rows" class="grid gap-1 text-sm">
+						for _, n := range popoverLiveRows(p.count) {
+							<li id={ "popover-live-row-" + strconv.Itoa(n) } class="flex justify-between">
+								<span>{ fmt.Sprintf("Caller %v", n) }</span>
+								<span class="text-muted-foreground">
+									{ fmt.Sprintf("%v s", p.count-n+1) }
+								</span>
+							</li>
+						}
+					</ul>
+					<div class="grid gap-2">
+						@ui.Label(ui.LabelProps{For: "popover-live-note"}) {
+							Note
+						}
+						@ui.Input(ui.InputProps{
+							Control: ui.Control{ID: "popover-live-note", Name: "note"},
+							Attrs:   templ.Attributes{"autocomplete": "off"},
+						})
+					</div>
+				</div>
+			}
+		}
+	</div>
+}
+
+func popoverLiveRows(tick int) []int {
+	start := max(tick-2, 0)
+	rows := make([]int, 0, tick-start+1)
+	for n := tick; n >= start; n-- {
+		rows = append(rows, n)
+	}
+	return rows
+}

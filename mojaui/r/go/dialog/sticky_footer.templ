@@ -1,0 +1,51 @@
+package main
+
+import (
+	"fmt"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+templ dialogStickyFooter() {
+	<div id="example" class="p-6">
+		@ui.Dialog(ui.DialogProps{ID: "dialog-sticky-footer"}) {
+			@ui.DialogTrigger(ui.DialogTriggerProps{For: "dialog-sticky-footer", Variant: "outline"}) {
+				Terms of service
+			}
+			@ui.DialogContent(ui.DialogContentProps{For: "dialog-sticky-footer"}) {
+				@ui.DialogHeader(ui.PartProps{}) {
+					@ui.DialogTitle(ui.DialogPartProps{For: "dialog-sticky-footer"}) {
+						Terms of service
+					}
+					@ui.DialogDescription(ui.DialogPartProps{For: "dialog-sticky-footer"}) {
+						Read them before you continue.
+					}
+				}
+				<div
+					class="max-h-60 overflow-y-auto text-sm"
+					tabindex="0"
+					role="region"
+					aria-label="Terms"
+				>
+					for n := 1; n <= 8; n++ {
+						<p class="mb-3">
+							{ fmt.Sprintf("Clause %v. Your data stays yours, and you may export or delete it at any time.", n) }
+						</p>
+					}
+				</div>
+				@ui.DialogFooter(ui.PartProps{}) {
+					@ui.DialogClose(ui.DialogPartProps{For: "dialog-sticky-footer"}) {
+						@ui.Button(ui.ButtonProps{Variant: "outline"}) {
+							Decline
+						}
+					}
+					@ui.DialogClose(ui.DialogPartProps{For: "dialog-sticky-footer", ID: "dialog-sticky-footer-close-2"}) {
+						@ui.Button(ui.ButtonProps{}) {
+							Accept
+						}
+					}
+				}
+			}
+		}
+	</div>
+}

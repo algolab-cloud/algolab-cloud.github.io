@@ -1,0 +1,80 @@
+package main
+
+import (
+	"time"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+templ schedulerLooks() {
+	{{
+		rows := []ui.SchedulerResource{
+			{Value: "1", Label: "Desk 1"},
+			{Value: "2", Label: "Desk 2"},
+		}
+		ev := func(value, label, tone, row string, from, to int) ui.SchedulerEvent {
+			return ui.SchedulerEvent{
+				Value:    value,
+				Label:    label,
+				Note:     "Asha K.",
+				Tone:     tone,
+				Resource: row,
+				Start:    schedAt(2026, 12, 29, from, 0),
+				End:      schedAt(2026, 12, 29, to, 0),
+			}
+		}
+		events := []ui.SchedulerEvent{
+			ev("a", "Loan", "chart-1", "1", 9, 11),
+			ev("b", "New account", "chart-2", "1", 13, 15),
+			ev("c", "Card", "chart-4", "2", 10, 12),
+			ev("d", "Savings", "chart-3", "2", 14, 17),
+		}
+		pairs := [][2]string{{"soft", "sm"}, {"outline", "default"}, {"edge", "lg"}}
+	}}
+	<div id="example" class="grid w-full gap-6 p-4">
+		for _, pair := range pairs {
+			@ui.Scheduler(ui.SchedulerProps{
+				ID:          "example-" + pair[0],
+				Label:       pair[0],
+				Resources:   rows,
+				Events:      events,
+				Date:        schedDate(2026, 12, 29),
+				View:        "day",
+				HideNowLine: true,
+				FirstHour:   new(8),
+				LastHour:    18,
+				NameWidth:   "8rem",
+				Variant:     pair[0],
+				Size:        pair[1],
+			})
+		}
+		@ui.Scheduler(ui.SchedulerProps{
+			ID:          "example-own",
+			Label:       "Your own content",
+			Resources:   rows,
+			Events:      events,
+			Date:        schedDate(2026, 12, 29),
+			View:        "day",
+			HideNowLine: true,
+			FirstHour:   new(8),
+			LastHour:    18,
+			NameWidth:   "8rem",
+			TimeFormat:  "12",
+			EventSlot:   schedulerLooksCustomEvent,
+		})
+	</div>
+}
+
+func schedDate(y, m, d int) time.Time {
+	return time.Date(y, time.Month(m), d, 0, 0, 0, 0, time.UTC)
+}
+
+func schedAt(y, m, d, hh, mm int) time.Time {
+	return time.Date(y, time.Month(m), d, hh, mm, 0, 0, time.UTC)
+}
+
+// --- looks -------------------------------------------------------------------
+templ schedulerLooksCustomEvent(ev ui.SchedulerEvent) {
+	<span class="block truncate">{ ev.Note }</span>
+	<span class="block truncate font-semibold">{ ev.Label }</span>
+}

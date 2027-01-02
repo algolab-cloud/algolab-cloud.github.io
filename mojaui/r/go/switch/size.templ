@@ -1,0 +1,20 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ switchSize() {
+	<div id="example" class="grid gap-3">
+		<div class="flex items-center gap-2">
+			@ui.Switch(ui.SwitchProps{Control: ui.Control{ID: "example-sm", Name: "sm"}, Size: "sm", Checked: true})
+			@ui.Label(ui.LabelProps{For: "example-sm"}) {
+				Small
+			}
+		</div>
+		<div class="flex items-center gap-2">
+			@ui.Switch(ui.SwitchProps{Control: ui.Control{ID: "example-md", Name: "md"}, Checked: true})
+			@ui.Label(ui.LabelProps{For: "example-md"}) {
+				Default
+			}
+		</div>
+	</div>
+}

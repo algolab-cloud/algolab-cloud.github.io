@@ -1,0 +1,45 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ typographyArticle() {
+	<article id="example" class="max-w-2xl p-6">
+		@ui.TypographyH1(ui.PartProps{Class: "text-start"}) {
+			Keeping the books on a small shop
+		}
+		@ui.TypographyLead(ui.PartProps{Class: "mt-4"}) {
+			A few habits that save an hour every week.
+		}
+		@ui.TypographyH2(ui.PartProps{Class: "mt-10"}) {
+			Write it down the same day
+		}
+		@ui.TypographyP(ui.PartProps{}) {
+			A sale you note tonight is a sale you do not have to remember on Friday.
+			{ " " }
+			Keep one notebook, or open the
+			{ " " }
+			@ui.TypographyCode(ui.PartProps{}) {
+				Sales
+			}
+			{ " " }
+			page, and use it for everything.
+		}
+		@ui.TypographyBlockquote(ui.PartProps{}) {
+			What is not written down did not happen.
+		}
+		@ui.TypographyH3(ui.PartProps{Class: "mt-8"}) {
+			What to note
+		}
+		@ui.TypographyList(ui.PartProps{}) {
+			<li>Every sale, however small</li>
+			<li>Money you took out for yourself</li>
+			<li>Stock that came in</li>
+		}
+		@ui.TypographyH4(ui.PartProps{Class: "mt-8"}) {
+			A note on mobile money
+		}
+		@ui.TypographyP(ui.PartProps{}) {
+			Record the fee as its own line, so your profit stays honest.
+		}
+	</article>
+}

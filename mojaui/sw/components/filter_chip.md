@@ -33,10 +33,59 @@ defmodule MyAppWeb.FilterChipBasic do
 end
 ```
 
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openFilterChipBasic() Example { return &filterChipBasic{} }
+
+type filterChipBasic struct{ status string }
+
+func (f *filterChipBasic) handle(e *Event) {
+	if e.Name == "toggle" {
+		if f.status != "" {
+			f.status = ""
+		} else {
+			f.status = "Paid"
+		}
+	}
+}
+
+templ (f *filterChipBasic) view() {
+	{{ value := "" }}
+	if f.status != "" {
+		{{ value = "Paid" }}
+	}
+	<div id="example" class="flex flex-wrap items-center gap-2 p-6">
+		@ui.FilterChip(ui.FilterChipProps{
+			ID:     "chip-status",
+			Label:  "Status",
+			Value:  value,
+			Active: f.status != "",
+			Attrs:  moja.OnClick(moja.Post("toggle")),
+		})
+		@ui.FilterChip(ui.FilterChipProps{ID: "chip-date", Label: "Date range"})
+		@ui.FilterChip(ui.FilterChipProps{ID: "chip-off", Label: "Disabled", Disabled: true})
+	</div>
+}
+```
+
 ## Usakinishaji
 
 ```bash
 mix moja_ui.add filter_chip
+```
+
+Go:
+
+```bash
+go get github.com/algolab-cloud/mojaui/go@main
 ```
 
 ## Matumizi
@@ -94,6 +143,52 @@ defmodule MyAppWeb.FilterChipToggles do
 end
 ```
 
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openFilterChipToggles() Example { return &filterChipToggles{on: map[string]bool{"missed": true}} }
+
+type filterChipToggles struct{ on map[string]bool }
+
+func (f *filterChipToggles) handle(e *Event) {
+	if e.Name == "toggle" {
+		key := e.get("key")
+		if f.on[key] {
+			delete(f.on, key)
+		} else if key != "" {
+			f.on[key] = true
+		}
+	}
+}
+
+templ (f *filterChipToggles) view() {
+	{{
+		items := []struct{ key, label string }{
+			{"missed", "Missed"},
+			{"mine", "Mine"},
+			{"today", "Today"},
+		}
+	}}
+	<div id="example" class="flex flex-wrap items-center gap-2 p-6">
+		for _, item := range items {
+			@ui.FilterChip(ui.FilterChipProps{
+				ID:     "chip-toggle-" + item.key,
+				Label:  item.label,
+				Active: f.on[item.key],
+				Attrs:  moja.Attrs(moja.OnClick(moja.Post("toggle")), templ.Attributes{"phx-value-key": item.key}),
+			})
+		}
+	</div>
+}
+```
+
 ### Vichujio vinavyotumika
 
 Vichujio vinavyotumika, kila kimoja na njia ya kukiondoa.
@@ -123,6 +218,27 @@ defmodule MyAppWeb.FilterChipActiveFilters do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ filterChipActiveFilters() {
+	<div id="example" class="p-6">
+		@ui.ActiveFilters(ui.ActiveFiltersProps{
+			ID:        "active-filters",
+			Count:     new(42),
+			Noun:      "calls",
+			ClearPath: "?",
+			Filters: []ui.ActiveFilter{
+				{Label: "Status", Value: "Missed", Path: "?status=missed"},
+				{Label: "Phone line", Value: "Sales", Path: "?line=sales"},
+			},
+		})
+	</div>
+}
+```
+
 ### Kulia kwenda kushoto
 
 Chip zinaanzia kulia.
@@ -147,6 +263,24 @@ defmodule MyAppWeb.FilterChipRtl do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ filterChipRtl() {
+	<div id="example" dir="rtl" class="flex flex-wrap items-center gap-2 p-6">
+		@ui.FilterChip(ui.FilterChipProps{
+			ID:     "chip-rtl-status",
+			Label:  "Status",
+			Value:  "Paid",
+			Active: true,
+		})
+		@ui.FilterChip(ui.FilterChipProps{ID: "chip-rtl-branch", Label: "Branch"})
+	</div>
+}
 ```
 
 ## Kuhusu
@@ -182,6 +316,50 @@ Maandishi ya HTML tu. `filter_chip/1` ni kidhibiti, kwa hiyo ni kitufe cha `roun
 | `noun` | `string` | `nil` | kinachohesabiwa. Kawaida ni "matokeo". |
 | `class` | `any` | `nil` | madarasa ya ziada. |
 | `rest` | `global` | `—` | sifa nyingine. |
+
+## Marejeo ya API (Go)
+
+### `ui.FilterChip`
+
+`FilterChip(p FilterChipProps)`
+
+FilterChip renders one filter as a button.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `ID` | `string` | Id ya elementi. |
+| `Label` | `string` | jina la kichujio. |
+| `Value` | `string` | thamani iliyochaguliwa, huonyeshwa baada ya jina. |
+| `Active` | `bool` | kichujio kimewekwa: mwonekano wa kuchaguliwa. |
+| `Disabled` | `bool` | Kama kimezimwa. |
+| `Class` | `string` | madarasa ya ziada. |
+| `Attrs` | `templ.Attributes` | Sifa za ziada za elementi, kama `hx-get`. |
+
+### `ui.ActiveFilters`
+
+`ActiveFilters(p ActiveFiltersProps)`
+
+ActiveFilters renders the filters in force, or nothing when Filters is empty and Count is nil.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `ID` | `string` | kitambulisho. |
+| `Filters` | `[]ActiveFilter` |  |
+| `ClearPath` | `string` | njia ya kiungo cha "Futa vichujio". |
+| `Count` | `*int` | idadi ya matokeo. |
+| `Noun` | `string` | kinachohesabiwa. Kawaida ni "matokeo". |
+| `Class` | `string` | madarasa ya ziada. |
+| `Attrs` | `templ.Attributes` | Sifa za ziada za elementi, kama `hx-get`. |
+
+### `ui.ActiveFilter`
+
+ActiveFilter is one active filter chip in ActiveFilters.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `Label` | `string` |  |
+| `Value` | `string` |  |
+| `Path` | `string` |  |
 
 ## Kibodi
 

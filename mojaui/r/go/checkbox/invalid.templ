@@ -1,0 +1,18 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ checkboxInvalid() {
+	{{
+		confirm := ui.FieldProps{
+			ID: "checkbox-invalid", Name: "checkbox-invalid", Orientation: "horizontal",
+			Label:  "Confirm the address is correct",
+			Errors: []string{"Tick this box to continue."},
+		}
+	}}
+	<div id="example" class="w-full max-w-sm p-6">
+		@ui.Field(confirm) {
+			@ui.Checkbox(ui.CheckboxProps{Control: confirm.Control()})
+		}
+	</div>
+}

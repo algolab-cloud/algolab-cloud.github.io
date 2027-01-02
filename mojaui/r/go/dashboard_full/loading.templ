@@ -1,0 +1,80 @@
+package main
+
+import (
+	"context"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+templ dashboardFullLoading() {
+	<div id="example" class="relative h-200 w-full transform-gpu overflow-hidden rounded-xl border">
+		@ui.DashboardFull(ui.DashboardFullProps[dashboardFullOrder]{
+			ID:        "example-app",
+			Items:     dashboardFullItems(ctx),
+			Secondary: dashboardFullSecondary(ctx),
+			Current:   "overview",
+			Brand:     "Workspace",
+			BrandNote: "Main branch",
+			User:      dashboardFullUser(ctx),
+			Stats:     make([]ui.StatProps, 4),
+			Chart: &ui.DashboardFullChart{
+				Title:  "Orders by day",
+				XLabel: "Day",
+			},
+			TableTitle:  "Orders",
+			Loading:     true,
+			NoShortcut:  true,
+			NoCookie:    true,
+			AccountMenu: dashboardFullAccountMenu(),
+			Columns: []ui.DataTableCol[dashboardFullOrder]{
+				{Label: "Order number"},
+				{Label: "Customer"},
+				{Label: "Status"},
+				{Label: "Amount", Align: "end"},
+			},
+			Class:        "h-full min-h-0 [&>main]:overflow-auto",
+			SidebarClass: "absolute h-full",
+		})
+	</div>
+}
+
+type dashboardFullOrder struct {
+	id       int
+	number   string
+	customer string
+	amount   int
+	status   string
+	channel  string
+}
+
+func dashboardFullUser(ctx context.Context) *ui.SidebarUser {
+	return &ui.SidebarUser{Name: "Alex Morgan", Email: "alex@example.com"}
+}
+
+templ dashboardFullAccountMenu() {
+	@ui.DropdownMenuItem(ui.DropdownMenuItemProps{Patch: "?page=settings"}) {
+		@ui.Icon(ui.IconProps{Name: "settings"})
+		Settings
+	}
+	@ui.DropdownMenuItem(ui.DropdownMenuItemProps{}) {
+		@ui.Icon(ui.IconProps{Name: "log-out"})
+		Sign out
+	}
+}
+
+func dashboardFullItems(ctx context.Context) []ui.SidebarNavItem {
+	return []ui.SidebarNavItem{
+		{ID: "overview", Label: "Overview", Icon: "layout-dashboard", Patch: "?page=overview"},
+		{ID: "orders", Label: "Orders", Icon: "shopping-cart", Patch: "?page=orders", Count: "12"},
+		{ID: "customers", Label: "Customers", Icon: "users", Patch: "?page=customers"},
+		{ID: "products", Label: "Products", Icon: "package", Patch: "?page=products"},
+		{ID: "reports", Label: "Reports", Icon: "chart-column", Patch: "?page=reports"},
+	}
+}
+
+func dashboardFullSecondary(ctx context.Context) []ui.SidebarNavItem {
+	return []ui.SidebarNavItem{
+		{ID: "settings", Label: "Settings", Icon: "settings", Patch: "?page=settings"},
+		{ID: "support", Label: "Help", Icon: "life-buoy", Patch: "?page=support"},
+	}
+}

@@ -1,0 +1,86 @@
+package main
+
+import (
+	"strconv"
+	"strings"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+// --- totals ---
+templ dataTableTotals() {
+	{{
+		orders := dataTableOrders()
+		sum := 0
+		for _, o := range orders {
+			sum += o.amount
+		}
+	}}
+	<div id="example" class="w-full p-6">
+		@ui.DataTable(ui.DataTableProps[dataTableOrder]{
+			ID:     "orders-totals",
+			Label:  "Orders",
+			Rows:   orders,
+			RowKey: func(o dataTableOrder) string { return strconv.Itoa(o.id) },
+			Columns: []ui.DataTableCol[dataTableOrder]{
+				{Label: "Order number", Class: "font-medium", Foot: "Total", Cell: func(o dataTableOrder) templ.Component { return dataTableText(o.number) }},
+				{Label: "Customer", Cell: func(o dataTableOrder) templ.Component { return dataTableText(o.customer) }},
+				{Label: "Status", Cell: func(o dataTableOrder) templ.Component { return dataTableOrderStatus(o.status) }},
+				{Label: "Amount", Align: "end", Foot: dataTableMoney(sum), Cell: func(o dataTableOrder) templ.Component { return dataTableText(dataTableMoney(o.amount)) }},
+			},
+		})
+	</div>
+}
+
+func dataTableGroupedInt(n int) string {
+	s := strconv.Itoa(n)
+	from := 0
+	if strings.HasPrefix(s, "-") {
+		from = 1
+	}
+	for at := len(s) - 3; at > from; at -= 3 {
+		s = s[:at] + "," + s[at:]
+	}
+	return s
+}
+
+func dataTableMoney(amount int) string {
+	return "TZS " + dataTableGroupedInt(amount)
+}
+
+templ dataTableText(s string) {
+	{ s }
+}
+
+type dataTableOrder struct {
+	id       int
+	number   string
+	customer string
+	status   string
+	amount   int
+}
+
+func dataTableOrders() []dataTableOrder {
+	return []dataTableOrder{
+		{id: 1, number: "ORD-104", customer: "Amina Juma", status: "paid", amount: 350_000},
+		{id: 2, number: "ORD-103", customer: "Baraka Mushi", status: "pending", amount: 120_000},
+		{id: 3, number: "ORD-102", customer: "Neema Kileo", status: "late", amount: 45_000},
+		{id: 4, number: "ORD-101", customer: "Juma Salim", status: "paid", amount: 980_500},
+	}
+}
+
+templ dataTableOrderStatus(status string) {
+	if status == "paid" {
+		@ui.Badge(ui.BadgeProps{Variant: "success"}) {
+			Paid
+		}
+	} else if status == "pending" {
+		@ui.Badge(ui.BadgeProps{Variant: "warning"}) {
+			Pending
+		}
+	} else {
+		@ui.Badge(ui.BadgeProps{Variant: "destructive-soft"}) {
+			Overdue
+		}
+	}
+}

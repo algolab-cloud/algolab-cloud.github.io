@@ -1,0 +1,38 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openCheckboxCheckedState() Example { return &checkboxCheckedState{on: true} }
+
+type checkboxCheckedState struct{ on bool }
+
+func (c *checkboxCheckedState) handle(e *Event) {
+	c.on = e.get("on") == "true"
+}
+
+templ (c *checkboxCheckedState) view() {
+	<div id="example" class="grid gap-3 p-6">
+		<form
+			id="checkbox-checked-form"
+			{ moja.On("change", moja.Post("toggle"))... }
+			class="flex items-center gap-3"
+		>
+			@ui.Checkbox(ui.CheckboxProps{Control: ui.Control{ID: "checkbox-checked", Name: "on"}, Checked: c.on})
+			@ui.Label(ui.LabelProps{For: "checkbox-checked"}) {
+				Accept calls outside working hours
+			}
+		</form>
+		<p role="status" class="text-sm text-muted-foreground">
+			if c.on {
+				The server sees it ticked.
+			} else {
+				The server sees it empty.
+			}
+		</p>
+	</div>
+}

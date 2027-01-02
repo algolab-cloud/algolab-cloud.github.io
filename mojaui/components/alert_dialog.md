@@ -41,10 +41,54 @@ defmodule MyAppWeb.AlertDialogBasic do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ alertDialogBasic() {
+	<div id="example">
+		@ui.AlertDialog(ui.AlertDialogProps{ID: "alert-basic"}) {
+			@ui.AlertDialogTrigger(ui.AlertDialogTriggerProps{For: "alert-basic", Variant: "outline"}) {
+				Delete account
+			}
+			@ui.AlertDialogContent(ui.AlertDialogContentProps{For: "alert-basic"}) {
+				@ui.AlertDialogHeader(ui.PartProps{}) {
+					@ui.AlertDialogTitle(ui.AlertDialogPartProps{For: "alert-basic"}) {
+						Are you absolutely sure?
+					}
+					@ui.AlertDialogDescription(ui.AlertDialogPartProps{For: "alert-basic"}) {
+						This action cannot be undone. This will permanently delete your account and remove your data from our servers.
+					}
+				}
+				@ui.AlertDialogFooter(ui.PartProps{}) {
+					@ui.AlertDialogCancel(ui.AlertDialogPartProps{For: "alert-basic"}) {
+						@ui.Button(ui.ButtonProps{Variant: "outline"}) {
+							Cancel
+						}
+					}
+					@ui.AlertDialogAction(ui.AlertDialogPartProps{For: "alert-basic"}) {
+						@ui.Button(ui.ButtonProps{Variant: "destructive"}) {
+							Delete
+						}
+					}
+				}
+			}
+		}
+	</div>
+}
+```
+
 ## Installation
 
 ```bash
 mix moja_ui.add alert_dialog
+```
+
+Go:
+
+```bash
+go get github.com/algolab-cloud/mojaui/go@main
 ```
 
 ## Usage
@@ -136,6 +180,47 @@ defmodule MyAppWeb.AlertDialogDestructive do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ alertDialogDestructive() {
+	<div id="example" class="p-6">
+		@ui.AlertDialog(ui.AlertDialogProps{ID: "alert-destructive"}) {
+			@ui.AlertDialogTrigger(ui.AlertDialogTriggerProps{For: "alert-destructive", Variant: "destructive"}) {
+				Delete conversation
+			}
+			@ui.AlertDialogContent(ui.AlertDialogContentProps{For: "alert-destructive", Size: "sm"}) {
+				@ui.AlertDialogHeader(ui.PartProps{}) {
+					<div class="mx-auto mb-2 flex size-12 items-center justify-center rounded-lg bg-destructive/10 text-destructive">
+						@ui.Icon(ui.IconProps{Name: "triangle-alert", Class: "size-6"})
+					</div>
+					@ui.AlertDialogTitle(ui.AlertDialogPartProps{For: "alert-destructive"}) {
+						Delete this conversation?
+					}
+					@ui.AlertDialogDescription(ui.AlertDialogPartProps{For: "alert-destructive"}) {
+						The messages and their files are removed for good.
+					}
+				}
+				@ui.AlertDialogFooter(ui.PartProps{}) {
+					@ui.AlertDialogCancel(ui.AlertDialogPartProps{For: "alert-destructive"}) {
+						@ui.Button(ui.ButtonProps{Variant: "outline"}) {
+							Cancel
+						}
+					}
+					@ui.AlertDialogAction(ui.AlertDialogPartProps{For: "alert-destructive"}) {
+						@ui.Button(ui.ButtonProps{Variant: "destructive"}) {
+							Delete
+						}
+					}
+				}
+			}
+		}
+	</div>
+}
+```
+
 ### Small
 
 size="sm" gives a narrow dialog with two equal buttons, good for a yes or no.
@@ -177,6 +262,44 @@ defmodule MyAppWeb.AlertDialogSmall do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ alertDialogSmall() {
+	<div id="example" class="p-6">
+		@ui.AlertDialog(ui.AlertDialogProps{ID: "alert-small"}) {
+			@ui.AlertDialogTrigger(ui.AlertDialogTriggerProps{For: "alert-small", Variant: "outline"}) {
+				Allow notifications
+			}
+			@ui.AlertDialogContent(ui.AlertDialogContentProps{For: "alert-small", Size: "sm"}) {
+				@ui.AlertDialogHeader(ui.PartProps{}) {
+					@ui.AlertDialogTitle(ui.AlertDialogPartProps{For: "alert-small"}) {
+						Allow notifications?
+					}
+					@ui.AlertDialogDescription(ui.AlertDialogPartProps{For: "alert-small"}) {
+						We tell you when a call is waiting.
+					}
+				}
+				@ui.AlertDialogFooter(ui.PartProps{}) {
+					@ui.AlertDialogCancel(ui.AlertDialogPartProps{For: "alert-small"}) {
+						@ui.Button(ui.ButtonProps{Variant: "outline"}) {
+							Not now
+						}
+					}
+					@ui.AlertDialogAction(ui.AlertDialogPartProps{For: "alert-small"}) {
+						@ui.Button(ui.ButtonProps{}) {
+							Allow
+						}
+					}
+				}
+			}
+		}
+	</div>
+}
 ```
 
 ### With an icon
@@ -226,6 +349,47 @@ defmodule MyAppWeb.AlertDialogMedia do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ alertDialogMedia() {
+	<div id="example" class="p-6">
+		@ui.AlertDialog(ui.AlertDialogProps{ID: "alert-media"}) {
+			@ui.AlertDialogTrigger(ui.AlertDialogTriggerProps{For: "alert-media", Variant: "outline"}) {
+				Share file
+			}
+			@ui.AlertDialogContent(ui.AlertDialogContentProps{For: "alert-media"}) {
+				@ui.AlertDialogHeader(ui.PartProps{}) {
+					<div class="mb-2 flex size-12 items-center justify-center justify-self-center rounded-lg bg-muted sm:justify-self-start">
+						@ui.Icon(ui.IconProps{Name: "file-text", Class: "size-6"})
+					</div>
+					@ui.AlertDialogTitle(ui.AlertDialogPartProps{For: "alert-media"}) {
+						Share this file?
+					}
+					@ui.AlertDialogDescription(ui.AlertDialogPartProps{For: "alert-media"}) {
+						Everyone in the team will be able to read it.
+					}
+				}
+				@ui.AlertDialogFooter(ui.PartProps{}) {
+					@ui.AlertDialogCancel(ui.AlertDialogPartProps{For: "alert-media"}) {
+						@ui.Button(ui.ButtonProps{Variant: "outline"}) {
+							Cancel
+						}
+					}
+					@ui.AlertDialogAction(ui.AlertDialogPartProps{For: "alert-media"}) {
+						@ui.Button(ui.ButtonProps{}) {
+							Share
+						}
+					}
+				}
+			}
+		}
+	</div>
+}
+```
+
 ### Small with an icon
 
 The narrow dialog with a centred icon.
@@ -271,6 +435,47 @@ defmodule MyAppWeb.AlertDialogSmallMedia do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ alertDialogSmallMedia() {
+	<div id="example" class="p-6">
+		@ui.AlertDialog(ui.AlertDialogProps{ID: "alert-small-media"}) {
+			@ui.AlertDialogTrigger(ui.AlertDialogTriggerProps{For: "alert-small-media", Variant: "outline"}) {
+				Sign out
+			}
+			@ui.AlertDialogContent(ui.AlertDialogContentProps{For: "alert-small-media", Size: "sm"}) {
+				@ui.AlertDialogHeader(ui.PartProps{}) {
+					<div class="mx-auto mb-2 flex size-12 items-center justify-center rounded-lg bg-muted">
+						@ui.Icon(ui.IconProps{Name: "log-out", Class: "size-6"})
+					</div>
+					@ui.AlertDialogTitle(ui.AlertDialogPartProps{For: "alert-small-media"}) {
+						Sign out?
+					}
+					@ui.AlertDialogDescription(ui.AlertDialogPartProps{For: "alert-small-media"}) {
+						You will need your password to come back.
+					}
+				}
+				@ui.AlertDialogFooter(ui.PartProps{}) {
+					@ui.AlertDialogCancel(ui.AlertDialogPartProps{For: "alert-small-media"}) {
+						@ui.Button(ui.ButtonProps{Variant: "outline"}) {
+							Stay
+						}
+					}
+					@ui.AlertDialogAction(ui.AlertDialogPartProps{For: "alert-small-media"}) {
+						@ui.Button(ui.ButtonProps{}) {
+							Sign out
+						}
+					}
+				}
+			}
+		}
+	</div>
+}
 ```
 
 ### An action that runs on the server
@@ -374,6 +579,104 @@ defmodule MyAppWeb.AlertDialogLiveAction do
 end
 ```
 
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"fmt"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openAlertDialogLiveAction() Example { return &alertDialogLiveAction{project: "garden"} }
+
+type alertDialogLiveAction struct {
+	count   int
+	open    bool
+	typed   string
+	deleted int
+	project string
+}
+
+func (a *alertDialogLiveAction) tick(n int) { a.count = n }
+
+func (a *alertDialogLiveAction) handle(e *Event) {
+	switch e.Name {
+	case "open-change":
+		a.open = e.get("open") == "true"
+		if a.open {
+			a.typed = ""
+		}
+	case "type":
+		a.typed = e.get("confirm[name]")
+	case "delete":
+		if a.typed == a.project {
+			a.deleted++
+		}
+	}
+}
+
+templ (a *alertDialogLiveAction) view() {
+	{{ matches := a.typed == a.project }}
+	{{ name := ui.FieldProps{ID: "alert-live-name", Name: "confirm[name]", Value: a.typed, Label: "Project name"} }}
+	<div id="example" class="flex flex-col items-start gap-3">
+		@ui.AlertDialog(ui.AlertDialogProps{ID: "alert-live", Open: a.open, OnOpenChange: moja.Post("open-change")}) {
+			@ui.AlertDialogTrigger(ui.AlertDialogTriggerProps{For: "alert-live", Variant: "destructive"}) {
+				Delete project
+			}
+			@ui.AlertDialogContent(ui.AlertDialogContentProps{For: "alert-live"}) {
+				@ui.AlertDialogHeader(ui.PartProps{}) {
+					@ui.AlertDialogTitle(ui.AlertDialogPartProps{For: "alert-live"}) {
+						{ fmt.Sprintf("Delete the project %v?", a.project) }
+					}
+					@ui.AlertDialogDescription(ui.AlertDialogPartProps{For: "alert-live"}) {
+						Its files are deleted for everyone. Type its name to confirm.
+					}
+				}
+				<form id="alert-live-form" { moja.On("change", moja.Post("type"))... }>
+					@ui.Field(name) {
+						@ui.Input(ui.InputProps{Control: name.Control(), Attrs: templ.Attributes{"autocomplete": "off"}})
+					}
+				</form>
+				<p id="alert-live-tick" class="text-xs text-muted-foreground">
+					{ fmt.Sprintf("Server updates: %v", a.count) }
+				</p>
+				@ui.AlertDialogFooter(ui.PartProps{}) {
+					@ui.AlertDialogCancel(ui.AlertDialogPartProps{For: "alert-live"}) {
+						@ui.Button(ui.ButtonProps{Variant: "outline"}) {
+							Cancel
+						}
+					}
+					@ui.AlertDialogAction(ui.AlertDialogPartProps{For: "alert-live"}) {
+						@ui.Button(ui.ButtonProps{
+							ID:       "alert-live-delete",
+							Variant:  "destructive",
+							Disabled: !matches,
+							Attrs:    moja.OnClick(moja.Post("delete")),
+						}) {
+							Delete
+						}
+					}
+				}
+			}
+		}
+		<p id="alert-live-state" class="text-sm text-muted-foreground">
+			if a.open {
+				The server sees the dialog open.
+			} else {
+				The server sees the dialog closed.
+			}
+		</p>
+		<p id="alert-live-deleted" class="text-sm text-muted-foreground">
+			{ fmt.Sprintf("Deleted on the server: %v", a.deleted) }
+		</p>
+	</div>
+}
+```
+
 ### Opened by the server
 
 The server opens the question by assigning open.
@@ -460,6 +763,109 @@ defmodule MyAppWeb.AlertDialogServerOpen do
 end
 ```
 
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"fmt"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openAlertDialogServerOpen() Example { return &alertDialogServerOpen{} }
+
+type alertDialogServerOpen struct {
+	open   bool
+	closes int
+	count  int
+}
+
+func (a *alertDialogServerOpen) tick(n int) { a.count = n }
+
+func (a *alertDialogServerOpen) handle(e *Event) {
+	switch e.Name {
+	case "server-open":
+		a.open = true
+	case "server-close":
+		a.open = false
+	case "open-change":
+		a.open = e.get("open") == "true"
+		if !a.open {
+			a.closes++
+		}
+	}
+}
+
+templ (a *alertDialogServerOpen) view() {
+	<div id="example" class="flex flex-col items-start gap-3">
+		<div class="flex flex-wrap gap-2">
+			@ui.Button(ui.ButtonProps{
+				ID:      "alert-server-open",
+				Variant: "outline",
+				Attrs:   moja.OnClick(moja.Post("server-open")),
+			}) {
+				Open from the server
+			}
+			@ui.Button(ui.ButtonProps{
+				ID:      "alert-server-open-client",
+				Variant: "ghost",
+				Attrs:   moja.OnClick(moja.Open("alert-server")),
+			}) {
+				Open in the browser
+			}
+		</div>
+		@ui.AlertDialog(ui.AlertDialogProps{ID: "alert-server", Open: a.open, OnOpenChange: moja.Post("open-change")}) {
+			@ui.AlertDialogTrigger(ui.AlertDialogTriggerProps{For: "alert-server", Variant: "outline"}) {
+				Open
+			}
+			@ui.AlertDialogContent(ui.AlertDialogContentProps{For: "alert-server"}) {
+				@ui.AlertDialogHeader(ui.PartProps{}) {
+					@ui.AlertDialogTitle(ui.AlertDialogPartProps{For: "alert-server"}) {
+						Leave without saving?
+					}
+					@ui.AlertDialogDescription(ui.AlertDialogPartProps{For: "alert-server"}) {
+						{ fmt.Sprintf("Server updates: %v", a.count) }
+					}
+				}
+				@ui.AlertDialogFooter(ui.PartProps{}) {
+					@ui.AlertDialogCancel(ui.AlertDialogPartProps{For: "alert-server"}) {
+						@ui.Button(ui.ButtonProps{Variant: "outline"}) {
+							Stay
+						}
+					}
+					@ui.Button(ui.ButtonProps{
+						ID:      "alert-server-close",
+						Variant: "outline",
+						Attrs:   moja.OnClick(moja.Post("server-close")),
+					}) {
+						Close from the server
+					}
+					@ui.Button(ui.ButtonProps{
+						ID:    "alert-server-close-client",
+						Attrs: moja.OnClick(moja.Close("alert-server")),
+					}) {
+						Close in the browser
+					}
+				}
+			}
+		}
+		<p id="alert-server-state" class="text-sm text-muted-foreground">
+			if a.open {
+				The server sees the dialog open.
+			} else {
+				The server sees the dialog closed.
+			}
+		</p>
+		<p id="alert-server-closes" class="text-sm text-muted-foreground">
+			{ fmt.Sprintf("Closed by the person: %v", a.closes) }
+		</p>
+	</div>
+}
+```
+
 ### Right to left
 
 The text starts on the right and the buttons take the mirrored order.
@@ -501,6 +907,44 @@ defmodule MyAppWeb.AlertDialogRtl do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ alertDialogRTL() {
+	<div id="example" dir="rtl" class="p-6">
+		@ui.AlertDialog(ui.AlertDialogProps{ID: "alert-rtl"}) {
+			@ui.AlertDialogTrigger(ui.AlertDialogTriggerProps{For: "alert-rtl", Variant: "outline"}) {
+				Cancel the order
+			}
+			@ui.AlertDialogContent(ui.AlertDialogContentProps{For: "alert-rtl", Attrs: templ.Attributes{"dir": "rtl"}}) {
+				@ui.AlertDialogHeader(ui.PartProps{}) {
+					@ui.AlertDialogTitle(ui.AlertDialogPartProps{For: "alert-rtl"}) {
+						Cancel the order?
+					}
+					@ui.AlertDialogDescription(ui.AlertDialogPartProps{For: "alert-rtl"}) {
+						The kitchen has not started on it yet.
+					}
+				}
+				@ui.AlertDialogFooter(ui.PartProps{}) {
+					@ui.AlertDialogCancel(ui.AlertDialogPartProps{For: "alert-rtl"}) {
+						@ui.Button(ui.ButtonProps{Variant: "outline"}) {
+							Keep it
+						}
+					}
+					@ui.AlertDialogAction(ui.AlertDialogPartProps{For: "alert-rtl"}) {
+						@ui.Button(ui.ButtonProps{}) {
+							Cancel the order
+						}
+					}
+				}
+			}
+		}
+	</div>
+}
 ```
 
 ## About
@@ -672,6 +1116,124 @@ the content's `aria-labelledby` at it. `alert_dialog_description` becomes
 | Slot | Attributes | Description |
 | --- | --- | --- |
 | `inner_block` (Required) |  |  |
+
+## API Reference (Go)
+
+### `ui.AlertDialog`
+
+`AlertDialog(p AlertDialogProps)`
+
+AlertDialog is a question over the page that must be answered before going on.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `ID` | `string` | The id of the element. |
+| `Open` | `bool` | Whether it is open. The server owns it; changing it sends no event back. |
+| `OnOpenChange` | `moja.JS` | What is done then, such as `moja.Post("/save")`. |
+| `Class` | `string` | Merged onto the wrapper, which is `display: contents`. |
+| `Attrs` | `templ.Attributes` | More attributes of the element, such as `hx-get`. |
+
+### `ui.AlertDialogTrigger`
+
+`AlertDialogTrigger(p AlertDialogTriggerProps)`
+
+AlertDialogTrigger is the button that opens the alert dialog.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `For` | `string` | The `ID` of the component that this is a part of. |
+| `Variant` | `string` |  |
+| `Size` | `string` |  |
+| `Label` | `string` | The button's name for assistive technology. Required when it shows only an icon. |
+| `Class` | `string` | Merged onto the button. |
+| `Attrs` | `templ.Attributes` | More attributes of the element, such as `hx-get`. |
+
+### `ui.AlertDialogContent`
+
+`AlertDialogContent(p AlertDialogContentProps)`
+
+AlertDialogContent is the window. It needs an AlertDialogTitle inside.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `For` | `string` | The `ID` of the component that this is a part of. |
+| `Size` | `string` | default or sm. |
+| `Class` | `string` | More classes. They win over its own. |
+| `Attrs` | `templ.Attributes` | More attributes of the element, such as `hx-get`. |
+
+### `ui.AlertDialogCancel`
+
+`AlertDialogCancel(p AlertDialogPartProps)`
+
+AlertDialogCancel wraps the cancel button. Focus starts on it.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `For` | `string` | The `ID` of the component that this is a part of. |
+| `ID` | `string` | Defaults to `"<for>-cancel"`. Focus starts on the button inside it. |
+| `Class` | `string` | More classes. They win over its own. |
+| `Attrs` | `templ.Attributes` | More attributes of the element, such as `hx-get`. |
+
+### `ui.AlertDialogAction`
+
+`AlertDialogAction(p AlertDialogPartProps)`
+
+AlertDialogAction wraps the confirming action button.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `For` | `string` | The `ID` of the component that this is a part of. |
+| `ID` | `string` | Defaults to `"<for>-action"`. Give each further action in one dialog its own. |
+| `Class` | `string` | More classes. They win over its own. |
+| `Attrs` | `templ.Attributes` | More attributes of the element, such as `hx-get`. |
+
+### `ui.AlertDialogHeader`
+
+`AlertDialogHeader(p PartProps)`
+
+AlertDialogHeader groups the title and description.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `Class` | `string` | More classes. They win over its own. |
+| `Attrs` | `templ.Attributes` | More attributes of the element, such as `hx-get`. |
+
+### `ui.AlertDialogFooter`
+
+`AlertDialogFooter(p PartProps)`
+
+AlertDialogFooter holds the cancel and action buttons.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `Class` | `string` | More classes. They win over its own. |
+| `Attrs` | `templ.Attributes` | More attributes of the element, such as `hx-get`. |
+
+### `ui.AlertDialogTitle`
+
+`AlertDialogTitle(p AlertDialogPartProps)`
+
+AlertDialogTitle names the alert dialog.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `For` | `string` | The `ID` of the component that this is a part of. |
+| `ID` | `string` | The id of the element. |
+| `Class` | `string` | More classes. They win over its own. |
+| `Attrs` | `templ.Attributes` | More attributes of the element, such as `hx-get`. |
+
+### `ui.AlertDialogDescription`
+
+`AlertDialogDescription(p AlertDialogPartProps)`
+
+AlertDialogDescription describes the consequence of the action.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `For` | `string` | The `ID` of the component that this is a part of. |
+| `ID` | `string` | The id of the element. |
+| `Class` | `string` | More classes. They win over its own. |
+| `Attrs` | `templ.Attributes` | More attributes of the element, such as `hx-get`. |
 
 ## Keyboard
 

@@ -1,0 +1,29 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ textareaWithField() {
+	{{
+		bio := ui.FieldProps{
+			ID: "example-bio", Name: "bio",
+			Label: "Bio", Description: "A few words about you.",
+		}
+	}}
+	{{
+		reason := ui.FieldProps{
+			ID: "example-reason", Name: "reason", Value: "Hi",
+			Label: "Reason", Errors: []string{"Write at least a sentence."},
+		}
+	}}
+	<div id="example" class="grid w-full max-w-sm gap-8">
+		@ui.Field(bio) {
+			@ui.Textarea(ui.TextareaProps{
+				Control: bio.Control(),
+				Attrs:   templ.Attributes{"placeholder": "Tell us about yourself."},
+			})
+		}
+		@ui.Field(reason) {
+			@ui.Textarea(ui.TextareaProps{Control: reason.Control()})
+		}
+	</div>
+}

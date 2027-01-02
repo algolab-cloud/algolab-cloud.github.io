@@ -48,6 +48,18 @@
     window.addEventListener("storage", (e) => {
       if (e.key === KEY && (e.newValue === "dark" || e.newValue === "light")) apply(e.newValue);
     });
+    // The code that the pages show: LiveView or Go.
+    const CODE = "moja-docs:code";
+    const choose = (code) => {
+      root.dataset.code = code === "go" ? "go" : "liveview";
+      window.dispatchEvent(new Event("moja-docs:code"));
+    };
+    try { choose(localStorage.getItem(CODE)); } catch (_) { choose(null); }
+    window.addEventListener("moja-docs:choose-code", (e) => {
+      choose(e.detail.code);
+      try { localStorage.setItem(CODE, root.dataset.code); } catch (_) {}
+    });
+    window.addEventListener("storage", (e) => { if (e.key === CODE) choose(e.newValue); });
     // The key of a shortcut is named as the machine names it.
     if (/Mac|iPhone|iPad/.test(navigator.platform)) root.setAttribute("data-mac", "");
     // The left navigation: back to where the reader left it, with the
@@ -67,9 +79,9 @@
   })();
 </script>
     <link rel="preload" as="font" type="font/woff2" href="/mojaui/fonts/inter-latin.woff2" crossorigin>
-    <link phx-track-static rel="stylesheet" href="/mojaui/assets/css/app-4e875b8286.css">
+    <link phx-track-static rel="stylesheet" href="/mojaui/assets/css/app-b9b3c684bc.css">
     
-    <script defer src="/mojaui/assets/js/static-1a147fdff1.js" data-echarts="/mojaui/assets/js/echarts-c7f1db78b2.js" data-rich-text="/mojaui/assets/js/rich_text-aec39e8490.js" data-emoji="/mojaui/assets/js/emoji-1ae38724a1.js"></script><script defer src="/mojaui/assets/js/site-ef30550353.js"></script><script defer src="/mojaui/assets/js/site-sw-51d025bbd7.js"></script><script defer src="/mojaui/assets/js/page-556-c367c98291.js"></script><script defer src="/mojaui/assets/js/page-556-sw-40b66d28ce.js"></script><script defer src="/mojaui/assets/js/page-90-743900f99f.js"></script><script defer src="/mojaui/assets/js/page-90-sw-0dc0e92326.js"></script>
+    <script defer src="/mojaui/assets/js/static-7264d75189.js" data-echarts="/mojaui/assets/js/echarts-c7f1db78b2.js" data-rich-text="/mojaui/assets/js/rich_text-aec39e8490.js" data-emoji="/mojaui/assets/js/emoji-1ae38724a1.js"></script><script defer src="/mojaui/assets/js/site-f3dded0fe6.js"></script><script defer src="/mojaui/assets/js/site-sw-51d025bbd7.js"></script><script defer src="/mojaui/assets/js/page-556-5efc537f92.js"></script><script defer src="/mojaui/assets/js/page-556-sw-40b66d28ce.js"></script><script defer src="/mojaui/assets/js/page-90-b82cbf2c73.js"></script><script defer src="/mojaui/assets/js/page-90-sw-0dc0e92326.js"></script>
   <script>
   try {
     const theme = JSON.parse(localStorage.getItem("moja-docs:site-theme"));
@@ -523,6 +535,8 @@
     <h2 class="mb-1.5 px-2 text-xs font-medium text-muted-foreground">Miongozo</h2>
     <ul class="space-y-0.5">
       <li>
+        <a phx-r href="/mojaui/sw/docs/go/" data-phx-link-state="push">Go na htmx</a>
+      </li><li>
         <a phx-r href="/mojaui/sw/docs/dark-mode/" data-phx-link-state="push">Hali ya giza</a>
       </li><li>
         <a phx-r href="/mojaui/sw/docs/rtl/" data-phx-link-state="push">Kulia kwenda kushoto</a>
@@ -1101,6 +1115,8 @@
     <h2 class="mb-1.5 px-2 text-xs font-medium text-muted-foreground">Miongozo</h2>
     <ul class="space-y-0.5">
       <li>
+        <a phx-r href="/mojaui/sw/docs/go/" data-phx-link-state="push">Go na htmx</a>
+      </li><li>
         <a phx-r href="/mojaui/sw/docs/dark-mode/" data-phx-link-state="push">Hali ya giza</a>
       </li><li>
         <a phx-r href="/mojaui/sw/docs/rtl/" data-phx-link-state="push">Kulia kwenda kushoto</a>
@@ -1250,6 +1266,14 @@
     <div class="mt-8">
     <div phx-r class="space-y-12">
       <section id="preview" aria-label="Onyesho">
+        <div phx-r id="edition-switch" role="group" aria-label="Msimbo wa" phx-hook="MojaUIDocsWeb.DocComponents.CodeSwitch" data-code-switch class="flex h-9 w-fit items-center gap-0.5 rounded-lg bg-muted p-[3px] text-muted-foreground mb-4">
+  <button type="button" data-choice="liveview" aria-pressed="true" phx-click="[[&quot;dispatch&quot;,{&quot;detail&quot;:{&quot;code&quot;:&quot;liveview&quot;},&quot;event&quot;:&quot;moja-docs:choose-code&quot;}]]" class="inline-flex h-full items-center rounded-md px-3 text-sm font-medium hover:text-foreground">
+    LiveView
+  </button><button type="button" data-choice="go" aria-pressed="false" phx-click="[[&quot;dispatch&quot;,{&quot;detail&quot;:{&quot;code&quot;:&quot;go&quot;},&quot;event&quot;:&quot;moja-docs:choose-code&quot;}]]" class="inline-flex h-full items-center rounded-md px-3 text-sm font-medium hover:text-foreground">
+    Go
+  </button>
+</div>
+
         <div id="example-basic">
           <div phx-r class="rounded-xl border " data-example-frame>
   
@@ -1283,8 +1307,8 @@
 </details>
 </div>
   </div>
-  <div class="border-t">
-    <div data-moja-part="0" phx-r id="code-basic" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
+  <div class="border-t" data-edition="liveview">
+    <div data-moja-part="2" phx-r id="code-basic" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
   
   <div id="code-basic-body" aria-hidden="true" inert class="h-28 overflow-hidden">
     
@@ -1327,15 +1351,59 @@
   </div>
 </div>
   </div>
+  <div class="border-t" data-edition="go">
+    <div data-moja-part="3" phx-r id="go-basic" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
+  
+  <div id="go-basic-body" aria-hidden="true" inert class="h-28 overflow-hidden">
+    
+    <figure phx-r id="go-basic-start" phx-hook="MojaUI.Components.CodeBlock.CodeBlock" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;data-copied&quot;,&quot;data-expanded&quot;,&quot;data-more-end&quot;]}]]" data-slot="code-block" data-copied-text="Msimbo umenakiliwa" data-failed-text="Haikuweza kunakili" class="group/code-block relative m-0 min-w-0 overflow-hidden text-foreground max-sm:[&amp;&gt;[data-slot=code-block-pre]]:me-12 max-sm:[&amp;&gt;[data-slot=code-block-pre]]:pe-2 rounded-none bg-transparent [&amp;_[data-code-block-copy]]:hidden [&amp;_pre]:overflow-hidden">
+  
+  <button phx-r type="button" aria-label="Nakili msimbo" class="inline-flex shrink-0 items-center justify-center gap-2 text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-6 rounded-sm [&amp;_svg:not([class*=&#39;size-&#39;])]:size-3 absolute end-2 z-10 bg-muted top-3" data-slot="button" data-variant="ghost" data-size="icon-xs" data-code="package main
+
+import &quot;github.com/algolab-cloud/mojaui/go/ui&quot;" data-code-block-copy>
+  
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 group-data-[copied=true]/code-block:hidden" aria-hidden="true">
+  
+  <rect phx-r width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
+  <path phx-r d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
+
+</svg>
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 hidden group-data-[copied=true]/code-block:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+
+</button>
+  <pre id="go-basic-start-code" dir="ltr" data-slot="code-block-pre" tabindex="0" style="" class="m-0 overflow-x-auto bg-transparent font-mono outline-none focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring py-4 text-sm leading-6 group-data-more-end/code-block:mask-r-from-[calc(100%-2.5rem)]"><code data-slot="code-block-code" data-line-numbers="true" data-language="templ" style="--gutter: 2ch; counter-reset: line 0" class="block min-w-full w-max"><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]"><span class="hl-k">package</span><span class=""> main</span>
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]">
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]"><span class="hl-k">import</span><span class=""> </span><span class="hl-s">&quot;github.com/algolab-cloud/mojaui/go/ui&quot;</span>
+</span></code></pre>
+  
+  <span data-slot="code-block-status" role="status" aria-live="polite" class="sr-only" phx-update="ignore" id="go-basic-start-status"></span>
+</figure>
+
+  </div>
+  <div id="go-basic-foot" class="flex justify-center absolute inset-0 items-center bg-linear-to-t from-background/90 to-transparent">
+    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="go-basic-toggle" aria-label="Tazama msimbo: Onyesha zaidi" phx-click="toggle" phx-target="3" aria-expanded="false">
+  
+      Tazama msimbo
+    
+</button>
+  </div>
+</div>
+  </div>
 </div>
 
         </div>
       </section>
 
-      <section phx-r id="install" class="scroll-m-20">
-  <h2 class="scroll-m-20 font-semibold tracking-tight text-xl">
+      <section id="install" class="scroll-m-20">
+        <h2 class="scroll-m-20 font-semibold tracking-tight text-xl">
   <a phx-r href="#install" class="underline-offset-4 hover:underline">Usakinishaji</a>
 </h2>
+        <div data-edition="liveview">
+          <div phx-r>
   <div phx-r id="install-tabs" data-moja-id="install-tabs" class="contents" data-moja-root="attrs" data-moja-value="command" data-moja-open="false" data-moja-items="">
   
   <ui-tabs phx-r data-moja-el id="install-tabs-tabs" default-value="command" orientation="horizontal" activation="automatic" data-orientation="horizontal" class="group/tabs flex data-[orientation=horizontal]:flex-col mt-4 gap-4" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;role&quot;,&quot;aria-*&quot;,&quot;data-*&quot;,&quot;tabindex&quot;,&quot;popover&quot;,&quot;open&quot;,&quot;inert&quot;,&quot;hidden&quot;,&quot;style&quot;]}]]">
@@ -1405,7 +1473,7 @@
       Nakili msimbo kwenye <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">lib/my_app_web/components/ui/collapsible.ex</code>, kisha weka jina la programu yako badala ya <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">MyAppWeb</code>:
     </p>
     <div class="mt-3 [&_[data-source-fold]]:rounded-xl">
-      <div data-moja-part="1" phx-r id="install-source" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
+      <div data-moja-part="4" phx-r id="install-source" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
   
   <div id="install-source-body" aria-hidden="true" inert class="h-28 overflow-hidden">
     
@@ -1438,7 +1506,7 @@
 
   </div>
   <div id="install-source-foot" class="flex justify-center absolute inset-0 items-center bg-linear-to-t from-background/90 to-transparent">
-    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="install-source-toggle" aria-label="Tazama msimbo: collapsible.ex" phx-click="toggle" phx-target="3" aria-expanded="false">
+    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="install-source-toggle" aria-label="Tazama msimbo: collapsible.ex" phx-click="toggle" phx-target="4" aria-expanded="false">
   
       Tazama msimbo
     
@@ -1484,17 +1552,74 @@
 </div>
   
   
-</section>
+</div>
+        </div>
+        <div id="install-go" data-edition="go" class="mt-4 grid grid-cols-1 gap-4">
+          <figure phx-r id="install-go-command" phx-hook="MojaUI.Components.CodeBlock.CodeBlock" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;data-copied&quot;,&quot;data-expanded&quot;,&quot;data-more-end&quot;]}]]" data-slot="code-block" data-copied-text="Msimbo umenakiliwa" data-failed-text="Haikuweza kunakili" class="group/code-block relative m-0 min-w-0 overflow-hidden rounded-lg bg-muted/60 text-foreground max-sm:[&amp;&gt;[data-slot=code-block-pre]]:me-12 max-sm:[&amp;&gt;[data-slot=code-block-pre]]:pe-2">
+  
+  <button phx-r type="button" aria-label="Nakili msimbo" class="inline-flex shrink-0 items-center justify-center gap-2 text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-6 rounded-sm [&amp;_svg:not([class*=&#39;size-&#39;])]:size-3 absolute end-2 z-10 bg-muted top-3" data-slot="button" data-variant="ghost" data-size="icon-xs" data-code="go get github.com/algolab-cloud/mojaui/go@main" data-code-block-copy>
+  
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 group-data-[copied=true]/code-block:hidden" aria-hidden="true">
+  
+  <rect phx-r width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
+  <path phx-r d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
 
-      <section id="usage-text">
-        <div phx-r class="wrap-break-word ">
+</svg>
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 hidden group-data-[copied=true]/code-block:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+
+</button>
+  <pre id="install-go-command-code" dir="ltr" data-slot="code-block-pre" tabindex="0" style="" class="m-0 overflow-x-auto bg-transparent font-mono outline-none focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring py-4 text-sm leading-6 group-data-more-end/code-block:mask-r-from-[calc(100%-2.5rem)]"><code data-slot="code-block-code" data-language="bash" style="--gutter: 2ch; counter-reset: line 0" class="block min-w-full w-max"><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-4 pe-12"><span class="hl-f">go</span><span class=""> get github.com/algolab-cloud/mojaui/go@main</span>
+</span></code></pre>
+  
+  <span data-slot="code-block-status" role="status" aria-live="polite" class="sr-only" phx-update="ignore" id="install-go-command-status"></span>
+</figure>
+
+          <p class="leading-7">
+            Mara moja kwa vijenzi vyote. Kingine ambacho programu inahitaji, na jinsi inavyojibu matukio, kipo kwenye mwongozo:
+            <a phx-r href="/mojaui/sw/docs/go/" data-phx-link-state="push" class="font-medium underline underline-offset-4">
+              Go na htmx
+            </a>
+          </p>
+          <figure phx-r id="install-go-import" phx-hook="MojaUI.Components.CodeBlock.CodeBlock" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;data-copied&quot;,&quot;data-expanded&quot;,&quot;data-more-end&quot;]}]]" data-slot="code-block" data-copied-text="Msimbo umenakiliwa" data-failed-text="Haikuweza kunakili" class="group/code-block relative m-0 min-w-0 overflow-hidden rounded-lg bg-muted/60 text-foreground max-sm:[&amp;&gt;[data-slot=code-block-pre]]:me-12 max-sm:[&amp;&gt;[data-slot=code-block-pre]]:pe-2">
+  
+  <button phx-r type="button" aria-label="Nakili msimbo" class="inline-flex shrink-0 items-center justify-center gap-2 text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-6 rounded-sm [&amp;_svg:not([class*=&#39;size-&#39;])]:size-3 absolute end-2 z-10 bg-muted top-3" data-slot="button" data-variant="ghost" data-size="icon-xs" data-code="import &quot;github.com/algolab-cloud/mojaui/go/ui&quot;" data-code-block-copy>
+  
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 group-data-[copied=true]/code-block:hidden" aria-hidden="true">
+  
+  <rect phx-r width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
+  <path phx-r d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
+
+</svg>
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 hidden group-data-[copied=true]/code-block:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+
+</button>
+  <pre id="install-go-import-code" dir="ltr" data-slot="code-block-pre" tabindex="0" style="" class="m-0 overflow-x-auto bg-transparent font-mono outline-none focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring py-4 text-sm leading-6 group-data-more-end/code-block:mask-r-from-[calc(100%-2.5rem)]"><code data-slot="code-block-code" data-language="go" style="--gutter: 2ch; counter-reset: line 0" class="block min-w-full w-max"><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-4 pe-12"><span class="hl-k">import</span><span class=""> </span><span class="hl-s">&quot;github.com/algolab-cloud/mojaui/go/ui&quot;</span>
+</span></code></pre>
+  
+  <span data-slot="code-block-status" role="status" aria-live="polite" class="sr-only" phx-update="ignore" id="install-go-import-status"></span>
+</figure>
+
+        </div>
+      </section>
+
+      <section id="usage-text" class="space-y-10">
+        <div data-edition="liveview">
+          <div phx-r class="wrap-break-word ">
   
     
         <h2 id="matumizi" class="scroll-m-20 text-xl font-semibold tracking-tight mt-10 first:mt-0"><a href="#matumizi" class="underline-offset-4 hover:underline">Matumizi</a></h2>
     
   
     
-        <figure phx-r id="usage-code-1" phx-hook="MojaUI.Components.CodeBlock.CodeBlock" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;data-copied&quot;,&quot;data-expanded&quot;,&quot;data-more-end&quot;]}]]" data-slot="code-block" data-copied-text="Msimbo umenakiliwa" data-failed-text="Haikuweza kunakili" class="group/code-block relative m-0 min-w-0 overflow-hidden rounded-lg bg-muted/60 text-foreground max-sm:[&amp;&gt;[data-slot=code-block-pre]]:me-12 max-sm:[&amp;&gt;[data-slot=code-block-pre]]:pe-2 mt-5">
+        <figure phx-r id="usage-part-0-code-1" phx-hook="MojaUI.Components.CodeBlock.CodeBlock" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;data-copied&quot;,&quot;data-expanded&quot;,&quot;data-more-end&quot;]}]]" data-slot="code-block" data-copied-text="Msimbo umenakiliwa" data-failed-text="Haikuweza kunakili" class="group/code-block relative m-0 min-w-0 overflow-hidden rounded-lg bg-muted/60 text-foreground max-sm:[&amp;&gt;[data-slot=code-block-pre]]:me-12 max-sm:[&amp;&gt;[data-slot=code-block-pre]]:pe-2 mt-5">
   
   <button phx-r type="button" aria-label="Nakili msimbo" class="inline-flex shrink-0 items-center justify-center gap-2 text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-6 rounded-sm [&amp;_svg:not([class*=&#39;size-&#39;])]:size-3 absolute end-2 z-10 bg-muted top-3" data-slot="button" data-variant="ghost" data-size="icon-xs" data-code="&lt;.collapsible id=&quot;more&quot;&gt;
   &lt;.collapsible_trigger&gt;Onyesha zaidi&lt;/.collapsible_trigger&gt;
@@ -1514,13 +1639,13 @@
 </svg>
 
 </button>
-  <pre id="usage-code-1-code" dir="ltr" data-slot="code-block-pre" tabindex="0" style="" class="m-0 overflow-x-auto bg-transparent font-mono outline-none focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring py-4 text-sm leading-6 group-data-more-end/code-block:mask-r-from-[calc(100%-2.5rem)]"><code data-slot="code-block-code" data-language="heex" style="--gutter: 2ch; counter-reset: line 0" class="block min-w-full w-max"><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-4 pe-12"><span class="hl-t">&lt;.collapsible</span><span class=""> </span><span class="hl-f">id</span><span class="">=</span><span class="hl-s">&quot;more&quot;</span><span class="hl-t">&gt;</span>
+  <pre id="usage-part-0-code-1-code" dir="ltr" data-slot="code-block-pre" tabindex="0" style="" class="m-0 overflow-x-auto bg-transparent font-mono outline-none focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring py-4 text-sm leading-6 group-data-more-end/code-block:mask-r-from-[calc(100%-2.5rem)]"><code data-slot="code-block-code" data-language="heex" style="--gutter: 2ch; counter-reset: line 0" class="block min-w-full w-max"><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-4 pe-12"><span class="hl-t">&lt;.collapsible</span><span class=""> </span><span class="hl-f">id</span><span class="">=</span><span class="hl-s">&quot;more&quot;</span><span class="hl-t">&gt;</span>
 </span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-4 pe-12"><span class="">  </span><span class="hl-t">&lt;.collapsible_trigger&gt;</span><span class="">Onyesha zaidi</span><span class="hl-t">&lt;/.collapsible_trigger&gt;</span>
 </span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-4 pe-12"><span class="">  </span><span class="hl-t">&lt;.collapsible_content&gt;</span><span class="">Sehemu iliyobaki.</span><span class="hl-t">&lt;/.collapsible_content&gt;</span>
 </span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-4 pe-12"><span class="hl-t">&lt;/.collapsible&gt;</span>
 </span></code></pre>
   
-  <span data-slot="code-block-status" role="status" aria-live="polite" class="sr-only" phx-update="ignore" id="usage-code-1-status"></span>
+  <span data-slot="code-block-status" role="status" aria-live="polite" class="sr-only" phx-update="ignore" id="usage-part-0-code-1-status"></span>
 </figure>
 
       
@@ -1534,7 +1659,7 @@
     
   
     
-        <figure phx-r id="usage-code-4" phx-hook="MojaUI.Components.CodeBlock.CodeBlock" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;data-copied&quot;,&quot;data-expanded&quot;,&quot;data-more-end&quot;]}]]" data-slot="code-block" data-copied-text="Msimbo umenakiliwa" data-failed-text="Haikuweza kunakili" class="group/code-block relative m-0 min-w-0 overflow-hidden rounded-lg bg-muted/60 text-foreground max-sm:[&amp;&gt;[data-slot=code-block-pre]]:me-12 max-sm:[&amp;&gt;[data-slot=code-block-pre]]:pe-2 mt-5">
+        <figure phx-r id="usage-part-0-code-4" phx-hook="MojaUI.Components.CodeBlock.CodeBlock" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;data-copied&quot;,&quot;data-expanded&quot;,&quot;data-more-end&quot;]}]]" data-slot="code-block" data-copied-text="Msimbo umenakiliwa" data-failed-text="Haikuweza kunakili" class="group/code-block relative m-0 min-w-0 overflow-hidden rounded-lg bg-muted/60 text-foreground max-sm:[&amp;&gt;[data-slot=code-block-pre]]:me-12 max-sm:[&amp;&gt;[data-slot=code-block-pre]]:pe-2 mt-5">
   
   <button phx-r type="button" aria-label="Nakili msimbo" class="inline-flex shrink-0 items-center justify-center gap-2 text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-6 rounded-sm [&amp;_svg:not([class*=&#39;size-&#39;])]:size-3 absolute end-2 z-10 bg-muted top-3" data-slot="button" data-variant="ghost" data-size="icon-xs" data-code="collapsible
 ├─ collapsible_trigger
@@ -1553,15 +1678,19 @@
 </svg>
 
 </button>
-  <pre id="usage-code-4-code" dir="ltr" data-slot="code-block-pre" tabindex="0" style="" class="m-0 overflow-x-auto bg-transparent font-mono outline-none focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring py-4 text-sm leading-6 group-data-more-end/code-block:mask-r-from-[calc(100%-2.5rem)]"><code data-slot="code-block-code" data-language="text" style="--gutter: 2ch; counter-reset: line 0" class="block min-w-full w-max"><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-4 pe-12"><span class="">collapsible</span>
+  <pre id="usage-part-0-code-4-code" dir="ltr" data-slot="code-block-pre" tabindex="0" style="" class="m-0 overflow-x-auto bg-transparent font-mono outline-none focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring py-4 text-sm leading-6 group-data-more-end/code-block:mask-r-from-[calc(100%-2.5rem)]"><code data-slot="code-block-code" data-language="text" style="--gutter: 2ch; counter-reset: line 0" class="block min-w-full w-max"><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-4 pe-12"><span class="">collapsible</span>
 </span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-4 pe-12"><span class="">├─ collapsible_trigger</span>
 </span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-4 pe-12"><span class="">└─ collapsible_content</span>
 </span></code></pre>
   
-  <span data-slot="code-block-status" role="status" aria-live="polite" class="sr-only" phx-update="ignore" id="usage-code-4-status"></span>
+  <span data-slot="code-block-status" role="status" aria-live="polite" class="sr-only" phx-update="ignore" id="usage-part-0-code-4-status"></span>
 </figure>
 
       
+  
+</div>
+        </div><div>
+          <div phx-r class="wrap-break-word ">
   
     
         <h2 id="ufikikaji" class="scroll-m-20 text-xl font-semibold tracking-tight mt-10 first:mt-0"><a href="#ufikikaji" class="underline-offset-4 hover:underline">Ufikikaji</a></h2>
@@ -1580,6 +1709,7 @@
     
   
 </div>
+        </div>
       </section>
 
       <section id="examples" class="scroll-m-20 space-y-10">
@@ -1677,8 +1807,8 @@
 </div>
 </div>
   </div>
-  <div class="border-t">
-    <div data-moja-part="2" phx-r id="code-settings" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
+  <div class="border-t" data-edition="liveview">
+    <div data-moja-part="5" phx-r id="code-settings" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
   
   <div id="code-settings-body" aria-hidden="true" inert class="h-28 overflow-hidden">
     
@@ -1713,7 +1843,49 @@
 
   </div>
   <div id="code-settings-foot" class="flex justify-center absolute inset-0 items-center bg-linear-to-t from-background/90 to-transparent">
-    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="code-settings-toggle" aria-label="Tazama msimbo: Paneli ya mipangilio" phx-click="toggle" phx-target="5" aria-expanded="false">
+    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="code-settings-toggle" aria-label="Tazama msimbo: Paneli ya mipangilio" phx-click="toggle" phx-target="6" aria-expanded="false">
+  
+      Tazama msimbo
+    
+</button>
+  </div>
+</div>
+  </div>
+  <div class="border-t" data-edition="go">
+    <div data-moja-part="6" phx-r id="go-settings" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
+  
+  <div id="go-settings-body" aria-hidden="true" inert class="h-28 overflow-hidden">
+    
+    <figure phx-r id="go-settings-start" phx-hook="MojaUI.Components.CodeBlock.CodeBlock" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;data-copied&quot;,&quot;data-expanded&quot;,&quot;data-more-end&quot;]}]]" data-slot="code-block" data-copied-text="Msimbo umenakiliwa" data-failed-text="Haikuweza kunakili" class="group/code-block relative m-0 min-w-0 overflow-hidden text-foreground max-sm:[&amp;&gt;[data-slot=code-block-pre]]:me-12 max-sm:[&amp;&gt;[data-slot=code-block-pre]]:pe-2 rounded-none bg-transparent [&amp;_[data-code-block-copy]]:hidden [&amp;_pre]:overflow-hidden">
+  
+  <button phx-r type="button" aria-label="Nakili msimbo" class="inline-flex shrink-0 items-center justify-center gap-2 text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-6 rounded-sm [&amp;_svg:not([class*=&#39;size-&#39;])]:size-3 absolute end-2 z-10 bg-muted top-3" data-slot="button" data-variant="ghost" data-size="icon-xs" data-code="package main
+
+import &quot;github.com/algolab-cloud/mojaui/go/ui&quot;" data-code-block-copy>
+  
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 group-data-[copied=true]/code-block:hidden" aria-hidden="true">
+  
+  <rect phx-r width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
+  <path phx-r d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
+
+</svg>
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 hidden group-data-[copied=true]/code-block:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+
+</button>
+  <pre id="go-settings-start-code" dir="ltr" data-slot="code-block-pre" tabindex="0" style="" class="m-0 overflow-x-auto bg-transparent font-mono outline-none focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring py-4 text-sm leading-6 group-data-more-end/code-block:mask-r-from-[calc(100%-2.5rem)]"><code data-slot="code-block-code" data-line-numbers="true" data-language="templ" style="--gutter: 2ch; counter-reset: line 0" class="block min-w-full w-max"><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]"><span class="hl-k">package</span><span class=""> main</span>
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]">
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]"><span class="hl-k">import</span><span class=""> </span><span class="hl-s">&quot;github.com/algolab-cloud/mojaui/go/ui&quot;</span>
+</span></code></pre>
+  
+  <span data-slot="code-block-status" role="status" aria-live="polite" class="sr-only" phx-update="ignore" id="go-settings-start-status"></span>
+</figure>
+
+  </div>
+  <div id="go-settings-foot" class="flex justify-center absolute inset-0 items-center bg-linear-to-t from-background/90 to-transparent">
+    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="go-settings-toggle" aria-label="Tazama msimbo: Paneli ya mipangilio" phx-click="toggle" phx-target="7" aria-expanded="false">
   
       Tazama msimbo
     
@@ -1790,8 +1962,8 @@
 </details>
 </div>
   </div>
-  <div class="border-t">
-    <div data-moja-part="3" phx-r id="code-file_tree" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
+  <div class="border-t" data-edition="liveview">
+    <div data-moja-part="7" phx-r id="code-file_tree" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
   
   <div id="code-file_tree-body" aria-hidden="true" inert class="h-28 overflow-hidden">
     
@@ -1826,7 +1998,49 @@
 
   </div>
   <div id="code-file_tree-foot" class="flex justify-center absolute inset-0 items-center bg-linear-to-t from-background/90 to-transparent">
-    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="code-file_tree-toggle" aria-label="Tazama msimbo: Mti wa faili" phx-click="toggle" phx-target="7" aria-expanded="false">
+    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="code-file_tree-toggle" aria-label="Tazama msimbo: Mti wa faili" phx-click="toggle" phx-target="9" aria-expanded="false">
+  
+      Tazama msimbo
+    
+</button>
+  </div>
+</div>
+  </div>
+  <div class="border-t" data-edition="go">
+    <div data-moja-part="8" phx-r id="go-file_tree" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
+  
+  <div id="go-file_tree-body" aria-hidden="true" inert class="h-28 overflow-hidden">
+    
+    <figure phx-r id="go-file_tree-start" phx-hook="MojaUI.Components.CodeBlock.CodeBlock" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;data-copied&quot;,&quot;data-expanded&quot;,&quot;data-more-end&quot;]}]]" data-slot="code-block" data-copied-text="Msimbo umenakiliwa" data-failed-text="Haikuweza kunakili" class="group/code-block relative m-0 min-w-0 overflow-hidden text-foreground max-sm:[&amp;&gt;[data-slot=code-block-pre]]:me-12 max-sm:[&amp;&gt;[data-slot=code-block-pre]]:pe-2 rounded-none bg-transparent [&amp;_[data-code-block-copy]]:hidden [&amp;_pre]:overflow-hidden">
+  
+  <button phx-r type="button" aria-label="Nakili msimbo" class="inline-flex shrink-0 items-center justify-center gap-2 text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-6 rounded-sm [&amp;_svg:not([class*=&#39;size-&#39;])]:size-3 absolute end-2 z-10 bg-muted top-3" data-slot="button" data-variant="ghost" data-size="icon-xs" data-code="package main
+
+import &quot;github.com/algolab-cloud/mojaui/go/ui&quot;" data-code-block-copy>
+  
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 group-data-[copied=true]/code-block:hidden" aria-hidden="true">
+  
+  <rect phx-r width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
+  <path phx-r d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
+
+</svg>
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 hidden group-data-[copied=true]/code-block:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+
+</button>
+  <pre id="go-file_tree-start-code" dir="ltr" data-slot="code-block-pre" tabindex="0" style="" class="m-0 overflow-x-auto bg-transparent font-mono outline-none focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring py-4 text-sm leading-6 group-data-more-end/code-block:mask-r-from-[calc(100%-2.5rem)]"><code data-slot="code-block-code" data-line-numbers="true" data-language="templ" style="--gutter: 2ch; counter-reset: line 0" class="block min-w-full w-max"><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]"><span class="hl-k">package</span><span class=""> main</span>
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]">
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]"><span class="hl-k">import</span><span class=""> </span><span class="hl-s">&quot;github.com/algolab-cloud/mojaui/go/ui&quot;</span>
+</span></code></pre>
+  
+  <span data-slot="code-block-status" role="status" aria-live="polite" class="sr-only" phx-update="ignore" id="go-file_tree-start-status"></span>
+</figure>
+
+  </div>
+  <div id="go-file_tree-foot" class="flex justify-center absolute inset-0 items-center bg-linear-to-t from-background/90 to-transparent">
+    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="go-file_tree-toggle" aria-label="Tazama msimbo: Mti wa faili" phx-click="toggle" phx-target="10" aria-expanded="false">
   
       Tazama msimbo
     
@@ -1844,14 +2058,14 @@
           <div phx-r class="rounded-xl border mt-4" data-example-frame>
   
   <div id="preview-server_owned" phx-hook="MojaUIDocsWeb.ExampleFrame.Reach" class="flex min-h-72 items-center justify-center-safe max-sm:overflow-x-auto p-4 sm:p-10">
-    <div data-moja-part="8" phx-r id="example-live-server_owned" class="flex w-full max-w-sm flex-col items-start gap-3 p-6" data-tick="0">
+    <div data-moja-part="0" phx-r id="example-live-server_owned" class="flex w-full max-w-sm flex-col items-start gap-3 p-6" data-tick="0">
   <div class="flex flex-wrap gap-2">
-    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5" data-slot="button" data-variant="outline" data-size="sm" id="collapsible-server-open" phx-click="server-open" phx-target="8">
+    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5" data-slot="button" data-variant="outline" data-size="sm" id="collapsible-server-open" phx-click="server-open" phx-target="11">
   
       Fungua kutoka kwa seva
     
 </button>
-    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5" data-slot="button" data-variant="ghost" data-size="sm" id="collapsible-server-close" phx-click="server-close" phx-target="8">
+    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5" data-slot="button" data-variant="ghost" data-size="sm" id="collapsible-server-close" phx-click="server-close" phx-target="11">
   
       Funga kutoka kwa seva
     
@@ -1865,7 +2079,7 @@
   </p>
   <details phx-r id="collapsible-server" data-slot="collapsible" class="flex w-full flex-col gap-2">
   
-    <summary phx-r aria-label="Onyesha au ficha maelezo" phx-click="open-change" phx-target="8" phx-value-id="collapsible-server" phx-value-open="true" data-slot="collapsible-trigger" class="cursor-pointer list-none [&amp;::-webkit-details-marker]:hidden inline-flex shrink-0 items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50 size-9 self-start" id="collapsible-server-trigger">
+    <summary phx-r aria-label="Onyesha au ficha maelezo" phx-click="open-change" phx-target="11" phx-value-id="collapsible-server" phx-value-open="true" data-slot="collapsible-trigger" class="cursor-pointer list-none [&amp;::-webkit-details-marker]:hidden inline-flex shrink-0 items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50 size-9 self-start" id="collapsible-server-trigger">
   
       <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0" aria-hidden="true">
   
@@ -1884,8 +2098,8 @@
 </details>
 </div>
   </div>
-  <div class="border-t">
-    <div data-moja-part="4" phx-r id="code-server_owned" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
+  <div class="border-t" data-edition="liveview">
+    <div data-moja-part="9" phx-r id="code-server_owned" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
   
   <div id="code-server_owned-body" aria-hidden="true" inert class="h-28 overflow-hidden">
     
@@ -1920,7 +2134,49 @@
 
   </div>
   <div id="code-server_owned-foot" class="flex justify-center absolute inset-0 items-center bg-linear-to-t from-background/90 to-transparent">
-    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="code-server_owned-toggle" aria-label="Tazama msimbo: Inamilikiwa na seva" phx-click="toggle" phx-target="9" aria-expanded="false">
+    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="code-server_owned-toggle" aria-label="Tazama msimbo: Inamilikiwa na seva" phx-click="toggle" phx-target="12" aria-expanded="false">
+  
+      Tazama msimbo
+    
+</button>
+  </div>
+</div>
+  </div>
+  <div class="border-t" data-edition="go">
+    <div data-moja-part="10" phx-r id="go-server_owned" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
+  
+  <div id="go-server_owned-body" aria-hidden="true" inert class="h-28 overflow-hidden">
+    
+    <figure phx-r id="go-server_owned-start" phx-hook="MojaUI.Components.CodeBlock.CodeBlock" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;data-copied&quot;,&quot;data-expanded&quot;,&quot;data-more-end&quot;]}]]" data-slot="code-block" data-copied-text="Msimbo umenakiliwa" data-failed-text="Haikuweza kunakili" class="group/code-block relative m-0 min-w-0 overflow-hidden text-foreground max-sm:[&amp;&gt;[data-slot=code-block-pre]]:me-12 max-sm:[&amp;&gt;[data-slot=code-block-pre]]:pe-2 rounded-none bg-transparent [&amp;_[data-code-block-copy]]:hidden [&amp;_pre]:overflow-hidden">
+  
+  <button phx-r type="button" aria-label="Nakili msimbo" class="inline-flex shrink-0 items-center justify-center gap-2 text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-6 rounded-sm [&amp;_svg:not([class*=&#39;size-&#39;])]:size-3 absolute end-2 z-10 bg-muted top-3" data-slot="button" data-variant="ghost" data-size="icon-xs" data-code="package main
+
+// Example and Event are in the guide &quot;Go and htmx&quot;, with what calls them." data-code-block-copy>
+  
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 group-data-[copied=true]/code-block:hidden" aria-hidden="true">
+  
+  <rect phx-r width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
+  <path phx-r d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
+
+</svg>
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 hidden group-data-[copied=true]/code-block:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+
+</button>
+  <pre id="go-server_owned-start-code" dir="ltr" data-slot="code-block-pre" tabindex="0" style="" class="m-0 overflow-x-auto bg-transparent font-mono outline-none focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring py-4 text-sm leading-6 group-data-more-end/code-block:mask-r-from-[calc(100%-2.5rem)]"><code data-slot="code-block-code" data-line-numbers="true" data-language="templ" style="--gutter: 2ch; counter-reset: line 0" class="block min-w-full w-max"><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]"><span class="hl-k">package</span><span class=""> main</span>
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]">
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]"><span class="hl-c">// Example and Event are in the guide &quot;Go and htmx&quot;, with what calls them.</span>
+</span></code></pre>
+  
+  <span data-slot="code-block-status" role="status" aria-live="polite" class="sr-only" phx-update="ignore" id="go-server_owned-start-status"></span>
+</figure>
+
+  </div>
+  <div id="go-server_owned-foot" class="flex justify-center absolute inset-0 items-center bg-linear-to-t from-background/90 to-transparent">
+    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="go-server_owned-toggle" aria-label="Tazama msimbo: Inamilikiwa na seva" phx-click="toggle" phx-target="13" aria-expanded="false">
   
       Tazama msimbo
     
@@ -1938,7 +2194,7 @@
           <div phx-r class="rounded-xl border mt-4" data-example-frame>
   
   <div id="preview-tick" phx-hook="MojaUIDocsWeb.ExampleFrame.Reach" class="flex min-h-72 items-center justify-center-safe max-sm:overflow-x-auto p-4 sm:p-10">
-    <div data-moja-part="7" phx-r id="example-live-tick" class="p-6" data-tick="0">
+    <div data-moja-part="1" phx-r id="example-live-tick" class="p-6" data-tick="0">
   <details phx-r id="collapsible-tick" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;open&quot;]}]]" data-slot="collapsible" class="flex w-full max-w-sm flex-col gap-2">
   
     <summary phx-r aria-label="Onyesha au ficha maelezo" data-slot="collapsible-trigger" class="cursor-pointer list-none [&amp;::-webkit-details-marker]:hidden inline-flex shrink-0 items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50 size-9 self-start" id="collapsible-tick-trigger">
@@ -1962,8 +2218,8 @@
 </details>
 </div>
   </div>
-  <div class="border-t">
-    <div data-moja-part="5" phx-r id="code-tick" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
+  <div class="border-t" data-edition="liveview">
+    <div data-moja-part="11" phx-r id="code-tick" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
   
   <div id="code-tick-body" aria-hidden="true" inert class="h-28 overflow-hidden">
     
@@ -1998,7 +2254,49 @@
 
   </div>
   <div id="code-tick-foot" class="flex justify-center absolute inset-0 items-center bg-linear-to-t from-background/90 to-transparent">
-    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="code-tick-toggle" aria-label="Tazama msimbo: Hubaki wazi seva ikisasisha" phx-click="toggle" phx-target="11" aria-expanded="false">
+    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="code-tick-toggle" aria-label="Tazama msimbo: Hubaki wazi seva ikisasisha" phx-click="toggle" phx-target="15" aria-expanded="false">
+  
+      Tazama msimbo
+    
+</button>
+  </div>
+</div>
+  </div>
+  <div class="border-t" data-edition="go">
+    <div data-moja-part="12" phx-r id="go-tick" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
+  
+  <div id="go-tick-body" aria-hidden="true" inert class="h-28 overflow-hidden">
+    
+    <figure phx-r id="go-tick-start" phx-hook="MojaUI.Components.CodeBlock.CodeBlock" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;data-copied&quot;,&quot;data-expanded&quot;,&quot;data-more-end&quot;]}]]" data-slot="code-block" data-copied-text="Msimbo umenakiliwa" data-failed-text="Haikuweza kunakili" class="group/code-block relative m-0 min-w-0 overflow-hidden text-foreground max-sm:[&amp;&gt;[data-slot=code-block-pre]]:me-12 max-sm:[&amp;&gt;[data-slot=code-block-pre]]:pe-2 rounded-none bg-transparent [&amp;_[data-code-block-copy]]:hidden [&amp;_pre]:overflow-hidden">
+  
+  <button phx-r type="button" aria-label="Nakili msimbo" class="inline-flex shrink-0 items-center justify-center gap-2 text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-6 rounded-sm [&amp;_svg:not([class*=&#39;size-&#39;])]:size-3 absolute end-2 z-10 bg-muted top-3" data-slot="button" data-variant="ghost" data-size="icon-xs" data-code="package main
+
+// Example and Event are in the guide &quot;Go and htmx&quot;, with what calls them." data-code-block-copy>
+  
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 group-data-[copied=true]/code-block:hidden" aria-hidden="true">
+  
+  <rect phx-r width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
+  <path phx-r d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
+
+</svg>
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 hidden group-data-[copied=true]/code-block:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+
+</button>
+  <pre id="go-tick-start-code" dir="ltr" data-slot="code-block-pre" tabindex="0" style="" class="m-0 overflow-x-auto bg-transparent font-mono outline-none focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring py-4 text-sm leading-6 group-data-more-end/code-block:mask-r-from-[calc(100%-2.5rem)]"><code data-slot="code-block-code" data-line-numbers="true" data-language="templ" style="--gutter: 2ch; counter-reset: line 0" class="block min-w-full w-max"><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]"><span class="hl-k">package</span><span class=""> main</span>
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]">
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]"><span class="hl-c">// Example and Event are in the guide &quot;Go and htmx&quot;, with what calls them.</span>
+</span></code></pre>
+  
+  <span data-slot="code-block-status" role="status" aria-live="polite" class="sr-only" phx-update="ignore" id="go-tick-start-status"></span>
+</figure>
+
+  </div>
+  <div id="go-tick-foot" class="flex justify-center absolute inset-0 items-center bg-linear-to-t from-background/90 to-transparent">
+    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="go-tick-toggle" aria-label="Tazama msimbo: Hubaki wazi seva ikisasisha" phx-click="toggle" phx-target="16" aria-expanded="false">
   
       Tazama msimbo
     
@@ -2038,8 +2336,8 @@
 </details>
 </div>
   </div>
-  <div class="border-t">
-    <div data-moja-part="6" phx-r id="code-rtl" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
+  <div class="border-t" data-edition="liveview">
+    <div data-moja-part="13" phx-r id="code-rtl" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
   
   <div id="code-rtl-body" aria-hidden="true" inert class="h-28 overflow-hidden">
     
@@ -2074,7 +2372,49 @@
 
   </div>
   <div id="code-rtl-foot" class="flex justify-center absolute inset-0 items-center bg-linear-to-t from-background/90 to-transparent">
-    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="code-rtl-toggle" aria-label="Tazama msimbo: Kulia kwenda kushoto" phx-click="toggle" phx-target="13" aria-expanded="false">
+    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="code-rtl-toggle" aria-label="Tazama msimbo: Kulia kwenda kushoto" phx-click="toggle" phx-target="18" aria-expanded="false">
+  
+      Tazama msimbo
+    
+</button>
+  </div>
+</div>
+  </div>
+  <div class="border-t" data-edition="go">
+    <div data-moja-part="14" phx-r id="go-rtl" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
+  
+  <div id="go-rtl-body" aria-hidden="true" inert class="h-28 overflow-hidden">
+    
+    <figure phx-r id="go-rtl-start" phx-hook="MojaUI.Components.CodeBlock.CodeBlock" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;data-copied&quot;,&quot;data-expanded&quot;,&quot;data-more-end&quot;]}]]" data-slot="code-block" data-copied-text="Msimbo umenakiliwa" data-failed-text="Haikuweza kunakili" class="group/code-block relative m-0 min-w-0 overflow-hidden text-foreground max-sm:[&amp;&gt;[data-slot=code-block-pre]]:me-12 max-sm:[&amp;&gt;[data-slot=code-block-pre]]:pe-2 rounded-none bg-transparent [&amp;_[data-code-block-copy]]:hidden [&amp;_pre]:overflow-hidden">
+  
+  <button phx-r type="button" aria-label="Nakili msimbo" class="inline-flex shrink-0 items-center justify-center gap-2 text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-6 rounded-sm [&amp;_svg:not([class*=&#39;size-&#39;])]:size-3 absolute end-2 z-10 bg-muted top-3" data-slot="button" data-variant="ghost" data-size="icon-xs" data-code="package main
+
+import &quot;github.com/algolab-cloud/mojaui/go/ui&quot;" data-code-block-copy>
+  
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 group-data-[copied=true]/code-block:hidden" aria-hidden="true">
+  
+  <rect phx-r width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
+  <path phx-r d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
+
+</svg>
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 hidden group-data-[copied=true]/code-block:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+
+</button>
+  <pre id="go-rtl-start-code" dir="ltr" data-slot="code-block-pre" tabindex="0" style="" class="m-0 overflow-x-auto bg-transparent font-mono outline-none focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring py-4 text-sm leading-6 group-data-more-end/code-block:mask-r-from-[calc(100%-2.5rem)]"><code data-slot="code-block-code" data-line-numbers="true" data-language="templ" style="--gutter: 2ch; counter-reset: line 0" class="block min-w-full w-max"><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]"><span class="hl-k">package</span><span class=""> main</span>
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]">
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]"><span class="hl-k">import</span><span class=""> </span><span class="hl-s">&quot;github.com/algolab-cloud/mojaui/go/ui&quot;</span>
+</span></code></pre>
+  
+  <span data-slot="code-block-status" role="status" aria-live="polite" class="sr-only" phx-update="ignore" id="go-rtl-start-status"></span>
+</figure>
+
+  </div>
+  <div id="go-rtl-foot" class="flex justify-center absolute inset-0 items-center bg-linear-to-t from-background/90 to-transparent">
+    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="go-rtl-toggle" aria-label="Tazama msimbo: Kulia kwenda kushoto" phx-click="toggle" phx-target="19" aria-expanded="false">
   
       Tazama msimbo
     
@@ -2202,7 +2542,7 @@
         <h2 class="scroll-m-20 font-semibold tracking-tight text-xl">
   <a phx-r href="#api" class="underline-offset-4 hover:underline">Marejeo ya API</a>
 </h2>
-        <div id="api-collapsible" class="scroll-m-20 space-y-3">
+        <div id="api-collapsible" data-edition="liveview" class="scroll-m-20 space-y-3">
           <h3 class="scroll-m-20 font-semibold tracking-tight font-mono text-[0.9375rem]">
   <a phx-r href="#api-collapsible" class="underline-offset-4 hover:underline">
             &lt;.collapsible&gt;
@@ -2293,7 +2633,7 @@
     </tr>
   </tbody>
 </table>
-        </div><div id="api-collapsible_trigger" class="scroll-m-20 space-y-3">
+        </div><div id="api-collapsible_trigger" data-edition="liveview" class="scroll-m-20 space-y-3">
           <h3 class="scroll-m-20 font-semibold tracking-tight font-mono text-[0.9375rem]">
   <a phx-r href="#api-collapsible_trigger" class="underline-offset-4 hover:underline">
             &lt;.collapsible_trigger&gt;
@@ -2393,7 +2733,7 @@
     </tr>
   </tbody>
 </table>
-        </div><div id="api-collapsible_content" class="scroll-m-20 space-y-3">
+        </div><div id="api-collapsible_content" data-edition="liveview" class="scroll-m-20 space-y-3">
           <h3 class="scroll-m-20 font-semibold tracking-tight font-mono text-[0.9375rem]">
   <a phx-r href="#api-collapsible_content" class="underline-offset-4 hover:underline">
             &lt;.collapsible_content&gt;
@@ -2449,6 +2789,151 @@
   </tbody>
 </table>
         </div>
+        <div phx-r id="go-Collapsible" data-edition="go" class="scroll-m-20 space-y-3">
+  <h3 class="scroll-m-20 font-semibold tracking-tight font-mono text-[0.9375rem]">
+  <a phx-r href="#go-Collapsible" class="underline-offset-4 hover:underline">
+    ui.Collapsible
+  </a>
+</h3>
+  <p class="font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+    Collapsible(p CollapsibleProps)
+  </p>
+  <p class="text-sm leading-6">Collapsible is a section that one trigger shows and hides.</p>
+  <table phx-r id="fields-Collapsible" role="table" class="w-full text-sm max-sm:block">
+  <thead role="rowgroup" class="border-b max-sm:sr-only [&amp;_th]:py-2 [&amp;_th]:pe-4 [&amp;_th]:text-start [&amp;_th]:font-medium">
+    <tr role="row">
+      <th role="columnheader" class="w-[26%]">Sehemu</th>
+      <th role="columnheader" class="w-[28%]">Aina</th>
+      <th role="columnheader">Maelezo</th>
+    </tr>
+  </thead>
+  <tbody role="rowgroup" class="max-sm:block">
+    <tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="ID">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">ID</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        string
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">Id ya elementi.</p></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Open">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Open</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        bool
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="OnOpenChange">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">OnOpenChange</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        moja.JS
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">Kinachofanyika hapo, kama <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">moja.Post(&quot;/save&quot;)</code>.</p></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Class">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Class</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        string
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">Madarasa ya ziada, yanaunganishwa mwisho.</p></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Attrs">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Attrs</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        templ.Attributes
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">Sifa za ziada za elementi, kama <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">hx-get</code>.</p></td>
+    </tr>
+  </tbody>
+</table>
+</div><div phx-r id="go-CollapsibleTrigger" data-edition="go" class="scroll-m-20 space-y-3">
+  <h3 class="scroll-m-20 font-semibold tracking-tight font-mono text-[0.9375rem]">
+  <a phx-r href="#go-CollapsibleTrigger" class="underline-offset-4 hover:underline">
+    ui.CollapsibleTrigger
+  </a>
+</h3>
+  <p class="font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+    CollapsibleTrigger(p CollapsibleTriggerProps)
+  </p>
+  <p class="text-sm leading-6">CollapsibleTrigger is the summary element of a Collapsible.</p>
+  <table phx-r id="fields-CollapsibleTrigger" role="table" class="w-full text-sm max-sm:block">
+  <thead role="rowgroup" class="border-b max-sm:sr-only [&amp;_th]:py-2 [&amp;_th]:pe-4 [&amp;_th]:text-start [&amp;_th]:font-medium">
+    <tr role="row">
+      <th role="columnheader" class="w-[26%]">Sehemu</th>
+      <th role="columnheader" class="w-[28%]">Aina</th>
+      <th role="columnheader">Maelezo</th>
+    </tr>
+  </thead>
+  <tbody role="rowgroup" class="max-sm:block">
+    <tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Label">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Label</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        string
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">Jina kwa teknolojia saidizi (<code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">aria-label</code>). Linahitajika kichochezi kikiwa na aikoni tu.</p></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="For">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">For</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        string
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0"><code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">ID</code> ya kijenzi ambacho hiki ni sehemu yake.</p></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Open">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Open</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        bool
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="OnOpenChange">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">OnOpenChange</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        moja.JS
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">Kinachofanyika hapo, kama <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">moja.Post(&quot;/save&quot;)</code>.</p></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Class">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Class</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        string
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">Madarasa ya ziada, yanaunganishwa mwisho.</p></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Attrs">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Attrs</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        templ.Attributes
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">Sifa za ziada za elementi, kama <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">hx-get</code>.</p></td>
+    </tr>
+  </tbody>
+</table>
+</div><div phx-r id="go-CollapsibleContent" data-edition="go" class="scroll-m-20 space-y-3">
+  <h3 class="scroll-m-20 font-semibold tracking-tight font-mono text-[0.9375rem]">
+  <a phx-r href="#go-CollapsibleContent" class="underline-offset-4 hover:underline">
+    ui.CollapsibleContent
+  </a>
+</h3>
+  <p class="font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+    CollapsibleContent(p PartProps)
+  </p>
+  <p class="text-sm leading-6">CollapsibleContent is the body shown when the Collapsible is open.</p>
+  <table phx-r id="fields-CollapsibleContent" role="table" class="w-full text-sm max-sm:block">
+  <thead role="rowgroup" class="border-b max-sm:sr-only [&amp;_th]:py-2 [&amp;_th]:pe-4 [&amp;_th]:text-start [&amp;_th]:font-medium">
+    <tr role="row">
+      <th role="columnheader" class="w-[26%]">Sehemu</th>
+      <th role="columnheader" class="w-[28%]">Aina</th>
+      <th role="columnheader">Maelezo</th>
+    </tr>
+  </thead>
+  <tbody role="rowgroup" class="max-sm:block">
+    <tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Class">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Class</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        string
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">Madarasa ya ziada, yanaunganishwa mwisho.</p></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Attrs">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Attrs</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        templ.Attributes
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">Sifa za ziada za elementi, kama <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">hx-get</code>.</p></td>
+    </tr>
+  </tbody>
+</table>
+</div>
       </section>
 
       <section id="keyboard" class="scroll-m-20 space-y-4">
@@ -2546,9 +3031,9 @@
   <ul id="toc-list" phx-update="ignore" class="[&amp;_a]:block [&amp;_a]:py-1 [&amp;_a]:text-[0.8125rem] [&amp;_a]:leading-5 [&amp;_a]:text-muted-foreground [&amp;_a]:transition-colors [&amp;_a:hover]:text-foreground [&amp;_a[aria-current]]:font-medium [&amp;_a[aria-current]]:text-foreground [&amp;_a[data-level=&#39;3&#39;]]:ps-4">
     <li>
       <a href="#install" data-level="2">Usakinishaji</a>
-    </li><li>
+    </li><li data-edition="liveview">
       <a href="#matumizi" data-level="2">Matumizi</a>
-    </li><li>
+    </li><li data-edition="liveview">
       <a href="#muundo" data-level="2">Muundo</a>
     </li><li>
       <a href="#ufikikaji" data-level="2">Ufikikaji</a>
@@ -2570,12 +3055,18 @@
       <a href="#about" data-level="2">Kuhusu</a>
     </li><li>
       <a href="#api" data-level="2">Marejeo ya API</a>
-    </li><li>
+    </li><li data-edition="liveview">
       <a href="#api-collapsible" data-level="3">collapsible</a>
-    </li><li>
+    </li><li data-edition="liveview">
       <a href="#api-collapsible_trigger" data-level="3">collapsible_trigger</a>
-    </li><li>
+    </li><li data-edition="liveview">
       <a href="#api-collapsible_content" data-level="3">collapsible_content</a>
+    </li><li data-edition="go">
+      <a href="#go-Collapsible" data-level="3">Collapsible</a>
+    </li><li data-edition="go">
+      <a href="#go-CollapsibleTrigger" data-level="3">CollapsibleTrigger</a>
+    </li><li data-edition="go">
+      <a href="#go-CollapsibleContent" data-level="3">CollapsibleContent</a>
     </li><li>
       <a href="#keyboard" data-level="2">Kibodi</a>
     </li>
@@ -2764,5 +3255,5 @@
 </div>
 </div>
     
-  <script type="application/json" id="moja-static">{"code":true,"vsn":"1.2.18","search":["phx-page-1",["a","Elixir.MojaUIDocsWeb.SearchLive"]],"base":"/mojaui","backends":["Elixir.MojaUIDocs.Gettext","Elixir.MojaUI.Host.Gettext"],"files":{"search-en.json":"assets/search-en-10feb27749.json","search-sw.json":"assets/search-sw-f9261ad6fa.json"},"page":{"id":"phx-page-0","session":["m","locale","sw"],"title":"Collapsible","parts":[["m",["a","assigns"],["m",["a","code"],"defmodule MyAppWeb.CollapsibleBasic do\n  use MyAppWeb, :live_component\n\n  import MyAppWeb.Components.UI.Collapsible\n  import MyAppWeb.Components.UI.Button, only: [button_variants: 1]\n  import MyAppWeb.Components.UI.Icon\n\n  def render(assigns) do\n    ~H\"\"\"\n    <div id={@id} class=\"flex w-full max-w-sm flex-col gap-2 p-6\">\n      <h3 class=\"text-sm font-semibold\">Starred repositories<\/h3>\n      <div class=\"rounded-md border px-4 py-2 font-mono text-sm\">{\"acme/ui\"}<\/div>\n      <div class=\"rounded-md border px-4 py-2 font-mono text-sm\">{\"acme/docs\"}<\/div>\n      <.collapsible id=\"collapsible-basic\" class=\"group flex flex-col gap-2\">\n        <.collapsible_trigger\n          id=\"collapsible-basic-trigger\"\n          class={button_variants(variant: \"ghost\", size: \"sm\") <> \" self-start\"}\n        >\n          <span class=\"group-open:hidden\">Show 3 more<\/span>\n          <span class=\"hidden group-open:inline\">Show less<\/span>\n          <.icon name=\"chevrons-up-down\" />\n        <\/.collapsible_trigger>\n        <.collapsible_content class=\"flex flex-col gap-2\">\n          <div class=\"rounded-md border px-4 py-2 font-mono text-sm\">{\"acme/billing\"}<\/div>\n          <div class=\"rounded-md border px-4 py-2 font-mono text-sm\">{\"acme/sms-gateway\"}<\/div>\n          <div class=\"rounded-md border px-4 py-2 font-mono text-sm\">{\"acme/dashboards\"}<\/div>\n        <\/.collapsible_content>\n      <\/.collapsible>\n    <\/div>\n    \"\"\"\n  end\nend\n",["a","file"],"basic.ex",["a","name"],"Onyesha zaidi"],["a","id"],"code-basic",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"defmodule MyAppWeb.Components.UI.Collapsible do\n  @moduledoc \"\"\"\n  A section that one trigger shows and hides.\n\n  Markup only, no JavaScript. It is a native `<details>`: the trigger is its\n  `<summary>`, so the browser opens and closes it, and Enter and Space work with\n  no code of ours.\n\n      <.collapsible id=\"more\">\n        <.collapsible_trigger class={button_variants(variant: \"ghost\", size: \"sm\")}>\n          Show more\n        <\/.collapsible_trigger>\n        <.collapsible_content>The rest of the list<\/.collapsible_content>\n      <\/.collapsible>\n\n  A `<summary>` must be the first child of its `<details>`, so the trigger is a\n  `<summary>` that you style (`button_variants/1` gives the classes of a button),\n  not a button inside one. With only an icon in it, give the trigger a `label`.\n\n  ## Who owns the open state\n\n  Without `on_open_change` the browser owns it. `open` is only the starting\n  state, and LiveView leaves the element's `open` attribute alone in later\n  patches (`phx-mounted={JS.ignore_attributes(\"open\")}`), so a section a person\n  opened stays open while the server updates what is inside it.\n\n  With `on_open_change` the server owns it. A click on the trigger pushes the\n  event with `%{\"id\" => id, \"open\" => \"true\" | \"false\"}` (the new state, as a\n  string), and your handler assigns `open`, which the next render shows. The\n  trigger needs the same event, so spread the root's `:let` map onto it:\n\n      <.collapsible :let={c} id=\"more\" open={@open} on_open_change=\"toggle_more\">\n        <.collapsible_trigger {c}>Show more<\/.collapsible_trigger>\n        <.collapsible_content>…<\/.collapsible_content>\n      <\/.collapsible>\n\n  A server-owned section that a patch reaches in the instant between the click\n  and your handler's answer can flicker once.\n\n  ## Keyboard\n\n  Pattern: Disclosure (Show/Hide)\n\n  | Key | Action |\n  |---|---|\n  | `Enter`, `Space` | Opens or closes the section the focused trigger controls |\n  | `Tab`, `Shift+Tab` | Moves focus to the next or the previous focusable element |\n  \"\"\"\n  use MojaUI.Component\n\n  @moja_ui_name \"collapsible\"\n\n  ## Root\n\n  attr :id, :string,\n    default: nil,\n    doc: \"Required with `on_open_change`, which sends it back as `id`.\"\n\n  attr :open, :boolean,\n    default: false,\n    doc: \"The open state: the starting state, or the server's state with `on_open_change`.\"\n\n  attr :on_open_change, :any,\n    default: nil,\n    doc:\n      \"Event name or `%JS{}`; the server then owns `open`. Receives `%{\\\"id\\\" => id, \" <>\n        \"\\\"open\\\" => \\\"true\\\" | \\\"false\\\"}`, the state the click asks for.\"\n\n  attr :target, :any, default: nil, doc: \"`phx-target` for `on_open_change`.\"\n  attr :class, :any, default: nil\n  attr :rest, :global\n\n  slot :inner_block,\n    required: true,\n    doc:\n      \"A `collapsible_trigger` and a `collapsible_content`. `:let` gives \" <>\n        \"`%{for:, open:, on_open_change:, target:}`: spread it on the trigger.\"\n\n  def collapsible(assigns) do\n    if assigns.on_open_change != nil and assigns.id in [nil, \"\"] do\n      raise ArgumentError,\n            \"<.collapsible on_open_change=…> sends an event, so it needs an `id`\"\n    end\n\n    server_owned = assigns.on_open_change != nil\n\n    assigns =\n      assigns\n      |> assign(:server_owned, server_owned)\n      |> assign(:trigger, %{\n        for: assigns.id,\n        open: assigns.open,\n        on_open_change: assigns.on_open_change,\n        target: assigns.target\n      })\n\n    ~H\"\"\"\n    <details\n      id={@id}\n      open={@open}\n      phx-mounted={!@server_owned && JS.ignore_attributes(\"open\")}\n      data-slot=\"collapsible\"\n      class={cn(@class)}\n      {@rest}\n    >\n      {render_slot(@inner_block, @trigger)}\n    <\/details>\n    \"\"\"\n  end\n\n  ## Trigger\n\n  attr :label, :string,\n    default: nil,\n    doc: \"The accessible name (`aria-label`). Required when the trigger holds only an icon.\"\n\n  attr :for, :string, default: nil, doc: \"The root's id, from the root's `:let`.\"\n  attr :open, :boolean, default: false, doc: \"The server's open state, from the root's `:let`.\"\n  attr :on_open_change, :any, default: nil, doc: \"From the root's `:let`.\"\n  attr :target, :any, default: nil, doc: \"From the root's `:let`.\"\n  attr :class, :any, default: nil\n  attr :rest, :global\n  slot :inner_block, required: true\n\n  def collapsible_trigger(assigns) do\n    ~H\"\"\"\n    <summary\n      aria-label={@label}\n      phx-click={@on_open_change}\n      phx-target={@on_open_change && @target}\n      phx-value-id={@on_open_change && @for}\n      phx-value-open={@on_open_change && to_string(!@open)}\n      data-slot=\"collapsible-trigger\"\n      class={cn([\"cursor-pointer list-none [&::-webkit-details-marker]:hidden\", @class])}\n      {@rest}\n    >\n      {render_slot(@inner_block)}\n    <\/summary>\n    \"\"\"\n  end\n\n  ## Content\n\n  attr :class, :any, default: nil\n  attr :rest, :global\n  slot :inner_block, required: true\n\n  def collapsible_content(assigns) do\n    ~H\"\"\"\n    <div data-slot=\"collapsible-content\" class={cn(@class)} {@rest}>\n      {render_slot(@inner_block)}\n    <\/div>\n    \"\"\"\n  end\nend\n",["a","file"],"collapsible.ex",["a","name"],"collapsible.ex"],["a","id"],"install-source",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"defmodule MyAppWeb.CollapsibleSettings do\n  use MyAppWeb, :live_component\n\n  import MyAppWeb.Components.UI.Card\n  import MyAppWeb.Components.UI.Collapsible\n  import MyAppWeb.Components.UI.Field\n  import MyAppWeb.Components.UI.Icon\n  import MyAppWeb.Components.UI.Input\n\n  def render(assigns) do\n    ~H\"\"\"\n    <div id={@id} class=\"w-full max-w-sm p-6\">\n      <.card>\n        <.card_header>\n          <.card_title>Call settings<\/.card_title>\n        <\/.card_header>\n        <.card_content class=\"grid gap-4\">\n          <.field\n            :let={c}\n            id=\"collapsible-settings-ring\"\n            name=\"ring\"\n            label=\"Ring for (seconds)\"\n          >\n            <.input {c} type=\"number\" value=\"20\" />\n          <\/.field>\n          <.collapsible id=\"collapsible-settings\" class=\"group grid gap-4\">\n            <.collapsible_trigger class=\"flex w-full items-center justify-between rounded-md text-sm font-medium\">\n              Advanced <.icon name=\"chevrons-up-down\" />\n            <\/.collapsible_trigger>\n            <.collapsible_content class=\"grid gap-4\">\n              <.field\n                :let={c}\n                id=\"collapsible-settings-retry\"\n                name=\"retry\"\n                label=\"Retry after (minutes)\"\n              >\n                <.input {c} type=\"number\" value=\"5\" />\n              <\/.field>\n              <.field\n                :let={c}\n                id=\"collapsible-settings-limit\"\n                name=\"limit\"\n                label=\"Calls at once\"\n              >\n                <.input {c} type=\"number\" value=\"3\" />\n              <\/.field>\n            <\/.collapsible_content>\n          <\/.collapsible>\n        <\/.card_content>\n      <\/.card>\n    <\/div>\n    \"\"\"\n  end\nend\n",["a","file"],"settings.ex",["a","name"],"Paneli ya mipangilio"],["a","id"],"code-settings",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"defmodule MyAppWeb.CollapsibleFileTree do\n  use MyAppWeb, :live_component\n\n  import MyAppWeb.Components.UI.Collapsible\n  import MyAppWeb.Components.UI.Icon\n\n  def render(assigns) do\n    ~H\"\"\"\n    <div id={@id} class=\"w-full max-w-xs p-6\">\n      <.collapsible id=\"collapsible-tree-lib\" open class=\"group\">\n        <.collapsible_trigger class=\"flex w-full items-center gap-2 rounded-md px-2 py-1 text-sm hover:bg-accent\">\n          <.icon\n            name=\"chevron-right\"\n            class=\"transition-transform group-open:rotate-90 rtl:-scale-x-100\"\n          />{\"lib\"}\n        <\/.collapsible_trigger>\n        <.collapsible_content class=\"ms-4 border-s ps-2\">\n          <.collapsible id=\"collapsible-tree-web\" class=\"group/web\">\n            <.collapsible_trigger class=\"flex w-full items-center gap-2 rounded-md px-2 py-1 text-sm hover:bg-accent\">\n              <.icon\n                name=\"chevron-right\"\n                class=\"transition-transform group-open/web:rotate-90 rtl:-scale-x-100\"\n              />{\"web\"}\n            <\/.collapsible_trigger>\n            <.collapsible_content class=\"ms-4 border-s ps-2\">\n              <p class=\"flex items-center gap-2 px-2 py-1 text-sm\">\n                <.icon name=\"file-text\" />{\"router.ex\"}\n              <\/p>\n            <\/.collapsible_content>\n          <\/.collapsible>\n          <p class=\"flex items-center gap-2 px-2 py-1 text-sm\">\n            <.icon name=\"file-text\" />{\"app.ex\"}\n          <\/p>\n        <\/.collapsible_content>\n      <\/.collapsible>\n    <\/div>\n    \"\"\"\n  end\nend\n",["a","file"],"file_tree.ex",["a","name"],"Mti wa faili"],["a","id"],"code-file_tree",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"defmodule MyAppWeb.CollapsibleServerOwned do\n  use MyAppWeb, :live_component\n\n  import MyAppWeb.Components.UI.Collapsible\n  import MyAppWeb.Components.UI.Button\n  import MyAppWeb.Components.UI.Icon\n\n  def mount(socket), do: {:ok, assign(socket, tick: 0, open: false, changes: 0)}\n\n  def handle_event(\"open-change\", %{\"open\" => open}, socket) do\n    {:noreply, assign(socket, open: open == \"true\", changes: socket.assigns.changes + 1)}\n  end\n\n  def handle_event(\"server-open\", _params, socket), do: {:noreply, assign(socket, :open, true)}\n  def handle_event(\"server-close\", _params, socket), do: {:noreply, assign(socket, :open, false)}\n\n  def render(assigns) do\n    ~H\"\"\"\n    <div id={@id} class=\"flex w-full max-w-sm flex-col items-start gap-3 p-6\" data-tick={@tick}>\n      <div class=\"flex flex-wrap gap-2\">\n        <.button\n          id=\"collapsible-server-open\"\n          variant=\"outline\"\n          size=\"sm\"\n          phx-click=\"server-open\"\n          phx-target={@myself}\n        >\n          Open from the server\n        <\/.button>\n        <.button\n          id=\"collapsible-server-close\"\n          variant=\"ghost\"\n          size=\"sm\"\n          phx-click=\"server-close\"\n          phx-target={@myself}\n        >\n          Close from the server\n        <\/.button>\n      <\/div>\n      <p id=\"collapsible-server-state\" class=\"text-sm text-muted-foreground\">\n        {if @open,\n          do: \"The server sees the section open.\",\n          else: \"The server sees the section closed.\"}\n      <\/p>\n      <p id=\"collapsible-server-changes\" class=\"text-sm text-muted-foreground\">\n        {gettext(\"Changes by the person: %{count}\", count: @changes)}\n      <\/p>\n      <.collapsible\n        :let={c}\n        id=\"collapsible-server\"\n        open={@open}\n        on_open_change=\"open-change\"\n        target={@myself}\n        class=\"flex w-full flex-col gap-2\"\n      >\n        <.collapsible_trigger\n          {c}\n          id=\"collapsible-server-trigger\"\n          label=\"Toggle details\"\n          class={button_variants(variant: \"outline\", size: \"icon\") <> \" self-start\"}\n        >\n          <.icon name=\"chevrons-up-down\" />\n        <\/.collapsible_trigger>\n        <.collapsible_content class=\"rounded-md border px-4 py-3 text-sm\">\n          {gettext(\"Server updates: %{count}\", count: @tick)}\n        <\/.collapsible_content>\n      <\/.collapsible>\n    <\/div>\n    \"\"\"\n  end\nend\n",["a","file"],"server_owned.ex",["a","name"],"Inamilikiwa na seva"],["a","id"],"code-server_owned",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"defmodule MyAppWeb.CollapsibleTick do\n  use MyAppWeb, :live_component\n\n  import MyAppWeb.Components.UI.Collapsible\n  import MyAppWeb.Components.UI.Button, only: [button_variants: 1]\n  import MyAppWeb.Components.UI.Icon\n\n  def render(assigns) do\n    ~H\"\"\"\n    <div id={@id} class=\"p-6\" data-tick={@tick}>\n      <.collapsible id=\"collapsible-tick\" class=\"flex w-full max-w-sm flex-col gap-2\">\n        <.collapsible_trigger\n          id=\"collapsible-tick-trigger\"\n          label=\"Toggle details\"\n          class={button_variants(variant: \"outline\", size: \"icon\") <> \" self-start\"}\n        >\n          <.icon name=\"chevrons-up-down\" />\n        <\/.collapsible_trigger>\n        <.collapsible_content class=\"rounded-md border px-4 py-3 text-sm\">\n          <p id=\"collapsible-tick-count\">\n            {gettext(\"Server updates: %{count}\", count: @tick)}\n          <\/p>\n        <\/.collapsible_content>\n      <\/.collapsible>\n    <\/div>\n    \"\"\"\n  end\nend\n",["a","file"],"tick.ex",["a","name"],"Hubaki wazi seva ikisasisha"],["a","id"],"code-tick",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"defmodule MyAppWeb.CollapsibleRtl do\n  use MyAppWeb, :live_component\n\n  import MyAppWeb.Components.UI.Collapsible\n  import MyAppWeb.Components.UI.Icon\n\n  def render(assigns) do\n    ~H\"\"\"\n    <div id={@id} dir=\"rtl\" class=\"w-full max-w-sm p-6\">\n      <.collapsible id=\"collapsible-rtl\">\n        <.collapsible_trigger class=\"flex w-full items-center justify-between rounded-md border px-3 py-2 text-sm font-medium\">\n          Order details <.icon name=\"chevrons-up-down\" />\n        <\/.collapsible_trigger>\n        <.collapsible_content class=\"mt-2 rounded-md border px-3 py-2 text-sm\">\n          Two items, delivered on Friday.\n        <\/.collapsible_content>\n      <\/.collapsible>\n    <\/div>\n    \"\"\"\n  end\nend\n",["a","file"],"rtl.ex",["a","name"],"Kulia kwenda kushoto"],["a","id"],"code-rtl",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","next_page"],"/components/collapsible",["a","query"],["m","locale","sw"],["a","this_page"],"/components/collapsible"],["a","id"],"example-live-tick",["a","module"],["a","Elixir.MojaUI.Examples.Collapsible.Tick"]],["m",["a","assigns"],["m",["a","next_page"],"/components/collapsible",["a","query"],["m","locale","sw"],["a","this_page"],"/components/collapsible"],["a","id"],"example-live-server_owned",["a","module"],["a","Elixir.MojaUI.Examples.Collapsible.ServerOwned"]]],"paths":[["/components/collapsible",["m","name","collapsible"]]],"own":false,"view":["a","Elixir.MojaUIDocs.Static.Page"]},"locale":"sw","bar":"<aside phx-r id=\"site-theme-bar\" aria-label=\"Mandhari inayojaribiwa\" class=\"fixed inset-x-0 bottom-4 z-50 mx-auto flex w-fit max-w-[calc(100vw-2rem)] items-center gap-2 rounded-lg border bg-popover py-1.5 ps-4 pe-1.5 text-sm text-popover-foreground shadow-lg [body:has(#theme-builder)_&]:hidden\">\n  <span class=\"truncate\">Unajaribu mandhari kwenye tovuti hii.<\/span>\n  <a phx-r href=\"/mojaui/sw/themes/?preset=\u0001\" class=\"inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5\" data-slot=\"button\" data-size=\"sm\" data-variant=\"ghost\">\n  \n    Ibadilishe\n  \n<\/a>\n  <form phx-r action=\"/mojaui/theme/stop\" method=\"post\" onsubmit=\"this.elements.to.value = location.pathname\">\n  \n  <input name=\"_csrf_token\" type=\"hidden\" hidden value=\"RRs_MwdNIBpxLQcVDT49KUAfWyQ7Ey4oqHzuV5bIAoOSCJzhrX7GNQOE\">\n  \n  <input phx-r type=\"hidden\" name=\"to\" value=\"/\">\n  <button phx-r type=\"submit\" class=\"inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) bg-primary text-primary-foreground hover:bg-primary/90 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5\" data-slot=\"button\" data-variant=\"default\" data-size=\"sm\">\n  Rudi kwenye kawaida\n<\/button>\n\n<\/form>\n<\/aside>","recorded":[["Elixir.MojaUIDocs.Examples","for_component/1",["collapsible"],["l",["m",["a","module"],["a","Elixir.MojaUI.Examples.Collapsible.Basic"],["a","name"],"basic",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Collapsible.FileTree"],["a","name"],"file_tree",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Collapsible.Rtl"],["a","name"],"rtl",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Collapsible.ServerOwned"],["a","name"],"server_owned",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Collapsible.Settings"],["a","name"],"settings",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Collapsible.Tick"],["a","name"],"tick",["a","source"],""]]]],"shared":[]}</script></body>
+  <script type="application/json" id="moja-static">{"code":true,"vsn":"1.2.18","search":["phx-page-1",["a","Elixir.MojaUIDocsWeb.SearchLive"]],"base":"/mojaui","backends":["Elixir.MojaUIDocs.Gettext","Elixir.MojaUI.Host.Gettext"],"files":{"search-en.json":"assets/search-en-2cbb422152.json","search-sw.json":"assets/search-sw-ddc4b9b815.json"},"page":{"id":"phx-page-0","session":["m","locale","sw"],"title":"Collapsible","parts":[["m",["a","assigns"],["m",["a","next_page"],"/components/collapsible",["a","query"],["m","locale","sw"],["a","this_page"],"/components/collapsible"],["a","id"],"example-live-server_owned",["a","module"],["a","Elixir.MojaUI.Examples.Collapsible.ServerOwned"]],["m",["a","assigns"],["m",["a","next_page"],"/components/collapsible",["a","query"],["m","locale","sw"],["a","this_page"],"/components/collapsible"],["a","id"],"example-live-tick",["a","module"],["a","Elixir.MojaUI.Examples.Collapsible.Tick"]],["m",["a","assigns"],["m",["a","code"],"defmodule MyAppWeb.CollapsibleBasic do\n  use MyAppWeb, :live_component\n\n  import MyAppWeb.Components.UI.Collapsible\n  import MyAppWeb.Components.UI.Button, only: [button_variants: 1]\n  import MyAppWeb.Components.UI.Icon\n\n  def render(assigns) do\n    ~H\"\"\"\n    <div id={@id} class=\"flex w-full max-w-sm flex-col gap-2 p-6\">\n      <h3 class=\"text-sm font-semibold\">Starred repositories<\/h3>\n      <div class=\"rounded-md border px-4 py-2 font-mono text-sm\">{\"acme/ui\"}<\/div>\n      <div class=\"rounded-md border px-4 py-2 font-mono text-sm\">{\"acme/docs\"}<\/div>\n      <.collapsible id=\"collapsible-basic\" class=\"group flex flex-col gap-2\">\n        <.collapsible_trigger\n          id=\"collapsible-basic-trigger\"\n          class={button_variants(variant: \"ghost\", size: \"sm\") <> \" self-start\"}\n        >\n          <span class=\"group-open:hidden\">Show 3 more<\/span>\n          <span class=\"hidden group-open:inline\">Show less<\/span>\n          <.icon name=\"chevrons-up-down\" />\n        <\/.collapsible_trigger>\n        <.collapsible_content class=\"flex flex-col gap-2\">\n          <div class=\"rounded-md border px-4 py-2 font-mono text-sm\">{\"acme/billing\"}<\/div>\n          <div class=\"rounded-md border px-4 py-2 font-mono text-sm\">{\"acme/sms-gateway\"}<\/div>\n          <div class=\"rounded-md border px-4 py-2 font-mono text-sm\">{\"acme/dashboards\"}<\/div>\n        <\/.collapsible_content>\n      <\/.collapsible>\n    <\/div>\n    \"\"\"\n  end\nend\n",["a","file"],"basic.ex",["a","name"],"Onyesha zaidi"],["a","id"],"code-basic",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl collapsibleBasic() {\n\t<div id=\"example\" class=\"flex w-full max-w-sm flex-col gap-2 p-6\">\n\t\t<h3 class=\"text-sm font-semibold\">Starred repositories<\/h3>\n\t\t<div class=\"rounded-md border px-4 py-2 font-mono text-sm\">acme/ui<\/div>\n\t\t<div class=\"rounded-md border px-4 py-2 font-mono text-sm\">acme/docs<\/div>\n\t\t@ui.Collapsible(ui.CollapsibleProps{ID: \"collapsible-basic\", Class: \"group flex flex-col gap-2\"}) {\n\t\t\t@ui.CollapsibleTrigger(ui.CollapsibleTriggerProps{\n\t\t\t\tClass: collapsibleBtn(\"ghost\", \"sm\", \"self-start\"),\n\t\t\t\tAttrs: templ.Attributes{\"id\": \"collapsible-basic-trigger\"},\n\t\t\t}) {\n\t\t\t\t<span class=\"group-open:hidden\">Show 3 more<\/span>\n\t\t\t\t<span class=\"hidden group-open:inline\">Show less<\/span>\n\t\t\t\t@ui.Icon(ui.IconProps{Name: \"chevrons-up-down\"})\n\t\t\t}\n\t\t\t@ui.CollapsibleContent(ui.PartProps{Class: \"flex flex-col gap-2\"}) {\n\t\t\t\t<div class=\"rounded-md border px-4 py-2 font-mono text-sm\">acme/billing<\/div>\n\t\t\t\t<div class=\"rounded-md border px-4 py-2 font-mono text-sm\">acme/sms-gateway<\/div>\n\t\t\t\t<div class=\"rounded-md border px-4 py-2 font-mono text-sm\">acme/dashboards<\/div>\n\t\t\t}\n\t\t}\n\t<\/div>\n}\n\nfunc collapsibleBtn(variant, size, extra string) string {\n\tcls, _ := ui.ButtonClasses(variant, size)\n\treturn cls + \" \" + extra\n}\n",["a","file"],"basic.templ",["a","lang"],"templ",["a","name"],"Onyesha zaidi"],["a","id"],"go-basic",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"defmodule MyAppWeb.Components.UI.Collapsible do\n  @moduledoc \"\"\"\n  A section that one trigger shows and hides.\n\n  Markup only, no JavaScript. It is a native `<details>`: the trigger is its\n  `<summary>`, so the browser opens and closes it, and Enter and Space work with\n  no code of ours.\n\n      <.collapsible id=\"more\">\n        <.collapsible_trigger class={button_variants(variant: \"ghost\", size: \"sm\")}>\n          Show more\n        <\/.collapsible_trigger>\n        <.collapsible_content>The rest of the list<\/.collapsible_content>\n      <\/.collapsible>\n\n  A `<summary>` must be the first child of its `<details>`, so the trigger is a\n  `<summary>` that you style (`button_variants/1` gives the classes of a button),\n  not a button inside one. With only an icon in it, give the trigger a `label`.\n\n  ## Who owns the open state\n\n  Without `on_open_change` the browser owns it. `open` is only the starting\n  state, and LiveView leaves the element's `open` attribute alone in later\n  patches (`phx-mounted={JS.ignore_attributes(\"open\")}`), so a section a person\n  opened stays open while the server updates what is inside it.\n\n  With `on_open_change` the server owns it. A click on the trigger pushes the\n  event with `%{\"id\" => id, \"open\" => \"true\" | \"false\"}` (the new state, as a\n  string), and your handler assigns `open`, which the next render shows. The\n  trigger needs the same event, so spread the root's `:let` map onto it:\n\n      <.collapsible :let={c} id=\"more\" open={@open} on_open_change=\"toggle_more\">\n        <.collapsible_trigger {c}>Show more<\/.collapsible_trigger>\n        <.collapsible_content>…<\/.collapsible_content>\n      <\/.collapsible>\n\n  A server-owned section that a patch reaches in the instant between the click\n  and your handler's answer can flicker once.\n\n  ## Keyboard\n\n  Pattern: Disclosure (Show/Hide)\n\n  | Key | Action |\n  |---|---|\n  | `Enter`, `Space` | Opens or closes the section the focused trigger controls |\n  | `Tab`, `Shift+Tab` | Moves focus to the next or the previous focusable element |\n  \"\"\"\n  use MojaUI.Component\n\n  @moja_ui_name \"collapsible\"\n\n  ## Root\n\n  attr :id, :string,\n    default: nil,\n    doc: \"Required with `on_open_change`, which sends it back as `id`.\"\n\n  attr :open, :boolean,\n    default: false,\n    doc: \"The open state: the starting state, or the server's state with `on_open_change`.\"\n\n  attr :on_open_change, :any,\n    default: nil,\n    doc:\n      \"Event name or `%JS{}`; the server then owns `open`. Receives `%{\\\"id\\\" => id, \" <>\n        \"\\\"open\\\" => \\\"true\\\" | \\\"false\\\"}`, the state the click asks for.\"\n\n  attr :target, :any, default: nil, doc: \"`phx-target` for `on_open_change`.\"\n  attr :class, :any, default: nil\n  attr :rest, :global\n\n  slot :inner_block,\n    required: true,\n    doc:\n      \"A `collapsible_trigger` and a `collapsible_content`. `:let` gives \" <>\n        \"`%{for:, open:, on_open_change:, target:}`: spread it on the trigger.\"\n\n  def collapsible(assigns) do\n    if assigns.on_open_change != nil and assigns.id in [nil, \"\"] do\n      raise ArgumentError,\n            \"<.collapsible on_open_change=…> sends an event, so it needs an `id`\"\n    end\n\n    server_owned = assigns.on_open_change != nil\n\n    assigns =\n      assigns\n      |> assign(:server_owned, server_owned)\n      |> assign(:trigger, %{\n        for: assigns.id,\n        open: assigns.open,\n        on_open_change: assigns.on_open_change,\n        target: assigns.target\n      })\n\n    ~H\"\"\"\n    <details\n      id={@id}\n      open={@open}\n      phx-mounted={!@server_owned && JS.ignore_attributes(\"open\")}\n      data-slot=\"collapsible\"\n      class={cn(@class)}\n      {@rest}\n    >\n      {render_slot(@inner_block, @trigger)}\n    <\/details>\n    \"\"\"\n  end\n\n  ## Trigger\n\n  attr :label, :string,\n    default: nil,\n    doc: \"The accessible name (`aria-label`). Required when the trigger holds only an icon.\"\n\n  attr :for, :string, default: nil, doc: \"The root's id, from the root's `:let`.\"\n  attr :open, :boolean, default: false, doc: \"The server's open state, from the root's `:let`.\"\n  attr :on_open_change, :any, default: nil, doc: \"From the root's `:let`.\"\n  attr :target, :any, default: nil, doc: \"From the root's `:let`.\"\n  attr :class, :any, default: nil\n  attr :rest, :global\n  slot :inner_block, required: true\n\n  def collapsible_trigger(assigns) do\n    ~H\"\"\"\n    <summary\n      aria-label={@label}\n      phx-click={@on_open_change}\n      phx-target={@on_open_change && @target}\n      phx-value-id={@on_open_change && @for}\n      phx-value-open={@on_open_change && to_string(!@open)}\n      data-slot=\"collapsible-trigger\"\n      class={cn([\"cursor-pointer list-none [&::-webkit-details-marker]:hidden\", @class])}\n      {@rest}\n    >\n      {render_slot(@inner_block)}\n    <\/summary>\n    \"\"\"\n  end\n\n  ## Content\n\n  attr :class, :any, default: nil\n  attr :rest, :global\n  slot :inner_block, required: true\n\n  def collapsible_content(assigns) do\n    ~H\"\"\"\n    <div data-slot=\"collapsible-content\" class={cn(@class)} {@rest}>\n      {render_slot(@inner_block)}\n    <\/div>\n    \"\"\"\n  end\nend\n",["a","file"],"collapsible.ex",["a","name"],"collapsible.ex"],["a","id"],"install-source",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"defmodule MyAppWeb.CollapsibleSettings do\n  use MyAppWeb, :live_component\n\n  import MyAppWeb.Components.UI.Card\n  import MyAppWeb.Components.UI.Collapsible\n  import MyAppWeb.Components.UI.Field\n  import MyAppWeb.Components.UI.Icon\n  import MyAppWeb.Components.UI.Input\n\n  def render(assigns) do\n    ~H\"\"\"\n    <div id={@id} class=\"w-full max-w-sm p-6\">\n      <.card>\n        <.card_header>\n          <.card_title>Call settings<\/.card_title>\n        <\/.card_header>\n        <.card_content class=\"grid gap-4\">\n          <.field\n            :let={c}\n            id=\"collapsible-settings-ring\"\n            name=\"ring\"\n            label=\"Ring for (seconds)\"\n          >\n            <.input {c} type=\"number\" value=\"20\" />\n          <\/.field>\n          <.collapsible id=\"collapsible-settings\" class=\"group grid gap-4\">\n            <.collapsible_trigger class=\"flex w-full items-center justify-between rounded-md text-sm font-medium\">\n              Advanced <.icon name=\"chevrons-up-down\" />\n            <\/.collapsible_trigger>\n            <.collapsible_content class=\"grid gap-4\">\n              <.field\n                :let={c}\n                id=\"collapsible-settings-retry\"\n                name=\"retry\"\n                label=\"Retry after (minutes)\"\n              >\n                <.input {c} type=\"number\" value=\"5\" />\n              <\/.field>\n              <.field\n                :let={c}\n                id=\"collapsible-settings-limit\"\n                name=\"limit\"\n                label=\"Calls at once\"\n              >\n                <.input {c} type=\"number\" value=\"3\" />\n              <\/.field>\n            <\/.collapsible_content>\n          <\/.collapsible>\n        <\/.card_content>\n      <\/.card>\n    <\/div>\n    \"\"\"\n  end\nend\n",["a","file"],"settings.ex",["a","name"],"Paneli ya mipangilio"],["a","id"],"code-settings",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl collapsibleSettings() {\n\t{{\n\t\tring := ui.FieldProps{ID: \"collapsible-settings-ring\", Name: \"ring\", Label: \"Ring for (seconds)\"}\n\t\tretry := ui.FieldProps{ID: \"collapsible-settings-retry\", Name: \"retry\", Label: \"Retry after (minutes)\"}\n\t\tlimit := ui.FieldProps{ID: \"collapsible-settings-limit\", Name: \"limit\", Label: \"Calls at once\"}\n\t}}\n\t<div id=\"example\" class=\"w-full max-w-sm p-6\">\n\t\t@ui.Card(ui.CardProps{}) {\n\t\t\t@ui.CardHeader(ui.PartProps{}) {\n\t\t\t\t@ui.CardTitle(ui.CardTitleProps{}) {\n\t\t\t\t\tCall settings\n\t\t\t\t}\n\t\t\t}\n\t\t\t@ui.CardContent(ui.PartProps{Class: \"grid gap-4\"}) {\n\t\t\t\t@ui.Field(ring) {\n\t\t\t\t\t@ui.Input(ui.InputProps{Control: ui.Control{ID: ring.ID, Name: ring.Name, Value: \"20\"}, Type: \"number\"})\n\t\t\t\t}\n\t\t\t\t@ui.Collapsible(ui.CollapsibleProps{ID: \"collapsible-settings\", Class: \"group grid gap-4\"}) {\n\t\t\t\t\t@ui.CollapsibleTrigger(ui.CollapsibleTriggerProps{\n\t\t\t\t\t\tClass: \"flex w-full items-center justify-between rounded-md text-sm font-medium\",\n\t\t\t\t\t}) {\n\t\t\t\t\t\tAdvanced\n\t\t\t\t\t\t@ui.Icon(ui.IconProps{Name: \"chevrons-up-down\"})\n\t\t\t\t\t}\n\t\t\t\t\t@ui.CollapsibleContent(ui.PartProps{Class: \"grid gap-4\"}) {\n\t\t\t\t\t\t@ui.Field(retry) {\n\t\t\t\t\t\t\t@ui.Input(ui.InputProps{Control: ui.Control{ID: retry.ID, Name: retry.Name, Value: \"5\"}, Type: \"number\"})\n\t\t\t\t\t\t}\n\t\t\t\t\t\t@ui.Field(limit) {\n\t\t\t\t\t\t\t@ui.Input(ui.InputProps{Control: ui.Control{ID: limit.ID, Name: limit.Name, Value: \"3\"}, Type: \"number\"})\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t<\/div>\n}\n",["a","file"],"settings.templ",["a","lang"],"templ",["a","name"],"Paneli ya mipangilio"],["a","id"],"go-settings",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"defmodule MyAppWeb.CollapsibleFileTree do\n  use MyAppWeb, :live_component\n\n  import MyAppWeb.Components.UI.Collapsible\n  import MyAppWeb.Components.UI.Icon\n\n  def render(assigns) do\n    ~H\"\"\"\n    <div id={@id} class=\"w-full max-w-xs p-6\">\n      <.collapsible id=\"collapsible-tree-lib\" open class=\"group\">\n        <.collapsible_trigger class=\"flex w-full items-center gap-2 rounded-md px-2 py-1 text-sm hover:bg-accent\">\n          <.icon\n            name=\"chevron-right\"\n            class=\"transition-transform group-open:rotate-90 rtl:-scale-x-100\"\n          />{\"lib\"}\n        <\/.collapsible_trigger>\n        <.collapsible_content class=\"ms-4 border-s ps-2\">\n          <.collapsible id=\"collapsible-tree-web\" class=\"group/web\">\n            <.collapsible_trigger class=\"flex w-full items-center gap-2 rounded-md px-2 py-1 text-sm hover:bg-accent\">\n              <.icon\n                name=\"chevron-right\"\n                class=\"transition-transform group-open/web:rotate-90 rtl:-scale-x-100\"\n              />{\"web\"}\n            <\/.collapsible_trigger>\n            <.collapsible_content class=\"ms-4 border-s ps-2\">\n              <p class=\"flex items-center gap-2 px-2 py-1 text-sm\">\n                <.icon name=\"file-text\" />{\"router.ex\"}\n              <\/p>\n            <\/.collapsible_content>\n          <\/.collapsible>\n          <p class=\"flex items-center gap-2 px-2 py-1 text-sm\">\n            <.icon name=\"file-text\" />{\"app.ex\"}\n          <\/p>\n        <\/.collapsible_content>\n      <\/.collapsible>\n    <\/div>\n    \"\"\"\n  end\nend\n",["a","file"],"file_tree.ex",["a","name"],"Mti wa faili"],["a","id"],"code-file_tree",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl collapsibleFileTree() {\n\t<div id=\"example\" class=\"w-full max-w-xs p-6\">\n\t\t@ui.Collapsible(ui.CollapsibleProps{ID: \"collapsible-tree-lib\", Open: true, Class: \"group\"}) {\n\t\t\t@ui.CollapsibleTrigger(ui.CollapsibleTriggerProps{\n\t\t\t\tClass: \"flex w-full items-center gap-2 rounded-md px-2 py-1 text-sm hover:bg-accent\",\n\t\t\t}) {\n\t\t\t\t@ui.Icon(ui.IconProps{\n\t\t\t\t\tName:  \"chevron-right\",\n\t\t\t\t\tClass: \"transition-transform group-open:rotate-90 rtl:-scale-x-100\",\n\t\t\t\t})\n\t\t\t\tlib\n\t\t\t}\n\t\t\t@ui.CollapsibleContent(ui.PartProps{Class: \"ms-4 border-s ps-2\"}) {\n\t\t\t\t@ui.Collapsible(ui.CollapsibleProps{ID: \"collapsible-tree-web\", Class: \"group/web\"}) {\n\t\t\t\t\t@ui.CollapsibleTrigger(ui.CollapsibleTriggerProps{\n\t\t\t\t\t\tClass: \"flex w-full items-center gap-2 rounded-md px-2 py-1 text-sm hover:bg-accent\",\n\t\t\t\t\t}) {\n\t\t\t\t\t\t@ui.Icon(ui.IconProps{\n\t\t\t\t\t\t\tName:  \"chevron-right\",\n\t\t\t\t\t\t\tClass: \"transition-transform group-open/web:rotate-90 rtl:-scale-x-100\",\n\t\t\t\t\t\t})\n\t\t\t\t\t\tweb\n\t\t\t\t\t}\n\t\t\t\t\t@ui.CollapsibleContent(ui.PartProps{Class: \"ms-4 border-s ps-2\"}) {\n\t\t\t\t\t\t<p class=\"flex items-center gap-2 px-2 py-1 text-sm\">\n\t\t\t\t\t\t\t@ui.Icon(ui.IconProps{Name: \"file-text\"})\n\t\t\t\t\t\t\trouter.ex\n\t\t\t\t\t\t<\/p>\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t\t<p class=\"flex items-center gap-2 px-2 py-1 text-sm\">\n\t\t\t\t\t@ui.Icon(ui.IconProps{Name: \"file-text\"})\n\t\t\t\t\tapp.ex\n\t\t\t\t<\/p>\n\t\t\t}\n\t\t}\n\t<\/div>\n}\n",["a","file"],"file_tree.templ",["a","lang"],"templ",["a","name"],"Mti wa faili"],["a","id"],"go-file_tree",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"defmodule MyAppWeb.CollapsibleServerOwned do\n  use MyAppWeb, :live_component\n\n  import MyAppWeb.Components.UI.Collapsible\n  import MyAppWeb.Components.UI.Button\n  import MyAppWeb.Components.UI.Icon\n\n  def mount(socket), do: {:ok, assign(socket, tick: 0, open: false, changes: 0)}\n\n  def handle_event(\"open-change\", %{\"open\" => open}, socket) do\n    {:noreply, assign(socket, open: open == \"true\", changes: socket.assigns.changes + 1)}\n  end\n\n  def handle_event(\"server-open\", _params, socket), do: {:noreply, assign(socket, :open, true)}\n  def handle_event(\"server-close\", _params, socket), do: {:noreply, assign(socket, :open, false)}\n\n  def render(assigns) do\n    ~H\"\"\"\n    <div id={@id} class=\"flex w-full max-w-sm flex-col items-start gap-3 p-6\" data-tick={@tick}>\n      <div class=\"flex flex-wrap gap-2\">\n        <.button\n          id=\"collapsible-server-open\"\n          variant=\"outline\"\n          size=\"sm\"\n          phx-click=\"server-open\"\n          phx-target={@myself}\n        >\n          Open from the server\n        <\/.button>\n        <.button\n          id=\"collapsible-server-close\"\n          variant=\"ghost\"\n          size=\"sm\"\n          phx-click=\"server-close\"\n          phx-target={@myself}\n        >\n          Close from the server\n        <\/.button>\n      <\/div>\n      <p id=\"collapsible-server-state\" class=\"text-sm text-muted-foreground\">\n        {if @open,\n          do: \"The server sees the section open.\",\n          else: \"The server sees the section closed.\"}\n      <\/p>\n      <p id=\"collapsible-server-changes\" class=\"text-sm text-muted-foreground\">\n        {gettext(\"Changes by the person: %{count}\", count: @changes)}\n      <\/p>\n      <.collapsible\n        :let={c}\n        id=\"collapsible-server\"\n        open={@open}\n        on_open_change=\"open-change\"\n        target={@myself}\n        class=\"flex w-full flex-col gap-2\"\n      >\n        <.collapsible_trigger\n          {c}\n          id=\"collapsible-server-trigger\"\n          label=\"Toggle details\"\n          class={button_variants(variant: \"outline\", size: \"icon\") <> \" self-start\"}\n        >\n          <.icon name=\"chevrons-up-down\" />\n        <\/.collapsible_trigger>\n        <.collapsible_content class=\"rounded-md border px-4 py-3 text-sm\">\n          {gettext(\"Server updates: %{count}\", count: @tick)}\n        <\/.collapsible_content>\n      <\/.collapsible>\n    <\/div>\n    \"\"\"\n  end\nend\n",["a","file"],"server_owned.ex",["a","name"],"Inamilikiwa na seva"],["a","id"],"code-server_owned",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"fmt\"\n\t\"strconv\"\n\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openCollapsibleServerOwned() Example { return &collapsibleServerOwned{} }\n\ntype collapsibleServerOwned struct {\n\tcount   int\n\topen    bool\n\tchanges int\n}\n\nfunc (c *collapsibleServerOwned) tick(n int) { c.count = n }\n\nfunc (c *collapsibleServerOwned) handle(e *Event) {\n\tswitch e.Name {\n\tcase \"open-change\":\n\t\tc.open = e.get(\"open\") == \"true\"\n\t\tc.changes++\n\tcase \"server-open\":\n\t\tc.open = true\n\tcase \"server-close\":\n\t\tc.open = false\n\t}\n}\n\ntempl (c *collapsibleServerOwned) view() {\n\t<div id=\"example\" class=\"flex w-full max-w-sm flex-col items-start gap-3 p-6\" data-tick={ strconv.Itoa(c.count) }>\n\t\t<div class=\"flex flex-wrap gap-2\">\n\t\t\t@ui.Button(ui.ButtonProps{\n\t\t\t\tID:      \"collapsible-server-open\",\n\t\t\t\tVariant: \"outline\",\n\t\t\t\tSize:    \"sm\",\n\t\t\t\tAttrs:   moja.OnClick(moja.Post(\"server-open\")),\n\t\t\t}) {\n\t\t\t\tOpen from the server\n\t\t\t}\n\t\t\t@ui.Button(ui.ButtonProps{\n\t\t\t\tID:      \"collapsible-server-close\",\n\t\t\t\tVariant: \"ghost\",\n\t\t\t\tSize:    \"sm\",\n\t\t\t\tAttrs:   moja.OnClick(moja.Post(\"server-close\")),\n\t\t\t}) {\n\t\t\t\tClose from the server\n\t\t\t}\n\t\t<\/div>\n\t\t<p id=\"collapsible-server-state\" class=\"text-sm text-muted-foreground\">\n\t\t\tif c.open {\n\t\t\t\tThe server sees the section open.\n\t\t\t} else {\n\t\t\t\tThe server sees the section closed.\n\t\t\t}\n\t\t<\/p>\n\t\t<p id=\"collapsible-server-changes\" class=\"text-sm text-muted-foreground\">\n\t\t\t{ fmt.Sprintf(\"Changes by the person: %v\", c.changes) }\n\t\t<\/p>\n\t\t@ui.Collapsible(ui.CollapsibleProps{\n\t\t\tID:           \"collapsible-server\",\n\t\t\tOpen:         c.open,\n\t\t\tOnOpenChange: moja.Post(\"open-change\"),\n\t\t\tClass:        \"flex w-full flex-col gap-2\",\n\t\t}) {\n\t\t\t@ui.CollapsibleTrigger(ui.CollapsibleTriggerProps{\n\t\t\t\tFor:          \"collapsible-server\",\n\t\t\t\tOpen:         c.open,\n\t\t\t\tOnOpenChange: moja.Post(\"open-change\"),\n\t\t\t\tLabel:        \"Toggle details\",\n\t\t\t\tClass:        collapsibleBtn(\"outline\", \"icon\", \"self-start\"),\n\t\t\t\tAttrs:        templ.Attributes{\"id\": \"collapsible-server-trigger\"},\n\t\t\t}) {\n\t\t\t\t@ui.Icon(ui.IconProps{Name: \"chevrons-up-down\"})\n\t\t\t}\n\t\t\t@ui.CollapsibleContent(ui.PartProps{Class: \"rounded-md border px-4 py-3 text-sm\"}) {\n\t\t\t\t{ fmt.Sprintf(\"Server updates: %v\", c.count) }\n\t\t\t}\n\t\t}\n\t<\/div>\n}\n\nfunc collapsibleBtn(variant, size, extra string) string {\n\tcls, _ := ui.ButtonClasses(variant, size)\n\treturn cls + \" \" + extra\n}\n",["a","file"],"server_owned.templ",["a","lang"],"templ",["a","name"],"Inamilikiwa na seva"],["a","id"],"go-server_owned",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"defmodule MyAppWeb.CollapsibleTick do\n  use MyAppWeb, :live_component\n\n  import MyAppWeb.Components.UI.Collapsible\n  import MyAppWeb.Components.UI.Button, only: [button_variants: 1]\n  import MyAppWeb.Components.UI.Icon\n\n  def render(assigns) do\n    ~H\"\"\"\n    <div id={@id} class=\"p-6\" data-tick={@tick}>\n      <.collapsible id=\"collapsible-tick\" class=\"flex w-full max-w-sm flex-col gap-2\">\n        <.collapsible_trigger\n          id=\"collapsible-tick-trigger\"\n          label=\"Toggle details\"\n          class={button_variants(variant: \"outline\", size: \"icon\") <> \" self-start\"}\n        >\n          <.icon name=\"chevrons-up-down\" />\n        <\/.collapsible_trigger>\n        <.collapsible_content class=\"rounded-md border px-4 py-3 text-sm\">\n          <p id=\"collapsible-tick-count\">\n            {gettext(\"Server updates: %{count}\", count: @tick)}\n          <\/p>\n        <\/.collapsible_content>\n      <\/.collapsible>\n    <\/div>\n    \"\"\"\n  end\nend\n",["a","file"],"tick.ex",["a","name"],"Hubaki wazi seva ikisasisha"],["a","id"],"code-tick",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"fmt\"\n\t\"strconv\"\n\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openCollapsibleTick() Example { return &collapsibleTick{} }\n\ntype collapsibleTick struct{ count int }\n\nfunc (c *collapsibleTick) tick(n int) { c.count = n }\n\ntempl (c *collapsibleTick) view() {\n\t<div id=\"example\" class=\"p-6\" data-tick={ strconv.Itoa(c.count) }>\n\t\t@ui.Collapsible(ui.CollapsibleProps{\n\t\t\tID:    \"collapsible-tick\",\n\t\t\tClass: \"flex w-full max-w-sm flex-col gap-2\",\n\t\t}) {\n\t\t\t@ui.CollapsibleTrigger(ui.CollapsibleTriggerProps{\n\t\t\t\tLabel: \"Toggle details\",\n\t\t\t\tClass: collapsibleBtn(\"outline\", \"icon\", \"self-start\"),\n\t\t\t\tAttrs: templ.Attributes{\"id\": \"collapsible-tick-trigger\"},\n\t\t\t}) {\n\t\t\t\t@ui.Icon(ui.IconProps{Name: \"chevrons-up-down\"})\n\t\t\t}\n\t\t\t@ui.CollapsibleContent(ui.PartProps{Class: \"rounded-md border px-4 py-3 text-sm\"}) {\n\t\t\t\t<p id=\"collapsible-tick-count\">\n\t\t\t\t\t{ fmt.Sprintf(\"Server updates: %v\", c.count) }\n\t\t\t\t<\/p>\n\t\t\t}\n\t\t}\n\t<\/div>\n}\n\nfunc collapsibleBtn(variant, size, extra string) string {\n\tcls, _ := ui.ButtonClasses(variant, size)\n\treturn cls + \" \" + extra\n}\n",["a","file"],"tick.templ",["a","lang"],"templ",["a","name"],"Hubaki wazi seva ikisasisha"],["a","id"],"go-tick",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"defmodule MyAppWeb.CollapsibleRtl do\n  use MyAppWeb, :live_component\n\n  import MyAppWeb.Components.UI.Collapsible\n  import MyAppWeb.Components.UI.Icon\n\n  def render(assigns) do\n    ~H\"\"\"\n    <div id={@id} dir=\"rtl\" class=\"w-full max-w-sm p-6\">\n      <.collapsible id=\"collapsible-rtl\">\n        <.collapsible_trigger class=\"flex w-full items-center justify-between rounded-md border px-3 py-2 text-sm font-medium\">\n          Order details <.icon name=\"chevrons-up-down\" />\n        <\/.collapsible_trigger>\n        <.collapsible_content class=\"mt-2 rounded-md border px-3 py-2 text-sm\">\n          Two items, delivered on Friday.\n        <\/.collapsible_content>\n      <\/.collapsible>\n    <\/div>\n    \"\"\"\n  end\nend\n",["a","file"],"rtl.ex",["a","name"],"Kulia kwenda kushoto"],["a","id"],"code-rtl",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl collapsibleRTL() {\n\t<div id=\"example\" dir=\"rtl\" class=\"w-full max-w-sm p-6\">\n\t\t@ui.Collapsible(ui.CollapsibleProps{ID: \"collapsible-rtl\"}) {\n\t\t\t@ui.CollapsibleTrigger(ui.CollapsibleTriggerProps{\n\t\t\t\tClass: \"flex w-full items-center justify-between rounded-md border px-3 py-2 text-sm font-medium\",\n\t\t\t}) {\n\t\t\t\tOrder details\n\t\t\t\t@ui.Icon(ui.IconProps{Name: \"chevrons-up-down\"})\n\t\t\t}\n\t\t\t@ui.CollapsibleContent(ui.PartProps{Class: \"mt-2 rounded-md border px-3 py-2 text-sm\"}) {\n\t\t\t\tTwo items, delivered on Friday.\n\t\t\t}\n\t\t}\n\t<\/div>\n}\n",["a","file"],"rtl.templ",["a","lang"],"templ",["a","name"],"Kulia kwenda kushoto"],["a","id"],"go-rtl",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]]],"paths":[["/components/collapsible",["m","name","collapsible"]]],"own":false,"view":["a","Elixir.MojaUIDocs.Static.Page"]},"locale":"sw","bar":"<aside phx-r id=\"site-theme-bar\" aria-label=\"Mandhari inayojaribiwa\" class=\"fixed inset-x-0 bottom-4 z-50 mx-auto flex w-fit max-w-[calc(100vw-2rem)] items-center gap-2 rounded-lg border bg-popover py-1.5 ps-4 pe-1.5 text-sm text-popover-foreground shadow-lg [body:has(#theme-builder)_&]:hidden\">\n  <span class=\"truncate\">Unajaribu mandhari kwenye tovuti hii.<\/span>\n  <a phx-r href=\"/mojaui/sw/themes/?preset=\u0001\" class=\"inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5\" data-slot=\"button\" data-size=\"sm\" data-variant=\"ghost\">\n  \n    Ibadilishe\n  \n<\/a>\n  <form phx-r action=\"/mojaui/theme/stop\" method=\"post\" onsubmit=\"this.elements.to.value = location.pathname\">\n  \n  <input name=\"_csrf_token\" type=\"hidden\" hidden value=\"IkAeWxFfB3oAHX8IBxEFf3ZVLyMbFw1HG8ooR10KVqMzhe5MObAySme2\">\n  \n  <input phx-r type=\"hidden\" name=\"to\" value=\"/\">\n  <button phx-r type=\"submit\" class=\"inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) bg-primary text-primary-foreground hover:bg-primary/90 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5\" data-slot=\"button\" data-variant=\"default\" data-size=\"sm\">\n  Rudi kwenye kawaida\n<\/button>\n\n<\/form>\n<\/aside>","shared":[],"recorded":[["Elixir.MojaUIDocs.Examples","for_component/1",["collapsible"],["l",["m",["a","module"],["a","Elixir.MojaUI.Examples.Collapsible.Basic"],["a","name"],"basic",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Collapsible.FileTree"],["a","name"],"file_tree",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Collapsible.Rtl"],["a","name"],"rtl",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Collapsible.ServerOwned"],["a","name"],"server_owned",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Collapsible.Settings"],["a","name"],"settings",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Collapsible.Tick"],["a","name"],"tick",["a","source"],""]]]]}</script></body>
 </html>

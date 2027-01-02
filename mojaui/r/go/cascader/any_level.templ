@@ -1,0 +1,54 @@
+package main
+
+import (
+	"context"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+templ cascaderAnyLevel() {
+	{{ goods := cascaderGoods(ctx) }}
+	<div id="example" class="grid w-full max-w-xs gap-4">
+		@ui.Cascader(ui.CascaderProps{
+			Control:   ui.Control{ID: "goods", Value: "cement"},
+			Options:   goods,
+			AnyLevel:  true,
+			Clearable: true,
+			Label:     "Kind of goods",
+		})
+		@ui.Cascader(ui.CascaderProps{
+			Control:       ui.Control{ID: "goods-small", Value: "pipes"},
+			Options:       goods,
+			Size:          "sm",
+			NotSearchable: true,
+			Label:         "Small, with no search",
+		})
+		@ui.Cascader(ui.CascaderProps{
+			Control: ui.Control{ID: "goods-off", Value: "paint", Disabled: true},
+			Options: goods,
+			Size:    "lg",
+			Label:   "Disabled",
+		})
+	</div>
+}
+
+func cascaderGoods(ctx context.Context) []ui.CascaderOption {
+	return []ui.CascaderOption{
+		{
+			Label: "For building", Value: "building",
+			Children: []ui.CascaderOption{
+				{Label: "Cement", Value: "cement"},
+				{Label: "Roof sheets", Value: "sheets", Disabled: true},
+				{Label: "Paint", Value: "paint"},
+			},
+		},
+		{
+			Label: "Water", Value: "water",
+			Children: []ui.CascaderOption{
+				{Label: "Pipes", Value: "pipes"},
+				{Label: "Tanks", Value: "tanks"},
+			},
+		},
+		{Label: "Other", Value: "other"},
+	}
+}

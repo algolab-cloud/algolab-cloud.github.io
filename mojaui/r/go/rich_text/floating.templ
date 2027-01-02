@@ -1,0 +1,19 @@
+package main
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+templ richTextFloating() {
+	<div id="example" class="w-full max-w-lg pt-12">
+		@ui.RichText(ui.RichTextProps{
+			Control: ui.Control{ID: "example-story", Name: "story"},
+			Label:   "Story",
+			Doc:     moja.NewRichText("The market is busiest on Saturday morning. Come early, bring a basket, and ask for the price twice."),
+			Variant: "plain",
+			Toolbar: "floating",
+			Tools:   []string{"block", "|", "bold", "italic", "underline", "highlight", "link"},
+		})
+	</div>
+}

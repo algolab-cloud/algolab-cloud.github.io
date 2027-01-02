@@ -1,0 +1,97 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openToolbarMore() Example { return &toolbarMore{} }
+
+type toolbarMore struct {
+	q     string
+	owner string
+	city  string
+}
+
+func (t *toolbarMore) handle(e *Event) {
+	switch e.Name {
+	case "filter":
+		t.q = e.get("filters[q]")
+		t.owner = e.get("filters[owner]")
+		t.city = e.get("filters[city]")
+	case "clear":
+		t.q = ""
+		t.owner = ""
+		t.city = ""
+	}
+}
+
+func (t *toolbarMore) view() templ.Component { return toolbarMoreView(t) }
+
+templ toolbarRange(items []ui.SegmentedItem, value string, onChange moja.JS) {
+	@ui.RangeButtons(ui.RangeButtonsProps{
+		Label:    "Range",
+		Items:    items,
+		Value:    value,
+		OnChange: onChange,
+	})
+}
+
+templ toolbarExportAction() {
+	@ui.Button(ui.ButtonProps{Variant: "outline", Type: "button"}) {
+		Export
+	}
+}
+
+templ toolbarMoreView(t *toolbarMore) {
+	{{
+		moreCount := 0
+		if t.owner != "" {
+			moreCount++
+		}
+		if t.city != "" {
+			moreCount++
+		}
+		ranges := []ui.SegmentedItem{
+			{Value: "7", Label: "7D"},
+			{Value: "30", Label: "30D"},
+		}
+	}}
+	<div id="example" class="p-6">
+		@ui.Toolbar(ui.ToolbarProps{
+			ID:        "more-toolbar",
+			OnChange:  moja.Post("filter"),
+			MoreCount: moreCount,
+			Active:    moreCount > 0 || t.q != "",
+			OnClear:   moja.Post("clear"),
+			Range:     toolbarRange(ranges, "7", moja.JS{}),
+			Actions:   toolbarExportAction(),
+			More:      toolbarMoreFields(t.owner, t.city),
+		}) {
+			@ui.ToolbarSearch(ui.ToolbarSearchProps{
+				ID:          "more-q",
+				Name:        "filters[q]",
+				Value:       t.q,
+				Label:       "Search accounts",
+				Placeholder: "Search accounts",
+			})
+		}
+	</div>
+}
+
+templ toolbarMoreFields(owner, city string) {
+	<div class="grid gap-2">
+		@ui.Label(ui.LabelProps{For: "more-owner"}) {
+			Owner
+		}
+		@ui.Input(ui.InputProps{Control: ui.Control{ID: "more-owner", Name: "filters[owner]", Value: owner}})
+	</div>
+	<div class="grid gap-2">
+		@ui.Label(ui.LabelProps{For: "more-city"}) {
+			City
+		}
+		@ui.Input(ui.InputProps{Control: ui.Control{ID: "more-city", Name: "filters[city]", Value: city}})
+	</div>
+}

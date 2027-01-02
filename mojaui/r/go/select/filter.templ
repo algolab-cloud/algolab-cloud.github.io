@@ -1,0 +1,64 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"net/url"
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openSelectFilter() Example { return &selectFilter{status: "paid"} }
+
+type selectFilter struct {
+	status, method string
+	used           url.Values
+}
+
+func (s *selectFilter) handle(e *Event) {
+	s.used = e.Form
+	switch e.Name {
+	case "change":
+		s.status, s.method = e.get("status"), e.get("method")
+	case "reset":
+		s.status = ""
+	}
+}
+
+templ (s *selectFilter) view() {
+	{{ byStatus := ui.FieldProps{ID: "status", Name: "status", Value: s.status, Label: "Status"} }}
+	{{ byMethod := ui.FieldProps{ID: "method", Name: "method", Value: s.method, Label: "Payment"} }}
+	if s.method == "cash" && s.status != "paid" && moja.Used(s.used, "method") {
+		{{ byMethod.Errors = []string{"Cash is only for paid orders"} }}
+	}
+	<div id="example" class="p-6">
+		<form
+			id="filter-form"
+			{ moja.On("change", moja.Post("change"))... }
+			class="grid w-full max-w-sm gap-6"
+		>
+			@ui.Field(byStatus) {
+				@ui.Select(ui.SelectProps{Control: byStatus.Control(), Options: []ui.SelectOption{
+					{Label: "All"},
+					{Label: "Paid", Value: "paid"},
+					{Label: "Not paid", Value: "unpaid"},
+				}})
+			}
+			@ui.Field(byMethod) {
+				@ui.Select(ui.SelectProps{Control: byMethod.Control(), Options: []ui.SelectOption{
+					{Label: "Cash", Value: "cash"},
+					{Label: "Card", Value: "card"},
+				}})
+			}
+			<p class="text-sm text-muted-foreground">
+				Chosen on the server:
+				<span id="filter-chosen" class="font-medium text-foreground">{ strconv.Quote(s.status) }</span>
+			</p>
+			@ui.Button(ui.ButtonProps{ID: "filter-reset", Variant: "outline", Attrs: moja.OnClick(moja.Post("reset"))}) {
+				Show all
+			}
+		</form>
+	</div>
+}

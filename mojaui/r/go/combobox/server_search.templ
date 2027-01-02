@@ -1,0 +1,125 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"strconv"
+	"strings"
+	"time"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openComboboxServerSearch() Example {
+	return &comboboxServerSearch{
+		results: &ui.ComboboxResults{Seq: new(0), Items: comboboxSearchTowns("")},
+	}
+}
+
+func comboboxSearchTowns(query string) []ui.ComboboxItem {
+	q := strings.ToLower(strings.TrimSpace(query))
+	out := []ui.ComboboxItem{}
+	for _, town := range comboboxAllTowns {
+		if strings.Contains(strings.ToLower(town), q) {
+			val := strings.ReplaceAll(strings.ToLower(town), " ", "-")
+			out = append(out, ui.ComboboxItem{Value: val, Label: town})
+		}
+	}
+	return out
+}
+
+type comboboxServerSearch struct {
+	tickCount         int
+	value, valueLabel string
+	results           *ui.ComboboxResults
+	searches, replies int
+	changes           int
+}
+
+func (c *comboboxServerSearch) tick(n int) { c.tickCount = n }
+
+func (c *comboboxServerSearch) handle(e *Event) {
+	switch e.Name {
+	case "search":
+		// A shorter query matches more towns, so this pretend server answers it
+		// later. The replies come back newest first, and the older ones are dropped.
+		q := e.get("q")
+		c.searches++
+		e.after(time.Duration(max(0, 5-len([]rune(q)))*600)*time.Millisecond, "found", map[string]any{"q": q, "seq": e.int("seq")})
+	case "found":
+		seq := e.int("seq")
+		c.replies++
+		c.results = &ui.ComboboxResults{Seq: &seq, Items: comboboxSearchTowns(e.get("q"))}
+	case "changed":
+		v := e.get("value")
+		c.value = v
+		c.valueLabel = comboboxTownLabel(v)
+		c.changes++
+	case "set":
+		v := e.get("town")
+		c.value = v
+		c.valueLabel = comboboxTownLabel(v)
+	}
+}
+
+templ (c *comboboxServerSearch) view() {
+	<div id="example" class="flex flex-col gap-4 p-6">
+		@ui.Combobox(ui.ComboboxProps{
+			Control:           ui.Control{ID: "search-town", Name: "town", Value: c.value},
+			ValueLabel:        c.valueLabel,
+			Items:             c.results,
+			OnSearch:          moja.Post("search"),
+			OnChange:          moja.Post("changed"),
+			Label:             "Town",
+			Placeholder:       "Select a town",
+			SearchPlaceholder: "Search towns…",
+			Class:             "w-[240px]",
+		})
+		<div class="flex flex-wrap gap-2">
+			@ui.Button(ui.ButtonProps{
+				Variant: "outline", Size: "sm", ID: "search-set-wete",
+				Attrs: moja.Attrs(moja.OnClick(moja.Post("set")), templ.Attributes{"phx-value-town": "wete"}),
+			}) {
+				Choose Wete
+			}
+			@ui.Button(ui.ButtonProps{
+				Variant: "outline", Size: "sm", ID: "search-clear",
+				Attrs: moja.Attrs(moja.OnClick(moja.Post("set")), templ.Attributes{"phx-value-town": ""}),
+			}) {
+				Clear
+			}
+		</div>
+		<p class="text-sm text-muted-foreground">
+			Value on the server:
+			<span id="search-value" class="font-medium text-foreground">{ c.value }</span>
+			<span id="search-changes" class="sr-only">{ strconv.Itoa(c.changes) }</span>
+			<span id="search-searches" class="sr-only">{ strconv.Itoa(c.searches) }</span>
+			<span id="search-replies" class="sr-only">{ strconv.Itoa(c.replies) }</span>
+			<span id="search-tick" class="sr-only">{ strconv.Itoa(c.tickCount) }</span>
+		</p>
+	</div>
+}
+
+var comboboxAllTowns = []string{
+	"Arusha", "Babati", "Bagamoyo", "Bariadi", "Bukoba", "Chake", "Chato",
+	"Dar es Salaam", "Dodoma", "Geita", "Handeni", "Ifakara", "Iringa", "Kahama",
+	"Kasulu", "Katavi", "Kibaha", "Kibondo", "Kigoma", "Kilosa", "Kilwa",
+	"Kondoa", "Korogwe", "Lindi", "Mafinga", "Makambako", "Masasi", "Mbeya",
+	"Mbinga", "Morogoro", "Moshi", "Mpanda", "Mtwara", "Musoma", "Mwanza",
+	"Nachingwea", "Newala", "Njombe", "Nzega", "Pangani", "Same", "Shinyanga",
+	"Singida", "Songea", "Sumbawanga", "Tabora", "Tanga", "Tarime", "Tunduma",
+	"Tunduru", "Ujiji", "Unguja", "Urambo", "Usa River", "Wete",
+}
+
+func comboboxTownLabel(val string) string {
+	if val == "" {
+		return ""
+	}
+	for _, item := range comboboxSearchTowns("") {
+		if item.Value == val {
+			return item.Label
+		}
+	}
+	return ""
+}

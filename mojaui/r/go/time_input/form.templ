@@ -1,0 +1,66 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openTimeInputForm() Example { return &timeInputForm{} }
+
+type timeInputForm struct {
+	at    string
+	saved string
+	used  bool
+}
+
+func (t *timeInputForm) handle(e *Event) {
+	t.at = e.get("booking[at]")
+	switch e.Name {
+	case "validate":
+		t.used = moja.Used(e.Form, "booking[at]")
+	case "save":
+		t.used = true
+		if t.at != "" {
+			t.saved = t.at
+		} else {
+			t.saved = ""
+		}
+	}
+}
+
+templ (t *timeInputForm) view() {
+	{{
+		field := ui.FieldProps{
+			ID:          "booking_at",
+			Name:        "booking[at]",
+			Value:       t.at,
+			Label:       "Pick-up time",
+			Description: "When we should collect the parcel.",
+		}
+		if t.used && t.at == "" {
+			field.Errors = []string{"can't be blank"}
+		}
+	}}
+	<div id="example" class="w-full max-w-xs">
+		<form
+			id="example-form"
+			{ moja.On("change", moja.Post("validate"))... }
+			{ moja.On("submit", moja.Post("save"))... }
+			class="grid gap-6"
+		>
+			@ui.Field(field) {
+				@ui.TimeInput(ui.TimeInputProps{Control: field.Control()})
+			}
+			@ui.Button(ui.ButtonProps{Type: "submit", Class: "w-fit"}) {
+				Save
+			}
+			if t.saved != "" {
+				<p id="example-saved" role="status" class="text-sm font-medium">
+					Saved: <span dir="ltr">{ t.saved }</span>
+				</p>
+			}
+		</form>
+	</div>
+}

@@ -1,0 +1,92 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openCascaderServerValue() Example { return &cascaderServerValue{value: "upanga"} }
+
+type cascaderServerValue struct{ value string }
+
+func (c *cascaderServerValue) handle(e *Event) {
+	switch e.Name {
+	case "change":
+		val := e.get("to")
+		way := ui.CascaderPath(cascaderPlaces, val)
+		if len(way) > 0 && way[0].Label == "Arusha" {
+			return
+		}
+		c.value = val
+	case "set":
+		c.value = "igoma"
+	}
+}
+
+templ (c *cascaderServerValue) view() {
+	<div id="example" class="grid w-full max-w-xs gap-3">
+		<form id="example-form" { moja.On("change", moja.Post("change"))... }>
+			@ui.Cascader(ui.CascaderProps{
+				Control: ui.Control{ID: "to", Name: "to", Value: c.value},
+				Options: cascaderPlaces,
+				Label:   "Deliver to",
+				Attrs:   templ.Attributes{"data-moja-controlled": true},
+			})
+		</form>
+		@ui.Button(ui.ButtonProps{
+			Variant: "outline", Size: "sm", Class: "w-fit",
+			Attrs: moja.OnClick(moja.Post("set")),
+		}) {
+			Set Igoma
+		}
+	</div>
+}
+
+var cascaderPlaces = []ui.CascaderOption{
+	{
+		Label: "Dar es Salaam", Value: "dar",
+		Children: []ui.CascaderOption{
+			{Label: "Ilala", Value: "ilala", Children: []ui.CascaderOption{
+				{Label: "Kariakoo", Value: "kariakoo"},
+				{Label: "Upanga", Value: "upanga"},
+				{Label: "Gerezani", Value: "gerezani"},
+			}},
+			{Label: "Kinondoni", Value: "kinondoni", Children: []ui.CascaderOption{
+				{Label: "Mikocheni", Value: "mikocheni"},
+				{Label: "Msasani", Value: "msasani"},
+			}},
+			{Label: "Temeke", Value: "temeke", Children: []ui.CascaderOption{
+				{Label: "Chang'ombe", Value: "changombe"},
+				{Label: "Mbagala", Value: "mbagala"},
+			}},
+		},
+	},
+	{
+		Label: "Arusha", Value: "arusha",
+		Children: []ui.CascaderOption{
+			{Label: "Arusha Mjini", Value: "arusha-mjini", Children: []ui.CascaderOption{
+				{Label: "Kaloleni", Value: "kaloleni"},
+				{Label: "Sekei", Value: "sekei"},
+			}},
+			{Label: "Karatu", Value: "karatu", Children: []ui.CascaderOption{
+				{Label: "Rhotia", Value: "rhotia"},
+				{Label: "Mang'ola", Value: "mangola"},
+			}},
+		},
+	},
+	{
+		Label: "Mwanza", Value: "mwanza",
+		Children: []ui.CascaderOption{
+			{Label: "Ilemela", Value: "ilemela", Children: []ui.CascaderOption{
+				{Label: "Kirumba", Value: "kirumba"},
+				{Label: "Buswelu", Value: "buswelu"},
+			}},
+			{Label: "Nyamagana", Value: "nyamagana", Children: []ui.CascaderOption{
+				{Label: "Pamba", Value: "pamba"},
+				{Label: "Igoma", Value: "igoma"},
+			}},
+		},
+	},
+}

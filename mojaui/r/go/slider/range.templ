@@ -1,0 +1,43 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openSliderRange() Example { return &sliderRange{budget: "250"} }
+
+type sliderRange struct {
+	budget string
+}
+
+func (s *sliderRange) handle(e *Event) {
+	if e.Name == "change" {
+		s.budget = e.get("plan[budget]")
+	}
+}
+
+templ (s *sliderRange) view() {
+	<div id="example" class="w-full max-w-sm">
+		<form id="example-form" { moja.On("change", moja.Post("change"))... } class="grid gap-4">
+			<div class="flex items-center justify-between gap-4">
+				@ui.Label(ui.LabelProps{For: "example-budget"}) {
+					Budget
+				}
+				<output
+					id="example-output"
+					for="example-budget"
+					class="text-sm text-muted-foreground tabular-nums"
+				>
+					{ s.budget }
+				</output>
+			</div>
+			@ui.Slider(ui.SliderProps{
+				Control: ui.Control{ID: "example-budget", Name: "plan[budget]", Value: s.budget},
+				Min:     new(0.0), Max: new(500.0), Step: 10,
+			})
+		</form>
+	</div>
+}

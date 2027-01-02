@@ -1,0 +1,47 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"context"
+	"net/url"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openAppSettingsLoading() Example { return &appSettingsLoading{page: "profile"} }
+
+type appSettingsLoading struct {
+	page string
+}
+
+func (a *appSettingsLoading) params(query url.Values) {
+	if p := query.Get("page"); p != "" {
+		a.page = p
+	} else {
+		a.page = "profile"
+	}
+}
+
+templ (a *appSettingsLoading) view() {
+	<div id="example" class="w-full">
+		@ui.AppSettings(ui.AppSettingsProps{
+			ID:       "example-block",
+			Sections: appSettingsSections(ctx),
+			Section:  a.page,
+			Loading:  true,
+		}) {
+			<span></span>
+		}
+	</div>
+}
+
+func appSettingsSections(ctx context.Context) []ui.AppSettingsSection {
+	return []ui.AppSettingsSection{
+		{ID: "profile", Label: "Profile", Icon: "user", Patch: "?page=profile"},
+		{ID: "alerts", Label: "Notifications", Icon: "bell", Patch: "?page=alerts"},
+		{ID: "look", Label: "Appearance", Icon: "palette", Patch: "?page=look"},
+		{ID: "members", Label: "Members", Icon: "users", Patch: "?page=members"},
+		{ID: "billing", Label: "Billing", Icon: "credit-card", Patch: "?page=billing"},
+	}
+}

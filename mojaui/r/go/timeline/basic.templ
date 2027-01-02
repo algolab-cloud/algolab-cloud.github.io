@@ -1,0 +1,47 @@
+package main
+
+import (
+	"time"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+templ timelineBasic() {
+	<div id="example" class="w-full max-w-md">
+		@ui.Timeline(ui.TimelineProps{ID: "timeline-basic", Label: "Case history"}) {
+			@ui.TimelineItem(ui.TimelineItemProps{
+				At:      time.Date(2026, 12, 22, 14, 5, 0, 0, time.UTC),
+				Today:   timelineToday,
+				Icon:    "phone",
+				Title:   "Call answered",
+				Content: timelineText("Asked when the water comes back."),
+			})
+			@ui.TimelineItem(ui.TimelineItemProps{
+				At:      time.Date(2026, 12, 22, 9, 30, 0, 0, time.UTC),
+				Today:   timelineToday,
+				Icon:    "mail",
+				Title:   "Message sent",
+				Content: timelineText("The repair starts today."),
+			})
+			@ui.TimelineItem(ui.TimelineItemProps{
+				At:    time.Date(2026, 12, 21, 16, 48, 0, 0, time.UTC),
+				Today: timelineToday,
+				Icon:  "circle-alert",
+				Title: "Burst pipe reported",
+			})
+			@ui.TimelineItem(ui.TimelineItemProps{
+				At:       time.Date(2026, 12, 18, 0, 0, 0, 0, time.UTC),
+				DateOnly: true,
+				Today:    timelineToday,
+				Icon:     "circle-check",
+				Title:    "Account opened",
+			})
+		}
+	</div>
+}
+
+var timelineToday = time.Date(2026, 12, 22, 0, 0, 0, 0, time.UTC)
+
+templ timelineText(s string) {
+	{ s }
+}

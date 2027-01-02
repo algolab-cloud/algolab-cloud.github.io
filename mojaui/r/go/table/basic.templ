@@ -1,0 +1,55 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ tableBasic() {
+	<div id="example" class="w-full max-w-lg">
+		@ui.Table(ui.TableProps{Label: "Recent invoices"}) {
+			@ui.TableHeader(ui.PartProps{}) {
+				@ui.TableRow(ui.TableRowProps{}) {
+					@ui.TableHead(ui.PartProps{Class: "w-[100px]"}) {
+						Invoice
+					}
+					@ui.TableHead(ui.PartProps{}) {
+						Status
+					}
+					@ui.TableHead(ui.PartProps{}) {
+						Method
+					}
+					@ui.TableHead(ui.PartProps{Class: "text-end"}) {
+						Amount
+					}
+				}
+			}
+			@ui.TableBody(ui.PartProps{}) {
+				for _, inv := range tableInvoices {
+					@ui.TableRow(ui.TableRowProps{}) {
+						@ui.TableCell(ui.PartProps{Class: "font-medium"}) {
+							{ inv.number }
+						}
+						@ui.TableCell(ui.PartProps{}) {
+							{ inv.status }
+						}
+						@ui.TableCell(ui.PartProps{}) {
+							{ inv.method }
+						}
+						@ui.TableCell(ui.PartProps{Class: "text-end tabular-nums"}) {
+							{ inv.amount }
+						}
+					}
+				}
+			}
+		}
+	</div>
+}
+
+type tableInvoice struct {
+	number, status, method, amount string
+}
+
+var tableInvoices = []tableInvoice{
+	{"INV001", "Paid", "Credit card", "250.00"},
+	{"INV002", "Pending", "Bank transfer", "150.00"},
+	{"INV003", "Unpaid", "Bank transfer", "350.00"},
+	{"INV004", "Paid", "Credit card", "450.00"},
+}

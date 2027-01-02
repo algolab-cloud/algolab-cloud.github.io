@@ -1,0 +1,17 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ barListRTL() {
+	<div id="example" dir="rtl" class="w-full max-w-xl p-6">
+		@ui.BarList(ui.BarListProps{
+			ID:    "bar-list-rtl",
+			Title: "Top pages",
+			Items: []ui.BarListItem{
+				{Label: "Prices", Value: new(120.0)},
+				{Label: "Contact", Value: new(74.0)},
+				{Label: "Help", Value: new(33.0)},
+			},
+		})
+	</div>
+}

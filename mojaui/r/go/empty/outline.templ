@@ -1,0 +1,26 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ emptyOutline() {
+	<div id="example" class="w-full max-w-xl p-6">
+		@ui.Empty(ui.EmptyProps{Class: "border border-dashed"}) {
+			@ui.EmptyHeader(ui.PartProps{}) {
+				@ui.EmptyMedia(ui.EmptyMediaProps{Variant: "icon"}) {
+					@ui.Icon(ui.IconProps{Name: "upload", Class: "size-6"})
+				}
+				@ui.EmptyTitle(ui.PartProps{}) {
+					No files yet
+				}
+				@ui.EmptyDescription(ui.PartProps{}) {
+					Upload a file to share it with the team.
+				}
+			}
+			@ui.EmptyContent(ui.PartProps{}) {
+				@ui.Button(ui.ButtonProps{Variant: "outline", Size: "sm"}) {
+					Upload a file
+				}
+			}
+		}
+	</div>
+}

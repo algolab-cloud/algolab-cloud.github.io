@@ -1,0 +1,79 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"strconv"
+	"strings"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openToggleGroupRefused() Example {
+	return &toggleGroupRefused{day: "friday", extras: []string{"wrapping"}}
+}
+
+type toggleGroupRefused struct {
+	day            string
+	extras         []string
+	answers, count int
+}
+
+func (t *toggleGroupRefused) tick(n int) { t.count = n }
+
+func (t *toggleGroupRefused) handle(e *Event) {
+	t.answers++
+	switch e.Name {
+	case "day":
+		if d := e.get("value"); d == "friday" || d == "saturday" {
+			t.day = d
+		}
+	case "extras":
+		if vals := e.all("value"); len(vals) <= 2 {
+			t.extras = vals
+		}
+	}
+}
+
+templ (t *toggleGroupRefused) view() {
+	<div id="example" class="flex flex-col items-start gap-4">
+		@ui.ToggleGroup(ui.ToggleGroupProps{
+			ID:       "toggle-group-day",
+			Type:     "single",
+			Variant:  "outline",
+			Value:    t.day,
+			OnChange: moja.Post("day"),
+			Label:    "Delivery day",
+			Attrs:    templ.Attributes{"data-moja-controlled": true},
+			Items: []ui.ToggleGroupItem{
+				{Value: "friday", Text: "Friday"},
+				{Value: "saturday", Text: "Saturday"},
+				{Value: "sunday", Text: "Sunday"},
+			},
+		})
+		@ui.ToggleGroup(ui.ToggleGroupProps{
+			ID:       "toggle-group-extras",
+			Type:     "multiple",
+			Variant:  "outline",
+			Values:   t.extras,
+			OnChange: moja.Post("extras"),
+			Label:    "Extras",
+			Attrs:    templ.Attributes{"data-moja-controlled": true},
+			Items: []ui.ToggleGroupItem{
+				{Value: "wrapping", Text: "Wrapping"},
+				{Value: "card", Text: "Card"},
+				{Value: "ribbon", Text: "Ribbon"},
+			},
+		})
+		<p class="text-sm text-muted-foreground">
+			Value on the server:
+			<span id="toggle-group-day-value" class="font-medium text-foreground">{ t.day }</span>
+			<span id="toggle-group-extras-value" class="font-medium text-foreground">
+				{ strings.Join(t.extras, ", ") }
+			</span>
+			<span id="toggle-group-refused-answers" class="sr-only">{ strconv.Itoa(t.answers) }</span>
+			<span id="toggle-group-refused-tick" class="sr-only">{ strconv.Itoa(t.count) }</span>
+		</p>
+	</div>
+}

@@ -1,0 +1,40 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openDatePickerBasic() Example { return &datePickerBasic{} }
+
+type datePickerBasic struct {
+	value          string
+	changes, count int
+}
+
+func (d *datePickerBasic) tick(n int) { d.count = n }
+
+func (d *datePickerBasic) handle(e *Event) {
+	if e.Name == "changed" {
+		d.value = e.get("value")
+		d.changes++
+	}
+}
+
+templ (d *datePickerBasic) view() {
+	<div id="example" class="flex flex-col items-start gap-4 p-6">
+		@ui.DatePicker(ui.DatePickerProps{
+			Control:  ui.Control{ID: "date-picker-basic", Name: "due", Value: d.value},
+			Label:    "Due date",
+			OnChange: moja.Post("changed"),
+			Class:    "w-[240px]",
+		})
+		<span id="date-picker-basic-value" class="sr-only">{ d.value }</span>
+		<span id="date-picker-basic-changes" class="sr-only">{ strconv.Itoa(d.changes) }</span>
+		<span id="date-picker-basic-tick" class="sr-only">{ strconv.Itoa(d.count) }</span>
+	</div>
+}

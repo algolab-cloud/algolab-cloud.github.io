@@ -1,0 +1,91 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"fmt"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openFileUploadForm() Example {
+	return &fileUploadForm{
+		receipts: moja.NewUpload(moja.UploadOptions{
+			Name:        "receipts",
+			Accept:      []string{".png", ".jpg", ".jpeg", ".pdf"},
+			MaxEntries:  2,
+			MaxFileSize: 2_000_000,
+		}),
+	}
+}
+
+type fileUploadForm struct {
+	receipts *moja.Upload
+	subject  string
+	errors   []string
+	sent     int
+}
+
+func (f *fileUploadForm) uploads() []*moja.Upload { return []*moja.Upload{f.receipts} }
+
+func (f *fileUploadForm) handle(e *Event) {
+	switch e.Name {
+	case "validate":
+		if e.has("subject") {
+			f.subject = e.get("subject")
+		}
+		f.errors = nil
+		f.sent = 0
+	case "cancel":
+		f.receipts.Cancel(e.get("ref"))
+	case "save":
+		if e.has("subject") {
+			f.subject = e.get("subject")
+		}
+		files := f.receipts.Files()
+		if len(files) == 0 {
+			f.errors = []string{"Attach the receipt"}
+		} else {
+			f.subject = ""
+			f.errors = nil
+			f.sent = len(files)
+			f.receipts.Close()
+		}
+	}
+}
+
+templ (f *fileUploadForm) view() {
+	<form
+		id="example-form"
+		class="flex w-full max-w-md flex-col gap-4 p-6"
+		{ moja.On("change", moja.Post("validate"))... }
+		{ moja.On("submit", moja.Post("save"))... }
+	>
+		<div class="flex flex-col gap-2">
+			@ui.Label(ui.LabelProps{For: "example-subject"}) {
+				What it was for
+			}
+			@ui.Input(ui.InputProps{
+				Control: ui.Control{ID: "example-subject", Name: "subject", Value: f.subject},
+				Type:    "text",
+			})
+		</div>
+		@ui.FileUpload(ui.FileUploadProps{
+			ID:       "example-receipts",
+			Upload:   f.receipts,
+			OnCancel: moja.Post("cancel"),
+			Errors:   f.errors,
+		})
+		<div class="flex items-center gap-3">
+			@ui.Button(ui.ButtonProps{Type: "submit", Class: "max-sm:h-10"}) {
+				Send
+			}
+			if f.sent > 0 {
+				<p class="text-sm text-muted-foreground" role="status">
+					{ fmt.Sprintf("Sent with %v file(s)", f.sent) }
+				</p>
+			}
+		</div>
+	</form>
+}

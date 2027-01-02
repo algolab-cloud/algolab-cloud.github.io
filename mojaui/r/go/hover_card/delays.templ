@@ -1,0 +1,115 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"fmt"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openHoverCardDelays() Example { return &hoverCardDelays{} }
+
+type hoverCardDelays struct {
+	count int
+	open  bool
+}
+
+func (h *hoverCardDelays) tick(n int) { h.count = n }
+
+func (h *hoverCardDelays) handle(e *Event) {
+	switch e.Name {
+	case "server-open":
+		h.open = true
+	case "server-close":
+		h.open = false
+	case "open-change":
+		h.open = e.get("open") == "true"
+	}
+}
+
+templ (h *hoverCardDelays) view() {
+	{{
+		cards := []struct {
+			key, label        string
+			delay, closeDelay int
+		}{
+			{"instant", "No delay", 0, 0},
+			{"default", "Default delay", 700, 300},
+			{"slow", "Long delay", 1200, 600},
+		}
+	}}
+	<div id="example" class="grid gap-6 text-sm">
+		<div class="flex flex-wrap items-center gap-6">
+			for _, c := range cards {
+				@ui.HoverCard(ui.HoverCardProps{
+					ID:         "hover-card-" + c.key,
+					Delay:      new(c.delay),
+					CloseDelay: new(c.closeDelay),
+				}) {
+					@ui.HoverCardTrigger(ui.PartProps{}) {
+						<a
+							id={ "hover-card-" + c.key + "-link" }
+							href={ "#" + c.key }
+							class="font-medium underline underline-offset-4"
+						>
+							{ c.label }
+						</a>
+					}
+					@ui.HoverCardContent(ui.HoverCardContentProps{}) {
+						<p>
+							{ fmt.Sprintf("Opens after %v ms, closes %v ms after you leave.", c.delay, c.closeDelay) }
+						</p>
+					}
+				}
+			}
+		</div>
+		<div class="flex flex-wrap items-center gap-4">
+			@ui.HoverCard(ui.HoverCardProps{
+				ID:           "hover-card-server",
+				Open:         h.open,
+				OnOpenChange: moja.Post("open-change"),
+			}) {
+				@ui.HoverCardTrigger(ui.PartProps{}) {
+					<a
+						id="hover-card-server-link"
+						href="#server"
+						class="font-medium underline underline-offset-4"
+					>
+						Server card
+					</a>
+				}
+				@ui.HoverCardContent(ui.HoverCardContentProps{}) {
+					<p>The server can open this card too.</p>
+				}
+			}
+			@ui.Button(ui.ButtonProps{
+				ID:      "hover-card-server-open",
+				Variant: "outline",
+				Size:    "sm",
+				Attrs:   moja.OnClick(moja.Post("server-open")),
+			}) {
+				Open from the server
+			}
+			@ui.Button(ui.ButtonProps{
+				ID:      "hover-card-server-close",
+				Variant: "outline",
+				Size:    "sm",
+				Attrs:   moja.OnClick(moja.Post("server-close")),
+			}) {
+				Close from the server
+			}
+		</div>
+		<p id="hover-card-server-state" class="text-muted-foreground">
+			if h.open {
+				The server sees the card open.
+			} else {
+				The server sees the card closed.
+			}
+		</p>
+		<p id="hover-card-tick" class="text-xs text-muted-foreground">
+			{ fmt.Sprintf("Server updates: %v", h.count) }
+		</p>
+	</div>
+}

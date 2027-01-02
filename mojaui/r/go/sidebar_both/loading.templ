@@ -1,0 +1,71 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"context"
+	"net/url"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openSidebarBothLoading() Example { return &sidebarBothLoading{day: "2026-10-16", page: "plan"} }
+
+type sidebarBothLoading struct {
+	day  string
+	page string
+}
+
+func (s *sidebarBothLoading) params(query url.Values) {
+	if p := query.Get("page"); p != "" {
+		s.page = p
+	} else {
+		s.page = "plan"
+	}
+}
+
+templ (s *sidebarBothLoading) view() {
+	<div id="example" class="relative h-160 w-full transform-gpu overflow-hidden rounded-xl border">
+		@ui.SidebarBoth(ui.SidebarBothProps{
+			ID:              "example-app",
+			Brand:           "Notes",
+			BrandIcon:       "file",
+			Current:         s.page,
+			Day:             s.day,
+			User:            sidebarBothUser(ctx),
+			Loading:         true,
+			Breadcrumb:      []ui.PagePathItem{{Label: "Notes"}},
+			NoShortcut:      true,
+			NoCookie:        true,
+			NoPlannerCookie: true,
+			AccountMenu:     sidebarBothAccountMenu(),
+			Class:           "h-full min-h-0 [&>main]:overflow-auto",
+			SidebarClass:    "absolute h-full",
+		}) {
+			<div aria-hidden="true" class="grid gap-6">
+				@ui.Skeleton(ui.SkeletonProps{Class: "h-7 w-40"})
+				<div class="grid gap-6 md:grid-cols-3">
+					for range 3 {
+						@ui.Skeleton(ui.SkeletonProps{Class: "h-16"})
+					}
+				</div>
+				@ui.Skeleton(ui.SkeletonProps{Class: "h-64"})
+			</div>
+		}
+	</div>
+}
+
+func sidebarBothUser(ctx context.Context) *ui.SidebarUser {
+	return &ui.SidebarUser{Name: "Alex Morgan", Email: "alex@example.com"}
+}
+
+templ sidebarBothAccountMenu() {
+	@ui.DropdownMenuItem(ui.DropdownMenuItemProps{Patch: "?page=settings"}) {
+		@ui.Icon(ui.IconProps{Name: "settings"})
+		Settings
+	}
+	@ui.DropdownMenuItem(ui.DropdownMenuItemProps{}) {
+		@ui.Icon(ui.IconProps{Name: "log-out"})
+		Sign out
+	}
+}

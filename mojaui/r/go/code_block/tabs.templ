@@ -1,0 +1,37 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ codeBlockTabs() {
+	<div id="example" class="w-full max-w-xl p-6">
+		@ui.Tabs(ui.TabsProps{ID: "code-block-tabs", Value: "mix", Class: "gap-0 rounded-lg bg-muted/60"}) {
+			@ui.TabsList(ui.TabsListProps{
+				For:     "code-block-tabs",
+				Variant: "line",
+				Class:   "px-2",
+				Label:   "Ways to install",
+			}) {
+				@ui.TabsTrigger(ui.TabsTriggerProps{For: "code-block-tabs", Value: "mix"}) {
+					Mix
+				}
+				@ui.TabsTrigger(ui.TabsTriggerProps{For: "code-block-tabs", Value: "npm"}) {
+					npm
+				}
+			}
+			@ui.TabsContent(ui.TabsContentProps{For: "code-block-tabs", Value: "mix"}) {
+				@ui.CodeBlock(ui.CodeBlockProps{
+					ID:    "code-block-tab-mix",
+					Code:  "mix deps.get",
+					Class: "bg-transparent",
+				})
+			}
+			@ui.TabsContent(ui.TabsContentProps{For: "code-block-tabs", Value: "npm"}) {
+				@ui.CodeBlock(ui.CodeBlockProps{
+					ID:    "code-block-tab-npm",
+					Code:  "npm install",
+					Class: "bg-transparent",
+				})
+			}
+		}
+	</div>
+}

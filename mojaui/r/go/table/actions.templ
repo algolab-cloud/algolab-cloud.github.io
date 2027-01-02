@@ -1,0 +1,71 @@
+package main
+
+import (
+	"fmt"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+templ tableActions() {
+	{{
+		products := []struct{ key, name, price string }{
+			{"mug", "Ceramic mug", "12,000"},
+			{"tote", "Cotton tote", "18,500"},
+			{"pad", "Notepad", "3,000"},
+		}
+	}}
+	<div id="example" class="w-full max-w-lg">
+		@ui.Table(ui.TableProps{Label: "Products"}) {
+			@ui.TableHeader(ui.PartProps{}) {
+				@ui.TableRow(ui.TableRowProps{}) {
+					@ui.TableHead(ui.PartProps{}) {
+						Product
+					}
+					@ui.TableHead(ui.PartProps{Class: "text-end"}) {
+						Price
+					}
+					@ui.TableHead(ui.PartProps{Class: "w-12"}) {
+						<span class="sr-only">Actions</span>
+					}
+				}
+			}
+			@ui.TableBody(ui.PartProps{}) {
+				for _, p := range products {
+					@ui.TableRow(ui.TableRowProps{}) {
+						@ui.TableCell(ui.PartProps{Class: "font-medium"}) {
+							{ p.name }
+						}
+						@ui.TableCell(ui.PartProps{Class: "text-end tabular-nums"}) {
+							{ p.price }
+						}
+						@ui.TableCell(ui.PartProps{}) {
+							@ui.DropdownMenu(ui.DropdownMenuProps{ID: "example-" + p.key}) {
+								@ui.DropdownMenuTrigger(ui.DropdownMenuTriggerProps{}) {
+									<button
+										type="button"
+										aria-label={ fmt.Sprintf("Actions for %v", p.name) }
+										class="inline-flex size-8 items-center justify-center rounded-md hover:bg-accent"
+									>
+										@ui.Icon(ui.IconProps{Name: "ellipsis"})
+									</button>
+								}
+								@ui.DropdownMenuContent(ui.DropdownMenuContentProps{Align: "end"}) {
+									@ui.DropdownMenuItem(ui.DropdownMenuItemProps{}) {
+										Edit
+									}
+									@ui.DropdownMenuItem(ui.DropdownMenuItemProps{}) {
+										Duplicate
+									}
+									@ui.DropdownMenuSeparator(ui.PartProps{})
+									@ui.DropdownMenuItem(ui.DropdownMenuItemProps{Variant: "destructive"}) {
+										Delete
+									}
+								}
+							}
+						}
+					}
+				}
+			}
+		}
+	</div>
+}

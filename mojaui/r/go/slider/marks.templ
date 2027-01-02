@@ -1,0 +1,38 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ sliderMarks() {
+	<div id="example" class="grid w-full max-w-sm gap-8 px-4">
+		<div class="grid gap-3">
+			@ui.Label(ui.LabelProps{For: "example-battery"}) {
+				Battery limit
+			}
+			@ui.Slider(ui.SliderProps{
+				Control: ui.Control{ID: "example-battery", Name: "battery", Value: "75"},
+				Step:    25,
+				Size:    "lg",
+				Tone:    "success",
+				Bubble:  "always",
+				Suffix:  "%",
+				Marks: []ui.SliderMark{
+					{At: 0, Text: "0%"},
+					{At: 25},
+					{At: 50, Text: "50%"},
+					{At: 75},
+					{At: 100, Text: "100%"},
+				},
+			})
+		</div>
+		<div class="grid gap-3">
+			@ui.Label(ui.LabelProps{For: "example-volume"}) {
+				Volume
+			}
+			@ui.Slider(ui.SliderProps{
+				Control: ui.Control{ID: "example-volume", Name: "volume", Value: "30"},
+				Size:    "sm",
+				Bubble:  "active",
+			})
+		</div>
+	</div>
+}

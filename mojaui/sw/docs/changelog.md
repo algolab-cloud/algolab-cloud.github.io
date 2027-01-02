@@ -8,6 +8,10 @@ Kilichobadilika, kwa ufupi. Hakuna kilichotolewa bado, kwa hiyo haya yote ni kaz
 
 Vijenzi 113, sehemu tayari 32 na wijeti 21.
 
+### Go na htmx
+
+- Vijenzi vyote vipo kwa seva ya Go pia, kwa templ na htmx badala ya LiveView. Vinaonekana na kufanya kazi vivyo hivyo. Chagua Go kwenye ukurasa wa kijenzi kuona msimbo na sehemu zake. Angalia [Go na htmx](/mojaui/sw/docs/go/)
+
 ### Kichaguzi cha emoji
 
 - [emoji_picker](/mojaui/sw/components/emoji_picker/) ni mpya: tafuta emoji zote kwa Kiingereza au Kiswahili, pitia makundi, chagua rangi ya ngozi, au ongeza picha zako. Iweke kwenye ujumbe, itunze kwenye fomu, au onyesha mitikio yenye idadi zake

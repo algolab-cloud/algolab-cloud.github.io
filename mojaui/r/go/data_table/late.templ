@@ -1,0 +1,149 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"fmt"
+	"strconv"
+	"strings"
+	"time"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openDataTableLate() Example {
+	return &dataTableLate{
+		table: moja.NewTableQuery(moja.TableQueryOptions{
+			PageSize: 4,
+			SortBy:   "due",
+			SortKeys: []string{"number", "due", "amount"},
+			Pins:     map[string]string{"1": "top", "2": "top"},
+		}),
+	}
+}
+
+type dataTableLate struct {
+	table moja.TableQuery
+}
+
+func (l *dataTableLate) handle(e *Event) {
+	switch e.Name {
+	case "sort":
+		l.table = l.table.Sort(e.Form)
+	case "page":
+		l.table = l.table.Paginate(e.Form)
+	case "pin":
+		l.table = l.table.Pin(e.Form)
+	}
+}
+
+templ (l *dataTableLate) view() {
+	{{ q := l.table }}
+	<div id="example" class="w-full p-6">
+		@ui.DataTable(ui.DataTableProps[dataTableLateInvoice]{
+			ID:     "late",
+			Label:  "Late invoices",
+			Rows:   dataTableLateInvoices(),
+			Query:  &q,
+			RowKey: func(i dataTableLateInvoice) string { return strconv.Itoa(i.id) },
+			OnSort: moja.Post("sort"),
+			OnPage: moja.Post("page"),
+			Columns: []ui.DataTableCol[dataTableLateInvoice]{
+				{Label: "Invoice", SortKey: "number", Field: func(i dataTableLateInvoice) any { return i.number }, Class: "font-medium", Cell: func(i dataTableLateInvoice) templ.Component { return dataTableText(i.number) }},
+				{Label: "Status", Cell: func(i dataTableLateInvoice) templ.Component { return dataTableLateBadge(i.late) }},
+				{Label: "Due", SortKey: "due", Field: func(i dataTableLateInvoice) any { return i.due }, Cell: func(i dataTableLateInvoice) templ.Component { return dataTableText(i.due.Format("02/01/2006")) }},
+				{Label: "Amount", SortKey: "amount", Field: func(i dataTableLateInvoice) any { return i.amount }, Align: "end", Cell: func(i dataTableLateInvoice) templ.Component { return dataTableText(dataTableMoney(i.amount)) }},
+			},
+			Action: func(i dataTableLateInvoice) templ.Component {
+				return dataTableLatePinBtn(i.id, l.table.Pinned(strconv.Itoa(i.id)) != "")
+			},
+		})
+	</div>
+}
+
+func dataTableGroupedInt(n int) string {
+	s := strconv.Itoa(n)
+	from := 0
+	if strings.HasPrefix(s, "-") {
+		from = 1
+	}
+	for at := len(s) - 3; at > from; at -= 3 {
+		s = s[:at] + "," + s[at:]
+	}
+	return s
+}
+
+func dataTableMoney(amount int) string {
+	return "TZS " + dataTableGroupedInt(amount)
+}
+
+templ dataTableText(s string) {
+	{ s }
+}
+
+type dataTableLateInvoice struct {
+	id     int
+	number string
+	due    time.Time
+	amount int
+	late   bool
+}
+
+func dataTableLateInvoices() []dataTableLateInvoice {
+	amounts := []int{84, 260, 145, 90, 320, 75, 410, 130, 55, 220}
+	base := time.Date(2026, 3, 2, 0, 0, 0, 0, time.UTC)
+	out := make([]dataTableLateInvoice, len(amounts))
+	for i, amt := range amounts {
+		n := i + 1
+		out[i] = dataTableLateInvoice{
+			id:     n,
+			number: fmt.Sprintf("INV-%d", 200+n),
+			due:    base.AddDate(0, 0, n*3),
+			amount: amt * 1000,
+			late:   n == 1 || n == 2,
+		}
+	}
+	return out
+}
+
+templ dataTableLateBadge(late bool) {
+	if late {
+		@ui.Badge(ui.BadgeProps{Variant: "destructive-soft"}) {
+			Overdue
+		}
+	} else {
+		@ui.Badge(ui.BadgeProps{Variant: "secondary"}) {
+			Pending
+		}
+	}
+}
+
+templ dataTableLatePinBtn(id int, pinned bool) {
+	{{
+		idStr := strconv.Itoa(id)
+		to := "top"
+		if pinned {
+			to = "none"
+		}
+	}}
+	@ui.Button(ui.ButtonProps{
+		ID:      "late-pin-" + idStr,
+		Variant: "ghost",
+		Size:    "xs",
+		Attrs: moja.Attrs(
+			moja.OnClick(moja.Post("pin")),
+			templ.Attributes{
+				"phx-value-id":    idStr,
+				"phx-value-to":    to,
+				"aria-labelledby": "late-pin-" + idStr + " late-row-" + idStr + "-title",
+			},
+		),
+	}) {
+		if pinned {
+			Unpin
+		} else {
+			Pin
+		}
+	}
+}

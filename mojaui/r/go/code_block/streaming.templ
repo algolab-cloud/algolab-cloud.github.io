@@ -1,0 +1,61 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openCodeBlockStreaming() Example { return &codeBlockStreaming{} }
+
+type codeBlockStreaming struct {
+	n    int
+	from int
+}
+
+func (s *codeBlockStreaming) tick(n int) { s.n = n }
+
+func (s *codeBlockStreaming) handle(e *Event) {
+	if e.Name == "again" {
+		s.from = s.n
+	}
+}
+
+func (s *codeBlockStreaming) view() templ.Component {
+	length := (s.n - s.from + 1) * 45
+	runes := []rune(codeBlockStreamText)
+	done := length >= len(runes)
+	if length > len(runes) {
+		length = len(runes)
+	}
+	if length < 0 {
+		length = 0
+	}
+	return codeBlockStreamingView(string(runes[:length]), done)
+}
+
+const codeBlockStreamText = "defmodule Greeter do\n  @greetings ~w(Habari Hujambo Karibu)\n\n  def hello(name) do\n    greeting = Enum.random(@greetings)\n    \"#{greeting}, #{name}!\"\n  end\n\n  def goodbye(name) do\n    \"Kwaheri, #{name}!\"\n  end\nend"
+
+templ codeBlockStreamingView(code string, done bool) {
+	<div id="example" class="flex w-full max-w-xl flex-col items-start gap-3 p-6">
+		@ui.CodeBlock(ui.CodeBlockProps{
+			ID:          "code-block-streaming",
+			Class:       "w-full",
+			Code:        code,
+			Title:       "greeter.ex",
+			LineNumbers: true,
+			MaxLines:    8,
+			Streaming:   !done,
+		})
+		@ui.Button(ui.ButtonProps{
+			ID:       "code-block-again",
+			Variant:  "outline",
+			Size:     "sm",
+			Disabled: !done,
+			Attrs:    moja.OnClick(moja.Post("again")),
+		}) {
+			Play again
+		}
+	</div>
+}

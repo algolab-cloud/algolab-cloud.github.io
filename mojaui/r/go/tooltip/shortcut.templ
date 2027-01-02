@@ -1,0 +1,21 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ tooltipShortcut() {
+	<div id="example" class="flex justify-center p-12">
+		@ui.Tooltip(ui.TooltipProps{ID: "example-tip"}) {
+			@ui.TooltipTrigger(ui.PartProps{}) {
+				@ui.Button(ui.ButtonProps{Variant: "outline", Size: "icon", Label: "Save"}) {
+					@ui.Icon(ui.IconProps{Name: "download"})
+				}
+			}
+			@ui.TooltipContent(ui.TooltipContentProps{}) {
+				Save
+				@ui.Kbd(ui.KbdProps{}) {
+					Ctrl S
+				}
+			}
+		}
+	</div>
+}

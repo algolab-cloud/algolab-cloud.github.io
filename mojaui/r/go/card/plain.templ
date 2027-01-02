@@ -1,0 +1,20 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ cardPlain() {
+	<div id="example" class="flex flex-wrap gap-4 p-6">
+		@ui.Card(ui.CardProps{Class: "w-56"}) {
+			@ui.CardContent(ui.PartProps{}) {
+				<p class="text-sm text-muted-foreground">Sales today</p>
+				<p class="text-2xl font-semibold tabular-nums">128</p>
+			}
+		}
+		@ui.Card(ui.CardProps{Class: "w-56"}) {
+			@ui.CardContent(ui.PartProps{}) {
+				<p class="text-sm text-muted-foreground">Open invoices</p>
+				<p class="text-2xl font-semibold tabular-nums">14</p>
+			}
+		}
+	</div>
+}

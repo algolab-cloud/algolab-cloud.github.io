@@ -1,0 +1,145 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"fmt"
+	"slices"
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openKanbanLive() Example { return newKanbanLive() }
+
+func newKanbanLive() *kanbanLive {
+	makeRange := func(from, to int) []kanbanExCard {
+		out := make([]kanbanExCard, 0, to-from+1)
+		for n := from; n <= to; n++ {
+			out = append(out, kanbanExCard{value: strconv.Itoa(n), num: n, start: n * 7})
+		}
+		return out
+	}
+	return &kanbanLive{
+		cols: []kanbanExCol{
+			{value: "waiting", label: "Waiting", cards: makeRange(1, 4)},
+			{value: "talking", label: "Talking", cards: makeRange(5, 6)},
+			{value: "closed", label: "Finished", cards: makeRange(7, 7)},
+		},
+	}
+}
+
+type kanbanExCard struct {
+	value  string
+	label  string // the text in English
+	num    int    // when > 0, label is formatted with number
+	who    string
+	urgent string
+	sum    int
+	start  int
+	paid   bool
+}
+
+type kanbanExCol struct {
+	value     string
+	label     string
+	tone      string
+	limit     *int
+	collapsed bool
+	cards     []kanbanExCard
+}
+
+func kanbanMoveCard(cols []kanbanExCol, item, to string, index int) {
+	var found *kanbanExCard
+	toIdx := -1
+	for i := range cols {
+		if cols[i].value == to {
+			toIdx = i
+		}
+		for j := range cols[i].cards {
+			if cols[i].cards[j].value == item {
+				c := cols[i].cards[j]
+				found = &c
+			}
+		}
+	}
+	if found == nil || toIdx < 0 {
+		return
+	}
+	for i := range cols {
+		cols[i].cards = slices.DeleteFunc(cols[i].cards, func(c kanbanExCard) bool { return c.value == item })
+	}
+	idx := max(index, 0)
+	if idx > len(cols[toIdx].cards) {
+		idx = len(cols[toIdx].cards)
+	}
+	cols[toIdx].cards = slices.Insert(cols[toIdx].cards, idx, *found)
+}
+
+type kanbanLive struct {
+	cols  []kanbanExCol
+	count int
+}
+
+func (k *kanbanLive) tick(n int) { k.count = n }
+
+func (k *kanbanLive) handle(e *Event) {
+	switch e.Name {
+	case "move":
+		kanbanMoveCard(k.cols, e.get("item"), e.get("to"), e.int("index"))
+	case "colleague":
+		if len(k.cols) > 0 && len(k.cols[0].cards) > 0 {
+			last := k.cols[0].cards[len(k.cols[0].cards)-1]
+			kanbanMoveCard(k.cols, last.value, "talking", 0)
+		}
+	}
+}
+
+templ kanbanLiveCard(label string, seconds int) {
+	<span class="flex justify-between gap-2">
+		{ label }
+		<span class="text-muted-foreground tabular-nums">
+			{ fmt.Sprintf("%v s", seconds) }
+		</span>
+	</span>
+}
+
+templ (k *kanbanLive) view() {
+	{{
+		cols := make([]ui.KanbanColumn, 0, len(k.cols))
+		for _, c := range k.cols {
+			cards := make([]ui.KanbanCard, 0, len(c.cards))
+			for _, card := range c.cards {
+				lbl := fmt.Sprintf("Customer %v", card.num)
+				cards = append(cards, ui.KanbanCard{
+					Value:   card.value,
+					Label:   lbl,
+					Content: kanbanLiveCard(lbl, card.start+k.count),
+				})
+			}
+			cols = append(cols, ui.KanbanColumn{
+				Value: c.value,
+				Label: c.label,
+				Cards: cards,
+			})
+		}
+	}}
+	<div id="example" class="grid w-full justify-items-start gap-4">
+		@ui.Button(ui.ButtonProps{
+			Variant: "outline",
+			Size:    "sm",
+			Attrs:   moja.OnClick(moja.Post("colleague")),
+		}) {
+			A colleague takes one
+		}
+		@ui.Kanban(ui.KanbanProps{
+			ID:          "desk",
+			Label:       "Customers",
+			Columns:     cols,
+			ColumnWidth: "fill",
+			Class:       "w-full",
+			OnChange:    moja.Post("move"),
+		})
+	</div>
+}

@@ -1,0 +1,65 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openPromptInputEdit() Example { return &promptInputEdit{} }
+
+type promptInputEdit struct {
+	edited  bool
+	message string
+	editing string
+}
+
+func (p *promptInputEdit) handle(e *Event) {
+	switch e.Name {
+	case "edit":
+		msg := p.message
+		if !p.edited {
+			msg = "Order 20 bags of cement"
+		}
+		p.editing = msg
+	case "ask":
+		p.edited = true
+		p.message = e.get("prompt")
+		p.editing = ""
+	}
+}
+
+templ (p *promptInputEdit) view() {
+	{{
+		msg := p.message
+		if !p.edited {
+			msg = "Order 20 bags of cement"
+		}
+	}}
+	<div id="example" class="grid w-full max-w-lg gap-4">
+		@ui.Message(ui.MessageProps{Align: "end"}) {
+			@ui.MessageContent(ui.PartProps{}) {
+				@ui.Bubble(ui.BubbleProps{Variant: "muted"}) {
+					@ui.BubbleContent(ui.BubbleContentProps{Attrs: templ.Attributes{"id": "example-message"}}) {
+						{ msg }
+					}
+				}
+				@ui.MessageFooter(ui.PartProps{Class: "px-0"}) {
+					@ui.Button(ui.ButtonProps{
+						Variant: "ghost",
+						Size:    "icon-sm",
+						Label:   "Change this message",
+						Attrs:   moja.OnClick(moja.Post("edit").Then(moja.Focus("#example-ask-text"))),
+					}) {
+						@ui.Icon(ui.IconProps{Name: "pencil"})
+					}
+				}
+			}
+		}
+		@ui.PromptInput(ui.PromptInputProps{
+			Control:  ui.Control{ID: "example-ask", Value: p.editing},
+			OnSubmit: moja.Post("ask"),
+		})
+	</div>
+}

@@ -1,0 +1,15 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ textareaRtl() {
+	<div id="example" dir="rtl" lang="ar" class="grid w-full max-w-sm gap-2">
+		@ui.Label(ui.LabelProps{For: "example-note"}) {
+			ملاحظة
+		}
+		@ui.Textarea(ui.TextareaProps{
+			Control: ui.Control{ID: "example-note", Name: "note_ar"},
+			Attrs:   templ.Attributes{"placeholder": "اكتب ملاحظتك"},
+		})
+	</div>
+}

@@ -1,0 +1,21 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ inputGroupInlineStart() {
+	<div id="example" class="w-full max-w-sm">
+		@ui.InputGroup(ui.InputGroupProps{}) {
+			@ui.InputGroupAddon(ui.InputGroupAddonProps{Align: "inline-start"}) {
+				@ui.Icon(ui.IconProps{Name: "mail"})
+			}
+			@ui.InputGroupInput(ui.InputGroupInputProps{
+				Control: ui.Control{Name: "email"},
+				Type:    "email",
+				Attrs: templ.Attributes{
+					"aria-label":  "Email",
+					"placeholder": "name@example.com",
+				},
+			})
+		}
+	</div>
+}

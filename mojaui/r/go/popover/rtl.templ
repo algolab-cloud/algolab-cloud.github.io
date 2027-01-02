@@ -1,0 +1,23 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ popoverRTL() {
+	<div id="example" dir="rtl" lang="ar" class="flex justify-center py-20">
+		@ui.Popover(ui.PopoverProps{ID: "example-pop"}) {
+			@ui.PopoverTrigger(ui.PopoverTriggerProps{For: "example-pop"}) {
+				الإعدادات
+			}
+			@ui.PopoverContent(ui.PopoverContentProps{For: "example-pop", Align: "start", Class: "w-56"}) {
+				@ui.PopoverHeader(ui.PartProps{}) {
+					@ui.PopoverTitle(ui.PopoverPartProps{For: "example-pop"}) {
+						المظهر
+					}
+					@ui.PopoverDescription(ui.PopoverPartProps{For: "example-pop"}) {
+						اختر ما يناسبك.
+					}
+				}
+			}
+		}
+	</div>
+}

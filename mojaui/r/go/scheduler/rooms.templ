@@ -1,0 +1,132 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"context"
+	"strconv"
+	"time"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openSchedulerRooms() Example { return newSchedulerRooms() }
+
+func newSchedulerRooms() *schedulerRooms {
+	booking := func(value, label, tone, room string, h1, m1, h2, m2 int) ui.SchedulerEvent {
+		return ui.SchedulerEvent{
+			Value:    value,
+			Label:    label,
+			Tone:     tone,
+			Resource: room,
+			Start:    schedAt(2026, 12, 29, h1, m1),
+			End:      schedAt(2026, 12, 29, h2, m2),
+		}
+	}
+	return &schedulerRooms{
+		date: schedDate(2026, 12, 29),
+		mode: "day",
+		bookings: []ui.SchedulerEvent{
+			booking("a", "Choir", "chart-1", "hall", 9, 0, 11, 30),
+			booking("b", "Dance class", "chart-3", "hall", 10, 0, 12, 0),
+			booking("c", "Team meeting", "chart-2", "blue", 8, 30, 10, 0),
+			booking("d", "Interview", "chart-4", "blue", 13, 0, 14, 30),
+			booking("e", "Sewing group", "chart-3", "green", 9, 0, 11, 0),
+			booking("f", "Recording", "chart-5", "studio", 11, 0, 15, 0),
+		},
+	}
+}
+
+func schedDate(y, m, d int) time.Time {
+	return time.Date(y, time.Month(m), d, 0, 0, 0, 0, time.UTC)
+}
+
+func schedAt(y, m, d, hh, mm int) time.Time {
+	return time.Date(y, time.Month(m), d, hh, mm, 0, 0, time.UTC)
+}
+
+func schedParseDate(s string, fallback time.Time) time.Time {
+	if t, err := time.Parse("2006-01-02", s); err == nil {
+		return t
+	}
+	return fallback
+}
+
+type schedulerRooms struct {
+	date     time.Time
+	mode     string
+	bookings []ui.SchedulerEvent
+	count    int
+}
+
+func schedulerRoomsList(ctx context.Context) []ui.SchedulerResource {
+	return []ui.SchedulerResource{
+		{Value: "hall", Label: "Hall", Note: "Two groups", Capacity: 2},
+		{Value: "blue", Label: "Blue room", Note: "12 seats"},
+		{
+			Value: "green", Label: "Green room", Note: "8 seats",
+			Off: []ui.SchedulerOff{{Start: schedAt(2026, 12, 29, 12, 0), End: schedAt(2026, 12, 29, 14, 0), Label: "Cleaning"}},
+		},
+		{Value: "studio", Label: "Studio", Note: "4 seats", Hours: [2]int{9, 16}},
+	}
+}
+
+func (r *schedulerRooms) handle(e *Event) {
+	switch e.Name {
+	case "show":
+		r.date = schedParseDate(e.get("date"), r.date)
+		if v := e.get("view"); v != "" {
+			r.mode = v
+		}
+	case "move":
+		if ui.SchedulerFree(r.bookings, schedulerRoomsList(e.ctx), e.Form) {
+			r.bookings = ui.SchedulerMove(r.bookings, e.Form)
+		}
+	case "book":
+		if ui.SchedulerFree(r.bookings, schedulerRoomsList(e.ctx), e.Form) {
+			start, err1 := time.Parse("2006-01-02T15:04:05", e.get("start"))
+			end, err2 := time.Parse("2006-01-02T15:04:05", e.get("end"))
+			if err1 == nil && err2 == nil {
+				r.count++
+				r.bookings = append(r.bookings, ui.SchedulerEvent{
+					Value:    "new-" + strconv.Itoa(r.count),
+					Label:    "New booking",
+					Tone:     "primary",
+					Resource: e.get("resource"),
+					Start:    start,
+					End:      end,
+				})
+			}
+		}
+	}
+}
+
+templ (r *schedulerRooms) view() {
+	{{
+		bookings := make([]ui.SchedulerEvent, len(r.bookings))
+		for i, b := range r.bookings {
+			b.Label = b.Label
+			bookings[i] = b
+		}
+	}}
+	<div id="example" class="w-full p-4">
+		@ui.Scheduler(ui.SchedulerProps{
+			ID:           "example-board",
+			Label:        "Bookings of the rooms",
+			NameLabel:    "Room",
+			Resources:    schedulerRoomsList(ctx),
+			Events:       bookings,
+			Date:         r.date,
+			View:         r.mode,
+			Views:        []string{"day", "week"},
+			Now:          schedAt(2026, 12, 29, 10, 40),
+			FirstHour:    new(8),
+			LastHour:     18,
+			Refuse:       []string{"overlap", "off"},
+			OnNavigate:   moja.Post("show"),
+			OnMove:       moja.Post("move"),
+			OnSlotSelect: moja.Post("book"),
+		})
+	</div>
+}

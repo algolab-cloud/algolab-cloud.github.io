@@ -1,0 +1,16 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ phoneInputCountries() {
+	<div id="example" class="grid w-full max-w-xs gap-2">
+		@ui.Label(ui.LabelProps{For: "example-mobile"}) {
+			Mobile money number
+		}
+		@ui.PhoneInput(ui.PhoneInputProps{
+			Control:        ui.Control{ID: "example-mobile", Name: "mobile"},
+			DefaultCountry: "KE",
+			Countries:      []string{"KE", "TZ", "UG", "RW"},
+		})
+	</div>
+}

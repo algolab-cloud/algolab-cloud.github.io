@@ -1,0 +1,18 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ timeInputTwelveHour() {
+	<div id="example" class="grid w-full max-w-xs gap-2">
+		@ui.Label(ui.LabelProps{ID: "example-call-label", For: "example-call"}) {
+			Call me at
+		}
+		@ui.TimeInput(ui.TimeInputProps{
+			Control:   ui.Control{ID: "example-call", Name: "call_at", Value: "16:45"},
+			HourCycle: "12",
+		})
+		<p class="text-sm text-muted-foreground">
+			Type the digits, then A or P.
+		</p>
+	</div>
+}

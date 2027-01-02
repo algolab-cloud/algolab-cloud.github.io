@@ -34,10 +34,57 @@ defmodule MyAppWeb.ResizableWithHandle do
 end
 ```
 
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openResizableWithHandle() Example { return &resizableWithHandle{} }
+
+type resizableWithHandle struct{ count int }
+
+func (r *resizableWithHandle) tick(n int) { r.count = n }
+
+templ (r *resizableWithHandle) view() {
+	<div id="example" data-tick={ strconv.Itoa(r.count) } class="p-6">
+		@ui.ResizablePanelGroup(ui.ResizablePanelGroupProps{ID: "resizable-grip", Class: "min-h-[200px] max-w-md rounded-lg border"}) {
+			@ui.ResizablePanel(ui.ResizablePanelProps{
+				ID:          "resizable-grip-sidebar",
+				DefaultSize: new(30.0),
+				MinSize:     new(20.0),
+				MaxSize:     new(60.0),
+			}) {
+				<div class="flex h-full items-center justify-center p-6">
+					<span class="font-semibold">Sidebar</span>
+				</div>
+			}
+			@ui.ResizableHandle(ui.ResizableHandleProps{WithHandle: true})
+			@ui.ResizablePanel(ui.ResizablePanelProps{ID: "resizable-grip-content", DefaultSize: new(70.0)}) {
+				<div class="flex h-full items-center justify-center p-6">
+					<span class="font-semibold">Content</span>
+				</div>
+			}
+		}
+	</div>
+}
+```
+
 ## Installation
 
 ```bash
 mix moja_ui.add resizable
+```
+
+Go:
+
+```bash
+go get github.com/algolab-cloud/mojaui/go@main
 ```
 
 ## Usage
@@ -102,6 +149,36 @@ defmodule MyAppWeb.ResizableHorizontal do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ resizableHorizontal() {
+	<div id="example" class="p-6">
+		@ui.ResizablePanelGroup(ui.ResizablePanelGroupProps{ID: "resizable-horizontal", Class: "h-[200px] max-w-md rounded-lg border"}) {
+			@ui.ResizablePanel(ui.ResizablePanelProps{ID: "resizable-horizontal-one", DefaultSize: new(25.0), MinSize: new(10.0)}) {
+				<div class="flex h-full items-center justify-center p-6">
+					<span class="font-semibold">One</span>
+				</div>
+			}
+			@ui.ResizableHandle(ui.ResizableHandleProps{})
+			@ui.ResizablePanel(ui.ResizablePanelProps{ID: "resizable-horizontal-two", DefaultSize: new(50.0)}) {
+				<div class="flex h-full items-center justify-center p-6">
+					<span class="font-semibold">Two</span>
+				</div>
+			}
+			@ui.ResizableHandle(ui.ResizableHandleProps{})
+			@ui.ResizablePanel(ui.ResizablePanelProps{ID: "resizable-horizontal-three", DefaultSize: new(25.0), MinSize: new(10.0)}) {
+				<div class="flex h-full items-center justify-center p-6">
+					<span class="font-semibold">Three</span>
+				</div>
+			}
+		}
+	</div>
+}
+```
+
 ### Vertical
 
 Panels stacked with a line to drag up and down.
@@ -137,6 +214,34 @@ defmodule MyAppWeb.ResizableVertical do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ resizableVertical() {
+	<div id="example" class="p-6">
+		@ui.ResizablePanelGroup(ui.ResizablePanelGroupProps{
+			ID:          "resizable-vertical",
+			Orientation: "vertical",
+			Class:       "h-[200px] max-w-md rounded-lg border",
+		}) {
+			@ui.ResizablePanel(ui.ResizablePanelProps{ID: "resizable-vertical-header", DefaultSize: new(25.0), MinSize: new(10.0)}) {
+				<div class="flex h-full items-center justify-center p-6">
+					<span class="font-semibold">Header</span>
+				</div>
+			}
+			@ui.ResizableHandle(ui.ResizableHandleProps{WithHandle: true})
+			@ui.ResizablePanel(ui.ResizablePanelProps{ID: "resizable-vertical-content", DefaultSize: new(75.0), MinSize: new(20.0)}) {
+				<div class="flex h-full items-center justify-center p-6">
+					<span class="font-semibold">Content</span>
+				</div>
+			}
+		}
+	</div>
+}
 ```
 
 ### Nested
@@ -180,6 +285,40 @@ defmodule MyAppWeb.ResizableNested do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ resizableNested() {
+	<div id="example" class="p-6">
+		@ui.ResizablePanelGroup(ui.ResizablePanelGroupProps{ID: "resizable-nested", Class: "min-h-[200px] max-w-md rounded-lg border"}) {
+			@ui.ResizablePanel(ui.ResizablePanelProps{ID: "resizable-nested-one", DefaultSize: new(50.0)}) {
+				<div class="flex h-full items-center justify-center p-6">
+					<span class="font-semibold">One</span>
+				</div>
+			}
+			@ui.ResizableHandle(ui.ResizableHandleProps{})
+			@ui.ResizablePanel(ui.ResizablePanelProps{ID: "resizable-nested-right", DefaultSize: new(50.0)}) {
+				@ui.ResizablePanelGroup(ui.ResizablePanelGroupProps{ID: "resizable-nested-inner", Orientation: "vertical"}) {
+					@ui.ResizablePanel(ui.ResizablePanelProps{ID: "resizable-nested-two", DefaultSize: new(25.0)}) {
+						<div class="flex h-full items-center justify-center p-6">
+							<span class="font-semibold">Two</span>
+						</div>
+					}
+					@ui.ResizableHandle(ui.ResizableHandleProps{})
+					@ui.ResizablePanel(ui.ResizablePanelProps{ID: "resizable-nested-three", DefaultSize: new(75.0)}) {
+						<div class="flex h-full items-center justify-center p-6">
+							<span class="font-semibold">Three</span>
+						</div>
+					}
+				}
+			}
+		}
+	</div>
+}
 ```
 
 ### Panel sizes to the server
@@ -248,6 +387,87 @@ defmodule MyAppWeb.ResizableServerSizes do
 end
 ```
 
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"fmt"
+	"maps"
+	"slices"
+	"strconv"
+	"strings"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openResizableServerSizes() Example { return &resizableServerSizes{} }
+
+type resizableServerSizes struct {
+	sizes  map[string]float64
+	pushes int
+}
+
+func (r *resizableServerSizes) handle(e *Event) {
+	if e.Name == "resized" {
+		sizes := map[string]float64{}
+		if err := e.json("value", &sizes); err == nil {
+			r.sizes = sizes
+		}
+		r.pushes++
+	}
+}
+
+templ (r *resizableServerSizes) view() {
+	<div id="example" class="flex flex-col gap-4 p-6">
+		@ui.ResizablePanelGroup(ui.ResizablePanelGroupProps{
+			ID:       "resizable-server",
+			Class:    "h-[200px] max-w-md rounded-lg border",
+			OnResize: moja.Post("resized"),
+		}) {
+			@ui.ResizablePanel(ui.ResizablePanelProps{ID: "resizable-server-one", DefaultSize: new(25.0), MinSize: new(10.0)}) {
+				<div class="flex h-full items-center justify-center p-6">
+					<span class="font-semibold">One</span>
+				</div>
+			}
+			@ui.ResizableHandle(ui.ResizableHandleProps{})
+			@ui.ResizablePanel(ui.ResizablePanelProps{ID: "resizable-server-two", DefaultSize: new(50.0)}) {
+				<div class="flex h-full items-center justify-center p-6">
+					<span class="font-semibold">Two</span>
+				</div>
+			}
+			@ui.ResizableHandle(ui.ResizableHandleProps{})
+			@ui.ResizablePanel(ui.ResizablePanelProps{ID: "resizable-server-three", DefaultSize: new(25.0), MinSize: new(10.0)}) {
+				<div class="flex h-full items-center justify-center p-6">
+					<span class="font-semibold">Three</span>
+				</div>
+			}
+		}
+		<p id="resizable-server-sizes" class="font-mono text-xs text-muted-foreground">
+			{ resizableFormatSizes(r.sizes) }
+		</p>
+		<p id="resizable-server-pushes" class="text-sm text-muted-foreground">
+			{ fmt.Sprintf("%v updates from the browser", r.pushes) }
+		</p>
+	</div>
+}
+
+func resizableFormatSizes(sizes map[string]float64) string {
+	if len(sizes) == 0 {
+		return ""
+	}
+	keys := slices.Sorted(maps.Keys(sizes))
+	parts := make([]string, len(keys))
+	for i, id := range keys {
+		name := strings.TrimPrefix(id, "resizable-server-")
+		parts[i] = fmt.Sprintf("%s: %s", name, strconv.FormatFloat(sizes[id], 'f', -1, 64))
+	}
+	return strings.Join(parts, ", ")
+}
+```
+
 ### Right to left
 
 Dragging and arrow keys follow the reading direction.
@@ -279,6 +499,30 @@ defmodule MyAppWeb.ResizableRtl do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ resizableRtl() {
+	<div id="example" dir="rtl" class="p-6">
+		@ui.ResizablePanelGroup(ui.ResizablePanelGroupProps{ID: "resizable-rtl", Class: "h-[200px] max-w-md rounded-lg border"}) {
+			@ui.ResizablePanel(ui.ResizablePanelProps{ID: "resizable-rtl-one", DefaultSize: new(30.0), MinSize: new(10.0)}) {
+				<div class="flex h-full items-center justify-center p-6">
+					<span class="font-semibold">One</span>
+				</div>
+			}
+			@ui.ResizableHandle(ui.ResizableHandleProps{WithHandle: true})
+			@ui.ResizablePanel(ui.ResizablePanelProps{ID: "resizable-rtl-two", DefaultSize: new(70.0)}) {
+				<div class="flex h-full items-center justify-center p-6">
+					<span class="font-semibold">Two</span>
+				</div>
+			}
+		}
+	</div>
+}
 ```
 
 ## About
@@ -354,6 +598,51 @@ while the attribute is not set.
 | `label` | `string` | `nil` | The accessible name. Defaults to "Resize" in the page's language. |
 | `class` | `any` | `nil` |  |
 | `rest` | `global` | `—` |  |
+
+## API Reference (Go)
+
+### `ui.ResizablePanelGroup`
+
+`ResizablePanelGroup(p ResizablePanelGroupProps)`
+
+ResizablePanelGroup lays its panels and handles in a row or column.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `ID` | `string` | ID is required by the hook. |
+| `Orientation` | `string` | horizontal (default) or vertical. |
+| `Step` | `int` | Step is the percentage moved per arrow key press (default 10 when 0). |
+| `OnResize` | `moja.JS` | OnResize is sent once when a drag or key step ends, with id and value (map of panel id to percent). |
+| `Class` | `string` | More classes. They win over its own. |
+| `Attrs` | `templ.Attributes` | More attributes of the element, such as `hx-get`. |
+
+### `ui.ResizablePanel`
+
+`ResizablePanel(p ResizablePanelProps)`
+
+ResizablePanel is one resizable panel inside a ResizablePanelGroup.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `ID` | `string` | ID is required so the handle before the next panel can reference it with aria-controls. |
+| `DefaultSize` | `*float64` | DefaultSize is the starting size in percent. Nil splits remaining space equally. |
+| `MinSize` | `*float64` | MinSize is the smallest size in percent (default 0). |
+| `MaxSize` | `*float64` | MaxSize is the largest size in percent (default 100). |
+| `Class` | `string` | More classes. They win over its own. |
+| `Attrs` | `templ.Attributes` | More attributes of the element, such as `hx-get`. |
+
+### `ui.ResizableHandle`
+
+`ResizableHandle(p ResizableHandleProps)`
+
+ResizableHandle is the focusable separator between two panels.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `WithHandle` | `bool` | WithHandle draws a visible grip icon on the separator. |
+| `Label` | `string` | Label is aria-label; defaults to translated "Resize". |
+| `Class` | `string` | More classes. They win over its own. |
+| `Attrs` | `templ.Attributes` | More attributes of the element, such as `hx-get`. |
 
 ## Keyboard
 

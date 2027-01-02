@@ -1,0 +1,20 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ fileTypeRTL() {
+	<ul id="example" dir="rtl" lang="ar" class="grid gap-3 text-sm">
+		<li class="flex items-center gap-3">
+			@ui.FileType(ui.FileTypeProps{Name: "lease.pdf"})
+			عقد الإيجار
+		</li>
+		<li class="flex items-center gap-3">
+			@ui.FileType(ui.FileTypeProps{Name: "rent.xlsx"})
+			الإيجار الشهري
+		</li>
+		<li class="flex items-center gap-3">
+			@ui.FileType(ui.FileTypeProps{Name: "roof.jpg"})
+			صورة السقف
+		</li>
+	</ul>
+}

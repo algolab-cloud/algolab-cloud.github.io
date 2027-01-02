@@ -1,0 +1,20 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ buttonWithIcon() {
+	<div id="example" class="flex flex-wrap items-center justify-center gap-3 p-6">
+		@ui.Button(ui.ButtonProps{}) {
+			@ui.Icon(ui.IconProps{Name: "plus"})
+			New contact
+		}
+		@ui.Button(ui.ButtonProps{Variant: "outline"}) {
+			@ui.Icon(ui.IconProps{Name: "download"})
+			Download
+		}
+		@ui.Button(ui.ButtonProps{Variant: "secondary"}) {
+			Next step
+			@ui.Icon(ui.IconProps{Name: "arrow-right", Class: "rtl:-scale-x-100"})
+		}
+	</div>
+}

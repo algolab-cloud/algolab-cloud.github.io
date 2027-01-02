@@ -1,0 +1,45 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ drawerTall() {
+	<div id="example" class="p-6">
+		@ui.Drawer(ui.DrawerProps{ID: "drawer-tall"}) {
+			@ui.DrawerTrigger(ui.DrawerTriggerProps{For: "drawer-tall", Variant: "outline"}) {
+				Open tall drawer
+			}
+			@ui.DrawerContent(ui.DrawerContentProps{For: "drawer-tall", Class: "max-h-[95vh]"}) {
+				<div class="mx-auto w-full max-w-sm">
+					@ui.DrawerHeader(ui.PartProps{}) {
+						@ui.DrawerTitle(ui.DrawerPartProps{For: "drawer-tall"}) {
+							Notes
+						}
+						@ui.DrawerDescription(ui.DrawerPartProps{For: "drawer-tall"}) {
+							Room for a long note.
+						}
+					}
+					<div class="px-4">
+						@ui.Textarea(ui.TextareaProps{
+							Attrs: templ.Attributes{
+								"aria-label": "Note",
+								"rows":       "10",
+							},
+						})
+					</div>
+					@ui.DrawerFooter(ui.PartProps{}) {
+						@ui.DrawerClose(ui.DrawerPartProps{For: "drawer-tall"}) {
+							@ui.Button(ui.ButtonProps{}) {
+								Save
+							}
+						}
+						@ui.DrawerClose(ui.DrawerPartProps{For: "drawer-tall", ID: "drawer-tall-close-2"}) {
+							@ui.Button(ui.ButtonProps{Variant: "outline"}) {
+								Cancel
+							}
+						}
+					}
+				</div>
+			}
+		}
+	</div>
+}

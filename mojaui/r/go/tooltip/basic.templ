@@ -1,0 +1,30 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openTooltipBasic() Example { return &tooltipBasic{} }
+
+type tooltipBasic struct{ count int }
+
+func (t *tooltipBasic) tick(n int) { t.count = n }
+
+templ (t *tooltipBasic) view() {
+	<div id="example" data-tick={ strconv.Itoa(t.count) } class="flex items-center justify-center p-16">
+		@ui.Tooltip(ui.TooltipProps{ID: "basic-tooltip"}) {
+			@ui.TooltipTrigger(ui.PartProps{}) {
+				@ui.Button(ui.ButtonProps{Variant: "outline"}) {
+					Hover here
+				}
+			}
+			@ui.TooltipContent(ui.TooltipContentProps{}) {
+				<p>Add to library</p>
+			}
+		}
+	</div>
+}

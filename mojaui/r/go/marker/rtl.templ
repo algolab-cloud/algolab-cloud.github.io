@@ -1,0 +1,21 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ markerRTL() {
+	<div id="example" dir="rtl" lang="ar" class="flex w-full max-w-md flex-col gap-3">
+		@ui.Marker(ui.MarkerProps{Variant: "separator"}) {
+			@ui.MarkerContent(ui.MarkerContentProps{}) {
+				اليوم
+			}
+		}
+		@ui.Marker(ui.MarkerProps{}) {
+			@ui.MarkerIcon(ui.PartProps{}) {
+				@ui.Icon(ui.IconProps{Name: "check"})
+			}
+			@ui.MarkerContent(ui.MarkerContentProps{}) {
+				تم تسليم الطلب
+			}
+		}
+	</div>
+}

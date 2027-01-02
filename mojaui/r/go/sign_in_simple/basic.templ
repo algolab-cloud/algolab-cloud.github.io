@@ -1,0 +1,55 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openSignInSimpleBasic() Example { return &signInSimpleBasic{} }
+
+type signInSimpleBasic struct {
+	email    string
+	password string
+	remember bool
+	errMsg   string
+	done     bool
+}
+
+func (s *signInSimpleBasic) handle(e *Event) {
+	s.email = e.get("basic[email]")
+	s.password = e.get("basic[password]")
+	s.remember = e.get("basic[remember]") == "true"
+	if e.Name == "sign_in" {
+		if len([]rune(s.password)) < 8 {
+			s.done = false
+			s.errMsg = "Wrong email or password."
+		} else {
+			s.done = true
+			s.errMsg = ""
+		}
+	}
+}
+
+templ (s *signInSimpleBasic) view() {
+	<div id="example" class="w-full">
+		@ui.SignInSimple(ui.SignInSimpleProps{
+			ID:          "example-block",
+			FormName:    "basic",
+			Email:       ui.SignInSimpleField{Value: s.email},
+			Password:    ui.SignInSimpleField{Value: s.password},
+			Remember:    s.remember,
+			Error:       s.errMsg,
+			OnChange:    moja.Post("change"),
+			OnSubmit:    moja.Post("sign_in"),
+			ForgotHref:  "#forgot",
+			Description: "A password shorter than 8 characters is refused.",
+		})
+		if s.done {
+			<p id="example-done" role="status" class="mt-4 text-center text-sm font-medium">
+				That is where the host signs the person in.
+			</p>
+		}
+	</div>
+}

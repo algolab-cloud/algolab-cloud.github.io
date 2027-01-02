@@ -1,0 +1,49 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ paginationEllipsis() {
+	<div id="example" class="p-6">
+		@ui.Pagination(ui.PaginationProps{}) {
+			@ui.PaginationContent(ui.PartProps{}) {
+				@ui.PaginationItem(ui.PartProps{}) {
+					@ui.PaginationPrevious(ui.PaginationNavProps{Href: "#"})
+				}
+				@ui.PaginationItem(ui.PartProps{}) {
+					@ui.PaginationLink(ui.PaginationLinkProps{Href: "#"}) {
+						1
+					}
+				}
+				@ui.PaginationItem(ui.PartProps{}) {
+					@ui.PaginationEllipsis(ui.PaginationEllipsisProps{})
+				}
+				@ui.PaginationItem(ui.PartProps{}) {
+					@ui.PaginationLink(ui.PaginationLinkProps{Href: "#"}) {
+						4
+					}
+				}
+				@ui.PaginationItem(ui.PartProps{}) {
+					@ui.PaginationLink(ui.PaginationLinkProps{Href: "#", Current: true}) {
+						5
+					}
+				}
+				@ui.PaginationItem(ui.PartProps{}) {
+					@ui.PaginationLink(ui.PaginationLinkProps{Href: "#"}) {
+						6
+					}
+				}
+				@ui.PaginationItem(ui.PartProps{}) {
+					@ui.PaginationEllipsis(ui.PaginationEllipsisProps{})
+				}
+				@ui.PaginationItem(ui.PartProps{}) {
+					@ui.PaginationLink(ui.PaginationLinkProps{Href: "#"}) {
+						10
+					}
+				}
+				@ui.PaginationItem(ui.PartProps{}) {
+					@ui.PaginationNext(ui.PaginationNavProps{Href: "#"})
+				}
+			}
+		}
+	</div>
+}

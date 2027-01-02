@@ -1,0 +1,17 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ toggleSizes() {
+	<div id="example" class="flex items-center gap-2 p-6">
+		@ui.Toggle(ui.ToggleProps{ID: "toggle-size-sm", Size: "sm", Variant: "outline", Label: "Bold"}) {
+			@ui.Icon(ui.IconProps{Name: "bold"})
+		}
+		@ui.Toggle(ui.ToggleProps{ID: "toggle-size-default", Variant: "outline", Label: "Bold"}) {
+			@ui.Icon(ui.IconProps{Name: "bold"})
+		}
+		@ui.Toggle(ui.ToggleProps{ID: "toggle-size-lg", Size: "lg", Variant: "outline", Label: "Bold"}) {
+			@ui.Icon(ui.IconProps{Name: "bold"})
+		}
+	</div>
+}

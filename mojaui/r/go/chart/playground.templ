@@ -1,0 +1,493 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"context"
+	"fmt"
+	"slices"
+	"strconv"
+	"strings"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openChartPlayground() Example { return newChartPlayground() }
+
+func newChartPlayground() *chartPlayground {
+	return &chartPlayground{
+		kind: "area",
+		look: map[string]string{
+			"fill":         "gradient",
+			"stroke":       "solid",
+			"dots":         "none",
+			"legend":       "bottom",
+			"legend_shape": "dot",
+			"tooltip":      "glass",
+			"background":   "dots",
+			"reveal":       "start",
+			"glow":         "false",
+			"highlight":    "false",
+		},
+	}
+}
+
+var (
+	chartAnswered6   = []int{420, 510, 468, 590, 640, 702}
+	chartAnswered8   = []int{420, 510, 468, 590, 640, 702, 731, 690}
+	chartMissed6     = []int{96, 142, 118, 71, 88, 52}
+	chartMissedHigh6 = []int{196, 242, 218, 171, 158, 122}
+	chartStaff6      = []int{290, 345, 258, 350, 335, 354}
+	chartAssistant6  = []int{130, 165, 210, 240, 305, 348}
+	chartPartners6   = []int{84, 72, 96, 118, 104, 131}
+	chartVisitors6   = []int{1240, 1810, 1530, 2260, 2410, 2950}
+	chartBarDayCalls = []int{12, 18, 9, 22, 27}
+)
+
+func chartMonths(ctx context.Context, n int) []string {
+	all := []string{
+		"Jan",
+		"Feb",
+		"Mar",
+		"Apr",
+		"May",
+		"Jun",
+		"Jul",
+		"Aug",
+		"Sep",
+		"Oct",
+		"Nov",
+		"Dec",
+	}
+	if n > len(all) {
+		n = len(all)
+	}
+	return all[:n]
+}
+
+func chartRows(labels []string, cols ...[]int) [][]any {
+	rows := make([][]any, len(labels))
+	for i, label := range labels {
+		row := make([]any, 1+len(cols))
+		row[0] = label
+		for j, col := range cols {
+			if i < len(col) {
+				row[1+j] = col[i]
+			}
+		}
+		rows[i] = row
+	}
+	return rows
+}
+
+func chartSum(vals []int) int {
+	total := 0
+	for _, v := range vals {
+		total += v
+	}
+	return total
+}
+
+type chartPlaygroundChoice struct {
+	name   string
+	values []string
+}
+
+var (
+	chartPlaygroundKinds   = []string{"area", "bar", "line", "pie", "radar"}
+	chartPlaygroundChoices = []chartPlaygroundChoice{
+		{"fill", []string{"solid", "gradient", "fade", "duotone", "outline", "dots", "lines", "hatched", "checks", "blocks"}},
+		{"stroke", []string{"solid", "dashed", "flowing"}},
+		{"dots", []string{"none", "dot", "ring", "square", "diamond", "halo"}},
+		{"legend", []string{"bottom", "top", "start", "end", "none"}},
+		{"legend_shape", []string{"dot", "square", "bar", "ring"}},
+		{"tooltip", []string{"card", "glass", "inverse", "none"}},
+		{"background", []string{"none", "dots", "grid", "lines", "checks"}},
+		{"reveal", []string{"none", "start", "end", "center", "edges", "up", "sweep"}},
+	}
+)
+
+type chartPlayground struct {
+	kind string
+	look map[string]string
+	run  int
+}
+
+func (p *chartPlayground) handle(e *Event) {
+	switch e.Name {
+	case "kind":
+		if kind := e.get("value"); slices.Contains(chartPlaygroundKinds, kind) {
+			p.kind = kind
+		}
+	case "look":
+		prevReveal := p.look["reveal"]
+		for _, c := range chartPlaygroundChoices {
+			if e.has(c.name) {
+				if val := e.get(c.name); slices.Contains(c.values, val) {
+					p.look[c.name] = val
+				}
+			}
+		}
+		for _, flag := range []string{"glow", "highlight"} {
+			if e.has(flag) {
+				if val := e.get(flag); val == "true" || val == "false" {
+					p.look[flag] = val
+				}
+			}
+		}
+		if p.look["reveal"] != prevReveal {
+			p.run++
+		}
+	case "again":
+		p.run++
+	}
+}
+
+func chartPlaygroundOff(kind, name string) bool {
+	switch name {
+	case "fill":
+		return kind == "line"
+	case "stroke", "dots":
+		return kind == "bar" || kind == "pie"
+	default:
+		return false
+	}
+}
+
+func chartPlaygroundNameOf(ctx context.Context, name string) string {
+	switch name {
+	case "fill":
+		return "Fill"
+	case "stroke":
+		return "Stroke"
+	case "dots":
+		return "Dots"
+	case "legend":
+		return "Legend"
+	case "legend_shape":
+		return "Legend marks"
+	case "tooltip":
+		return "Tooltip"
+	case "background":
+		return "Background"
+	case "reveal":
+		return "Entrance"
+	default:
+		return name
+	}
+}
+
+func chartPlaygroundWord(ctx context.Context, name, value string) string {
+	if name == "reveal" {
+		switch value {
+		case "start":
+			return "From the start side"
+		case "end":
+			return "From the end side"
+		}
+	}
+	words := map[string]string{
+		"solid":    "Solid",
+		"gradient": "Gradient",
+		"fade":     "Fade",
+		"duotone":  "Two tones",
+		"outline":  "Outline",
+		"dots":     "Dots",
+		"lines":    "Lines",
+		"hatched":  "Stripes",
+		"checks":   "Checks",
+		"blocks":   "Blocks",
+		"dashed":   "Dashed",
+		"flowing":  "Flowing",
+		"none":     "None",
+		"dot":      "Dot",
+		"ring":     "Ring",
+		"square":   "Square",
+		"halo":     "Halo",
+		"diamond":  "Diamond",
+		"bar":      "Bar",
+		"grid":     "Grid",
+		"bottom":   "Below",
+		"top":      "Above",
+		"start":    "At the start",
+		"end":      "At the end",
+		"center":   "From the middle",
+		"edges":    "From both edges",
+		"up":       "From below",
+		"sweep":    "Like a clock hand",
+		"card":     "Card",
+		"glass":    "Frosted glass",
+		"inverse":  "Opposite tone",
+	}
+	if text, ok := words[value]; ok {
+		return text
+	}
+	return value
+}
+
+func chartPlaygroundCenter(legend string) []string {
+	switch legend {
+	case "bottom":
+		return []string{"50%", "46%"}
+	case "top":
+		return []string{"50%", "54%"}
+	case "start":
+		return []string{"60%", "50%"}
+	case "end":
+		return []string{"40%", "50%"}
+	default:
+		return []string{"50%", "50%"}
+	}
+}
+
+func chartPlaygroundOptions(ctx context.Context, kind, legend string, months []string, series []struct {
+	name string
+	data []int
+}) map[string]any {
+	switch kind {
+	case "pie":
+		data := make([]map[string]any, len(series))
+		for i, s := range series {
+			data[i] = map[string]any{"name": s.name, "value": chartSum(s.data)}
+		}
+		return map[string]any{
+			"tooltip": map[string]any{"trigger": "item"},
+			"series": []map[string]any{
+				{
+					"name":      "Answered",
+					"type":      "pie",
+					"radius":    []string{"42%", "72%"},
+					"center":    chartPlaygroundCenter(legend),
+					"padAngle":  3,
+					"itemStyle": map[string]any{"borderRadius": 8},
+					"label":     map[string]any{"show": false},
+					"data":      data,
+				},
+			},
+		}
+	case "radar":
+		indicators := make([]map[string]any, len(months))
+		for i, m := range months {
+			indicators[i] = map[string]any{"name": m, "max": 360}
+		}
+		data := make([]map[string]any, len(series))
+		for i, s := range series {
+			data[i] = map[string]any{"name": s.name, "value": s.data}
+		}
+		return map[string]any{
+			"tooltip": map[string]any{"trigger": "item"},
+			"radar": map[string]any{
+				"indicator": indicators,
+				"radius":    "60%",
+				"center":    chartPlaygroundCenter(legend),
+			},
+			"series": []map[string]any{
+				{"type": "radar", "data": data},
+			},
+		}
+	default:
+		ptr := "line"
+		if kind == "bar" {
+			ptr = "shadow"
+		}
+		list := make([]map[string]any, len(series))
+		for i, s := range series {
+			if kind == "bar" {
+				list[i] = map[string]any{
+					"name":      s.name,
+					"type":      "bar",
+					"data":      s.data,
+					"barGap":    "12%",
+					"itemStyle": map[string]any{"borderRadius": []int{4, 4, 0, 0}},
+				}
+			} else {
+				m := map[string]any{
+					"name":      s.name,
+					"type":      "line",
+					"data":      s.data,
+					"smooth":    true,
+					"lineStyle": map[string]any{"width": 2},
+				}
+				if kind == "area" {
+					m["areaStyle"] = map[string]any{}
+				}
+				list[i] = m
+			}
+		}
+		return map[string]any{
+			"tooltip": map[string]any{"trigger": "axis", "axisPointer": map[string]any{"type": ptr}},
+			"xAxis": map[string]any{
+				"type":        "category",
+				"data":        months,
+				"boundaryGap": kind == "bar",
+				"axisLine":    map[string]any{"show": false},
+			},
+			"yAxis":  map[string]any{"type": "value", "splitNumber": 3},
+			"series": list,
+		}
+	}
+}
+
+func chartPlaygroundDefault(name string) string {
+	switch name {
+	case "legend":
+		return "auto"
+	case "legend_shape":
+		return "dot"
+	case "tooltip":
+		return "card"
+	case "fill", "stroke":
+		return "solid"
+	default:
+		return "none"
+	}
+}
+
+func chartPlaygroundCode(kind string, look map[string]string) string {
+	parts := []string{`<.chart id="calls" label="Calls" options={@options}`}
+	for _, c := range chartPlaygroundChoices {
+		val := look[c.name]
+		if val != chartPlaygroundDefault(c.name) && !chartPlaygroundOff(kind, c.name) {
+			parts = append(parts, fmt.Sprintf(`%s="%s"`, c.name, val))
+		}
+	}
+	for _, flag := range []string{"glow", "highlight"} {
+		if look[flag] == "true" {
+			parts = append(parts, flag)
+		}
+	}
+	return strings.Join(parts, " ") + " />"
+}
+
+templ (p *chartPlayground) view() {
+	{{
+		months := chartMonths(ctx, 6)
+		series := []struct {
+			name string
+			data []int
+		}{
+			{"Staff", chartStaff6},
+			{"Assistant", chartAssistant6},
+			{"Partners", chartPartners6},
+		}
+		kinds := []ui.SegmentedItem{
+			{Value: "area", Label: "Area"},
+			{Value: "bar", Label: "Bar"},
+			{Value: "line", Label: "Line"},
+			{Value: "pie", Label: "Pie"},
+			{Value: "radar", Label: "Radar"},
+		}
+		headers := []string{"Month", series[0].name, series[1].name, series[2].name}
+		rows := chartRows(months, chartStaff6, chartAssistant6, chartPartners6)
+		opts := chartPlaygroundOptions(ctx, p.kind, p.look["legend"], months, series)
+		code := chartPlaygroundCode(p.kind, p.look)
+		switches := []struct{ name, label string }{
+			{"glow", "Glow"},
+			{"highlight", "Dim the others"},
+		}
+	}}
+	<div id="example" class="w-full p-6">
+		@ui.Card(ui.CardProps{Class: "gap-0 overflow-hidden py-0"}) {
+			<div class="flex flex-wrap items-center justify-between gap-4 border-b px-6 py-4">
+				@ui.CardHeader(ui.PartProps{Class: "flex-1 basis-64 px-0"}) {
+					@ui.CardTitle(ui.CardTitleProps{}) {
+						Playground
+					}
+					@ui.CardDescription(ui.PartProps{}) {
+						Every look is a name. Choose, watch the chart, and take the line.
+					}
+				}
+				@ui.SegmentedTabs(ui.SegmentedTabsProps{
+					ID:       "example-kind",
+					Label:    "Kind of chart",
+					Items:    kinds,
+					Value:    p.kind,
+					OnChange: moja.Post("kind"),
+				})
+			</div>
+			<div class="grid md:grid-cols-[minmax(0,1fr)_20rem] lg:grid-cols-[minmax(0,1fr)_22rem]">
+				<div class="flex min-w-0 flex-col justify-between gap-6 p-6">
+					@ui.Chart(ui.ChartProps{
+						ID:          "example-chart-" + strconv.Itoa(p.run),
+						Class:       "h-80 md:h-100",
+						Label:       "Answered calls, January to June",
+						Headers:     headers,
+						Rows:        rows,
+						Options:     opts,
+						Fill:        p.look["fill"],
+						Stroke:      p.look["stroke"],
+						Dots:        p.look["dots"],
+						Glow:        p.look["glow"] == "true",
+						Highlight:   p.look["highlight"] == "true",
+						Legend:      p.look["legend"],
+						LegendShape: p.look["legend_shape"],
+						Tooltip:     p.look["tooltip"],
+						Background:  p.look["background"],
+						Reveal:      p.look["reveal"],
+					})
+					@ui.CodeBlock(ui.CodeBlockProps{
+						ID:        "example-code",
+						Code:      code,
+						Wrap:      true,
+						Size:      "sm",
+						CopyLabel: "Copy the line",
+					})
+				</div>
+				<form
+					id="example-look"
+					{ moja.On("change", moja.Post("look"))... }
+					{ moja.On("submit", moja.Post("look"))... }
+					class="grid content-start gap-3 border-t p-6 md:border-s md:border-t-0"
+				>
+					for _, c := range chartPlaygroundChoices {
+						{{
+							selectOpts := make([]ui.SelectOption, len(c.values))
+							for i, v := range c.values {
+								selectOpts[i] = ui.SelectOption{Label: chartPlaygroundWord(ctx, c.name, v), Value: v}
+							}
+						}}
+						<div class="grid grid-cols-[6.5rem_minmax(0,1fr)] items-center gap-3">
+							@ui.Label(ui.LabelProps{For: "example-" + c.name, Class: "text-xs"}) {
+								{ chartPlaygroundNameOf(ctx, c.name) }
+							}
+							@ui.NativeSelect(ui.NativeSelectProps{
+								Control: ui.Control{
+									ID:       "example-" + c.name,
+									Name:     c.name,
+									Value:    p.look[c.name],
+									Disabled: chartPlaygroundOff(p.kind, c.name),
+								},
+								Size:         "sm",
+								Options:      selectOpts,
+								WrapperClass: "w-full",
+							})
+						</div>
+					}
+					for _, sw := range switches {
+						<div class="grid h-8 grid-cols-[6.5rem_minmax(0,1fr)] items-center gap-3">
+							@ui.Label(ui.LabelProps{For: "example-" + sw.name, Class: "text-xs"}) {
+								{ sw.label }
+							}
+							@ui.Switch(ui.SwitchProps{
+								Control: ui.Control{ID: "example-" + sw.name, Name: sw.name},
+								Size:    "sm",
+								Checked: p.look[sw.name] == "true",
+							})
+						</div>
+					}
+					@ui.Button(ui.ButtonProps{
+						ID:       "example-again",
+						Variant:  "outline",
+						Size:     "sm",
+						Class:    "mt-1",
+						Disabled: p.look["reveal"] == "none",
+						Attrs:    moja.OnClick(moja.Post("again")),
+					}) {
+						Play again
+					}
+				</form>
+			</div>
+		}
+	</div>
+}

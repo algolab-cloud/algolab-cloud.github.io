@@ -1,0 +1,49 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openColorPickerBasic() Example { return &colorPickerBasic{value: "#2f7fb8"} }
+
+type colorPickerBasic struct{ value string }
+
+func (c *colorPickerBasic) handle(e *Event) {
+	if e.Name == "colour" {
+		c.value = e.get("value")
+	}
+}
+
+templ (c *colorPickerBasic) view() {
+	<div id="example" class="flex flex-wrap items-center gap-4">
+		@ui.ColorPicker(ui.ColorPickerProps{
+			Control:  ui.Control{ID: "accent", Value: c.value},
+			Swatches: colorPickerBasicSwatches,
+			Label:    "Accent colour",
+			OnChange: moja.Post("colour"),
+		})
+		@ui.ColorPicker(ui.ColorPickerProps{
+			Control:  ui.Control{ID: "small", Value: c.value},
+			Trigger:  "swatch",
+			Size:     "sm",
+			Label:    "The same, as a square",
+			OnChange: moja.Post("colour"),
+		})
+		<p class="text-sm text-muted-foreground">
+			On the server:
+			<code id="example-kept" class="text-foreground">{ c.value }</code>
+		</p>
+	</div>
+}
+
+var colorPickerBasicSwatches = []ui.ColorSwatch{
+	{Color: "#dc4c3e"},
+	{Color: "#e08a2e"},
+	{Color: "#3f9a5c"},
+	{Color: "#2f7fb8"},
+	{Color: "#6a5acd"},
+	{Color: "#1f2933"},
+}

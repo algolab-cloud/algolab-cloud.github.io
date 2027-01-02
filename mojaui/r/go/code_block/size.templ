@@ -1,0 +1,13 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ codeBlockSize() {
+	<div id="example" class="w-full max-w-sm p-6">
+		@ui.CodeBlock(ui.CodeBlockProps{
+			ID:   "code-block-size",
+			Code: "curl -s https://example.com/health",
+			Size: "sm",
+		})
+	</div>
+}

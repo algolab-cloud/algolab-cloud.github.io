@@ -170,10 +170,132 @@ defmodule MyAppWeb.SidebarRaisedBasic do
 end
 ```
 
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"context"
+	"net/url"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openSidebarRaisedBasic() Example { return &sidebarRaisedBasic{page: "overview"} }
+
+type sidebarRaisedBasic struct{ page string }
+
+func (s *sidebarRaisedBasic) params(query url.Values) {
+	if p := query.Get("page"); p != "" {
+		s.page = p
+	} else {
+		s.page = "overview"
+	}
+}
+
+templ (s *sidebarRaisedBasic) view() {
+	<div id="example" class="relative h-160 w-full transform-gpu overflow-hidden rounded-xl border">
+		@ui.SidebarRaised(ui.SidebarRaisedProps{
+			ID:           "example-app",
+			Brand:        "Workspace",
+			BrandNote:    "Main branch",
+			Groups:       sidebarRaisedGroups(ctx),
+			Secondary:    sidebarRaisedSecondary(ctx),
+			Current:      s.page,
+			User:         sidebarRaisedUser(ctx),
+			AccountMenu:  sidebarRaisedAccountMenu(),
+			Class:        "h-full min-h-0 [&>main]:overflow-auto",
+			SidebarClass: "absolute h-full",
+		}) {
+			<h1 class="text-xl font-semibold tracking-tight">Overview</h1>
+			@ui.StatBand(ui.StatBandProps{Cols: 3}) {
+				@ui.Stat(ui.StatProps{Label: "Orders today", Value: 48, Delta: "12%", DeltaDir: "up"})
+				@ui.Stat(ui.StatProps{Label: "Waiting", Value: 7, Delta: "3%", DeltaDir: "down", DeltaGood: "down"})
+				@ui.Stat(ui.StatProps{Label: "Sales", Prefix: "TZS", Value: "1,284,000"})
+			}
+			<section class="space-y-1">
+				<div class="flex items-center justify-between gap-4">
+					<h2 class="text-sm font-medium">Recent</h2>
+					@ui.Button(ui.ButtonProps{Variant: "ghost", Size: "sm", Class: "max-sm:h-10", Patch: "?page=orders"}) {
+						See all
+					}
+				</div>
+				@ui.DataList(ui.DataListProps{ID: "example-recent", Unframed: true}) {
+					@ui.DataListItem(ui.DataListItemProps{Class: "px-0", Title: "Asha K.", Value: "42,000", Sub: "Paid by phone, 10:42"})
+					@ui.DataListItem(ui.DataListItemProps{Class: "px-0", Title: "Neema J.", Value: "96,000", Sub: "Paid in cash, 10:05"})
+					@ui.DataListItem(ui.DataListItemProps{Class: "px-0", Title: "Juma R.", Value: "27,000", Sub: "Waiting for payment"})
+					@ui.DataListItem(ui.DataListItemProps{Class: "px-0", Title: "Rehema S.", Value: "64,500", Sub: "Paid in cash, 09:20"})
+				}
+			</section>
+		}
+	</div>
+}
+
+func sidebarRaisedUser(ctx context.Context) *ui.SidebarUser {
+	return &ui.SidebarUser{Name: "Alex Morgan", Email: "alex@example.com"}
+}
+
+func sidebarRaisedSecondary(ctx context.Context) []ui.SidebarNavItem {
+	return []ui.SidebarNavItem{
+		{ID: "support", Label: "Help", Icon: "life-buoy", Patch: "?page=support"},
+		{ID: "feedback", Label: "Send feedback", Icon: "send", Patch: "?page=feedback"},
+	}
+}
+
+func sidebarRaisedGroups(ctx context.Context) []ui.SidebarNavGroup {
+	return []ui.SidebarNavGroup{
+		{
+			ID:    "work",
+			Label: "Work",
+			Items: []ui.SidebarNavItem{
+				{ID: "overview", Label: "Overview", Icon: "layout-dashboard", Patch: "?page=overview"},
+				{ID: "orders", Label: "Orders", Icon: "list-checks", Patch: "?page=orders", Count: "3"},
+				{
+					ID:    "stock",
+					Label: "Store room",
+					Icon:  "package",
+					Children: []ui.SidebarNavItem{
+						{ID: "products", Label: "Products", Patch: "?page=products"},
+						{ID: "suppliers", Label: "Suppliers", Patch: "?page=suppliers"},
+					},
+				},
+				{ID: "customers", Label: "Customers", Icon: "users", Patch: "?page=customers"},
+			},
+		},
+		{
+			ID:    "talk",
+			Label: "Talk",
+			Items: []ui.SidebarNavItem{
+				{ID: "calls", Label: "Calls", Icon: "phone", Patch: "?page=calls"},
+				{ID: "messages", Label: "Messages", Icon: "mail", Patch: "?page=messages", Count: "5"},
+			},
+		},
+	}
+}
+
+templ sidebarRaisedAccountMenu() {
+	@ui.DropdownMenuItem(ui.DropdownMenuItemProps{Patch: "?page=settings"}) {
+		@ui.Icon(ui.IconProps{Name: "settings"})
+		Settings
+	}
+	@ui.DropdownMenuItem(ui.DropdownMenuItemProps{}) {
+		@ui.Icon(ui.IconProps{Name: "log-out"})
+		Sign out
+	}
+}
+```
+
 ## Usakinishaji
 
 ```bash
 mix moja_ui.add sidebar_raised
+```
+
+Go:
+
+```bash
+go get github.com/algolab-cloud/mojaui/go@main
 ```
 
 ## Mifano
@@ -251,6 +373,83 @@ defmodule MyAppWeb.SidebarRaisedLoading do
 end
 ```
 
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"context"
+	"net/url"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openSidebarRaisedLoading() Example { return &sidebarRaisedLoading{page: "overview"} }
+
+type sidebarRaisedLoading struct{ page string }
+
+func (s *sidebarRaisedLoading) params(query url.Values) {
+	if p := query.Get("page"); p != "" {
+		s.page = p
+	} else {
+		s.page = "overview"
+	}
+}
+
+templ (s *sidebarRaisedLoading) view() {
+	<div id="example" class="relative h-160 w-full transform-gpu overflow-hidden rounded-xl border">
+		@ui.SidebarRaised(ui.SidebarRaisedProps{
+			ID:           "example-app",
+			Brand:        "Workspace",
+			BrandNote:    "Main branch",
+			Secondary:    sidebarRaisedSecondary(ctx),
+			Current:      s.page,
+			User:         sidebarRaisedUser(ctx),
+			Loading:      true,
+			Breadcrumb:   []ui.PagePathItem{{Label: "Overview"}},
+			NoShortcut:   true,
+			NoCookie:     true,
+			AccountMenu:  sidebarRaisedAccountMenu(),
+			Class:        "h-full min-h-0 [&>main]:overflow-auto",
+			SidebarClass: "absolute h-full",
+		}) {
+			<div aria-hidden="true" class="grid gap-6">
+				@ui.Skeleton(ui.SkeletonProps{Class: "h-7 w-40"})
+				<div class="grid gap-6 md:grid-cols-3">
+					for range 3 {
+						@ui.Skeleton(ui.SkeletonProps{Class: "h-16"})
+					}
+				</div>
+				@ui.Skeleton(ui.SkeletonProps{Class: "h-64"})
+			</div>
+		}
+	</div>
+}
+
+func sidebarRaisedUser(ctx context.Context) *ui.SidebarUser {
+	return &ui.SidebarUser{Name: "Alex Morgan", Email: "alex@example.com"}
+}
+
+func sidebarRaisedSecondary(ctx context.Context) []ui.SidebarNavItem {
+	return []ui.SidebarNavItem{
+		{ID: "support", Label: "Help", Icon: "life-buoy", Patch: "?page=support"},
+		{ID: "feedback", Label: "Send feedback", Icon: "send", Patch: "?page=feedback"},
+	}
+}
+
+templ sidebarRaisedAccountMenu() {
+	@ui.DropdownMenuItem(ui.DropdownMenuItemProps{Patch: "?page=settings"}) {
+		@ui.Icon(ui.IconProps{Name: "settings"})
+		Settings
+	}
+	@ui.DropdownMenuItem(ui.DropdownMenuItemProps{}) {
+		@ui.Icon(ui.IconProps{Name: "log-out"})
+		Sign out
+	}
+}
+```
+
 ## Kuhusu
 
 Sehemu tayari. Fremu ni ya `sidebar_simple` kwa mwonekano wa `inset` wa menyu ya pembeni: menyu na eneo linalozunguka ukurasa ni rangi moja, na ukurasa umelala juu yake wenye pembe za mviringo. Vipengele viko katika makundi yenye kichwa, vinaweza kuwa na ngazi ya pili, na `secondary` ina viungo vidogo vya chini.
@@ -288,6 +487,84 @@ Kundi ni `%{id: "work", label: "Kazi", items: [...]}`, na vipengele ni kama kwen
 | `account_menu` |  | `dropdown_menu_item` za kitufe cha akaunti. |
 | `actions` |  | vitufe mwishoni mwa kichwa. |
 | `inner_block` (Inahitajika) |  | ukurasa. |
+
+## Marejeo ya API (Go)
+
+### `ui.SidebarRaised`
+
+`SidebarRaised(p SidebarRaisedProps)`
+
+SidebarRaised renders a page raised as an inset card beside a grouped sidebar.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `ID` | `string` | vitambulisho vya sehemu zake vinatokana nayo. Menyu ya pembeni ni `<id>-sidebar`. |
+| `Groups` | `[]SidebarNavGroup` |  |
+| `Current` | `string` | `id` ya kipengele cha ukurasa unaoonyeshwa. |
+| `Secondary` | `[]SidebarNavItem` |  |
+| `Loading` | `bool` | vishika-nafasi mahali pa menyu. |
+| `Brand` | `string` | jina juu ya menyu ya pembeni. |
+| `BrandNote` | `string` | mstari mdogo chini ya `brand`. |
+| `BrandIcon` | `string` | aikoni kando ya `brand`. |
+| `User` | `*SidebarUser` |  |
+| `Breadcrumb` | `[]PagePathItem` |  |
+| `Collapsed` | `bool` |  |
+| `OnOpenChange` | `moja.JS` | kama kwenye `sidebar`. |
+| `Cookie` | `string` |  |
+| `NoCookie` | `bool` |  |
+| `Shortcut` | `string` |  |
+| `NoShortcut` | `bool` |  |
+| `Label` | `string` | jina la urambazaji. Chaguo-msingi ni "Menyu kuu". |
+| `SidebarClass` | `string` | madarasa ya ziada ya chombo cha menyu ya pembeni. |
+| `AccountMenu` | `templ.Component` |  |
+| `Actions` | `templ.Component` | vitufe mwishoni mwa kichwa. |
+| `Class` | `string` | madarasa ya ziada, yanaunganishwa mwisho. |
+| `Attrs` | `templ.Attributes` | Sifa za ziada za elementi, kama `hx-get`. |
+
+### `ui.SidebarNavGroup`
+
+SidebarNavGroup is a labelled group of navigation items.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `ID` | `string` | Id ya elementi. |
+| `Label` | `string` |  |
+| `Items` | `[]SidebarNavItem` |  |
+| `Closed` | `bool` | Closed starts a collapsible group collapsed (false = expanded, the default). |
+
+### `ui.SidebarNavItem`
+
+SidebarNavItem is one item in a sidebar navigation menu.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `ID` | `string` | Id ya elementi. |
+| `Label` | `string` |  |
+| `Icon` | `string` |  |
+| `Href` | `string` | Kinakoelekeza. |
+| `Patch` | `string` |  |
+| `Count` | `string` |  |
+| `Open` | `bool` |  |
+| `Children` | `[]SidebarNavItem` |  |
+
+### `ui.SidebarUser`
+
+SidebarUser is the signed-in person shown in the account menu.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `Name` | `string` |  |
+| `Email` | `string` |  |
+
+### `ui.PagePathItem`
+
+PagePathItem is one level in the header breadcrumb path.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `Label` | `string` |  |
+| `Href` | `string` | Kinakoelekeza. |
+| `Patch` | `string` |  |
 
 ## Kibodi
 

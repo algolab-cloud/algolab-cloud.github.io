@@ -1,0 +1,149 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"slices"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openKanbanBasic() Example { return newKanbanBasic() }
+
+func newKanbanBasic() *kanbanBasic {
+	return &kanbanBasic{
+		cols: []kanbanExCol{
+			{
+				value: "todo", label: "To do", tone: "muted",
+				cards: []kanbanExCard{
+					{value: "roof", label: "Measure the roof", who: "AM", urgent: "warning"},
+					{value: "quote", label: "Send the quote", who: "JK"},
+					{value: "permit", label: "Ask for the permit", who: "AM"},
+				},
+			},
+			{
+				value: "doing", label: "In progress", tone: "info",
+				cards: []kanbanExCard{
+					{value: "panels", label: "Order the panels", who: "LN", urgent: "destructive-soft"},
+					{value: "cables", label: "Lay the cables", who: "JK"},
+				},
+			},
+			{
+				value: "done", label: "Done", tone: "success",
+				cards: []kanbanExCard{
+					{value: "visit", label: "First visit", who: "LN"},
+				},
+			},
+		},
+	}
+}
+
+type kanbanExCard struct {
+	value  string
+	label  string // the text in English
+	num    int    // when > 0, label is formatted with number
+	who    string
+	urgent string
+	sum    int
+	start  int
+	paid   bool
+}
+
+type kanbanExCol struct {
+	value     string
+	label     string
+	tone      string
+	limit     *int
+	collapsed bool
+	cards     []kanbanExCard
+}
+
+func kanbanMoveCard(cols []kanbanExCol, item, to string, index int) {
+	var found *kanbanExCard
+	toIdx := -1
+	for i := range cols {
+		if cols[i].value == to {
+			toIdx = i
+		}
+		for j := range cols[i].cards {
+			if cols[i].cards[j].value == item {
+				c := cols[i].cards[j]
+				found = &c
+			}
+		}
+	}
+	if found == nil || toIdx < 0 {
+		return
+	}
+	for i := range cols {
+		cols[i].cards = slices.DeleteFunc(cols[i].cards, func(c kanbanExCard) bool { return c.value == item })
+	}
+	idx := max(index, 0)
+	if idx > len(cols[toIdx].cards) {
+		idx = len(cols[toIdx].cards)
+	}
+	cols[toIdx].cards = slices.Insert(cols[toIdx].cards, idx, *found)
+}
+
+type kanbanBasic struct {
+	cols []kanbanExCol
+}
+
+func (k *kanbanBasic) handle(e *Event) {
+	if e.Name == "move" {
+		kanbanMoveCard(k.cols, e.get("item"), e.get("to"), e.int("index"))
+	}
+}
+
+templ kanbanBasicCard(label, who, urgent string) {
+	<p class="font-medium">{ label }</p>
+	<div class="mt-2 flex items-center gap-2">
+		if urgent != "" {
+			@ui.Badge(ui.BadgeProps{Variant: urgent}) {
+				if urgent == "warning" {
+					This week
+				} else {
+					Late
+				}
+			}
+		}
+		@ui.Avatar(ui.AvatarProps{Size: "sm", Class: "ms-auto"}) {
+			@ui.AvatarFallback(ui.PartProps{}) {
+				{ who }
+			}
+		}
+	</div>
+}
+
+templ (k *kanbanBasic) view() {
+	{{
+		cols := make([]ui.KanbanColumn, 0, len(k.cols))
+		for _, c := range k.cols {
+			cards := make([]ui.KanbanCard, 0, len(c.cards))
+			for _, card := range c.cards {
+				lbl := card.label
+				cards = append(cards, ui.KanbanCard{
+					Value:   card.value,
+					Label:   lbl,
+					Content: kanbanBasicCard(lbl, card.who, card.urgent),
+				})
+			}
+			cols = append(cols, ui.KanbanColumn{
+				Value: c.value,
+				Label: c.label,
+				Tone:  c.tone,
+				Cards: cards,
+			})
+		}
+	}}
+	<div id="example" class="w-full">
+		@ui.Kanban(ui.KanbanProps{
+			ID:          "board",
+			Label:       "Installations",
+			Columns:     cols,
+			ColumnWidth: "fill",
+			OnChange:    moja.Post("move"),
+		})
+	</div>
+}

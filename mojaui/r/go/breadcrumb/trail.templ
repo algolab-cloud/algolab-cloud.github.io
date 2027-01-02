@@ -1,0 +1,28 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ breadcrumbTrail() {
+	{{
+		items := []ui.BreadcrumbTrailItem{
+			{Label: "Home", Href: "#home"},
+			{Label: "Reports", Href: "#reports"},
+			{Label: "Sales", Href: "#sales"},
+			{Label: "Northern region", Href: "#north"},
+			{Label: "Orders by month"},
+		}
+	}}
+	<div id="example" class="grid gap-6">
+		@ui.BreadcrumbTrail(ui.BreadcrumbTrailProps{
+			ID:    "example-long",
+			Max:   3,
+			Items: items,
+		})
+		@ui.BreadcrumbTrail(ui.BreadcrumbTrailProps{
+			ID:        "example-short",
+			Label:     "Reports",
+			Separator: "slash",
+			Items:     items[:3],
+		})
+	</div>
+}

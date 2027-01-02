@@ -58,10 +58,66 @@ defmodule MyAppWeb.PopoverBasic do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ popoverBasic() {
+	{{
+		fields := []struct{ key, label, value string }{
+			{"width", "Width", "100%"},
+			{"max-width", "Max. width", "300px"},
+			{"height", "Height", "25px"},
+			{"max-height", "Max. height", "none"},
+		}
+	}}
+	<div id="example">
+		@ui.Popover(ui.PopoverProps{ID: "popover-basic"}) {
+			@ui.PopoverTrigger(ui.PopoverTriggerProps{For: "popover-basic"}) {
+				Open popover
+			}
+			@ui.PopoverContent(ui.PopoverContentProps{For: "popover-basic", Class: "w-80"}) {
+				<div class="grid gap-4">
+					@ui.PopoverHeader(ui.PartProps{}) {
+						@ui.PopoverTitle(ui.PopoverPartProps{For: "popover-basic", Class: "leading-none"}) {
+							Dimensions
+						}
+						@ui.PopoverDescription(ui.PopoverPartProps{For: "popover-basic"}) {
+							Set the dimensions for the layer.
+						}
+					}
+					<div class="grid gap-2">
+						for _, f := range fields {
+							<div class="grid grid-cols-3 items-center gap-4">
+								@ui.Label(ui.LabelProps{For: "popover-basic-" + f.key}) {
+									{ f.label }
+								}
+								@ui.Input(ui.InputProps{
+									Control: ui.Control{ID: "popover-basic-" + f.key, Name: f.key, Value: f.value},
+									Size:    "sm",
+									Class:   "col-span-2",
+								})
+							</div>
+						}
+					</div>
+				</div>
+			}
+		}
+	</div>
+}
+```
+
 ## Installation
 
 ```bash
 mix moja_ui.add popover
+```
+
+Go:
+
+```bash
+go get github.com/algolab-cloud/mojaui/go@main
 ```
 
 ## Usage
@@ -155,6 +211,64 @@ defmodule MyAppWeb.PopoverPlacement do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ popoverPlacement() {
+	{{
+		sides := []struct{ side, label string }{
+			{"top", "Top"},
+			{"right", "Right"},
+			{"bottom", "Bottom"},
+			{"left", "Left"},
+		}
+		aligns := []struct{ align, label string }{
+			{"start", "Start"},
+			{"center", "Centre"},
+			{"end", "End"},
+		}
+	}}
+	<div id="example" class="grid gap-6 py-32">
+		<div class="flex flex-wrap items-center justify-center gap-4">
+			for _, s := range sides {
+				@ui.Popover(ui.PopoverProps{ID: "popover-side-" + s.side}) {
+					@ui.PopoverTrigger(ui.PopoverTriggerProps{For: "popover-side-" + s.side}) {
+						{ s.label }
+					}
+					@ui.PopoverContent(ui.PopoverContentProps{For: "popover-side-" + s.side, Side: s.side, Class: "w-48 text-sm"}) {
+						@ui.PopoverTitle(ui.PopoverPartProps{For: "popover-side-" + s.side}) {
+							{ s.label }
+						}
+						@ui.PopoverDescription(ui.PopoverPartProps{For: "popover-side-" + s.side}) {
+							It opens on this side of the button.
+						}
+					}
+				}
+			}
+		</div>
+		<div class="flex flex-wrap items-center justify-center gap-4">
+			for _, a := range aligns {
+				@ui.Popover(ui.PopoverProps{ID: "popover-align-" + a.align}) {
+					@ui.PopoverTrigger(ui.PopoverTriggerProps{For: "popover-align-" + a.align, Class: "w-40"}) {
+						{ a.label }
+					}
+					@ui.PopoverContent(ui.PopoverContentProps{For: "popover-align-" + a.align, Align: a.align, Class: "text-sm"}) {
+						@ui.PopoverTitle(ui.PopoverPartProps{For: "popover-align-" + a.align}) {
+							{ a.label }
+						}
+						@ui.PopoverDescription(ui.PopoverPartProps{For: "popover-align-" + a.align}) {
+							It lines up with this edge of the button.
+						}
+					}
+				}
+			}
+		</div>
+	</div>
+}
+```
+
 ### Align
 
 Line the panel up with the start, centre or end of its button.
@@ -188,6 +302,34 @@ defmodule MyAppWeb.PopoverAlign do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ popoverAlign() {
+	{{
+		aligns := []struct{ align, label string }{
+			{"start", "Start"},
+			{"center", "Centre"},
+			{"end", "End"},
+		}
+	}}
+	<div id="example" class="flex flex-wrap items-center justify-center gap-4 py-24">
+		for _, a := range aligns {
+			@ui.Popover(ui.PopoverProps{ID: "example-" + a.align}) {
+				@ui.PopoverTrigger(ui.PopoverTriggerProps{For: "example-" + a.align}) {
+					{ a.label }
+				}
+				@ui.PopoverContent(ui.PopoverContentProps{For: "example-" + a.align, Align: a.align, Class: "w-48 text-sm"}) {
+					Lined up with its button.
+				}
+			}
+		}
+	</div>
+}
 ```
 
 ### A live form
@@ -292,6 +434,115 @@ defmodule MyAppWeb.PopoverForm do
 end
 ```
 
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"context"
+	"fmt"
+	"net/url"
+	"strings"
+	"unicode/utf8"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openPopoverForm() Example { return &popoverForm{} }
+
+type popoverForm struct {
+	open  bool
+	name  string
+	saved string
+	form  url.Values
+	count int
+}
+
+func (p *popoverForm) tick(n int) { p.count = n }
+
+func (p *popoverForm) handle(e *Event) {
+	switch e.Name {
+	case "open-change":
+		p.open = e.get("open") == "true"
+	case "validate":
+		p.name, p.form = e.get("label[name]"), e.Form
+	case "save":
+		p.name, p.form = e.get("label[name]"), e.Form
+		if len(p.errors(e.ctx, true)) == 0 {
+			p.open, p.saved, p.form = false, strings.TrimSpace(p.name), nil
+		}
+	}
+}
+
+func (p *popoverForm) errors(ctx context.Context, force bool) []string {
+	if !force && !moja.Used(p.form, "label[name]") {
+		return nil
+	}
+	if utf8.RuneCountInString(strings.TrimSpace(p.name)) < 2 {
+		return []string{"A label needs at least 2 characters."}
+	}
+	return nil
+}
+
+templ (p *popoverForm) view() {
+	{{ name := ui.FieldProps{ID: "popover-form-name", Name: "label[name]", Value: p.name, Label: "Name", Errors: p.errors(ctx, false)} }}
+	<div id="example" class="flex flex-col items-start gap-3">
+		@ui.Popover(ui.PopoverProps{ID: "popover-form", Open: p.open, OnOpenChange: moja.Post("open-change")}) {
+			@ui.PopoverTrigger(ui.PopoverTriggerProps{For: "popover-form"}) {
+				Add a label
+			}
+			@ui.PopoverContent(ui.PopoverContentProps{For: "popover-form"}) {
+				<form
+					id="popover-form-form"
+					class="grid gap-4"
+					{ moja.On("change", moja.Post("validate"))... }
+					{ moja.On("submit", moja.Post("save"))... }
+				>
+					@ui.PopoverHeader(ui.PartProps{}) {
+						@ui.PopoverTitle(ui.PopoverPartProps{For: "popover-form"}) {
+							New label
+						}
+						@ui.PopoverDescription(ui.PopoverPartProps{For: "popover-form"}) {
+							The name is checked as you type.
+						}
+					}
+					@ui.Field(name) {
+						@ui.Input(ui.InputProps{Control: name.Control(), Attrs: templ.Attributes{"autocomplete": "off"}})
+					}
+					<p id="popover-form-tick" class="text-xs text-muted-foreground">
+						{ fmt.Sprintf("Server updates: %v", p.count) }
+					</p>
+					<div class="flex justify-end gap-2">
+						@ui.PopoverClose(ui.PopoverPartProps{For: "popover-form"}) {
+							@ui.Button(ui.ButtonProps{Variant: "outline", Size: "sm"}) {
+								Cancel
+							}
+						}
+						@ui.Button(ui.ButtonProps{Type: "submit", Size: "sm"}) {
+							Save
+						}
+					</div>
+				</form>
+			}
+		}
+		<p id="popover-form-state" class="text-sm text-muted-foreground">
+			if p.open {
+				The server sees the popover open.
+			} else {
+				The server sees the popover closed.
+			}
+		</p>
+		if p.saved != "" {
+			<p id="popover-form-saved" class="text-sm">
+				{ fmt.Sprintf("Saved the label %v.", p.saved) }
+			</p>
+		}
+	</div>
+}
+```
+
 ### Opened from the server
 
 The server opens and closes it.
@@ -383,6 +634,108 @@ defmodule MyAppWeb.PopoverServerOpen do
 end
 ```
 
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"fmt"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openPopoverServerOpen() Example { return &popoverServerOpen{} }
+
+type popoverServerOpen struct {
+	open   bool
+	closes int
+	count  int
+}
+
+func (p *popoverServerOpen) tick(n int) { p.count = n }
+
+func (p *popoverServerOpen) handle(e *Event) {
+	switch e.Name {
+	case "server-open":
+		p.open = true
+	case "server-close":
+		p.open = false
+	case "open-change":
+		p.open = e.get("open") == "true"
+		if !p.open {
+			p.closes++
+		}
+	}
+}
+
+templ (p *popoverServerOpen) view() {
+	<div id="example" class="flex flex-col items-start gap-3">
+		<div class="flex flex-wrap gap-2">
+			@ui.Button(ui.ButtonProps{
+				ID:      "popover-server-open",
+				Variant: "secondary",
+				Attrs:   moja.OnClick(moja.Post("server-open")),
+			}) {
+				Open from the server
+			}
+			@ui.Button(ui.ButtonProps{
+				ID:      "popover-server-open-client",
+				Variant: "ghost",
+				Attrs:   moja.OnClick(moja.Open("popover-server")),
+			}) {
+				Open in the browser
+			}
+		</div>
+		@ui.Popover(ui.PopoverProps{ID: "popover-server", Open: p.open, OnOpenChange: moja.Post("open-change")}) {
+			@ui.PopoverTrigger(ui.PopoverTriggerProps{For: "popover-server"}) {
+				Open
+			}
+			@ui.PopoverContent(ui.PopoverContentProps{For: "popover-server"}) {
+				<div class="grid gap-4">
+					@ui.PopoverHeader(ui.PartProps{}) {
+						@ui.PopoverTitle(ui.PopoverPartProps{For: "popover-server"}) {
+							Opened from the server
+						}
+						@ui.PopoverDescription(ui.PopoverPartProps{For: "popover-server"}) {
+							{ fmt.Sprintf("Server updates: %v", p.count) }
+						}
+					}
+					<div class="flex flex-wrap justify-end gap-2">
+						@ui.Button(ui.ButtonProps{
+							ID:      "popover-server-close",
+							Variant: "outline",
+							Size:    "sm",
+							Attrs:   moja.OnClick(moja.Post("server-close")),
+						}) {
+							Close from the server
+						}
+						@ui.Button(ui.ButtonProps{
+							ID:    "popover-server-close-client",
+							Size:  "sm",
+							Attrs: moja.OnClick(moja.Close("popover-server")),
+						}) {
+							Close in the browser
+						}
+					</div>
+				</div>
+			}
+		}
+		<p id="popover-server-state" class="text-sm text-muted-foreground">
+			if p.open {
+				The server sees the popover open.
+			} else {
+				The server sees the popover closed.
+			}
+		</p>
+		<p id="popover-server-closes" class="text-sm text-muted-foreground">
+			{ fmt.Sprintf("Closed by the person: %v", p.closes) }
+		</p>
+	</div>
+}
+```
+
 ### Content the server updates
 
 The content keeps updating while it is open.
@@ -439,6 +792,75 @@ defmodule MyAppWeb.PopoverLiveContent do
 end
 ```
 
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"fmt"
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openPopoverLiveContent() Example { return &popoverLiveContent{} }
+
+type popoverLiveContent struct{ count int }
+
+func (p *popoverLiveContent) tick(n int) { p.count = n }
+
+templ (p *popoverLiveContent) view() {
+	<div id="example">
+		@ui.Popover(ui.PopoverProps{ID: "popover-live"}) {
+			@ui.PopoverTrigger(ui.PopoverTriggerProps{For: "popover-live"}) {
+				Queue
+			}
+			@ui.PopoverContent(ui.PopoverContentProps{For: "popover-live"}) {
+				<div class="grid gap-4">
+					@ui.PopoverHeader(ui.PartProps{}) {
+						@ui.PopoverTitle(ui.PopoverPartProps{For: "popover-live"}) {
+							Calls waiting
+						}
+						@ui.PopoverDescription(ui.PopoverPartProps{For: "popover-live"}) {
+							{ fmt.Sprintf("%v people are waiting.", p.count%5+1) }
+						}
+					}
+					<ul id="popover-live-rows" class="grid gap-1 text-sm">
+						for _, n := range popoverLiveRows(p.count) {
+							<li id={ "popover-live-row-" + strconv.Itoa(n) } class="flex justify-between">
+								<span>{ fmt.Sprintf("Caller %v", n) }</span>
+								<span class="text-muted-foreground">
+									{ fmt.Sprintf("%v s", p.count-n+1) }
+								</span>
+							</li>
+						}
+					</ul>
+					<div class="grid gap-2">
+						@ui.Label(ui.LabelProps{For: "popover-live-note"}) {
+							Note
+						}
+						@ui.Input(ui.InputProps{
+							Control: ui.Control{ID: "popover-live-note", Name: "note"},
+							Attrs:   templ.Attributes{"autocomplete": "off"},
+						})
+					</div>
+				</div>
+			}
+		}
+	</div>
+}
+
+func popoverLiveRows(tick int) []int {
+	start := max(tick-2, 0)
+	rows := make([]int, 0, tick-start+1)
+	for n := tick; n >= start; n-- {
+		rows = append(rows, n)
+	}
+	return rows
+}
+```
+
 ### Right to left
 
 Start and end follow the reading direction.
@@ -466,6 +888,32 @@ defmodule MyAppWeb.PopoverRtl do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ popoverRTL() {
+	<div id="example" dir="rtl" lang="ar" class="flex justify-center py-20">
+		@ui.Popover(ui.PopoverProps{ID: "example-pop"}) {
+			@ui.PopoverTrigger(ui.PopoverTriggerProps{For: "example-pop"}) {
+				الإعدادات
+			}
+			@ui.PopoverContent(ui.PopoverContentProps{For: "example-pop", Align: "start", Class: "w-56"}) {
+				@ui.PopoverHeader(ui.PartProps{}) {
+					@ui.PopoverTitle(ui.PopoverPartProps{For: "example-pop"}) {
+						المظهر
+					}
+					@ui.PopoverDescription(ui.PopoverPartProps{For: "example-pop"}) {
+						اختر ما يناسبك.
+					}
+				}
+			}
+		}
+	</div>
+}
 ```
 
 ## About
@@ -626,6 +1074,117 @@ element to place it against: give the content `anchor`.
 | Slot | Attributes | Description |
 | --- | --- | --- |
 | `inner_block` (Required) |  |  |
+
+## API Reference (Go)
+
+### `ui.Popover`
+
+`Popover(p PopoverProps)`
+
+Popover is a floating panel beside its trigger whose content stays live while open.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `ID` | `string` | The id of the element. |
+| `Open` | `bool` | Whether the popover is open. The server owns it; changing it sends no event back. |
+| `OnOpenChange` | `moja.JS` | What is done then, such as `moja.Post("/save")`. |
+| `Class` | `string` | Merged onto the wrapper, which is `display: contents`. |
+| `Attrs` | `templ.Attributes` | More attributes of the element, such as `hx-get`. |
+
+### `ui.PopoverTrigger`
+
+`PopoverTrigger(p PopoverTriggerProps)`
+
+PopoverTrigger is the button that opens and closes the popover.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `For` | `string` | The `id` of the `popover` this part belongs to. |
+| `Variant` | `string` |  |
+| `Size` | `string` |  |
+| `Label` | `string` | The button's name for assistive technology. Required when it shows only an icon. |
+| `Class` | `string` | Merged onto the button. |
+| `Attrs` | `templ.Attributes` | More attributes of the element, such as `hx-get`. |
+
+### `ui.PopoverAnchor`
+
+`PopoverAnchor(p PopoverPartProps)`
+
+PopoverAnchor marks another element to place PopoverContent against.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `For` | `string` | The `id` of the `popover` this part belongs to. |
+| `ID` | `string` | ID replaces the id made from For. A second PopoverClose needs one. |
+| `Class` | `string` | More classes. They win over its own. |
+| `Attrs` | `templ.Attributes` | More attributes of the element, such as `hx-get`. |
+
+### `ui.PopoverClose`
+
+`PopoverClose(p PopoverPartProps)`
+
+PopoverClose wraps one button, which closes the popover.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `For` | `string` | The `id` of the `popover` this part belongs to. |
+| `ID` | `string` | ID replaces the id made from For. A second PopoverClose needs one. |
+| `Class` | `string` | More classes. They win over its own. |
+| `Attrs` | `templ.Attributes` | More attributes of the element, such as `hx-get`. |
+
+### `ui.PopoverContent`
+
+`PopoverContent(p PopoverContentProps)`
+
+PopoverContent is the floating panel of a Popover.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `For` | `string` | The `id` of the `popover` this part belongs to. |
+| `Side` | `string` | bottom (the default), top, right or left. |
+| `Align` | `string` | start (the default), center or end. |
+| `SideOffset` | `*int` | SideOffset defaults to 4 px when nil. |
+| `AlignOffset` | `int` | Pixels it shifts along the trigger's edge. |
+| `Anchor` | `bool` | Anchor places the content against PopoverAnchor instead of the trigger. |
+| `Class` | `string` | Merged with the content's classes; yours win (`w-80`). |
+| `Attrs` | `templ.Attributes` | More attributes of the element, such as `hx-get`. |
+
+### `ui.PopoverHeader`
+
+`PopoverHeader(p PartProps)`
+
+PopoverHeader groups the title and description of a Popover.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `Class` | `string` | More classes. They win over its own. |
+| `Attrs` | `templ.Attributes` | More attributes of the element, such as `hx-get`. |
+
+### `ui.PopoverTitle`
+
+`PopoverTitle(p PopoverPartProps)`
+
+PopoverTitle names the popover.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `For` | `string` | The `id` of the `popover` this part belongs to. |
+| `ID` | `string` | ID replaces the id made from For. A second PopoverClose needs one. |
+| `Class` | `string` | More classes. They win over its own. |
+| `Attrs` | `templ.Attributes` | More attributes of the element, such as `hx-get`. |
+
+### `ui.PopoverDescription`
+
+`PopoverDescription(p PopoverPartProps)`
+
+PopoverDescription describes the popover.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `For` | `string` | The `id` of the `popover` this part belongs to. |
+| `ID` | `string` | ID replaces the id made from For. A second PopoverClose needs one. |
+| `Class` | `string` | More classes. They win over its own. |
+| `Attrs` | `templ.Attributes` | More attributes of the element, such as `hx-get`. |
 
 ## Keyboard
 

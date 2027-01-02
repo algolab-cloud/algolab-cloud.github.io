@@ -1,0 +1,36 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ accordionBorders() {
+	{{ props := ui.AccordionProps{ID: "accordion-borders", Value: "billing", Class: "rounded-lg border"} }}
+	{{ grp := props.Group() }}
+	<div id="example" class="w-full max-w-lg p-6">
+		@ui.Accordion(props) {
+			@ui.AccordionItem(ui.AccordionItemProps{AccordionGroup: grp, Value: "billing", Class: "px-4"}) {
+				@ui.AccordionTrigger(ui.AccordionTriggerProps{}) {
+					How does billing work?
+				}
+				@ui.AccordionContent(ui.PartProps{}) {
+					You are billed on the first of each month for the seats you used.
+				}
+			}
+			@ui.AccordionItem(ui.AccordionItemProps{AccordionGroup: grp, Value: "security", Class: "px-4"}) {
+				@ui.AccordionTrigger(ui.AccordionTriggerProps{}) {
+					Is my data safe?
+				}
+				@ui.AccordionContent(ui.PartProps{}) {
+					Data is encrypted on the way and at rest, and backed up every night.
+				}
+			}
+			@ui.AccordionItem(ui.AccordionItemProps{AccordionGroup: grp, Value: "tools", Class: "px-4"}) {
+				@ui.AccordionTrigger(ui.AccordionTriggerProps{}) {
+					Which tools does it connect to?
+				}
+				@ui.AccordionContent(ui.PartProps{}) {
+					Calendars, email and mobile money, each switched on from the settings.
+				}
+			}
+		}
+	</div>
+}

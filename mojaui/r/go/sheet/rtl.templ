@@ -1,0 +1,23 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ sheetRTL() {
+	<div id="example" dir="rtl" lang="ar">
+		@ui.Sheet(ui.SheetProps{ID: "example-sheet", Side: "end"}) {
+			@ui.SheetTrigger(ui.SheetTriggerProps{For: "example-sheet", Variant: "outline"}) {
+				فتح
+			}
+			@ui.SheetContent(ui.SheetContentProps{For: "example-sheet", CloseLabel: "إغلاق"}) {
+				@ui.SheetHeader(ui.PartProps{}) {
+					@ui.SheetTitle(ui.SheetPartProps{For: "example-sheet"}) {
+						ساعات العمل
+					}
+					@ui.SheetDescription(ui.SheetPartProps{For: "example-sheet"}) {
+						من الإثنين إلى السبت.
+					}
+				}
+			}
+		}
+	</div>
+}

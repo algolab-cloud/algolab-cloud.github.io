@@ -1,0 +1,23 @@
+package main
+
+import (
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+templ paginationSimple() {
+	<div id="example">
+		@ui.Pagination(ui.PaginationProps{}) {
+			@ui.PaginationContent(ui.PartProps{}) {
+				for n := 1; n <= 5; n++ {
+					@ui.PaginationItem(ui.PartProps{}) {
+						@ui.PaginationLink(ui.PaginationLinkProps{Href: "#page-" + strconv.Itoa(n), Current: n == 2}) {
+							{ strconv.Itoa(n) }
+						}
+					}
+				}
+			}
+		}
+	</div>
+}

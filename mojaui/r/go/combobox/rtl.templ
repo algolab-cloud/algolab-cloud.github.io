@@ -1,0 +1,19 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ comboboxRTL() {
+	<div id="example" dir="rtl" class="w-full max-w-xs p-6">
+		@ui.Combobox(ui.ComboboxProps{
+			Control:     ui.Control{ID: "combobox-rtl", Name: "fruit"},
+			Label:       "Fruit",
+			Placeholder: "Select a fruit",
+			Class:       "w-full",
+			Options: []ui.ComboboxOption{
+				{Label: "Mango", Value: "mango"},
+				{Label: "Banana", Value: "banana"},
+				{Label: "Orange", Value: "orange"},
+			},
+		})
+	</div>
+}

@@ -1,0 +1,33 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ menubarSubmenu() {
+	<div id="example" class="flex justify-center">
+		@ui.Menubar(ui.MenubarProps{ID: "example-bar", Label: "Document", Class: "w-fit"}) {
+			@ui.MenubarMenu(ui.PartProps{}) {
+				@ui.MenubarTrigger(ui.MenubarTriggerProps{Attrs: templ.Attributes{"id": "example-file"}}) {
+					File
+				}
+				@ui.MenubarContent(ui.MenubarContentProps{}) {
+					@ui.MenubarItem(ui.MenubarItemProps{}) {
+						Save
+					}
+					@ui.MenubarSub(ui.PartProps{}) {
+						@ui.MenubarSubTrigger(ui.MenubarSubTriggerProps{}) {
+							Export as
+						}
+						@ui.MenubarSubContent(ui.MenubarSubContentProps{}) {
+							@ui.MenubarItem(ui.MenubarItemProps{}) {
+								PDF
+							}
+							@ui.MenubarItem(ui.MenubarItemProps{}) {
+								CSV
+							}
+						}
+					}
+				}
+			}
+		}
+	</div>
+}

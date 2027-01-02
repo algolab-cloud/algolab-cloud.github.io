@@ -1,0 +1,32 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openListStateError() Example { return &listStateError{} }
+
+type listStateError struct {
+	loading bool
+}
+
+func (l *listStateError) handle(e *Event) {
+	if e.Name == "reload" {
+		l.loading = true
+	}
+}
+
+templ (l *listStateError) view() {
+	<div id="example" class="w-full p-6">
+		<div class="rounded-md border">
+			if l.loading {
+				@ui.ListSkeleton(ui.ListSkeletonProps{Rows: 3})
+			} else {
+				@ui.ListError(ui.ListErrorProps{OnRetry: moja.Post("reload")})
+			}
+		</div>
+	</div>
+}

@@ -1,0 +1,129 @@
+package main
+
+import (
+	"fmt"
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+templ attachmentStates() {
+	<div id="example" class="flex w-full max-w-xl flex-col gap-6 p-6">
+		<div class="flex flex-col items-start gap-3">
+			@ui.Attachment(ui.AttachmentProps{State: "idle"}) {
+				@ui.AttachmentMedia(ui.AttachmentMediaProps{}) {
+					@ui.Icon(ui.IconProps{Name: "plus"})
+				}
+				@ui.AttachmentContent(ui.PartProps{}) {
+					@ui.AttachmentTitle(ui.PartProps{}) {
+						Add a file
+					}
+					@ui.AttachmentDescription(ui.PartProps{}) {
+						Drop it here
+					}
+				}
+				@ui.AttachmentTrigger(ui.AttachmentTriggerProps{Label: "Add a file"})
+			}
+			@ui.Attachment(ui.AttachmentProps{State: "uploading"}) {
+				@ui.AttachmentMedia(ui.AttachmentMediaProps{}) {
+					@ui.Spinner(ui.SpinnerProps{})
+				}
+				@ui.AttachmentContent(ui.PartProps{}) {
+					@ui.AttachmentTitle(ui.PartProps{}) {
+						budget-2027.pdf
+					}
+					@ui.AttachmentDescription(ui.PartProps{}) {
+						42%
+					}
+				}
+			}
+			@ui.Attachment(ui.AttachmentProps{State: "processing"}) {
+				@ui.AttachmentMedia(ui.AttachmentMediaProps{}) {
+					@ui.Spinner(ui.SpinnerProps{})
+				}
+				@ui.AttachmentContent(ui.PartProps{}) {
+					@ui.AttachmentTitle(ui.PartProps{}) {
+						meeting-notes.txt
+					}
+					@ui.AttachmentDescription(ui.PartProps{}) {
+						Reading the file
+					}
+				}
+			}
+			@ui.Attachment(ui.AttachmentProps{State: "error"}) {
+				@ui.AttachmentMedia(ui.AttachmentMediaProps{}) {
+					@ui.Icon(ui.IconProps{Name: "circle-alert"})
+				}
+				@ui.AttachmentContent(ui.PartProps{}) {
+					@ui.AttachmentTitle(ui.PartProps{}) {
+						holiday.exe
+					}
+					@ui.AttachmentDescription(ui.PartProps{}) {
+						This kind of file is not allowed
+					}
+				}
+				@ui.AttachmentActions(ui.PartProps{}) {
+					@ui.AttachmentAction(ui.AttachmentActionProps{Label: "Remove"}) {
+						@ui.Icon(ui.IconProps{Name: "x"})
+					}
+				}
+			}
+			@ui.Attachment(ui.AttachmentProps{State: "done"}) {
+				@ui.AttachmentMedia(ui.AttachmentMediaProps{}) {
+					@ui.Icon(ui.IconProps{Name: "scroll-text"})
+				}
+				@ui.AttachmentContent(ui.PartProps{}) {
+					@ui.AttachmentTitle(ui.PartProps{}) {
+						contract.pdf
+					}
+					@ui.AttachmentDescription(ui.PartProps{}) {
+						1.2 MB
+					}
+				}
+				@ui.AttachmentTrigger(ui.AttachmentTriggerProps{Label: "Open contract.pdf"})
+			}
+		</div>
+		<div class="flex flex-col items-start gap-3">
+			@ui.Attachment(ui.AttachmentProps{Size: "sm"}) {
+				@ui.AttachmentMedia(ui.AttachmentMediaProps{}) {
+					@ui.Icon(ui.IconProps{Name: "scroll-text"})
+				}
+				@ui.AttachmentContent(ui.PartProps{}) {
+					@ui.AttachmentTitle(ui.PartProps{}) {
+						A small one
+					}
+					@ui.AttachmentDescription(ui.PartProps{}) {
+						96 KB
+					}
+				}
+			}
+			@ui.Attachment(ui.AttachmentProps{Size: "xs"}) {
+				@ui.AttachmentMedia(ui.AttachmentMediaProps{}) {
+					@ui.Icon(ui.IconProps{Name: "scroll-text"})
+				}
+				@ui.AttachmentContent(ui.PartProps{}) {
+					@ui.AttachmentTitle(ui.PartProps{}) {
+						An extra small one
+					}
+				}
+			}
+		</div>
+		@ui.AttachmentGroup(ui.PartProps{}) {
+			for n := 1; n <= 4; n++ {
+				@ui.Attachment(ui.AttachmentProps{Orientation: "vertical"}) {
+					@ui.AttachmentMedia(ui.AttachmentMediaProps{}) {
+						@ui.Icon(ui.IconProps{Name: "scroll-text"})
+					}
+					@ui.AttachmentContent(ui.PartProps{}) {
+						@ui.AttachmentTitle(ui.PartProps{}) {
+							{ fmt.Sprintf("Page %v", n) + ".pdf" }
+						}
+						@ui.AttachmentDescription(ui.PartProps{}) {
+							{ strconv.Itoa(n*120) + " KB" }
+						}
+					}
+				}
+			}
+		}
+	</div>
+}

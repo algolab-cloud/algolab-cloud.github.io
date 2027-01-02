@@ -1,0 +1,20 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ alertDestructive() {
+	<div id="example" class="grid w-full max-w-xl items-start gap-4 p-6">
+		@ui.Alert(ui.AlertProps{Variant: "destructive", Icon: ui.Icon(ui.IconProps{Name: "circle-alert"})}) {
+			@ui.AlertTitle(ui.PartProps{}) {
+				Payment failed
+			}
+			@ui.AlertDescription(ui.PartProps{}) {
+				<p>Check the card details and try again.</p>
+				<ul class="list-inside list-disc text-sm">
+					<li>The card number is correct</li>
+					<li>The card has not expired</li>
+				</ul>
+			}
+		}
+	</div>
+}

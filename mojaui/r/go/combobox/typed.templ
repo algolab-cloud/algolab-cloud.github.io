@@ -1,0 +1,67 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openComboboxTyped() Example { return &comboboxTyped{value: "arusha"} }
+
+type comboboxTyped struct {
+	count int
+	value string
+}
+
+func (c *comboboxTyped) tick(n int) { c.count = n }
+
+func (c *comboboxTyped) handle(e *Event) {
+	switch e.Name {
+	case "changed":
+		c.value = e.get("value")
+	case "home":
+		c.value = "mwanza"
+	}
+}
+
+templ (c *comboboxTyped) view() {
+	{{
+		field := ui.FieldProps{ID: "typed-town", Name: "town", Value: c.value, Label: "Town"}
+		shown := c.value
+		if shown == "" {
+			shown = "-"
+		}
+	}}
+	<div id="example" class="flex w-full max-w-xs flex-col items-start gap-4 p-6" data-tick={ strconv.Itoa(c.count) }>
+		@ui.Field(field) {
+			@ui.Combobox(ui.ComboboxProps{
+				Control:     field.Control(),
+				Variant:     "input",
+				Clearable:   true,
+				OnChange:    moja.Post("changed"),
+				Placeholder: "Choose a town",
+				Leading:     comboboxSearchLeading(),
+				Options: []ui.ComboboxOption{
+					{Label: "Arusha", Value: "arusha"},
+					{Label: "Dar es Salaam", Value: "dar"},
+					{Label: "Dodoma", Value: "dodoma"},
+					{Label: "Mbeya", Value: "mbeya"},
+					{Label: "Morogoro", Value: "morogoro"},
+					{Label: "Mwanza", Value: "mwanza"},
+					{Label: "Tanga", Value: "tanga"},
+				},
+			})
+		}
+		@ui.Button(ui.ButtonProps{ID: "typed-town-home", Variant: "outline", Size: "sm", Attrs: moja.OnClick(moja.Post("home"))}) {
+			Choose Mwanza
+		}
+		<span id="typed-town-value" class="sr-only">{ shown }</span>
+	</div>
+}
+
+templ comboboxSearchLeading() {
+	@ui.Icon(ui.IconProps{Name: "search", Class: "size-4 text-muted-foreground"})
+}

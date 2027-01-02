@@ -1,0 +1,52 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openSonnerFlash() Example { return sonnerFlash{} }
+
+// Messages for the page that comes next. On the same page, a toast with the
+// answer is enough.
+type sonnerFlash struct{}
+
+func (sonnerFlash) handle(e *Event) {
+	to := "/next"
+	switch e.Name {
+	case "flash":
+		to = "/"
+		switch e.get("kind") {
+		case "info":
+			e.Flash.Set("info", "Your profile was updated.")
+		case "success":
+			e.Flash.Set("success", "The invoice was sent.")
+		case "error":
+			e.Flash.Set("error", "The payment failed.")
+		}
+	case "save-and-continue":
+		e.Flash.Set("success", "Saved. This is the next page.")
+	}
+	e.then(moja.Visit(to))
+}
+
+templ (sonnerFlash) view() {
+	<div id="example" class="flex flex-wrap items-center gap-2">
+		for _, kind := range [][2]string{{"info", "Info"}, {"success", "Success"}, {"error", "Error"}} {
+			@ui.Button(ui.ButtonProps{
+				ID: "sonner-flash-" + kind[0], Variant: "outline",
+				Attrs: templ.Attributes{"phx-click": "flash", "phx-value-kind": kind[0]},
+			}) {
+				{ kind[1] }
+			}
+		}
+		@ui.Button(ui.ButtonProps{ID: "sonner-flash-save", Attrs: moja.OnClick(moja.Post("save-and-continue"))}) {
+			Save and continue
+		}
+		@ui.Button(ui.ButtonProps{ID: "sonner-flash-continue", Variant: "ghost", Attrs: moja.OnClick(moja.Post("continue"))}) {
+			Continue without saving
+		}
+	</div>
+}

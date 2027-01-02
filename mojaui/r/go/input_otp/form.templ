@@ -1,0 +1,72 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"fmt"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openInputOtpForm() Example { return &inputOtpForm{} }
+
+type inputOtpForm struct {
+	code     string
+	used     bool
+	verified bool
+}
+
+func (o *inputOtpForm) handle(e *Event) {
+	o.code = e.get("verify[code]")
+	switch e.Name {
+	case "validate":
+		o.used = moja.Used(e.Form, "verify[code]")
+	case "save":
+		o.used = true
+		o.verified = len(o.code) >= 6
+	}
+}
+
+templ (o *inputOtpForm) view() {
+	{{
+		field := ui.FieldProps{
+			ID:          "verify_code",
+			Name:        "verify[code]",
+			Value:       o.code,
+			Label:       "Verification code",
+			Description: "We sent it to your phone.",
+		}
+		if o.used {
+			if o.code == "" {
+				field.Errors = []string{"can't be blank"}
+			} else if len(o.code) < 6 {
+				field.Errors = []string{fmt.Sprintf("should be at least %v character(s)", 6)}
+			}
+		}
+	}}
+	<div id="example" class="w-full max-w-sm">
+		<form
+			id="example-form"
+			{ moja.On("change", moja.Post("validate"))... }
+			{ moja.On("submit", moja.Post("save"))... }
+			class="grid gap-6"
+		>
+			@ui.Field(field) {
+				@ui.InputOtp(ui.InputOtpProps{
+					Control: field.Control(),
+					Length:  6,
+					Groups:  []int{3, 3},
+				})
+			}
+			@ui.Button(ui.ButtonProps{Type: "submit", Class: "w-fit"}) {
+				Verify
+			}
+			if o.verified {
+				<p id="example-verified" role="status" class="text-sm font-medium">
+					Code accepted.
+				</p>
+			}
+		</form>
+	</div>
+}

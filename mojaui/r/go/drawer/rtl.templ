@@ -1,0 +1,37 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ drawerRTL() {
+	<div id="example" dir="rtl" class="p-6">
+		@ui.Drawer(ui.DrawerProps{ID: "drawer-rtl"}) {
+			@ui.DrawerTrigger(ui.DrawerTriggerProps{For: "drawer-rtl", Variant: "outline"}) {
+				Order summary
+			}
+			@ui.DrawerContent(ui.DrawerContentProps{For: "drawer-rtl", Attrs: templ.Attributes{"dir": "rtl"}}) {
+				<div class="mx-auto w-full max-w-sm">
+					@ui.DrawerHeader(ui.PartProps{}) {
+						@ui.DrawerTitle(ui.DrawerPartProps{For: "drawer-rtl"}) {
+							Order summary
+						}
+						@ui.DrawerDescription(ui.DrawerPartProps{For: "drawer-rtl"}) {
+							Two items, delivered on Friday.
+						}
+					}
+					@ui.DrawerFooter(ui.PartProps{}) {
+						@ui.DrawerClose(ui.DrawerPartProps{For: "drawer-rtl"}) {
+							@ui.Button(ui.ButtonProps{}) {
+								Confirm
+							}
+						}
+						@ui.DrawerClose(ui.DrawerPartProps{For: "drawer-rtl", ID: "drawer-rtl-close-2"}) {
+							@ui.Button(ui.ButtonProps{Variant: "outline"}) {
+								Cancel
+							}
+						}
+					}
+				</div>
+			}
+		}
+	</div>
+}

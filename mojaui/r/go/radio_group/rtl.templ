@@ -1,0 +1,16 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ radioGroupRtl() {
+	<div id="example" dir="rtl" lang="ar" class="w-full max-w-sm">
+		@ui.RadioGroup(ui.RadioGroupProps{
+			Control: ui.Control{ID: "example-pay", Name: "pay_ar", Value: "cash"},
+			Attrs:   templ.Attributes{"aria-label": "طريقة الدفع"},
+			Items: []ui.RadioGroupOption{
+				{Value: "cash", Label: "نقدا عند الاستلام"},
+				{Value: "card", Label: "بطاقة"},
+			},
+		})
+	</div>
+}

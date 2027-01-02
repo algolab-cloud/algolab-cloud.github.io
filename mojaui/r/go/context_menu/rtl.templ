@@ -1,0 +1,27 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ contextMenuRTL() {
+	<div id="example" dir="rtl" class="w-full max-w-xs p-6">
+		@ui.ContextMenu(ui.ContextMenuProps{ID: "context-rtl"}) {
+			@ui.ContextMenuTrigger(ui.ContextMenuTriggerProps{
+				Class: "flex h-36 w-full items-center justify-center rounded-md border border-dashed text-sm",
+				Attrs: templ.Attributes{"id": "context-rtl-area"},
+			}) {
+				Right click here
+			}
+			@ui.ContextMenuContent(ui.ContextMenuContentProps{Class: "w-52"}) {
+				@ui.ContextMenuItem(ui.ContextMenuItemProps{}) {
+					Back
+				}
+				@ui.ContextMenuItem(ui.ContextMenuItemProps{}) {
+					Reload
+				}
+				@ui.ContextMenuItem(ui.ContextMenuItemProps{}) {
+					Print
+				}
+			}
+		}
+	</div>
+}

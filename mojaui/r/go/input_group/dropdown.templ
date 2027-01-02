@@ -1,0 +1,41 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ inputGroupDropdown() {
+	<div id="example" class="w-full max-w-sm">
+		@ui.InputGroup(ui.InputGroupProps{}) {
+			@ui.InputGroupInput(ui.InputGroupInputProps{
+				Control: ui.Control{Name: "find"},
+				Attrs: templ.Attributes{
+					"aria-label":  "Search",
+					"placeholder": "Search…",
+				},
+			})
+			@ui.InputGroupAddon(ui.InputGroupAddonProps{Align: "inline-end"}) {
+				@ui.DropdownMenu(ui.DropdownMenuProps{ID: "example-scope"}) {
+					@ui.DropdownMenuTrigger(ui.DropdownMenuTriggerProps{}) {
+						<button
+							type="button"
+							class="inline-flex h-6 items-center gap-1 rounded-xs px-2 text-sm text-muted-foreground hover:bg-accent hover:text-accent-foreground"
+						>
+							Orders
+							@ui.Icon(ui.IconProps{Name: "chevron-down", Class: "size-3.5"})
+						</button>
+					}
+					@ui.DropdownMenuContent(ui.DropdownMenuContentProps{Align: "end"}) {
+						@ui.DropdownMenuItem(ui.DropdownMenuItemProps{}) {
+							Orders
+						}
+						@ui.DropdownMenuItem(ui.DropdownMenuItemProps{}) {
+							Customers
+						}
+						@ui.DropdownMenuItem(ui.DropdownMenuItemProps{}) {
+							Products
+						}
+					}
+				}
+			}
+		}
+	</div>
+}

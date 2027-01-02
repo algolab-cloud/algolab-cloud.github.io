@@ -1,0 +1,179 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"context"
+	"strings"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openQuestionnaireBasic() Example { return &questionnaireBasic{step: 1} }
+
+type questionnaireBasic struct {
+	step      int
+	done      bool
+	role      string
+	tools     []string
+	notes     string
+	roleError bool
+}
+
+func (q *questionnaireBasic) answer(e *Event) {
+	if e.has("setup[role]") {
+		q.role = e.get("setup[role]")
+	}
+	if e.has("setup[tools][]") {
+		q.tools = questionnaireNonEmpty(e.all("setup[tools][]"))
+	}
+	if e.has("setup[notes]") {
+		q.notes = e.get("setup[notes]")
+	}
+	switch e.get("skip") {
+	case "role":
+		q.role = ""
+	case "tools":
+		q.tools = nil
+	case "notes":
+		q.notes = ""
+	}
+	q.roleError = false
+}
+
+func (q *questionnaireBasic) handle(e *Event) {
+	switch e.Name {
+	case "change":
+		q.answer(e)
+	case "step":
+		q.answer(e)
+		step := e.int("step")
+		if step > 1 && q.role == "" {
+			q.roleError = true
+			q.step = 1
+		} else {
+			q.step = step
+		}
+	case "save":
+		q.answer(e)
+		q.done = true
+	case "restart":
+		q.step = 1
+		q.done = false
+		q.role = ""
+		q.tools = nil
+		q.notes = ""
+		q.roleError = false
+	}
+}
+
+templ (q *questionnaireBasic) view() {
+	{{
+		roles := questionnaireBasicRoles(ctx)
+		tools := questionnaireBasicTools(ctx)
+		var roleErrors []string
+		if q.roleError {
+			roleErrors = []string{"Choose an answer to continue."}
+		}
+	}}
+	<div id="example" class="w-full max-w-md">
+		if !q.done {
+			@ui.Questionnaire(ui.QuestionnaireProps{
+				ID:       "setup-questions",
+				FormName: "setup",
+				Step:     q.step,
+				OnChange: moja.Post("change"),
+				OnStep:   "step",
+				OnSubmit: moja.Post("save"),
+				Questions: []ui.QuestionnaireQuestion{
+					{
+						Field:    "role",
+						Title:    "What do you work on most?",
+						Options:  roles,
+						Required: true,
+						Value:    q.role,
+						Errors:   roleErrors,
+					},
+					{
+						Field:       "tools",
+						Type:        "multiple",
+						Title:       "Which tools do you use today?",
+						Description: "Choose as many as you like.",
+						Options:     tools,
+						Values:      q.tools,
+					},
+					{
+						Field:       "notes",
+						Type:        "text",
+						Title:       "Is there anything else we should know?",
+						Placeholder: "Type your answer",
+						Value:       q.notes,
+					},
+				},
+			})
+		}
+		if q.done {
+			<div id="setup-done" role="status" class="grid justify-items-start gap-4 text-sm">
+				<p class="text-base font-medium">Thank you for your answers.</p>
+				<dl class="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
+					<dt class="text-muted-foreground">Work</dt>
+					<dd>{ questionnaireLabels(roles, []string{q.role}) }</dd>
+					<dt class="text-muted-foreground">Tools</dt>
+					<dd>{ questionnaireLabels(tools, q.tools) }</dd>
+					<dt class="text-muted-foreground">Notes</dt>
+					<dd>{ questionnaireLabels(nil, []string{q.notes}) }</dd>
+				</dl>
+				@ui.Button(ui.ButtonProps{Variant: "outline", Attrs: moja.OnClick(moja.Post("restart"))}) {
+					Start again
+				}
+			</div>
+		}
+	</div>
+}
+
+func questionnaireNonEmpty(vals []string) []string {
+	var out []string
+	for _, v := range vals {
+		if v != "" {
+			out = append(out, v)
+		}
+	}
+	return out
+}
+
+func questionnaireLabels(options []ui.QuestionnaireOption, values []string) string {
+	names := make(map[string]string, len(options))
+	for _, o := range options {
+		names[o.Value] = o.Label
+	}
+	cleaned := questionnaireNonEmpty(values)
+	if len(cleaned) == 0 {
+		return "–"
+	}
+	out := make([]string, len(cleaned))
+	for i, v := range cleaned {
+		if lbl, ok := names[v]; ok {
+			out[i] = lbl
+		} else {
+			out[i] = v
+		}
+	}
+	return strings.Join(out, ", ")
+}
+
+func questionnaireBasicRoles(ctx context.Context) []ui.QuestionnaireOption {
+	return []ui.QuestionnaireOption{
+		{Label: "Design", Value: "design", Description: "Screens, flows and drawings"},
+		{Label: "Engineering", Value: "engineering", Description: "Code and the systems it runs on"},
+		{Label: "Support", Value: "support", Description: "Answers for customers"},
+	}
+}
+
+func questionnaireBasicTools(ctx context.Context) []ui.QuestionnaireOption {
+	return []ui.QuestionnaireOption{
+		{Label: "Spreadsheets", Value: "spreadsheets"},
+		{Label: "Chat", Value: "chat"},
+		{Label: "Calendar", Value: "calendar"},
+	}
+}

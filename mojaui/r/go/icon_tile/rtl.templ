@@ -1,0 +1,12 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ iconTileRTL() {
+	<div id="example" dir="rtl" class="flex items-center gap-3 p-6 text-sm">
+		@ui.IconTile(ui.IconTileProps{Variant: "frame"}) {
+			@ui.Icon(ui.IconProps{Name: "users"})
+		}
+		<span class="font-medium">Team</span>
+	</div>
+}

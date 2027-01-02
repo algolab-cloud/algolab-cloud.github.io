@@ -1,0 +1,80 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openImageCropperDialog() Example {
+	return &imageCropperDialog{
+		photo: "/images/photo.webp",
+		crop: ui.ImageCrop{
+			X: 640, Y: 240, Width: 420, Height: 420,
+			SourceWidth: 1600, SourceHeight: 1067,
+		},
+	}
+}
+
+type imageCropperDialog struct {
+	crop  ui.ImageCrop
+	photo string
+	open  bool
+}
+
+func (d *imageCropperDialog) handle(e *Event) {
+	switch e.Name {
+	case "open":
+		d.open = e.get("open") == "true"
+	case "save":
+		if crop, ok := ui.ImageCropperRead(e.get("crop")); ok {
+			d.crop = crop
+			d.open = false
+		}
+	}
+}
+
+func (d *imageCropperDialog) view() templ.Component { return imageCropperDialogView(d) }
+
+templ imageCropperDialogView(d *imageCropperDialog) {
+	<div id="example" class="flex items-center gap-4">
+		@ui.CroppedImage(ui.CroppedImageProps{
+			Src:   d.photo,
+			Crop:  &d.crop,
+			Alt:   "Your photo",
+			Class: "size-20 rounded-full",
+		})
+		@ui.Dialog(ui.DialogProps{
+			ID:           "example-dialog",
+			Open:         d.open,
+			OnOpenChange: moja.Post("open"),
+		}) {
+			@ui.DialogTrigger(ui.DialogTriggerProps{For: "example-dialog", Variant: "outline"}) {
+				Edit photo
+			}
+			@ui.DialogContent(ui.DialogContentProps{For: "example-dialog", Class: "sm:max-w-lg"}) {
+				<form id="example-form" { moja.On("submit", moja.Post("save"))... } class="grid gap-4">
+					@ui.DialogHeader(ui.PartProps{}) {
+						@ui.DialogTitle(ui.DialogPartProps{For: "example-dialog"}) {
+							Edit photo
+						}
+					}
+					@ui.ImageCropper(ui.ImageCropperProps{
+						Control: ui.Control{ID: "example-crop", Name: "crop"},
+						Crop:    &d.crop,
+						Label:   "Your photo",
+						Src:     d.photo,
+						Aspect:  "1:1",
+						Shape:   "circle",
+					})
+					@ui.DialogFooter(ui.PartProps{}) {
+						@ui.Button(ui.ButtonProps{Type: "submit"}) {
+							Save
+						}
+					}
+				</form>
+			}
+		}
+	</div>
+}

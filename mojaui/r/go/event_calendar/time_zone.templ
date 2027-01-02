@@ -1,0 +1,109 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"context"
+	"time"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openEventCalendarTimeZone() Example {
+	return &eventCalendarTimeZone{date: ecDay(2027, 3, 10), shown: "week", zone: "Africa/Nairobi"}
+}
+
+func ecDay(y int, m time.Month, d int) time.Time {
+	return time.Date(y, m, d, 0, 0, 0, 0, time.UTC)
+}
+
+type eventCalendarTimeZone struct {
+	events []ui.EventCalendarEvent
+	date   time.Time
+	shown  string
+	zone   string
+}
+
+func (z *eventCalendarTimeZone) handle(e *Event) {
+	if z.events == nil {
+		z.events = ecTimeZoneEvents(e.ctx)
+	}
+	switch e.Name {
+	case "show":
+		z.date = ecParseDateOr(e.get("date"), z.date)
+		if v := e.get("view"); v != "" {
+			z.shown = v
+		}
+	case "zone":
+		if zone := e.get("zone"); zone == "Africa/Lagos" || zone == "Africa/Nairobi" || zone == "Asia/Kolkata" {
+			z.zone = zone
+		}
+	case "move":
+		z.events = ui.EventCalendarMove(z.events, e.Form, false)
+	}
+}
+
+func (z *eventCalendarTimeZone) view() templ.Component { return eventCalendarTimeZoneView(z) }
+
+func ecDT(y int, m time.Month, d, hh, mm int) time.Time {
+	return time.Date(y, m, d, hh, mm, 0, 0, time.UTC)
+}
+
+func ecParseDateOr(s string, fallback time.Time) time.Time {
+	if len(s) >= 10 {
+		if t, err := time.Parse("2006-01-02", s[:10]); err == nil {
+			return t
+		}
+	}
+	return fallback
+}
+
+func ecTimeZoneEvents(ctx context.Context) []ui.EventCalendarEvent {
+	nairobi, _ := time.LoadLocation("Africa/Nairobi")
+	return []ui.EventCalendarEvent{
+		{Value: "call", Label: "Call the bank", Tone: "chart-1", Start: ecDT(2027, 3, 10, 8, 0), End: ecDT(2027, 3, 10, 9, 0), Zoned: true},
+		{
+			Value: "standup", Label: "Morning meeting", Tone: "chart-3",
+			Start: ecDT(2027, 3, 1, 5, 30), End: ecDT(2027, 3, 1, 6, 15), Zoned: true,
+			Repeat: &moja.RepeatRule[ui.EventCalendarEvent]{
+				Every:    "week",
+				Weekdays: []time.Weekday{time.Monday, time.Tuesday, time.Thursday},
+				Location: nairobi,
+			},
+		},
+		{Value: "fair", Label: "Farm fair", Tone: "chart-2", Start: ecDay(2027, 3, 12), End: ecDay(2027, 3, 13), AllDay: true},
+	}
+}
+
+templ eventCalendarTimeZoneView(z *eventCalendarTimeZone) {
+	{{
+		if z.events == nil {
+			z.events = ecTimeZoneEvents(ctx)
+		}
+		places := []ui.SegmentedItem{
+			{Value: "Africa/Lagos", Label: "Lagos", Attrs: moja.Attrs(moja.OnClick(moja.Post("zone")), templ.Attributes{"phx-value-zone": "Africa/Lagos"})},
+			{Value: "Africa/Nairobi", Label: "Nairobi", Attrs: moja.Attrs(moja.OnClick(moja.Post("zone")), templ.Attributes{"phx-value-zone": "Africa/Nairobi"})},
+			{Value: "Asia/Kolkata", Label: "Kolkata", Attrs: moja.Attrs(moja.OnClick(moja.Post("zone")), templ.Attributes{"phx-value-zone": "Asia/Kolkata"})},
+		}
+	}}
+	<div id="example" class="flex w-full flex-col gap-3">
+		@ui.SegmentedTabs(ui.SegmentedTabsProps{
+			Label: "Time zone",
+			Value: z.zone,
+			Items: places,
+		})
+		@ui.EventCalendar(ui.EventCalendarProps{
+			ID:         "diary-time-zone",
+			Label:      "Diary",
+			Events:     z.events,
+			Date:       z.date,
+			View:       z.shown,
+			TimeZone:   z.zone,
+			Now:        ecDT(2027, 3, 10, 7, 20),
+			NowZoned:   true,
+			OnNavigate: moja.Post("show"),
+			OnMove:     moja.Post("move"),
+		})
+	</div>
+}

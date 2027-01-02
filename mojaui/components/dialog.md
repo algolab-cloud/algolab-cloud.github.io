@@ -57,10 +57,72 @@ defmodule MyAppWeb.DialogBasic do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ dialogBasic() {
+	<div id="example">
+		@ui.Dialog(ui.DialogProps{ID: "dialog-basic"}) {
+			@ui.DialogTrigger(ui.DialogTriggerProps{For: "dialog-basic", Variant: "outline"}) {
+				Edit profile
+			}
+			@ui.DialogContent(ui.DialogContentProps{For: "dialog-basic", Class: "sm:max-w-[425px]"}) {
+				@ui.DialogHeader(ui.PartProps{}) {
+					@ui.DialogTitle(ui.DialogPartProps{For: "dialog-basic"}) {
+						Edit profile
+					}
+					@ui.DialogDescription(ui.DialogPartProps{For: "dialog-basic"}) {
+						Make changes to your profile here. Click save when you're done.
+					}
+				}
+				<div class="grid gap-4">
+					<div class="grid gap-3">
+						@ui.Label(ui.LabelProps{For: "dialog-basic-name"}) {
+							Name
+						}
+						@ui.Input(ui.InputProps{
+							Control: ui.Control{ID: "dialog-basic-name", Name: "name"},
+							Attrs:   templ.Attributes{"placeholder": "Your name"},
+						})
+					</div>
+					<div class="grid gap-3">
+						@ui.Label(ui.LabelProps{For: "dialog-basic-username"}) {
+							Username
+						}
+						@ui.Input(ui.InputProps{
+							Control: ui.Control{ID: "dialog-basic-username", Name: "username"},
+							Attrs:   templ.Attributes{"placeholder": "Your username"},
+						})
+					</div>
+				</div>
+				@ui.DialogFooter(ui.PartProps{}) {
+					@ui.DialogClose(ui.DialogPartProps{For: "dialog-basic"}) {
+						@ui.Button(ui.ButtonProps{Variant: "outline"}) {
+							Cancel
+						}
+					}
+					@ui.Button(ui.ButtonProps{Type: "submit"}) {
+						Save changes
+					}
+				}
+			}
+		}
+	</div>
+}
+```
+
 ## Installation
 
 ```bash
 mix moja_ui.add dialog
+```
+
+Go:
+
+```bash
+go get github.com/algolab-cloud/mojaui/go@main
 ```
 
 ## Usage
@@ -231,6 +293,127 @@ defmodule MyAppWeb.DialogForm do
 end
 ```
 
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"context"
+	"fmt"
+	"net/url"
+	"strings"
+	"unicode/utf8"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openDialogForm() Example { return &dialogForm{} }
+
+type dialogForm struct {
+	open        bool
+	name, email string
+	saved       string
+	form        url.Values // of the last check or save
+	count       int
+}
+
+func (d *dialogForm) tick(n int) { d.count = n }
+
+func (d *dialogForm) handle(e *Event) {
+	switch e.Name {
+	case "open-change":
+		d.open = e.get("open") == "true"
+		return
+	case "save":
+		d.name, d.email, d.form = e.get("profile[name]"), e.get("profile[email]"), e.Form
+		if len(d.errors(e.ctx)) == 0 {
+			d.open, d.saved, d.form = false, d.name, nil
+		}
+	case "validate":
+		d.name, d.email, d.form = e.get("profile[name]"), e.get("profile[email]"), e.Form
+	}
+}
+
+func (d *dialogForm) errors(ctx context.Context) map[string][]string {
+	errs := map[string][]string{}
+	name, email := strings.TrimSpace(d.name), strings.TrimSpace(d.email)
+	if moja.Used(d.form, "profile[name]") && utf8.RuneCountInString(name) < 2 {
+		errs["name"] = []string{"Name must be at least 2 characters."}
+	}
+	if moja.Used(d.form, "profile[email]") && email != "" && !strings.Contains(email, "@") {
+		errs["email"] = []string{"Enter a valid email address."}
+	}
+	return errs
+}
+
+templ (d *dialogForm) view() {
+	{{ errs := d.errors(ctx) }}
+	{{ name := ui.FieldProps{ID: "dialog-form-name", Name: "profile[name]", Value: d.name, Label: "Name", Errors: errs["name"]} }}
+	{{ email := ui.FieldProps{ID: "dialog-form-email", Name: "profile[email]", Value: d.email, Label: "Email", Errors: errs["email"]} }}
+	<div id="example" class="flex flex-col items-start gap-3">
+		@ui.Dialog(ui.DialogProps{ID: "dialog-form", Open: d.open, OnOpenChange: moja.Post("open-change")}) {
+			@ui.DialogTrigger(ui.DialogTriggerProps{For: "dialog-form", Variant: "outline"}) {
+				Invite a member
+			}
+			@ui.DialogContent(ui.DialogContentProps{For: "dialog-form"}) {
+				@ui.DialogHeader(ui.PartProps{}) {
+					@ui.DialogTitle(ui.DialogPartProps{For: "dialog-form"}) {
+						Invite a member
+					}
+					@ui.DialogDescription(ui.DialogPartProps{For: "dialog-form"}) {
+						The form is checked as you type.
+					}
+				}
+				<form
+					id="dialog-form-form"
+					class="grid gap-4"
+					{ moja.On("change", moja.Post("validate"))... }
+					{ moja.On("submit", moja.Post("save"))... }
+				>
+					@ui.Field(name) {
+						@ui.Input(ui.InputProps{Control: name.Control(), Attrs: templ.Attributes{"autocomplete": "off"}})
+					}
+					@ui.Field(email) {
+						@ui.Input(ui.InputProps{Control: email.Control(), Type: "email", Attrs: templ.Attributes{"autocomplete": "off"}})
+					}
+					<p id="dialog-form-tick" class="text-xs text-muted-foreground">
+						{ fmt.Sprintf("Server updates: %v", d.count) }
+					</p>
+				</form>
+				@ui.DialogFooter(ui.PartProps{}) {
+					@ui.DialogClose(ui.DialogPartProps{For: "dialog-form"}) {
+						@ui.Button(ui.ButtonProps{Variant: "outline"}) {
+							Cancel
+						}
+					}
+					@ui.Button(ui.ButtonProps{Type: "submit", Attrs: templ.Attributes{"form": "dialog-form-form"}}) {
+						Send invite
+					}
+				}
+			}
+		}
+		<p id="dialog-form-state" class="text-sm text-muted-foreground">
+			@seen(d.open)
+		</p>
+		if d.saved != "" {
+			<p id="dialog-form-saved" class="text-sm">
+				{ fmt.Sprintf("Invited %v.", d.saved) }
+			</p>
+		}
+	</div>
+}
+
+templ seen(open bool) {
+	if open {
+		The server sees the dialog open.
+	} else {
+		The server sees the dialog closed.
+	}
+}
+```
+
 ### Your own close button
 
 The corner button is turned off and a button in the footer closes it.
@@ -277,6 +460,46 @@ defmodule MyAppWeb.DialogCustomClose do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ dialogCustomClose() {
+	<div id="example" class="p-6">
+		@ui.Dialog(ui.DialogProps{ID: "dialog-custom-close"}) {
+			@ui.DialogTrigger(ui.DialogTriggerProps{For: "dialog-custom-close", Variant: "outline"}) {
+				Share link
+			}
+			@ui.DialogContent(ui.DialogContentProps{For: "dialog-custom-close", HideClose: true, Class: "sm:max-w-md"}) {
+				@ui.DialogHeader(ui.PartProps{}) {
+					@ui.DialogTitle(ui.DialogPartProps{For: "dialog-custom-close"}) {
+						Share link
+					}
+					@ui.DialogDescription(ui.DialogPartProps{For: "dialog-custom-close"}) {
+						Anyone with the link can view.
+					}
+				}
+				@ui.Input(ui.InputProps{
+					Control: ui.Control{Value: "https://example.com/r/7Q2K"},
+					Attrs: templ.Attributes{
+						"readonly":   true,
+						"aria-label": "Link",
+					},
+				})
+				@ui.DialogFooter(ui.PartProps{Class: "sm:justify-start"}) {
+					@ui.DialogClose(ui.DialogPartProps{For: "dialog-custom-close"}) {
+						@ui.Button(ui.ButtonProps{Variant: "secondary"}) {
+							Close
+						}
+					}
+				}
+			}
+		}
+	</div>
+}
+```
+
 ### No close button
 
 Without the corner button, Escape and the overlay still close it.
@@ -309,6 +532,32 @@ defmodule MyAppWeb.DialogNoClose do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ dialogNoClose() {
+	<div id="example" class="p-6">
+		@ui.Dialog(ui.DialogProps{ID: "dialog-no-close"}) {
+			@ui.DialogTrigger(ui.DialogTriggerProps{For: "dialog-no-close", Variant: "outline"}) {
+				What changed
+			}
+			@ui.DialogContent(ui.DialogContentProps{For: "dialog-no-close", HideClose: true}) {
+				@ui.DialogHeader(ui.PartProps{}) {
+					@ui.DialogTitle(ui.DialogPartProps{For: "dialog-no-close"}) {
+						What changed
+					}
+					@ui.DialogDescription(ui.DialogPartProps{For: "dialog-no-close"}) {
+						Calls can now be moved to a colleague with one press.
+					}
+				}
+			}
+		}
+	</div>
+}
 ```
 
 ### Sticky footer
@@ -366,6 +615,60 @@ defmodule MyAppWeb.DialogStickyFooter do
 end
 ```
 
+```templ
+package main
+
+import (
+	"fmt"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+templ dialogStickyFooter() {
+	<div id="example" class="p-6">
+		@ui.Dialog(ui.DialogProps{ID: "dialog-sticky-footer"}) {
+			@ui.DialogTrigger(ui.DialogTriggerProps{For: "dialog-sticky-footer", Variant: "outline"}) {
+				Terms of service
+			}
+			@ui.DialogContent(ui.DialogContentProps{For: "dialog-sticky-footer"}) {
+				@ui.DialogHeader(ui.PartProps{}) {
+					@ui.DialogTitle(ui.DialogPartProps{For: "dialog-sticky-footer"}) {
+						Terms of service
+					}
+					@ui.DialogDescription(ui.DialogPartProps{For: "dialog-sticky-footer"}) {
+						Read them before you continue.
+					}
+				}
+				<div
+					class="max-h-60 overflow-y-auto text-sm"
+					tabindex="0"
+					role="region"
+					aria-label="Terms"
+				>
+					for n := 1; n <= 8; n++ {
+						<p class="mb-3">
+							{ fmt.Sprintf("Clause %v. Your data stays yours, and you may export or delete it at any time.", n) }
+						</p>
+					}
+				</div>
+				@ui.DialogFooter(ui.PartProps{}) {
+					@ui.DialogClose(ui.DialogPartProps{For: "dialog-sticky-footer"}) {
+						@ui.Button(ui.ButtonProps{Variant: "outline"}) {
+							Decline
+						}
+					}
+					@ui.DialogClose(ui.DialogPartProps{For: "dialog-sticky-footer", ID: "dialog-sticky-footer-close-2"}) {
+						@ui.Button(ui.ButtonProps{}) {
+							Accept
+						}
+					}
+				}
+			}
+		}
+	</div>
+}
+```
+
 ### Long content
 
 A long body scrolls inside the dialog.
@@ -421,6 +724,58 @@ defmodule MyAppWeb.DialogScroll do
     """
   end
 end
+```
+
+```templ
+package main
+
+import (
+	"fmt"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+templ dialogScroll() {
+	<div id="example">
+		@ui.Dialog(ui.DialogProps{ID: "dialog-scroll"}) {
+			@ui.DialogTrigger(ui.DialogTriggerProps{For: "dialog-scroll", Variant: "outline"}) {
+				Read the terms
+			}
+			@ui.DialogContent(ui.DialogContentProps{For: "dialog-scroll"}) {
+				@ui.DialogHeader(ui.PartProps{}) {
+					@ui.DialogTitle(ui.DialogPartProps{For: "dialog-scroll"}) {
+						Terms of use
+					}
+					@ui.DialogDescription(ui.DialogPartProps{For: "dialog-scroll"}) {
+						The text scrolls; the title and the buttons stay.
+					}
+				}
+				<div id="dialog-scroll-body" tabindex="0" class="-mx-6 max-h-[50vh] overflow-y-auto px-6">
+					for n := range 12 {
+						<section class="mb-4">
+							<h3 class="mb-1 text-sm font-medium">{ fmt.Sprintf("Section %v", n+1) }</h3>
+							<p class="text-sm leading-relaxed text-muted-foreground">
+								Keep your account details correct and up to date. Tell us at once if someone else uses your account. We keep a record of changes so that you can see who did what and when.
+							</p>
+						</section>
+					}
+				</div>
+				@ui.DialogFooter(ui.PartProps{}) {
+					@ui.DialogClose(ui.DialogPartProps{For: "dialog-scroll"}) {
+						@ui.Button(ui.ButtonProps{Variant: "outline"}) {
+							Decline
+						}
+					}
+					@ui.DialogClose(ui.DialogPartProps{For: "dialog-scroll", ID: "dialog-scroll-accept"}) {
+						@ui.Button(ui.ButtonProps{}) {
+							Accept
+						}
+					}
+				}
+			}
+		}
+	</div>
+}
 ```
 
 ### Opened by the server
@@ -506,6 +861,92 @@ defmodule MyAppWeb.DialogServerOpen do
 end
 ```
 
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"fmt"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openDialogServerOpen() Example { return &dialogServer{} }
+
+type dialogServer struct {
+	open          bool
+	closes, count int
+}
+
+func (d *dialogServer) tick(n int) { d.count = n }
+
+func (d *dialogServer) handle(e *Event) {
+	switch e.Name {
+	case "server-open":
+		d.open = true
+	case "server-close":
+		d.open = false
+	case "open-change":
+		d.open = e.get("open") == "true"
+		if !d.open {
+			d.closes++
+		}
+	}
+}
+
+templ (d *dialogServer) view() {
+	<div id="example" class="flex flex-col items-start gap-3">
+		<div class="flex flex-wrap gap-2">
+			@ui.Button(ui.ButtonProps{ID: "dialog-server-open", Variant: "outline", Attrs: moja.OnClick(moja.Post("server-open"))}) {
+				Open from the server
+			}
+			@ui.Button(ui.ButtonProps{ID: "dialog-server-open-client", Variant: "ghost", Attrs: moja.OnClick(moja.Open("dialog-server"))}) {
+				Open in the browser
+			}
+		</div>
+		@ui.Dialog(ui.DialogProps{ID: "dialog-server", Open: d.open, OnOpenChange: moja.Post("open-change")}) {
+			@ui.DialogTrigger(ui.DialogTriggerProps{For: "dialog-server", Variant: "outline"}) {
+				Open
+			}
+			@ui.DialogContent(ui.DialogContentProps{For: "dialog-server"}) {
+				@ui.DialogHeader(ui.PartProps{}) {
+					@ui.DialogTitle(ui.DialogPartProps{For: "dialog-server"}) {
+						Opened by the server
+					}
+					@ui.DialogDescription(ui.DialogPartProps{For: "dialog-server"}) {
+						{ fmt.Sprintf("Server updates: %v", d.count) }
+					}
+				}
+				@ui.DialogFooter(ui.PartProps{}) {
+					@ui.Button(ui.ButtonProps{ID: "dialog-server-close", Variant: "outline", Attrs: moja.OnClick(moja.Post("server-close"))}) {
+						Close from the server
+					}
+					@ui.Button(ui.ButtonProps{ID: "dialog-server-close-client", Attrs: moja.OnClick(moja.Close("dialog-server"))}) {
+						Close in the browser
+					}
+				}
+			}
+		}
+		<p id="dialog-server-state" class="text-sm text-muted-foreground">
+			@seen(d.open)
+		</p>
+		<p id="dialog-server-closes" class="text-sm text-muted-foreground">
+			{ fmt.Sprintf("Closed by the person: %v", d.closes) }
+		</p>
+	</div>
+}
+
+templ seen(open bool) {
+	if open {
+		The server sees the dialog open.
+	} else {
+		The server sees the dialog closed.
+	}
+}
+```
+
 ### Rows streamed in
 
 A stream inside keeps updating while the dialog is open.
@@ -571,6 +1012,68 @@ defmodule MyAppWeb.DialogStream do
 end
 ```
 
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"fmt"
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openDialogStream() Example { return &dialogStream{} }
+
+// A new row comes with each tick. The answer names only that one: the others
+// stay on the page (phx-update="stream").
+type dialogStream struct{ count int }
+
+func (d *dialogStream) tick(n int) { d.count = n }
+
+templ (d *dialogStream) view() {
+	<div id="example">
+		@ui.Dialog(ui.DialogProps{ID: "dialog-stream"}) {
+			@ui.DialogTrigger(ui.DialogTriggerProps{For: "dialog-stream", Variant: "outline"}) {
+				Show activity
+			}
+			@ui.DialogContent(ui.DialogContentProps{For: "dialog-stream"}) {
+				@ui.DialogHeader(ui.PartProps{}) {
+					@ui.DialogTitle(ui.DialogPartProps{For: "dialog-stream"}) {
+						Activity
+					}
+					@ui.DialogDescription(ui.DialogPartProps{For: "dialog-stream"}) {
+						New rows arrive from the server while the dialog is open.
+					}
+				}
+				<ul
+					id="dialog-stream-rows"
+					tabindex="0"
+					aria-labelledby="dialog-stream-title"
+					{ moja.Stream(moja.StreamOptions{Limit: 20})... }
+					class="grid max-h-60 gap-1 overflow-y-auto text-sm"
+				>
+					if d.count > 0 {
+						<li
+							id={ "rows-" + strconv.Itoa(d.count) }
+							{ moja.StreamAt(0)... }
+							class="rounded-md border px-3 py-2"
+						>
+							{ fmt.Sprintf("Update %v", d.count) }
+						</li>
+					}
+				</ul>
+				<p id="dialog-stream-count" class="text-xs text-muted-foreground">
+					{ fmt.Sprintf("Server updates: %v", d.count) }
+				</p>
+			}
+		}
+	</div>
+}
+```
+
 ### Right to left
 
 The title starts on the right and the close button moves to the left.
@@ -612,6 +1115,48 @@ defmodule MyAppWeb.DialogRtl do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ dialogRTL() {
+	<div id="example" dir="rtl" class="p-6">
+		@ui.Dialog(ui.DialogProps{ID: "dialog-rtl"}) {
+			@ui.DialogTrigger(ui.DialogTriggerProps{For: "dialog-rtl", Variant: "outline"}) {
+				Rename
+			}
+			@ui.DialogContent(ui.DialogContentProps{For: "dialog-rtl", Attrs: templ.Attributes{"dir": "rtl"}}) {
+				@ui.DialogHeader(ui.PartProps{}) {
+					@ui.DialogTitle(ui.DialogPartProps{For: "dialog-rtl"}) {
+						Rename the file
+					}
+					@ui.DialogDescription(ui.DialogPartProps{For: "dialog-rtl"}) {
+						The link stays the same.
+					}
+				}
+				@ui.Input(ui.InputProps{
+					Control: ui.Control{Name: "name", Value: "report.pdf"},
+					Attrs:   templ.Attributes{"aria-label": "File name"},
+				})
+				@ui.DialogFooter(ui.PartProps{}) {
+					@ui.DialogClose(ui.DialogPartProps{For: "dialog-rtl"}) {
+						@ui.Button(ui.ButtonProps{Variant: "outline"}) {
+							Cancel
+						}
+					}
+					@ui.DialogClose(ui.DialogPartProps{For: "dialog-rtl", ID: "dialog-rtl-close-2"}) {
+						@ui.Button(ui.ButtonProps{}) {
+							Save
+						}
+					}
+				}
+			}
+		}
+	</div>
+}
 ```
 
 ## About
@@ -769,6 +1314,106 @@ content's `aria-labelledby` at it, which gives the dialog its name.
 | Slot | Attributes | Description |
 | --- | --- | --- |
 | `inner_block` (Required) |  |  |
+
+## API Reference (Go)
+
+### `ui.Dialog`
+
+`Dialog(p DialogProps)`
+
+Dialog is a window over the page for a focused task, such as a short form.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `ID` | `string` | The id of the element. |
+| `Open` | `bool` | Open is whether the dialog is open when the page shows it. |
+| `OnOpenChange` | `moja.JS` | OnOpenChange is sent when the person opens or closes it, with the parameters id and open ("true" or "false"). |
+| `Class` | `string` | Merged onto the wrapper, which is `display: contents`. |
+| `Attrs` | `templ.Attributes` | More attributes of the element, such as `hx-get`. |
+
+### `ui.DialogTrigger`
+
+`DialogTrigger(p DialogTriggerProps)`
+
+DialogTrigger is the button that opens the dialog.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `For` | `string` | The `id` of the `dialog` this part belongs to. |
+| `Variant` | `string` |  |
+| `Size` | `string` |  |
+| `Label` | `string` | Label is the accessible name. An icon size needs one. |
+| `Class` | `string` | Merged onto the button. |
+| `Attrs` | `templ.Attributes` | More attributes of the element, such as `hx-get`. |
+
+### `ui.DialogClose`
+
+`DialogClose(p DialogPartProps)`
+
+DialogClose wraps one button, which closes the dialog.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `For` | `string` | The `id` of the `dialog` this part belongs to. |
+| `ID` | `string` | ID replaces the id made from For. A second DialogClose needs one. |
+| `Class` | `string` | More classes. They win over its own. |
+| `Attrs` | `templ.Attributes` | More attributes of the element, such as `hx-get`. |
+
+### `ui.DialogContent`
+
+`DialogContent(p DialogContentProps)`
+
+DialogContent is the window. It needs a DialogTitle inside, which names it.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `For` | `string` | The `id` of the `dialog` this part belongs to. |
+| `HideClose` | `bool` | HideClose leaves out the close button in the corner. |
+| `CloseLabel` | `string` | CloseLabel is its name for assistive technology, "Close" by default. |
+| `Class` | `string` | More classes. They win over its own. |
+| `Attrs` | `templ.Attributes` | More attributes of the element, such as `hx-get`. |
+
+### `ui.DialogHeader`
+
+`DialogHeader(p PartProps)`
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `Class` | `string` | More classes. They win over its own. |
+| `Attrs` | `templ.Attributes` | More attributes of the element, such as `hx-get`. |
+
+### `ui.DialogFooter`
+
+`DialogFooter(p PartProps)`
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `Class` | `string` | More classes. They win over its own. |
+| `Attrs` | `templ.Attributes` | More attributes of the element, such as `hx-get`. |
+
+### `ui.DialogTitle`
+
+`DialogTitle(p DialogPartProps)`
+
+DialogTitle names the dialog.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `For` | `string` | The `id` of the `dialog` this part belongs to. |
+| `ID` | `string` | ID replaces the id made from For. A second DialogClose needs one. |
+| `Class` | `string` | More classes. They win over its own. |
+| `Attrs` | `templ.Attributes` | More attributes of the element, such as `hx-get`. |
+
+### `ui.DialogDescription`
+
+`DialogDescription(p DialogPartProps)`
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `For` | `string` | The `id` of the `dialog` this part belongs to. |
+| `ID` | `string` | ID replaces the id made from For. A second DialogClose needs one. |
+| `Class` | `string` | More classes. They win over its own. |
+| `Attrs` | `templ.Attributes` | More attributes of the element, such as `hx-get`. |
 
 ## Keyboard
 

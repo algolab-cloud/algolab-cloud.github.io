@@ -1,0 +1,65 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openBubbleReactions() Example { return &bubbleReactions{} }
+
+type bubbleReactions struct {
+	liked bool
+}
+
+func (b *bubbleReactions) handle(e *Event) {
+	if e.Name == "like" {
+		b.liked = !b.liked
+	}
+}
+
+templ (b *bubbleReactions) view() {
+	<div id="example" class="flex w-full max-w-lg flex-col gap-8 p-6">
+		@ui.Bubble(ui.BubbleProps{Variant: "muted"}) {
+			@ui.BubbleContent(ui.BubbleContentProps{}) {
+				The draft is ready for review.
+			}
+			@ui.BubbleReactions(ui.BubbleReactionsProps{}) {
+				👍 ❤️ 🎉
+			}
+		}
+		@ui.Bubble(ui.BubbleProps{Variant: "muted"}) {
+			@ui.BubbleContent(ui.BubbleContentProps{}) {
+				Can we move the call to Thursday?
+			}
+			@ui.BubbleReactions(ui.BubbleReactionsProps{Side: "top", Align: "start"}) {
+				<button
+					type="button"
+					{ moja.OnClick(moja.Post("like"))... }
+					aria-label="Thumbs up"
+					aria-pressed?={ b.liked }
+					class="rounded-sm px-1.5 py-0.5 text-sm transition-colors hover:bg-accent data-[on=true]:bg-accent"
+					data-on?={ b.liked }
+				>
+					👍
+				</button>
+				<button
+					type="button"
+					aria-label="Thumbs down"
+					class="rounded-sm px-1.5 py-0.5 text-sm transition-colors hover:bg-accent"
+				>
+					👎
+				</button>
+			}
+		}
+		@ui.Bubble(ui.BubbleProps{Variant: "muted", Align: "end"}) {
+			@ui.BubbleContent(ui.BubbleContentProps{}) {
+				Either day works for me.
+			}
+			@ui.BubbleReactions(ui.BubbleReactionsProps{}) {
+				✅
+			}
+		}
+	</div>
+}

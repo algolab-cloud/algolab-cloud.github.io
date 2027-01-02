@@ -94,10 +94,106 @@ defmodule MyAppWeb.ToolbarBasic do
 end
 ```
 
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openToolbarBasic() Example { return &toolbarBasic{rangeVal: "7"} }
+
+type toolbarBasic struct {
+	q        string
+	status   string
+	rangeVal string
+}
+
+func (t *toolbarBasic) handle(e *Event) {
+	switch e.Name {
+	case "filter":
+		t.q = e.get("filters[q]")
+		t.status = e.get("filters[status]")
+	case "clear":
+		t.q = ""
+		t.status = ""
+	case "range":
+		t.rangeVal = e.get("value")
+	}
+}
+
+func (t *toolbarBasic) view() templ.Component { return toolbarBasicView(t) }
+
+templ toolbarBasicView(t *toolbarBasic) {
+	{{
+		statuses := []ui.SelectOption{
+			{Label: "Paid", Value: "paid"},
+			{Label: "Overdue", Value: "overdue"},
+		}
+		ranges := []ui.SegmentedItem{
+			{Value: "7", Label: "7D"},
+			{Value: "30", Label: "30D"},
+		}
+	}}
+	<div id="example" class="p-6">
+		@ui.Toolbar(ui.ToolbarProps{
+			ID:       "basic-toolbar",
+			OnChange: moja.Post("filter"),
+			Active:   t.q != "" || t.status != "",
+			OnClear:  moja.Post("clear"),
+			Range:    toolbarRange(ranges, t.rangeVal, moja.Post("range")),
+			Actions:  toolbarExportAction(),
+		}) {
+			@ui.ToolbarSearch(ui.ToolbarSearchProps{
+				ID:          "basic-q",
+				Name:        "filters[q]",
+				Value:       t.q,
+				Label:       "Search invoices",
+				Placeholder: "Search invoices",
+				OnClear:     moja.Post("clear"),
+				Attrs:       templ.Attributes{"phx-debounce": "100"},
+			})
+			<div class="w-44">
+				@ui.Select(ui.SelectProps{
+					Control:     ui.Control{ID: "basic-status", Name: "filters[status]", Value: t.status},
+					Label:       "Status",
+					Placeholder: "All statuses",
+					Options:     statuses,
+				})
+			</div>
+		}
+	</div>
+}
+
+templ toolbarRange(items []ui.SegmentedItem, value string, onChange moja.JS) {
+	@ui.RangeButtons(ui.RangeButtonsProps{
+		Label:    "Range",
+		Items:    items,
+		Value:    value,
+		OnChange: onChange,
+	})
+}
+
+templ toolbarExportAction() {
+	@ui.Button(ui.ButtonProps{Variant: "outline", Type: "button"}) {
+		Export
+	}
+}
+```
+
 ## Usakinishaji
 
 ```bash
 mix moja_ui.add toolbar
+```
+
+Go:
+
+```bash
+go get github.com/algolab-cloud/mojaui/go@main
 ```
 
 ## Matumizi
@@ -192,6 +288,67 @@ defmodule MyAppWeb.ToolbarSearch do
 end
 ```
 
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"strings"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openToolbarSearch() Example { return &toolbarSearch{} }
+
+type toolbarSearch struct {
+	q string
+}
+
+func (t *toolbarSearch) handle(e *Event) {
+	switch e.Name {
+	case "filter":
+		t.q = e.get("f[q]")
+	case "clear":
+		t.q = ""
+	}
+}
+
+func (t *toolbarSearch) view() templ.Component { return toolbarSearchView(t) }
+
+var toolbarTowns = []string{"Arusha", "Dodoma", "Mbeya", "Morogoro", "Mwanza", "Tanga"}
+
+templ toolbarSearchView(t *toolbarSearch) {
+	<div id="example" class="grid w-full max-w-md gap-3">
+		@ui.Toolbar(ui.ToolbarProps{
+			ID:       "example-bar",
+			OnChange: moja.Post("filter"),
+			Active:   t.q != "",
+			OnClear:  moja.Post("clear"),
+		}) {
+			@ui.ToolbarSearch(ui.ToolbarSearchProps{
+				ID:          "example-q",
+				Name:        "f[q]",
+				Value:       t.q,
+				Label:       "Search towns",
+				Placeholder: "Search towns",
+				OnClear:     moja.Post("clear"),
+			})
+		}
+		<div role="status">
+			<ul class="grid gap-1 text-sm">
+				for _, town := range toolbarTowns {
+					if strings.Contains(strings.ToLower(town), strings.ToLower(t.q)) {
+						<li>{ town }</li>
+					}
+				}
+			</ul>
+		</div>
+	</div>
+}
+```
+
 ### Vichujio zaidi kwenye dirisha
 
 Vichujio vya ziada vilivyokunjwa ndani ya kitufe cha Zaidi chenye hesabu yake.
@@ -274,6 +431,106 @@ defmodule MyAppWeb.ToolbarMore do
 end
 ```
 
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openToolbarMore() Example { return &toolbarMore{} }
+
+type toolbarMore struct {
+	q     string
+	owner string
+	city  string
+}
+
+func (t *toolbarMore) handle(e *Event) {
+	switch e.Name {
+	case "filter":
+		t.q = e.get("filters[q]")
+		t.owner = e.get("filters[owner]")
+		t.city = e.get("filters[city]")
+	case "clear":
+		t.q = ""
+		t.owner = ""
+		t.city = ""
+	}
+}
+
+func (t *toolbarMore) view() templ.Component { return toolbarMoreView(t) }
+
+templ toolbarRange(items []ui.SegmentedItem, value string, onChange moja.JS) {
+	@ui.RangeButtons(ui.RangeButtonsProps{
+		Label:    "Range",
+		Items:    items,
+		Value:    value,
+		OnChange: onChange,
+	})
+}
+
+templ toolbarExportAction() {
+	@ui.Button(ui.ButtonProps{Variant: "outline", Type: "button"}) {
+		Export
+	}
+}
+
+templ toolbarMoreView(t *toolbarMore) {
+	{{
+		moreCount := 0
+		if t.owner != "" {
+			moreCount++
+		}
+		if t.city != "" {
+			moreCount++
+		}
+		ranges := []ui.SegmentedItem{
+			{Value: "7", Label: "7D"},
+			{Value: "30", Label: "30D"},
+		}
+	}}
+	<div id="example" class="p-6">
+		@ui.Toolbar(ui.ToolbarProps{
+			ID:        "more-toolbar",
+			OnChange:  moja.Post("filter"),
+			MoreCount: moreCount,
+			Active:    moreCount > 0 || t.q != "",
+			OnClear:   moja.Post("clear"),
+			Range:     toolbarRange(ranges, "7", moja.JS{}),
+			Actions:   toolbarExportAction(),
+			More:      toolbarMoreFields(t.owner, t.city),
+		}) {
+			@ui.ToolbarSearch(ui.ToolbarSearchProps{
+				ID:          "more-q",
+				Name:        "filters[q]",
+				Value:       t.q,
+				Label:       "Search accounts",
+				Placeholder: "Search accounts",
+			})
+		}
+	</div>
+}
+
+templ toolbarMoreFields(owner, city string) {
+	<div class="grid gap-2">
+		@ui.Label(ui.LabelProps{For: "more-owner"}) {
+			Owner
+		}
+		@ui.Input(ui.InputProps{Control: ui.Control{ID: "more-owner", Name: "filters[owner]", Value: owner}})
+	</div>
+	<div class="grid gap-2">
+		@ui.Label(ui.LabelProps{For: "more-city"}) {
+			City
+		}
+		@ui.Input(ui.InputProps{Control: ui.Control{ID: "more-city", Name: "filters[city]", Value: city}})
+	</div>
+}
+```
+
 ## Kuhusu
 
 Maandishi ya HTML tu. Dirisha la "vichujio zaidi" ni `dialog`, kwa hiyo ukurasa unaolitumia unahitaji `import "moja_ui/dialog"`.
@@ -326,6 +583,47 @@ Safu haionyeshi majina ya sehemu; kila kidhibiti kina jina kwa teknolojia saidiz
 | `target` | `any` | `nil` | `phx-target` ya `on_clear`. |
 | `class` | `any` | `nil` | madarasa ya ziada, kwenye kifungashio. |
 | `rest` | `global` | `—` | sifa nyingine: `phx-debounce`, `phx-throttle`, `autocomplete`. |
+
+## Marejeo ya API (Go)
+
+### `ui.Toolbar`
+
+`Toolbar(p ToolbarProps)`
+
+Toolbar renders the filter form and its optional dialog, range, clear button and actions.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `ID` | `string` | kitambulisho cha fomu. Sehemu zake huchukua vitambulisho kutoka hapa. |
+| `Active` | `bool` | kama kichujio chochote kimewekwa. Kitufe cha kufuta kinaonekana hapo tu. |
+| `MoreCount` | `int` | MoreCount is the number of active filters inside More. |
+| `OnChange` | `moja.JS` | OnChange is sent when any filter changes; also used for submit unless OnSubmit is set. |
+| `OnSubmit` | `moja.JS` | OnSubmit overrides the submit event. |
+| `OnClear` | `moja.JS` | OnClear is sent by the "Clear filters" button. |
+| `ClearLabel` | `string` | jina la kitufe cha kufuta. Kawaida ni "Futa vichujio". |
+| `Range` | `templ.Component` | kikundi cha vitufe vya kipindi baada ya vichujio. |
+| `Actions` | `templ.Component` | vitufe mwishoni mwa safu. |
+| `More` | `templ.Component` | vichujio visivyotosha kwenye safu, vinafunguka kwenye dirisha. |
+| `Class` | `string` | madarasa ya ziada. |
+| `Attrs` | `templ.Attributes` | Sifa za ziada za elementi, kama `hx-get`. |
+
+### `ui.ToolbarSearch`
+
+`ToolbarSearch(p ToolbarSearchProps)`
+
+ToolbarSearch renders a search input with a leading magnifier and a clear button when Value is non-empty.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `ID` | `string` | kitambulisho cha sehemu. |
+| `Name` | `string` | jina la sehemu. |
+| `Value` | `string` | maandishi ya sasa. |
+| `Label` | `string` | jina kwa teknolojia saidizi. Linahitajika. |
+| `Placeholder` | `string` | maandishi ya kielekezi. |
+| `OnClear` | `moja.JS` | Kinachofanyika hapo, kama `moja.Post("/save")`. |
+| `ClearLabel` | `string` | jina la kitufe cha kufuta. Kawaida ni "Futa utafutaji". |
+| `Class` | `string` | madarasa ya ziada, kwenye kifungashio. |
+| `Attrs` | `templ.Attributes` | Sifa za ziada za elementi, kama `hx-get`. |
 
 ## Kibodi
 

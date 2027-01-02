@@ -1,0 +1,118 @@
+package main
+
+import (
+	"context"
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+templ chartRadarNumbers() {
+	{{
+		skills, _ := chartRadarSkills(ctx)
+		indicators := make([]map[string]any, len(skills))
+		for i, s := range skills {
+			indicators[i] = map[string]any{"name": s + "\n" + strconv.Itoa(chartRadarAssistant[i]), "max": 100}
+		}
+		radar := map[string]any{
+			"indicator": indicators,
+			"radius":    "66%",
+			"axisName":  map[string]any{"color": "var(--foreground)", "lineHeight": 16},
+		}
+	}}
+	@chartRadarSingle("Radar with numbers", "Marks for the assistant, June", radar, chartRadarAssistantDatum(ctx))
+}
+
+func chartRows(labels []string, cols ...[]int) [][]any {
+	rows := make([][]any, len(labels))
+	for i, label := range labels {
+		row := make([]any, 1+len(cols))
+		row[0] = label
+		for j, col := range cols {
+			if i < len(col) {
+				row[1+j] = col[i]
+			}
+		}
+		rows[i] = row
+	}
+	return rows
+}
+
+templ chartCard(title, description, footer string, props ui.ChartProps) {
+	<div id="example" class="w-full max-w-xl p-6">
+		@ui.Card(ui.CardProps{}) {
+			@ui.CardHeader(ui.PartProps{}) {
+				@ui.CardTitle(ui.CardTitleProps{}) {
+					{ title }
+				}
+				@ui.CardDescription(ui.PartProps{}) {
+					{ description }
+				}
+			}
+			@ui.CardContent(ui.PartProps{}) {
+				@ui.Chart(props)
+			}
+			if footer != "" {
+				@ui.CardFooter(ui.PartProps{Class: "text-sm"}) {
+					{ footer }
+				}
+			}
+		}
+	</div>
+}
+
+var (
+	chartRadarAssistant    = []int{86, 78, 90, 70, 65}
+	chartRadarStaff        = []int{70, 60, 75, 85, 55}
+	chartRadarAssistantAlt = []int{86, 78, 92, 60, 65}
+	chartRadarStaffAlt     = []int{74, 88, 55, 93, 80}
+)
+
+func chartRadarSkills(ctx context.Context) ([]string, []map[string]any) {
+	skills := []string{
+		"Greeting",
+		"Accuracy",
+		"Speed",
+		"Tone",
+		"Follow-up",
+	}
+	indicators := make([]map[string]any, len(skills))
+	for i, s := range skills {
+		indicators[i] = map[string]any{"name": s, "max": 100}
+	}
+	return skills, indicators
+}
+
+templ chartRadarSingle(title, desc string, radar map[string]any, datum map[string]any) {
+	{{
+		skills, _ := chartRadarSkills(ctx)
+		opts := map[string]any{
+			"tooltip": map[string]any{"trigger": "item"},
+			"legend":  map[string]any{"show": false},
+			"radar":   radar,
+			"series":  []map[string]any{{"type": "radar", "data": []map[string]any{datum}}},
+		}
+	}}
+	@chartCard(
+		title,
+		desc,
+		"Best at speed, weakest at follow-up.",
+		ui.ChartProps{
+			ID:      "example-chart",
+			Class:   "h-64",
+			Label:   desc,
+			Headers: []string{"Skill", "Assistant"},
+			Rows:    chartRows(skills, chartRadarAssistant),
+			Options: opts,
+		},
+	)
+}
+
+func chartRadarAssistantDatum(ctx context.Context) map[string]any {
+	return map[string]any{
+		"name":      "Assistant",
+		"value":     chartRadarAssistant,
+		"symbol":    "none",
+		"areaStyle": map[string]any{"opacity": 0.35},
+	}
+}

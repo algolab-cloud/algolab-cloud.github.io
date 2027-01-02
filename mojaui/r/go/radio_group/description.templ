@@ -1,0 +1,17 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ radioGroupDescription() {
+	<div id="example" class="w-full max-w-sm">
+		@ui.RadioGroup(ui.RadioGroupProps{
+			Control: ui.Control{ID: "example-delivery", Name: "delivery", Value: "standard"},
+			Attrs:   templ.Attributes{"aria-label": "Delivery"},
+			Items: []ui.RadioGroupOption{
+				{Value: "standard", Label: "Standard", Description: "Two to three days."},
+				{Value: "same_day", Label: "Same day", Description: "Order before 11:00."},
+				{Value: "pickup", Label: "Collect from the shop", Description: "Ready in one hour."},
+			},
+		})
+	</div>
+}

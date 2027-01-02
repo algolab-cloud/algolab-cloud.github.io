@@ -1,0 +1,165 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"context"
+	"slices"
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openChartReveal() Example { return &chartReveal{reveal: "start"} }
+
+type chartReveal struct {
+	reveal string
+	run    int
+}
+
+func (c *chartReveal) handle(e *Event) {
+	switch e.Name {
+	case "reveal":
+		if r := e.get("reveal"); slices.Contains(chartRevealKinds, r) {
+			c.reveal = r
+			c.run++
+		}
+	case "again":
+		c.run++
+	}
+}
+
+templ (c *chartReveal) view() {
+	{{
+		months := chartMonths(ctx, 6)
+		choices := []ui.SelectOption{
+			{Label: "From the start side", Value: "start"},
+			{Label: "From the end side", Value: "end"},
+			{Label: "From the middle", Value: "center"},
+			{Label: "From both edges", Value: "edges"},
+			{Label: "From below", Value: "up"},
+			{Label: "Like a clock hand", Value: "sweep"},
+		}
+		opts := map[string]any{
+			"tooltip": map[string]any{"trigger": "axis"},
+			"xAxis":   map[string]any{"type": "category", "data": months, "boundaryGap": false, "axisLine": map[string]any{"show": false}},
+			"yAxis":   map[string]any{"type": "value", "splitNumber": 3, "axisLabel": map[string]any{"show": false}},
+			"grid":    map[string]any{"left": 16, "right": 16, "top": 12, "bottom": 32},
+			"legend":  map[string]any{"bottom": 0},
+			"series": []map[string]any{
+				{
+					"name":      "Staff",
+					"type":      "line",
+					"data":      chartStaff6,
+					"smooth":    true,
+					"symbol":    "none",
+					"lineStyle": map[string]any{"width": 2},
+					"areaStyle": map[string]any{},
+				},
+				{
+					"name":      "Assistant",
+					"type":      "line",
+					"data":      chartAssistant6,
+					"smooth":    true,
+					"symbol":    "none",
+					"lineStyle": map[string]any{"width": 2},
+					"areaStyle": map[string]any{},
+				},
+			},
+		}
+	}}
+	<div id="example" class="w-full max-w-xl p-6">
+		@ui.Card(ui.CardProps{}) {
+			@ui.CardHeader(ui.PartProps{}) {
+				@ui.CardTitle(ui.CardTitleProps{}) {
+					Entrance
+				}
+				@ui.CardDescription(ui.PartProps{}) {
+					How the finished drawing comes into view
+				}
+			}
+			@ui.CardContent(ui.PartProps{Class: "flex flex-col gap-4"}) {
+				<form
+					id="example-form"
+					{ moja.On("change", moja.Post("reveal"))... }
+					{ moja.On("submit", moja.Post("again"))... }
+					class="flex items-center gap-2"
+				>
+					@ui.NativeSelect(ui.NativeSelectProps{
+						Control: ui.Control{ID: "example-kind", Name: "reveal", Value: c.reveal},
+						Size:    "sm",
+						Options: choices,
+						Attrs:   templ.Attributes{"aria-label": "Entrance"},
+					})
+					@ui.Button(ui.ButtonProps{ID: "example-again", Type: "submit", Variant: "outline", Size: "sm"}) {
+						Play again
+					}
+				</form>
+				@ui.Chart(ui.ChartProps{
+					ID:      "example-chart-" + strconv.Itoa(c.run),
+					Class:   "h-56",
+					Label:   "Answered calls, by staff and by the assistant",
+					Headers: []string{"Month", "Staff", "Assistant"},
+					Rows:    chartRows(months, chartStaff6, chartAssistant6),
+					Options: opts,
+					Fill:    "gradient",
+					Reveal:  c.reveal,
+				})
+			}
+			@ui.CardFooter(ui.PartProps{Class: "text-sm"}) {
+				No frame of it shows a false number.
+			}
+		}
+	</div>
+}
+
+var (
+	chartAnswered6   = []int{420, 510, 468, 590, 640, 702}
+	chartAnswered8   = []int{420, 510, 468, 590, 640, 702, 731, 690}
+	chartMissed6     = []int{96, 142, 118, 71, 88, 52}
+	chartMissedHigh6 = []int{196, 242, 218, 171, 158, 122}
+	chartStaff6      = []int{290, 345, 258, 350, 335, 354}
+	chartAssistant6  = []int{130, 165, 210, 240, 305, 348}
+	chartPartners6   = []int{84, 72, 96, 118, 104, 131}
+	chartVisitors6   = []int{1240, 1810, 1530, 2260, 2410, 2950}
+	chartBarDayCalls = []int{12, 18, 9, 22, 27}
+)
+
+func chartMonths(ctx context.Context, n int) []string {
+	all := []string{
+		"Jan",
+		"Feb",
+		"Mar",
+		"Apr",
+		"May",
+		"Jun",
+		"Jul",
+		"Aug",
+		"Sep",
+		"Oct",
+		"Nov",
+		"Dec",
+	}
+	if n > len(all) {
+		n = len(all)
+	}
+	return all[:n]
+}
+
+func chartRows(labels []string, cols ...[]int) [][]any {
+	rows := make([][]any, len(labels))
+	for i, label := range labels {
+		row := make([]any, 1+len(cols))
+		row[0] = label
+		for j, col := range cols {
+			if i < len(col) {
+				row[1+j] = col[i]
+			}
+		}
+		rows[i] = row
+	}
+	return rows
+}
+
+var chartRevealKinds = []string{"start", "end", "center", "edges", "up", "sweep"}

@@ -95,10 +95,104 @@ defmodule MyAppWeb.SidebarFloatingBasic do
 end
 ```
 
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"context"
+	"net/url"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openSidebarFloatingBasic() Example { return &sidebarFloatingBasic{page: "overview"} }
+
+type sidebarFloatingBasic struct{ page string }
+
+func (s *sidebarFloatingBasic) params(query url.Values) {
+	if p := query.Get("page"); p != "" {
+		s.page = p
+	} else {
+		s.page = "overview"
+	}
+}
+
+templ (s *sidebarFloatingBasic) view() {
+	<div id="example" class="relative h-160 w-full transform-gpu overflow-hidden rounded-xl border">
+		@ui.SidebarFloating(ui.SidebarFloatingProps{
+			ID:           "example-app",
+			Current:      s.page,
+			Brand:        "Workspace",
+			BrandNote:    "Main branch",
+			User:         sidebarFloatingUser(ctx),
+			Items:        sidebarFloatingItems(ctx),
+			AccountMenu:  sidebarFloatingAccountMenu(),
+			Class:        "h-full min-h-0 [&>main]:overflow-auto",
+			SidebarClass: "absolute h-full",
+		}) {
+			@sidebarFloatingStats()
+			<div aria-hidden="true" class="grid gap-4 md:grid-cols-3">
+				for range 3 {
+					<div class="aspect-video rounded-xl bg-muted/60"></div>
+				}
+			</div>
+			<div aria-hidden="true" class="h-80 rounded-xl bg-muted/60"></div>
+		}
+	</div>
+}
+
+func sidebarFloatingUser(ctx context.Context) *ui.SidebarUser {
+	return &ui.SidebarUser{Name: "Alex Morgan", Email: "alex@example.com"}
+}
+
+func sidebarFloatingItems(ctx context.Context) []ui.SidebarNavItem {
+	return []ui.SidebarNavItem{
+		{ID: "overview", Label: "Overview", Icon: "layout-dashboard", Patch: "?page=overview"},
+		{ID: "orders", Label: "Orders", Icon: "list-checks", Patch: "?page=orders", Count: "3"},
+		{ID: "customers", Label: "Customers", Icon: "users", Patch: "?page=customers"},
+		{ID: "messages", Label: "Messages", Icon: "mail", Patch: "?page=messages", Count: "5"},
+		{ID: "reports", Label: "Reports", Icon: "scroll-text", Patch: "?page=reports"},
+	}
+}
+
+templ sidebarFloatingAccountMenu() {
+	@ui.DropdownMenuItem(ui.DropdownMenuItemProps{Patch: "?page=settings"}) {
+		@ui.Icon(ui.IconProps{Name: "settings"})
+		Settings
+	}
+	@ui.DropdownMenuItem(ui.DropdownMenuItemProps{}) {
+		@ui.Icon(ui.IconProps{Name: "log-out"})
+		Sign out
+	}
+}
+
+templ sidebarFloatingStats() {
+	<p class="text-sm text-muted-foreground">The page goes here.</p>
+	<dl class="max-w-md divide-y text-sm">
+		<div class="flex justify-between gap-4 py-2">
+			<dt class="text-muted-foreground">Open orders</dt>
+			<dd class="font-medium tabular-nums">12</dd>
+		</div>
+		<div class="flex justify-between gap-4 py-2">
+			<dt class="text-muted-foreground">Unread messages</dt>
+			<dd class="font-medium tabular-nums">5</dd>
+		</div>
+	</dl>
+}
+```
+
 ## Installation
 
 ```bash
 mix moja_ui.add sidebar_floating
+```
+
+Go:
+
+```bash
+go get github.com/algolab-cloud/mojaui/go@main
 ```
 
 ## Examples
@@ -197,6 +291,91 @@ defmodule MyAppWeb.SidebarFloatingRail do
 end
 ```
 
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"context"
+	"net/url"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openSidebarFloatingRail() Example { return &sidebarFloatingRail{page: "overview"} }
+
+type sidebarFloatingRail struct{ page string }
+
+func (s *sidebarFloatingRail) params(query url.Values) {
+	if p := query.Get("page"); p != "" {
+		s.page = p
+	} else {
+		s.page = "overview"
+	}
+}
+
+templ (s *sidebarFloatingRail) view() {
+	<div id="example" class="relative h-160 w-full transform-gpu overflow-hidden rounded-xl border">
+		@ui.SidebarFloating(ui.SidebarFloatingProps{
+			ID:           "example-app",
+			Current:      s.page,
+			Brand:        "Workspace",
+			BrandNote:    "Main branch",
+			User:         sidebarFloatingUser(ctx),
+			Items:        sidebarFloatingItems(ctx),
+			Collapsible:  "icon",
+			NoShortcut:   true,
+			NoCookie:     true,
+			AccountMenu:  sidebarFloatingAccountMenu(),
+			Class:        "h-full min-h-0 [&>main]:overflow-auto",
+			SidebarClass: "absolute h-full",
+		}) {
+			@sidebarFloatingStats()
+		}
+	</div>
+}
+
+func sidebarFloatingUser(ctx context.Context) *ui.SidebarUser {
+	return &ui.SidebarUser{Name: "Alex Morgan", Email: "alex@example.com"}
+}
+
+func sidebarFloatingItems(ctx context.Context) []ui.SidebarNavItem {
+	return []ui.SidebarNavItem{
+		{ID: "overview", Label: "Overview", Icon: "layout-dashboard", Patch: "?page=overview"},
+		{ID: "orders", Label: "Orders", Icon: "list-checks", Patch: "?page=orders", Count: "3"},
+		{ID: "customers", Label: "Customers", Icon: "users", Patch: "?page=customers"},
+		{ID: "messages", Label: "Messages", Icon: "mail", Patch: "?page=messages", Count: "5"},
+		{ID: "reports", Label: "Reports", Icon: "scroll-text", Patch: "?page=reports"},
+	}
+}
+
+templ sidebarFloatingAccountMenu() {
+	@ui.DropdownMenuItem(ui.DropdownMenuItemProps{Patch: "?page=settings"}) {
+		@ui.Icon(ui.IconProps{Name: "settings"})
+		Settings
+	}
+	@ui.DropdownMenuItem(ui.DropdownMenuItemProps{}) {
+		@ui.Icon(ui.IconProps{Name: "log-out"})
+		Sign out
+	}
+}
+
+templ sidebarFloatingStats() {
+	<p class="text-sm text-muted-foreground">The page goes here.</p>
+	<dl class="max-w-md divide-y text-sm">
+		<div class="flex justify-between gap-4 py-2">
+			<dt class="text-muted-foreground">Open orders</dt>
+			<dd class="font-medium tabular-nums">12</dd>
+		</div>
+		<div class="flex justify-between gap-4 py-2">
+			<dt class="text-muted-foreground">Unread messages</dt>
+			<dd class="font-medium tabular-nums">5</dd>
+		</div>
+	</dl>
+}
+```
+
 ### Without a name or an account
 
 ```elixir
@@ -257,6 +436,70 @@ defmodule MyAppWeb.SidebarFloatingPlain do
 end
 ```
 
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"context"
+	"net/url"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openSidebarFloatingPlain() Example { return &sidebarFloatingPlain{page: "overview"} }
+
+type sidebarFloatingPlain struct{ page string }
+
+func (s *sidebarFloatingPlain) params(query url.Values) {
+	if p := query.Get("page"); p != "" {
+		s.page = p
+	} else {
+		s.page = "overview"
+	}
+}
+
+templ (s *sidebarFloatingPlain) view() {
+	<div id="example" class="relative h-160 w-full transform-gpu overflow-hidden rounded-xl border">
+		@ui.SidebarFloating(ui.SidebarFloatingProps{
+			ID:           "example-app",
+			Current:      s.page,
+			Items:        sidebarFloatingPlainItems(ctx),
+			NoShortcut:   true,
+			NoCookie:     true,
+			Class:        "h-full min-h-0 [&>main]:overflow-auto",
+			SidebarClass: "absolute h-full",
+		}) {
+			@sidebarFloatingStats()
+		}
+	</div>
+}
+
+func sidebarFloatingPlainItems(ctx context.Context) []ui.SidebarNavItem {
+	return []ui.SidebarNavItem{
+		{ID: "overview", Label: "Overview", Icon: "layout-dashboard", Patch: "?page=overview"},
+		{ID: "calls", Label: "Calls", Icon: "phone", Patch: "?page=calls"},
+		{ID: "team", Label: "Team", Icon: "contact", Patch: "?page=team"},
+		{ID: "settings", Label: "Settings", Icon: "settings", Patch: "?page=settings"},
+	}
+}
+
+templ sidebarFloatingStats() {
+	<p class="text-sm text-muted-foreground">The page goes here.</p>
+	<dl class="max-w-md divide-y text-sm">
+		<div class="flex justify-between gap-4 py-2">
+			<dt class="text-muted-foreground">Open orders</dt>
+			<dd class="font-medium tabular-nums">12</dd>
+		</div>
+		<div class="flex justify-between gap-4 py-2">
+			<dt class="text-muted-foreground">Unread messages</dt>
+			<dd class="font-medium tabular-nums">5</dd>
+		</div>
+	</dl>
+}
+```
+
 ## About
 
 A block. It is `sidebar_simple` with shadcn's floating sidebar. The trigger
@@ -297,6 +540,72 @@ tooltips instead. On a phone it is a sheet.
 | `account_menu` |  | `dropdown_menu_item`s of the account button. |
 | `actions` |  | Buttons at the end of the header. |
 | `inner_block` (Required) |  | The page. |
+
+## API Reference (Go)
+
+### `ui.SidebarFloating`
+
+`SidebarFloating(p SidebarFloatingProps)`
+
+SidebarFloating renders an app page with a floating sidebar panel.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `ID` | `string` | Part ids are derived from it. The sidebar is `<id>-sidebar`. |
+| `Current` | `string` | The `id` of the item of the page being shown. |
+| `Items` | `[]SidebarNavItem` |  |
+| `Collapsible` | `string` | "offcanvas" (default) or "icon". |
+| `Brand` | `string` | The name at the top of the sidebar. |
+| `BrandNote` | `string` | A small line under `brand`. |
+| `BrandIcon` | `string` | The icon beside `brand`. |
+| `User` | `*SidebarUser` |  |
+| `Breadcrumb` | `[]PagePathItem` |  |
+| `Collapsed` | `bool` |  |
+| `OnOpenChange` | `moja.JS` | What is done then, such as `moja.Post("/save")`. |
+| `Cookie` | `string` |  |
+| `NoCookie` | `bool` |  |
+| `Shortcut` | `string` |  |
+| `NoShortcut` | `bool` |  |
+| `Label` | `string` | The navigation's name. Defaults to "Main menu". |
+| `SidebarClass` | `string` | Merged onto the sidebar's container. |
+| `AccountMenu` | `templ.Component` |  |
+| `Actions` | `templ.Component` | Buttons at the end of the header. |
+| `Class` | `string` | Merged into the classes of the whole block. |
+| `Attrs` | `templ.Attributes` | More attributes of the element, such as `hx-get`. |
+
+### `ui.SidebarNavItem`
+
+SidebarNavItem is one item in a sidebar navigation menu.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `ID` | `string` | The id of the element. |
+| `Label` | `string` |  |
+| `Icon` | `string` |  |
+| `Href` | `string` | Where it leads. |
+| `Patch` | `string` |  |
+| `Count` | `string` |  |
+| `Open` | `bool` |  |
+| `Children` | `[]SidebarNavItem` |  |
+
+### `ui.SidebarUser`
+
+SidebarUser is the signed-in person shown in the account menu.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `Name` | `string` |  |
+| `Email` | `string` |  |
+
+### `ui.PagePathItem`
+
+PagePathItem is one level in the header breadcrumb path.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `Label` | `string` |  |
+| `Href` | `string` | Where it leads. |
+| `Patch` | `string` |  |
 
 ## Keyboard
 

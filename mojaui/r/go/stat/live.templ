@@ -1,0 +1,52 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openStatLive() Example { return &statLive{calls: 128} }
+
+type statLive struct{ calls int }
+
+func (s *statLive) handle(e *Event) {
+	if e.Name == "call" {
+		s.calls += 17
+	}
+}
+
+func (s *statLive) view() templ.Component { return statLiveView(s.calls) }
+
+templ statLiveView(calls int) {
+	<div id="example" class="grid w-full max-w-xl gap-4 p-6">
+		@ui.StatBand(ui.StatBandProps{ID: "example-band", Cols: 2}) {
+			@ui.Stat(ui.StatProps{
+				ID:       "example-calls",
+				Animate:  true,
+				Label:    "Calls today",
+				Value:    calls,
+				Delta:    "12%",
+				DeltaDir: "up",
+				Spark:    []any{12, 18, 15, 22, 30, 28, 34},
+			})
+			@ui.Stat(ui.StatProps{
+				ID:      "example-revenue",
+				Animate: true,
+				Label:   "Revenue",
+				Prefix:  "TZS",
+				Value:   calls * 2350,
+				Spark:   []any{30, 28, 34, 31, 40, 44, 52},
+			})
+		}
+		@ui.Button(ui.ButtonProps{
+			Variant: "outline",
+			Size:    "sm",
+			Class:   "justify-self-start",
+			Attrs:   moja.OnClick(moja.Post("call")),
+		}) {
+			Add calls
+		}
+	</div>
+}

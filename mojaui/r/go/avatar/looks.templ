@@ -1,0 +1,73 @@
+package main
+
+import (
+	"fmt"
+	"net/url"
+	"strings"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+templ avatarLooks() {
+	{{
+		people := []struct {
+			name string
+			hue  int
+		}{
+			{"Amina Juma", 215},
+			{"Baraka Mushi", 160},
+			{"Neema Kileo", 25},
+		}
+	}}
+	<div id="example" class="grid justify-items-center gap-6 p-2">
+		<div class="flex items-center gap-6">
+			@ui.Avatar(ui.AvatarProps{Size: "lg", Shape: "square"}) {
+				@ui.AvatarFallback(ui.PartProps{}) {
+					T1
+				}
+			}
+			@ui.Avatar(ui.AvatarProps{Size: "lg", Shape: "square", Status: "online"}) {
+				@ui.AvatarFallback(ui.PartProps{}) {
+					T2
+				}
+			}
+			@ui.Avatar(ui.AvatarProps{Size: "lg", Ring: "primary"}) {
+				@ui.AvatarFallback(ui.PartProps{}) {
+					AJ
+				}
+			}
+			@ui.Avatar(ui.AvatarProps{Size: "lg", Ring: "success"}) {
+				@ui.AvatarFallback(ui.PartProps{}) {
+					BM
+				}
+			}
+		</div>
+		<div class="flex flex-wrap items-center justify-center gap-6">
+			for _, spacing := range []string{"tight", "default", "loose", "none"} {
+				@ui.AvatarGroup(ui.AvatarGroupProps{Spacing: spacing}) {
+					for _, person := range people {
+						@ui.Avatar(ui.AvatarProps{}) {
+							@ui.AvatarImage(ui.AvatarImageProps{Src: avatarPicture(person.hue), Alt: person.name})
+						}
+					}
+				}
+			}
+		</div>
+	</div>
+}
+
+func avatarPicture(hue int) string {
+	svg := fmt.Sprintf(
+		`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">`+
+			`<rect width="64" height="64" fill="hsl(%d 25%% 60%%)"/>`+
+			`<circle cx="32" cy="25" r="11" fill="hsl(%d 30%% 90%%)"/>`+
+			`<path d="M10 64c2-14 12-22 22-22s20 8 22 22z" fill="hsl(%d 30%% 90%%)"/></svg>`,
+		hue, hue, hue,
+	)
+	return drawing(svg)
+}
+
+// drawing is the address of an SVG picture that stands in the address itself.
+func drawing(svg string) string {
+	return "data:image/svg+xml," + strings.ReplaceAll(url.QueryEscape(svg), "+", "%20")
+}

@@ -1,0 +1,21 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ sidebarFilesLoading() {
+	<div id="example" class="relative h-160 w-full transform-gpu overflow-hidden rounded-xl border">
+		@ui.SidebarFiles(ui.SidebarFilesProps{
+			ID:           "example-app",
+			Breadcrumb:   []ui.PagePathItem{{Label: "Opening the project"}},
+			Loading:      true,
+			NoShortcut:   true,
+			NoCookie:     true,
+			Class:        "h-full min-h-0 [&>main]:overflow-auto",
+			SidebarClass: "absolute h-full",
+		}) {
+			<p role="status" class="text-sm text-muted-foreground">
+				One moment, please.
+			</p>
+		}
+	</div>
+}

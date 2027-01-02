@@ -1,0 +1,33 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ cardDeck() {
+	<div id="example" class="flex w-full justify-center p-6 pb-10">
+		<div class="relative w-full max-w-sm">
+			<div aria-hidden="true" class="absolute inset-x-6 -bottom-4 h-12 rounded-xl border bg-card"></div>
+			<div aria-hidden="true" class="absolute inset-x-3 -bottom-2 h-12 rounded-xl border bg-card"></div>
+			@ui.Card(ui.CardProps{Class: "relative"}) {
+				@ui.CardHeader(ui.PartProps{}) {
+					@ui.CardTitle(ui.CardTitleProps{}) {
+						Approve a payment
+					}
+					@ui.CardDescription(ui.PartProps{}) {
+						1 of 3 waiting for you
+					}
+				}
+				@ui.CardContent(ui.PartProps{}) {
+					<p class="text-2xl font-semibold tabular-nums">TZS 350,000</p>
+				}
+				@ui.CardFooter(ui.PartProps{Class: "gap-2"}) {
+					@ui.Button(ui.ButtonProps{}) {
+						Approve
+					}
+					@ui.Button(ui.ButtonProps{Variant: "outline"}) {
+						Later
+					}
+				}
+			}
+		</div>
+	</div>
+}

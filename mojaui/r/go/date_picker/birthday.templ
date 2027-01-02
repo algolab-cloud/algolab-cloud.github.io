@@ -1,0 +1,40 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openDatePickerBirthday() Example { return &datePickerBirthday{} }
+
+type datePickerBirthday struct {
+	value   string
+	changes int
+}
+
+func (d *datePickerBirthday) handle(e *Event) {
+	if e.Name == "changed" {
+		d.value = e.get("born_on")
+		d.changes++
+	}
+}
+
+templ (d *datePickerBirthday) view() {
+	<div id="example" class="flex flex-col items-start gap-4 p-6">
+		<form id="birthday-lists-form" { moja.On("change", moja.Post("changed"))... }>
+			@ui.DatePicker(ui.DatePickerProps{
+				Control: ui.Control{ID: "birthday", Name: "born_on", Value: d.value},
+				Min:     "1925-03-10",
+				Max:     "2008-10-16",
+				Caption: "dropdown",
+				Label:   "Date of birth",
+				Class:   "w-[240px]",
+			})
+		</form>
+		<p id="birthday-changes" class="text-sm text-muted-foreground">{ strconv.Itoa(d.changes) }</p>
+	</div>
+}

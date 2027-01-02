@@ -1,0 +1,30 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ emptyAvatar() {
+	<div id="example" class="w-full max-w-xl p-6">
+		@ui.Empty(ui.EmptyProps{}) {
+			@ui.EmptyHeader(ui.PartProps{}) {
+				@ui.EmptyMedia(ui.EmptyMediaProps{}) {
+					@ui.Avatar(ui.AvatarProps{Size: "lg"}) {
+						@ui.AvatarFallback(ui.PartProps{}) {
+							NK
+						}
+					}
+				}
+				@ui.EmptyTitle(ui.PartProps{}) {
+					Neema is offline
+				}
+				@ui.EmptyDescription(ui.PartProps{}) {
+					Leave a message and they will see it later.
+				}
+			}
+			@ui.EmptyContent(ui.PartProps{}) {
+				@ui.Button(ui.ButtonProps{Size: "sm"}) {
+					Leave a message
+				}
+			}
+		}
+	</div>
+}

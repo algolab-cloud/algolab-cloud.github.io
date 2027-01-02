@@ -1,0 +1,17 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ badgeLink() {
+	<div id="example" class="flex flex-wrap items-center gap-4 p-6">
+		@ui.Badge(ui.BadgeProps{Href: "/components/badge"}) {
+			Navigate
+		}
+		@ui.Badge(ui.BadgeProps{Href: "/docs/installation", Variant: "secondary"}) {
+			Plain link
+		}
+		@ui.Badge(ui.BadgeProps{Href: "/docs/installation", Variant: "outline"}) {
+			Outline link
+		}
+	</div>
+}

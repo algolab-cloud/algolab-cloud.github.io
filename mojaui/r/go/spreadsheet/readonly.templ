@@ -1,0 +1,60 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openSpreadsheetReadonly() Example {
+	return &spreadsheetReadonly{table: moja.NewTableQuery(moja.TableQueryOptions{})}
+}
+
+type spreadsheetReadonly struct {
+	table moja.TableQuery
+}
+
+func (r *spreadsheetReadonly) handle(_ *Event) {}
+
+templ (r *spreadsheetReadonly) view() {
+	{{
+		places := []string{"Main tank", "Roof tank", "Garden"}
+		rows := make([]spreadsheetReading, len(places))
+		for n, p := range places {
+			rows[n] = spreadsheetReading{
+				id:      n,
+				place:   p,
+				morning: 1240 - n*310,
+				noon:    1105 - n*280,
+				evening: 980 - n*265,
+			}
+		}
+	}}
+	<div id="example" class="w-full p-6">
+		@ui.Spreadsheet(ui.SpreadsheetProps[spreadsheetReading]{
+			ID:     "readings",
+			Label:  "Water in litres",
+			Rows:   rows,
+			RowKey: func(x spreadsheetReading) string { return strconv.Itoa(x.id) },
+			Query:  r.table,
+			OnEdit: moja.Post("edit"),
+			Columns: []ui.SpreadsheetCol[spreadsheetReading]{
+				{Label: "Place", Key: "place", Width: 160, Value: func(x spreadsheetReading) any { return x.place }},
+				{Label: "Morning", Key: "morning", Align: "end", Value: func(x spreadsheetReading) any { return x.morning }},
+				{Label: "Noon", Key: "noon", Align: "end", Value: func(x spreadsheetReading) any { return x.noon }},
+				{Label: "Evening", Key: "evening", Align: "end", Value: func(x spreadsheetReading) any { return x.evening }},
+			},
+		})
+	</div>
+}
+
+type spreadsheetReading struct {
+	id      int
+	place   string
+	morning int
+	noon    int
+	evening int
+}

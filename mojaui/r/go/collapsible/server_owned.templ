@@ -1,0 +1,91 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"fmt"
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openCollapsibleServerOwned() Example { return &collapsibleServerOwned{} }
+
+type collapsibleServerOwned struct {
+	count   int
+	open    bool
+	changes int
+}
+
+func (c *collapsibleServerOwned) tick(n int) { c.count = n }
+
+func (c *collapsibleServerOwned) handle(e *Event) {
+	switch e.Name {
+	case "open-change":
+		c.open = e.get("open") == "true"
+		c.changes++
+	case "server-open":
+		c.open = true
+	case "server-close":
+		c.open = false
+	}
+}
+
+templ (c *collapsibleServerOwned) view() {
+	<div id="example" class="flex w-full max-w-sm flex-col items-start gap-3 p-6" data-tick={ strconv.Itoa(c.count) }>
+		<div class="flex flex-wrap gap-2">
+			@ui.Button(ui.ButtonProps{
+				ID:      "collapsible-server-open",
+				Variant: "outline",
+				Size:    "sm",
+				Attrs:   moja.OnClick(moja.Post("server-open")),
+			}) {
+				Open from the server
+			}
+			@ui.Button(ui.ButtonProps{
+				ID:      "collapsible-server-close",
+				Variant: "ghost",
+				Size:    "sm",
+				Attrs:   moja.OnClick(moja.Post("server-close")),
+			}) {
+				Close from the server
+			}
+		</div>
+		<p id="collapsible-server-state" class="text-sm text-muted-foreground">
+			if c.open {
+				The server sees the section open.
+			} else {
+				The server sees the section closed.
+			}
+		</p>
+		<p id="collapsible-server-changes" class="text-sm text-muted-foreground">
+			{ fmt.Sprintf("Changes by the person: %v", c.changes) }
+		</p>
+		@ui.Collapsible(ui.CollapsibleProps{
+			ID:           "collapsible-server",
+			Open:         c.open,
+			OnOpenChange: moja.Post("open-change"),
+			Class:        "flex w-full flex-col gap-2",
+		}) {
+			@ui.CollapsibleTrigger(ui.CollapsibleTriggerProps{
+				For:          "collapsible-server",
+				Open:         c.open,
+				OnOpenChange: moja.Post("open-change"),
+				Label:        "Toggle details",
+				Class:        collapsibleBtn("outline", "icon", "self-start"),
+				Attrs:        templ.Attributes{"id": "collapsible-server-trigger"},
+			}) {
+				@ui.Icon(ui.IconProps{Name: "chevrons-up-down"})
+			}
+			@ui.CollapsibleContent(ui.PartProps{Class: "rounded-md border px-4 py-3 text-sm"}) {
+				{ fmt.Sprintf("Server updates: %v", c.count) }
+			}
+		}
+	</div>
+}
+
+func collapsibleBtn(variant, size, extra string) string {
+	cls, _ := ui.ButtonClasses(variant, size)
+	return cls + " " + extra
+}

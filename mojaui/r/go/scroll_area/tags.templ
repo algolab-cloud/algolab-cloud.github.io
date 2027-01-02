@@ -1,0 +1,24 @@
+package main
+
+import (
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+templ scrollAreaTags() {
+	<div id="example" class="p-6">
+		@ui.ScrollArea(ui.ScrollAreaProps{
+			ID: "scroll-tags", Label: "Release tags", Class: "h-72 w-48 rounded-md border",
+		}) {
+			<div class="p-4">
+				<h2 class="mb-4 text-sm leading-none font-medium">Tags</h2>
+				<ul>
+					for n := 50; n >= 1; n-- {
+						<li class="border-b py-2 text-sm last:border-b-0">{ "v1.2.0-beta." + strconv.Itoa(n) }</li>
+					}
+				</ul>
+			</div>
+		}
+	</div>
+}

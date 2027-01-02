@@ -1,0 +1,19 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ hoverCardRTL() {
+	<div id="example" dir="rtl" lang="ar" class="flex justify-center p-16">
+		@ui.HoverCard(ui.HoverCardProps{ID: "example-card"}) {
+			@ui.HoverCardTrigger(ui.PartProps{}) {
+				@ui.Button(ui.ButtonProps{Variant: "link"}) {
+					مركز المساعدة
+				}
+			}
+			@ui.HoverCardContent(ui.HoverCardContentProps{Class: "w-64"}) {
+				<p class="text-sm font-semibold">مركز المساعدة</p>
+				<p class="text-sm text-muted-foreground">إجابات قصيرة عن الأسئلة الأكثر تكرارًا.</p>
+			}
+		}
+	</div>
+}

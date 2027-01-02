@@ -1,0 +1,83 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openDrawerResponsive() Example {
+	return &drawerResponsive{name: "Neema", email: "neema@example.com"}
+}
+
+type drawerResponsive struct {
+	count       int
+	open        bool
+	name, email string
+}
+
+func (d *drawerResponsive) tick(n int) { d.count = n }
+
+func (d *drawerResponsive) handle(e *Event) {
+	switch e.Name {
+	case "open":
+		d.open = e.get("open") == "true"
+	case "change":
+		d.name, d.email = e.get("name"), e.get("email")
+	case "save":
+		d.name, d.email, d.open = e.get("name"), e.get("email"), false
+	}
+}
+
+templ (d *drawerResponsive) view() {
+	{{ name := ui.FieldProps{ID: "drawer-responsive-name", Name: "name", Value: d.name, Label: "Name"} }}
+	{{ email := ui.FieldProps{ID: "drawer-responsive-email", Name: "email", Value: d.email, Label: "Email"} }}
+	<div id="example" data-tick={ strconv.Itoa(d.count) } class="p-6">
+		@ui.Drawer(ui.DrawerProps{
+			ID:           "drawer-responsive",
+			Desktop:      "dialog",
+			Open:         d.open,
+			OnOpenChange: moja.Post("open"),
+		}) {
+			@ui.DrawerTrigger(ui.DrawerTriggerProps{For: "drawer-responsive", Variant: "outline"}) {
+				Edit profile
+			}
+			@ui.DrawerContent(ui.DrawerContentProps{For: "drawer-responsive", Size: "sm", Class: "max-h-[80vh]"}) {
+				@ui.DrawerHeader(ui.PartProps{}) {
+					@ui.DrawerTitle(ui.DrawerPartProps{For: "drawer-responsive"}) {
+						Edit profile
+					}
+					@ui.DrawerDescription(ui.DrawerPartProps{For: "drawer-responsive"}) {
+						Change your details, then save them.
+					}
+				}
+				<form
+					id="drawer-responsive-form"
+					class="grid gap-4 overflow-y-auto p-4"
+					{ moja.On("change", moja.Post("change"))... }
+					{ moja.On("submit", moja.Post("save"))... }
+				>
+					@ui.Field(name) {
+						@ui.Input(ui.InputProps{Control: name.Control(), Attrs: templ.Attributes{"autocomplete": "off"}})
+					}
+					@ui.Field(email) {
+						@ui.Input(ui.InputProps{Control: email.Control(), Type: "email", Attrs: templ.Attributes{"autocomplete": "off"}})
+					}
+				</form>
+				@ui.DrawerFooter(ui.PartProps{}) {
+					@ui.Button(ui.ButtonProps{Type: "submit", Attrs: templ.Attributes{"form": "drawer-responsive-form"}}) {
+						Save changes
+					}
+					@ui.DrawerClose(ui.DrawerPartProps{For: "drawer-responsive"}) {
+						@ui.Button(ui.ButtonProps{Variant: "outline", Class: "w-full md:order-first md:w-auto"}) {
+							Cancel
+						}
+					}
+				}
+			}
+		}
+	</div>
+}

@@ -1,0 +1,28 @@
+package main
+
+import (
+	"fmt"
+	"strings"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+templ codeBlockHeight() {
+	<div id="example" class="w-full max-w-xl p-6">
+		@ui.CodeBlock(ui.CodeBlockProps{
+			ID:          "code-block-height",
+			Code:        codeBlockHeightCode(),
+			Title:       "routes.ex",
+			LineNumbers: true,
+			MaxLines:    8,
+		})
+	</div>
+}
+
+func codeBlockHeightCode() string {
+	lines := make([]string, 30)
+	for i := range lines {
+		lines[i] = fmt.Sprintf(`get "/pages/%d", PageController, :show`, i+1)
+	}
+	return strings.Join(lines, "\n")
+}

@@ -27,10 +27,41 @@ defmodule MyAppWeb.InputField do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ inputField() {
+	{{
+		shop := ui.FieldProps{
+			ID:          "example-shop",
+			Name:        "shop",
+			Label:       "Shop name",
+			Description: "Customers see this on every receipt.",
+		}
+	}}
+	<div id="example" class="w-full max-w-sm">
+		@ui.Field(shop) {
+			@ui.Input(ui.InputProps{
+				Control: shop.Control(),
+				Attrs:   templ.Attributes{"placeholder": "For example, Corner Supplies"},
+			})
+		}
+	</div>
+}
+```
+
 ## Installation
 
 ```bash
 mix moja_ui.add input
+```
+
+Go:
+
+```bash
+go get github.com/algolab-cloud/mojaui/go@main
 ```
 
 ## Usage
@@ -85,6 +116,40 @@ defmodule MyAppWeb.InputFieldGroup do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ inputFieldGroup() {
+	{{
+		name := ui.FieldProps{ID: "example-name", Name: "name", Label: "Name"}
+		email := ui.FieldProps{
+			ID:          "example-email",
+			Name:        "email",
+			Label:       "Email",
+			Description: "We send the receipt here.",
+		}
+	}}
+	<div id="example" class="grid w-full max-w-sm gap-6">
+		@ui.Field(name) {
+			@ui.Input(ui.InputProps{Control: name.Control(), Attrs: templ.Attributes{"autocomplete": "name"}})
+		}
+		@ui.Field(email) {
+			@ui.Input(ui.InputProps{Control: email.Control(), Type: "email", Attrs: templ.Attributes{"autocomplete": "email"}})
+		}
+		<div class="flex gap-2">
+			@ui.Button(ui.ButtonProps{Type: "button"}) {
+				Save
+			}
+			@ui.Button(ui.ButtonProps{Type: "button", Variant: "outline"}) {
+				Cancel
+			}
+		</div>
+	</div>
+}
+```
+
 ### Input
 
 The default and small heights.
@@ -121,6 +186,40 @@ defmodule MyAppWeb.InputBasic do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ inputBasic() {
+	<div id="example" class="grid w-full max-w-sm gap-6">
+		<div class="grid gap-2">
+			@ui.Label(ui.LabelProps{For: "example-email"}) {
+				Email
+			}
+			@ui.Input(ui.InputProps{
+				Control: ui.Control{ID: "example-email"},
+				Type:    "email",
+				Attrs: templ.Attributes{
+					"autocomplete": "email",
+					"placeholder":  "name@example.com",
+				},
+			})
+		</div>
+		<div class="grid gap-2">
+			@ui.Label(ui.LabelProps{For: "example-small"}) {
+				Small
+			}
+			@ui.Input(ui.InputProps{
+				Control: ui.Control{ID: "example-small"},
+				Size:    "sm",
+				Attrs:   templ.Attributes{"placeholder": "A shorter input, h-8"},
+			})
+		</div>
+	</div>
+}
 ```
 
 ### Input types
@@ -163,6 +262,50 @@ defmodule MyAppWeb.InputTypes do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ inputTypes() {
+	{{
+		types := []struct{ typ, label, placeholder string }{
+			{"text", "Text", "Your name"},
+			{"email", "Email", "name@example.com"},
+			{"password", "Password", "At least 8 characters"},
+			{"number", "Number", "0"},
+			{"search", "Search", "Search…"},
+			{"tel", "Telephone", "+255 700 000 000"},
+			{"url", "Website", "https://"},
+			{"date", "Date", ""},
+			{"time", "Time", ""},
+			{"file", "File", ""},
+		}
+	}}
+	<div id="example" class="grid w-full max-w-2xl gap-6 sm:grid-cols-2">
+		for _, t := range types {
+			<div class="grid gap-2">
+				@ui.Label(ui.LabelProps{For: "example-" + t.typ}) {
+					{ t.label }
+				}
+				if t.placeholder != "" {
+					@ui.Input(ui.InputProps{
+						Control: ui.Control{ID: "example-" + t.typ},
+						Type:    t.typ,
+						Attrs:   templ.Attributes{"placeholder": t.placeholder},
+					})
+				} else {
+					@ui.Input(ui.InputProps{
+						Control: ui.Control{ID: "example-" + t.typ},
+						Type:    t.typ,
+					})
+				}
+			</div>
+		}
+	</div>
+}
+```
+
 ### Disabled
 
 A disabled input cannot be focused or changed.
@@ -200,6 +343,32 @@ defmodule MyAppWeb.InputDisabled do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ inputDisabled() {
+	<div id="example" class="grid w-full max-w-sm gap-6">
+		@ui.Input(ui.InputProps{
+			Control: ui.Control{ID: "example-bare", Disabled: true},
+			Attrs: templ.Attributes{
+				"aria-label":  "Email",
+				"placeholder": "Email",
+			},
+		})
+		<div class="group grid gap-2" data-disabled="true">
+			@ui.Label(ui.LabelProps{For: "example-labelled"}) {
+				Email, dimmed with its input
+			}
+			@ui.Input(ui.InputProps{
+				Control: ui.Control{ID: "example-labelled", Value: "name@example.com", Disabled: true},
+			})
+		</div>
+	</div>
+}
+```
+
 ### Invalid
 
 An error turns the border to the danger colour and is read out with the input.
@@ -235,6 +404,29 @@ defmodule MyAppWeb.InputInvalid do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ inputInvalid() {
+	{{
+		email := ui.FieldProps{
+			ID:     "example-email",
+			Name:   "email",
+			Value:  "name@",
+			Label:  "Email",
+			Errors: []string{"Enter an address like name@example.com."},
+		}
+	}}
+	<div id="example" class="w-full max-w-sm">
+		@ui.Field(email) {
+			@ui.Input(ui.InputProps{Control: email.Control(), Type: "email"})
+		}
+	</div>
+}
+```
+
 ### File
 
 A file input keeps the browser's own picker inside the same box.
@@ -262,6 +454,32 @@ defmodule MyAppWeb.InputFile do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ inputFile() {
+	{{
+		logo := ui.FieldProps{
+			ID:          "example-logo",
+			Name:        "logo",
+			Label:       "Logo",
+			Description: "PNG or SVG, up to 1 MB.",
+		}
+	}}
+	<div id="example" class="w-full max-w-sm">
+		@ui.Field(logo) {
+			@ui.Input(ui.InputProps{
+				Control: logo.Control(),
+				Type:    "file",
+				Attrs:   templ.Attributes{"accept": "image/png,image/svg+xml"},
+			})
+		}
+	</div>
+}
 ```
 
 ### Inline with a button
@@ -292,6 +510,28 @@ defmodule MyAppWeb.InputInline do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ inputInline() {
+	<form id="example" class="flex w-full max-w-sm items-center gap-2" onsubmit="return false">
+		@ui.Input(ui.InputProps{
+			Control: ui.Control{Name: "email"},
+			Type:    "email",
+			Attrs: templ.Attributes{
+				"aria-label":  "Email",
+				"placeholder": "name@example.com",
+			},
+		})
+		@ui.Button(ui.ButtonProps{Type: "submit"}) {
+			Subscribe
+		}
+	</form>
+}
+```
+
 ### Grid
 
 Short fields sit side by side and stack on a phone.
@@ -319,6 +559,27 @@ defmodule MyAppWeb.InputGrid do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ inputGrid() {
+	{{
+		first := ui.FieldProps{ID: "example-first", Name: "first", Label: "First name"}
+		last := ui.FieldProps{ID: "example-last", Name: "last", Label: "Last name"}
+	}}
+	<div id="example" class="grid w-full max-w-md gap-4 sm:grid-cols-2">
+		@ui.Field(first) {
+			@ui.Input(ui.InputProps{Control: first.Control(), Attrs: templ.Attributes{"autocomplete": "given-name"}})
+		}
+		@ui.Field(last) {
+			@ui.Input(ui.InputProps{Control: last.Control(), Attrs: templ.Attributes{"autocomplete": "family-name"}})
+		}
+	</div>
+}
+```
+
 ### Required
 
 The required attribute is passed to the input. Say it in words too, not with a mark alone.
@@ -341,6 +602,25 @@ defmodule MyAppWeb.InputRequired do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ inputRequired() {
+	{{ phone := ui.FieldProps{ID: "example-phone", Name: "phone", Label: "Phone number (required)"} }}
+	<div id="example" class="w-full max-w-sm">
+		@ui.Field(phone) {
+			@ui.Input(ui.InputProps{
+				Control: phone.Control(),
+				Type:    "tel",
+				Attrs:   templ.Attributes{"autocomplete": "tel", "required": true},
+			})
+		}
+	</div>
+}
 ```
 
 ### With a badge
@@ -368,6 +648,26 @@ defmodule MyAppWeb.InputBadge do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ inputBadge() {
+	<div id="example" class="grid w-full max-w-sm gap-2">
+		<div class="flex items-center gap-2">
+			@ui.Label(ui.LabelProps{For: "example-code"}) {
+				Discount code
+			}
+			@ui.Badge(ui.BadgeProps{Variant: "secondary", Class: "ms-auto"}) {
+				Optional
+			}
+		</div>
+		@ui.Input(ui.InputProps{Control: ui.Control{ID: "example-code", Name: "code"}})
+	</div>
+}
 ```
 
 ### Input group
@@ -399,6 +699,29 @@ defmodule MyAppWeb.InputInputGroup do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ inputInputGroup() {
+	<div id="example" class="w-full max-w-sm">
+		@ui.InputGroup(ui.InputGroupProps{}) {
+			@ui.InputGroupInput(ui.InputGroupInputProps{
+				Control: ui.Control{Name: "q"},
+				Attrs: templ.Attributes{
+					"aria-label":  "Search orders",
+					"placeholder": "Search orders",
+				},
+			})
+			@ui.InputGroupAddon(ui.InputGroupAddonProps{}) {
+				@ui.Icon(ui.IconProps{Name: "search"})
+			}
+		}
+	</div>
+}
+```
+
 ### Button group
 
 Join the input and its button into one control.
@@ -427,6 +750,29 @@ defmodule MyAppWeb.InputButtonGroup do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ inputButtonGroup() {
+	<div id="example" class="w-full max-w-sm">
+		@ui.ButtonGroup(ui.ButtonGroupProps{Label: "Track a parcel", Class: "w-full"}) {
+			@ui.Input(ui.InputProps{
+				Control: ui.Control{Name: "parcel"},
+				Attrs: templ.Attributes{
+					"aria-label":  "Parcel number",
+					"placeholder": "Parcel number",
+				},
+			})
+			@ui.Button(ui.ButtonProps{Variant: "outline"}) {
+				Track
+			}
+		}
+	</div>
+}
 ```
 
 ### In a form
@@ -496,6 +842,78 @@ defmodule MyAppWeb.InputForm do
 end
 ```
 
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"net/url"
+	"strings"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openInputForm() Example { return &inputForm{} }
+
+type inputForm struct {
+	email     string
+	saved     bool
+	form      url.Values
+	submitted bool
+}
+
+func (f *inputForm) handle(e *Event) {
+	f.email = e.get("contact[email]")
+	f.form = e.Form
+	switch e.Name {
+	case "validate":
+		f.saved = false
+		f.submitted = false
+	case "save":
+		f.submitted = true
+		f.saved = strings.Contains(f.email, "@")
+	}
+}
+
+templ (f *inputForm) view() {
+	{{
+		var errs []string
+		if (f.submitted || moja.Used(f.form, "contact[email]")) && !strings.Contains(f.email, "@") {
+			errs = []string{"has invalid format"}
+		}
+		email := ui.FieldProps{
+			ID:     "contact_email",
+			Name:   "contact[email]",
+			Value:  f.email,
+			Label:  "Email",
+			Errors: errs,
+		}
+	}}
+	<div id="example" class="w-full max-w-sm">
+		<form
+			id="example-form"
+			{ moja.On("change", moja.Post("validate"))... }
+			{ moja.On("submit", moja.Post("save"))... }
+			class="grid gap-4"
+		>
+			@ui.Field(email) {
+				@ui.Input(ui.InputProps{Control: email.Control(), Type: "email"})
+			}
+			@ui.Button(ui.ButtonProps{Type: "submit", Class: "w-fit"}) {
+				Send link
+			}
+			if f.saved {
+				<p role="status" class="text-sm font-medium">
+					Check your inbox.
+				</p>
+			}
+		</form>
+	</div>
+}
+```
+
 ### Looks
 
 A border, a grey ground or one line below, and two other heights.
@@ -549,6 +967,67 @@ defmodule MyAppWeb.InputLooks do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ inputLooks() {
+	<div id="example" class="grid w-full max-w-sm gap-6">
+		<div class="grid gap-2">
+			@ui.Label(ui.LabelProps{For: "example-outline"}) {
+				Outline
+			}
+			@ui.Input(ui.InputProps{
+				Control: ui.Control{ID: "example-outline"},
+				Variant: "outline",
+				Attrs:   templ.Attributes{"placeholder": "Your name"},
+			})
+		</div>
+		<div class="grid gap-2">
+			@ui.Label(ui.LabelProps{For: "example-filled"}) {
+				Filled
+			}
+			@ui.Input(ui.InputProps{
+				Control: ui.Control{ID: "example-filled"},
+				Variant: "filled",
+				Attrs:   templ.Attributes{"placeholder": "Your name"},
+			})
+		</div>
+		<div class="grid gap-2">
+			@ui.Label(ui.LabelProps{For: "example-underline"}) {
+				Underline
+			}
+			@ui.Input(ui.InputProps{
+				Control: ui.Control{ID: "example-underline"},
+				Variant: "underline",
+				Attrs:   templ.Attributes{"placeholder": "Your name"},
+			})
+		</div>
+		<div class="grid gap-2">
+			@ui.Label(ui.LabelProps{For: "example-small"}) {
+				Small
+			}
+			@ui.Input(ui.InputProps{
+				Control: ui.Control{ID: "example-small"},
+				Size:    "sm",
+				Attrs:   templ.Attributes{"placeholder": "Your name"},
+			})
+		</div>
+		<div class="grid gap-2">
+			@ui.Label(ui.LabelProps{For: "example-large"}) {
+				Large
+			}
+			@ui.Input(ui.InputProps{
+				Control: ui.Control{ID: "example-large"},
+				Size:    "lg",
+				Attrs:   templ.Attributes{"placeholder": "Your name"},
+			})
+		</div>
+	</div>
+}
+```
+
 ### Right to left
 
 Text starts at the right and the label follows it.
@@ -576,6 +1055,31 @@ defmodule MyAppWeb.InputRtl do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ inputRTL() {
+	{{
+		shop := ui.FieldProps{
+			ID:          "example-name",
+			Name:        "shop_ar",
+			Label:       "اسم المتجر",
+			Description: "يظهر على كل إيصال.",
+		}
+	}}
+	<div id="example" dir="rtl" lang="ar" class="w-full max-w-sm">
+		@ui.Field(shop) {
+			@ui.Input(ui.InputProps{
+				Control: shop.Control(),
+				Attrs:   templ.Attributes{"placeholder": "متجر الزاوية"},
+			})
+		}
+	</div>
+}
 ```
 
 ## About
@@ -629,6 +1133,28 @@ which fails the 3:1 contrast WCAG asks of a focus indicator.
 | `disabled` | `boolean` | `false` |  |
 | `class` | `any` | `nil` | Merged after the base classes, so the caller wins. |
 | `rest` | `global` | `—` | Spread on the `input`: `placeholder`, `autocomplete`, `aria-*` (such as `aria-describedby`), `phx-*`. |
+
+## API Reference (Go)
+
+### `ui.Input`
+
+`Input(p InputProps)`
+
+Input is a single-line text field.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `Control.ID` | `string` | The id of the control, which its label points to. |
+| `Control.Name` | `string` | The name of the field in the form. |
+| `Control.Value` | `string` | The value it shows. |
+| `Control.DescribedBy` | `string` | DescribedBy holds the ids of the description and of the error. |
+| `Control.Invalid` | `bool` | Whether the value is wrong. |
+| `Control.Disabled` | `bool` | Whether it is switched off. |
+| `Type` | `string` | Type is one of the text-like types of an input. text is the default. |
+| `Variant` | `string` | outline, filled or underline. |
+| `Size` | `string` | sm, default or lg. |
+| `Class` | `string` | Merged after the base classes, so the caller wins. |
+| `Attrs` | `templ.Attributes` | Attrs are spread on the input: placeholder, autocomplete, required, hx-*. |
 
 ## Keyboard
 

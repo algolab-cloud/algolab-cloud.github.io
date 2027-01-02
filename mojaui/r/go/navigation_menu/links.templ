@@ -1,0 +1,34 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ navigationMenuLinks() {
+	{{
+		items := []struct {
+			value, label string
+			current      bool
+		}{
+			{"overview", "Overview", true},
+			{"orders", "Orders", false},
+			{"help", "Help", false},
+		}
+	}}
+	<div id="example" class="flex w-full justify-center">
+		@ui.NavigationMenu(ui.NavigationMenuProps{ID: "example-nav", Label: "Sections"}) {
+			@ui.NavigationMenuList(ui.NavigationMenuListProps{For: "example-nav"}) {
+				for _, item := range items {
+					@ui.NavigationMenuItem(ui.NavigationMenuItemProps{For: "example-nav", Value: item.value}) {
+						@ui.NavigationMenuLink(ui.NavigationMenuLinkProps{
+							For:     "example-nav",
+							Href:    "#" + item.value,
+							Current: item.current,
+							Class:   ui.NavigationMenuTriggerStyle(),
+						}) {
+							{ item.label }
+						}
+					}
+				}
+			}
+		}
+	</div>
+}

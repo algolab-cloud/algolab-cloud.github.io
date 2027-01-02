@@ -1,0 +1,54 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openProgressControlled() Example { return &progressControlled{value: 40} }
+
+type progressControlled struct {
+	value int
+}
+
+func (p *progressControlled) handle(e *Event) {
+	if e.Name == "step" {
+		v := p.value + e.int("by")
+		if v < 0 {
+			v = 0
+		}
+		if v > 100 {
+			v = 100
+		}
+		p.value = v
+	}
+}
+
+templ (p *progressControlled) view() {
+	<div id="example" class="grid w-full max-w-sm gap-4">
+		@ui.Progress(ui.ProgressProps{
+			Value: new(float64(p.value)),
+			Label: "Packing the order",
+			Attrs: templ.Attributes{"id": "example-bar"},
+		})
+		<div class="flex items-center justify-between gap-2">
+			@ui.Button(ui.ButtonProps{
+				Variant: "outline",
+				Size:    "sm",
+				Attrs:   templ.Attributes{"phx-click": "step", "phx-value-by": "-20"},
+			}) {
+				Back
+			}
+			<span class="text-sm tabular-nums text-muted-foreground" role="status">{ strconv.Itoa(p.value) }%</span>
+			@ui.Button(ui.ButtonProps{
+				Size:  "sm",
+				Attrs: templ.Attributes{"phx-click": "step", "phx-value-by": "20"},
+			}) {
+				Next
+			}
+		</div>
+	</div>
+}

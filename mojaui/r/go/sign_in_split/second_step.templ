@@ -1,0 +1,87 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openSignInSplitSecondStep() Example { return &signInSplitSecondStep{step: "credentials"} }
+
+type signInSplitSecondStep struct {
+	step     string
+	email    string
+	password string
+	remember bool
+	code     string
+	done     bool
+}
+
+func (s *signInSplitSecondStep) handle(e *Event) {
+	switch e.Name {
+	case "change":
+		if e.has("step[email]") {
+			s.email = e.get("step[email]")
+		}
+		if e.has("step[password]") {
+			s.password = e.get("step[password]")
+		}
+		if e.has("step[remember]") {
+			s.remember = e.get("step[remember]") == "true"
+		}
+		if e.has("step[code]") {
+			s.code = e.get("step[code]")
+		}
+	case "sign_in":
+		if e.has("step[code]") {
+			s.code = e.get("step[code]")
+			s.done = true
+		} else {
+			s.step = "code"
+			s.email = ""
+			s.password = ""
+			s.remember = false
+			s.code = ""
+		}
+	}
+}
+
+templ (s *signInSplitSecondStep) view() {
+	{{
+		desc := ""
+		if s.step == "code" {
+			desc = "The code is in your authenticator app."
+		}
+	}}
+	<div id="example" class="w-full">
+		@ui.SignInSplit(ui.SignInSplitProps{
+			ID:          "example-block",
+			Class:       "min-h-144",
+			FormName:    "step",
+			Email:       ui.SignInSimpleField{Value: s.email},
+			Password:    ui.SignInSimpleField{Value: s.password},
+			Remember:    s.remember,
+			Code:        ui.SignInSimpleField{Value: s.code},
+			Step:        s.step,
+			OnChange:    moja.Post("change"),
+			OnSubmit:    moja.Post("sign_in"),
+			Description: desc,
+			Aside:       signInSplitAsideMessage(),
+		})
+		if s.done {
+			<p id="example-done" role="status" class="mt-4 text-center text-sm font-medium">
+				That is where the host signs the person in.
+			</p>
+		}
+	</div>
+}
+
+templ signInSplitAsideMessage() {
+	<p class="text-2xl font-semibold tracking-tight">
+		Invoices, quotes and receipts in one place.
+	</p>
+	<p class="text-sm text-muted-foreground">
+		See what is paid and what is still owed.
+	</p>
+}

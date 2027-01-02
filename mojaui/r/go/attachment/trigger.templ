@@ -1,0 +1,54 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openAttachmentTrigger() Example { return &attachmentTrigger{} }
+
+type attachmentTrigger struct {
+	opened bool
+}
+
+func (a *attachmentTrigger) handle(e *Event) {
+	if e.Name == "open" {
+		a.opened = true
+	}
+}
+
+templ (a *attachmentTrigger) view() {
+	<div id="example" class="flex w-full max-w-sm flex-col gap-3 p-6">
+		@ui.Attachment(ui.AttachmentProps{Class: "w-full"}) {
+			@ui.AttachmentMedia(ui.AttachmentMediaProps{}) {
+				@ui.Icon(ui.IconProps{Name: "file-text"})
+			}
+			@ui.AttachmentContent(ui.PartProps{}) {
+				@ui.AttachmentTitle(ui.PartProps{}) {
+					contract.pdf
+				}
+				@ui.AttachmentDescription(ui.PartProps{}) {
+					Press to open
+				}
+			}
+			@ui.AttachmentActions(ui.PartProps{}) {
+				@ui.AttachmentAction(ui.AttachmentActionProps{Label: "Remove contract.pdf"}) {
+					@ui.Icon(ui.IconProps{Name: "x"})
+				}
+			}
+			@ui.AttachmentTrigger(ui.AttachmentTriggerProps{
+				Label: "Open contract.pdf",
+				Attrs: moja.OnClick(moja.Post("open")),
+			})
+		}
+		<p role="status" class="text-sm text-muted-foreground">
+			if a.opened {
+				The server opened the file.
+			} else {
+				Nothing opened yet.
+			}
+		</p>
+	</div>
+}

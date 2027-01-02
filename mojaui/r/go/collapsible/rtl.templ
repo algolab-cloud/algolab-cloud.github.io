@@ -1,0 +1,19 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ collapsibleRTL() {
+	<div id="example" dir="rtl" class="w-full max-w-sm p-6">
+		@ui.Collapsible(ui.CollapsibleProps{ID: "collapsible-rtl"}) {
+			@ui.CollapsibleTrigger(ui.CollapsibleTriggerProps{
+				Class: "flex w-full items-center justify-between rounded-md border px-3 py-2 text-sm font-medium",
+			}) {
+				Order details
+				@ui.Icon(ui.IconProps{Name: "chevrons-up-down"})
+			}
+			@ui.CollapsibleContent(ui.PartProps{Class: "mt-2 rounded-md border px-3 py-2 text-sm"}) {
+				Two items, delivered on Friday.
+			}
+		}
+	</div>
+}

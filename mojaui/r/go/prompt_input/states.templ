@@ -1,0 +1,38 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openPromptInputStates() Example { return &promptInputStates{} }
+
+type promptInputStates struct{}
+
+func (s *promptInputStates) handle(*Event) {}
+
+templ (s *promptInputStates) view() {
+	<div id="example" class="grid w-full max-w-lg gap-4">
+		@ui.PromptInput(ui.PromptInputProps{
+			Control:  ui.Control{ID: "example-stop"},
+			OnSubmit: moja.Post("ask"),
+			OnStop:   moja.Post("stop"),
+			Busy:     true,
+			Label:    "Message, can be stopped",
+		})
+		@ui.PromptInput(ui.PromptInputProps{
+			Control:  ui.Control{ID: "example-wait"},
+			OnSubmit: moja.Post("ask"),
+			Busy:     true,
+			Label:    "Message, must wait",
+		})
+		@ui.PromptInput(ui.PromptInputProps{
+			Control:     ui.Control{ID: "example-closed", Disabled: true},
+			OnSubmit:    moja.Post("ask"),
+			Label:       "Message, closed",
+			Placeholder: "This conversation is closed",
+		})
+	</div>
+}

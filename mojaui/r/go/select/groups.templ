@@ -1,0 +1,44 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ selectGroups() {
+	<div id="example" class="p-6">
+		@ui.Select(ui.SelectProps{
+			Control:     ui.Control{ID: "groups-food", Name: "food"},
+			Label:       "Food",
+			Placeholder: "Select a food",
+			Class:       "w-[200px]",
+		}) {
+			@ui.SelectGroup(ui.PartProps{}) {
+				@ui.SelectLabel(ui.PartProps{}) {
+					Fruits
+				}
+				@ui.SelectItem(ui.SelectItemProps{Value: "apple"}) {
+					Apple
+				}
+				@ui.SelectItem(ui.SelectItemProps{Value: "banana"}) {
+					Banana
+				}
+				@ui.SelectItem(ui.SelectItemProps{Value: "mango", Disabled: true}) {
+					Mango
+				}
+			}
+			@ui.SelectSeparator(ui.PartProps{})
+			@ui.SelectGroup(ui.PartProps{}) {
+				@ui.SelectLabel(ui.PartProps{}) {
+					Vegetables
+				}
+				@ui.SelectItem(ui.SelectItemProps{Value: "carrot"}) {
+					Carrot
+				}
+				@ui.SelectItem(ui.SelectItemProps{Value: "spinach"}) {
+					Spinach
+				}
+				@ui.SelectItem(ui.SelectItemProps{Value: "tomato"}) {
+					Tomato
+				}
+			}
+		}
+	</div>
+}

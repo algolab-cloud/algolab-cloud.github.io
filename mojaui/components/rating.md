@@ -53,10 +53,58 @@ defmodule MyAppWeb.RatingBasic do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ ratingBasic() {
+	<div id="example" class="grid w-full max-w-sm gap-4">
+		<div class="grid gap-1">
+			<span class="text-sm font-medium">The room</span>
+			@ui.Rating(ui.RatingProps{
+				Control: ui.Control{ID: "example-room", Name: "room"},
+				Label:   "The room",
+			})
+		</div>
+		<div class="grid gap-1">
+			<span class="text-sm font-medium">The food</span>
+			@ui.Rating(ui.RatingProps{
+				Control:   ui.Control{ID: "example-food", Name: "food", Value: "3"},
+				Clearable: true,
+				Label:     "The food",
+			})
+		</div>
+		<div class="grid gap-1">
+			<span class="text-sm font-medium">Ease, 1 to 10</span>
+			@ui.Rating(ui.RatingProps{
+				Control: ui.Control{ID: "example-ease", Name: "ease", Value: "7"},
+				Max:     10,
+				Size:    "sm",
+				Label:   "Ease, 1 to 10",
+			})
+		</div>
+		<div class="grid gap-1">
+			<span class="text-sm font-medium">Disabled</span>
+			@ui.Rating(ui.RatingProps{
+				Control: ui.Control{ID: "example-off", Name: "off", Value: "2", Disabled: true},
+				Label:   "Disabled",
+			})
+		</div>
+	</div>
+}
+```
+
 ## Installation
 
 ```bash
 mix moja_ui.add rating
+```
+
+Go:
+
+```bash
+go get github.com/algolab-cloud/mojaui/go@main
 ```
 
 ## Usage
@@ -108,6 +156,46 @@ defmodule MyAppWeb.RatingReadonly do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ ratingReadonly() {
+	<dl
+		id="example"
+		class="grid w-full max-w-sm grid-cols-[1fr_auto] items-center gap-x-4 gap-y-2 text-sm"
+	>
+		<dt>The room</dt>
+		<dd class="flex items-center gap-2">
+			@ui.Rating(ui.RatingProps{
+				Control:  ui.Control{Value: "4.5"},
+				Readonly: true,
+				Label:    "The room",
+			})
+			<span class="w-6 tabular-nums text-muted-foreground">4.5</span>
+		</dd>
+		<dt>The food</dt>
+		<dd class="flex items-center gap-2">
+			@ui.Rating(ui.RatingProps{
+				Control:  ui.Control{Value: "3.3"},
+				Readonly: true,
+				Label:    "The food",
+			})
+			<span class="w-6 tabular-nums text-muted-foreground">3.3</span>
+		</dd>
+		<dt>Parking</dt>
+		<dd class="flex items-center gap-2">
+			@ui.Rating(ui.RatingProps{
+				Readonly: true,
+				Label:    "Parking",
+			})
+			<span class="w-6 text-muted-foreground">–</span>
+		</dd>
+	</dl>
+}
 ```
 
 ### In a form
@@ -170,6 +258,79 @@ defmodule MyAppWeb.RatingForm do
 end
 ```
 
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openRatingForm() Example { return &ratingForm{} }
+
+type ratingForm struct {
+	score string
+	sent  string
+	used  bool
+}
+
+func (r *ratingForm) handle(e *Event) {
+	r.score = e.get("visit[score]")
+	switch e.Name {
+	case "validate":
+		r.sent = ""
+		r.used = moja.Used(e.Form, "visit[score]")
+	case "save":
+		r.used = true
+		if r.score != "" {
+			r.sent = r.score
+		} else {
+			r.sent = ""
+		}
+	}
+}
+
+templ (r *ratingForm) view() {
+	{{
+		field := ui.FieldProps{
+			ID:    "visit_score",
+			Name:  "visit[score]",
+			Value: r.score,
+			Label: "Your visit",
+		}
+	}}
+	if r.used && r.score == "" {
+		{{ field.Errors = []string{"can't be blank"} }}
+	}
+	<div id="example" class="w-full max-w-sm">
+		<form
+			id="example-form"
+			{ moja.On("change", moja.Post("validate"))... }
+			{ moja.On("submit", moja.Post("save"))... }
+			class="grid gap-4"
+		>
+			@ui.Field(field) {
+				@ui.Rating(ui.RatingProps{
+					Control:   field.Control(),
+					Clearable: true,
+					Attrs:     templ.Attributes{"aria-labelledby": field.ID + "-label"},
+				})
+			}
+			@ui.Button(ui.ButtonProps{Type: "submit", Class: "w-fit"}) {
+				Send
+			}
+			if r.sent != "" {
+				<p id="example-sent" role="status" class="text-sm font-medium">
+					Sent: { r.sent }
+				</p>
+			}
+		</form>
+	</div>
+}
+```
+
 ### Sent on submit only
 
 The value is sent when the form is submitted.
@@ -216,6 +377,61 @@ defmodule MyAppWeb.RatingSubmit do
     """
   end
 end
+```
+
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openRatingSubmit() Example { return &ratingSubmit{} }
+
+type ratingSubmit struct {
+	sent    string
+	hasSent bool
+	count   int
+}
+
+func (r *ratingSubmit) tick(n int) { r.count = n }
+
+func (r *ratingSubmit) handle(e *Event) {
+	if e.Name == "send" {
+		r.sent = e.get("score")
+		r.hasSent = true
+	}
+}
+
+templ (r *ratingSubmit) view() {
+	<div id="example">
+		<form
+			id="example-form"
+			{ moja.On("submit", moja.Post("send"))... }
+			class="flex flex-col items-start gap-4"
+		>
+			@ui.Rating(ui.RatingProps{
+				Control:   ui.Control{ID: "example-score", Name: "score"},
+				Clearable: true,
+				Label:     "Your rating",
+			})
+			@ui.Button(ui.ButtonProps{Type: "submit", Size: "sm", Class: "max-sm:h-10"}) {
+				Send
+			}
+			if r.hasSent {
+				<p id="example-sent" role="status" class="text-sm text-muted-foreground">
+					Sent: { r.sent }
+				</p>
+			}
+			<span class="sr-only" id="example-tick">{ strconv.Itoa(r.count) }</span>
+		</form>
+	</div>
+}
 ```
 
 ### Value set by the server
@@ -292,6 +508,70 @@ defmodule MyAppWeb.RatingServerValue do
 end
 ```
 
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openRatingServerValue() Example { return &ratingServerValue{} }
+
+type ratingServerValue struct {
+	value          string
+	changes, count int
+}
+
+func (r *ratingServerValue) tick(n int) { r.count = n }
+
+func (r *ratingServerValue) handle(e *Event) {
+	switch e.Name {
+	case "set":
+		r.value = e.get("score")
+	case "changed":
+		r.value = e.get("score")
+		r.changes++
+	}
+}
+
+templ (r *ratingServerValue) view() {
+	<div id="example" class="flex flex-col gap-4">
+		<form id="example-form" { moja.On("change", moja.Post("changed"))... }>
+			@ui.Rating(ui.RatingProps{
+				Control:   ui.Control{ID: "example-score", Name: "score", Value: r.value},
+				Clearable: true,
+				Label:     "Your visit",
+			})
+		</form>
+		<div class="flex flex-wrap gap-2">
+			@ui.Button(ui.ButtonProps{
+				Variant: "outline", Size: "sm", ID: "example-set",
+				Attrs: moja.Attrs(moja.OnClick(moja.Post("set")), templ.Attributes{"phx-value-score": "4"}),
+			}) {
+				Set to 4
+			}
+			@ui.Button(ui.ButtonProps{
+				Variant: "outline", Size: "sm", ID: "example-clear",
+				Attrs: moja.Attrs(moja.OnClick(moja.Post("set")), templ.Attributes{"phx-value-score": ""}),
+			}) {
+				Clear
+			}
+		</div>
+		<p class="text-sm text-muted-foreground">
+			Value on the server:
+			<span id="example-value" class="font-medium text-foreground">{ r.value }</span>
+			<span id="example-changes" class="sr-only">{ strconv.Itoa(r.changes) }</span>
+			<span id="example-tick" class="sr-only">{ strconv.Itoa(r.count) }</span>
+		</p>
+	</div>
+}
+```
+
 ### Hearts
 
 Another icon in place of the star.
@@ -319,6 +599,24 @@ defmodule MyAppWeb.RatingShapes do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ ratingShapes() {
+	<div id="example" class="grid gap-1">
+		<span class="text-sm font-medium">How much did you like it?</span>
+		@ui.Rating(ui.RatingProps{
+			Control:   ui.Control{ID: "example-heart", Name: "heart", Value: "3"},
+			Icon:      "heart",
+			Clearable: true,
+			Label:     "How much did you like it?",
+		})
+	</div>
+}
 ```
 
 ## About
@@ -371,6 +669,31 @@ A group that gives a rating needs a name: `label`, or `aria-labelledby`.
 | `label` | `string` | `nil` | The accessible name. When giving a rating it may be `aria-labelledby` instead. |
 | `class` | `any` | `nil` | Merged after the base classes, on the root. |
 | `rest` | `global` | `—` | Spread on the root: `aria-*`, `phx-*`. |
+
+## API Reference (Go)
+
+### `ui.Rating`
+
+`Rating(p RatingProps)`
+
+Rating is a row of stars for giving or showing a rating.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `Control.ID` | `string` | Control.ID is required when giving a rating. Star ids derive from it. |
+| `Control.Name` | `string` | The name of the field in the form. |
+| `Control.Value` | `string` | The value it shows. |
+| `Control.DescribedBy` | `string` | DescribedBy holds the ids of the description and of the error. |
+| `Control.Invalid` | `bool` | Whether the value is wrong. |
+| `Control.Disabled` | `bool` | Whether it is switched off. |
+| `Max` | `int` | Max is the number of stars, 5 when 0. |
+| `Readonly` | `bool` | Readonly shows the rating as a picture with half stars. |
+| `Clearable` | `bool` | Clearable adds a button to clear the rating once one is chosen. |
+| `Size` | `string` | default (20 px) or sm (16 px). |
+| `Icon` | `string` | Icon is the shape, "star" by default. |
+| `Label` | `string` | Label is the accessible name. When giving a rating, aria-labelledby in Attrs may be used instead. |
+| `Class` | `string` | Merged after the base classes, on the root. |
+| `Attrs` | `templ.Attributes` | More attributes of the element, such as `hx-get`. |
 
 ## Keyboard
 

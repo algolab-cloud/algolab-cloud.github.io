@@ -1,0 +1,12 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ meterLevels() {
+	<div id="example" class="flex w-full max-w-md flex-col gap-5 p-6">
+		@ui.Meter(ui.MeterProps{ID: "example-ok", Value: 6, Max: 16, Label: "Lines in use"})
+		@ui.Meter(ui.MeterProps{ID: "example-primary", Value: 9, Max: 16, Tone: "primary", Label: "Seats taken"})
+		@ui.Meter(ui.MeterProps{ID: "example-warn", Value: 14, Max: 16, Label: "Storage used"})
+		@ui.Meter(ui.MeterProps{ID: "example-bad", Value: 16, Max: 16, Label: "Call minutes used"})
+	</div>
+}

@@ -147,10 +147,212 @@ defmodule MyAppWeb.SpreadsheetBasic do
 end
 ```
 
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"context"
+	"errors"
+	"strconv"
+	"strings"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openSpreadsheetBasic() Example { return newSpreadsheetBasic() }
+
+func newSpreadsheetBasic() *spreadsheetBasic {
+	return &spreadsheetBasic{
+		table: moja.NewTableQuery(moja.TableQueryOptions{}),
+		goods: []spreadsheetGood{
+			{id: 1, name: "Rice, 5 kg", stock: new(42), price: new(18_000), shelf: "A", sold: true},
+			{id: 2, name: "Beans, 1 kg", stock: new(8), price: new(3_500), shelf: "A", sold: true},
+			{id: 3, name: "Cooking oil, 3 l", stock: new(0), price: new(16_500), shelf: "B", sold: false},
+			{id: 4, name: "Tea, 250 g", stock: new(65), price: new(4_200), shelf: "C", sold: true},
+			{id: 5, name: "Sugar, 1 kg", stock: new(20), price: new(2_900), shelf: "C", sold: true},
+		},
+	}
+}
+
+type spreadsheetGood struct {
+	id         int
+	name       string
+	customName bool
+	stock      *int
+	price      *int
+	shelf      string
+	sold       bool
+}
+
+type spreadsheetBasic struct {
+	count int
+	table moja.TableQuery
+	goods []spreadsheetGood
+}
+
+func (b *spreadsheetBasic) tick(n int) { b.count = n }
+
+func (b *spreadsheetBasic) handle(e *Event) {
+	check := func(_id, column, text string) (any, error) {
+		return spreadsheetBasicCheck(e.ctx, column, text)
+	}
+	switch e.Name {
+	case "edit":
+		b.table = b.table.Edit(e.Form, check)
+	case "undo":
+		b.table = b.table.Undo(e.Form, check)
+	case "discard":
+		b.table = b.table.Discard()
+	case "save":
+		changes := b.table.Changes()
+		for i := range b.goods {
+			if rowChanges, ok := changes[strconv.Itoa(b.goods[i].id)]; ok {
+				b.goods[i] = spreadsheetApplyGoodDrafts(b.goods[i], rowChanges)
+			}
+		}
+		b.table = b.table.Discard()
+	}
+}
+
+func spreadsheetBasicCheck(ctx context.Context, column, text string) (any, error) {
+	switch column {
+	case "name":
+		return strings.TrimSpace(text), nil
+	case "stock", "price":
+		if text == "" {
+			return nil, nil
+		}
+		clean := strings.NewReplacer(",", "", " ", "").Replace(text)
+		n, err := strconv.Atoi(clean)
+		if err != nil {
+			return nil, errors.New("Write a whole number.")
+		}
+		if n < 0 {
+			return nil, errors.New("Not below zero.")
+		}
+		return n, nil
+	case "shelf":
+		if text == "A" || text == "B" || text == "C" {
+			return text, nil
+		}
+		return nil, errors.New("The shelf is A, B or C.")
+	case "sold":
+		if text == "true" || text == "false" {
+			return text == "true", nil
+		}
+		return nil, errors.New("This cannot be changed.")
+	default:
+		return nil, errors.New("This cannot be changed.")
+	}
+}
+
+func spreadsheetApplyGoodDrafts(g spreadsheetGood, drafts map[string]any) spreadsheetGood {
+	for col, val := range drafts {
+		switch col {
+		case "name":
+			if s, ok := val.(string); ok {
+				g.name = s
+				g.customName = true
+			}
+		case "stock":
+			if val == nil {
+				g.stock = nil
+			} else if n, ok := val.(int); ok {
+				g.stock = new(n)
+			}
+		case "price":
+			if val == nil {
+				g.price = nil
+			} else if n, ok := val.(int); ok {
+				g.price = new(n)
+			}
+		case "shelf":
+			if s, ok := val.(string); ok {
+				g.shelf = s
+			}
+		case "sold":
+			if v, ok := val.(bool); ok {
+				g.sold = v
+			}
+		}
+	}
+	return g
+}
+
+func spreadsheetGoodWorth(g spreadsheetGood) string {
+	if g.stock == nil || g.price == nil {
+		return "—"
+	}
+	digits := strconv.Itoa(*g.stock * *g.price)
+	if len(digits) <= 3 {
+		return digits
+	}
+	var out strings.Builder
+	rem := len(digits) % 3
+	if rem > 0 {
+		out.WriteString(digits[:rem])
+	}
+	for i := rem; i < len(digits); i += 3 {
+		if out.Len() > 0 {
+			out.WriteByte(',')
+		}
+		out.WriteString(digits[i : i+3])
+	}
+	return out.String()
+}
+
+templ spreadsheetTextCell(s string) {
+	{ s }
+}
+
+templ (b *spreadsheetBasic) view() {
+	{{
+		rows := make([]spreadsheetGood, len(b.goods))
+		for i, g := range b.goods {
+			if !g.customName {
+				g.name = g.name
+			}
+			rows[i] = g
+		}
+	}}
+	<div id="example" data-tick={ strconv.Itoa(b.count) } class="w-full p-6">
+		@ui.Spreadsheet(ui.SpreadsheetProps[spreadsheetGood]{
+			ID:          "sheet",
+			Label:       "Stock",
+			Rows:        rows,
+			Query:       b.table,
+			RowKey:      func(g spreadsheetGood) string { return strconv.Itoa(g.id) },
+			ApplyDrafts: spreadsheetApplyGoodDrafts,
+			OnEdit:      moja.Post("edit"),
+			OnUndo:      moja.Post("undo"),
+			OnSave:      moja.Post("save"),
+			OnDiscard:   moja.Post("discard"),
+			Columns: []ui.SpreadsheetCol[spreadsheetGood]{
+				{Label: "Item", Key: "name", Kind: "text", Width: 180, Value: func(g spreadsheetGood) any { return g.name }},
+				{Label: "In stock", Key: "stock", Kind: "number", Width: 96, Value: func(g spreadsheetGood) any { return g.stock }},
+				{Label: "Price in TZS", Key: "price", Kind: "number", Value: func(g spreadsheetGood) any { return g.price }},
+				{Label: "Worth", Align: "end", Cell: func(g spreadsheetGood) templ.Component { return spreadsheetTextCell(spreadsheetGoodWorth(g)) }},
+				{Label: "Shelf", Key: "shelf", Kind: "select", Options: []string{"A", "B", "C"}, Width: 80, Value: func(g spreadsheetGood) any { return g.shelf }},
+				{Label: "On sale", Key: "sold", Kind: "switch", Width: 88, Value: func(g spreadsheetGood) any { return g.sold }},
+			},
+		})
+	</div>
+}
+```
+
 ## Usakinishaji
 
 ```bash
 mix moja_ui.add spreadsheet
+```
+
+Go:
+
+```bash
+go get github.com/algolab-cloud/mojaui/go@main
 ```
 
 ## Matumizi
@@ -312,6 +514,172 @@ defmodule MyAppWeb.SpreadsheetBudget do
 end
 ```
 
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"context"
+	"errors"
+	"strconv"
+	"strings"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openSpreadsheetBudget() Example {
+	return &spreadsheetBudget{table: moja.NewTableQuery(moja.TableQueryOptions{})}
+}
+
+type spreadsheetBudget struct {
+	table moja.TableQuery
+}
+
+func (b *spreadsheetBudget) handle(e *Event) {
+	check := func(_id, month, text string) (any, error) {
+		found := false
+		for _, m := range spreadsheetBudgetMonths {
+			if m == month {
+				found = true
+				break
+			}
+		}
+		if !found {
+			return nil, errors.New("This cannot be changed.")
+		}
+		if text == "" {
+			return nil, nil
+		}
+		n, err := strconv.Atoi(strings.ReplaceAll(text, ",", ""))
+		if err != nil {
+			return nil, errors.New("Write a whole number.")
+		}
+		return n, nil
+	}
+	switch e.Name {
+	case "edit":
+		b.table = b.table.Edit(e.Form, check)
+	case "undo":
+		b.table = b.table.Undo(e.Form, check)
+	}
+}
+
+templ (b *spreadsheetBudget) view() {
+	{{
+		monthNames := []string{
+			"January",
+			"February",
+			"March",
+			"April",
+			"May",
+			"June",
+		}
+		cols := make([]ui.SpreadsheetCol[spreadsheetBudgetRow], 0, len(spreadsheetBudgetMonths)+2)
+		cols = append(cols, ui.SpreadsheetCol[spreadsheetBudgetRow]{
+			Label: "Cost",
+			Width: 150,
+			Cell:  func(r spreadsheetBudgetRow) templ.Component { return spreadsheetTextCell(r.name) },
+		})
+		for i, key := range spreadsheetBudgetMonths {
+			k := key
+			cols = append(cols, ui.SpreadsheetCol[spreadsheetBudgetRow]{
+				Label: monthNames[i],
+				Key:   k,
+				Kind:  "number",
+				Width: 92,
+				Value: func(r spreadsheetBudgetRow) any { return r.months[k] },
+			})
+		}
+		cols = append(cols, ui.SpreadsheetCol[spreadsheetBudgetRow]{
+			Label: "Total",
+			Align: "end",
+			Width: 96,
+			Cell:  func(r spreadsheetBudgetRow) templ.Component { return spreadsheetBoldCell(spreadsheetBudgetTotal(r)) },
+		})
+	}}
+	<div id="example" class="w-full p-6">
+		@ui.Spreadsheet(ui.SpreadsheetProps[spreadsheetBudgetRow]{
+			ID:          "budget",
+			Label:       "Budget in thousands",
+			Rows:        spreadsheetBudgetRows(ctx),
+			RowKey:      func(r spreadsheetBudgetRow) string { return r.id },
+			ApplyDrafts: spreadsheetApplyBudgetDrafts,
+			Query:       b.table,
+			OnEdit:      moja.Post("edit"),
+			OnUndo:      moja.Post("undo"),
+			Columns:     cols,
+		})
+	</div>
+}
+
+templ spreadsheetTextCell(s string) {
+	{ s }
+}
+
+templ spreadsheetBoldCell(s string) {
+	<span class="font-medium text-foreground">{ s }</span>
+}
+
+var spreadsheetBudgetMonths = []string{"jan", "feb", "mar", "apr", "may", "jun"}
+
+type spreadsheetBudgetRow struct {
+	id     string
+	name   string
+	months map[string]*int
+}
+
+func spreadsheetBudgetRows(ctx context.Context) []spreadsheetBudgetRow {
+	items := [][2]string{
+		{"rent", "Rent"},
+		{"wages", "Wages"},
+		{"power", "Power and water"},
+		{"travel", "Travel"},
+		{"other", "Other costs"},
+	}
+	rows := make([]spreadsheetBudgetRow, len(items))
+	for n, it := range items {
+		costs := make(map[string]*int, len(spreadsheetBudgetMonths))
+		for m, month := range spreadsheetBudgetMonths {
+			v := 600
+			if n != 0 {
+				v = (n*137+m*53)%400 + 80
+			}
+			costs[month] = new(v)
+		}
+		rows[n] = spreadsheetBudgetRow{id: it[0], name: it[1], months: costs}
+	}
+	return rows
+}
+
+func spreadsheetApplyBudgetDrafts(row spreadsheetBudgetRow, drafts map[string]any) spreadsheetBudgetRow {
+	copied := make(map[string]*int, len(row.months))
+	for k, v := range row.months {
+		copied[k] = v
+	}
+	for col, val := range drafts {
+		if val == nil {
+			copied[col] = nil
+		} else if n, ok := val.(int); ok {
+			copied[col] = new(n)
+		}
+	}
+	row.months = copied
+	return row
+}
+
+func spreadsheetBudgetTotal(row spreadsheetBudgetRow) string {
+	sum := 0
+	for _, m := range spreadsheetBudgetMonths {
+		if v := row.months[m]; v != nil {
+			sum += *v
+		}
+	}
+	return strconv.Itoa(sum)
+}
+```
+
 ### Zamu za kujaza
 
 Andika M, E au N, au acha siku wazi. Chagua seli chache na ubonyeze Control na D kuzijaza kwenda chini. Hakuna zamu ya usiku Ijumaa, na seva inasema hivyo.
@@ -429,6 +797,123 @@ defmodule MyAppWeb.SpreadsheetRoster do
 end
 ```
 
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"context"
+	"errors"
+	"strings"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openSpreadsheetRoster() Example {
+	return &spreadsheetRoster{table: moja.NewTableQuery(moja.TableQueryOptions{})}
+}
+
+type spreadsheetRoster struct {
+	table moja.TableQuery
+}
+
+func (r *spreadsheetRoster) handle(e *Event) {
+	check := func(_id, day, text string) (any, error) {
+		found := false
+		for _, d := range spreadsheetRosterDays {
+			if d == day {
+				found = true
+				break
+			}
+		}
+		if !found {
+			return nil, errors.New("This cannot be changed.")
+		}
+		shift := strings.ToUpper(strings.TrimSpace(text))
+		if shift == "" {
+			return nil, nil
+		}
+		if day == "fri" && shift == "N" {
+			return nil, errors.New("There is no night on Friday.")
+		}
+		if shift == "M" || shift == "E" || shift == "N" {
+			return shift, nil
+		}
+		return nil, errors.New("Write M, E or N.")
+	}
+	switch e.Name {
+	case "edit":
+		r.table = r.table.Edit(e.Form, check)
+	case "undo":
+		r.table = r.table.Undo(e.Form, check)
+	}
+}
+
+templ (r *spreadsheetRoster) view() {
+	{{
+		dayNames := []string{
+			"Monday",
+			"Tuesday",
+			"Wednesday",
+			"Thursday",
+			"Friday",
+		}
+		cols := make([]ui.SpreadsheetCol[spreadsheetPerson], 0, len(spreadsheetRosterDays)+1)
+		cols = append(cols, ui.SpreadsheetCol[spreadsheetPerson]{
+			Label: "Place",
+			Width: 128,
+			Cell:  func(p spreadsheetPerson) templ.Component { return spreadsheetTextCell(p.name) },
+		})
+		for i, key := range spreadsheetRosterDays {
+			k := key
+			cols = append(cols, ui.SpreadsheetCol[spreadsheetPerson]{
+				Label: dayNames[i],
+				Key:   k,
+				Kind:  "text",
+				Width: 104,
+				Value: func(p spreadsheetPerson) any { return p.shifts[k] },
+			})
+		}
+	}}
+	<div id="example" class="w-full p-6">
+		@ui.Spreadsheet(ui.SpreadsheetProps[spreadsheetPerson]{
+			ID:      "roster",
+			Label:   "Shifts of the week",
+			Rows:    spreadsheetRosterPeople(ctx),
+			RowKey:  func(p spreadsheetPerson) string { return p.id },
+			Query:   r.table,
+			OnEdit:  moja.Post("edit"),
+			OnUndo:  moja.Post("undo"),
+			Columns: cols,
+		})
+	</div>
+}
+
+templ spreadsheetTextCell(s string) {
+	{ s }
+}
+
+var spreadsheetRosterDays = []string{"mon", "tue", "wed", "thu", "fri"}
+
+type spreadsheetPerson struct {
+	id     string
+	name   string
+	shifts map[string]*string
+}
+
+func spreadsheetRosterPeople(ctx context.Context) []spreadsheetPerson {
+	s := func(v string) *string { return new(v) }
+	return []spreadsheetPerson{
+		{id: "1", name: "Counter 1", shifts: map[string]*string{"mon": s("M"), "tue": s("M"), "wed": s("E"), "thu": s("E"), "fri": nil}},
+		{id: "2", name: "Counter 2", shifts: map[string]*string{"mon": s("E"), "tue": s("E"), "wed": s("N"), "thu": nil, "fri": s("M")}},
+		{id: "3", name: "Store", shifts: map[string]*string{"mon": s("N"), "tue": nil, "wed": s("M"), "thu": s("M"), "fri": s("E")}},
+		{id: "4", name: "Delivery", shifts: map[string]*string{"mon": nil, "tue": s("N"), "wed": nil, "thu": s("M"), "fri": s("M")}},
+	}
+}
+```
+
 ### Kusoma na kunakili
 
 Hakuna safu wima yenye aina, kwa hiyo huwezi kuandika. Bado unaweza kunakili na kujumlisha seli.
@@ -483,6 +968,69 @@ defmodule MyAppWeb.SpreadsheetReadonly do
     """
   end
 end
+```
+
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openSpreadsheetReadonly() Example {
+	return &spreadsheetReadonly{table: moja.NewTableQuery(moja.TableQueryOptions{})}
+}
+
+type spreadsheetReadonly struct {
+	table moja.TableQuery
+}
+
+func (r *spreadsheetReadonly) handle(_ *Event) {}
+
+templ (r *spreadsheetReadonly) view() {
+	{{
+		places := []string{"Main tank", "Roof tank", "Garden"}
+		rows := make([]spreadsheetReading, len(places))
+		for n, p := range places {
+			rows[n] = spreadsheetReading{
+				id:      n,
+				place:   p,
+				morning: 1240 - n*310,
+				noon:    1105 - n*280,
+				evening: 980 - n*265,
+			}
+		}
+	}}
+	<div id="example" class="w-full p-6">
+		@ui.Spreadsheet(ui.SpreadsheetProps[spreadsheetReading]{
+			ID:     "readings",
+			Label:  "Water in litres",
+			Rows:   rows,
+			RowKey: func(x spreadsheetReading) string { return strconv.Itoa(x.id) },
+			Query:  r.table,
+			OnEdit: moja.Post("edit"),
+			Columns: []ui.SpreadsheetCol[spreadsheetReading]{
+				{Label: "Place", Key: "place", Width: 160, Value: func(x spreadsheetReading) any { return x.place }},
+				{Label: "Morning", Key: "morning", Align: "end", Value: func(x spreadsheetReading) any { return x.morning }},
+				{Label: "Noon", Key: "noon", Align: "end", Value: func(x spreadsheetReading) any { return x.noon }},
+				{Label: "Evening", Key: "evening", Align: "end", Value: func(x spreadsheetReading) any { return x.evening }},
+			},
+		})
+	</div>
+}
+
+type spreadsheetReading struct {
+	id      int
+	place   string
+	morning int
+	noon    int
+	evening int
+}
 ```
 
 ## Kuhusu
@@ -547,6 +1095,14 @@ Mguso mmoja unachagua seli na wa pili unaifungua. Eneo, kunakili na kujaza vinah
 | Nafasi | Sifa | Maelezo |
 | --- | --- | --- |
 | `col` (Inahitajika) | `label`, `key`, `kind`, `options`, `width`, `align` | safu wima. `:let` inatoa safu pamoja na kilichoandikwa ndani yake. |
+
+## Marejeo ya API (Go)
+
+### `ui.Spreadsheet`
+
+`Spreadsheet[T any](p SpreadsheetProps[T])`
+
+Spreadsheet renders an editable spreadsheet grid backed by a TableQuery.
 
 ## Kibodi
 

@@ -1,0 +1,34 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ toolStates() {
+	<div id="example" class="w-full max-w-md">
+		@ui.Trace(ui.TraceProps{Label: "Tool calls"}) {
+			@ui.TraceStep(ui.TraceStepProps{
+				Icon:     "search",
+				Title:    "Searched the orders",
+				Duration: "0.8 s",
+			})
+			@ui.TraceStep(ui.TraceStepProps{
+				Icon:   "globe",
+				Title:  "Could not open the page",
+				Status: "error",
+			})
+			@ui.TraceStep(ui.TraceStepProps{
+				Icon:   "mail",
+				Title:  "Refused: send an e-mail",
+				Status: "skipped",
+			})
+			@ui.TraceStep(ui.TraceStepProps{
+				Icon:   "file-text",
+				Title:  "Reading the contract",
+				Status: "running",
+			})
+			@ui.TraceStep(ui.TraceStepProps{
+				Title:  "Waits for your answer",
+				Status: "pending",
+			})
+		}
+	</div>
+}

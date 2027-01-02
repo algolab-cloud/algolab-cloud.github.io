@@ -27,10 +27,37 @@ defmodule MyAppWeb.FunnelChartBasic do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ funnelChartBasic() {
+	<div id="example" class="w-full p-6">
+		@ui.FunnelChart(ui.FunnelChartProps{
+			ID:    "example-chart",
+			Label: "Bills from issued to paid",
+			Stages: []ui.FunnelChartStage{
+				{Label: "Issued", Value: new(1200.0)},
+				{Label: "Opened", Value: new(960.0)},
+				{Label: "Promised", Value: new(610.0)},
+				{Label: "Paid in full", Value: new(540.0)},
+			},
+		})
+	</div>
+}
+```
+
 ## Installation
 
 ```bash
 mix moja_ui.add funnel_chart
+```
+
+Go:
+
+```bash
+go get github.com/algolab-cloud/mojaui/go@main
 ```
 
 ## Usage
@@ -82,6 +109,27 @@ defmodule MyAppWeb.FunnelChartColors do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ funnelChartColors() {
+	<div id="example" class="w-full p-6">
+		@ui.FunnelChart(ui.FunnelChartProps{
+			ID:    "example-chart",
+			Class: "h-40",
+			Label: "Calls by outcome",
+			Stages: []ui.FunnelChartStage{
+				{Label: "Calls", Value: new(800.0), DisplayValue: "800"},
+				{Label: "Answered", Value: new(720.0), Color: "chart-2"},
+				{Label: "Resolved", Value: new(500.0), Color: "chart-3"},
+			},
+		})
+	</div>
+}
+```
+
 ### Large numbers
 
 Where the stages are too narrow for their numbers, the numbers stand in a list under the drawing.
@@ -112,6 +160,29 @@ defmodule MyAppWeb.FunnelChartLargeNumbers do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ funnelChartLargeNumbers() {
+	<div id="example" class="grid w-full items-start gap-8 p-6 md:grid-cols-[2fr_1fr]">
+		for _, part := range []string{"wide", "narrow"} {
+			@ui.FunnelChart(ui.FunnelChartProps{
+				ID:    "example-" + part,
+				Label: "Money from billed to received",
+				Stages: []ui.FunnelChartStage{
+					{Label: "Billed", Value: new(1248500000.0), Color: "chart-1"},
+					{Label: "Due by now", Value: new(934200000.0), Color: "chart-2"},
+					{Label: "Promised", Value: new(611750000.0), Color: "chart-3"},
+					{Label: "Received", Value: new(548900000.0), Color: "chart-4"},
+				},
+			})
+		}
+	</div>
+}
+```
+
 ### Right to left
 
 The labels start on the right.
@@ -138,6 +209,26 @@ defmodule MyAppWeb.FunnelChartRtl do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ funnelChartRTL() {
+	<div id="example" dir="rtl" class="w-full max-w-xl p-6">
+		@ui.FunnelChart(ui.FunnelChartProps{
+			ID:    "funnel-rtl",
+			Label: "Sign ups",
+			Stages: []ui.FunnelChartStage{
+				{Label: "Visited", Value: new(800.0)},
+				{Label: "Started", Value: new(420.0)},
+				{Label: "Finished", Value: new(260.0)},
+			},
+		})
+	</div>
+}
 ```
 
 ## About
@@ -194,6 +285,36 @@ the box with `preserveAspectRatio="none"`; give it a height with `class`.
 | `animate` | `boolean` | `false` | The funnel is drawn from its first stage when it first shows. |
 | `class` | `any` | `nil` | Classes for the drawing, such as its height. |
 | `rest` | `global` | `—` |  |
+
+## API Reference (Go)
+
+### `ui.FunnelChart`
+
+`FunnelChart(p FunnelChartProps)`
+
+FunnelChart renders a server-drawn SVG funnel with a hidden accessible table.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `ID` | `string` | The id of the element. |
+| `Stages` | `[]FunnelChartStage` |  |
+| `Layers` | `int` | Layers is the number of nested shapes per stage (default 3). |
+| `Gap` | `*int` | Gap is pixels between stages (default 4 when nil). |
+| `Label` | `string` | Label is the chart's accessible name. Defaults to the translated "Funnel chart". |
+| `Animate` | `bool` | Animate reveals the funnel from its first stage when first shown. |
+| `Class` | `string` | Class is applied to the drawing container (for example its height). |
+| `Attrs` | `templ.Attributes` | More attributes of the element, such as `hx-get`. |
+
+### `ui.FunnelChartStage`
+
+FunnelChartStage is one stage of a FunnelChart.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `Label` | `string` |  |
+| `Value` | `*float64` | Value is the stage figure. Nil shows a dash and draws zero height. |
+| `DisplayValue` | `string` | DisplayValue overrides the formatted Value text. |
+| `Color` | `string` | chart-1 (default), chart-2, chart-3, chart-4 or chart-5. |
 
 ## Keyboard
 

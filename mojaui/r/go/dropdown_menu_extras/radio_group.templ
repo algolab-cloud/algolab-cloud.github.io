@@ -1,0 +1,62 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"fmt"
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openDropdownMenuExtrasRadioGroup() Example { return &dropdownExtrasRadio{position: "bottom"} }
+
+type dropdownExtrasRadio struct {
+	position string
+	changes  int
+}
+
+func (d *dropdownExtrasRadio) handle(e *Event) {
+	if e.Name == "position" && e.get("group") == "position" {
+		d.position = e.get("value")
+		d.changes++
+	}
+}
+
+templ (d *dropdownExtrasRadio) view() {
+	<div id="example" class="flex flex-col items-start gap-4">
+		@ui.DropdownMenu(ui.DropdownMenuProps{ID: "position-menu"}) {
+			@ui.DropdownMenuTrigger(ui.DropdownMenuTriggerProps{}) {
+				@ui.Button(ui.ButtonProps{Variant: "outline", ID: "position-menu-button"}) {
+					Open
+					@ui.Icon(ui.IconProps{Name: "chevron-down", Class: "size-4 opacity-50"})
+				}
+			}
+			@ui.DropdownMenuContent(ui.DropdownMenuContentProps{Class: "w-56"}) {
+				@ui.DropdownMenuLabel(ui.DropdownMenuLabelProps{}) {
+					Panel Position
+				}
+				@ui.DropdownMenuSeparator(ui.PartProps{})
+				@ui.DropdownMenuRadioGroup(ui.DropdownMenuRadioGroupProps{
+					Name:     "position",
+					Value:    "bottom",
+					OnChange: moja.Post("position"),
+				}) {
+					@ui.DropdownMenuRadioItem(ui.DropdownMenuRadioItemProps{Value: "top"}) {
+						Top
+					}
+					@ui.DropdownMenuRadioItem(ui.DropdownMenuRadioItemProps{Value: "bottom"}) {
+						Bottom
+					}
+					@ui.DropdownMenuRadioItem(ui.DropdownMenuRadioItemProps{Value: "right"}) {
+						Right
+					}
+				}
+			}
+		}
+		<p id="position-menu-chosen" class="text-sm text-muted-foreground" data-count={ strconv.Itoa(d.changes) }>
+			{ fmt.Sprintf("Position: %v", d.position) }
+		</p>
+	</div>
+}

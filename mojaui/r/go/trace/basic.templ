@@ -1,0 +1,68 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"fmt"
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openTraceBasic() Example { return &traceBasic{} }
+
+type traceBasic struct{ n int }
+
+func (t *traceBasic) tick(n int) { t.n = n }
+
+func (t *traceBasic) view() templ.Component { return traceBasicView(t.n) }
+
+templ traceBasicView(tick int) {
+	<div id="example" class="w-full max-w-md">
+		@ui.Trace(ui.TraceProps{Label: "What the assistant did"}) {
+			@ui.TraceStep(ui.TraceStepProps{
+				ID:       "trace-thought",
+				Title:    "Thought about the question",
+				Duration: fmt.Sprintf("%v s", "4"),
+				Content:  traceText("The question is about opening hours, so the notes and the calendar should have the answer."),
+			})
+			@ui.TraceStep(ui.TraceStepProps{
+				ID:       "trace-search",
+				Title:    "Searched the workspace",
+				Duration: fmt.Sprintf("%v s", "1.2"),
+				Open:     true,
+				Content:  traceBasicNested(),
+			})
+			@ui.TraceStep(ui.TraceStepProps{
+				ID:       "trace-write",
+				Title:    "Write the answer",
+				Status:   "running",
+				Duration: fmt.Sprintf("%v s", strconv.Itoa(tick)),
+			})
+			@ui.TraceStep(ui.TraceStepProps{
+				Title:  "Check the answer",
+				Status: "pending",
+			})
+		}
+	</div>
+}
+
+templ traceBasicNested() {
+	@ui.Trace(ui.TraceProps{}) {
+		@ui.TraceStep(ui.TraceStepProps{
+			Title:    "Read the notes",
+			Duration: fmt.Sprintf("%v s", "0.3"),
+		})
+		@ui.TraceStep(ui.TraceStepProps{
+			ID:       "trace-calendar",
+			Title:    "Open the calendar",
+			Status:   "error",
+			Duration: fmt.Sprintf("%v s", "0.9"),
+			Content:  traceText("The calendar did not answer. The assistant went on without it."),
+		})
+	}
+}
+
+templ traceText(s string) {
+	{ s }
+}

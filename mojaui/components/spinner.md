@@ -30,10 +30,39 @@ defmodule MyAppWeb.SpinnerInline do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ spinnerInline() {
+	<div id="example" class="flex flex-wrap items-center gap-6 p-6">
+		<div class="flex items-center gap-2 text-sm text-muted-foreground">
+			@ui.Spinner(ui.SpinnerProps{Label: "Searching"})
+			<span aria-hidden="true">Searching</span>
+		</div>
+		@ui.Button(ui.ButtonProps{Disabled: true, Variant: "secondary"}) {
+			@ui.Spinner(ui.SpinnerProps{Label: "Saving"})
+			Saving
+		}
+		@ui.Badge(ui.BadgeProps{Variant: "outline"}) {
+			@ui.Spinner(ui.SpinnerProps{Size: "sm", Label: "Syncing"})
+			Syncing
+		}
+	</div>
+}
+```
+
 ## Installation
 
 ```bash
 mix moja_ui.add spinner
+```
+
+Go:
+
+```bash
+go get github.com/algolab-cloud/mojaui/go@main
 ```
 
 ## Usage
@@ -74,6 +103,21 @@ defmodule MyAppWeb.SpinnerSizes do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ spinnerSizes() {
+	<div id="example" class="flex flex-wrap items-center gap-6 p-6">
+		@ui.Spinner(ui.SpinnerProps{Size: "sm"})
+		@ui.Spinner(ui.SpinnerProps{})
+		@ui.Spinner(ui.SpinnerProps{Size: "lg"})
+		@ui.Spinner(ui.SpinnerProps{Size: "xl"})
+	</div>
+}
+```
+
 ### Button
 
 A loading button shows the spinner and cannot be pressed again.
@@ -95,6 +139,26 @@ defmodule MyAppWeb.SpinnerButton do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ spinnerButton() {
+	<div id="example" class="flex flex-wrap gap-3">
+		@ui.Button(ui.ButtonProps{Loading: true}) {
+			Saving
+		}
+		@ui.Button(ui.ButtonProps{Loading: true, Variant: "outline"}) {
+			Sending
+		}
+		@ui.Button(ui.ButtonProps{Loading: true, Variant: "secondary"}) {
+			Loading
+		}
+	</div>
+}
 ```
 
 ### Badge
@@ -119,6 +183,29 @@ defmodule MyAppWeb.SpinnerBadge do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ spinnerBadge() {
+	<div id="example" class="flex flex-wrap gap-3">
+		@ui.Badge(ui.BadgeProps{}) {
+			@ui.Spinner(ui.SpinnerProps{Size: "sm"})
+			Syncing
+		}
+		@ui.Badge(ui.BadgeProps{Variant: "secondary"}) {
+			@ui.Spinner(ui.SpinnerProps{Size: "sm"})
+			Checking
+		}
+		@ui.Badge(ui.BadgeProps{Variant: "outline"}) {
+			@ui.Spinner(ui.SpinnerProps{Size: "sm"})
+			Waiting
+		}
+	</div>
+}
 ```
 
 ### Input group
@@ -148,6 +235,29 @@ defmodule MyAppWeb.SpinnerInputGroup do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ spinnerInputGroup() {
+	<div id="example" class="w-full max-w-sm">
+		@ui.InputGroup(ui.InputGroupProps{}) {
+			@ui.InputGroupInput(ui.InputGroupInputProps{
+				Control: ui.Control{Name: "q"},
+				Attrs: templ.Attributes{
+					"aria-label":  "Search",
+					"placeholder": "Search…",
+				},
+			})
+			@ui.InputGroupAddon(ui.InputGroupAddonProps{Align: "inline-end"}) {
+				@ui.Spinner(ui.SpinnerProps{})
+			}
+		}
+	</div>
+}
 ```
 
 ### Empty state
@@ -180,6 +290,30 @@ defmodule MyAppWeb.SpinnerEmpty do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ spinnerEmpty() {
+	<div id="example" class="w-full max-w-md">
+		@ui.Empty(ui.EmptyProps{}) {
+			@ui.EmptyHeader(ui.PartProps{}) {
+				@ui.EmptyMedia(ui.EmptyMediaProps{Variant: "icon"}) {
+					@ui.Spinner(ui.SpinnerProps{})
+				}
+				@ui.EmptyTitle(ui.PartProps{}) {
+					Preparing your report
+				}
+				@ui.EmptyDescription(ui.PartProps{}) {
+					This can take a minute. You can leave the page.
+				}
+			}
+		}
+	</div>
+}
+```
+
 ### Colour and speed
 
 A text colour class changes the colour; an animation class changes the speed.
@@ -201,6 +335,20 @@ defmodule MyAppWeb.SpinnerCustom do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ spinnerCustom() {
+	<div id="example" class="flex items-center gap-6">
+		@ui.Spinner(ui.SpinnerProps{Size: "lg"})
+		@ui.Spinner(ui.SpinnerProps{Size: "lg", Class: "text-muted-foreground"})
+		@ui.Spinner(ui.SpinnerProps{Size: "lg", Class: "text-success [animation-duration:2s]"})
+	</div>
+}
 ```
 
 ### Four signs
@@ -226,6 +374,27 @@ defmodule MyAppWeb.SpinnerVariants do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ spinnerVariants() {
+	<div id="example" class="grid grid-cols-4 items-center justify-items-center gap-x-10 gap-y-6">
+		for _, size := range spinnerSizesList {
+			for _, variant := range spinnerVariantsList {
+				@ui.Spinner(ui.SpinnerProps{Variant: variant, Size: size})
+			}
+		}
+	</div>
+}
+
+var (
+	spinnerSizesList    = []string{"default", "lg", "xl"}
+	spinnerVariantsList = []string{"ring", "dots", "bars", "grid"}
+)
+```
+
 ### Right to left
 
 The words follow the spinner from the right.
@@ -245,6 +414,19 @@ defmodule MyAppWeb.SpinnerRtl do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ spinnerRTL() {
+	<p id="example" dir="rtl" lang="ar" class="flex items-center gap-2 text-sm">
+		@ui.Spinner(ui.SpinnerProps{Label: "جارٍ التحميل"})
+		جارٍ تجهيز الطلب
+	</p>
+}
 ```
 
 ## About
@@ -284,6 +466,22 @@ place that takes the ring takes them. They too stand still under reduced motion.
 | `label` | `string` | `nil` | The spoken name. Defaults to the translated word for "Loading". |
 | `class` | `any` | `nil` |  |
 | `rest` | `global` | `—` |  |
+
+## API Reference (Go)
+
+### `ui.Spinner`
+
+`Spinner(p SpinnerProps)`
+
+Spinner is a small moving sign that says something is loading.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `Variant` | `string` | ring (the default), dots, bars or grid. |
+| `Size` | `string` | sm, default, lg or xl. |
+| `Label` | `string` | Label is the spoken name. Defaults to the translated word for "Loading". |
+| `Class` | `string` | More classes. They win over its own. |
+| `Attrs` | `templ.Attributes` | More attributes of the element, such as `hx-get`. |
 
 ## Keyboard
 

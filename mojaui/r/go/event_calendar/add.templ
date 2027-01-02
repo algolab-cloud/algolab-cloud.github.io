@@ -1,0 +1,219 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"context"
+	"slices"
+	"strconv"
+	"strings"
+	"time"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openEventCalendarAdd() Example {
+	return &eventCalendarAdd{date: ecDay(2026, 12, 29), shown: "month"}
+}
+
+func ecDay(y int, m time.Month, d int) time.Time {
+	return time.Date(y, m, d, 0, 0, 0, 0, time.UTC)
+}
+
+type eventCalendarAdd struct {
+	events []ui.EventCalendarEvent
+	date   time.Time
+	shown  string
+	draft  *eventCalendarDraft
+}
+
+func (a *eventCalendarAdd) handle(e *Event) {
+	if a.events == nil {
+		a.events = ecAddEvents(e.ctx)
+	}
+	switch e.Name {
+	case "show":
+		a.date = ecParseDateOr(e.get("date"), a.date)
+		if v := e.get("view"); v != "" {
+			a.shown = v
+		}
+	case "new":
+		start := e.get("start")
+		day := "2026-12-29"
+		if len(start) >= 10 {
+			day = start[:10]
+		}
+		tm := "09:00"
+		if e.get("all_day") == "false" && len(start) >= 16 {
+			tm = start[11:16]
+		}
+		a.draft = &eventCalendarDraft{tone: "chart-1", day: day, time: tm}
+	case "open":
+		item := e.get("item")
+		for _, ev := range a.events {
+			if ev.Value == item {
+				a.draft = &eventCalendarDraft{
+					value: item,
+					label: ev.Label,
+					tone:  ev.Tone,
+					day:   ev.Start.Format("2006-01-02"),
+					time:  ev.Start.Format("15:04"),
+				}
+				break
+			}
+		}
+	case "save":
+		if a.draft == nil {
+			return
+		}
+		label := e.get("label")
+		tone := e.get("tone")
+		start, err := time.Parse("2006-01-02T15:04:05", e.get("day")+"T"+e.get("time")+":00")
+		validTone := slices.Contains([]string{"chart-1", "chart-2", "chart-3", "chart-4", "chart-5"}, tone)
+		if err != nil || strings.TrimSpace(label) == "" || !validTone {
+			return
+		}
+		val := a.draft.value
+		if val == "" {
+			val = "new-" + strconv.Itoa(len(a.events))
+		}
+		ev := ui.EventCalendarEvent{Value: val, Label: label, Tone: tone, Start: start, End: start.Add(time.Hour)}
+		rest := slices.DeleteFunc(slices.Clone(a.events), func(x ui.EventCalendarEvent) bool { return x.Value == val })
+		a.events = append([]ui.EventCalendarEvent{ev}, rest...)
+		a.draft = nil
+	case "delete":
+		if a.draft != nil {
+			val := a.draft.value
+			a.events = slices.DeleteFunc(slices.Clone(a.events), func(x ui.EventCalendarEvent) bool { return x.Value == val })
+			a.draft = nil
+		}
+	case "dialog":
+		if e.get("open") != "true" {
+			a.draft = nil
+		}
+	}
+}
+
+func (a *eventCalendarAdd) view() templ.Component { return eventCalendarAddView(a) }
+
+func ecDT(y int, m time.Month, d, hh, mm int) time.Time {
+	return time.Date(y, m, d, hh, mm, 0, 0, time.UTC)
+}
+
+func ecParseDateOr(s string, fallback time.Time) time.Time {
+	if len(s) >= 10 {
+		if t, err := time.Parse("2006-01-02", s[:10]); err == nil {
+			return t
+		}
+	}
+	return fallback
+}
+
+type eventCalendarDraft struct {
+	value, label, tone, day, time string
+}
+
+func ecAddEvents(ctx context.Context) []ui.EventCalendarEvent {
+	return []ui.EventCalendarEvent{
+		{Value: "kickoff", Label: "Call the bank", Tone: "chart-1", Start: ecDT(2026, 12, 28, 10, 0), End: ecDT(2026, 12, 28, 11, 0)},
+		{Value: "talk", Label: "Interview", Tone: "chart-5", Start: ecDT(2026, 12, 29, 14, 0), End: ecDT(2026, 12, 29, 15, 0)},
+		{Value: "meeting", Label: "Morning meeting", Tone: "chart-2", Start: ecDT(2026, 12, 30, 9, 0), End: ecDT(2026, 12, 30, 9, 30)},
+		{Value: "plans", Label: "Review the plans", Tone: "chart-3", Start: ecDT(2026, 12, 31, 11, 0), End: ecDT(2026, 12, 31, 12, 0)},
+		{Value: "visit", Label: "Visit the farm", Tone: "chart-4", Start: ecDT(2027, 1, 1, 13, 0), End: ecDT(2027, 1, 1, 14, 0)},
+		{Value: "stock", Label: "Count the stock", Tone: "chart-5", Start: ecDT(2027, 1, 1, 16, 0), End: ecDT(2027, 1, 1, 17, 0)},
+	}
+}
+
+templ eventCalendarAddActions() {
+	@ui.Button(ui.ButtonProps{ID: "diary-add-new", Size: "sm", Attrs: moja.OnClick(moja.Post("new"))}) {
+		@ui.Icon(ui.IconProps{Name: "plus"})
+		{ " " + "Add event" }
+	}
+}
+
+templ eventCalendarAddView(a *eventCalendarAdd) {
+	{{
+		if a.events == nil {
+			a.events = ecAddEvents(ctx)
+		}
+		tones := []ui.SelectOption{
+			{Label: "Blue", Value: "chart-1"},
+			{Label: "Orange", Value: "chart-2"},
+			{Label: "Green", Value: "chart-3"},
+			{Label: "Pink", Value: "chart-4"},
+			{Label: "Purple", Value: "chart-5"},
+		}
+	}}
+	<div id="example" class="w-full">
+		@ui.EventCalendar(ui.EventCalendarProps{
+			ID:           "diary-add",
+			Label:        "Diary",
+			Events:       a.events,
+			Date:         a.date,
+			View:         a.shown,
+			Now:          ecDT(2026, 12, 29, 7, 42),
+			TimeFormat:   "12",
+			AddButton:    true,
+			OnNavigate:   moja.Post("show"),
+			OnSelect:     moja.Post("open"),
+			OnSlotSelect: moja.Post("new"),
+			Actions:      eventCalendarAddActions(),
+		})
+		@ui.Dialog(ui.DialogProps{ID: "diary-form", Open: a.draft != nil, OnOpenChange: moja.Post("dialog")}) {
+			@ui.DialogContent(ui.DialogContentProps{For: "diary-form"}) {
+				@ui.DialogHeader(ui.PartProps{}) {
+					@ui.DialogTitle(ui.DialogPartProps{For: "diary-form"}) {
+						if a.draft != nil && a.draft.value != "" {
+							Change the event
+						} else {
+							Add event
+						}
+					}
+				}
+				if a.draft != nil {
+					{{
+						formKey := a.draft.value
+						if formKey == "" {
+							formKey = "new"
+						}
+						labelField := ui.FieldProps{ID: "diary-form-label", Name: "label", Value: a.draft.label, Label: "Name"}
+						dayField := ui.FieldProps{ID: "diary-form-day", Name: "day", Value: a.draft.day, Label: "Day"}
+						timeField := ui.FieldProps{ID: "diary-form-time", Name: "time", Value: a.draft.time, Label: "Time"}
+						toneField := ui.FieldProps{ID: "diary-form-tone", Name: "tone", Value: a.draft.tone, Label: "Colour"}
+					}}
+					<form id={ "diary-form-" + formKey } { moja.On("submit", moja.Post("save"))... } class="grid gap-4">
+						@ui.Field(labelField) {
+							@ui.Input(ui.InputProps{Control: labelField.Control(), Attrs: templ.Attributes{"required": true}})
+						}
+						<div class="grid gap-4 sm:grid-cols-2">
+							@ui.Field(dayField) {
+								@ui.Input(ui.InputProps{Control: dayField.Control(), Type: "date", Attrs: templ.Attributes{"required": true}})
+							}
+							@ui.Field(timeField) {
+								@ui.Input(ui.InputProps{Control: timeField.Control(), Type: "time", Attrs: templ.Attributes{"required": true}})
+							}
+						</div>
+						@ui.Field(toneField) {
+							@ui.NativeSelect(ui.NativeSelectProps{Control: toneField.Control(), Options: tones})
+						}
+						@ui.DialogFooter(ui.PartProps{}) {
+							if a.draft.value != "" {
+								@ui.Button(ui.ButtonProps{
+									Variant: "outline",
+									Class:   "sm:me-auto",
+									Attrs:   moja.OnClick(moja.Post("delete")),
+								}) {
+									Delete
+								}
+							}
+							@ui.Button(ui.ButtonProps{Type: "submit"}) {
+								Save
+							}
+						}
+					</form>
+				}
+			}
+		}
+	</div>
+}

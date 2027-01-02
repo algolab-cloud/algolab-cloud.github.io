@@ -1,0 +1,18 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ switchInvalid() {
+	{{
+		terms := ui.FieldProps{
+			ID: "example-terms", Name: "terms", Orientation: "horizontal",
+			Label:  "I accept the terms",
+			Errors: []string{"Turn this on to continue."},
+		}
+	}}
+	<div id="example" class="w-full max-w-sm">
+		@ui.Field(terms) {
+			@ui.Switch(ui.SwitchProps{Control: terms.Control()})
+		}
+	</div>
+}

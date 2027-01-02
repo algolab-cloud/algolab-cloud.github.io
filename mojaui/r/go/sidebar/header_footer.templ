@@ -1,0 +1,125 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ sidebarHeaderFooter() {
+	<div id="example" class="relative h-[28rem] w-full transform-gpu overflow-hidden rounded-xl border">
+		@ui.SidebarProvider(ui.SidebarProviderProps{Class: "h-full min-h-0"}) {
+			@ui.Sidebar(ui.SidebarProps{
+				ID:          "example-bar",
+				NoCookie:    true,
+				NoShortcut:  true,
+				Collapsible: "icon",
+				Label:       "Menu",
+				Class:       "absolute h-full",
+				Content:     sidebarHeaderFooterBody,
+			})
+			@sidebarSimpleInset()
+		}
+	</div>
+}
+
+type sidebarSimpleItem struct {
+	icon, label string
+	current     bool
+}
+
+templ sidebarSimpleGroups(sb ui.SidebarContext) {
+	{{
+		work := []sidebarSimpleItem{
+			{icon: "layout-dashboard", label: "Overview", current: true},
+			{icon: "phone", label: "Calls"},
+			{icon: "list-checks", label: "Tasks"},
+			{icon: "contact", label: "Contacts"},
+		}
+		setup := []sidebarSimpleItem{
+			{icon: "users", label: "Team"},
+			{icon: "settings", label: "Settings"},
+		}
+	}}
+	@ui.SidebarGroup(ui.PartProps{}) {
+		@ui.SidebarGroupLabel(ui.PartProps{}) {
+			Work
+		}
+		@ui.SidebarMenu(ui.PartProps{}) {
+			for _, item := range work {
+				@ui.SidebarMenuItem(ui.PartProps{}) {
+					@ui.SidebarMenuButton(ui.SidebarMenuButtonProps{
+						ID:      "example-" + item.icon + sb.Suffix,
+						Href:    "#menu",
+						Current: item.current,
+						Tooltip: item.label,
+					}) {
+						@ui.Icon(ui.IconProps{Name: item.icon})
+						<span>{ item.label }</span>
+					}
+				}
+			}
+		}
+	}
+	@ui.SidebarGroup(ui.PartProps{}) {
+		@ui.SidebarGroupLabel(ui.PartProps{}) {
+			Setup
+		}
+		@ui.SidebarMenu(ui.PartProps{}) {
+			for _, item := range setup {
+				@ui.SidebarMenuItem(ui.PartProps{}) {
+					@ui.SidebarMenuButton(ui.SidebarMenuButtonProps{
+						ID:      "example-" + item.icon + sb.Suffix,
+						Href:    "#menu",
+						Current: item.current,
+						Tooltip: item.label,
+					}) {
+						@ui.Icon(ui.IconProps{Name: item.icon})
+						<span>{ item.label }</span>
+					}
+				}
+			}
+		}
+	}
+}
+
+templ sidebarSimpleInset() {
+	@ui.SidebarInset(ui.SidebarInsetProps{Tag: "div"}) {
+		<header class="flex h-12 items-center gap-2 border-b px-3">
+			@ui.SidebarTrigger(ui.SidebarTriggerProps{For: "example-bar"})
+			<span class="text-sm font-medium">Overview</span>
+		</header>
+		<div class="grid flex-1 content-start gap-3 p-4">
+			<div class="h-24 rounded-xl bg-muted/50"></div>
+			<div class="h-40 rounded-xl bg-muted/50"></div>
+		</div>
+	}
+}
+
+templ sidebarHeaderFooterBody(sb ui.SidebarContext) {
+	@ui.SidebarHeader(ui.PartProps{}) {
+		<p class="px-2 py-1 text-sm font-semibold group-data-[collapsible=icon]:hidden">
+			Corner Supplies
+		</p>
+		@ui.SidebarInput(ui.InputProps{
+			Class: "group-data-[collapsible=icon]:hidden",
+			Attrs: templ.Attributes{
+				"aria-label":  "Search the menu",
+				"placeholder": "Search…",
+			},
+		})
+	}
+	@ui.SidebarContent(ui.PartProps{}) {
+		@sidebarSimpleGroups(sb)
+	}
+	@ui.SidebarFooter(ui.PartProps{}) {
+		@ui.SidebarMenu(ui.PartProps{}) {
+			@ui.SidebarMenuItem(ui.PartProps{}) {
+				@ui.SidebarMenuButton(ui.SidebarMenuButtonProps{
+					ID:      "example-help" + sb.Suffix,
+					Href:    "#help",
+					Tooltip: "Help",
+				}) {
+					@ui.Icon(ui.IconProps{Name: "circle-question-mark"})
+					<span>Help</span>
+				}
+			}
+		}
+	}
+}

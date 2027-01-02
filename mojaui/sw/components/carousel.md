@@ -34,10 +34,58 @@ defmodule MyAppWeb.CarouselBasic do
 end
 ```
 
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openCarouselBasic() Example { return &carouselBasic{} }
+
+type carouselBasic struct{ count int }
+
+func (c *carouselBasic) tick(n int) { c.count = n }
+
+templ (c *carouselBasic) view() {
+	<div id="example" data-tick={ strconv.Itoa(c.count) } class="flex w-full min-w-0 items-center justify-center p-6 px-16">
+		@ui.Carousel(ui.CarouselProps{
+			ID:    "carousel-basic",
+			Label: "Photos",
+			Class: "w-full min-w-0 max-w-xs",
+		}) {
+			@ui.CarouselContent(ui.PartProps{}) {
+				for n := 1; n <= 5; n++ {
+					@ui.CarouselItem(ui.CarouselItemProps{}) {
+						<div class="p-1">
+							<div class="flex aspect-square items-center justify-center rounded-xl border bg-card p-6 text-card-foreground shadow-sm">
+								<span class="text-4xl font-semibold">{ strconv.Itoa(n) }</span>
+							</div>
+						</div>
+					}
+				}
+			}
+			@ui.CarouselPrevious(ui.CarouselNavProps{})
+			@ui.CarouselNext(ui.CarouselNavProps{})
+		}
+	</div>
+}
+```
+
 ## Usakinishaji
 
 ```bash
 mix moja_ui.add carousel
+```
+
+Go:
+
+```bash
+go get github.com/algolab-cloud/mojaui/go@main
 ```
 
 ## Matumizi
@@ -119,6 +167,40 @@ defmodule MyAppWeb.CarouselSizes do
 end
 ```
 
+```templ
+package main
+
+import (
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+templ carouselSizes() {
+	<div id="example" class="flex w-full min-w-0 items-center justify-center p-6 px-16">
+		@ui.Carousel(ui.CarouselProps{
+			ID:    "carousel-sizes",
+			Label: "Gallery",
+			Class: "w-full min-w-0 max-w-sm [--carousel-gap:0.25rem]",
+		}) {
+			@ui.CarouselContent(ui.PartProps{}) {
+				for n := 1; n <= 6; n++ {
+					@ui.CarouselItem(ui.CarouselItemProps{Class: "basis-1/3"}) {
+						<div class="p-1">
+							<div class="flex aspect-square items-center justify-center rounded-xl border bg-card p-6 text-card-foreground shadow-sm">
+								<span class="text-3xl font-semibold">{ strconv.Itoa(n) }</span>
+							</div>
+						</div>
+					}
+				}
+			}
+			@ui.CarouselPrevious(ui.CarouselNavProps{})
+			@ui.CarouselNext(ui.CarouselNavProps{})
+		}
+	</div>
+}
+```
+
 ### Nafasi
 
 Nafasi kati ya slaidi ni padding kwenye kila kipengee na margin hasi kwenye mstari.
@@ -147,6 +229,38 @@ defmodule MyAppWeb.CarouselSpacing do
     """
   end
 end
+```
+
+```templ
+package main
+
+import (
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+templ carouselSpacing() {
+	<div id="example" class="flex w-full min-w-0 justify-center p-6 px-16">
+		@ui.Carousel(ui.CarouselProps{
+			ID:    "carousel-spacing",
+			Label: "Numbers",
+			Class: "w-full max-w-xs",
+		}) {
+			@ui.CarouselContent(ui.PartProps{Class: "-ms-2"}) {
+				for n := 1; n <= 8; n++ {
+					@ui.CarouselItem(ui.CarouselItemProps{Class: "basis-1/3 ps-2"}) {
+						<div class="flex aspect-square items-center justify-center rounded-xl border text-xl font-semibold">
+							{ strconv.Itoa(n) }
+						</div>
+					}
+				}
+			}
+			@ui.CarouselPrevious(ui.CarouselNavProps{})
+			@ui.CarouselNext(ui.CarouselNavProps{})
+		}
+	</div>
+}
 ```
 
 ### Kuzunguka
@@ -184,6 +298,49 @@ defmodule MyAppWeb.CarouselLoop do
     """
   end
 end
+```
+
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openCarouselLoop() Example { return &carouselLoop{} }
+
+type carouselLoop struct{ count int }
+
+func (c *carouselLoop) tick(n int) { c.count = n }
+
+templ (c *carouselLoop) view() {
+	<div id="example" data-tick={ strconv.Itoa(c.count) } class="flex w-full min-w-0 justify-center p-6 px-16">
+		@ui.Carousel(ui.CarouselProps{
+			ID:    "carousel-loop",
+			Label: "Photos in a circle",
+			Loop:  true,
+			Class: "w-full min-w-0 max-w-md sm:[--per-view:3]",
+		}) {
+			@ui.CarouselContent(ui.PartProps{}) {
+				for n := 1; n <= 6; n++ {
+					@ui.CarouselItem(ui.CarouselItemProps{}) {
+						<div class="p-1">
+							<div class="flex aspect-square items-center justify-center rounded-xl border bg-card p-6 text-card-foreground shadow-sm">
+								<span class="text-3xl font-semibold">{ strconv.Itoa(n) }</span>
+							</div>
+						</div>
+					}
+				}
+			}
+			@ui.CarouselPrevious(ui.CarouselNavProps{})
+			@ui.CarouselNext(ui.CarouselNavProps{})
+		}
+	</div>
+}
 ```
 
 ### Mwanzo na katikati
@@ -252,6 +409,75 @@ defmodule MyAppWeb.CarouselStart do
 end
 ```
 
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"fmt"
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openCarouselStart() Example { return &carouselStart{slide: 2} }
+
+type carouselStart struct{ slide, count int }
+
+func (c *carouselStart) tick(n int) { c.count = n }
+
+func (c *carouselStart) handle(e *Event) {
+	switch e.Name {
+	case "moved":
+		c.slide = e.int("value")
+	case "first":
+		c.slide = 0
+	}
+}
+
+templ (c *carouselStart) view() {
+	<div id="example" data-tick={ strconv.Itoa(c.count) } class="flex w-full min-w-0 flex-col items-center gap-4 p-6 px-16">
+		@ui.Carousel(ui.CarouselProps{
+			ID:       "carousel-start",
+			Label:    "Strip of photos",
+			Value:    new(c.slide),
+			Align:    "center",
+			OnChange: moja.Post("moved"),
+			Class:    "w-full min-w-0 max-w-sm",
+		}) {
+			@ui.CarouselContent(ui.PartProps{}) {
+				for n := 1; n <= 5; n++ {
+					@ui.CarouselItem(ui.CarouselItemProps{Class: "basis-3/5"}) {
+						<div class="p-1">
+							<div class="flex aspect-square items-center justify-center rounded-xl border bg-card p-6 text-card-foreground shadow-sm">
+								<span class="text-3xl font-semibold">{ strconv.Itoa(n) }</span>
+							</div>
+						</div>
+					}
+				}
+			}
+			@ui.CarouselPrevious(ui.CarouselNavProps{})
+			@ui.CarouselNext(ui.CarouselNavProps{})
+		}
+		<div class="flex items-center gap-3">
+			<p id="carousel-start-slide" class="text-sm text-muted-foreground tabular-nums">
+				{ fmt.Sprintf("Slide %v of 5", c.slide+1) }
+			</p>
+			@ui.Button(ui.ButtonProps{
+				ID:      "carousel-start-first",
+				Variant: "outline",
+				Size:    "sm",
+				Attrs:   moja.OnClick(moja.Post("first")),
+			}) {
+				Back to the first
+			}
+		</div>
+	</div>
+}
+```
+
 ### Husogea yenyewe
 
 Sekunde tatu kwa slaidi. Husubiri chini ya kipanya na kitovu, na kitufe huisimamisha.
@@ -291,6 +517,51 @@ defmodule MyAppWeb.CarouselAutoplay do
 end
 ```
 
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openCarouselAutoplay() Example { return &carouselAutoplay{} }
+
+type carouselAutoplay struct{ count int }
+
+func (c *carouselAutoplay) tick(n int) { c.count = n }
+
+templ (c *carouselAutoplay) view() {
+	<div id="example" data-tick={ strconv.Itoa(c.count) } class="flex w-full min-w-0 justify-center p-6 px-16">
+		@ui.Carousel(ui.CarouselProps{
+			ID:       "carousel-autoplay",
+			Label:    "Photos that change by themselves",
+			Autoplay: new(3000),
+			Loop:     true,
+			Class:    "w-full min-w-0 max-w-xs",
+		}) {
+			@ui.CarouselContent(ui.PartProps{}) {
+				for n := 1; n <= 5; n++ {
+					@ui.CarouselItem(ui.CarouselItemProps{}) {
+						<div class="p-1">
+							<div class="flex aspect-square items-center justify-center rounded-xl border bg-card p-6 text-card-foreground shadow-sm">
+								<span class="text-3xl font-semibold">{ strconv.Itoa(n) }</span>
+							</div>
+						</div>
+					}
+				}
+			}
+			@ui.CarouselPlay(ui.CarouselPlayProps{})
+			@ui.CarouselPrevious(ui.CarouselNavProps{})
+			@ui.CarouselNext(ui.CarouselNavProps{})
+		}
+	</div>
+}
+```
+
 ### Wima
 
 Slaidi katika safu wima.
@@ -326,6 +597,41 @@ defmodule MyAppWeb.CarouselVertical do
     """
   end
 end
+```
+
+```templ
+package main
+
+import (
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+templ carouselVertical() {
+	<div id="example" class="flex items-center justify-center px-6 py-16">
+		@ui.Carousel(ui.CarouselProps{
+			ID:          "carousel-vertical",
+			Orientation: "vertical",
+			Label:       "News",
+			Class:       "w-full max-w-xs [--carousel-gap:0.25rem]",
+		}) {
+			@ui.CarouselContent(ui.PartProps{Class: "h-[200px]"}) {
+				for n := 1; n <= 5; n++ {
+					@ui.CarouselItem(ui.CarouselItemProps{Class: "basis-1/2"}) {
+						<div class="p-1">
+							<div class="flex items-center justify-center rounded-xl border bg-card p-6 text-card-foreground shadow-sm">
+								<span class="text-3xl font-semibold">{ strconv.Itoa(n) }</span>
+							</div>
+						</div>
+					}
+				}
+			}
+			@ui.CarouselPrevious(ui.CarouselNavProps{})
+			@ui.CarouselNext(ui.CarouselNavProps{})
+		}
+	</div>
+}
 ```
 
 ### Ripoti ya slaidi kwa seva
@@ -378,6 +684,59 @@ defmodule MyAppWeb.CarouselServerIndex do
 end
 ```
 
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"fmt"
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openCarouselServerIndex() Example { return &carouselServerIndex{} }
+
+type carouselServerIndex struct{ index, changes int }
+
+func (c *carouselServerIndex) handle(e *Event) {
+	if e.Name == "moved" {
+		c.index = e.int("value")
+		c.changes++
+	}
+}
+
+templ (c *carouselServerIndex) view() {
+	<div id="example" class="flex w-full min-w-0 flex-col items-center gap-4 p-6 px-16">
+		@ui.Carousel(ui.CarouselProps{
+			ID:       "carousel-server",
+			Label:    "Reports",
+			Class:    "w-full min-w-0 max-w-xs",
+			OnChange: moja.Post("moved"),
+		}) {
+			@ui.CarouselContent(ui.PartProps{}) {
+				for n := 1; n <= 5; n++ {
+					@ui.CarouselItem(ui.CarouselItemProps{}) {
+						<div class="p-1">
+							<div class="flex aspect-square items-center justify-center rounded-xl border bg-card p-6 text-card-foreground shadow-sm">
+								<span class="text-4xl font-semibold">{ strconv.Itoa(n) }</span>
+							</div>
+						</div>
+					}
+				}
+			}
+			@ui.CarouselPrevious(ui.CarouselNavProps{})
+			@ui.CarouselNext(ui.CarouselNavProps{})
+		}
+		<p id="carousel-server-index" class="text-sm text-muted-foreground">
+			{ fmt.Sprintf("Slide %v, %v updates", c.index, c.changes) }
+		</p>
+	</div>
+}
+```
+
 ### Nukta
 
 Nukta kwa kila slaidi. Bonyeza moja kwenda kwenye slaidi yake.
@@ -409,6 +768,44 @@ defmodule MyAppWeb.CarouselDots do
     """
   end
 end
+```
+
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openCarouselDots() Example { return &carouselDots{} }
+
+type carouselDots struct{ count int }
+
+func (c *carouselDots) tick(n int) { c.count = n }
+
+templ (c *carouselDots) view() {
+	<div id="example" data-tick={ strconv.Itoa(c.count) } class="w-full max-w-xs p-6">
+		@ui.Carousel(ui.CarouselProps{
+			ID:    "carousel-dots",
+			Label: "Photos with dots",
+		}) {
+			@ui.CarouselContent(ui.PartProps{}) {
+				for n := 1; n <= 5; n++ {
+					@ui.CarouselItem(ui.CarouselItemProps{}) {
+						<div class="flex aspect-video items-center justify-center rounded-xl border bg-card text-card-foreground shadow-sm">
+							<span class="text-4xl font-semibold">{ strconv.Itoa(n) }</span>
+						</div>
+					}
+				}
+			}
+			@ui.CarouselDots(ui.CarouselDotsProps{Count: 5})
+		}
+	</div>
+}
 ```
 
 ### Picha ndogo
@@ -453,6 +850,47 @@ defmodule MyAppWeb.CarouselThumbnails do
 end
 ```
 
+```templ
+package main
+
+import (
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+templ carouselThumbnails() {
+	<div id="example" class="w-full max-w-md p-6">
+		@ui.Carousel(ui.CarouselProps{
+			ID:     "carousel-thumbnails",
+			Label:  "Photos with small pictures",
+			Align:  "center",
+			Effect: "scale",
+			Class:  "[--per-view:1.5]",
+		}) {
+			@ui.CarouselContent(ui.PartProps{}) {
+				for n := 1; n <= 5; n++ {
+					@ui.CarouselItem(ui.CarouselItemProps{}) {
+						<div class="flex aspect-video items-center justify-center rounded-xl border bg-card text-card-foreground shadow-sm">
+							<span class="text-4xl font-semibold">{ strconv.Itoa(n) }</span>
+						</div>
+					}
+				}
+			}
+			@ui.CarouselThumbnails(ui.CarouselThumbnailsProps{}) {
+				for n := 1; n <= 5; n++ {
+					@ui.CarouselThumbnail(ui.CarouselThumbnailProps{Index: n - 1, Hover: "grow", Class: "size-10"}) {
+						<span class="flex size-full items-center justify-center bg-card text-sm font-medium">
+							{ strconv.Itoa(n) }
+						</span>
+					}
+				}
+			}
+		}
+	</div>
+}
+```
+
 ### Kulia kwenda kushoto
 
 Slaidi zinaenda kutoka kulia kwenda kushoto.
@@ -487,6 +925,40 @@ defmodule MyAppWeb.CarouselRtl do
     """
   end
 end
+```
+
+```templ
+package main
+
+import (
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+templ carouselRtl() {
+	<div id="example" dir="rtl" class="flex w-full min-w-0 items-center justify-center p-6 px-16">
+		@ui.Carousel(ui.CarouselProps{
+			ID:    "carousel-rtl",
+			Label: "Photos from right to left",
+			Class: "w-full min-w-0 max-w-xs",
+		}) {
+			@ui.CarouselContent(ui.PartProps{}) {
+				for n := 1; n <= 5; n++ {
+					@ui.CarouselItem(ui.CarouselItemProps{}) {
+						<div class="p-1">
+							<div class="flex aspect-square items-center justify-center rounded-xl border bg-card p-6 text-card-foreground shadow-sm">
+								<span class="text-4xl font-semibold">{ strconv.Itoa(n) }</span>
+							</div>
+						</div>
+					}
+				}
+			}
+			@ui.CarouselPrevious(ui.CarouselNavProps{})
+			@ui.CarouselNext(ui.CarouselNavProps{})
+		}
+	</div>
+}
 ```
 
 ## Kuhusu
@@ -636,6 +1108,129 @@ Zote huwekwa ndani ya karoseli, baada ya `carousel_content`. Slaidi kadhaa zikio
 | `play_label` | `string` | `nil` | Jina lake zikiwa zimesimama. Kawaida ni "Endesha slaidi". |
 | `class` | `any` | `nil` | Madarasa ya ziada. |
 | `rest` | `global` | `—` | Sifa nyingine. |
+
+## Marejeo ya API (Go)
+
+### `ui.Carousel`
+
+`Carousel(p CarouselProps)`
+
+Carousel is a region that holds slides and navigation controls.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `ID` | `string` | Inahitajika: kiunganishi hupata slaidi na vitufe vyake kwa kitambulisho hiki. |
+| `Orientation` | `string` | `horizontal` (kawaida) au `vertical`. `vertical` huweka slaidi kwenye safu wima. |
+| `Label` | `string` | Jina la eneo (`aria-label`), kwa mfano "Picha". |
+| `Value` | `*int` | Slaidi ya kuonyesha, kuanzia 0. Ikibadilishwa, karoseli husogea, na hakuna tukio linalorudi. |
+| `PerView` | `int` | Slaidi ngapi zionekane kwa pamoja, 1 hadi 6. Kwa skrini nyingine: `class="md:[--per-view:3]"`. |
+| `Align` | `string` | `start` (kawaida), au `center` ili slaidi itulie katikati. |
+| `Effect` | `string` | Jinsi majirani wa slaidi inayoonekana wanavyoonekana: `none` (kawaida), `dim` au `scale`. |
+| `Loop` | `bool` | Baada ya slaidi ya mwisho huja ya kwanza. |
+| `Autoplay` | `*int` | Autoplay advances slides automatically after this many milliseconds. |
+| `OnChange` | `moja.JS` | OnChange is sent when the slide in view changes, with parameters id and value. |
+| `Class` | `string` | Madarasa ya ziada. Yanaunganishwa na ya kijenzi, na yako yanashinda. |
+| `Attrs` | `templ.Attributes` | Sifa za ziada za elementi, kama `hx-get`. |
+
+### `ui.CarouselContent`
+
+`CarouselContent(p PartProps)`
+
+CarouselContent is the scrolling row or column of slides.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `Class` | `string` | Madarasa ya ziada kwenye safu ya ndani, kwa mfano urefu wa karoseli wima. |
+| `Attrs` | `templ.Attributes` | Sifa za ziada za elementi, kama `hx-get`. |
+
+### `ui.CarouselItem`
+
+`CarouselItem(p CarouselItemProps)`
+
+CarouselItem is one slide inside CarouselContent.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `Label` | `string` | Hubadilisha jina "1 kati ya 5" la slaidi hii. |
+| `Class` | `string` | Klasi za ziada. Zinashinda zake mwenyewe. |
+| `Attrs` | `templ.Attributes` | Sifa za ziada za elementi, kama `hx-get`. |
+
+### `ui.CarouselPrevious`
+
+`CarouselPrevious(p CarouselNavProps)`
+
+CarouselPrevious is the button that moves to the previous slide.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `Label` | `string` | Jina la kitufe. Kawaida ni "Slaidi iliyotangulia" kwa lugha ya ukurasa. |
+| `Class` | `string` | Madarasa ya ziada. |
+| `Attrs` | `templ.Attributes` | Sifa za ziada za elementi, kama `hx-get`. |
+
+### `ui.CarouselNext`
+
+`CarouselNext(p CarouselNavProps)`
+
+CarouselNext is the button that moves to the next slide.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `Label` | `string` | Jina la kitufe. Kawaida ni "Slaidi inayofuata" kwa lugha ya ukurasa. |
+| `Class` | `string` | Madarasa ya ziada. |
+| `Attrs` | `templ.Attributes` | Sifa za ziada za elementi, kama `hx-get`. |
+
+### `ui.CarouselDots`
+
+`CarouselDots(p CarouselDotsProps)`
+
+CarouselDots draws a dot or line for each slide stop.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `Count` | `int` | Nukta ngapi: idadi ya mahali safu inaweza kusimama. |
+| `Variant` | `string` | `dot` (kawaida), inayopanuka kwa slaidi inayoonekana, au `line` yenye upana mmoja. |
+| `Label` | `string` | Jina la kikundi. Kawaida ni "Chagua slaidi" kwa lugha ya ukurasa. |
+| `Class` | `string` | Madarasa ya ziada. |
+| `Attrs` | `templ.Attributes` | Sifa za ziada za elementi, kama `hx-get`. |
+
+### `ui.CarouselThumbnails`
+
+`CarouselThumbnails(p CarouselThumbnailsProps)`
+
+CarouselThumbnails is a group of small preview buttons for the slides.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `Label` | `string` | Jina la kikundi. Kawaida ni "Chagua slaidi" kwa lugha ya ukurasa. |
+| `Class` | `string` | Madarasa ya ziada. |
+| `Attrs` | `templ.Attributes` | Sifa za ziada za elementi, kama `hx-get`. |
+
+### `ui.CarouselThumbnail`
+
+`CarouselThumbnail(p CarouselThumbnailProps)`
+
+CarouselThumbnail is a preview button that jumps to slide Index.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `Index` | `int` | Slaidi inayokwenda, kuanzia 0. |
+| `Label` | `string` | Jina la kitufe. Kawaida ni "Nenda kwenye slaidi 1" kwa lugha ya ukurasa. |
+| `Hover` | `string` | none (default) or grow. |
+| `Class` | `string` | Madarasa ya ziada. |
+| `Attrs` | `templ.Attributes` | Sifa za ziada za elementi, kama `hx-get`. |
+
+### `ui.CarouselPlay`
+
+`CarouselPlay(p CarouselPlayProps)`
+
+CarouselPlay toggles autoplay on a carousel.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `StopLabel` | `string` | Jina lake slaidi zikisogea. Kawaida ni "Simamisha slaidi". |
+| `PlayLabel` | `string` | Jina lake zikiwa zimesimama. Kawaida ni "Endesha slaidi". |
+| `Class` | `string` | Madarasa ya ziada. |
+| `Attrs` | `templ.Attributes` | Sifa za ziada za elementi, kama `hx-get`. |
 
 ## Kibodi
 

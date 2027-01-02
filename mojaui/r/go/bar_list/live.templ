@@ -1,0 +1,42 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openBarListLive() Example { return &barListLive{phone: 18} }
+
+type barListLive struct {
+	phone int
+}
+
+func (b *barListLive) handle(e *Event) {
+	if e.Name == "call" {
+		b.phone++
+	}
+}
+
+templ (b *barListLive) view() {
+	<div id="example" class="flex w-full max-w-xl flex-col gap-4 p-6">
+		@ui.BarList(ui.BarListProps{
+			ID:    "bar-list-live",
+			Title: "Calls by channel",
+			Items: []ui.BarListItem{
+				{Label: "Phone", Value: new(float64(b.phone)), Tone: "chart-1"},
+				{Label: "App", Value: new(12.0), Tone: "chart-2"},
+				{Label: "Web", Value: new(7.0), Tone: "chart-3"},
+			},
+		})
+		@ui.Button(ui.ButtonProps{
+			Variant: "outline",
+			Size:    "sm",
+			Class:   "self-start",
+			Attrs:   moja.OnClick(moja.Post("call")),
+		}) {
+			Add a phone call
+		}
+	</div>
+}

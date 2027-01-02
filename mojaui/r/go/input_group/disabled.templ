@@ -1,0 +1,25 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ inputGroupDisabled() {
+	<div id="example" class="grid w-full max-w-sm gap-6">
+		@ui.InputGroup(ui.InputGroupProps{Disabled: true}) {
+			@ui.InputGroupAddon(ui.InputGroupAddonProps{}) {
+				@ui.Icon(ui.IconProps{Name: "search"})
+			}
+			@ui.InputGroupInput(ui.InputGroupInputProps{
+				Control: ui.Control{ID: "example-search", Disabled: true},
+				Attrs: templ.Attributes{
+					"aria-label":  "Search",
+					"placeholder": "Search…",
+				},
+			})
+			@ui.InputGroupAddon(ui.InputGroupAddonProps{Align: "inline-end"}) {
+				@ui.InputGroupButton(ui.InputGroupButtonProps{Disabled: true}) {
+					Go
+				}
+			}
+		}
+	</div>
+}

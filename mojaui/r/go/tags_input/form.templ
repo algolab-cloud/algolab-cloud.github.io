@@ -1,0 +1,82 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"strings"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openTagsInputForm() Example { return &tagsInputForm{} }
+
+type tagsInputForm struct {
+	tags  []string
+	saved []string
+	used  bool
+}
+
+func (t *tagsInputForm) handle(e *Event) {
+	t.tags = tagsInputNonEmpty(e.all("post[tags][]"))
+	switch e.Name {
+	case "validate":
+		t.saved = nil
+		t.used = moja.Used(e.Form, "post[tags][]")
+	case "save":
+		t.used = true
+		if len(t.tags) > 0 {
+			t.saved = append([]string(nil), t.tags...)
+		} else {
+			t.saved = nil
+		}
+	}
+}
+
+templ (t *tagsInputForm) view() {
+	{{
+		field := ui.FieldProps{
+			ID:          "post_tags",
+			Name:        "post[tags]",
+			Label:       "Topics",
+			Description: "Enter or a comma adds one.",
+		}
+		if t.used && len(t.tags) == 0 {
+			field.Errors = []string{"can't be blank"}
+		}
+	}}
+	<div id="example" class="w-full max-w-sm">
+		<form
+			id="example-form"
+			{ moja.On("change", moja.Post("validate"))... }
+			{ moja.On("submit", moja.Post("save"))... }
+			class="grid gap-4"
+		>
+			@ui.Field(field) {
+				@ui.TagsInput(ui.TagsInputProps{
+					Control: field.Control(),
+					Values:  t.tags,
+					Max:     new(5),
+				})
+			}
+			@ui.Button(ui.ButtonProps{Type: "submit", Class: "w-fit"}) {
+				Save
+			}
+			if len(t.saved) > 0 {
+				<p id="example-saved" role="status" class="text-sm font-medium">
+					Saved: { strings.Join(t.saved, ", ") }
+				</p>
+			}
+		</form>
+	</div>
+}
+
+func tagsInputNonEmpty(list []string) []string {
+	var out []string
+	for _, s := range list {
+		if s != "" {
+			out = append(out, s)
+		}
+	}
+	return out
+}

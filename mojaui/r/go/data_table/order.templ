@@ -1,0 +1,101 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openDataTableOrder() Example {
+	return &dataTableOrderEx{
+		table: moja.NewTableQuery(moja.TableQueryOptions{SortKeys: []string{"customer", "items"}, Unsort: true}),
+		orders: []dataTablePackOrder{
+			{id: 1, customer: "Amina Juma", town: "Arusha", items: 4, packed: true},
+			{id: 2, customer: "Baraka Mushi", town: "Moshi", items: 12, packed: false},
+			{id: 3, customer: "Neema Komba", town: "Dodoma", items: 1, packed: false},
+			{id: 4, customer: "Juma Said", town: "Tanga", items: 7, packed: false},
+			{id: 5, customer: "Rehema Ali", town: "Mbeya", items: 3, packed: false},
+		},
+	}
+}
+
+type dataTablePackOrder struct {
+	id       int
+	customer string
+	town     string
+	items    int
+	packed   bool
+}
+
+type dataTableOrderEx struct {
+	table   moja.TableQuery
+	orders  []dataTablePackOrder
+	refused bool
+}
+
+func (o *dataTableOrderEx) handle(e *Event) {
+	switch e.Name {
+	case "sort":
+		o.table = o.table.Sort(e.Form)
+	case "view":
+		o.table = o.table.View(e.Form)
+	case "order":
+		next := moja.TableReorder(o.orders, e.Form, moja.ReorderOptions[dataTablePackOrder]{
+			Key: func(p dataTablePackOrder) string { return strconv.Itoa(p.id) },
+		})
+		if len(next) > 0 && next[0].packed {
+			o.orders = next
+			o.refused = false
+		} else {
+			o.refused = true
+		}
+	}
+}
+
+templ (o *dataTableOrderEx) view() {
+	{{ q := o.table }}
+	<div id="example" class="flex w-full flex-col gap-3 p-6">
+		@ui.DataTable(ui.DataTableProps[dataTablePackOrder]{
+			ID:             "orders",
+			Label:          "Orders to pack",
+			Rows:           o.orders,
+			Query:          &q,
+			RowKey:         func(p dataTablePackOrder) string { return strconv.Itoa(p.id) },
+			ColumnsMovable: true,
+			Resizable:      true,
+			OnOrder:        moja.Post("order"),
+			OnView:         moja.Post("view"),
+			OnSort:         moja.Post("sort"),
+			Columns: []ui.DataTableCol[dataTablePackOrder]{
+				{Label: "Customer", SortKey: "customer", Field: func(p dataTablePackOrder) any { return p.customer }, Cell: func(p dataTablePackOrder) templ.Component { return dataTableText(p.customer) }},
+				{Label: "Town", Key: "town", Cell: func(p dataTablePackOrder) templ.Component { return dataTableText(p.town) }},
+				{Label: "Status", Key: "status", Cell: func(p dataTablePackOrder) templ.Component { return dataTablePackBadge(p.packed) }},
+				{Label: "Items", SortKey: "items", Field: func(p dataTablePackOrder) any { return p.items }, Align: "end", Cell: func(p dataTablePackOrder) templ.Component { return dataTableText(strconv.Itoa(p.items)) }},
+			},
+		})
+		<p id="orders-refused" role="status" class="min-h-5 text-sm text-destructive">
+			if o.refused {
+				The packed order stays first.
+			}
+		</p>
+	</div>
+}
+
+templ dataTableText(s string) {
+	{ s }
+}
+
+templ dataTablePackBadge(packed bool) {
+	if packed {
+		@ui.Badge(ui.BadgeProps{Variant: "outline"}) {
+			Packed
+		}
+	} else {
+		@ui.Badge(ui.BadgeProps{Variant: "secondary"}) {
+			Waiting
+		}
+	}
+}

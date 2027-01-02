@@ -1,0 +1,41 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ radioGroupWithField() {
+	{{
+		size := ui.FieldProps{
+			ID: "example-size", Value: "m",
+			Label: "Size", Description: "You can change it later.",
+		}
+	}}
+	{{
+		plan := ui.FieldProps{
+			ID: "example-plan", Label: "Plan",
+			Errors: []string{"Choose a plan to continue."},
+		}
+	}}
+	<div id="example" class="grid w-full max-w-sm gap-8">
+		@ui.Field(size) {
+			@ui.RadioGroup(ui.RadioGroupProps{
+				Control: size.Control(),
+				Attrs:   templ.Attributes{"aria-labelledby": size.ID + "-label"},
+				Items: []ui.RadioGroupOption{
+					{Value: "s", Label: "Small"},
+					{Value: "m", Label: "Medium"},
+					{Value: "l", Label: "Large"},
+				},
+			})
+		}
+		@ui.Field(plan) {
+			@ui.RadioGroup(ui.RadioGroupProps{
+				Control: plan.Control(),
+				Attrs:   templ.Attributes{"aria-labelledby": plan.ID + "-label"},
+				Items: []ui.RadioGroupOption{
+					{Value: "free", Label: "Free"},
+					{Value: "pro", Label: "Pro"},
+				},
+			})
+		}
+	</div>
+}

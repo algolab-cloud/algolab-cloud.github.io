@@ -1,0 +1,40 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ sheetSides() {
+	{{
+		sides := []struct{ side, label, heading string }{
+			{"start", "Start", "From the start edge"},
+			{"end", "End", "From the end edge"},
+			{"top", "Top", "From the top edge"},
+			{"bottom", "Bottom", "From the bottom edge"},
+		}
+	}}
+	<div id="example" class="grid grid-cols-2 gap-2">
+		for _, s := range sides {
+			@ui.Sheet(ui.SheetProps{ID: "sheet-side-" + s.side, Side: s.side}) {
+				@ui.SheetTrigger(ui.SheetTriggerProps{For: "sheet-side-" + s.side, Variant: "outline"}) {
+					{ s.label }
+				}
+				@ui.SheetContent(ui.SheetContentProps{For: "sheet-side-" + s.side}) {
+					@ui.SheetHeader(ui.PartProps{}) {
+						@ui.SheetTitle(ui.SheetPartProps{For: "sheet-side-" + s.side}) {
+							{ s.heading }
+						}
+						@ui.SheetDescription(ui.SheetPartProps{For: "sheet-side-" + s.side}) {
+							Close it with Escape, the overlay or the button below.
+						}
+					}
+					@ui.SheetFooter(ui.PartProps{}) {
+						@ui.SheetClose(ui.SheetPartProps{For: "sheet-side-" + s.side}) {
+							@ui.Button(ui.ButtonProps{Class: "w-full"}) {
+								Done
+							}
+						}
+					}
+				}
+			}
+		}
+	</div>
+}

@@ -1,0 +1,99 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"fmt"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openPopoverServerOpen() Example { return &popoverServerOpen{} }
+
+type popoverServerOpen struct {
+	open   bool
+	closes int
+	count  int
+}
+
+func (p *popoverServerOpen) tick(n int) { p.count = n }
+
+func (p *popoverServerOpen) handle(e *Event) {
+	switch e.Name {
+	case "server-open":
+		p.open = true
+	case "server-close":
+		p.open = false
+	case "open-change":
+		p.open = e.get("open") == "true"
+		if !p.open {
+			p.closes++
+		}
+	}
+}
+
+templ (p *popoverServerOpen) view() {
+	<div id="example" class="flex flex-col items-start gap-3">
+		<div class="flex flex-wrap gap-2">
+			@ui.Button(ui.ButtonProps{
+				ID:      "popover-server-open",
+				Variant: "secondary",
+				Attrs:   moja.OnClick(moja.Post("server-open")),
+			}) {
+				Open from the server
+			}
+			@ui.Button(ui.ButtonProps{
+				ID:      "popover-server-open-client",
+				Variant: "ghost",
+				Attrs:   moja.OnClick(moja.Open("popover-server")),
+			}) {
+				Open in the browser
+			}
+		</div>
+		@ui.Popover(ui.PopoverProps{ID: "popover-server", Open: p.open, OnOpenChange: moja.Post("open-change")}) {
+			@ui.PopoverTrigger(ui.PopoverTriggerProps{For: "popover-server"}) {
+				Open
+			}
+			@ui.PopoverContent(ui.PopoverContentProps{For: "popover-server"}) {
+				<div class="grid gap-4">
+					@ui.PopoverHeader(ui.PartProps{}) {
+						@ui.PopoverTitle(ui.PopoverPartProps{For: "popover-server"}) {
+							Opened from the server
+						}
+						@ui.PopoverDescription(ui.PopoverPartProps{For: "popover-server"}) {
+							{ fmt.Sprintf("Server updates: %v", p.count) }
+						}
+					}
+					<div class="flex flex-wrap justify-end gap-2">
+						@ui.Button(ui.ButtonProps{
+							ID:      "popover-server-close",
+							Variant: "outline",
+							Size:    "sm",
+							Attrs:   moja.OnClick(moja.Post("server-close")),
+						}) {
+							Close from the server
+						}
+						@ui.Button(ui.ButtonProps{
+							ID:    "popover-server-close-client",
+							Size:  "sm",
+							Attrs: moja.OnClick(moja.Close("popover-server")),
+						}) {
+							Close in the browser
+						}
+					</div>
+				</div>
+			}
+		}
+		<p id="popover-server-state" class="text-sm text-muted-foreground">
+			if p.open {
+				The server sees the popover open.
+			} else {
+				The server sees the popover closed.
+			}
+		</p>
+		<p id="popover-server-closes" class="text-sm text-muted-foreground">
+			{ fmt.Sprintf("Closed by the person: %v", p.closes) }
+		</p>
+	</div>
+}

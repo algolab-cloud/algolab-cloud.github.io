@@ -1,0 +1,37 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ ratingReadonly() {
+	<dl
+		id="example"
+		class="grid w-full max-w-sm grid-cols-[1fr_auto] items-center gap-x-4 gap-y-2 text-sm"
+	>
+		<dt>The room</dt>
+		<dd class="flex items-center gap-2">
+			@ui.Rating(ui.RatingProps{
+				Control:  ui.Control{Value: "4.5"},
+				Readonly: true,
+				Label:    "The room",
+			})
+			<span class="w-6 tabular-nums text-muted-foreground">4.5</span>
+		</dd>
+		<dt>The food</dt>
+		<dd class="flex items-center gap-2">
+			@ui.Rating(ui.RatingProps{
+				Control:  ui.Control{Value: "3.3"},
+				Readonly: true,
+				Label:    "The food",
+			})
+			<span class="w-6 tabular-nums text-muted-foreground">3.3</span>
+		</dd>
+		<dt>Parking</dt>
+		<dd class="flex items-center gap-2">
+			@ui.Rating(ui.RatingProps{
+				Readonly: true,
+				Label:    "Parking",
+			})
+			<span class="w-6 text-muted-foreground">–</span>
+		</dd>
+	</dl>
+}

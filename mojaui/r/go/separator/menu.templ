@@ -1,0 +1,22 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ separatorMenu() {
+	<div id="example" class="flex items-stretch gap-4 text-sm">
+		<div>
+			<p class="font-medium">Orders</p>
+			<p class="text-muted-foreground">Today's work</p>
+		</div>
+		@ui.Separator(ui.SeparatorProps{Orientation: "vertical", Class: "h-auto"})
+		<div>
+			<p class="font-medium">Stock</p>
+			<p class="text-muted-foreground">What is left</p>
+		</div>
+		@ui.Separator(ui.SeparatorProps{Orientation: "vertical", Class: "hidden h-auto sm:block"})
+		<div class="hidden sm:block">
+			<p class="font-medium">Reports</p>
+			<p class="text-muted-foreground">Each week</p>
+		</div>
+	</div>
+}

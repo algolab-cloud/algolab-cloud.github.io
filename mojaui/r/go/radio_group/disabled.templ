@@ -1,0 +1,25 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ radioGroupDisabled() {
+	<div id="example" class="grid w-full max-w-sm gap-8">
+		@ui.RadioGroup(ui.RadioGroupProps{
+			Control: ui.Control{ID: "example-one", Name: "one", Value: "pro"},
+			Attrs:   templ.Attributes{"aria-label": "Plan"},
+			Items: []ui.RadioGroupOption{
+				{Value: "free", Label: "Free"},
+				{Value: "pro", Label: "Pro"},
+				{Value: "team", Label: "Team, not available yet", Disabled: true},
+			},
+		})
+		@ui.RadioGroup(ui.RadioGroupProps{
+			Control: ui.Control{ID: "example-all", Name: "all", Value: "free", Disabled: true},
+			Attrs:   templ.Attributes{"aria-label": "Locked plan"},
+			Items: []ui.RadioGroupOption{
+				{Value: "free", Label: "Free"},
+				{Value: "pro", Label: "Pro"},
+			},
+		})
+	</div>
+}

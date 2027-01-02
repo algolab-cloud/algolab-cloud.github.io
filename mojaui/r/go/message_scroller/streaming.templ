@@ -1,0 +1,173 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"context"
+	"fmt"
+	"strings"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openMessageScrollerStreaming() Example {
+	return &messageScrollerStreaming{seed: messageScrollerStreamingSeed()}
+}
+
+func messageScrollerStreamingSeed() []messageScrollerMsg {
+	raw := [][2]string{
+		{"assistant", "Morning! How can I help?"},
+		{"user", "Can you recap where the rollout stands?"},
+		{"assistant", "The notes went out Monday and the import check is queued."},
+		{"user", "Did the dry run on Wednesday clear?"},
+		{"assistant", "It did — the same checklist as last time, all green."},
+		{"user", "And the freeze date?"},
+		{"assistant", "Still Thursday, with shipping Friday morning."},
+		{"user", "What happens if the import slips again?"},
+		{"assistant", "We hold the freeze and ship Tuesday instead."},
+		{"user", "Walk me through the rollout plan."},
+	}
+	out := make([]messageScrollerMsg, 0, len(raw)+1)
+	for i, r := range raw {
+		out = append(out, messageScrollerMsg{id: fmt.Sprintf("q%d", i+1), role: r[0], text: r[1]})
+	}
+	out = append(out, messageScrollerMsg{id: "a1", role: "assistant", text: "", raw: true})
+	return out
+}
+
+type messageScrollerStreaming struct {
+	seed    []messageScrollerMsg
+	tickNum int
+	ticked  bool
+}
+
+func (s *messageScrollerStreaming) tick(n int) {
+	s.tickNum = n
+	s.ticked = true
+}
+
+func (s *messageScrollerStreaming) view() templ.Component {
+	if s.ticked {
+		s.ticked = false
+		return messageScrollerStreamingView(nil, s.tickNum, true)
+	}
+	return messageScrollerStreamingView(s.seed, s.tickNum, false)
+}
+
+type messageScrollerMsg struct {
+	id   string
+	role string
+	text string
+	n    int
+	raw  bool
+	at   *int
+}
+
+func messageScrollerMsgText(ctx context.Context, m messageScrollerMsg) string {
+	if m.raw {
+		return m.text
+	}
+	if m.n > 0 {
+		return strings.ReplaceAll(m.text, "%{n}", fmt.Sprint(m.n))
+	}
+	return m.text
+}
+
+func messageScrollerAlign(isUser bool) string {
+	if isUser {
+		return "end"
+	}
+	return "start"
+}
+
+func messageScrollerBubbleVariant(isUser bool) string {
+	if isUser {
+		return "default"
+	}
+	return "muted"
+}
+
+func messageScrollerStreamingChunks(ctx context.Context, count int) string {
+	chunks := []string{
+		"Sure — the rollout has three parts. ",
+		"First, the notes go out to everyone who was on the call, ",
+		"then the import check runs against a copy of last week's data. ",
+		"If the check is clean, we freeze on Thursday ",
+		"and ship Friday morning while traffic is quiet. ",
+		"If anything slips, we hold the freeze and ship Tuesday instead. ",
+		"Either way, I'll post the result in this thread.",
+	}
+	if count > len(chunks) {
+		count = len(chunks)
+	}
+	if count < 0 {
+		count = 0
+	}
+	return strings.Join(chunks[:count], "")
+}
+
+templ messageScrollerStreamingView(seed []messageScrollerMsg, tickNum int, onlyReply bool) {
+	{{
+		var items []messageScrollerMsg
+		if onlyReply {
+			items = []messageScrollerMsg{{id: "a1", role: "assistant", text: messageScrollerStreamingChunks(ctx, tickNum), raw: true}}
+		} else {
+			items = make([]messageScrollerMsg, len(seed))
+			copy(items, seed)
+			if len(items) > 0 && tickNum > 0 {
+				items[len(items)-1].text = messageScrollerStreamingChunks(ctx, tickNum)
+			}
+		}
+	}}
+	<div id="example" class="flex w-full max-w-lg flex-col p-6">
+		@ui.Card(ui.CardProps{Class: "h-140"}) {
+			@ui.CardHeader(ui.PartProps{}) {
+				@ui.CardTitle(ui.CardTitleProps{}) {
+					A reply that streams
+				}
+				@ui.CardDescription(ui.PartProps{}) {
+					The answer grows once a second; the view follows it.
+				}
+			}
+			@ui.CardContent(ui.PartProps{Class: "min-h-0 flex-1 overflow-hidden p-0"}) {
+				@ui.MessageScroller(ui.MessageScrollerProps{ID: "stream-scroller"}) {
+					@ui.MessageScrollerViewport(ui.PartProps{}) {
+						@ui.MessageScrollerContent(ui.MessageScrollerContentProps{
+							ID:    "stream-messages",
+							Class: "p-4",
+							Attrs: moja.Stream(moja.StreamOptions{}),
+						}) {
+							for _, m := range items {
+								@ui.MessageScrollerItem(ui.MessageScrollerItemProps{
+									ID:           "messages-" + m.id,
+									ScrollAnchor: m.role == "user",
+								}) {
+									@ui.Message(ui.MessageProps{Align: messageScrollerAlign(m.role == "user")}) {
+										if m.role != "user" {
+											@ui.MessageAvatar(ui.PartProps{}) {
+												@ui.Avatar(ui.AvatarProps{}) {
+													@ui.AvatarFallback(ui.PartProps{}) {
+														AJ
+													}
+												}
+											}
+										}
+										@ui.MessageContent(ui.PartProps{}) {
+											@ui.Bubble(ui.BubbleProps{Variant: messageScrollerBubbleVariant(m.role == "user")}) {
+												@ui.BubbleContent(ui.BubbleContentProps{}) {
+													{ messageScrollerMsgText(ctx, m) }
+												}
+											}
+										}
+									}
+								}
+							}
+						}
+					}
+					@ui.MessageScrollerButton(ui.MessageScrollerButtonProps{})
+				}
+			}
+		}
+	</div>
+}

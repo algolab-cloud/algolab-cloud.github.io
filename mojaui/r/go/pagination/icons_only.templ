@@ -1,0 +1,43 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ paginationIconsOnly() {
+	<div id="example" class="flex w-full max-w-md items-center justify-between gap-4">
+		<label class="flex items-center gap-2 text-sm">
+			Rows per page
+			@ui.NativeSelect(ui.NativeSelectProps{
+				Control: ui.Control{ID: "example-rows", Name: "rows"},
+				Size:    "sm",
+				Options: []ui.SelectOption{
+					{Label: "10", Value: "10"},
+					{Label: "25", Value: "25"},
+					{Label: "50", Value: "50"},
+				},
+				WrapperClass: "w-20",
+			})
+		</label>
+		@ui.Pagination(ui.PaginationProps{Class: "mx-0 w-auto"}) {
+			@ui.PaginationContent(ui.PartProps{}) {
+				@ui.PaginationItem(ui.PartProps{}) {
+					@ui.PaginationLink(ui.PaginationLinkProps{
+						Href:  "#previous",
+						Size:  "icon",
+						Label: "Previous page",
+					}) {
+						@ui.Icon(ui.IconProps{Name: "chevron-left", Class: "rtl:rotate-180"})
+					}
+				}
+				@ui.PaginationItem(ui.PartProps{}) {
+					@ui.PaginationLink(ui.PaginationLinkProps{
+						Href:  "#next",
+						Size:  "icon",
+						Label: "Next page",
+					}) {
+						@ui.Icon(ui.IconProps{Name: "chevron-right", Class: "rtl:rotate-180"})
+					}
+				}
+			}
+		}
+	</div>
+}

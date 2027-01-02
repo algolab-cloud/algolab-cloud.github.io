@@ -1,0 +1,65 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"fmt"
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openDatePickerRange() Example {
+	return &datePickerRange{
+		values:  []string{"2026-10-12", "2026-10-16"},
+		display: "{~D[2026-10-12], ~D[2026-10-16]}",
+	}
+}
+
+type datePickerRange struct {
+	values  []string
+	display string
+	count   int
+}
+
+func (d *datePickerRange) tick(n int) { d.count = n }
+
+func (d *datePickerRange) handle(e *Event) {
+	switch e.Name {
+	case "changed":
+		if pair := e.all("value"); len(pair) == 2 {
+			d.values = pair
+			d.display = fmt.Sprintf("[%q, %q]", pair[0], pair[1])
+		} else {
+			d.values = nil
+			d.display = "nil"
+		}
+	case "extend":
+		d.values = []string{"2026-10-12", "2026-11-02"}
+		d.display = "{~D[2026-10-12], ~D[2026-11-02]}"
+	}
+}
+
+templ (d *datePickerRange) view() {
+	<div id="example" class="flex flex-col items-start gap-4 p-6" data-tick={ strconv.Itoa(d.count) }>
+		<div class="flex flex-wrap items-center gap-2">
+			@ui.DatePicker(ui.DatePickerProps{
+				Control:  ui.Control{ID: "date-picker-range", Name: "stay"},
+				Mode:     "range",
+				Values:   d.values,
+				Label:    "Dates of the stay",
+				OnChange: moja.Post("changed"),
+				Class:    "w-[280px]",
+			})
+			@ui.Button(ui.ButtonProps{
+				ID:      "date-picker-range-extend",
+				Variant: "outline",
+				Attrs:   moja.OnClick(moja.Post("extend")),
+			}) {
+				Stay until November 2
+			}
+		</div>
+		<span id="date-picker-range-value" class="sr-only">{ d.display }</span>
+	</div>
+}

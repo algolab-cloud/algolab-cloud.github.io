@@ -1,0 +1,24 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ buttonGroupInputGroup() {
+	<div id="example" class="w-full max-w-sm p-6">
+		@ui.ButtonGroup(ui.ButtonGroupProps{Class: "w-full", Label: "Search contacts"}) {
+			@ui.InputGroup(ui.InputGroupProps{}) {
+				@ui.InputGroupAddon(ui.InputGroupAddonProps{}) {
+					@ui.Icon(ui.IconProps{Name: "search"})
+				}
+				@ui.InputGroupInput(ui.InputGroupInputProps{
+					Attrs: templ.Attributes{
+						"aria-label":  "Search contacts",
+						"placeholder": "Name or number",
+					},
+				})
+			}
+			@ui.Button(ui.ButtonProps{Variant: "outline"}) {
+				Search
+			}
+		}
+	</div>
+}

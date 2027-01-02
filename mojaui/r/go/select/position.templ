@@ -1,0 +1,21 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ selectPosition() {
+	{{
+		zones := []ui.SelectOption{
+			{Label: "Dar es Salaam", Value: "dar"}, {Label: "Nairobi", Value: "nairobi"}, {Label: "Kampala", Value: "kampala"},
+		}
+	}}
+	<div id="example" class="flex flex-wrap items-center justify-center gap-4 p-6 py-40">
+		@ui.Select(ui.SelectProps{
+			Control: ui.Control{ID: "select-end"}, Label: "Ends together", Placeholder: "Ends together",
+			Options: zones, Align: "end", Class: "w-[180px]", ContentClass: "min-w-64",
+		})
+		@ui.Select(ui.SelectProps{
+			Control: ui.Control{ID: "select-top"}, Label: "Opens upwards", Placeholder: "Opens upwards",
+			Options: zones, Side: "top", Class: "w-[180px]",
+		})
+	</div>
+}

@@ -1,0 +1,33 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ bubbleVariants() {
+	{{
+		variants := []struct{ name, label string }{
+			{"default", "Default"},
+			{"secondary", "Secondary"},
+			{"muted", "Muted"},
+			{"tinted", "Tinted"},
+			{"outline", "Outline"},
+			{"ghost", "Ghost"},
+			{"destructive", "Destructive"},
+		}
+	}}
+	<div id="example" class="flex w-full max-w-lg flex-col gap-8 p-6">
+		@ui.BubbleGroup(ui.BubbleGroupProps{}) {
+			for _, v := range variants {
+				@ui.Bubble(ui.BubbleProps{Variant: v.name}) {
+					@ui.BubbleContent(ui.BubbleContentProps{}) {
+						{ v.label }
+					}
+				}
+			}
+		}
+		@ui.Bubble(ui.BubbleProps{Variant: "tinted", Align: "end"}) {
+			@ui.BubbleContent(ui.BubbleContentProps{}) {
+				Aligned to the end.
+			}
+		}
+	</div>
+}

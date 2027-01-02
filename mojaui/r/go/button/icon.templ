@@ -1,0 +1,35 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ buttonIcon() {
+	<div id="example" class="flex flex-col gap-6 p-6">
+		<div class="flex flex-wrap items-center gap-4">
+			@ui.Button(ui.ButtonProps{Size: "icon-xs", Variant: "outline", Label: "Add item"}) {
+				@ui.Icon(ui.IconProps{Name: "plus"})
+			}
+			@ui.Button(ui.ButtonProps{Size: "icon-sm", Variant: "outline", Label: "Add item"}) {
+				@ui.Icon(ui.IconProps{Name: "plus"})
+			}
+			@ui.Button(ui.ButtonProps{Size: "icon", Variant: "outline", Label: "Add item"}) {
+				@ui.Icon(ui.IconProps{Name: "plus"})
+			}
+			@ui.Button(ui.ButtonProps{Size: "icon-lg", Variant: "outline", Label: "Add item"}) {
+				@ui.Icon(ui.IconProps{Name: "plus"})
+			}
+			@ui.Button(ui.ButtonProps{Size: "icon", Variant: "ghost", Label: "More options"}) {
+				@ui.Icon(ui.IconProps{Name: "ellipsis"})
+			}
+		</div>
+		<div class="flex flex-wrap items-center gap-4">
+			@ui.Button(ui.ButtonProps{}) {
+				@ui.Icon(ui.IconProps{Name: "plus"})
+				New item
+			}
+			@ui.Button(ui.ButtonProps{Variant: "secondary"}) {
+				Next
+				@ui.Icon(ui.IconProps{Name: "arrow-right", Class: "rtl:-scale-x-100"})
+			}
+		</div>
+	</div>
+}

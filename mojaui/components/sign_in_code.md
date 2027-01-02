@@ -84,10 +84,99 @@ defmodule MyAppWeb.SignInCodeBasic do
 end
 ```
 
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openSignInCodeBasic() Example { return &signInCodeBasic{seconds: 30} }
+
+type signInCodeBasic struct {
+	code    string
+	errMsg  string
+	done    bool
+	seconds int
+}
+
+func (s *signInCodeBasic) tick(int) {
+	if s.seconds > 0 {
+		s.seconds--
+	}
+}
+
+func (s *signInCodeBasic) handle(e *Event) {
+	switch e.Name {
+	case "change":
+		if e.has("check[code]") {
+			s.code = e.get("check[code]")
+		}
+	case "check":
+		code := e.get("check[code]")
+		if code == "123456" {
+			s.errMsg = ""
+			s.done = true
+		} else {
+			s.code = ""
+			s.errMsg = "That code is wrong. Try again."
+		}
+	case "send":
+		s.seconds = 30
+	}
+}
+
+templ (s *signInCodeBasic) view() {
+	<div id="example" class="w-full">
+		@ui.SignInCode(ui.SignInCodeProps{
+			ID:          "example-block",
+			Class:       "min-h-160 rounded-xl",
+			FormName:    "check",
+			Code:        ui.SignInSimpleField{Value: s.code},
+			Groups:      []int{3, 3},
+			Destination: "+255 ••• ••• 345",
+			Error:       s.errMsg,
+			OnChange:    moja.Post("change"),
+			OnSubmit:    moja.Post("check"),
+			OnResend:    moja.Post("send"),
+			ResendIn:    s.seconds,
+			Logo:        signInCodeLogo(),
+			Note:        signInCodeBasicNote(s.done),
+		})
+	</div>
+}
+
+templ signInCodeBasicNote(done bool) {
+	if done {
+		<span id="example-done" role="status" class="font-medium text-foreground">
+			That is where the host signs the person in.
+		</span>
+	} else {
+		<span>In this example the code is 123456.</span>
+	}
+}
+
+templ signInCodeLogo() {
+	<span class="flex size-7 items-center justify-center rounded-md bg-primary text-primary-foreground">
+		@ui.Icon(ui.IconProps{Name: "shopping-cart"})
+	</span>
+	Your app
+}
+```
+
 ## Installation
 
 ```bash
 mix moja_ui.add sign_in_code
+```
+
+Go:
+
+```bash
+go get github.com/algolab-cloud/mojaui/go@main
 ```
 
 ## Examples
@@ -125,6 +214,39 @@ defmodule MyAppWeb.SignInCodeError do
     """
   end
 end
+```
+
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openSignInCodeError() Example { return &signInCodeError{} }
+
+type signInCodeError struct{}
+
+func (s *signInCodeError) handle(*Event) {}
+
+templ (s *signInCodeError) view() {
+	<div id="example" class="w-full">
+		@ui.SignInCode(ui.SignInCodeProps{
+			ID:          "example-block",
+			Class:       "min-h-160 rounded-xl",
+			FormName:    "wrong",
+			Length:      4,
+			Destination: "a•••@example.com",
+			Error:       "That code is wrong. Try again.",
+			OnSubmit:    moja.Post("check"),
+			OnResend:    moja.Post("send"),
+			OnBack:      moja.Post("back"),
+		})
+	</div>
+}
 ```
 
 ## About
@@ -170,6 +292,47 @@ announced, and the field is ready for the next try.
 | --- | --- | --- |
 | `logo` |  | Your mark and name, over the card. |
 | `note` |  | The small print under the card, such as whom to call for help. |
+
+## API Reference (Go)
+
+### `ui.SignInCode`
+
+`SignInCode(p SignInCodeProps)`
+
+SignInCode renders a verification code page over InputOtp inside AuthPage.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `ID` | `string` | ID is required; part ids derive from it. |
+| `FormName` | `string` |  |
+| `Code` | `SignInSimpleField` |  |
+| `Length` | `int` | Length is the number of digits (default 6). |
+| `Groups` | `[]int` | Groups splits the digits into groups, e.g. []int{3, 3}. Defaults to []int{Length}. |
+| `Destination` | `string` | Where the code went, partly hidden. |
+| `OnSubmit` | `moja.JS` | OnSubmit is required. |
+| `OnChange` | `moja.JS` | What is done then, such as `moja.Post("/save")`. |
+| `OnResend` | `moja.JS` | Shows "Send a new code" and sends this event. |
+| `ResendIn` | `int` | The seconds until a new one may be sent. |
+| `OnBack` | `moja.JS` | Shows "Back" and sends this event. |
+| `Error` | `string` | What went wrong, such as "That code is wrong". |
+| `Loading` | `bool` | The button shows that the host is at work. |
+| `Disabled` | `bool` | Turns the whole form off. |
+| `Title` | `string` | Defaults to "Enter the code". |
+| `Logo` | `templ.Component` | Your mark and name, over the card. |
+| `Note` | `templ.Component` | The small print under the card, such as whom to call for help. |
+| `Class` | `string` | Merged into the classes of the whole block. |
+| `Attrs` | `templ.Attributes` | More attributes of the element, such as `hx-get`. |
+
+### `ui.SignInSimpleField`
+
+SignInSimpleField holds one field's value, validation errors, and optional id/name overrides.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `ID` | `string` | The id of the element. |
+| `Name` | `string` |  |
+| `Value` | `string` |  |
+| `Errors` | `[]string` |  |
 
 ## Keyboard
 

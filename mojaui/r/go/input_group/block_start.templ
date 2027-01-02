@@ -1,0 +1,37 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ inputGroupBlockStart() {
+	<div id="example" class="grid w-full max-w-sm gap-6">
+		@ui.InputGroup(ui.InputGroupProps{}) {
+			@ui.InputGroupAddon(ui.InputGroupAddonProps{Align: "block-start"}) {
+				@ui.InputGroupText(ui.PartProps{}) {
+					Full name
+				}
+			}
+			@ui.InputGroupInput(ui.InputGroupInputProps{
+				Control: ui.Control{Name: "name"},
+				Attrs: templ.Attributes{
+					"aria-label":  "Full name",
+					"placeholder": "As it is on your ID",
+				},
+			})
+		}
+		@ui.InputGroup(ui.InputGroupProps{}) {
+			@ui.InputGroupAddon(ui.InputGroupAddonProps{Align: "block-start"}) {
+				@ui.InputGroupText(ui.PartProps{}) {
+					Note to the driver
+				}
+			}
+			@ui.InputGroupTextarea(ui.InputGroupTextareaProps{
+				Control: ui.Control{Name: "note"},
+				Attrs: templ.Attributes{
+					"rows":        "3",
+					"aria-label":  "Note to the driver",
+					"placeholder": "Gate, floor or landmark",
+				},
+			})
+		}
+	</div>
+}

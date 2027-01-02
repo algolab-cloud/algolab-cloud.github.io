@@ -1,0 +1,25 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ commandShortcuts() {
+	<div id="example" class="w-full max-w-md p-6">
+		@ui.Command(ui.CommandProps{ID: "command-shortcuts", Class: "rounded-lg border shadow-md"}) {
+			@ui.CommandInput(ui.CommandInputProps{For: "command-shortcuts"})
+			@ui.CommandEmpty(ui.CommandPartProps{For: "command-shortcuts"})
+			@ui.CommandList(ui.CommandPartProps{For: "command-shortcuts"}) {
+				@ui.CommandGroup(ui.CommandGroupProps{For: "command-shortcuts", Key: "actions", Heading: "Actions"}) {
+					@ui.CommandItem(ui.CommandItemProps{For: "command-shortcuts", Value: "new", Icon: "plus", Hint: "mod+n"}) {
+						New contact
+					}
+					@ui.CommandItem(ui.CommandItemProps{For: "command-shortcuts", Value: "search", Icon: "search", Hint: "mod+f"}) {
+						Search calls
+					}
+					@ui.CommandItem(ui.CommandItemProps{For: "command-shortcuts", Value: "settings", Icon: "settings", Hint: "mod+s"}) {
+						Open settings
+					}
+				}
+			}
+		}
+	</div>
+}

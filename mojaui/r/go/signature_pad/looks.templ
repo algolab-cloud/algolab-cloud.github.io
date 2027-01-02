@@ -1,0 +1,40 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+// --- looks ---
+templ signaturePadLooks() {
+	<div id="example" class="grid w-full max-w-3xl gap-6 sm:grid-cols-2">
+		@ui.SignaturePad(ui.SignaturePadProps{
+			Control:     ui.Control{ID: "look-fine"},
+			Label:       "Fine pen",
+			Placeholder: "Fine pen",
+			Pen:         "fine",
+			Tone:        "info",
+			Controls:    "inside",
+			NoTyped:     true,
+		})
+		@ui.SignaturePad(ui.SignaturePadProps{
+			Control:     ui.Control{ID: "look-broad"},
+			Label:       "Broad pen",
+			Placeholder: "Broad pen",
+			Pen:         "broad",
+			Variant:     "filled",
+			Controls:    "inside",
+			Guide:       "cross",
+			NoTyped:     true,
+		})
+		@ui.SignaturePad(ui.SignaturePadProps{
+			Control:     ui.Control{ID: "look-dashed"},
+			Label:       "Dashed box, no line",
+			Placeholder: "Dashed box, no line",
+			Variant:     "dashed",
+			Guide:       "none",
+		})
+		@ui.SignaturePad(ui.SignaturePadProps{
+			Control: ui.Control{ID: "look-disabled", Disabled: true},
+			Label:   "Disabled",
+			Size:    "sm",
+		})
+	</div>
+}

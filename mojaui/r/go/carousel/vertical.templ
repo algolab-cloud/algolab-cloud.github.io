@@ -1,0 +1,32 @@
+package main
+
+import (
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+templ carouselVertical() {
+	<div id="example" class="flex items-center justify-center px-6 py-16">
+		@ui.Carousel(ui.CarouselProps{
+			ID:          "carousel-vertical",
+			Orientation: "vertical",
+			Label:       "News",
+			Class:       "w-full max-w-xs [--carousel-gap:0.25rem]",
+		}) {
+			@ui.CarouselContent(ui.PartProps{Class: "h-[200px]"}) {
+				for n := 1; n <= 5; n++ {
+					@ui.CarouselItem(ui.CarouselItemProps{Class: "basis-1/2"}) {
+						<div class="p-1">
+							<div class="flex items-center justify-center rounded-xl border bg-card p-6 text-card-foreground shadow-sm">
+								<span class="text-3xl font-semibold">{ strconv.Itoa(n) }</span>
+							</div>
+						</div>
+					}
+				}
+			}
+			@ui.CarouselPrevious(ui.CarouselNavProps{})
+			@ui.CarouselNext(ui.CarouselNavProps{})
+		}
+	</div>
+}

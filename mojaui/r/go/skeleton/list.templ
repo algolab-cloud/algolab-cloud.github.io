@@ -1,0 +1,19 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ skeletonList() {
+	<div id="example" class="flex p-6">
+		@ui.Card(ui.CardProps{Class: "w-full max-w-sm", Attrs: templ.Attributes{"aria-busy": "true"}}) {
+			@ui.CardHeader(ui.PartProps{}) {
+				@ui.Skeleton(ui.SkeletonProps{Class: "h-4 w-1/2"})
+				@ui.Skeleton(ui.SkeletonProps{Class: "h-4 w-3/4"})
+			}
+			@ui.CardContent(ui.PartProps{Class: "grid gap-3"}) {
+				@ui.Skeleton(ui.SkeletonProps{Class: "h-10 w-full"})
+				@ui.Skeleton(ui.SkeletonProps{Class: "h-10 w-full"})
+				@ui.Skeleton(ui.SkeletonProps{Class: "h-10 w-full"})
+			}
+		}
+	</div>
+}

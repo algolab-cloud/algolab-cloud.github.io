@@ -1,0 +1,51 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"regexp"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openSignUpEmailTaken() Example { return &signUpEmailTaken{email: "asha@", hasErr: true} }
+
+type signUpEmailTaken struct {
+	email  string
+	hasErr bool
+}
+
+func (s *signUpEmailTaken) handle(e *Event) {
+	if e.Name == "send" && e.has("wrong[email]") {
+		s.email = e.get("wrong[email]")
+		s.hasErr = !signUpEmailRE.MatchString(s.email)
+	}
+}
+
+templ (s *signUpEmailTaken) view() {
+	{{
+		errMsg := ""
+		if s.hasErr {
+			errMsg = "That is not a whole email address."
+		}
+	}}
+	<div id="example" class="w-full">
+		@ui.SignUpEmail(ui.SignUpEmailProps{
+			ID:       "example-block",
+			FormName: "wrong",
+			Email:    ui.SignInSimpleField{Value: s.email},
+			OnSubmit: moja.Post("send"),
+			Error:    errMsg,
+			Logo:     signUpEmailLogo(),
+		})
+	</div>
+}
+
+var signUpEmailRE = regexp.MustCompile(`^[^@\s]+@[^@\s]+\.\S+$`)
+
+templ signUpEmailLogo() {
+	<span class="flex size-9 items-center justify-center rounded-md bg-primary text-primary-foreground">
+		@ui.Icon(ui.IconProps{Name: "shopping-cart"})
+	</span>
+}

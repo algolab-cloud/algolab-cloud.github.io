@@ -1,0 +1,53 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ dialogBasic() {
+	<div id="example">
+		@ui.Dialog(ui.DialogProps{ID: "dialog-basic"}) {
+			@ui.DialogTrigger(ui.DialogTriggerProps{For: "dialog-basic", Variant: "outline"}) {
+				Edit profile
+			}
+			@ui.DialogContent(ui.DialogContentProps{For: "dialog-basic", Class: "sm:max-w-[425px]"}) {
+				@ui.DialogHeader(ui.PartProps{}) {
+					@ui.DialogTitle(ui.DialogPartProps{For: "dialog-basic"}) {
+						Edit profile
+					}
+					@ui.DialogDescription(ui.DialogPartProps{For: "dialog-basic"}) {
+						Make changes to your profile here. Click save when you're done.
+					}
+				}
+				<div class="grid gap-4">
+					<div class="grid gap-3">
+						@ui.Label(ui.LabelProps{For: "dialog-basic-name"}) {
+							Name
+						}
+						@ui.Input(ui.InputProps{
+							Control: ui.Control{ID: "dialog-basic-name", Name: "name"},
+							Attrs:   templ.Attributes{"placeholder": "Your name"},
+						})
+					</div>
+					<div class="grid gap-3">
+						@ui.Label(ui.LabelProps{For: "dialog-basic-username"}) {
+							Username
+						}
+						@ui.Input(ui.InputProps{
+							Control: ui.Control{ID: "dialog-basic-username", Name: "username"},
+							Attrs:   templ.Attributes{"placeholder": "Your username"},
+						})
+					</div>
+				</div>
+				@ui.DialogFooter(ui.PartProps{}) {
+					@ui.DialogClose(ui.DialogPartProps{For: "dialog-basic"}) {
+						@ui.Button(ui.ButtonProps{Variant: "outline"}) {
+							Cancel
+						}
+					}
+					@ui.Button(ui.ButtonProps{Type: "submit"}) {
+						Save changes
+					}
+				}
+			}
+		}
+	</div>
+}

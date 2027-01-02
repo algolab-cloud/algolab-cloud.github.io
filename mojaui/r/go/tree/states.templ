@@ -1,0 +1,49 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+// --- states ---
+templ treeStates() {
+	{{
+		items := []ui.TreeItem{
+			{Value: "monthly", Label: "Monthly"},
+			{Value: "yearly", Label: "Yearly", Disabled: true},
+			{
+				Value: "older",
+				Label: "Plans",
+				Children: []ui.TreeItem{
+					{Value: "weekly", Label: "Weekly"},
+				},
+			},
+		}
+	}}
+	<div id="example" class="grid w-full max-w-xs gap-6">
+		@ui.Tree(ui.TreeProps{
+			Control: ui.Control{ID: "tree-states"},
+			Label:   "Plans, one not offered",
+			Choice:  "multiple",
+			Items:   items,
+			Values:  []string{"monthly"},
+		})
+		@ui.Tree(ui.TreeProps{
+			Control: ui.Control{ID: "tree-disabled", Value: "monthly", Disabled: true},
+			Label:   "Plans, closed for changes",
+			Items:   items,
+		})
+		<div class="grid gap-1">
+			@ui.Tree(ui.TreeProps{
+				Control: ui.Control{ID: "tree-invalid", Invalid: true, DescribedBy: "tree-invalid-error"},
+				Label:   "Plan to renew",
+				Items:   items,
+				Class:   "rounded-md border border-destructive p-1",
+			})
+			<p id="tree-invalid-error" class="text-sm text-destructive">
+				Choose a plan.
+			</p>
+		</div>
+		@ui.Tree(ui.TreeProps{
+			Control: ui.Control{ID: "tree-empty"},
+			Label:   "Saved searches",
+		})
+	</div>
+}

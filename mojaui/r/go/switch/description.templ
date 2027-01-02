@@ -1,0 +1,20 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ switchDescription() {
+	<div id="example" class="flex w-full max-w-sm items-start justify-between gap-4">
+		<div class="grid gap-1">
+			@ui.Label(ui.LabelProps{For: "example-sms"}) {
+				Text message alerts
+			}
+			<p id="example-help" class="text-sm text-muted-foreground">
+				We tell you when a call is missed.
+			</p>
+		</div>
+		@ui.Switch(ui.SwitchProps{
+			Control: ui.Control{ID: "example-sms", Name: "sms", DescribedBy: "example-help"},
+			Checked: true,
+		})
+	</div>
+}

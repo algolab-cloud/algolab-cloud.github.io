@@ -1,0 +1,41 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ inputTypes() {
+	{{
+		types := []struct{ typ, label, placeholder string }{
+			{"text", "Text", "Your name"},
+			{"email", "Email", "name@example.com"},
+			{"password", "Password", "At least 8 characters"},
+			{"number", "Number", "0"},
+			{"search", "Search", "Search…"},
+			{"tel", "Telephone", "+255 700 000 000"},
+			{"url", "Website", "https://"},
+			{"date", "Date", ""},
+			{"time", "Time", ""},
+			{"file", "File", ""},
+		}
+	}}
+	<div id="example" class="grid w-full max-w-2xl gap-6 sm:grid-cols-2">
+		for _, t := range types {
+			<div class="grid gap-2">
+				@ui.Label(ui.LabelProps{For: "example-" + t.typ}) {
+					{ t.label }
+				}
+				if t.placeholder != "" {
+					@ui.Input(ui.InputProps{
+						Control: ui.Control{ID: "example-" + t.typ},
+						Type:    t.typ,
+						Attrs:   templ.Attributes{"placeholder": t.placeholder},
+					})
+				} else {
+					@ui.Input(ui.InputProps{
+						Control: ui.Control{ID: "example-" + t.typ},
+						Type:    t.typ,
+					})
+				}
+			</div>
+		}
+	</div>
+}

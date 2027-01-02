@@ -1,0 +1,92 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"strconv"
+	"unicode"
+	"unicode/utf8"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openPasswordInputStrength() Example { return &passwordInputStrength{} }
+
+type passwordInputStrength struct {
+	password string
+	count    int
+}
+
+func (p *passwordInputStrength) tick(n int) { p.count = n }
+
+func (p *passwordInputStrength) handle(e *Event) {
+	if e.Name == "check" {
+		p.password = e.get("signup[password]")
+	}
+}
+
+templ (p *passwordInputStrength) view() {
+	{{
+		field := ui.FieldProps{
+			ID:          "signup_password",
+			Name:        "signup[password]",
+			Value:       p.password,
+			Label:       "New password",
+			Description: "At least 8 characters.",
+		}
+		level := passwordInputJudge(p.password)
+	}}
+	<div id="example" class="w-full max-w-sm">
+		<form id="example-form" { moja.On("change", moja.Post("check"))... }>
+			@ui.Field(field) {
+				@ui.PasswordInput(ui.PasswordInputProps{
+					Control:  field.Control(),
+					Strength: new(level),
+					Attrs:    templ.Attributes{"autocomplete": "new-password"},
+				})
+			}
+		</form>
+		<span class="sr-only" id="example-tick">{ strconv.Itoa(p.count) }</span>
+	</div>
+}
+
+func passwordInputCheckKinds(s string) (lower, upper, digit, other bool) {
+	for _, r := range s {
+		switch {
+		case unicode.IsLower(r):
+			lower = true
+		case unicode.IsUpper(r):
+			upper = true
+		case r >= '0' && r <= '9':
+			digit = true
+		case !unicode.IsLetter(r):
+			other = true
+		}
+	}
+	return
+}
+
+func passwordInputJudge(password string) int {
+	if password == "" {
+		return 0
+	}
+	lower, upper, digit, other := passwordInputCheckKinds(password)
+	kinds := 0
+	for _, b := range []bool{lower, upper, digit, other} {
+		if b {
+			kinds++
+		}
+	}
+	n := utf8.RuneCountInString(password)
+	switch {
+	case n < 8:
+		return 1
+	case kinds < 2:
+		return 2
+	case n < 12 || kinds < 3:
+		return 3
+	default:
+		return 4
+	}
+}

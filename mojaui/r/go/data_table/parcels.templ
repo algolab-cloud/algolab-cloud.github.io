@@ -1,0 +1,156 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"fmt"
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openDataTableParcels() Example {
+	ids := make([]int, 10_000)
+	for i := range ids {
+		ids[i] = i + 1
+	}
+	return &dataTableParcels{
+		table: moja.NewTableQuery(moja.TableQueryOptions{
+			Window:   40,
+			SortKeys: []string{"number", "weight"},
+			Unsort:   true,
+		}),
+		ids: ids,
+	}
+}
+
+type dataTableParcels struct {
+	table moja.TableQuery
+	ids   []int
+}
+
+func (p *dataTableParcels) handle(e *Event) {
+	switch e.Name {
+	case "window":
+		p.table = p.table.Window(e.Form)
+	case "sort":
+		p.table = p.table.Sort(e.Form)
+	case "select":
+		p.table = p.table.SelectWithKeys(e.Form, func() []string {
+			out := make([]string, len(p.ids))
+			for i, id := range p.ids {
+				out[i] = strconv.Itoa(id)
+			}
+			return out
+		})
+	case "order":
+		p.ids = moja.TableReorder(p.ids, e.Form, moja.ReorderOptions[int]{
+			Key: strconv.Itoa,
+		})
+	case "go":
+		p.table = p.table.ScrollTo(4999)
+	}
+}
+
+func (p *dataTableParcels) pageRows() []dataTableParcel {
+	info := p.table.PageInfo(len(p.ids))
+	val := func(id int) any { return id }
+	if p.table.SortBy == "weight" {
+		val = func(id int) any { return dataTableParcelWeight(id) }
+	}
+	ordered := moja.TableOrder(p.table, p.ids, val)
+	if info.Offset >= len(ordered) {
+		return nil
+	}
+	end := min(info.Offset+info.PageSize, len(ordered))
+	slice := ordered[info.Offset:end]
+	out := make([]dataTableParcel, len(slice))
+	for i, id := range slice {
+		out[i] = dataTableMakeParcel(id)
+	}
+	return out
+}
+
+templ (p *dataTableParcels) view() {
+	{{
+		rows := p.pageRows()
+		q := p.table
+	}}
+	<div id="example" class="w-full p-6">
+		@ui.DataTable(ui.DataTableProps[dataTableParcel]{
+			ID:          "parcels",
+			Label:       "Parcels",
+			Rows:        rows,
+			Total:       new(len(p.ids)),
+			Query:       &q,
+			RowKey:      func(r dataTableParcel) string { return strconv.Itoa(r.id) },
+			ScrollClass: "h-96",
+			OnWindow:    moja.Post("window"),
+			OnOrder:     moja.Post("order"),
+			OnSort:      moja.Post("sort"),
+			OnSelect:    moja.Post("select"),
+			Toolbar:     dataTableParcelsToolbar(),
+			Columns: []ui.DataTableCol[dataTableParcel]{
+				{Label: "Parcel", SortKey: "number", Cell: func(r dataTableParcel) templ.Component { return dataTableParcelNum(r.number) }},
+				{Label: "Town", Width: 160, Cell: func(r dataTableParcel) templ.Component { return dataTableText(r.town) }},
+				{Label: "Status", Width: 140, Cell: func(r dataTableParcel) templ.Component { return dataTableParcelStatus(r.sent) }},
+				{Label: "Weight", SortKey: "weight", Align: "end", Cell: func(r dataTableParcel) templ.Component { return dataTableText(fmt.Sprintf("%.1f kg", r.weight)) }},
+			},
+		})
+	</div>
+}
+
+templ dataTableText(s string) {
+	{ s }
+}
+
+type dataTableParcel struct {
+	id     int
+	number string
+	town   string
+	weight float64
+	sent   bool
+}
+
+func dataTableParcelWeight(id int) float64 {
+	return float64((id*7919)%295)/10.0 + 0.5
+}
+
+func dataTableMakeParcel(id int) dataTableParcel {
+	towns := []string{"Arusha", "Dodoma", "Iringa", "Mbeya", "Morogoro", "Moshi", "Mwanza", "Tanga"}
+	return dataTableParcel{
+		id:     id,
+		number: fmt.Sprintf("P-%05d", id),
+		town:   towns[(id*5)%8],
+		weight: dataTableParcelWeight(id),
+		sent:   (id*7)%5 > 1,
+	}
+}
+
+templ dataTableParcelsToolbar() {
+	@ui.Button(ui.ButtonProps{
+		ID:      "parcels-go",
+		Variant: "outline",
+		Size:    "sm",
+		Attrs:   moja.OnClick(moja.Post("go")),
+	}) {
+		Go to row 5000
+	}
+}
+
+templ dataTableParcelNum(num string) {
+	<span class="tabular-nums">{ num }</span>
+}
+
+templ dataTableParcelStatus(sent bool) {
+	if sent {
+		@ui.Badge(ui.BadgeProps{Variant: "outline"}) {
+			On its way
+		}
+	} else {
+		@ui.Badge(ui.BadgeProps{Variant: "secondary"}) {
+			Waiting
+		}
+	}
+}

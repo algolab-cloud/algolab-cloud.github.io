@@ -1,0 +1,49 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ breadcrumbDropdown() {
+	<div id="example" class="p-6">
+		@ui.Breadcrumb(ui.BreadcrumbProps{}) {
+			@ui.BreadcrumbList(ui.PartProps{}) {
+				@ui.BreadcrumbItem(ui.PartProps{}) {
+					@ui.BreadcrumbLink(ui.BreadcrumbLinkProps{Href: "#"}) {
+						Home
+					}
+				}
+				@ui.BreadcrumbSeparator(ui.BreadcrumbSeparatorProps{})
+				@ui.BreadcrumbItem(ui.PartProps{}) {
+					@ui.DropdownMenu(ui.DropdownMenuProps{ID: "breadcrumb-dropdown-menu"}) {
+						@ui.DropdownMenuTrigger(ui.DropdownMenuTriggerProps{}) {
+							<button
+								type="button"
+								id="breadcrumb-dropdown-button"
+								class="flex items-center gap-1 rounded-md hover:text-foreground"
+							>
+								Components
+								@ui.Icon(ui.IconProps{Name: "chevron-down", Class: "size-3.5"})
+							</button>
+						}
+						@ui.DropdownMenuContent(ui.DropdownMenuContentProps{Align: "start"}) {
+							@ui.DropdownMenuItem(ui.DropdownMenuItemProps{Href: "#"}) {
+								Guides
+							}
+							@ui.DropdownMenuItem(ui.DropdownMenuItemProps{Href: "#"}) {
+								Blocks
+							}
+							@ui.DropdownMenuItem(ui.DropdownMenuItemProps{Href: "#"}) {
+								Charts
+							}
+						}
+					}
+				}
+				@ui.BreadcrumbSeparator(ui.BreadcrumbSeparatorProps{})
+				@ui.BreadcrumbItem(ui.PartProps{}) {
+					@ui.BreadcrumbPage(ui.PartProps{}) {
+						Breadcrumb
+					}
+				}
+			}
+		}
+	</div>
+}

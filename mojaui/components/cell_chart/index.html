@@ -48,6 +48,18 @@
     window.addEventListener("storage", (e) => {
       if (e.key === KEY && (e.newValue === "dark" || e.newValue === "light")) apply(e.newValue);
     });
+    // The code that the pages show: LiveView or Go.
+    const CODE = "moja-docs:code";
+    const choose = (code) => {
+      root.dataset.code = code === "go" ? "go" : "liveview";
+      window.dispatchEvent(new Event("moja-docs:code"));
+    };
+    try { choose(localStorage.getItem(CODE)); } catch (_) { choose(null); }
+    window.addEventListener("moja-docs:choose-code", (e) => {
+      choose(e.detail.code);
+      try { localStorage.setItem(CODE, root.dataset.code); } catch (_) {}
+    });
+    window.addEventListener("storage", (e) => { if (e.key === CODE) choose(e.newValue); });
     // The key of a shortcut is named as the machine names it.
     if (/Mac|iPhone|iPad/.test(navigator.platform)) root.setAttribute("data-mac", "");
     // The left navigation: back to where the reader left it, with the
@@ -67,9 +79,9 @@
   })();
 </script>
     <link rel="preload" as="font" type="font/woff2" href="/mojaui/fonts/inter-latin.woff2" crossorigin>
-    <link phx-track-static rel="stylesheet" href="/mojaui/assets/css/app-4e875b8286.css">
+    <link phx-track-static rel="stylesheet" href="/mojaui/assets/css/app-b9b3c684bc.css">
     
-    <script defer src="/mojaui/assets/js/static-1a147fdff1.js" data-echarts="/mojaui/assets/js/echarts-c7f1db78b2.js" data-rich-text="/mojaui/assets/js/rich_text-aec39e8490.js" data-emoji="/mojaui/assets/js/emoji-1ae38724a1.js"></script><script defer src="/mojaui/assets/js/site-ef30550353.js"></script><script defer src="/mojaui/assets/js/page-556-c367c98291.js"></script><script defer src="/mojaui/assets/js/page-561-ec32a442f6.js"></script>
+    <script defer src="/mojaui/assets/js/static-7264d75189.js" data-echarts="/mojaui/assets/js/echarts-c7f1db78b2.js" data-rich-text="/mojaui/assets/js/rich_text-aec39e8490.js" data-emoji="/mojaui/assets/js/emoji-1ae38724a1.js"></script><script defer src="/mojaui/assets/js/site-f3dded0fe6.js"></script><script defer src="/mojaui/assets/js/page-556-5efc537f92.js"></script><script defer src="/mojaui/assets/js/page-561-95fa3f4091.js"></script>
   <script>
   try {
     const theme = JSON.parse(localStorage.getItem("moja-docs:site-theme"));
@@ -523,6 +535,8 @@
     <h2 class="mb-1.5 px-2 text-xs font-medium text-muted-foreground">Guides</h2>
     <ul class="space-y-0.5">
       <li>
+        <a phx-r href="/mojaui/docs/go/" data-phx-link-state="push">Go and htmx</a>
+      </li><li>
         <a phx-r href="/mojaui/docs/dark-mode/" data-phx-link-state="push">Dark mode</a>
       </li><li>
         <a phx-r href="/mojaui/docs/rtl/" data-phx-link-state="push">Right to left</a>
@@ -1101,6 +1115,8 @@
     <h2 class="mb-1.5 px-2 text-xs font-medium text-muted-foreground">Guides</h2>
     <ul class="space-y-0.5">
       <li>
+        <a phx-r href="/mojaui/docs/go/" data-phx-link-state="push">Go and htmx</a>
+      </li><li>
         <a phx-r href="/mojaui/docs/dark-mode/" data-phx-link-state="push">Dark mode</a>
       </li><li>
         <a phx-r href="/mojaui/docs/rtl/" data-phx-link-state="push">Right to left</a>
@@ -1250,6 +1266,14 @@
     <div class="mt-8">
     <div phx-r class="space-y-12">
       <section id="preview" aria-label="Preview">
+        <div phx-r id="edition-switch" role="group" aria-label="Code for" phx-hook="MojaUIDocsWeb.DocComponents.CodeSwitch" data-code-switch class="flex h-9 w-fit items-center gap-0.5 rounded-lg bg-muted p-[3px] text-muted-foreground mb-4">
+  <button type="button" data-choice="liveview" aria-pressed="true" phx-click="[[&quot;dispatch&quot;,{&quot;detail&quot;:{&quot;code&quot;:&quot;liveview&quot;},&quot;event&quot;:&quot;moja-docs:choose-code&quot;}]]" class="inline-flex h-full items-center rounded-md px-3 text-sm font-medium hover:text-foreground">
+    LiveView
+  </button><button type="button" data-choice="go" aria-pressed="false" phx-click="[[&quot;dispatch&quot;,{&quot;detail&quot;:{&quot;code&quot;:&quot;go&quot;},&quot;event&quot;:&quot;moja-docs:choose-code&quot;}]]" class="inline-flex h-full items-center rounded-md px-3 text-sm font-medium hover:text-foreground">
+    Go
+  </button>
+</div>
+
         <div id="example-basic">
           <div phx-r class="rounded-xl border " data-example-frame>
   
@@ -1318,7 +1342,7 @@
 </span></dd>
 </dl>
   </div>
-  <div class="border-t">
+  <div class="border-t" data-edition="liveview">
     <div data-moja-part="0" phx-r id="code-basic" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
   
   <div id="code-basic-body" aria-hidden="true" inert class="h-28 overflow-hidden">
@@ -1362,15 +1386,59 @@
   </div>
 </div>
   </div>
+  <div class="border-t" data-edition="go">
+    <div data-moja-part="1" phx-r id="go-basic" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
+  
+  <div id="go-basic-body" aria-hidden="true" inert class="h-28 overflow-hidden">
+    
+    <figure phx-r id="go-basic-start" phx-hook="MojaUI.Components.CodeBlock.CodeBlock" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;data-copied&quot;,&quot;data-expanded&quot;,&quot;data-more-end&quot;]}]]" data-slot="code-block" data-copied-text="Code copied" data-failed-text="Could not copy" class="group/code-block relative m-0 min-w-0 overflow-hidden text-foreground max-sm:[&amp;&gt;[data-slot=code-block-pre]]:me-12 max-sm:[&amp;&gt;[data-slot=code-block-pre]]:pe-2 rounded-none bg-transparent [&amp;_[data-code-block-copy]]:hidden [&amp;_pre]:overflow-hidden">
+  
+  <button phx-r type="button" aria-label="Copy code" class="inline-flex shrink-0 items-center justify-center gap-2 text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-6 rounded-sm [&amp;_svg:not([class*=&#39;size-&#39;])]:size-3 absolute end-2 z-10 bg-muted top-3" data-slot="button" data-variant="ghost" data-size="icon-xs" data-code="package main
+
+import &quot;github.com/algolab-cloud/mojaui/go/ui&quot;" data-code-block-copy>
+  
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 group-data-[copied=true]/code-block:hidden" aria-hidden="true">
+  
+  <rect phx-r width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
+  <path phx-r d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
+
+</svg>
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 hidden group-data-[copied=true]/code-block:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+
+</button>
+  <pre id="go-basic-start-code" dir="ltr" data-slot="code-block-pre" tabindex="0" style="" class="m-0 overflow-x-auto bg-transparent font-mono outline-none focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring py-4 text-sm leading-6 group-data-more-end/code-block:mask-r-from-[calc(100%-2.5rem)]"><code data-slot="code-block-code" data-line-numbers="true" data-language="templ" style="--gutter: 2ch; counter-reset: line 0" class="block min-w-full w-max"><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]"><span class="hl-k">package</span><span class=""> main</span>
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]">
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]"><span class="hl-k">import</span><span class=""> </span><span class="hl-s">&quot;github.com/algolab-cloud/mojaui/go/ui&quot;</span>
+</span></code></pre>
+  
+  <span data-slot="code-block-status" role="status" aria-live="polite" class="sr-only" phx-update="ignore" id="go-basic-start-status"></span>
+</figure>
+
+  </div>
+  <div id="go-basic-foot" class="flex justify-center absolute inset-0 items-center bg-linear-to-t from-background/90 to-transparent">
+    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="go-basic-toggle" aria-label="View code: Each kind" phx-click="toggle" phx-target="3" aria-expanded="false">
+  
+      View code
+    
+</button>
+  </div>
+</div>
+  </div>
 </div>
 
         </div>
       </section>
 
-      <section phx-r id="install" class="scroll-m-20">
-  <h2 class="scroll-m-20 font-semibold tracking-tight text-xl">
+      <section id="install" class="scroll-m-20">
+        <h2 class="scroll-m-20 font-semibold tracking-tight text-xl">
   <a phx-r href="#install" class="underline-offset-4 hover:underline">Installation</a>
 </h2>
+        <div data-edition="liveview">
+          <div phx-r>
   <div phx-r id="install-tabs" data-moja-id="install-tabs" class="contents" data-moja-root="attrs" data-moja-value="command" data-moja-open="false" data-moja-items="">
   
   <ui-tabs phx-r data-moja-el id="install-tabs-tabs" default-value="command" orientation="horizontal" activation="automatic" data-orientation="horizontal" class="group/tabs flex data-[orientation=horizontal]:flex-col mt-4 gap-4" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;role&quot;,&quot;aria-*&quot;,&quot;data-*&quot;,&quot;tabindex&quot;,&quot;popover&quot;,&quot;open&quot;,&quot;inert&quot;,&quot;hidden&quot;,&quot;style&quot;]}]]">
@@ -1449,7 +1517,7 @@
       Copy the source into <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">lib/my_app_web/components/ui/cell_chart.ex</code>, and put your app&#39;s name in place of <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">MyAppWeb</code>:
     </p>
     <div class="mt-3 [&_[data-source-fold]]:rounded-xl">
-      <div data-moja-part="1" phx-r id="install-source" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
+      <div data-moja-part="2" phx-r id="install-source" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
   
   <div id="install-source-body" aria-hidden="true" inert class="h-28 overflow-hidden">
     
@@ -1482,7 +1550,7 @@
 
   </div>
   <div id="install-source-foot" class="flex justify-center absolute inset-0 items-center bg-linear-to-t from-background/90 to-transparent">
-    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="install-source-toggle" aria-label="View code: cell_chart.ex" phx-click="toggle" phx-target="3" aria-expanded="false">
+    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="install-source-toggle" aria-label="View code: cell_chart.ex" phx-click="toggle" phx-target="4" aria-expanded="false">
   
       View code
     
@@ -1528,10 +1596,67 @@
 </div>
   
   
-</section>
+</div>
+        </div>
+        <div id="install-go" data-edition="go" class="mt-4 grid grid-cols-1 gap-4">
+          <figure phx-r id="install-go-command" phx-hook="MojaUI.Components.CodeBlock.CodeBlock" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;data-copied&quot;,&quot;data-expanded&quot;,&quot;data-more-end&quot;]}]]" data-slot="code-block" data-copied-text="Code copied" data-failed-text="Could not copy" class="group/code-block relative m-0 min-w-0 overflow-hidden rounded-lg bg-muted/60 text-foreground max-sm:[&amp;&gt;[data-slot=code-block-pre]]:me-12 max-sm:[&amp;&gt;[data-slot=code-block-pre]]:pe-2">
+  
+  <button phx-r type="button" aria-label="Copy code" class="inline-flex shrink-0 items-center justify-center gap-2 text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-6 rounded-sm [&amp;_svg:not([class*=&#39;size-&#39;])]:size-3 absolute end-2 z-10 bg-muted top-3" data-slot="button" data-variant="ghost" data-size="icon-xs" data-code="go get github.com/algolab-cloud/mojaui/go@main" data-code-block-copy>
+  
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 group-data-[copied=true]/code-block:hidden" aria-hidden="true">
+  
+  <rect phx-r width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
+  <path phx-r d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
 
-      <section id="usage-text">
-        <div phx-r class="wrap-break-word ">
+</svg>
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 hidden group-data-[copied=true]/code-block:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+
+</button>
+  <pre id="install-go-command-code" dir="ltr" data-slot="code-block-pre" tabindex="0" style="" class="m-0 overflow-x-auto bg-transparent font-mono outline-none focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring py-4 text-sm leading-6 group-data-more-end/code-block:mask-r-from-[calc(100%-2.5rem)]"><code data-slot="code-block-code" data-language="bash" style="--gutter: 2ch; counter-reset: line 0" class="block min-w-full w-max"><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-4 pe-12"><span class="hl-f">go</span><span class=""> get github.com/algolab-cloud/mojaui/go@main</span>
+</span></code></pre>
+  
+  <span data-slot="code-block-status" role="status" aria-live="polite" class="sr-only" phx-update="ignore" id="install-go-command-status"></span>
+</figure>
+
+          <p class="leading-7">
+            Once for all components. What else an app needs, and how it answers events, is in the guide:
+            <a phx-r href="/mojaui/docs/go/" data-phx-link-state="push" class="font-medium underline underline-offset-4">
+              Go and htmx
+            </a>
+          </p>
+          <figure phx-r id="install-go-import" phx-hook="MojaUI.Components.CodeBlock.CodeBlock" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;data-copied&quot;,&quot;data-expanded&quot;,&quot;data-more-end&quot;]}]]" data-slot="code-block" data-copied-text="Code copied" data-failed-text="Could not copy" class="group/code-block relative m-0 min-w-0 overflow-hidden rounded-lg bg-muted/60 text-foreground max-sm:[&amp;&gt;[data-slot=code-block-pre]]:me-12 max-sm:[&amp;&gt;[data-slot=code-block-pre]]:pe-2">
+  
+  <button phx-r type="button" aria-label="Copy code" class="inline-flex shrink-0 items-center justify-center gap-2 text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-6 rounded-sm [&amp;_svg:not([class*=&#39;size-&#39;])]:size-3 absolute end-2 z-10 bg-muted top-3" data-slot="button" data-variant="ghost" data-size="icon-xs" data-code="import &quot;github.com/algolab-cloud/mojaui/go/ui&quot;" data-code-block-copy>
+  
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 group-data-[copied=true]/code-block:hidden" aria-hidden="true">
+  
+  <rect phx-r width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
+  <path phx-r d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
+
+</svg>
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 hidden group-data-[copied=true]/code-block:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+
+</button>
+  <pre id="install-go-import-code" dir="ltr" data-slot="code-block-pre" tabindex="0" style="" class="m-0 overflow-x-auto bg-transparent font-mono outline-none focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring py-4 text-sm leading-6 group-data-more-end/code-block:mask-r-from-[calc(100%-2.5rem)]"><code data-slot="code-block-code" data-language="go" style="--gutter: 2ch; counter-reset: line 0" class="block min-w-full w-max"><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-4 pe-12"><span class="hl-k">import</span><span class=""> </span><span class="hl-s">&quot;github.com/algolab-cloud/mojaui/go/ui&quot;</span>
+</span></code></pre>
+  
+  <span data-slot="code-block-status" role="status" aria-live="polite" class="sr-only" phx-update="ignore" id="install-go-import-status"></span>
+</figure>
+
+        </div>
+      </section>
+
+      <section id="usage-text" class="space-y-10">
+        <div data-edition="liveview">
+          <div phx-r class="wrap-break-word ">
   
     
         <h2 id="usage" class="scroll-m-20 text-xl font-semibold tracking-tight mt-10 first:mt-0"><a href="#usage" class="underline-offset-4 hover:underline">Usage</a></h2>
@@ -1542,7 +1667,7 @@
     
   
     
-        <figure phx-r id="usage-code-2" phx-hook="MojaUI.Components.CodeBlock.CodeBlock" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;data-copied&quot;,&quot;data-expanded&quot;,&quot;data-more-end&quot;]}]]" data-slot="code-block" data-copied-text="Code copied" data-failed-text="Could not copy" class="group/code-block relative m-0 min-w-0 overflow-hidden rounded-lg bg-muted/60 text-foreground max-sm:[&amp;&gt;[data-slot=code-block-pre]]:me-12 max-sm:[&amp;&gt;[data-slot=code-block-pre]]:pe-2 mt-5">
+        <figure phx-r id="usage-part-0-code-2" phx-hook="MojaUI.Components.CodeBlock.CodeBlock" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;data-copied&quot;,&quot;data-expanded&quot;,&quot;data-more-end&quot;]}]]" data-slot="code-block" data-copied-text="Code copied" data-failed-text="Could not copy" class="group/code-block relative m-0 min-w-0 overflow-hidden rounded-lg bg-muted/60 text-foreground max-sm:[&amp;&gt;[data-slot=code-block-pre]]:me-12 max-sm:[&amp;&gt;[data-slot=code-block-pre]]:pe-2 mt-5">
   
   <button phx-r type="button" aria-label="Copy code" class="inline-flex shrink-0 items-center justify-center gap-2 text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-6 rounded-sm [&amp;_svg:not([class*=&#39;size-&#39;])]:size-3 absolute end-2 z-10 bg-muted top-3" data-slot="button" data-variant="ghost" data-size="icon-xs" data-code="&lt;.data_table id=&quot;campaigns&quot; label=&quot;Campaigns&quot; rows={@campaigns}&gt;
   &lt;:col :let={c} label=&quot;Campaign&quot;&gt;{c.name}&lt;/:col&gt;
@@ -1567,7 +1692,7 @@
 </svg>
 
 </button>
-  <pre id="usage-code-2-code" dir="ltr" data-slot="code-block-pre" tabindex="0" style="" class="m-0 overflow-x-auto bg-transparent font-mono outline-none focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring py-4 text-sm leading-6 group-data-more-end/code-block:mask-r-from-[calc(100%-2.5rem)]"><code data-slot="code-block-code" data-language="heex" style="--gutter: 2ch; counter-reset: line 0" class="block min-w-full w-max"><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-4 pe-12"><span class="hl-t">&lt;.data_table</span><span class=""> </span><span class="hl-f">id</span><span class="">=</span><span class="hl-s">&quot;campaigns&quot;</span><span class=""> </span><span class="hl-f">label</span><span class="">=</span><span class="hl-s">&quot;Campaigns&quot;</span><span class=""> </span><span class="hl-f">rows</span><span class="">={</span><span class="hl-n">@campaigns</span><span class="">}</span><span class="hl-t">&gt;</span>
+  <pre id="usage-part-0-code-2-code" dir="ltr" data-slot="code-block-pre" tabindex="0" style="" class="m-0 overflow-x-auto bg-transparent font-mono outline-none focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring py-4 text-sm leading-6 group-data-more-end/code-block:mask-r-from-[calc(100%-2.5rem)]"><code data-slot="code-block-code" data-language="heex" style="--gutter: 2ch; counter-reset: line 0" class="block min-w-full w-max"><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-4 pe-12"><span class="hl-t">&lt;.data_table</span><span class=""> </span><span class="hl-f">id</span><span class="">=</span><span class="hl-s">&quot;campaigns&quot;</span><span class=""> </span><span class="hl-f">label</span><span class="">=</span><span class="hl-s">&quot;Campaigns&quot;</span><span class=""> </span><span class="hl-f">rows</span><span class="">={</span><span class="hl-n">@campaigns</span><span class="">}</span><span class="hl-t">&gt;</span>
 </span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-4 pe-12"><span class="">  </span><span class="hl-t">&lt;:col</span><span class=""> </span><span class="hl-f">:let</span><span class="">={c} </span><span class="hl-f">label</span><span class="">=</span><span class="hl-s">&quot;Campaign&quot;</span><span class="hl-t">&gt;</span><span class="">{c.name}</span><span class="hl-t">&lt;/:col&gt;</span>
 </span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-4 pe-12"><span class="">  </span><span class="hl-t">&lt;:col</span><span class=""> </span><span class="hl-f">:let</span><span class="">={c} </span><span class="hl-f">label</span><span class="">=</span><span class="hl-s">&quot;Visits&quot;</span><span class="hl-t">&gt;&lt;.cell_line</span><span class=""> </span><span class="hl-f">points</span><span class="">={c.visits} </span><span class="hl-f">label</span><span class="">=</span><span class="hl-s">&quot;Visits&quot;</span><span class=""> </span><span class="hl-t">/&gt;&lt;/:col&gt;</span>
 </span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-4 pe-12"><span class="">  </span><span class="hl-t">&lt;:col</span><span class=""> </span><span class="hl-f">:let</span><span class="">={c} </span><span class="hl-f">label</span><span class="">=</span><span class="hl-s">&quot;Budget used&quot;</span><span class="hl-t">&gt;&lt;.cell_bar</span><span class=""> </span><span class="hl-f">value</span><span class="">={c.spent} </span><span class="hl-f">max</span><span class="">={c.budget} </span><span class="hl-f">target</span><span class="">={c.plan} </span><span class="hl-f">good</span><span class="">=</span><span class="hl-s">&quot;under&quot;</span><span class=""> </span><span class="hl-t">/&gt;&lt;/:col&gt;</span>
@@ -1578,7 +1703,7 @@
 </span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-4 pe-12"><span class="hl-t">&lt;/.data_table&gt;</span>
 </span></code></pre>
   
-  <span data-slot="code-block-status" role="status" aria-live="polite" class="sr-only" phx-update="ignore" id="usage-code-2-status"></span>
+  <span data-slot="code-block-status" role="status" aria-live="polite" class="sr-only" phx-update="ignore" id="usage-part-0-code-2-status"></span>
 </figure>
 
       
@@ -1586,6 +1711,10 @@
     
         <p class="mt-5 leading-7 first:mt-0">They work in any cell or line of text, also without <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">data_table</code>.</p>
     
+  
+</div>
+        </div><div>
+          <div phx-r class="wrap-break-word ">
   
     
         <h2 id="one-max-for-the-whole-column" class="scroll-m-20 text-xl font-semibold tracking-tight mt-10 first:mt-0"><a href="#one-max-for-the-whole-column" class="underline-offset-4 hover:underline">One <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">max</code> for the whole column</a></h2>
@@ -1604,6 +1733,7 @@
     
   
 </div>
+        </div>
       </section>
 
       <section id="examples" class="scroll-m-20 space-y-10">
@@ -1665,8 +1795,8 @@
 </span></dd>
 </dl>
   </div>
-  <div class="border-t">
-    <div data-moja-part="2" phx-r id="code-bars" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
+  <div class="border-t" data-edition="liveview">
+    <div data-moja-part="3" phx-r id="code-bars" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
   
   <div id="code-bars-body" aria-hidden="true" inert class="h-28 overflow-hidden">
     
@@ -1701,7 +1831,49 @@
 
   </div>
   <div id="code-bars-foot" class="flex justify-center absolute inset-0 items-center bg-linear-to-t from-background/90 to-transparent">
-    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="code-bars-toggle" aria-label="View code: A bar with a target" phx-click="toggle" phx-target="5" aria-expanded="false">
+    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="code-bars-toggle" aria-label="View code: A bar with a target" phx-click="toggle" phx-target="6" aria-expanded="false">
+  
+      View code
+    
+</button>
+  </div>
+</div>
+  </div>
+  <div class="border-t" data-edition="go">
+    <div data-moja-part="4" phx-r id="go-bars" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
+  
+  <div id="go-bars-body" aria-hidden="true" inert class="h-28 overflow-hidden">
+    
+    <figure phx-r id="go-bars-start" phx-hook="MojaUI.Components.CodeBlock.CodeBlock" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;data-copied&quot;,&quot;data-expanded&quot;,&quot;data-more-end&quot;]}]]" data-slot="code-block" data-copied-text="Code copied" data-failed-text="Could not copy" class="group/code-block relative m-0 min-w-0 overflow-hidden text-foreground max-sm:[&amp;&gt;[data-slot=code-block-pre]]:me-12 max-sm:[&amp;&gt;[data-slot=code-block-pre]]:pe-2 rounded-none bg-transparent [&amp;_[data-code-block-copy]]:hidden [&amp;_pre]:overflow-hidden">
+  
+  <button phx-r type="button" aria-label="Copy code" class="inline-flex shrink-0 items-center justify-center gap-2 text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-6 rounded-sm [&amp;_svg:not([class*=&#39;size-&#39;])]:size-3 absolute end-2 z-10 bg-muted top-3" data-slot="button" data-variant="ghost" data-size="icon-xs" data-code="package main
+
+import &quot;github.com/algolab-cloud/mojaui/go/ui&quot;" data-code-block-copy>
+  
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 group-data-[copied=true]/code-block:hidden" aria-hidden="true">
+  
+  <rect phx-r width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
+  <path phx-r d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
+
+</svg>
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 hidden group-data-[copied=true]/code-block:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+
+</button>
+  <pre id="go-bars-start-code" dir="ltr" data-slot="code-block-pre" tabindex="0" style="" class="m-0 overflow-x-auto bg-transparent font-mono outline-none focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring py-4 text-sm leading-6 group-data-more-end/code-block:mask-r-from-[calc(100%-2.5rem)]"><code data-slot="code-block-code" data-line-numbers="true" data-language="templ" style="--gutter: 2ch; counter-reset: line 0" class="block min-w-full w-max"><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]"><span class="hl-k">package</span><span class=""> main</span>
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]">
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]"><span class="hl-k">import</span><span class=""> </span><span class="hl-s">&quot;github.com/algolab-cloud/mojaui/go/ui&quot;</span>
+</span></code></pre>
+  
+  <span data-slot="code-block-status" role="status" aria-live="polite" class="sr-only" phx-update="ignore" id="go-bars-start-status"></span>
+</figure>
+
+  </div>
+  <div id="go-bars-foot" class="flex justify-center absolute inset-0 items-center bg-linear-to-t from-background/90 to-transparent">
+    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="go-bars-toggle" aria-label="View code: A bar with a target" phx-click="toggle" phx-target="7" aria-expanded="false">
   
       View code
     
@@ -1885,8 +2057,8 @@
 </div>
 </div>
   </div>
-  <div class="border-t">
-    <div data-moja-part="3" phx-r id="code-heat" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
+  <div class="border-t" data-edition="liveview">
+    <div data-moja-part="5" phx-r id="code-heat" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
   
   <div id="code-heat-body" aria-hidden="true" inert class="h-28 overflow-hidden">
     
@@ -1921,7 +2093,49 @@
 
   </div>
   <div id="code-heat-foot" class="flex justify-center absolute inset-0 items-center bg-linear-to-t from-background/90 to-transparent">
-    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="code-heat-toggle" aria-label="View code: A heat table" phx-click="toggle" phx-target="7" aria-expanded="false">
+    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="code-heat-toggle" aria-label="View code: A heat table" phx-click="toggle" phx-target="9" aria-expanded="false">
+  
+      View code
+    
+</button>
+  </div>
+</div>
+  </div>
+  <div class="border-t" data-edition="go">
+    <div data-moja-part="6" phx-r id="go-heat" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
+  
+  <div id="go-heat-body" aria-hidden="true" inert class="h-28 overflow-hidden">
+    
+    <figure phx-r id="go-heat-start" phx-hook="MojaUI.Components.CodeBlock.CodeBlock" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;data-copied&quot;,&quot;data-expanded&quot;,&quot;data-more-end&quot;]}]]" data-slot="code-block" data-copied-text="Code copied" data-failed-text="Could not copy" class="group/code-block relative m-0 min-w-0 overflow-hidden text-foreground max-sm:[&amp;&gt;[data-slot=code-block-pre]]:me-12 max-sm:[&amp;&gt;[data-slot=code-block-pre]]:pe-2 rounded-none bg-transparent [&amp;_[data-code-block-copy]]:hidden [&amp;_pre]:overflow-hidden">
+  
+  <button phx-r type="button" aria-label="Copy code" class="inline-flex shrink-0 items-center justify-center gap-2 text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-6 rounded-sm [&amp;_svg:not([class*=&#39;size-&#39;])]:size-3 absolute end-2 z-10 bg-muted top-3" data-slot="button" data-variant="ghost" data-size="icon-xs" data-code="package main
+
+import &quot;github.com/algolab-cloud/mojaui/go/ui&quot;" data-code-block-copy>
+  
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 group-data-[copied=true]/code-block:hidden" aria-hidden="true">
+  
+  <rect phx-r width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
+  <path phx-r d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
+
+</svg>
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 hidden group-data-[copied=true]/code-block:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+
+</button>
+  <pre id="go-heat-start-code" dir="ltr" data-slot="code-block-pre" tabindex="0" style="" class="m-0 overflow-x-auto bg-transparent font-mono outline-none focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring py-4 text-sm leading-6 group-data-more-end/code-block:mask-r-from-[calc(100%-2.5rem)]"><code data-slot="code-block-code" data-line-numbers="true" data-language="templ" style="--gutter: 2ch; counter-reset: line 0" class="block min-w-full w-max"><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]"><span class="hl-k">package</span><span class=""> main</span>
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]">
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]"><span class="hl-k">import</span><span class=""> </span><span class="hl-s">&quot;github.com/algolab-cloud/mojaui/go/ui&quot;</span>
+</span></code></pre>
+  
+  <span data-slot="code-block-status" role="status" aria-live="polite" class="sr-only" phx-update="ignore" id="go-heat-start-status"></span>
+</figure>
+
+  </div>
+  <div id="go-heat-foot" class="flex justify-center absolute inset-0 items-center bg-linear-to-t from-background/90 to-transparent">
+    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="go-heat-toggle" aria-label="View code: A heat table" phx-click="toggle" phx-target="10" aria-expanded="false">
   
       View code
     
@@ -2137,8 +2351,8 @@
 </div>
 </div>
   </div>
-  <div class="border-t">
-    <div data-moja-part="4" phx-r id="code-table" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
+  <div class="border-t" data-edition="liveview">
+    <div data-moja-part="7" phx-r id="code-table" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
   
   <div id="code-table-body" aria-hidden="true" inert class="h-28 overflow-hidden">
     
@@ -2173,7 +2387,49 @@
 
   </div>
   <div id="code-table-foot" class="flex justify-center absolute inset-0 items-center bg-linear-to-t from-background/90 to-transparent">
-    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="code-table-toggle" aria-label="View code: In a plain table" phx-click="toggle" phx-target="9" aria-expanded="false">
+    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="code-table-toggle" aria-label="View code: In a plain table" phx-click="toggle" phx-target="12" aria-expanded="false">
+  
+      View code
+    
+</button>
+  </div>
+</div>
+  </div>
+  <div class="border-t" data-edition="go">
+    <div data-moja-part="8" phx-r id="go-table" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
+  
+  <div id="go-table-body" aria-hidden="true" inert class="h-28 overflow-hidden">
+    
+    <figure phx-r id="go-table-start" phx-hook="MojaUI.Components.CodeBlock.CodeBlock" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;data-copied&quot;,&quot;data-expanded&quot;,&quot;data-more-end&quot;]}]]" data-slot="code-block" data-copied-text="Code copied" data-failed-text="Could not copy" class="group/code-block relative m-0 min-w-0 overflow-hidden text-foreground max-sm:[&amp;&gt;[data-slot=code-block-pre]]:me-12 max-sm:[&amp;&gt;[data-slot=code-block-pre]]:pe-2 rounded-none bg-transparent [&amp;_[data-code-block-copy]]:hidden [&amp;_pre]:overflow-hidden">
+  
+  <button phx-r type="button" aria-label="Copy code" class="inline-flex shrink-0 items-center justify-center gap-2 text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-6 rounded-sm [&amp;_svg:not([class*=&#39;size-&#39;])]:size-3 absolute end-2 z-10 bg-muted top-3" data-slot="button" data-variant="ghost" data-size="icon-xs" data-code="package main
+
+import &quot;github.com/algolab-cloud/mojaui/go/ui&quot;" data-code-block-copy>
+  
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 group-data-[copied=true]/code-block:hidden" aria-hidden="true">
+  
+  <rect phx-r width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
+  <path phx-r d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
+
+</svg>
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 hidden group-data-[copied=true]/code-block:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+
+</button>
+  <pre id="go-table-start-code" dir="ltr" data-slot="code-block-pre" tabindex="0" style="" class="m-0 overflow-x-auto bg-transparent font-mono outline-none focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring py-4 text-sm leading-6 group-data-more-end/code-block:mask-r-from-[calc(100%-2.5rem)]"><code data-slot="code-block-code" data-line-numbers="true" data-language="templ" style="--gutter: 2ch; counter-reset: line 0" class="block min-w-full w-max"><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]"><span class="hl-k">package</span><span class=""> main</span>
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]">
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]"><span class="hl-k">import</span><span class=""> </span><span class="hl-s">&quot;github.com/algolab-cloud/mojaui/go/ui&quot;</span>
+</span></code></pre>
+  
+  <span data-slot="code-block-status" role="status" aria-live="polite" class="sr-only" phx-update="ignore" id="go-table-start-status"></span>
+</figure>
+
+  </div>
+  <div id="go-table-foot" class="flex justify-center absolute inset-0 items-center bg-linear-to-t from-background/90 to-transparent">
+    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="go-table-toggle" aria-label="View code: In a plain table" phx-click="toggle" phx-target="13" aria-expanded="false">
   
       View code
     
@@ -2265,7 +2521,7 @@
         <h2 class="scroll-m-20 font-semibold tracking-tight text-xl">
   <a phx-r href="#api" class="underline-offset-4 hover:underline">API Reference</a>
 </h2>
-        <div id="api-cell_line" class="scroll-m-20 space-y-3">
+        <div id="api-cell_line" data-edition="liveview" class="scroll-m-20 space-y-3">
           <h3 class="scroll-m-20 font-semibold tracking-tight font-mono text-[0.9375rem]">
   <a phx-r href="#api-cell_line" class="underline-offset-4 hover:underline">
             &lt;.cell_line&gt;
@@ -2357,7 +2613,7 @@
   </tbody>
 </table>
           
-        </div><div id="api-cell_bar" class="scroll-m-20 space-y-3">
+        </div><div id="api-cell_bar" data-edition="liveview" class="scroll-m-20 space-y-3">
           <h3 class="scroll-m-20 font-semibold tracking-tight font-mono text-[0.9375rem]">
   <a phx-r href="#api-cell_bar" class="underline-offset-4 hover:underline">
             &lt;.cell_bar&gt;
@@ -2449,7 +2705,7 @@
   </tbody>
 </table>
           
-        </div><div id="api-cell_ring" class="scroll-m-20 space-y-3">
+        </div><div id="api-cell_ring" data-edition="liveview" class="scroll-m-20 space-y-3">
           <h3 class="scroll-m-20 font-semibold tracking-tight font-mono text-[0.9375rem]">
   <a phx-r href="#api-cell_ring" class="underline-offset-4 hover:underline">
             &lt;.cell_ring&gt;
@@ -2523,7 +2779,7 @@
   </tbody>
 </table>
           
-        </div><div id="api-cell_change" class="scroll-m-20 space-y-3">
+        </div><div id="api-cell_change" data-edition="liveview" class="scroll-m-20 space-y-3">
           <h3 class="scroll-m-20 font-semibold tracking-tight font-mono text-[0.9375rem]">
   <a phx-r href="#api-cell_change" class="underline-offset-4 hover:underline">
             &lt;.cell_change&gt;
@@ -2597,7 +2853,7 @@
   </tbody>
 </table>
           
-        </div><div id="api-cell_score" class="scroll-m-20 space-y-3">
+        </div><div id="api-cell_score" data-edition="liveview" class="scroll-m-20 space-y-3">
           <h3 class="scroll-m-20 font-semibold tracking-tight font-mono text-[0.9375rem]">
   <a phx-r href="#api-cell_score" class="underline-offset-4 hover:underline">
             &lt;.cell_score&gt;
@@ -2662,7 +2918,7 @@
   </tbody>
 </table>
           
-        </div><div id="api-cell_heat" class="scroll-m-20 space-y-3">
+        </div><div id="api-cell_heat" data-edition="liveview" class="scroll-m-20 space-y-3">
           <h3 class="scroll-m-20 font-semibold tracking-tight font-mono text-[0.9375rem]">
   <a phx-r href="#api-cell_heat" class="underline-offset-4 hover:underline">
             &lt;.cell_heat&gt;
@@ -2746,6 +3002,385 @@
 </table>
           
         </div>
+        <div phx-r id="go-CellLine" data-edition="go" class="scroll-m-20 space-y-3">
+  <h3 class="scroll-m-20 font-semibold tracking-tight font-mono text-[0.9375rem]">
+  <a phx-r href="#go-CellLine" class="underline-offset-4 hover:underline">
+    ui.CellLine
+  </a>
+</h3>
+  <p class="font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+    CellLine(p CellLineProps)
+  </p>
+  <p class="text-sm leading-6">CellLine renders a small inline line chart with the last value beside it.</p>
+  <table phx-r id="fields-CellLine" role="table" class="w-full text-sm max-sm:block">
+  <thead role="rowgroup" class="border-b max-sm:sr-only [&amp;_th]:py-2 [&amp;_th]:pe-4 [&amp;_th]:text-start [&amp;_th]:font-medium">
+    <tr role="row">
+      <th role="columnheader" class="w-[26%]">Field</th>
+      <th role="columnheader" class="w-[28%]">Type</th>
+      <th role="columnheader">Description</th>
+    </tr>
+  </thead>
+  <tbody role="rowgroup" class="max-sm:block">
+    <tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Points">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Points</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        []any
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Label">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Label</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        string
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">What the line shows, for a screen reader: &quot;Visits, last 7 days&quot;.</p></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Display">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Display</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        string
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">The last number as text.</p></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="HideValue">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">HideValue</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        bool
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Width">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Width</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        int
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">Width in px. Defaults to 72.</p></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Tone">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Tone</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        string
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">chart-1 (default) through chart-5, primary, success, destructive, muted.</p></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Class">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Class</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        string
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">More classes. They win over its own.</p></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Attrs">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Attrs</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        templ.Attributes
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">More attributes of the element, such as <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">hx-get</code>.</p></td>
+    </tr>
+  </tbody>
+</table>
+</div><div phx-r id="go-CellBar" data-edition="go" class="scroll-m-20 space-y-3">
+  <h3 class="scroll-m-20 font-semibold tracking-tight font-mono text-[0.9375rem]">
+  <a phx-r href="#go-CellBar" class="underline-offset-4 hover:underline">
+    ui.CellBar
+  </a>
+</h3>
+  <p class="font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+    CellBar(p CellBarProps)
+  </p>
+  <p class="text-sm leading-6">CellBar renders a part of a whole as a bar, with an optional target mark.</p>
+  <table phx-r id="fields-CellBar" role="table" class="w-full text-sm max-sm:block">
+  <thead role="rowgroup" class="border-b max-sm:sr-only [&amp;_th]:py-2 [&amp;_th]:pe-4 [&amp;_th]:text-start [&amp;_th]:font-medium">
+    <tr role="row">
+      <th role="columnheader" class="w-[26%]">Field</th>
+      <th role="columnheader" class="w-[28%]">Type</th>
+      <th role="columnheader">Description</th>
+    </tr>
+  </thead>
+  <tbody role="rowgroup" class="max-sm:block">
+    <tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Value">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Value</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        any
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Max">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Max</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        any
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">The whole, above 0.</p></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Target">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Target</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        any
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">Where the value should be: a mark on the bar.</p></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Good">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Good</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        string
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">over (default) or under.</p></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Display">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Display</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        string
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">The number as text. Defaults to the percentage.</p></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Tone">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Tone</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        string
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Class">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Class</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        string
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">More classes. They win over its own.</p></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Attrs">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Attrs</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        templ.Attributes
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">More attributes of the element, such as <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">hx-get</code>.</p></td>
+    </tr>
+  </tbody>
+</table>
+</div><div phx-r id="go-CellRing" data-edition="go" class="scroll-m-20 space-y-3">
+  <h3 class="scroll-m-20 font-semibold tracking-tight font-mono text-[0.9375rem]">
+  <a phx-r href="#go-CellRing" class="underline-offset-4 hover:underline">
+    ui.CellRing
+  </a>
+</h3>
+  <p class="font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+    CellRing(p CellRingProps)
+  </p>
+  <p class="text-sm leading-6">CellRing renders a part of a whole as a small ring.</p>
+  <table phx-r id="fields-CellRing" role="table" class="w-full text-sm max-sm:block">
+  <thead role="rowgroup" class="border-b max-sm:sr-only [&amp;_th]:py-2 [&amp;_th]:pe-4 [&amp;_th]:text-start [&amp;_th]:font-medium">
+    <tr role="row">
+      <th role="columnheader" class="w-[26%]">Field</th>
+      <th role="columnheader" class="w-[28%]">Type</th>
+      <th role="columnheader">Description</th>
+    </tr>
+  </thead>
+  <tbody role="rowgroup" class="max-sm:block">
+    <tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Value">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Value</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        any
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Max">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Max</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        any
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">Max defaults to 100 when nil.</p></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Display">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Display</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        string
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">The number as text. Defaults to the percentage.</p></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Tone">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Tone</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        string
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Class">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Class</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        string
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">More classes. They win over its own.</p></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Attrs">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Attrs</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        templ.Attributes
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">More attributes of the element, such as <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">hx-get</code>.</p></td>
+    </tr>
+  </tbody>
+</table>
+</div><div phx-r id="go-CellChange" data-edition="go" class="scroll-m-20 space-y-3">
+  <h3 class="scroll-m-20 font-semibold tracking-tight font-mono text-[0.9375rem]">
+  <a phx-r href="#go-CellChange" class="underline-offset-4 hover:underline">
+    ui.CellChange
+  </a>
+</h3>
+  <p class="font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+    CellChange(p CellChangeProps)
+  </p>
+  <p class="text-sm leading-6">CellChange renders a rise, fall or flat value with an arrow and sign.</p>
+  <table phx-r id="fields-CellChange" role="table" class="w-full text-sm max-sm:block">
+  <thead role="rowgroup" class="border-b max-sm:sr-only [&amp;_th]:py-2 [&amp;_th]:pe-4 [&amp;_th]:text-start [&amp;_th]:font-medium">
+    <tr role="row">
+      <th role="columnheader" class="w-[26%]">Field</th>
+      <th role="columnheader" class="w-[28%]">Type</th>
+      <th role="columnheader">Description</th>
+    </tr>
+  </thead>
+  <tbody role="rowgroup" class="max-sm:block">
+    <tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Value">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Value</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        any
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">The change. Below zero is a fall.</p></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Unit">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Unit</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        string
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">Unit written after the number. Defaults to &quot;%&quot; unless NoUnit is true.</p></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="NoUnit">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">NoUnit</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        bool
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Display">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Display</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        string
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">The change as text, with its sign.</p></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Good">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Good</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        string
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">up (default) or down.</p></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Class">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Class</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        string
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">More classes. They win over its own.</p></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Attrs">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Attrs</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        templ.Attributes
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">More attributes of the element, such as <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">hx-get</code>.</p></td>
+    </tr>
+  </tbody>
+</table>
+</div><div phx-r id="go-CellScore" data-edition="go" class="scroll-m-20 space-y-3">
+  <h3 class="scroll-m-20 font-semibold tracking-tight font-mono text-[0.9375rem]">
+  <a phx-r href="#go-CellScore" class="underline-offset-4 hover:underline">
+    ui.CellScore
+  </a>
+</h3>
+  <p class="font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+    CellScore(p CellScoreProps)
+  </p>
+  <p class="text-sm leading-6">CellScore renders a mark out of a few dots with screen-reader text.</p>
+  <table phx-r id="fields-CellScore" role="table" class="w-full text-sm max-sm:block">
+  <thead role="rowgroup" class="border-b max-sm:sr-only [&amp;_th]:py-2 [&amp;_th]:pe-4 [&amp;_th]:text-start [&amp;_th]:font-medium">
+    <tr role="row">
+      <th role="columnheader" class="w-[26%]">Field</th>
+      <th role="columnheader" class="w-[28%]">Type</th>
+      <th role="columnheader">Description</th>
+    </tr>
+  </thead>
+  <tbody role="rowgroup" class="max-sm:block">
+    <tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Value">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Value</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        any
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Max">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Max</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        int
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">Max is the number of dots. Defaults to 5.</p></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Tone">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Tone</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        string
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Class">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Class</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        string
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">More classes. They win over its own.</p></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Attrs">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Attrs</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        templ.Attributes
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">More attributes of the element, such as <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">hx-get</code>.</p></td>
+    </tr>
+  </tbody>
+</table>
+</div><div phx-r id="go-CellHeat" data-edition="go" class="scroll-m-20 space-y-3">
+  <h3 class="scroll-m-20 font-semibold tracking-tight font-mono text-[0.9375rem]">
+  <a phx-r href="#go-CellHeat" class="underline-offset-4 hover:underline">
+    ui.CellHeat
+  </a>
+</h3>
+  <p class="font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+    CellHeat(p CellHeatProps)
+  </p>
+  <p class="text-sm leading-6">CellHeat renders a number on a ground whose tint grows with its value.</p>
+  <table phx-r id="fields-CellHeat" role="table" class="w-full text-sm max-sm:block">
+  <thead role="rowgroup" class="border-b max-sm:sr-only [&amp;_th]:py-2 [&amp;_th]:pe-4 [&amp;_th]:text-start [&amp;_th]:font-medium">
+    <tr role="row">
+      <th role="columnheader" class="w-[26%]">Field</th>
+      <th role="columnheader" class="w-[28%]">Type</th>
+      <th role="columnheader">Description</th>
+    </tr>
+  </thead>
+  <tbody role="rowgroup" class="max-sm:block">
+    <tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Value">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Value</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        any
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Max">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Max</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        any
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">The largest value of the column. The strongest ground.</p></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Min">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Min</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        any
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">Min defaults to 0 when nil.</p></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Display">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Display</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        string
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">The number as text.</p></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Tone">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Tone</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        string
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">chart-1 (default) through chart-5, primary, success, destructive.</p></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Class">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Class</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        string
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">More classes. They win over its own.</p></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Attrs">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Attrs</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        templ.Attributes
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">More attributes of the element, such as <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">hx-get</code>.</p></td>
+    </tr>
+  </tbody>
+</table>
+</div>
       </section>
 
       <section id="keyboard" class="scroll-m-20 space-y-4">
@@ -2799,7 +3434,7 @@
   <ul id="toc-list" phx-update="ignore" class="[&amp;_a]:block [&amp;_a]:py-1 [&amp;_a]:text-[0.8125rem] [&amp;_a]:leading-5 [&amp;_a]:text-muted-foreground [&amp;_a]:transition-colors [&amp;_a:hover]:text-foreground [&amp;_a[aria-current]]:font-medium [&amp;_a[aria-current]]:text-foreground [&amp;_a[data-level=&#39;3&#39;]]:ps-4">
     <li>
       <a href="#install" data-level="2">Installation</a>
-    </li><li>
+    </li><li data-edition="liveview">
       <a href="#usage" data-level="2">Usage</a>
     </li><li>
       <a href="#one-max-for-the-whole-column" data-level="2">One max for the whole column</a>
@@ -2817,18 +3452,30 @@
       <a href="#about" data-level="2">About</a>
     </li><li>
       <a href="#api" data-level="2">API Reference</a>
-    </li><li>
+    </li><li data-edition="liveview">
       <a href="#api-cell_line" data-level="3">cell_line</a>
-    </li><li>
+    </li><li data-edition="liveview">
       <a href="#api-cell_bar" data-level="3">cell_bar</a>
-    </li><li>
+    </li><li data-edition="liveview">
       <a href="#api-cell_ring" data-level="3">cell_ring</a>
-    </li><li>
+    </li><li data-edition="liveview">
       <a href="#api-cell_change" data-level="3">cell_change</a>
-    </li><li>
+    </li><li data-edition="liveview">
       <a href="#api-cell_score" data-level="3">cell_score</a>
-    </li><li>
+    </li><li data-edition="liveview">
       <a href="#api-cell_heat" data-level="3">cell_heat</a>
+    </li><li data-edition="go">
+      <a href="#go-CellLine" data-level="3">CellLine</a>
+    </li><li data-edition="go">
+      <a href="#go-CellBar" data-level="3">CellBar</a>
+    </li><li data-edition="go">
+      <a href="#go-CellRing" data-level="3">CellRing</a>
+    </li><li data-edition="go">
+      <a href="#go-CellChange" data-level="3">CellChange</a>
+    </li><li data-edition="go">
+      <a href="#go-CellScore" data-level="3">CellScore</a>
+    </li><li data-edition="go">
+      <a href="#go-CellHeat" data-level="3">CellHeat</a>
     </li><li>
       <a href="#keyboard" data-level="2">Keyboard</a>
     </li>
@@ -3017,5 +3664,5 @@
 </div>
 </div>
     
-  <script type="application/json" id="moja-static">{"code":true,"vsn":"1.2.18","search":["phx-page-1",["a","Elixir.MojaUIDocsWeb.SearchLive"]],"base":"/mojaui","backends":["Elixir.MojaUIDocs.Gettext","Elixir.MojaUI.Host.Gettext"],"files":{"search-en.json":"assets/search-en-10feb27749.json","search-sw.json":"assets/search-sw-f9261ad6fa.json"},"page":{"id":"phx-page-0","session":["m","locale","en"],"title":"Cell Chart","parts":[["m",["a","assigns"],["m",["a","code"],"defmodule MyAppWeb.CellChartBasic do\n  use MyAppWeb, :live_component\n\n  import MyAppWeb.Components.UI.CellChart\n\n  def render(assigns) do\n    ~H\"\"\"\n    <dl\n      id={@id}\n      class=\"grid w-full max-w-md grid-cols-[auto_1fr] items-center gap-x-8 gap-y-4 p-6 text-sm\"\n    >\n      <dt class=\"text-muted-foreground\">Visits<\/dt>\n      <dd>\n        <.cell_line\n          points={[12, 18, 15, nil, 22, 30, 28]}\n          label=\"Visits, last 7 days\"\n        />\n      <\/dd>\n      <dt class=\"text-muted-foreground\">Budget used<\/dt>\n      <dd><.cell_bar value={640} max={1000} /><\/dd>\n      <dt class=\"text-muted-foreground\">Done<\/dt>\n      <dd><.cell_ring value={45} /><\/dd>\n      <dt class=\"text-muted-foreground\">Change<\/dt>\n      <dd><.cell_change value={12.5} /><\/dd>\n      <dt class=\"text-muted-foreground\">Quality<\/dt>\n      <dd><.cell_score value={4} /><\/dd>\n      <dt class=\"text-muted-foreground\">Orders<\/dt>\n      <dd><.cell_heat value={1240} max={1500} /><\/dd>\n      <dt class=\"text-muted-foreground\">No value<\/dt>\n      <dd><.cell_ring value={nil} /><\/dd>\n    <\/dl>\n    \"\"\"\n  end\nend\n",["a","file"],"basic.ex",["a","name"],"Each kind"],["a","id"],"code-basic",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"defmodule MyAppWeb.Components.UI.CellChart do\n  @moduledoc \"\"\"\n  Very small charts for the cells of a table: a line, a bar, a ring, a change, a score and a heat.\n\n  Markup only, no JavaScript. Each is a function of its own, because each needs\n  other numbers. All of them write the number as text, on the screen or for a\n  screen reader, so a shape or a colour never says it alone:\n\n      <:col :let={c} label=\"Visits\"><.cell_line points={c.visits} label=\"Visits, last 7 days\" /><\/:col>\n      <:col :let={c} label=\"Spent\"><.cell_bar value={c.spent} max={c.budget} target={c.plan} /><\/:col>\n      <:col :let={c} label=\"Done\"><.cell_ring value={c.done} max={100} /><\/:col>\n      <:col :let={c} label=\"Change\"><.cell_change value={c.change} /><\/:col>\n      <:col :let={c} label=\"Quality\"><.cell_score value={c.quality} /><\/:col>\n      <:col :let={c} label=\"Orders\"><.cell_heat value={c.orders} max={@most} /><\/:col>\n\n    * `cell_line` is the course of a value: a thin line that ends in a dot, with\n      the last number beside it. It is the `sparkline` of `stat`.\n    * `cell_bar` is a part of a whole. With `target` it is a bullet: a mark stands\n      where the value should be, and the words say whether it is reached.\n    * `cell_ring` is the same part as a ring, for a narrow column.\n    * `cell_change` is a rise or a fall, with an arrow and a sign.\n    * `cell_score` is a mark out of a few dots.\n    * `cell_heat` is a number on a ground that is stronger the larger it is. Give\n      every cell of the column the same `max`.\n\n  `display` is the number as you write it (`\"TZS 1.2M\"`). Without it a whole\n  number has its thousands grouped and a part of a whole is a percentage.\n\n  A `nil` value is missing: it shows a dash and no shape, not a zero.\n\n  In a table these charts have no movement at first show; a bar and a ring move to\n  a later value.\n\n  ## Keyboard\n\n  Pattern: none\n\n  No keys of its own. Nothing here is focusable.\n  \"\"\"\n  use MojaUI.Component\n  use Gettext, backend: MyAppWeb.Gettext\n\n  import MyAppWeb.Components.UI.Icon, only: [icon: 1]\n  import MyAppWeb.Components.UI.Stat, only: [sparkline: 1]\n\n  @moja_ui_name \"cell_chart\"\n\n  @tones ~w(chart-1 chart-2 chart-3 chart-4 chart-5 primary success destructive muted)\n\n  @doc \"The course of a value: a thin line, and the last number.\"\n  attr :points, :list, required: true, doc: \"Numbers, with `nil` for a missing one.\"\n\n  attr :label, :string,\n    required: true,\n    doc: \"What the line shows, for a screen reader: \\\"Visits, last 7 days\\\".\"\n\n  attr :display, :string, default: nil, doc: \"The last number as text.\"\n  attr :show_value, :boolean, default: true, doc: \"Writes the last number beside the line.\"\n  attr :width, :integer, default: 72, doc: \"The width of the line in px.\"\n  attr :tone, :string, default: \"chart-1\", values: @tones\n  attr :class, :any, default: nil\n  attr :rest, :global\n\n  def cell_line(assigns) do\n    last = assigns.points |> Enum.reject(&is_nil/1) |> List.last()\n    assigns = assign(assigns, last: last, text: assigns.display || format(last))\n\n    ~H\"\"\"\n    <span\n      data-slot=\"cell-line\"\n      class={cn([\"inline-flex items-center gap-2 align-middle\", @class])}\n      {@rest}\n    >\n      <span class=\"sr-only\">{@label}:<\/span>\n      <.sparkline points={@points} width={@width} height={20} class={[\"shrink-0\", text(@tone)]} />\n      <span class={[\"tabular-nums\", !@show_value && \"sr-only\"]}>{@text}<\/span>\n    <\/span>\n    \"\"\"\n  end\n\n  @doc \"A part of a whole as a bar; with `target`, a bullet with a mark.\"\n  attr :value, :any, required: true\n  attr :max, :any, required: true, doc: \"The whole, above 0.\"\n  attr :target, :any, default: nil, doc: \"Where the value should be: a mark on the bar.\"\n\n  attr :good, :string,\n    default: \"over\",\n    values: ~w(over under),\n    doc: \"Which side of `target` is good: reaching it (`over`) or staying below it (`under`).\"\n\n  attr :display, :string, default: nil, doc: \"The number as text. Defaults to the percentage.\"\n  attr :tone, :string, default: \"chart-1\", values: @tones\n  attr :class, :any, default: nil\n  attr :rest, :global\n\n  def cell_bar(assigns) do\n    reached = assigns.target && assigns.value && number(assigns.value) >= number(assigns.target)\n\n    assigns =\n      assign(assigns,\n        share: share(assigns.value, assigns.max),\n        mark: share(assigns.target, assigns.max),\n        reached: reached,\n        good_news: reached == (assigns.good == \"over\"),\n        text: assigns.display || percent(assigns.value, assigns.max)\n      )\n\n    ~H\"\"\"\n    <span\n      data-slot=\"cell-bar\"\n      data-target={@mark && @share && if(@reached, do: \"reached\", else: \"below\")}\n      class={cn([\"inline-flex w-full min-w-28 items-center gap-2 align-middle\", @class])}\n      {@rest}\n    >\n      <span\n        :if={@share}\n        aria-hidden=\"true\"\n        data-slot=\"cell-bar-track\"\n        class=\"relative h-2 min-w-12 flex-1\"\n      >\n        <span class=\"absolute inset-0 overflow-hidden rounded-full bg-muted\">\n          <span\n            class={[\n              \"absolute inset-y-0 start-0 rounded-full transition-[width] duration-(--motion-slow) ease-enter\",\n              if(@mark && !@good_news, do: \"bg-muted-foreground\", else: fill(@tone))\n            ]}\n            style={\"width:#{@share}%\"}\n          ><\/span>\n        <\/span>\n        <span\n          :if={@mark}\n          data-slot=\"cell-bar-target\"\n          class=\"absolute -inset-y-1 w-0.5 -translate-x-1/2 bg-foreground outline-2 outline-background rtl:translate-x-1/2\"\n          style={\"inset-inline-start:#{@mark}%\"}\n        ><\/span>\n      <\/span>\n      <span class=\"shrink-0 text-end tabular-nums\">{@text}<\/span>\n      <span :if={@mark && @share} class=\"sr-only\">{target_text(@reached, @target)}<\/span>\n    <\/span>\n    \"\"\"\n  end\n\n  @doc \"A part of a whole as a ring.\"\n  attr :value, :any, required: true\n  attr :max, :any, default: 100, doc: \"The whole, above 0.\"\n  attr :display, :string, default: nil, doc: \"The number as text. Defaults to the percentage.\"\n  attr :tone, :string, default: \"chart-1\", values: @tones\n  attr :class, :any, default: nil\n  attr :rest, :global\n\n  def cell_ring(assigns) do\n    assigns =\n      assign(assigns,\n        share: share(assigns.value, assigns.max),\n        text: assigns.display || percent(assigns.value, assigns.max)\n      )\n\n    ~H\"\"\"\n    <span\n      data-slot=\"cell-ring\"\n      class={cn([\"inline-flex items-center gap-2 align-middle\", @class])}\n      {@rest}\n    >\n      <svg\n        :if={@share}\n        aria-hidden=\"true\"\n        viewBox=\"0 0 20 20\"\n        class=\"size-5 shrink-0 -rotate-90 rtl:-scale-y-100\"\n        fill=\"none\"\n        stroke-width=\"3\"\n      >\n        <circle cx=\"10\" cy=\"10\" r=\"8\" class=\"stroke-muted\" />\n        <circle\n          :if={@share > 0}\n          cx=\"10\"\n          cy=\"10\"\n          r=\"8\"\n          pathLength=\"100\"\n          stroke=\"currentColor\"\n          stroke-dasharray={\"#{@share} 100\"}\n          class={[\"transition-[stroke-dasharray] duration-(--motion-slow) ease-enter\", text(@tone)]}\n        />\n      <\/svg>\n      <span class=\"tabular-nums\">{@text}<\/span>\n    <\/span>\n    \"\"\"\n  end\n\n  @doc \"A rise or a fall, with an arrow and a sign.\"\n  attr :value, :any, required: true, doc: \"The change. Below zero is a fall.\"\n  attr :unit, :string, default: \"%\", doc: \"Written after the number.\"\n  attr :display, :string, default: nil, doc: \"The change as text, with its sign.\"\n\n  attr :good, :string,\n    default: \"up\",\n    values: ~w(up down),\n    doc: \"Which direction is good news, so the change gets the right colour.\"\n\n  attr :class, :any, default: nil\n  attr :rest, :global\n\n  def cell_change(assigns) do\n    number = number(assigns.value)\n\n    way =\n      cond do\n        number == nil -> nil\n        number > 0 -> \"up\"\n        number < 0 -> \"down\"\n        true -> \"flat\"\n      end\n\n    assigns = assign(assigns, way: way, text: assigns.display || signed(number, assigns.unit))\n\n    ~H\"\"\"\n    <span\n      data-slot=\"cell-change\"\n      data-way={@way}\n      class={\n        cn([\n          \"inline-flex items-center gap-1 align-middle tabular-nums\",\n          change_color(@way, @good),\n          @class\n        ])\n      }\n      {@rest}\n    >\n      <.icon :if={@way == \"up\"} name=\"arrow-up\" class=\"size-3.5\" />\n      <.icon :if={@way == \"down\"} name=\"arrow-down\" class=\"size-3.5\" />\n      <.icon :if={@way == \"flat\"} name=\"minus\" class=\"size-3.5\" />\n      <span :if={@way in ~w(up down)} class=\"sr-only\">{way_text(@way)}<\/span>\n      {@text}\n    <\/span>\n    \"\"\"\n  end\n\n  @doc \"A mark out of a few dots.\"\n  attr :value, :any, required: true\n  attr :max, :integer, default: 5, doc: \"How many dots.\"\n  attr :tone, :string, default: \"primary\", values: @tones\n  attr :class, :any, default: nil\n  attr :rest, :global\n\n  def cell_score(assigns) do\n    number = number(assigns.value)\n    assigns = assign(assigns, number: number, level: number && round(number))\n\n    ~H\"\"\"\n    <span\n      data-slot=\"cell-score\"\n      class={cn([\"inline-flex items-center gap-1 align-middle\", @class])}\n      {@rest}\n    >\n      <span :if={@number == nil}>—<\/span>\n      <span\n        :for={dot <- 1..@max}\n        :if={@number != nil}\n        aria-hidden=\"true\"\n        data-on={dot <= @level}\n        class={[\n          \"size-2 rounded-full\",\n          if(dot <= @level, do: fill(@tone), else: \"border border-muted-foreground\")\n        ]}\n      ><\/span>\n      <span :if={@number != nil} class=\"sr-only\">\n        {dgettext(\"moja_ui\", \"%{value} out of %{max}\", value: format(@number), max: @max)}\n      <\/span>\n    <\/span>\n    \"\"\"\n  end\n\n  @doc \"A number on a ground that is stronger the larger the number is.\"\n  attr :value, :any, required: true\n  attr :max, :any, required: true, doc: \"The largest value of the column. The strongest ground.\"\n  attr :min, :any, default: 0, doc: \"The value with no ground.\"\n  attr :display, :string, default: nil, doc: \"The number as text.\"\n\n  attr :tone, :string,\n    default: \"chart-1\",\n    values: @tones -- [\"muted\"],\n    doc: \"The colour of the ground. At its strongest it is a tint, so the text stays readable.\"\n\n  attr :class, :any, default: nil\n  attr :rest, :global\n\n  def cell_heat(assigns) do\n    {min, max} = {number(assigns.min), number(assigns.max)}\n    number = number(assigns.value)\n\n    part =\n      if number && max > min,\n        do: ((number - min) / (max - min)) |> max(0.0) |> min(1.0),\n        else: 0.0\n\n    assigns = assign(assigns, heat: round(part * 35), text: assigns.display || format(number))\n\n    ~H\"\"\"\n    <span\n      data-slot=\"cell-heat\"\n      data-heat={@heat}\n      style={\"--heat:#{@heat}%\"}\n      class={\n        cn([\n          \"inline-block min-w-14 rounded-sm px-2 py-1 text-end align-middle tabular-nums text-foreground\",\n          heat(@tone),\n          @class\n        ])\n      }\n      {@rest}\n    >\n      {@text}\n    <\/span>\n    \"\"\"\n  end\n\n  # Literal class names, so Tailwind's scanner sees each one.\n  defp fill(\"chart-1\"), do: \"bg-chart-1\"\n  defp fill(\"chart-2\"), do: \"bg-chart-2\"\n  defp fill(\"chart-3\"), do: \"bg-chart-3\"\n  defp fill(\"chart-4\"), do: \"bg-chart-4\"\n  defp fill(\"chart-5\"), do: \"bg-chart-5\"\n  defp fill(\"primary\"), do: \"bg-primary\"\n  defp fill(\"success\"), do: \"bg-success\"\n  defp fill(\"destructive\"), do: \"bg-destructive\"\n  defp fill(\"muted\"), do: \"bg-muted-foreground\"\n\n  defp text(\"chart-1\"), do: \"text-chart-1\"\n  defp text(\"chart-2\"), do: \"text-chart-2\"\n  defp text(\"chart-3\"), do: \"text-chart-3\"\n  defp text(\"chart-4\"), do: \"text-chart-4\"\n  defp text(\"chart-5\"), do: \"text-chart-5\"\n  defp text(\"primary\"), do: \"text-primary\"\n  defp text(\"success\"), do: \"text-success\"\n  defp text(\"destructive\"), do: \"text-destructive\"\n  defp text(\"muted\"), do: \"text-muted-foreground\"\n\n  defp heat(\"chart-1\"), do: \"bg-[color-mix(in_oklab,var(--chart-1)_var(--heat),transparent)]\"\n  defp heat(\"chart-2\"), do: \"bg-[color-mix(in_oklab,var(--chart-2)_var(--heat),transparent)]\"\n  defp heat(\"chart-3\"), do: \"bg-[color-mix(in_oklab,var(--chart-3)_var(--heat),transparent)]\"\n  defp heat(\"chart-4\"), do: \"bg-[color-mix(in_oklab,var(--chart-4)_var(--heat),transparent)]\"\n  defp heat(\"chart-5\"), do: \"bg-[color-mix(in_oklab,var(--chart-5)_var(--heat),transparent)]\"\n  defp heat(\"primary\"), do: \"bg-[color-mix(in_oklab,var(--primary)_var(--heat),transparent)]\"\n  defp heat(\"success\"), do: \"bg-[color-mix(in_oklab,var(--success)_var(--heat),transparent)]\"\n\n  defp heat(\"destructive\"),\n    do: \"bg-[color-mix(in_oklab,var(--destructive)_var(--heat),transparent)]\"\n\n  defp change_color(way, way) when way in ~w(up down), do: \"text-success\"\n  defp change_color(way, _good) when way in ~w(up down), do: \"text-destructive\"\n  defp change_color(_way, _good), do: \"text-muted-foreground\"\n\n  defp way_text(\"up\"), do: dgettext(\"moja_ui\", \"Up\")\n  defp way_text(\"down\"), do: dgettext(\"moja_ui\", \"Down\")\n\n  defp target_text(true, target),\n    do: dgettext(\"moja_ui\", \"The target of %{target} is reached\", target: format(target))\n\n  defp target_text(_below, target),\n    do: dgettext(\"moja_ui\", \"Below the target of %{target}\", target: format(target))\n\n  # The part of the whole in percent, held to the track; `nil` for a missing value.\n  defp share(nil, _max), do: nil\n\n  defp share(value, max) do\n    case number(max) do\n      max when is_number(max) and max > 0 ->\n        (number(value) / max * 100) |> max(0) |> min(100) |> Kernel./(1) |> Float.round(1)\n\n      _ ->\n        raise ArgumentError, \"a cell chart needs a `max` above 0, not #{inspect(max)}\"\n    end\n  end\n\n  # The words tell the true part, also when it is more than the whole.\n  defp percent(nil, _max), do: \"—\"\n  defp percent(value, max), do: \"#{round(number(value) / number(max) * 100)}%\"\n\n  defp signed(nil, _unit), do: \"—\"\n  defp signed(number, unit) when number > 0, do: \"+\" <> format(number) <> unit\n  # the minus sign is as wide as the plus\n  defp signed(number, unit) when number < 0, do: \"−\" <> format(-number) <> unit\n  defp signed(number, unit), do: format(number) <> unit\n\n  defp number(nil), do: nil\n  defp number(value) when is_number(value), do: value\n\n  defp number(value) do\n    case value |> to_string() |> Float.parse() do\n      {number, _rest} -> number\n      :error -> nil\n    end\n  end\n\n  defp format(nil), do: \"—\"\n  defp format(value) when not is_number(value), do: value |> number() |> format()\n  defp format(value) when value < 0, do: \"-\" <> format(-value)\n\n  # Thousands are grouped with a comma, as in English and Kiswahili.\n  defp format(value) when is_integer(value),\n    do: value |> Integer.to_string() |> String.replace(~r/\\B(?=(\\d{3})+$)/, \",\")\n\n  # Rounded before it is split, so 9.96 is 10 and not 9.10.\n  defp format(value) when is_float(value) do\n    [whole | rest] = value |> Float.round(1) |> Float.to_string() |> String.split(\".\")\n    fraction = if rest == [\"0\"], do: \"\", else: \".\" <> hd(rest)\n    format(String.to_integer(whole)) <> fraction\n  end\nend\n",["a","file"],"cell_chart.ex",["a","name"],"cell_chart.ex"],["a","id"],"install-source",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"defmodule MyAppWeb.CellChartBars do\n  use MyAppWeb, :live_component\n\n  import MyAppWeb.Components.UI.CellChart\n\n  def render(assigns) do\n    ~H\"\"\"\n    <dl\n      id={@id}\n      class=\"grid w-full max-w-md grid-cols-[auto_1fr] items-center gap-x-8 gap-y-4 p-6 text-sm\"\n    >\n      <dt class=\"text-muted-foreground\">Target reached<\/dt>\n      <dd><.cell_bar value={86} max={100} target={75} tone=\"chart-3\" /><\/dd>\n      <dt class=\"text-muted-foreground\">Below the target<\/dt>\n      <dd><.cell_bar value={52} max={100} target={75} tone=\"chart-3\" /><\/dd>\n      <dt class=\"text-muted-foreground\">Less is better<\/dt>\n      <dd><.cell_bar value={52} max={100} target={75} good=\"under\" tone=\"chart-3\" /><\/dd>\n      <dt class=\"text-muted-foreground\">Your own text<\/dt>\n      <dd><.cell_bar value={1.2} max={2} display=\"TZS 1.2M\" tone=\"primary\" /><\/dd>\n    <\/dl>\n    \"\"\"\n  end\nend\n",["a","file"],"bars.ex",["a","name"],"A bar with a target"],["a","id"],"code-bars",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"defmodule MyAppWeb.CellChartHeat do\n  use MyAppWeb, :live_component\n\n  import MyAppWeb.Components.UI.CellChart\n  import MyAppWeb.Components.UI.Table\n\n  defp hours do\n    [\n      {\"Mon\", [4, 18, 31, 12]},\n      {\"Tue\", [6, 22, 27, 9]},\n      {\"Wed\", [3, 25, 38, 14]},\n      {\"Thu\", [0, 16, 29, 20]}\n    ]\n  end\n\n  def render(assigns) do\n    ~H\"\"\"\n    <div id={@id} class=\"w-full max-w-lg p-6\">\n      <.table label=\"Orders by hour\" lines=\"none\">\n        <.table_header>\n          <.table_row>\n            <.table_head scope=\"col\">Day<\/.table_head>\n            <.table_head :for={hour <- ~w(08:00 11:00 14:00 17:00)} scope=\"col\" class=\"text-end\">\n              {hour}\n            <\/.table_head>\n          <\/.table_row>\n        <\/.table_header>\n        <.table_body>\n          <.table_row :for={{day, counts} <- hours()} class=\"hover:bg-transparent\">\n            <.table_cell>{day}<\/.table_cell>\n            <.table_cell :for={count <- counts} class=\"p-1\">\n              <.cell_heat value={count} max={38} class=\"w-full\" />\n            <\/.table_cell>\n          <\/.table_row>\n        <\/.table_body>\n      <\/.table>\n    <\/div>\n    \"\"\"\n  end\nend\n",["a","file"],"heat.ex",["a","name"],"A heat table"],["a","id"],"code-heat",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"defmodule MyAppWeb.CellChartTable do\n  use MyAppWeb, :live_component\n\n  import MyAppWeb.Components.UI.CellChart\n  import MyAppWeb.Components.UI.Table\n\n  defp shops do\n    [\n      %{name: \"Kariakoo\", days: [30, 34, 31, 40, 44], change: 12, done: 91, score: 5},\n      %{name: \"Mwanza\", days: [22, 21, 19, 18, 15], change: -8, done: 48, score: 2},\n      %{name: \"Arusha\", days: [12, 12, 13, 12, 12], change: 0, done: 70, score: 4}\n    ]\n  end\n\n  def render(assigns) do\n    ~H\"\"\"\n    <div id={@id} class=\"w-full max-w-2xl p-6\">\n      <.table label=\"Shops\">\n        <.table_header>\n          <.table_row>\n            <.table_head scope=\"col\">Shop<\/.table_head>\n            <.table_head scope=\"col\">Orders<\/.table_head>\n            <.table_head scope=\"col\" class=\"text-end\">Change<\/.table_head>\n            <.table_head scope=\"col\">Goal<\/.table_head>\n            <.table_head scope=\"col\">Quality<\/.table_head>\n          <\/.table_row>\n        <\/.table_header>\n        <.table_body>\n          <.table_row :for={shop <- shops()}>\n            <.table_cell class=\"font-medium\">{shop.name}<\/.table_cell>\n            <.table_cell>\n              <.cell_line points={shop.days} label=\"Orders, last 5 days\" />\n            <\/.table_cell>\n            <.table_cell class=\"text-end\"><.cell_change value={shop.change} /><\/.table_cell>\n            <.table_cell><.cell_bar value={shop.done} max={100} target={80} /><\/.table_cell>\n            <.table_cell><.cell_score value={shop.score} /><\/.table_cell>\n          <\/.table_row>\n        <\/.table_body>\n      <\/.table>\n    <\/div>\n    \"\"\"\n  end\nend\n",["a","file"],"table.ex",["a","name"],"In a plain table"],["a","id"],"code-table",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]]],"paths":[["/components/cell_chart",["m","name","cell_chart"]]],"own":false,"view":["a","Elixir.MojaUIDocs.Static.Page"]},"locale":"en","bar":"<aside phx-r id=\"site-theme-bar\" aria-label=\"Theme on trial\" class=\"fixed inset-x-0 bottom-4 z-50 mx-auto flex w-fit max-w-[calc(100vw-2rem)] items-center gap-2 rounded-lg border bg-popover py-1.5 ps-4 pe-1.5 text-sm text-popover-foreground shadow-lg [body:has(#theme-builder)_&]:hidden\">\n  <span class=\"truncate\">You are trying a theme on this site.<\/span>\n  <a phx-r href=\"/mojaui/themes/?preset=\u0001\" class=\"inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5\" data-slot=\"button\" data-size=\"sm\" data-variant=\"ghost\">\n  \n    Change it\n  \n<\/a>\n  <form phx-r action=\"/mojaui/theme/stop\" method=\"post\" onsubmit=\"this.elements.to.value = location.pathname\">\n  \n  <input name=\"_csrf_token\" type=\"hidden\" hidden value=\"PnsTcmpEIAMRQi8BTxcHFBg2URoNSwF7VL_--pwWvrGO7naAbtdS58o7\">\n  \n  <input phx-r type=\"hidden\" name=\"to\" value=\"/\">\n  <button phx-r type=\"submit\" class=\"inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) bg-primary text-primary-foreground hover:bg-primary/90 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5\" data-slot=\"button\" data-variant=\"default\" data-size=\"sm\">\n  Back to normal\n<\/button>\n\n<\/form>\n<\/aside>","recorded":[["Elixir.MojaUIDocs.Examples","for_component/1",["cell_chart"],["l",["m",["a","module"],["a","Elixir.MojaUI.Examples.CellChart.Basic"],["a","name"],"basic",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.CellChart.Bars"],["a","name"],"bars",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.CellChart.Heat"],["a","name"],"heat",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.CellChart.Table"],["a","name"],"table",["a","source"],""]]]],"shared":[]}</script></body>
+  <script type="application/json" id="moja-static">{"code":true,"vsn":"1.2.18","search":["phx-page-1",["a","Elixir.MojaUIDocsWeb.SearchLive"]],"base":"/mojaui","backends":["Elixir.MojaUIDocs.Gettext","Elixir.MojaUI.Host.Gettext"],"files":{"search-en.json":"assets/search-en-2cbb422152.json","search-sw.json":"assets/search-sw-ddc4b9b815.json"},"page":{"id":"phx-page-0","session":["m","locale","en"],"title":"Cell Chart","parts":[["m",["a","assigns"],["m",["a","code"],"defmodule MyAppWeb.CellChartBasic do\n  use MyAppWeb, :live_component\n\n  import MyAppWeb.Components.UI.CellChart\n\n  def render(assigns) do\n    ~H\"\"\"\n    <dl\n      id={@id}\n      class=\"grid w-full max-w-md grid-cols-[auto_1fr] items-center gap-x-8 gap-y-4 p-6 text-sm\"\n    >\n      <dt class=\"text-muted-foreground\">Visits<\/dt>\n      <dd>\n        <.cell_line\n          points={[12, 18, 15, nil, 22, 30, 28]}\n          label=\"Visits, last 7 days\"\n        />\n      <\/dd>\n      <dt class=\"text-muted-foreground\">Budget used<\/dt>\n      <dd><.cell_bar value={640} max={1000} /><\/dd>\n      <dt class=\"text-muted-foreground\">Done<\/dt>\n      <dd><.cell_ring value={45} /><\/dd>\n      <dt class=\"text-muted-foreground\">Change<\/dt>\n      <dd><.cell_change value={12.5} /><\/dd>\n      <dt class=\"text-muted-foreground\">Quality<\/dt>\n      <dd><.cell_score value={4} /><\/dd>\n      <dt class=\"text-muted-foreground\">Orders<\/dt>\n      <dd><.cell_heat value={1240} max={1500} /><\/dd>\n      <dt class=\"text-muted-foreground\">No value<\/dt>\n      <dd><.cell_ring value={nil} /><\/dd>\n    <\/dl>\n    \"\"\"\n  end\nend\n",["a","file"],"basic.ex",["a","name"],"Each kind"],["a","id"],"code-basic",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl cellChartBasic() {\n\t<dl\n\t\tid=\"example\"\n\t\tclass=\"grid w-full max-w-md grid-cols-[auto_1fr] items-center gap-x-8 gap-y-4 p-6 text-sm\"\n\t>\n\t\t<dt class=\"text-muted-foreground\">Visits<\/dt>\n\t\t<dd>\n\t\t\t@ui.CellLine(ui.CellLineProps{\n\t\t\t\tPoints: []any{12, 18, 15, nil, 22, 30, 28},\n\t\t\t\tLabel:  \"Visits, last 7 days\",\n\t\t\t})\n\t\t<\/dd>\n\t\t<dt class=\"text-muted-foreground\">Budget used<\/dt>\n\t\t<dd>@ui.CellBar(ui.CellBarProps{Value: 640, Max: 1000})<\/dd>\n\t\t<dt class=\"text-muted-foreground\">Done<\/dt>\n\t\t<dd>@ui.CellRing(ui.CellRingProps{Value: 45})<\/dd>\n\t\t<dt class=\"text-muted-foreground\">Change<\/dt>\n\t\t<dd>@ui.CellChange(ui.CellChangeProps{Value: 12.5})<\/dd>\n\t\t<dt class=\"text-muted-foreground\">Quality<\/dt>\n\t\t<dd>@ui.CellScore(ui.CellScoreProps{Value: 4})<\/dd>\n\t\t<dt class=\"text-muted-foreground\">Orders<\/dt>\n\t\t<dd>@ui.CellHeat(ui.CellHeatProps{Value: 1240, Max: 1500})<\/dd>\n\t\t<dt class=\"text-muted-foreground\">No value<\/dt>\n\t\t<dd>@ui.CellRing(ui.CellRingProps{Value: nil})<\/dd>\n\t<\/dl>\n}\n",["a","file"],"basic.templ",["a","lang"],"templ",["a","name"],"Each kind"],["a","id"],"go-basic",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"defmodule MyAppWeb.Components.UI.CellChart do\n  @moduledoc \"\"\"\n  Very small charts for the cells of a table: a line, a bar, a ring, a change, a score and a heat.\n\n  Markup only, no JavaScript. Each is a function of its own, because each needs\n  other numbers. All of them write the number as text, on the screen or for a\n  screen reader, so a shape or a colour never says it alone:\n\n      <:col :let={c} label=\"Visits\"><.cell_line points={c.visits} label=\"Visits, last 7 days\" /><\/:col>\n      <:col :let={c} label=\"Spent\"><.cell_bar value={c.spent} max={c.budget} target={c.plan} /><\/:col>\n      <:col :let={c} label=\"Done\"><.cell_ring value={c.done} max={100} /><\/:col>\n      <:col :let={c} label=\"Change\"><.cell_change value={c.change} /><\/:col>\n      <:col :let={c} label=\"Quality\"><.cell_score value={c.quality} /><\/:col>\n      <:col :let={c} label=\"Orders\"><.cell_heat value={c.orders} max={@most} /><\/:col>\n\n    * `cell_line` is the course of a value: a thin line that ends in a dot, with\n      the last number beside it. It is the `sparkline` of `stat`.\n    * `cell_bar` is a part of a whole. With `target` it is a bullet: a mark stands\n      where the value should be, and the words say whether it is reached.\n    * `cell_ring` is the same part as a ring, for a narrow column.\n    * `cell_change` is a rise or a fall, with an arrow and a sign.\n    * `cell_score` is a mark out of a few dots.\n    * `cell_heat` is a number on a ground that is stronger the larger it is. Give\n      every cell of the column the same `max`.\n\n  `display` is the number as you write it (`\"TZS 1.2M\"`). Without it a whole\n  number has its thousands grouped and a part of a whole is a percentage.\n\n  A `nil` value is missing: it shows a dash and no shape, not a zero.\n\n  In a table these charts have no movement at first show; a bar and a ring move to\n  a later value.\n\n  ## Keyboard\n\n  Pattern: none\n\n  No keys of its own. Nothing here is focusable.\n  \"\"\"\n  use MojaUI.Component\n  use Gettext, backend: MyAppWeb.Gettext\n\n  import MyAppWeb.Components.UI.Icon, only: [icon: 1]\n  import MyAppWeb.Components.UI.Stat, only: [sparkline: 1]\n\n  @moja_ui_name \"cell_chart\"\n\n  @tones ~w(chart-1 chart-2 chart-3 chart-4 chart-5 primary success destructive muted)\n\n  @doc \"The course of a value: a thin line, and the last number.\"\n  attr :points, :list, required: true, doc: \"Numbers, with `nil` for a missing one.\"\n\n  attr :label, :string,\n    required: true,\n    doc: \"What the line shows, for a screen reader: \\\"Visits, last 7 days\\\".\"\n\n  attr :display, :string, default: nil, doc: \"The last number as text.\"\n  attr :show_value, :boolean, default: true, doc: \"Writes the last number beside the line.\"\n  attr :width, :integer, default: 72, doc: \"The width of the line in px.\"\n  attr :tone, :string, default: \"chart-1\", values: @tones\n  attr :class, :any, default: nil\n  attr :rest, :global\n\n  def cell_line(assigns) do\n    last = assigns.points |> Enum.reject(&is_nil/1) |> List.last()\n    assigns = assign(assigns, last: last, text: assigns.display || format(last))\n\n    ~H\"\"\"\n    <span\n      data-slot=\"cell-line\"\n      class={cn([\"inline-flex items-center gap-2 align-middle\", @class])}\n      {@rest}\n    >\n      <span class=\"sr-only\">{@label}:<\/span>\n      <.sparkline points={@points} width={@width} height={20} class={[\"shrink-0\", text(@tone)]} />\n      <span class={[\"tabular-nums\", !@show_value && \"sr-only\"]}>{@text}<\/span>\n    <\/span>\n    \"\"\"\n  end\n\n  @doc \"A part of a whole as a bar; with `target`, a bullet with a mark.\"\n  attr :value, :any, required: true\n  attr :max, :any, required: true, doc: \"The whole, above 0.\"\n  attr :target, :any, default: nil, doc: \"Where the value should be: a mark on the bar.\"\n\n  attr :good, :string,\n    default: \"over\",\n    values: ~w(over under),\n    doc: \"Which side of `target` is good: reaching it (`over`) or staying below it (`under`).\"\n\n  attr :display, :string, default: nil, doc: \"The number as text. Defaults to the percentage.\"\n  attr :tone, :string, default: \"chart-1\", values: @tones\n  attr :class, :any, default: nil\n  attr :rest, :global\n\n  def cell_bar(assigns) do\n    reached = assigns.target && assigns.value && number(assigns.value) >= number(assigns.target)\n\n    assigns =\n      assign(assigns,\n        share: share(assigns.value, assigns.max),\n        mark: share(assigns.target, assigns.max),\n        reached: reached,\n        good_news: reached == (assigns.good == \"over\"),\n        text: assigns.display || percent(assigns.value, assigns.max)\n      )\n\n    ~H\"\"\"\n    <span\n      data-slot=\"cell-bar\"\n      data-target={@mark && @share && if(@reached, do: \"reached\", else: \"below\")}\n      class={cn([\"inline-flex w-full min-w-28 items-center gap-2 align-middle\", @class])}\n      {@rest}\n    >\n      <span\n        :if={@share}\n        aria-hidden=\"true\"\n        data-slot=\"cell-bar-track\"\n        class=\"relative h-2 min-w-12 flex-1\"\n      >\n        <span class=\"absolute inset-0 overflow-hidden rounded-full bg-muted\">\n          <span\n            class={[\n              \"absolute inset-y-0 start-0 rounded-full transition-[width] duration-(--motion-slow) ease-enter\",\n              if(@mark && !@good_news, do: \"bg-muted-foreground\", else: fill(@tone))\n            ]}\n            style={\"width:#{@share}%\"}\n          ><\/span>\n        <\/span>\n        <span\n          :if={@mark}\n          data-slot=\"cell-bar-target\"\n          class=\"absolute -inset-y-1 w-0.5 -translate-x-1/2 bg-foreground outline-2 outline-background rtl:translate-x-1/2\"\n          style={\"inset-inline-start:#{@mark}%\"}\n        ><\/span>\n      <\/span>\n      <span class=\"shrink-0 text-end tabular-nums\">{@text}<\/span>\n      <span :if={@mark && @share} class=\"sr-only\">{target_text(@reached, @target)}<\/span>\n    <\/span>\n    \"\"\"\n  end\n\n  @doc \"A part of a whole as a ring.\"\n  attr :value, :any, required: true\n  attr :max, :any, default: 100, doc: \"The whole, above 0.\"\n  attr :display, :string, default: nil, doc: \"The number as text. Defaults to the percentage.\"\n  attr :tone, :string, default: \"chart-1\", values: @tones\n  attr :class, :any, default: nil\n  attr :rest, :global\n\n  def cell_ring(assigns) do\n    assigns =\n      assign(assigns,\n        share: share(assigns.value, assigns.max),\n        text: assigns.display || percent(assigns.value, assigns.max)\n      )\n\n    ~H\"\"\"\n    <span\n      data-slot=\"cell-ring\"\n      class={cn([\"inline-flex items-center gap-2 align-middle\", @class])}\n      {@rest}\n    >\n      <svg\n        :if={@share}\n        aria-hidden=\"true\"\n        viewBox=\"0 0 20 20\"\n        class=\"size-5 shrink-0 -rotate-90 rtl:-scale-y-100\"\n        fill=\"none\"\n        stroke-width=\"3\"\n      >\n        <circle cx=\"10\" cy=\"10\" r=\"8\" class=\"stroke-muted\" />\n        <circle\n          :if={@share > 0}\n          cx=\"10\"\n          cy=\"10\"\n          r=\"8\"\n          pathLength=\"100\"\n          stroke=\"currentColor\"\n          stroke-dasharray={\"#{@share} 100\"}\n          class={[\"transition-[stroke-dasharray] duration-(--motion-slow) ease-enter\", text(@tone)]}\n        />\n      <\/svg>\n      <span class=\"tabular-nums\">{@text}<\/span>\n    <\/span>\n    \"\"\"\n  end\n\n  @doc \"A rise or a fall, with an arrow and a sign.\"\n  attr :value, :any, required: true, doc: \"The change. Below zero is a fall.\"\n  attr :unit, :string, default: \"%\", doc: \"Written after the number.\"\n  attr :display, :string, default: nil, doc: \"The change as text, with its sign.\"\n\n  attr :good, :string,\n    default: \"up\",\n    values: ~w(up down),\n    doc: \"Which direction is good news, so the change gets the right colour.\"\n\n  attr :class, :any, default: nil\n  attr :rest, :global\n\n  def cell_change(assigns) do\n    number = number(assigns.value)\n\n    way =\n      cond do\n        number == nil -> nil\n        number > 0 -> \"up\"\n        number < 0 -> \"down\"\n        true -> \"flat\"\n      end\n\n    assigns = assign(assigns, way: way, text: assigns.display || signed(number, assigns.unit))\n\n    ~H\"\"\"\n    <span\n      data-slot=\"cell-change\"\n      data-way={@way}\n      class={\n        cn([\n          \"inline-flex items-center gap-1 align-middle tabular-nums\",\n          change_color(@way, @good),\n          @class\n        ])\n      }\n      {@rest}\n    >\n      <.icon :if={@way == \"up\"} name=\"arrow-up\" class=\"size-3.5\" />\n      <.icon :if={@way == \"down\"} name=\"arrow-down\" class=\"size-3.5\" />\n      <.icon :if={@way == \"flat\"} name=\"minus\" class=\"size-3.5\" />\n      <span :if={@way in ~w(up down)} class=\"sr-only\">{way_text(@way)}<\/span>\n      {@text}\n    <\/span>\n    \"\"\"\n  end\n\n  @doc \"A mark out of a few dots.\"\n  attr :value, :any, required: true\n  attr :max, :integer, default: 5, doc: \"How many dots.\"\n  attr :tone, :string, default: \"primary\", values: @tones\n  attr :class, :any, default: nil\n  attr :rest, :global\n\n  def cell_score(assigns) do\n    number = number(assigns.value)\n    assigns = assign(assigns, number: number, level: number && round(number))\n\n    ~H\"\"\"\n    <span\n      data-slot=\"cell-score\"\n      class={cn([\"inline-flex items-center gap-1 align-middle\", @class])}\n      {@rest}\n    >\n      <span :if={@number == nil}>—<\/span>\n      <span\n        :for={dot <- 1..@max}\n        :if={@number != nil}\n        aria-hidden=\"true\"\n        data-on={dot <= @level}\n        class={[\n          \"size-2 rounded-full\",\n          if(dot <= @level, do: fill(@tone), else: \"border border-muted-foreground\")\n        ]}\n      ><\/span>\n      <span :if={@number != nil} class=\"sr-only\">\n        {dgettext(\"moja_ui\", \"%{value} out of %{max}\", value: format(@number), max: @max)}\n      <\/span>\n    <\/span>\n    \"\"\"\n  end\n\n  @doc \"A number on a ground that is stronger the larger the number is.\"\n  attr :value, :any, required: true\n  attr :max, :any, required: true, doc: \"The largest value of the column. The strongest ground.\"\n  attr :min, :any, default: 0, doc: \"The value with no ground.\"\n  attr :display, :string, default: nil, doc: \"The number as text.\"\n\n  attr :tone, :string,\n    default: \"chart-1\",\n    values: @tones -- [\"muted\"],\n    doc: \"The colour of the ground. At its strongest it is a tint, so the text stays readable.\"\n\n  attr :class, :any, default: nil\n  attr :rest, :global\n\n  def cell_heat(assigns) do\n    {min, max} = {number(assigns.min), number(assigns.max)}\n    number = number(assigns.value)\n\n    part =\n      if number && max > min,\n        do: ((number - min) / (max - min)) |> max(0.0) |> min(1.0),\n        else: 0.0\n\n    assigns = assign(assigns, heat: round(part * 35), text: assigns.display || format(number))\n\n    ~H\"\"\"\n    <span\n      data-slot=\"cell-heat\"\n      data-heat={@heat}\n      style={\"--heat:#{@heat}%\"}\n      class={\n        cn([\n          \"inline-block min-w-14 rounded-sm px-2 py-1 text-end align-middle tabular-nums text-foreground\",\n          heat(@tone),\n          @class\n        ])\n      }\n      {@rest}\n    >\n      {@text}\n    <\/span>\n    \"\"\"\n  end\n\n  # Literal class names, so Tailwind's scanner sees each one.\n  defp fill(\"chart-1\"), do: \"bg-chart-1\"\n  defp fill(\"chart-2\"), do: \"bg-chart-2\"\n  defp fill(\"chart-3\"), do: \"bg-chart-3\"\n  defp fill(\"chart-4\"), do: \"bg-chart-4\"\n  defp fill(\"chart-5\"), do: \"bg-chart-5\"\n  defp fill(\"primary\"), do: \"bg-primary\"\n  defp fill(\"success\"), do: \"bg-success\"\n  defp fill(\"destructive\"), do: \"bg-destructive\"\n  defp fill(\"muted\"), do: \"bg-muted-foreground\"\n\n  defp text(\"chart-1\"), do: \"text-chart-1\"\n  defp text(\"chart-2\"), do: \"text-chart-2\"\n  defp text(\"chart-3\"), do: \"text-chart-3\"\n  defp text(\"chart-4\"), do: \"text-chart-4\"\n  defp text(\"chart-5\"), do: \"text-chart-5\"\n  defp text(\"primary\"), do: \"text-primary\"\n  defp text(\"success\"), do: \"text-success\"\n  defp text(\"destructive\"), do: \"text-destructive\"\n  defp text(\"muted\"), do: \"text-muted-foreground\"\n\n  defp heat(\"chart-1\"), do: \"bg-[color-mix(in_oklab,var(--chart-1)_var(--heat),transparent)]\"\n  defp heat(\"chart-2\"), do: \"bg-[color-mix(in_oklab,var(--chart-2)_var(--heat),transparent)]\"\n  defp heat(\"chart-3\"), do: \"bg-[color-mix(in_oklab,var(--chart-3)_var(--heat),transparent)]\"\n  defp heat(\"chart-4\"), do: \"bg-[color-mix(in_oklab,var(--chart-4)_var(--heat),transparent)]\"\n  defp heat(\"chart-5\"), do: \"bg-[color-mix(in_oklab,var(--chart-5)_var(--heat),transparent)]\"\n  defp heat(\"primary\"), do: \"bg-[color-mix(in_oklab,var(--primary)_var(--heat),transparent)]\"\n  defp heat(\"success\"), do: \"bg-[color-mix(in_oklab,var(--success)_var(--heat),transparent)]\"\n\n  defp heat(\"destructive\"),\n    do: \"bg-[color-mix(in_oklab,var(--destructive)_var(--heat),transparent)]\"\n\n  defp change_color(way, way) when way in ~w(up down), do: \"text-success\"\n  defp change_color(way, _good) when way in ~w(up down), do: \"text-destructive\"\n  defp change_color(_way, _good), do: \"text-muted-foreground\"\n\n  defp way_text(\"up\"), do: dgettext(\"moja_ui\", \"Up\")\n  defp way_text(\"down\"), do: dgettext(\"moja_ui\", \"Down\")\n\n  defp target_text(true, target),\n    do: dgettext(\"moja_ui\", \"The target of %{target} is reached\", target: format(target))\n\n  defp target_text(_below, target),\n    do: dgettext(\"moja_ui\", \"Below the target of %{target}\", target: format(target))\n\n  # The part of the whole in percent, held to the track; `nil` for a missing value.\n  defp share(nil, _max), do: nil\n\n  defp share(value, max) do\n    case number(max) do\n      max when is_number(max) and max > 0 ->\n        (number(value) / max * 100) |> max(0) |> min(100) |> Kernel./(1) |> Float.round(1)\n\n      _ ->\n        raise ArgumentError, \"a cell chart needs a `max` above 0, not #{inspect(max)}\"\n    end\n  end\n\n  # The words tell the true part, also when it is more than the whole.\n  defp percent(nil, _max), do: \"—\"\n  defp percent(value, max), do: \"#{round(number(value) / number(max) * 100)}%\"\n\n  defp signed(nil, _unit), do: \"—\"\n  defp signed(number, unit) when number > 0, do: \"+\" <> format(number) <> unit\n  # the minus sign is as wide as the plus\n  defp signed(number, unit) when number < 0, do: \"−\" <> format(-number) <> unit\n  defp signed(number, unit), do: format(number) <> unit\n\n  defp number(nil), do: nil\n  defp number(value) when is_number(value), do: value\n\n  defp number(value) do\n    case value |> to_string() |> Float.parse() do\n      {number, _rest} -> number\n      :error -> nil\n    end\n  end\n\n  defp format(nil), do: \"—\"\n  defp format(value) when not is_number(value), do: value |> number() |> format()\n  defp format(value) when value < 0, do: \"-\" <> format(-value)\n\n  # Thousands are grouped with a comma, as in English and Kiswahili.\n  defp format(value) when is_integer(value),\n    do: value |> Integer.to_string() |> String.replace(~r/\\B(?=(\\d{3})+$)/, \",\")\n\n  # Rounded before it is split, so 9.96 is 10 and not 9.10.\n  defp format(value) when is_float(value) do\n    [whole | rest] = value |> Float.round(1) |> Float.to_string() |> String.split(\".\")\n    fraction = if rest == [\"0\"], do: \"\", else: \".\" <> hd(rest)\n    format(String.to_integer(whole)) <> fraction\n  end\nend\n",["a","file"],"cell_chart.ex",["a","name"],"cell_chart.ex"],["a","id"],"install-source",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"defmodule MyAppWeb.CellChartBars do\n  use MyAppWeb, :live_component\n\n  import MyAppWeb.Components.UI.CellChart\n\n  def render(assigns) do\n    ~H\"\"\"\n    <dl\n      id={@id}\n      class=\"grid w-full max-w-md grid-cols-[auto_1fr] items-center gap-x-8 gap-y-4 p-6 text-sm\"\n    >\n      <dt class=\"text-muted-foreground\">Target reached<\/dt>\n      <dd><.cell_bar value={86} max={100} target={75} tone=\"chart-3\" /><\/dd>\n      <dt class=\"text-muted-foreground\">Below the target<\/dt>\n      <dd><.cell_bar value={52} max={100} target={75} tone=\"chart-3\" /><\/dd>\n      <dt class=\"text-muted-foreground\">Less is better<\/dt>\n      <dd><.cell_bar value={52} max={100} target={75} good=\"under\" tone=\"chart-3\" /><\/dd>\n      <dt class=\"text-muted-foreground\">Your own text<\/dt>\n      <dd><.cell_bar value={1.2} max={2} display=\"TZS 1.2M\" tone=\"primary\" /><\/dd>\n    <\/dl>\n    \"\"\"\n  end\nend\n",["a","file"],"bars.ex",["a","name"],"A bar with a target"],["a","id"],"code-bars",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl cellChartBars() {\n\t<dl\n\t\tid=\"example\"\n\t\tclass=\"grid w-full max-w-md grid-cols-[auto_1fr] items-center gap-x-8 gap-y-4 p-6 text-sm\"\n\t>\n\t\t<dt class=\"text-muted-foreground\">Target reached<\/dt>\n\t\t<dd>@ui.CellBar(ui.CellBarProps{Value: 86, Max: 100, Target: 75, Tone: \"chart-3\"})<\/dd>\n\t\t<dt class=\"text-muted-foreground\">Below the target<\/dt>\n\t\t<dd>@ui.CellBar(ui.CellBarProps{Value: 52, Max: 100, Target: 75, Tone: \"chart-3\"})<\/dd>\n\t\t<dt class=\"text-muted-foreground\">Less is better<\/dt>\n\t\t<dd>@ui.CellBar(ui.CellBarProps{Value: 52, Max: 100, Target: 75, Good: \"under\", Tone: \"chart-3\"})<\/dd>\n\t\t<dt class=\"text-muted-foreground\">Your own text<\/dt>\n\t\t<dd>@ui.CellBar(ui.CellBarProps{Value: 1.2, Max: 2, Display: \"TZS 1.2M\", Tone: \"primary\"})<\/dd>\n\t<\/dl>\n}\n",["a","file"],"bars.templ",["a","lang"],"templ",["a","name"],"A bar with a target"],["a","id"],"go-bars",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"defmodule MyAppWeb.CellChartHeat do\n  use MyAppWeb, :live_component\n\n  import MyAppWeb.Components.UI.CellChart\n  import MyAppWeb.Components.UI.Table\n\n  defp hours do\n    [\n      {\"Mon\", [4, 18, 31, 12]},\n      {\"Tue\", [6, 22, 27, 9]},\n      {\"Wed\", [3, 25, 38, 14]},\n      {\"Thu\", [0, 16, 29, 20]}\n    ]\n  end\n\n  def render(assigns) do\n    ~H\"\"\"\n    <div id={@id} class=\"w-full max-w-lg p-6\">\n      <.table label=\"Orders by hour\" lines=\"none\">\n        <.table_header>\n          <.table_row>\n            <.table_head scope=\"col\">Day<\/.table_head>\n            <.table_head :for={hour <- ~w(08:00 11:00 14:00 17:00)} scope=\"col\" class=\"text-end\">\n              {hour}\n            <\/.table_head>\n          <\/.table_row>\n        <\/.table_header>\n        <.table_body>\n          <.table_row :for={{day, counts} <- hours()} class=\"hover:bg-transparent\">\n            <.table_cell>{day}<\/.table_cell>\n            <.table_cell :for={count <- counts} class=\"p-1\">\n              <.cell_heat value={count} max={38} class=\"w-full\" />\n            <\/.table_cell>\n          <\/.table_row>\n        <\/.table_body>\n      <\/.table>\n    <\/div>\n    \"\"\"\n  end\nend\n",["a","file"],"heat.ex",["a","name"],"A heat table"],["a","id"],"code-heat",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl cellChartHeat() {\n\t{{\n\t\thours := []cellChartHeatRow{\n\t\t\t{\"Mon\", []int{4, 18, 31, 12}},\n\t\t\t{\"Tue\", []int{6, 22, 27, 9}},\n\t\t\t{\"Wed\", []int{3, 25, 38, 14}},\n\t\t\t{\"Thu\", []int{0, 16, 29, 20}},\n\t\t}\n\t\tcols := []string{\"08:00\", \"11:00\", \"14:00\", \"17:00\"}\n\t}}\n\t<div id=\"example\" class=\"w-full max-w-lg p-6\">\n\t\t@ui.Table(ui.TableProps{Label: \"Orders by hour\", Lines: \"none\"}) {\n\t\t\t@ui.TableHeader(ui.PartProps{}) {\n\t\t\t\t@ui.TableRow(ui.TableRowProps{}) {\n\t\t\t\t\t@ui.TableHead(ui.PartProps{Attrs: templ.Attributes{\"scope\": \"col\"}}) {\n\t\t\t\t\t\tDay\n\t\t\t\t\t}\n\t\t\t\t\tfor _, hour := range cols {\n\t\t\t\t\t\t@ui.TableHead(ui.PartProps{Class: \"text-end\", Attrs: templ.Attributes{\"scope\": \"col\"}}) {\n\t\t\t\t\t\t\t{ hour }\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t\t@ui.TableBody(ui.PartProps{}) {\n\t\t\t\tfor _, row := range hours {\n\t\t\t\t\t@ui.TableRow(ui.TableRowProps{Class: \"hover:bg-transparent\"}) {\n\t\t\t\t\t\t@ui.TableCell(ui.PartProps{}) {\n\t\t\t\t\t\t\t{ row.day }\n\t\t\t\t\t\t}\n\t\t\t\t\t\tfor _, count := range row.counts {\n\t\t\t\t\t\t\t@ui.TableCell(ui.PartProps{Class: \"p-1\"}) {\n\t\t\t\t\t\t\t\t@ui.CellHeat(ui.CellHeatProps{Value: count, Max: 38, Class: \"w-full\"})\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t<\/div>\n}\n\ntype cellChartHeatRow struct {\n\tday    string\n\tcounts []int\n}\n",["a","file"],"heat.templ",["a","lang"],"templ",["a","name"],"A heat table"],["a","id"],"go-heat",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"defmodule MyAppWeb.CellChartTable do\n  use MyAppWeb, :live_component\n\n  import MyAppWeb.Components.UI.CellChart\n  import MyAppWeb.Components.UI.Table\n\n  defp shops do\n    [\n      %{name: \"Kariakoo\", days: [30, 34, 31, 40, 44], change: 12, done: 91, score: 5},\n      %{name: \"Mwanza\", days: [22, 21, 19, 18, 15], change: -8, done: 48, score: 2},\n      %{name: \"Arusha\", days: [12, 12, 13, 12, 12], change: 0, done: 70, score: 4}\n    ]\n  end\n\n  def render(assigns) do\n    ~H\"\"\"\n    <div id={@id} class=\"w-full max-w-2xl p-6\">\n      <.table label=\"Shops\">\n        <.table_header>\n          <.table_row>\n            <.table_head scope=\"col\">Shop<\/.table_head>\n            <.table_head scope=\"col\">Orders<\/.table_head>\n            <.table_head scope=\"col\" class=\"text-end\">Change<\/.table_head>\n            <.table_head scope=\"col\">Goal<\/.table_head>\n            <.table_head scope=\"col\">Quality<\/.table_head>\n          <\/.table_row>\n        <\/.table_header>\n        <.table_body>\n          <.table_row :for={shop <- shops()}>\n            <.table_cell class=\"font-medium\">{shop.name}<\/.table_cell>\n            <.table_cell>\n              <.cell_line points={shop.days} label=\"Orders, last 5 days\" />\n            <\/.table_cell>\n            <.table_cell class=\"text-end\"><.cell_change value={shop.change} /><\/.table_cell>\n            <.table_cell><.cell_bar value={shop.done} max={100} target={80} /><\/.table_cell>\n            <.table_cell><.cell_score value={shop.score} /><\/.table_cell>\n          <\/.table_row>\n        <\/.table_body>\n      <\/.table>\n    <\/div>\n    \"\"\"\n  end\nend\n",["a","file"],"table.ex",["a","name"],"In a plain table"],["a","id"],"code-table",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl cellChartTable() {\n\t<div id=\"example\" class=\"w-full max-w-2xl p-6\">\n\t\t@ui.Table(ui.TableProps{Label: \"Shops\"}) {\n\t\t\t@ui.TableHeader(ui.PartProps{}) {\n\t\t\t\t@ui.TableRow(ui.TableRowProps{}) {\n\t\t\t\t\t@ui.TableHead(ui.PartProps{Attrs: templ.Attributes{\"scope\": \"col\"}}) {\n\t\t\t\t\t\tShop\n\t\t\t\t\t}\n\t\t\t\t\t@ui.TableHead(ui.PartProps{Attrs: templ.Attributes{\"scope\": \"col\"}}) {\n\t\t\t\t\t\tOrders\n\t\t\t\t\t}\n\t\t\t\t\t@ui.TableHead(ui.PartProps{Class: \"text-end\", Attrs: templ.Attributes{\"scope\": \"col\"}}) {\n\t\t\t\t\t\tChange\n\t\t\t\t\t}\n\t\t\t\t\t@ui.TableHead(ui.PartProps{Attrs: templ.Attributes{\"scope\": \"col\"}}) {\n\t\t\t\t\t\tGoal\n\t\t\t\t\t}\n\t\t\t\t\t@ui.TableHead(ui.PartProps{Attrs: templ.Attributes{\"scope\": \"col\"}}) {\n\t\t\t\t\t\tQuality\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t\t@ui.TableBody(ui.PartProps{}) {\n\t\t\t\tfor _, shop := range cellChartShops {\n\t\t\t\t\t@ui.TableRow(ui.TableRowProps{}) {\n\t\t\t\t\t\t@ui.TableCell(ui.PartProps{Class: \"font-medium\"}) {\n\t\t\t\t\t\t\t{ shop.name }\n\t\t\t\t\t\t}\n\t\t\t\t\t\t@ui.TableCell(ui.PartProps{}) {\n\t\t\t\t\t\t\t@ui.CellLine(ui.CellLineProps{Points: shop.days, Label: \"Orders, last 5 days\"})\n\t\t\t\t\t\t}\n\t\t\t\t\t\t@ui.TableCell(ui.PartProps{Class: \"text-end\"}) {\n\t\t\t\t\t\t\t@ui.CellChange(ui.CellChangeProps{Value: shop.change})\n\t\t\t\t\t\t}\n\t\t\t\t\t\t@ui.TableCell(ui.PartProps{}) {\n\t\t\t\t\t\t\t@ui.CellBar(ui.CellBarProps{Value: shop.done, Max: 100, Target: 80})\n\t\t\t\t\t\t}\n\t\t\t\t\t\t@ui.TableCell(ui.PartProps{}) {\n\t\t\t\t\t\t\t@ui.CellScore(ui.CellScoreProps{Value: shop.score})\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t<\/div>\n}\n\ntype cellChartShop struct {\n\tname   string\n\tdays   []any\n\tchange int\n\tdone   int\n\tscore  int\n}\n\nvar cellChartShops = []cellChartShop{\n\t{name: \"Kariakoo\", days: []any{30, 34, 31, 40, 44}, change: 12, done: 91, score: 5},\n\t{name: \"Mwanza\", days: []any{22, 21, 19, 18, 15}, change: -8, done: 48, score: 2},\n\t{name: \"Arusha\", days: []any{12, 12, 13, 12, 12}, change: 0, done: 70, score: 4},\n}\n",["a","file"],"table.templ",["a","lang"],"templ",["a","name"],"In a plain table"],["a","id"],"go-table",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]]],"paths":[["/components/cell_chart",["m","name","cell_chart"]]],"own":false,"view":["a","Elixir.MojaUIDocs.Static.Page"]},"locale":"en","bar":"<aside phx-r id=\"site-theme-bar\" aria-label=\"Theme on trial\" class=\"fixed inset-x-0 bottom-4 z-50 mx-auto flex w-fit max-w-[calc(100vw-2rem)] items-center gap-2 rounded-lg border bg-popover py-1.5 ps-4 pe-1.5 text-sm text-popover-foreground shadow-lg [body:has(#theme-builder)_&]:hidden\">\n  <span class=\"truncate\">You are trying a theme on this site.<\/span>\n  <a phx-r href=\"/mojaui/themes/?preset=\u0001\" class=\"inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5\" data-slot=\"button\" data-size=\"sm\" data-variant=\"ghost\">\n  \n    Change it\n  \n<\/a>\n  <form phx-r action=\"/mojaui/theme/stop\" method=\"post\" onsubmit=\"this.elements.to.value = location.pathname\">\n  \n  <input name=\"_csrf_token\" type=\"hidden\" hidden value=\"CTdXEBg0IBY2ez9GHBd-Yzg0XS9MBFAgmN3hvwdOuIG5sq9NZCnJ8viL\">\n  \n  <input phx-r type=\"hidden\" name=\"to\" value=\"/\">\n  <button phx-r type=\"submit\" class=\"inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) bg-primary text-primary-foreground hover:bg-primary/90 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5\" data-slot=\"button\" data-variant=\"default\" data-size=\"sm\">\n  Back to normal\n<\/button>\n\n<\/form>\n<\/aside>","shared":[],"recorded":[["Elixir.MojaUIDocs.Examples","for_component/1",["cell_chart"],["l",["m",["a","module"],["a","Elixir.MojaUI.Examples.CellChart.Basic"],["a","name"],"basic",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.CellChart.Bars"],["a","name"],"bars",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.CellChart.Heat"],["a","name"],"heat",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.CellChart.Table"],["a","name"],"table",["a","source"],""]]]]}</script></body>
 </html>

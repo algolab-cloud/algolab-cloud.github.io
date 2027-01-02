@@ -1,0 +1,23 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ inputGroupCustomInput() {
+	<div id="example" class="w-full max-w-sm">
+		@ui.InputGroup(ui.InputGroupProps{}) {
+			@ui.InputGroupTextarea(ui.InputGroupTextareaProps{
+				Control: ui.Control{Name: "message"},
+				Class:   "field-sizing-content min-h-16",
+				Attrs: templ.Attributes{
+					"aria-label":  "Message",
+					"placeholder": "Type and watch it grow…",
+				},
+			})
+			@ui.InputGroupAddon(ui.InputGroupAddonProps{Align: "block-end"}) {
+				@ui.InputGroupButton(ui.InputGroupButtonProps{Variant: "default", Size: "sm", Class: "ms-auto"}) {
+					Send
+				}
+			}
+		}
+	</div>
+}

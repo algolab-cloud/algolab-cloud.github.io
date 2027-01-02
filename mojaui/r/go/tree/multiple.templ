@@ -1,0 +1,132 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"context"
+	"strings"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openTreeMultiple() Example { return &treeMultiple{areas: []string{"read"}} }
+
+type treeMultiple struct {
+	areas []string
+	saved string
+	used  bool
+}
+
+func (t *treeMultiple) handle(e *Event) {
+	switch e.Name {
+	case "validate":
+		t.areas = treeChosenAreas(e.all("role[areas][]"))
+		t.used = true
+	case "save":
+		t.areas = treeChosenAreas(e.all("role[areas][]"))
+		t.used = true
+		t.saved = treeSavedLabels(e.ctx, t.areas)
+	case "all":
+		t.areas = []string{"read", "write", "money"}
+		t.used = false
+	}
+}
+
+templ (t *treeMultiple) view() {
+	{{
+		field := ui.FieldProps{
+			ID:    "tree-areas",
+			Name:  "role[areas]",
+			Label: "What this role may do",
+		}
+		if t.used && len(t.areas) == 0 {
+			field.Errors = []string{"choose at least one"}
+		}
+		ctrl := field.Control()
+	}}
+	<div id="example" class="w-full max-w-xs">
+		<form
+			id="tree-form"
+			{ moja.On("change", moja.Post("validate"))... }
+			{ moja.On("submit", moja.Post("save"))... }
+			class="grid gap-4"
+		>
+			@ui.Field(field) {
+				@ui.Tree(ui.TreeProps{
+					Control: ctrl,
+					Values:  t.areas,
+					Label:   "What this role may do",
+					Choice:  "multiple",
+					Items:   treeMultipleItems(ctx),
+				})
+			}
+			<div class="flex gap-2">
+				@ui.Button(ui.ButtonProps{Type: "submit"}) {
+					Save
+				}
+				@ui.Button(ui.ButtonProps{
+					Type:    "button",
+					ID:      "tree-all",
+					Variant: "outline",
+					Attrs:   moja.OnClick(moja.Post("all")),
+				}) {
+					Choose all
+				}
+			</div>
+			if t.saved != "" {
+				<p class="text-sm text-muted-foreground">
+					Saved: <span id="tree-saved">{ t.saved }</span>
+				</p>
+			}
+		</form>
+	</div>
+}
+
+func treeFindLabel(items []ui.TreeItem, value string) string {
+	for _, item := range items {
+		if item.Value == value {
+			return item.Label
+		}
+		if found := treeFindLabel(item.Children, value); found != "" {
+			return found
+		}
+	}
+	return ""
+}
+
+func treeChosenAreas(raw []string) []string {
+	var out []string
+	for _, v := range raw {
+		if v != "" {
+			out = append(out, v)
+		}
+	}
+	return out
+}
+
+func treeMultipleItems(ctx context.Context) []ui.TreeItem {
+	return []ui.TreeItem{
+		{
+			Value: "records",
+			Label: "Records",
+			Children: []ui.TreeItem{
+				{Value: "read", Label: "Read"},
+				{Value: "write", Label: "Change"},
+			},
+		},
+		{Value: "money", Label: "Payments"},
+	}
+}
+
+func treeSavedLabels(ctx context.Context, values []string) string {
+	if len(values) == 0 {
+		return ""
+	}
+	items := treeMultipleItems(ctx)
+	names := make([]string, len(values))
+	for i, v := range values {
+		names[i] = treeFindLabel(items, v)
+	}
+	return strings.Join(names, ", ")
+}

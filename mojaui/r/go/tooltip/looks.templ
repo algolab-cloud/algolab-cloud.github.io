@@ -1,0 +1,38 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ tooltipLooks() {
+	<div id="example" class="flex flex-wrap items-center justify-center gap-4 p-16">
+		@ui.Tooltip(ui.TooltipProps{ID: "tooltip-looks-small"}) {
+			@ui.TooltipTrigger(ui.PartProps{}) {
+				@ui.Button(ui.ButtonProps{Variant: "outline"}) {
+					Small
+				}
+			}
+			@ui.TooltipContent(ui.TooltipContentProps{Size: "sm"}) {
+				Add to library
+			}
+		}
+		@ui.Tooltip(ui.TooltipProps{ID: "tooltip-looks-popover"}) {
+			@ui.TooltipTrigger(ui.PartProps{}) {
+				@ui.Button(ui.ButtonProps{Variant: "outline"}) {
+					Quiet
+				}
+			}
+			@ui.TooltipContent(ui.TooltipContentProps{Variant: "popover"}) {
+				Add to library
+			}
+		}
+		@ui.Tooltip(ui.TooltipProps{ID: "tooltip-looks-large"}) {
+			@ui.TooltipTrigger(ui.PartProps{}) {
+				@ui.Button(ui.ButtonProps{Variant: "outline"}) {
+					Long
+				}
+			}
+			@ui.TooltipContent(ui.TooltipContentProps{Variant: "popover", Size: "lg", HideArrow: true}) {
+				Orders you place today keep the old price.
+			}
+		}
+	</div>
+}

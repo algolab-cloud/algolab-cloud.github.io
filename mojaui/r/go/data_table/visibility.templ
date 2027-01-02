@@ -1,0 +1,133 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"context"
+	"slices"
+	"strconv"
+	"strings"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openDataTableVisibility() Example {
+	return &dataTableVisibility{columns: []string{"role", "paid"}}
+}
+
+type dataTableVisibility struct {
+	columns []string
+}
+
+func (v *dataTableVisibility) handle(e *Event) {
+	if e.Name == "column" {
+		col := e.get("value")
+		checked := e.get("checked") == "true"
+		v.columns = slices.DeleteFunc(v.columns, func(s string) bool { return s == col })
+		if checked {
+			v.columns = append([]string{col}, v.columns...)
+		}
+	}
+}
+
+templ (v *dataTableVisibility) view() {
+	{{
+		cols := []ui.DataTableCol[dataTableMember]{
+			{Label: "Name", Class: "font-medium", Cell: func(m dataTableMember) templ.Component { return dataTableText(m.name) }},
+		}
+		if slices.Contains(v.columns, "role") {
+			cols = append(cols, ui.DataTableCol[dataTableMember]{
+				Label: "Role",
+				Cell:  func(m dataTableMember) templ.Component { return dataTableText(dataTableRoleLabel(ctx, m.role)) },
+			})
+		}
+		if slices.Contains(v.columns, "paid") {
+			cols = append(cols, ui.DataTableCol[dataTableMember]{
+				Label: "Paid",
+				Align: "end",
+				Cell:  func(m dataTableMember) templ.Component { return dataTableText(dataTableMoney(m.paid)) },
+			})
+		}
+	}}
+	<div id="example" class="grid w-full gap-4 p-6">
+		@ui.DropdownMenu(ui.DropdownMenuProps{ID: "data-table-columns"}) {
+			@ui.DropdownMenuTrigger(ui.DropdownMenuTriggerProps{}) {
+				@ui.Button(ui.ButtonProps{Variant: "outline", Size: "sm", Class: "justify-self-end"}) {
+					Columns
+					@ui.Icon(ui.IconProps{Name: "chevron-down"})
+				}
+			}
+			@ui.DropdownMenuContent(ui.DropdownMenuContentProps{Align: "end"}) {
+				@ui.DropdownMenuCheckboxItem(ui.DropdownMenuCheckboxItemProps{
+					Value:    "role",
+					Checked:  slices.Contains(v.columns, "role"),
+					OnChange: moja.Post("column"),
+				}) {
+					Role
+				}
+				@ui.DropdownMenuCheckboxItem(ui.DropdownMenuCheckboxItemProps{
+					Value:    "paid",
+					Checked:  slices.Contains(v.columns, "paid"),
+					OnChange: moja.Post("column"),
+				}) {
+					Paid
+				}
+			}
+		}
+		@ui.DataTable(ui.DataTableProps[dataTableMember]{
+			ID:      "data-table-visibility",
+			Label:   "Team",
+			Rows:    dataTableMembers(),
+			RowKey:  func(m dataTableMember) string { return strconv.Itoa(m.id) },
+			Columns: cols,
+		})
+	</div>
+}
+
+func dataTableGroupedInt(n int) string {
+	s := strconv.Itoa(n)
+	from := 0
+	if strings.HasPrefix(s, "-") {
+		from = 1
+	}
+	for at := len(s) - 3; at > from; at -= 3 {
+		s = s[:at] + "," + s[at:]
+	}
+	return s
+}
+
+func dataTableMoney(amount int) string {
+	return "TZS " + dataTableGroupedInt(amount)
+}
+
+templ dataTableText(s string) {
+	{ s }
+}
+
+type dataTableMember struct {
+	id   int
+	name string
+	role string
+	paid int
+}
+
+func dataTableMembers() []dataTableMember {
+	return []dataTableMember{
+		{id: 1, name: "Amina Juma", role: "admin", paid: 45_000},
+		{id: 2, name: "Baraka Mushi", role: "agent", paid: 120_000},
+		{id: 3, name: "Neema Kileo", role: "agent", paid: 0},
+		{id: 4, name: "Juma Salim", role: "owner", paid: 980_500},
+	}
+}
+
+func dataTableRoleLabel(ctx context.Context, role string) string {
+	switch role {
+	case "owner":
+		return "Owner"
+	case "admin":
+		return "Admin"
+	default:
+		return "Agent"
+	}
+}

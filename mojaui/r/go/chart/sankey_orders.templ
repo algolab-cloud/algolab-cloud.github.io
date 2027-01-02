@@ -1,0 +1,92 @@
+package main
+
+import (
+	"slices"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+templ chartSankeyOrders() {
+	{{
+		flows := []chartSankeyFlow{
+			{"Website", "Delivered", 258},
+			{"Website", "Returned", 28},
+			{"Website", "Cancelled", 14},
+			{"Phone orders", "Delivered", 176},
+			{"Phone orders", "Returned", 11},
+			{"Phone orders", "Cancelled", 23},
+			{"Shop", "Delivered", 124},
+			{"Shop", "Returned", 6},
+		}
+		rows, nodes, links := chartSankeyParts(flows)
+		desc := "640 orders in June"
+		opts := map[string]any{
+			"tooltip": map[string]any{"trigger": "item"},
+			"series": []map[string]any{
+				{"type": "sankey", "data": nodes, "links": links},
+			},
+		}
+	}}
+	@chartCard(
+		"Where orders come from and how they end",
+		desc,
+		"Most cancelled orders were made by phone.",
+		ui.ChartProps{
+			ID:      "example-chart",
+			Class:   "h-72",
+			Label:   desc,
+			Headers: []string{"Comes from", "Goes to", "Orders"},
+			Rows:    rows,
+			Options: opts,
+		},
+	)
+}
+
+templ chartCard(title, description, footer string, props ui.ChartProps) {
+	<div id="example" class="w-full max-w-xl p-6">
+		@ui.Card(ui.CardProps{}) {
+			@ui.CardHeader(ui.PartProps{}) {
+				@ui.CardTitle(ui.CardTitleProps{}) {
+					{ title }
+				}
+				@ui.CardDescription(ui.PartProps{}) {
+					{ description }
+				}
+			}
+			@ui.CardContent(ui.PartProps{}) {
+				@ui.Chart(props)
+			}
+			if footer != "" {
+				@ui.CardFooter(ui.PartProps{Class: "text-sm"}) {
+					{ footer }
+				}
+			}
+		}
+	</div>
+}
+
+type chartSankeyFlow struct {
+	from, to string
+	value    int
+}
+
+func chartSankeyParts(flows []chartSankeyFlow) ([][]any, []map[string]any, []map[string]any) {
+	var names []string
+	rows := make([][]any, len(flows))
+	links := make([]map[string]any, len(flows))
+	for i, f := range flows {
+		if !slices.Contains(names, f.from) {
+			names = append(names, f.from)
+		}
+		if !slices.Contains(names, f.to) {
+			names = append(names, f.to)
+		}
+		rows[i] = []any{f.from, f.to, f.value}
+		links[i] = map[string]any{"source": f.from, "target": f.to, "value": f.value}
+	}
+	nodes := make([]map[string]any, len(names))
+	for i, name := range names {
+		nodes[i] = map[string]any{"name": name}
+	}
+	return rows, nodes, links
+}

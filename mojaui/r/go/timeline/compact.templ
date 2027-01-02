@@ -1,0 +1,35 @@
+package main
+
+import (
+	"time"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+templ timelineCompact() {
+	<div id="example" class="w-full max-w-sm">
+		@ui.Timeline(ui.TimelineProps{ID: "timeline-compact", Label: "Sign-ins"}) {
+			@ui.TimelineItem(ui.TimelineItemProps{
+				At:      time.Date(2026, 12, 22, 7, 58, 0, 0, time.UTC),
+				Today:   timelineToday,
+				Content: timelineText("Signed in on a phone"),
+			})
+			@ui.TimelineItem(ui.TimelineItemProps{
+				At:      time.Date(2026, 12, 21, 18, 3, 0, 0, time.UTC),
+				Today:   timelineToday,
+				Content: timelineText("Signed out"),
+			})
+			@ui.TimelineItem(ui.TimelineItemProps{
+				At:      time.Date(2026, 12, 21, 8, 11, 0, 0, time.UTC),
+				Today:   timelineToday,
+				Content: timelineText("Signed in on a computer"),
+			})
+		}
+	</div>
+}
+
+var timelineToday = time.Date(2026, 12, 22, 0, 0, 0, 0, time.UTC)
+
+templ timelineText(s string) {
+	{ s }
+}

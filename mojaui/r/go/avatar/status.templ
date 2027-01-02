@@ -1,0 +1,28 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ avatarStatus() {
+	<div id="example" class="flex items-center gap-6 p-2">
+		@ui.Avatar(ui.AvatarProps{Size: "lg", Status: "online", Pulse: true}) {
+			@ui.AvatarFallback(ui.PartProps{}) {
+				AJ
+			}
+		}
+		@ui.Avatar(ui.AvatarProps{Size: "lg", Status: "away"}) {
+			@ui.AvatarFallback(ui.PartProps{}) {
+				BM
+			}
+		}
+		@ui.Avatar(ui.AvatarProps{Status: "busy"}) {
+			@ui.AvatarFallback(ui.PartProps{}) {
+				NK
+			}
+		}
+		@ui.Avatar(ui.AvatarProps{Size: "sm", Status: "offline"}) {
+			@ui.AvatarFallback(ui.PartProps{}) {
+				P
+			}
+		}
+	</div>
+}

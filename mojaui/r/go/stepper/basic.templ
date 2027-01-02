@@ -1,0 +1,50 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openStepperBasic() Example { return &stepperBasic{step: 2} }
+
+type stepperBasic struct {
+	step int
+}
+
+func (s *stepperBasic) handle(e *Event) {
+	if e.Name == "move" {
+		s.step = min(max(s.step+e.int("by"), 1), 6)
+	}
+}
+
+templ (s *stepperBasic) view() {
+	<div id="example" class="grid w-full max-w-3xl gap-6">
+		@ui.Stepper(ui.StepperProps{
+			ID:    "stepper-basic",
+			Value: s.step,
+			Label: "New clinic visit",
+			Steps: []ui.StepperStep{
+				{Label: "Patient"},
+				{Label: "Symptoms"},
+				{Label: "Tests"},
+				{Label: "Medicine"},
+				{Label: "Payment"},
+			},
+		})
+		<div class="flex gap-2">
+			@ui.Button(ui.ButtonProps{
+				Variant: "outline",
+				Attrs:   moja.Attrs(moja.OnClick(moja.Post("move")), templ.Attributes{"phx-value-by": "-1"}),
+			}) {
+				Back
+			}
+			@ui.Button(ui.ButtonProps{
+				Attrs: moja.Attrs(moja.OnClick(moja.Post("move")), templ.Attributes{"phx-value-by": "1"}),
+			}) {
+				Continue
+			}
+		</div>
+	</div>
+}

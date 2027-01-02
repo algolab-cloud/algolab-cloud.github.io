@@ -1,0 +1,154 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"context"
+	"time"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openEventCalendarDots() Example {
+	return &eventCalendarNav{date: ecDay(2027, 3, 10), shown: "month", kind: "dots"}
+}
+
+func ecDay(y int, m time.Month, d int) time.Time {
+	return time.Date(y, m, d, 0, 0, 0, 0, time.UTC)
+}
+
+type eventCalendarNav struct {
+	date  time.Time
+	shown string
+	kind  string
+}
+
+func (n *eventCalendarNav) handle(e *Event) {
+	if e.Name == "show" {
+		n.date = ecParseDateOr(e.get("date"), n.date)
+		if v := e.get("view"); v != "" {
+			n.shown = v
+		}
+	}
+}
+
+func (n *eventCalendarNav) view() templ.Component { return eventCalendarNavView(n) }
+
+func ecDT(y int, m time.Month, d, hh, mm int) time.Time {
+	return time.Date(y, m, d, hh, mm, 0, 0, time.UTC)
+}
+
+func ecParseDateOr(s string, fallback time.Time) time.Time {
+	if len(s) >= 10 {
+		if t, err := time.Parse("2006-01-02", s[:10]); err == nil {
+			return t
+		}
+	}
+	return fallback
+}
+
+func ecSharedEvents(ctx context.Context) []ui.EventCalendarEvent {
+	return []ui.EventCalendarEvent{
+		{Value: "fair", Label: "Farm fair", Category: "field", Start: ecDay(2027, 3, 9), End: ecDay(2027, 3, 11), AllDay: true, Note: "Show ground"},
+		{Value: "leave", Label: "One of us on leave", Category: "away", Start: ecDay(2027, 3, 12), End: ecDay(2027, 3, 16), AllDay: true},
+		{Value: "standup", Label: "Morning meeting", Category: "office", Start: ecDT(2027, 3, 10, 8, 30), End: ecDT(2027, 3, 10, 9, 0)},
+		{Value: "visit", Label: "Visit the north farm", Category: "field", Start: ecDT(2027, 3, 10, 9, 30), End: ecDT(2027, 3, 10, 12, 0), Note: "Two hours by road"},
+		{Value: "call", Label: "Call the bank", Category: "office", Start: ecDT(2027, 3, 10, 10, 0), End: ecDT(2027, 3, 10, 11, 0)},
+		{Value: "stock", Label: "Count the stock", Category: "office", Start: ecDT(2027, 3, 10, 10, 30), End: ecDT(2027, 3, 10, 13, 0)},
+		{Value: "pay", Label: "Pay day", Category: "office", Start: ecDay(2027, 3, 8), AllDay: true},
+		{Value: "order", Label: "Order the seed", Category: "office", Start: ecDT(2027, 3, 8, 10, 0), End: ecDT(2027, 3, 8, 11, 30)},
+		{Value: "training", Label: "Training", Category: "field", Start: ecDT(2027, 3, 12, 9, 0), End: ecDT(2027, 3, 12, 12, 0)},
+		{Value: "delivery", Label: "Seed delivery", Category: "field", Start: ecDT(2027, 3, 23, 7, 0), End: ecDT(2027, 3, 23, 8, 0)},
+	}
+}
+
+func ecSharedCategories(ctx context.Context) []ui.EventCalendarCategory {
+	return []ui.EventCalendarCategory{
+		{Value: "office", Label: "Office", Tone: "chart-1"},
+		{Value: "field", Label: "In the field", Tone: "chart-3"},
+		{Value: "away", Label: "Away", Tone: "chart-2"},
+	}
+}
+
+templ eventCalendarAgendaSlot(ev ui.EventCalendarEvent) {
+	<span class="font-medium">{ ev.Label }</span>
+	if ev.Note != "" {
+		<span class="block text-xs text-muted-foreground">{ ev.Note }</span>
+	}
+}
+
+templ eventCalendarNavView(n *eventCalendarNav) {
+	<div id="example" class="w-full">
+		switch n.kind {
+			case "basic":
+				@ui.EventCalendar(ui.EventCalendarProps{
+					ID:         "diary-basic",
+					Label:      "Diary",
+					Events:     ecSharedEvents(ctx),
+					Date:       n.date,
+					View:       n.shown,
+					Now:        ecDT(2027, 3, 10, 10, 20),
+					OnNavigate: moja.Post("show"),
+					Categories: ecSharedCategories(ctx),
+				})
+			case "week":
+				@ui.EventCalendar(ui.EventCalendarProps{
+					ID:         "diary-week",
+					Label:      "Diary",
+					Events:     ecSharedEvents(ctx),
+					Date:       n.date,
+					View:       n.shown,
+					Now:        ecDT(2027, 3, 10, 11, 45),
+					OnNavigate: moja.Post("show"),
+					Categories: ecSharedCategories(ctx),
+				})
+			case "agenda":
+				@ui.EventCalendar(ui.EventCalendarProps{
+					ID:         "diary-agenda",
+					Label:      "Diary",
+					Events:     ecSharedEvents(ctx),
+					Date:       n.date,
+					View:       n.shown,
+					Now:        ecDT(2027, 3, 10, 10, 20),
+					OnNavigate: moja.Post("show"),
+					Categories: ecSharedCategories(ctx),
+					AgendaDays: 14,
+					Views:      []string{"agenda", "month"},
+					EventSlot:  eventCalendarAgendaSlot,
+				})
+			case "dots":
+				@ui.EventCalendar(ui.EventCalendarProps{
+					ID:           "diary-dots",
+					Label:        "Diary",
+					Events:       ecSharedEvents(ctx),
+					Date:         n.date,
+					View:         n.shown,
+					Now:          ecDT(2027, 3, 10, 10, 20),
+					OnNavigate:   moja.Post("show"),
+					Categories:   ecSharedCategories(ctx),
+					Marker:       "dot",
+					MaxEvents:    2,
+					WeekStartsOn: new(6),
+					Views:        []string{"month"},
+				})
+			case "work_hours":
+				@ui.EventCalendar(ui.EventCalendarProps{
+					ID:           "diary-work-hours",
+					Label:        "Diary",
+					Events:       ecSharedEvents(ctx),
+					Date:         n.date,
+					View:         n.shown,
+					Now:          ecDT(2027, 3, 10, 10, 20),
+					OnNavigate:   moja.Post("show"),
+					Categories:   ecSharedCategories(ctx),
+					HideWeekends: true,
+					FirstHour:    new(7),
+					LastHour:     18,
+					HourHeight:   40,
+					TimeFormat:   "12",
+					Class:        "h-auto",
+				})
+		}
+	</div>
+}

@@ -1,0 +1,27 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ traceCollapsible() {
+	<div id="example" class="w-full max-w-md">
+		@ui.Trace(ui.TraceProps{Label: "Import steps"}) {
+			@ui.TraceStep(ui.TraceStepProps{
+				ID:       "example-read",
+				Title:    "Read the file",
+				Duration: "2 s",
+				Content:  traceText("248 rows found, 3 of them empty."),
+			})
+			@ui.TraceStep(ui.TraceStepProps{
+				ID:       "example-check",
+				Title:    "Checked the phone numbers",
+				Duration: "5 s",
+				Open:     true,
+				Content:  traceText("5 numbers have too few digits and were set aside."),
+			})
+		}
+	</div>
+}
+
+templ traceText(s string) {
+	{ s }
+}

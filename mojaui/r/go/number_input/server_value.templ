@@ -1,0 +1,63 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openNumberInputServerValue() Example { return &numberInputServer{} }
+
+type numberInputServer struct {
+	value          string
+	changes, count int
+}
+
+func (n *numberInputServer) tick(count int) { n.count = count }
+
+func (n *numberInputServer) handle(e *Event) {
+	switch e.Name {
+	case "set":
+		n.value = e.get("number")
+	case "changed": // the person's typing and stepping
+		n.value = e.get("quantity")
+		n.changes++
+	}
+}
+
+templ (n *numberInputServer) view() {
+	<div id="example" class="flex flex-col gap-4">
+		<form id="example-form" { moja.On("change", moja.Post("changed"))... } class="grid gap-2">
+			@ui.Label(ui.LabelProps{For: "example-quantity"}) {
+				Quantity
+			}
+			@ui.NumberInput(ui.NumberInputProps{
+				Control: ui.Control{ID: "example-quantity", Name: "quantity", Value: n.value},
+				Min:     new(0.0), Max: new(10.0), Class: "max-w-xs",
+			})
+		</form>
+		<div class="flex flex-wrap gap-2">
+			@ui.Button(ui.ButtonProps{
+				Variant: "outline", Size: "sm", ID: "example-set",
+				Attrs: moja.Attrs(moja.OnClick(moja.Post("set")), templ.Attributes{"phx-value-number": "7"}),
+			}) {
+				Set to 7
+			}
+			@ui.Button(ui.ButtonProps{
+				Variant: "outline", Size: "sm", ID: "example-clear",
+				Attrs: moja.Attrs(moja.OnClick(moja.Post("set")), templ.Attributes{"phx-value-number": ""}),
+			}) {
+				Clear
+			}
+		</div>
+		<p class="text-sm text-muted-foreground">
+			Value on the server:
+			<span id="example-value" class="font-medium text-foreground">{ n.value }</span>
+			<span id="example-changes" class="sr-only">{ strconv.Itoa(n.changes) }</span>
+			<span id="example-tick" class="sr-only">{ strconv.Itoa(n.count) }</span>
+		</p>
+	</div>
+}

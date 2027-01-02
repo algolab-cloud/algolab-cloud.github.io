@@ -1,0 +1,170 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"context"
+	"fmt"
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openChartSelect() Example { return &chartSelect{month: 5} }
+
+type chartSelect struct {
+	month int
+}
+
+func (c *chartSelect) handle(e *Event) {
+	switch e.Name {
+	case "bar":
+		if idx := e.int("index"); idx >= 0 && idx <= 5 {
+			c.month = idx
+		}
+	case "month":
+		if idx, err := strconv.Atoi(e.get("month")); err == nil && idx >= 0 && idx <= 5 {
+			c.month = idx
+		}
+	}
+}
+
+templ (c *chartSelect) view() {
+	{{
+		months := chartMonths(ctx, 6)
+		shops := []string{"North", "South", "East", "West"}
+		totals := make([]int, len(chartSelectOrders))
+		barData := make([]map[string]any, len(chartSelectOrders))
+		monthOpts := make([]ui.SelectOption, len(months))
+		for i, row := range chartSelectOrders {
+			totals[i] = chartSum(row)
+			fill := "outline"
+			if i == c.month {
+				fill = "solid"
+			}
+			barData[i] = map[string]any{"value": totals[i], "fill": fill}
+			monthOpts[i] = ui.SelectOption{Label: months[i], Value: strconv.Itoa(i)}
+		}
+		chosen := chartSelectOrders[c.month]
+		opts := map[string]any{
+			"tooltip": map[string]any{"trigger": "axis", "axisPointer": map[string]any{"type": "shadow"}},
+			"grid":    map[string]any{"left": 16, "right": 16, "top": 12, "bottom": 6},
+			"xAxis":   map[string]any{"type": "category", "data": months, "axisLine": map[string]any{"show": false}},
+			"yAxis":   map[string]any{"type": "value", "splitNumber": 3, "axisLabel": map[string]any{"show": false}},
+			"series": []map[string]any{
+				{
+					"name":           "Orders",
+					"type":           "bar",
+					"cursor":         "pointer",
+					"barCategoryGap": "28%",
+					"itemStyle":      map[string]any{"borderRadius": []int{6, 6, 0, 0}},
+					"data":           barData,
+				},
+			},
+		}
+	}}
+	<div id="example" class="w-full p-6">
+		@ui.Card(ui.CardProps{}) {
+			@ui.CardHeader(ui.PartProps{}) {
+				@ui.CardTitle(ui.CardTitleProps{}) {
+					A press shows more
+				}
+				@ui.CardDescription(ui.PartProps{}) {
+					Orders by month: press a bar, or choose the month
+				}
+			}
+			@ui.CardContent(ui.PartProps{Class: "grid gap-8 md:grid-cols-[minmax(0,1fr)_16rem]"}) {
+				@ui.Chart(ui.ChartProps{
+					ID:       "example-chart",
+					Class:    "h-64",
+					Label:    "Orders by month",
+					Headers:  []string{"Month", "Orders"},
+					Rows:     chartRows(months, totals),
+					Options:  opts,
+					OnSelect: "bar",
+				})
+				<div class="flex flex-col gap-4">
+					<form id="example-form" { moja.On("change", moja.Post("month"))... } class="grid gap-1.5">
+						@ui.Label(ui.LabelProps{For: "example-month", Class: "text-xs"}) {
+							Month
+						}
+						@ui.NativeSelect(ui.NativeSelectProps{
+							Control:      ui.Control{ID: "example-month", Name: "month", Value: strconv.Itoa(c.month)},
+							Size:         "sm",
+							Options:      monthOpts,
+							WrapperClass: "w-full",
+						})
+					</form>
+					<div id="example-list" aria-live="polite">
+						<p class="text-2xl font-semibold tabular-nums">{ strconv.Itoa(totals[c.month]) }</p>
+						<p class="text-sm text-muted-foreground">
+							{ fmt.Sprintf("orders in %v", months[c.month]) }
+						</p>
+						<dl class="mt-3 divide-y text-sm">
+							for i, shop := range shops {
+								<div class="flex justify-between py-2">
+									<dt>{ shop }</dt>
+									<dd class="tabular-nums">{ strconv.Itoa(chosen[i]) }</dd>
+								</div>
+							}
+						</dl>
+					</div>
+				</div>
+			}
+		}
+	</div>
+}
+
+func chartMonths(ctx context.Context, n int) []string {
+	all := []string{
+		"Jan",
+		"Feb",
+		"Mar",
+		"Apr",
+		"May",
+		"Jun",
+		"Jul",
+		"Aug",
+		"Sep",
+		"Oct",
+		"Nov",
+		"Dec",
+	}
+	if n > len(all) {
+		n = len(all)
+	}
+	return all[:n]
+}
+
+func chartRows(labels []string, cols ...[]int) [][]any {
+	rows := make([][]any, len(labels))
+	for i, label := range labels {
+		row := make([]any, 1+len(cols))
+		row[0] = label
+		for j, col := range cols {
+			if i < len(col) {
+				row[1+j] = col[i]
+			}
+		}
+		rows[i] = row
+	}
+	return rows
+}
+
+func chartSum(vals []int) int {
+	total := 0
+	for _, v := range vals {
+		total += v
+	}
+	return total
+}
+
+var chartSelectOrders = [][]int{
+	{42, 31, 58, 19},
+	{51, 28, 62, 24},
+	{47, 35, 66, 22},
+	{63, 33, 71, 30},
+	{70, 41, 69, 36},
+	{78, 38, 84, 45},
+}

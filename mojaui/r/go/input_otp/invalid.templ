@@ -1,0 +1,23 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ inputOtpInvalid() {
+	<div id="example" class="flex flex-col items-center gap-2">
+		@ui.InputOtp(ui.InputOtpProps{
+			Control: ui.Control{
+				ID:          "example-code",
+				Name:        "code",
+				Value:       "000000",
+				Invalid:     true,
+				DescribedBy: "example-error",
+			},
+			Length: 6,
+			Groups: []int{3, 3},
+			Label:  "Verification code",
+		})
+		<p id="example-error" class="text-sm text-destructive">
+			That code is not right. Ask for a new one.
+		</p>
+	</div>
+}

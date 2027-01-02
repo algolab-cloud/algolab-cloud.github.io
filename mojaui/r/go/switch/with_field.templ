@@ -1,0 +1,29 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ switchWithField() {
+	{{
+		alerts := ui.FieldProps{
+			ID: "example-alerts", Name: "alerts", Orientation: "horizontal",
+			Label:       "Security alerts",
+			Description: "Get an email when someone signs in.",
+		}
+	}}
+	{{
+		consent := ui.FieldProps{
+			ID: "example-consent", Name: "consent", Orientation: "horizontal",
+			Label:       "Share usage data",
+			Description: "It helps us fix problems sooner.",
+			Errors:      []string{"Turn this on to continue."},
+		}
+	}}
+	<div id="example" class="grid w-full max-w-sm gap-8">
+		@ui.Field(alerts) {
+			@ui.Switch(ui.SwitchProps{Control: alerts.Control(), Checked: true})
+		}
+		@ui.Field(consent) {
+			@ui.Switch(ui.SwitchProps{Control: consent.Control()})
+		}
+	</div>
+}

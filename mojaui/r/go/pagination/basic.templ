@@ -1,0 +1,33 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ paginationBasic() {
+	<div id="example" class="p-6">
+		@ui.Pagination(ui.PaginationProps{}) {
+			@ui.PaginationContent(ui.PartProps{}) {
+				@ui.PaginationItem(ui.PartProps{}) {
+					@ui.PaginationPrevious(ui.PaginationNavProps{Href: "#"})
+				}
+				@ui.PaginationItem(ui.PartProps{}) {
+					@ui.PaginationLink(ui.PaginationLinkProps{Href: "#"}) {
+						1
+					}
+				}
+				@ui.PaginationItem(ui.PartProps{}) {
+					@ui.PaginationLink(ui.PaginationLinkProps{Href: "#", Current: true}) {
+						2
+					}
+				}
+				@ui.PaginationItem(ui.PartProps{}) {
+					@ui.PaginationLink(ui.PaginationLinkProps{Href: "#"}) {
+						3
+					}
+				}
+				@ui.PaginationItem(ui.PartProps{}) {
+					@ui.PaginationNext(ui.PaginationNavProps{Href: "#"})
+				}
+			}
+		}
+	</div>
+}

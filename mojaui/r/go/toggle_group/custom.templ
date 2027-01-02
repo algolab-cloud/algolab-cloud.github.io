@@ -1,0 +1,26 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ toggleGroupCustom() {
+	<div id="example" class="flex justify-center">
+		@ui.ToggleGroup(ui.ToggleGroupProps{
+			ID:      "example-weight",
+			Type:    "single",
+			Variant: "outline",
+			Value:   "light",
+			Label:   "Text weight",
+			Class:   "[&_button]:h-auto [&_button]:flex-col [&_button]:gap-1 [&_button]:px-5 [&_button]:py-3",
+			Items: []ui.ToggleGroupItem{
+				{Value: "light", Content: toggleGroupWeightLabel("font-light", "Light")},
+				{Value: "medium", Content: toggleGroupWeightLabel("font-medium", "Medium")},
+				{Value: "bold", Content: toggleGroupWeightLabel("font-bold", "Bold")},
+			},
+		})
+	</div>
+}
+
+templ toggleGroupWeightLabel(weightClass, text string) {
+	<span class={ "text-2xl " + weightClass }>Aa</span>
+	<span class="text-xs">{ text }</span>
+}

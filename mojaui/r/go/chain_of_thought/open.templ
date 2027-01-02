@@ -1,0 +1,40 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ chainOfThoughtOpen() {
+	<div id="example" class="w-full max-w-md">
+		@ui.Trace(ui.TraceProps{Label: "What the assistant is doing"}) {
+			@ui.TraceStep(ui.TraceStepProps{
+				ID:      "example-work",
+				Title:   "Planning the week's menu",
+				Status:  "running",
+				Open:    true,
+				Content: chainOfThoughtOpenNested(),
+			})
+		}
+	</div>
+}
+
+templ chainOfThoughtOpenStock() {
+	Rice, beans and onions are enough for the week. Oil is not.
+}
+
+templ chainOfThoughtOpenNested() {
+	@ui.Trace(ui.TraceProps{}) {
+		@ui.TraceStep(ui.TraceStepProps{
+			ID:       "example-stock",
+			Title:    "Checked what is in the store room",
+			Duration: "2 s",
+			Content:  chainOfThoughtOpenStock(),
+		})
+		@ui.TraceStep(ui.TraceStepProps{
+			Title:  "Looking at last week's sales",
+			Status: "running",
+		})
+		@ui.TraceStep(ui.TraceStepProps{
+			Title:  "Write the menu",
+			Status: "pending",
+		})
+	}
+}

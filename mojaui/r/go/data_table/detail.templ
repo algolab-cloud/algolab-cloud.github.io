@@ -1,0 +1,122 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"strconv"
+	"strings"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openDataTableDetail() Example {
+	return &dataTableDetail{
+		table: moja.NewTableQuery(moja.TableQueryOptions{Expanded: []string{"1"}}),
+	}
+}
+
+type dataTableDetail struct {
+	table moja.TableQuery
+}
+
+func (d *dataTableDetail) handle(e *Event) {
+	if e.Name == "expand" {
+		d.table = d.table.Expand(e.Form)
+	}
+}
+
+templ (d *dataTableDetail) view() {
+	{{ q := d.table }}
+	<div id="example" class="w-full p-6">
+		@ui.DataTable(ui.DataTableProps[dataTableOrder]{
+			ID:       "orders-detail",
+			Label:    "Orders",
+			Rows:     dataTableOrders(),
+			Query:    &q,
+			RowKey:   func(o dataTableOrder) string { return strconv.Itoa(o.id) },
+			OnExpand: moja.Post("expand"),
+			Columns: []ui.DataTableCol[dataTableOrder]{
+				{Label: "Order number", Class: "font-medium", Cell: func(o dataTableOrder) templ.Component { return dataTableText(o.number) }},
+				{Label: "Customer", Cell: func(o dataTableOrder) templ.Component { return dataTableText(o.customer) }},
+				{Label: "Status", Cell: func(o dataTableOrder) templ.Component { return dataTableOrderStatus(o.status) }},
+				{Label: "Amount", Align: "end", Cell: func(o dataTableOrder) templ.Component { return dataTableText(dataTableMoney(o.amount)) }},
+			},
+			Detail: func(o dataTableOrder) templ.Component { return dataTableDetailPanel(o) },
+		})
+	</div>
+}
+
+func dataTableGroupedInt(n int) string {
+	s := strconv.Itoa(n)
+	from := 0
+	if strings.HasPrefix(s, "-") {
+		from = 1
+	}
+	for at := len(s) - 3; at > from; at -= 3 {
+		s = s[:at] + "," + s[at:]
+	}
+	return s
+}
+
+func dataTableMoney(amount int) string {
+	return "TZS " + dataTableGroupedInt(amount)
+}
+
+templ dataTableText(s string) {
+	{ s }
+}
+
+type dataTableOrder struct {
+	id       int
+	number   string
+	customer string
+	status   string
+	amount   int
+}
+
+func dataTableOrders() []dataTableOrder {
+	return []dataTableOrder{
+		{id: 1, number: "ORD-104", customer: "Amina Juma", status: "paid", amount: 350_000},
+		{id: 2, number: "ORD-103", customer: "Baraka Mushi", status: "pending", amount: 120_000},
+		{id: 3, number: "ORD-102", customer: "Neema Kileo", status: "late", amount: 45_000},
+		{id: 4, number: "ORD-101", customer: "Juma Salim", status: "paid", amount: 980_500},
+	}
+}
+
+templ dataTableOrderStatus(status string) {
+	if status == "paid" {
+		@ui.Badge(ui.BadgeProps{Variant: "success"}) {
+			Paid
+		}
+	} else if status == "pending" {
+		@ui.Badge(ui.BadgeProps{Variant: "warning"}) {
+			Pending
+		}
+	} else {
+		@ui.Badge(ui.BadgeProps{Variant: "destructive-soft"}) {
+			Overdue
+		}
+	}
+}
+
+templ dataTableDetailPanel(o dataTableOrder) {
+	{{
+		delivery := 5_000
+		lines := []struct {
+			text   string
+			amount int
+		}{
+			{"Goods", o.amount - delivery},
+			{"Delivery", delivery},
+		}
+	}}
+	<dl class="grid gap-2 text-sm">
+		for _, line := range lines {
+			<div class="flex justify-between gap-4">
+				<dt class="text-muted-foreground">{ line.text }</dt>
+				<dd class="tabular-nums">{ dataTableMoney(line.amount) }</dd>
+			</div>
+		}
+	</dl>
+}

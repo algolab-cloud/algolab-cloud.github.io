@@ -168,10 +168,202 @@ defmodule MyAppWeb.AppSettingsBasic do
 end
 ```
 
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"context"
+	"net/url"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openAppSettingsBasic() Example {
+	initial := appSettingsPrefs{
+		name:     "Asha K.",
+		email:    "asha@example.com",
+		language: "en",
+		day:      true,
+		news:     false,
+	}
+	return &appSettingsBasic{page: "profile", saved: initial, values: initial}
+}
+
+type appSettingsPrefs struct {
+	name, email, language string
+	day, news             bool
+}
+
+type appSettingsBasic struct {
+	page   string
+	saved  appSettingsPrefs
+	values appSettingsPrefs
+}
+
+func (a *appSettingsBasic) params(query url.Values) {
+	if p := query.Get("page"); p != "" {
+		a.page = p
+	} else {
+		a.page = "profile"
+	}
+}
+
+func (a *appSettingsBasic) handle(e *Event) {
+	switch e.Name {
+	case "change":
+		if e.has("prefs[name]") {
+			a.values.name = e.get("prefs[name]")
+		}
+		if e.has("prefs[email]") {
+			a.values.email = e.get("prefs[email]")
+		}
+		if e.has("prefs[language]") {
+			a.values.language = e.get("prefs[language]")
+		}
+		if e.has("prefs[day]") {
+			a.values.day = e.get("prefs[day]") == "true"
+		}
+		if e.has("prefs[news]") {
+			a.values.news = e.get("prefs[news]") == "true"
+		}
+	case "save":
+		a.saved = a.values
+	case "discard":
+		a.values = a.saved
+	}
+}
+
+templ (a *appSettingsBasic) view() {
+	<div id="example" class="w-full">
+		@ui.AppSettings(ui.AppSettingsProps{
+			ID:          "example-block",
+			Sections:    appSettingsSections(ctx),
+			Section:     a.page,
+			Description: "Your account, and how the app works for you.",
+			Class:       "min-h-160",
+		}) {
+			<form
+				id="example-form"
+				{ moja.On("change", moja.Post("change"))... }
+				{ moja.On("submit", moja.Post("save"))... }
+				class="flex flex-1 flex-col gap-10"
+			>
+				if a.page == "profile" {
+					@ui.SettingsGroup(ui.SettingsGroupProps{
+						Title:       "Profile",
+						Description: "The people you work with see this.",
+					}) {
+						@ui.Setting(ui.SettingProps{Label: "Name", For: "example-form_name", Stacked: true}) {
+							@ui.Input(ui.InputProps{
+								Control: ui.Control{ID: "example-form_name", Name: "prefs[name]", Value: a.values.name},
+								Attrs:   templ.Attributes{"autocomplete": "name"},
+							})
+						}
+						@ui.Setting(ui.SettingProps{
+							Label:       "Email",
+							Description: "Receipts go here too.",
+							For:         "example-form_email",
+							Stacked:     true,
+						}) {
+							@ui.Input(ui.InputProps{
+								Control: ui.Control{ID: "example-form_email", Name: "prefs[email]", Value: a.values.email},
+								Type:    "email",
+								Attrs:   templ.Attributes{"autocomplete": "email"},
+							})
+						}
+						@ui.Setting(ui.SettingProps{Label: "Language", For: "example-form_language", Stacked: true}) {
+							@ui.NativeSelect(ui.NativeSelectProps{
+								Control: ui.Control{ID: "example-form_language", Name: "prefs[language]", Value: a.values.language},
+								Options: []ui.SelectOption{
+									{Label: "English", Value: "en"},
+									{Label: "Kiswahili", Value: "sw"},
+								},
+							})
+						}
+					}
+				}
+				if a.page == "profile" || a.page == "alerts" {
+					@ui.SettingsGroup(ui.SettingsGroupProps{
+						Title:       "Notifications",
+						Description: "What we tell you by email.",
+					}) {
+						@ui.Setting(ui.SettingProps{
+							Label:       "Daily summary",
+							Description: "One email every evening.",
+							For:         "example-form_day",
+						}) {
+							@ui.Switch(ui.SwitchProps{
+								Control: ui.Control{ID: "example-form_day", Name: "prefs[day]"},
+								Checked: a.values.day,
+							})
+						}
+						@ui.Setting(ui.SettingProps{
+							Label:       "News about the app",
+							Description: "A few times a year.",
+							For:         "example-form_news",
+						}) {
+							@ui.Switch(ui.SwitchProps{
+								Control: ui.Control{ID: "example-form_news", Name: "prefs[news]"},
+								Checked: a.values.news,
+							})
+						}
+					}
+				}
+				if a.page == "profile" {
+					@ui.SettingsGroup(ui.SettingsGroupProps{
+						Title:  "Close the account",
+						Danger: true,
+					}) {
+						@ui.Setting(ui.SettingProps{
+							Label:       "Delete everything",
+							Description: "Orders, customers and files. This cannot be undone.",
+						}) {
+							@ui.Button(ui.ButtonProps{Type: "button", Variant: "destructive", Size: "sm", Class: "max-sm:h-10"}) {
+								Delete
+							}
+						}
+					}
+				}
+				if a.page != "profile" && a.page != "alerts" {
+					<p class="text-sm text-muted-foreground">
+						The fields of this section go here.
+					</p>
+				}
+				if a.values != a.saved {
+					@ui.SaveBar(ui.SaveBarProps{
+						Form:      "example-form",
+						OnDiscard: moja.Post("discard"),
+					})
+				}
+			</form>
+		}
+	</div>
+}
+
+func appSettingsSections(ctx context.Context) []ui.AppSettingsSection {
+	return []ui.AppSettingsSection{
+		{ID: "profile", Label: "Profile", Icon: "user", Patch: "?page=profile"},
+		{ID: "alerts", Label: "Notifications", Icon: "bell", Patch: "?page=alerts"},
+		{ID: "look", Label: "Appearance", Icon: "palette", Patch: "?page=look"},
+		{ID: "members", Label: "Members", Icon: "users", Patch: "?page=members"},
+		{ID: "billing", Label: "Billing", Icon: "credit-card", Patch: "?page=billing"},
+	}
+}
+```
+
 ## Usakinishaji
 
 ```bash
 mix moja_ui.add app_settings
+```
+
+Go:
+
+```bash
+go get github.com/algolab-cloud/mojaui/go@main
 ```
 
 ## Mifano
@@ -232,6 +424,56 @@ defmodule MyAppWeb.AppSettingsLoading do
     ]
   end
 end
+```
+
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"context"
+	"net/url"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openAppSettingsLoading() Example { return &appSettingsLoading{page: "profile"} }
+
+type appSettingsLoading struct {
+	page string
+}
+
+func (a *appSettingsLoading) params(query url.Values) {
+	if p := query.Get("page"); p != "" {
+		a.page = p
+	} else {
+		a.page = "profile"
+	}
+}
+
+templ (a *appSettingsLoading) view() {
+	<div id="example" class="w-full">
+		@ui.AppSettings(ui.AppSettingsProps{
+			ID:       "example-block",
+			Sections: appSettingsSections(ctx),
+			Section:  a.page,
+			Loading:  true,
+		}) {
+			<span></span>
+		}
+	</div>
+}
+
+func appSettingsSections(ctx context.Context) []ui.AppSettingsSection {
+	return []ui.AppSettingsSection{
+		{ID: "profile", Label: "Profile", Icon: "user", Patch: "?page=profile"},
+		{ID: "alerts", Label: "Notifications", Icon: "bell", Patch: "?page=alerts"},
+		{ID: "look", Label: "Appearance", Icon: "palette", Patch: "?page=look"},
+		{ID: "members", Label: "Members", Icon: "users", Patch: "?page=members"},
+		{ID: "billing", Label: "Billing", Icon: "credit-card", Patch: "?page=billing"},
+	}
+}
 ```
 
 ## Kuhusu
@@ -299,6 +541,79 @@ Sehemu ni `%{id: …, label: …, icon: …}` yenye `navigate`, `patch` au `href
 | `on_discard` | `any` | `nil` | inaonyesha "Acha mabadiliko" na kutuma tukio hili. |
 | `target` | `any` | `nil` | `phx-target` ya `on_discard`. |
 | `loading` | `boolean` | `false` | kitufe kinaonyesha kwamba mfumo unafanya kazi. |
+
+## Marejeo ya API (Go)
+
+### `ui.AppSettings`
+
+`AppSettings(p AppSettingsProps)`
+
+AppSettings renders a settings page with side navigation and a content area.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `ID` | `string` | vitambulisho vya sehemu zake vinatokana nayo. |
+| `Sections` | `[]AppSettingsSection` |  |
+| `Section` | `string` | `id` ya sehemu inayoonyeshwa. |
+| `Title` | `string` | kichwa cha ukurasa. Chaguo-msingi ni "Mipangilio". |
+| `Description` | `string` | mstari chini ya kichwa. |
+| `Loading` | `bool` | vishika-nafasi mahali pa sehemu. |
+| `Actions` | `templ.Component` | vitufe kando ya kichwa. |
+| `Class` | `string` | madarasa ya ziada, yanaunganishwa mwisho. |
+| `Attrs` | `templ.Attributes` | Sifa za ziada za elementi, kama `hx-get`. |
+
+### `ui.SettingsGroup`
+
+`SettingsGroup(p SettingsGroupProps)`
+
+SettingsGroup groups Setting rows under a heading.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `Title` | `string` | kichwa cha kundi. |
+| `Description` | `string` | mstari chini ya kichwa. |
+| `Danger` | `bool` | kwa mambo yasiyoweza kurudishwa. |
+| `Class` | `string` | madarasa ya ziada, yanaunganishwa mwisho. |
+| `Attrs` | `templ.Attributes` | Sifa za ziada za elementi, kama `hx-get`. |
+
+### `ui.Setting`
+
+`Setting(p SettingProps)`
+
+Setting renders one setting row with its label, description, and control.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `Label` | `string` | jina la mpangilio. |
+| `Description` | `string` | mstari kuhusu mpangilio. |
+| `For` | `string` | id ya kidhibiti, ambayo inafanya jina kuwa lebo yake. |
+| `Stacked` | `bool` | kidhibiti chini ya jina pale nafasi ni ndogo, kwa sehemu ya kuandika. |
+| `Class` | `string` | madarasa ya ziada, yanaunganishwa mwisho. |
+
+### `ui.SaveBar`
+
+`SaveBar(p SaveBarProps)`
+
+SaveBar renders a sticky bar at the bottom of the scroll area with Discard and Save buttons.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `Form` | `string` | id ya fomu inayotumwa na "Hifadhi". |
+| `Text` | `string` | chaguo-msingi ni "Una mabadiliko ambayo hayajahifadhiwa." |
+| `OnDiscard` | `moja.JS` | inaonyesha "Acha mabadiliko" na kutuma tukio hili. |
+| `Loading` | `bool` | kitufe kinaonyesha kwamba mfumo unafanya kazi. |
+
+### `ui.AppSettingsSection`
+
+AppSettingsSection is one link in the AppSettings navigation rail.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `ID` | `string` | Id ya elementi. |
+| `Label` | `string` |  |
+| `Icon` | `string` |  |
+| `Href` | `string` | Kinakoelekeza. |
+| `Patch` | `string` |  |
 
 ## Kibodi
 

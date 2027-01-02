@@ -1,0 +1,15 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ filterChipRtl() {
+	<div id="example" dir="rtl" class="flex flex-wrap items-center gap-2 p-6">
+		@ui.FilterChip(ui.FilterChipProps{
+			ID:     "chip-rtl-status",
+			Label:  "Status",
+			Value:  "Paid",
+			Active: true,
+		})
+		@ui.FilterChip(ui.FilterChipProps{ID: "chip-rtl-branch", Label: "Branch"})
+	</div>
+}

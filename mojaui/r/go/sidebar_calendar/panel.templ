@@ -1,0 +1,92 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"context"
+	"net/url"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openSidebarCalendarPanel() Example {
+	return &sidebarCalendarPanel{page: "invoice-1041.pdf"}
+}
+
+type sidebarCalendarPanel struct{ page string }
+
+func (s *sidebarCalendarPanel) params(query url.Values) {
+	if p := query.Get("page"); p != "" {
+		s.page = p
+	} else {
+		s.page = "invoice-1041.pdf"
+	}
+}
+
+templ (s *sidebarCalendarPanel) panel(_ ui.SidebarContext) {
+	{{ files := []string{"invoice-1041.pdf", "price-list.csv", "shop.jpg"} }}
+	@ui.SidebarGroup(ui.PartProps{}) {
+		@ui.SidebarGroupLabel(ui.PartProps{}) {
+			Files
+		}
+		@ui.SidebarMenu(ui.PartProps{}) {
+			for _, name := range files {
+				@ui.SidebarMenuItem(ui.PartProps{}) {
+					@ui.SidebarMenuButton(ui.SidebarMenuButtonProps{
+						Patch:   "?page=" + name,
+						Current: s.page == name,
+						Class:   "max-md:h-10",
+					}) {
+						@ui.Icon(ui.IconProps{Name: "scroll-text"})
+						<span>{ name }</span>
+					}
+				}
+			}
+		}
+	}
+}
+
+templ (s *sidebarCalendarPanel) view() {
+	<div id="example" class="relative h-160 w-full transform-gpu overflow-hidden rounded-xl border">
+		@ui.SidebarCalendar(ui.SidebarCalendarProps{
+			ID:           "example-app",
+			Brand:        "Workspace",
+			BrandNote:    "Main branch",
+			User:         sidebarCalendarUser(ctx),
+			Breadcrumb:   []ui.PagePathItem{{Label: s.page}},
+			NoShortcut:   true,
+			NoCookie:     true,
+			AccountMenu:  sidebarCalendarAccountMenu(),
+			Panel:        s.panel,
+			Class:        "h-full min-h-0 [&>main]:overflow-auto",
+			SidebarClass: "absolute h-full",
+		}) {
+			<p class="text-sm text-muted-foreground">The page goes here.</p>
+			<dl class="max-w-md divide-y text-sm">
+				<div class="flex justify-between gap-4 py-2">
+					<dt class="text-muted-foreground">Open orders</dt>
+					<dd class="font-medium tabular-nums">12</dd>
+				</div>
+				<div class="flex justify-between gap-4 py-2">
+					<dt class="text-muted-foreground">Unread messages</dt>
+					<dd class="font-medium tabular-nums">5</dd>
+				</div>
+			</dl>
+		}
+	</div>
+}
+
+func sidebarCalendarUser(ctx context.Context) *ui.SidebarUser {
+	return &ui.SidebarUser{Name: "Alex Morgan", Email: "alex@example.com"}
+}
+
+templ sidebarCalendarAccountMenu() {
+	@ui.DropdownMenuItem(ui.DropdownMenuItemProps{Patch: "?page=settings"}) {
+		@ui.Icon(ui.IconProps{Name: "settings"})
+		Settings
+	}
+	@ui.DropdownMenuItem(ui.DropdownMenuItemProps{}) {
+		@ui.Icon(ui.IconProps{Name: "log-out"})
+		Sign out
+	}
+}

@@ -1,0 +1,35 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ sidebarFilesEmpty() {
+	<div id="example" class="relative h-160 w-full transform-gpu overflow-hidden rounded-xl border">
+		@ui.SidebarFiles(ui.SidebarFilesProps{
+			ID:           "example-app",
+			Breadcrumb:   []ui.PagePathItem{{Label: "New project"}},
+			NoShortcut:   true,
+			NoCookie:     true,
+			Class:        "h-full min-h-0 [&>main]:overflow-auto",
+			SidebarClass: "absolute h-full",
+		}) {
+			@ui.Empty(ui.EmptyProps{Class: "m-auto"}) {
+				@ui.EmptyHeader(ui.PartProps{}) {
+					@ui.EmptyMedia(ui.EmptyMediaProps{Variant: "icon"}) {
+						@ui.Icon(ui.IconProps{Name: "folder"})
+					}
+					@ui.EmptyTitle(ui.PartProps{}) {
+						No files yet
+					}
+					@ui.EmptyDescription(ui.PartProps{}) {
+						Add the first one, or bring a folder from your computer.
+					}
+				}
+				@ui.EmptyContent(ui.PartProps{}) {
+					@ui.Button(ui.ButtonProps{Size: "sm"}) {
+						Add a file
+					}
+				}
+			}
+		}
+	</div>
+}

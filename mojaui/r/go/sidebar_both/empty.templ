@@ -1,0 +1,149 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"context"
+	"net/url"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openSidebarBothEmpty() Example {
+	return &sidebarBothBasic{day: "2026-10-16", page: "plan", empty: true}
+}
+
+type sidebarBothBasic struct {
+	day   string
+	page  string
+	empty bool
+}
+
+func (s *sidebarBothBasic) params(query url.Values) {
+	if p := query.Get("page"); p != "" {
+		s.page = p
+	} else {
+		s.page = "plan"
+	}
+}
+
+func (s *sidebarBothBasic) handle(e *Event) {
+	if e.Name == "day" {
+		if v := e.get("value"); v != "" {
+			s.day = v
+		}
+	}
+}
+
+templ (s *sidebarBothBasic) view() {
+	{{
+		var events []ui.SidebarBothEvent
+		if !s.empty {
+			events = sidebarBothEvents(ctx, s.day)
+		}
+	}}
+	<div id="example" class="relative h-160 w-full transform-gpu overflow-hidden rounded-xl border">
+		@ui.SidebarBoth(ui.SidebarBothProps{
+			ID:              "example-app",
+			Brand:           "Notes",
+			BrandIcon:       "file",
+			Items:           sidebarBothItems(ctx),
+			Favourites:      sidebarBothFavourites(ctx),
+			Folders:         sidebarBothFolders(ctx),
+			Current:         s.page,
+			Day:             s.day,
+			Events:          events,
+			User:            sidebarBothUser(ctx),
+			OnDay:           moja.Post("day"),
+			NoShortcut:      s.empty,
+			NoCookie:        s.empty,
+			NoPlannerCookie: s.empty,
+			AccountMenu:     sidebarBothAccountMenu(),
+			Class:           "h-full min-h-0 [&>main]:overflow-auto",
+			SidebarClass:    "absolute h-full",
+		}) {
+			<article class="max-w-prose space-y-4 text-sm leading-relaxed">
+				<h1 class="text-xl font-semibold tracking-tight">
+					Plan for October
+				</h1>
+				<p class="text-muted-foreground">
+					Written with the whole team on Monday.
+				</p>
+				<p>
+					The rains are near, so we order umbrellas and boots early this year.
+				</p>
+				<ul class="list-disc space-y-1 ps-5">
+					<li>Count the stock before the 10th.</li>
+					<li>Ask three suppliers for a price.</li>
+					<li>Paint the front of the shop.</li>
+				</ul>
+			</article>
+		}
+	</div>
+}
+
+func sidebarBothUser(ctx context.Context) *ui.SidebarUser {
+	return &ui.SidebarUser{Name: "Alex Morgan", Email: "alex@example.com"}
+}
+
+func sidebarBothEvents(ctx context.Context, day string) []ui.SidebarBothEvent {
+	if day != "2026-10-16" {
+		return nil
+	}
+	return []ui.SidebarBothEvent{
+		{Time: "09:30", Title: "Stock count", Note: "Main store"},
+		{Time: "12:00", Title: "Lunch with a supplier"},
+		{Time: "15:15", Title: "Delivery", Note: "Two boxes of boots"},
+	}
+}
+
+func sidebarBothItems(ctx context.Context) []ui.SidebarNavItem {
+	return []ui.SidebarNavItem{
+		{ID: "today", Label: "Today", Icon: "house", Patch: "?page=today"},
+		{ID: "inbox", Label: "Inbox", Icon: "inbox", Patch: "?page=inbox", Count: "4"},
+		{ID: "assistant", Label: "Assistant", Icon: "sparkles", Patch: "?page=assistant"},
+	}
+}
+
+func sidebarBothFavourites(ctx context.Context) []ui.SidebarNavItem {
+	return []ui.SidebarNavItem{
+		{ID: "plan", Label: "Plan for October", Icon: "file", Patch: "?page=plan"},
+		{ID: "prices", Label: "Price list", Icon: "file", Patch: "?page=prices"},
+		{ID: "contacts", Label: "Suppliers", Icon: "contact", Patch: "?page=contacts"},
+	}
+}
+
+func sidebarBothFolders(ctx context.Context) []ui.SidebarNavItem {
+	return []ui.SidebarNavItem{
+		{
+			ID:    "team",
+			Label: "Team",
+			Icon:  "folder",
+			Children: []ui.SidebarNavItem{
+				{ID: "rota", Label: "Rota", Patch: "?page=rota"},
+				{ID: "meetings", Label: "Meetings", Patch: "?page=meetings"},
+			},
+		},
+		{
+			ID:    "shop",
+			Label: "Main shop",
+			Icon:  "folder",
+			Children: []ui.SidebarNavItem{
+				{ID: "repairs", Label: "Repairs", Patch: "?page=repairs"},
+				{ID: "window", Label: "The window", Patch: "?page=window"},
+			},
+		},
+	}
+}
+
+templ sidebarBothAccountMenu() {
+	@ui.DropdownMenuItem(ui.DropdownMenuItemProps{Patch: "?page=settings"}) {
+		@ui.Icon(ui.IconProps{Name: "settings"})
+		Settings
+	}
+	@ui.DropdownMenuItem(ui.DropdownMenuItemProps{}) {
+		@ui.Icon(ui.IconProps{Name: "log-out"})
+		Sign out
+	}
+}

@@ -28,10 +28,47 @@ defmodule MyAppWeb.ButtonGroupBasic do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ buttonGroupBasic() {
+	<div id="example" class="flex flex-col items-start gap-6 p-6">
+		@ui.ButtonGroup(ui.ButtonGroupProps{Label: "Message actions", Attrs: templ.Attributes{"id": "group-basic"}}) {
+			@ui.Button(ui.ButtonProps{Variant: "outline"}) {
+				Archive
+			}
+			@ui.Button(ui.ButtonProps{Variant: "outline"}) {
+				Report
+			}
+			@ui.Button(ui.ButtonProps{Variant: "outline"}) {
+				Snooze
+			}
+		}
+		@ui.ButtonGroup(ui.ButtonGroupProps{Label: "Message actions", Attrs: templ.Attributes{"id": "group-separator"}}) {
+			@ui.Button(ui.ButtonProps{Variant: "secondary"}) {
+				Copy
+			}
+			@ui.ButtonGroupSeparator(ui.ButtonGroupSeparatorProps{})
+			@ui.Button(ui.ButtonProps{Variant: "secondary"}) {
+				Paste
+			}
+		}
+	</div>
+}
+```
+
 ## Usakinishaji
 
 ```bash
 mix moja_ui.add button_group
+```
+
+Go:
+
+```bash
+go get github.com/algolab-cloud/mojaui/go@main
 ```
 
 ## Matumizi
@@ -96,6 +133,30 @@ defmodule MyAppWeb.ButtonGroupVertical do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ buttonGroupVertical() {
+	<div id="example" class="p-6">
+		@ui.ButtonGroup(ui.ButtonGroupProps{
+			Orientation: "vertical",
+			Label:       "Zoom",
+			Class:       "h-fit",
+			Attrs:       templ.Attributes{"id": "group-vertical"},
+		}) {
+			@ui.Button(ui.ButtonProps{Variant: "outline", Size: "icon", Label: "Zoom in"}) {
+				@ui.Icon(ui.IconProps{Name: "plus"})
+			}
+			@ui.Button(ui.ButtonProps{Variant: "outline", Size: "icon", Label: "Zoom out"}) {
+				@ui.Icon(ui.IconProps{Name: "minus"})
+			}
+		}
+	</div>
+}
+```
+
 ### Ukubwa
 
 Vitufe vinaamua ukubwa wa kundi.
@@ -123,6 +184,36 @@ defmodule MyAppWeb.ButtonGroupSize do
     """
   end
 end
+```
+
+```templ
+package main
+
+import (
+	"fmt"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+templ buttonGroupSize() {
+	<div id="example" class="flex flex-col items-center gap-4 p-6">
+		for _, size := range []string{"sm", "default", "lg"} {
+			@ui.ButtonGroup(ui.ButtonGroupProps{Label: fmt.Sprintf("Zoom, %v", size)}) {
+				@ui.Button(ui.ButtonProps{Variant: "outline", Size: size}) {
+					@ui.Icon(ui.IconProps{Name: "minus"})
+					<span class="sr-only">Zoom out</span>
+				}
+				@ui.Button(ui.ButtonProps{Variant: "outline", Size: size}) {
+					100%
+				}
+				@ui.Button(ui.ButtonProps{Variant: "outline", Size: size}) {
+					@ui.Icon(ui.IconProps{Name: "plus"})
+					<span class="sr-only">Zoom in</span>
+				}
+			}
+		}
+	</div>
+}
 ```
 
 ### Ndani ya nyingine
@@ -171,6 +262,43 @@ defmodule MyAppWeb.ButtonGroupNested do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ buttonGroupNested() {
+	<div id="example" class="p-6">
+		@ui.ButtonGroup(ui.ButtonGroupProps{Label: "Toolbar", Attrs: templ.Attributes{"id": "group-nested"}}) {
+			@ui.ButtonGroup(ui.ButtonGroupProps{}) {
+				@ui.Button(ui.ButtonProps{Variant: "outline", Size: "icon", Label: "Add"}) {
+					@ui.Icon(ui.IconProps{Name: "plus"})
+				}
+			}
+			@ui.ButtonGroup(ui.ButtonGroupProps{}) {
+				@ui.Input(ui.InputProps{
+					Attrs: templ.Attributes{
+						"placeholder": "Search…",
+						"aria-label":  "Search",
+					},
+				})
+				@ui.Button(ui.ButtonProps{Variant: "outline", Size: "icon", Label: "Search"}) {
+					@ui.Icon(ui.IconProps{Name: "search"})
+				}
+			}
+			@ui.ButtonGroup(ui.ButtonGroupProps{}) {
+				@ui.Button(ui.ButtonProps{Variant: "outline", Size: "icon", Label: "Previous"}) {
+					@ui.Icon(ui.IconProps{Name: "arrow-left"})
+				}
+				@ui.Button(ui.ButtonProps{Variant: "outline", Size: "icon", Label: "Next"}) {
+					@ui.Icon(ui.IconProps{Name: "arrow-right"})
+				}
+			}
+		}
+	</div>
+}
+```
+
 ### Kitenganishi
 
 button_group_separator hugawanya vitufe visivyo na mpaka wao.
@@ -194,6 +322,26 @@ defmodule MyAppWeb.ButtonGroupSeparator do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ buttonGroupSeparator() {
+	<div id="example" class="flex justify-center p-6">
+		@ui.ButtonGroup(ui.ButtonGroupProps{Label: "Clipboard"}) {
+			@ui.Button(ui.ButtonProps{Variant: "secondary", Size: "sm"}) {
+				Copy
+			}
+			@ui.ButtonGroupSeparator(ui.ButtonGroupSeparatorProps{})
+			@ui.Button(ui.ButtonProps{Variant: "secondary", Size: "sm"}) {
+				Paste
+			}
+		}
+	</div>
+}
 ```
 
 ### Kitufe kilichogawanyika
@@ -220,6 +368,26 @@ defmodule MyAppWeb.ButtonGroupSplit do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ buttonGroupSplit() {
+	<div id="example" class="flex justify-center p-6">
+		@ui.ButtonGroup(ui.ButtonGroupProps{Label: "Save"}) {
+			@ui.Button(ui.ButtonProps{Variant: "secondary"}) {
+				Save
+			}
+			@ui.ButtonGroupSeparator(ui.ButtonGroupSeparatorProps{})
+			@ui.Button(ui.ButtonProps{Variant: "secondary", Size: "icon", Label: "More ways to save"}) {
+				@ui.Icon(ui.IconProps{Name: "plus"})
+			}
+		}
+	</div>
+}
 ```
 
 ### Na sehemu ya kuandika na maandishi
@@ -262,6 +430,50 @@ defmodule MyAppWeb.ButtonGroupWithInput do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ buttonGroupWithInput() {
+	<div id="example" class="flex flex-col items-start gap-6 p-6">
+		@ui.ButtonGroup(ui.ButtonGroupProps{
+			Label: "Search",
+			Class: "w-full max-w-sm",
+			Attrs: templ.Attributes{"id": "group-search"},
+		}) {
+			@ui.Input(ui.InputProps{
+				Attrs: templ.Attributes{
+					"placeholder": "Search…",
+					"aria-label":  "Search",
+				},
+			})
+			@ui.Button(ui.ButtonProps{Variant: "outline", Size: "icon", Label: "Search"}) {
+				@ui.Icon(ui.IconProps{Name: "search"})
+			}
+		}
+		@ui.ButtonGroup(ui.ButtonGroupProps{
+			Label: "Web address",
+			Class: "w-full max-w-sm",
+			Attrs: templ.Attributes{"id": "group-address"},
+		}) {
+			@ui.ButtonGroupText(ui.PartProps{}) {
+				https://
+			}
+			@ui.Input(ui.InputProps{
+				Attrs: templ.Attributes{
+					"placeholder": "mysite",
+					"aria-label":  "Site name",
+				},
+			})
+			@ui.ButtonGroupText(ui.PartProps{}) {
+				.com
+			}
+		}
+	</div>
+}
+```
+
 ### Na kikundi cha sehemu
 
 Sehemu yenye ikoni ndani, iliyounganishwa na vitufe.
@@ -292,6 +504,33 @@ defmodule MyAppWeb.ButtonGroupInputGroup do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ buttonGroupInputGroup() {
+	<div id="example" class="w-full max-w-sm p-6">
+		@ui.ButtonGroup(ui.ButtonGroupProps{Class: "w-full", Label: "Search contacts"}) {
+			@ui.InputGroup(ui.InputGroupProps{}) {
+				@ui.InputGroupAddon(ui.InputGroupAddonProps{}) {
+					@ui.Icon(ui.IconProps{Name: "search"})
+				}
+				@ui.InputGroupInput(ui.InputGroupInputProps{
+					Attrs: templ.Attributes{
+						"aria-label":  "Search contacts",
+						"placeholder": "Name or number",
+					},
+				})
+			}
+			@ui.Button(ui.ButtonProps{Variant: "outline"}) {
+				Search
+			}
+		}
+	</div>
+}
 ```
 
 ### Na menyu ya kushuka
@@ -334,6 +573,41 @@ defmodule MyAppWeb.ButtonGroupWithDropdown do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ buttonGroupWithDropdown() {
+	<div id="example" class="p-6">
+		@ui.ButtonGroup(ui.ButtonGroupProps{Label: "Follow", Attrs: templ.Attributes{"id": "group-dropdown"}}) {
+			@ui.Button(ui.ButtonProps{Variant: "outline"}) {
+				Follow
+			}
+			@ui.DropdownMenu(ui.DropdownMenuProps{ID: "group-dropdown-menu"}) {
+				@ui.DropdownMenuTrigger(ui.DropdownMenuTriggerProps{}) {
+					@ui.Button(ui.ButtonProps{Variant: "outline", Size: "icon", Label: "More options"}) {
+						@ui.Icon(ui.IconProps{Name: "chevron-down"})
+					}
+				}
+				@ui.DropdownMenuContent(ui.DropdownMenuContentProps{Class: "w-52"}) {
+					@ui.DropdownMenuItem(ui.DropdownMenuItemProps{}) {
+						Mute conversation
+					}
+					@ui.DropdownMenuItem(ui.DropdownMenuItemProps{}) {
+						Mark as read
+					}
+					@ui.DropdownMenuSeparator(ui.PartProps{})
+					@ui.DropdownMenuItem(ui.DropdownMenuItemProps{Variant: "destructive"}) {
+						Block user
+					}
+				}
+			}
+		}
+	</div>
+}
+```
+
 ### Na orodha
 
 Kichagua sarafu kilichounganishwa na kiasi.
@@ -366,6 +640,39 @@ defmodule MyAppWeb.ButtonGroupSelect do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ buttonGroupSelect() {
+	<div id="example" class="w-full max-w-sm p-6">
+		@ui.ButtonGroup(ui.ButtonGroupProps{Class: "w-full", Label: "Amount to send"}) {
+			@ui.ButtonGroupText(ui.PartProps{}) {
+				<label for="group-amount">Amount</label>
+			}
+			@ui.Input(ui.InputProps{
+				Control: ui.Control{ID: "group-amount", Name: "amount"},
+				Attrs: templ.Attributes{
+					"inputmode":   "numeric",
+					"placeholder": "45,000",
+				},
+			})
+			@ui.Select(ui.SelectProps{
+				Control: ui.Control{ID: "group-currency", Name: "currency", Value: "TZS"},
+				Label:   "Currency",
+				Options: []ui.SelectOption{
+					{Label: "TZS", Value: "TZS"},
+					{Label: "KES", Value: "KES"},
+					{Label: "UGX", Value: "UGX"},
+					{Label: "USD", Value: "USD"},
+				},
+			})
+		}
+	</div>
+}
 ```
 
 ### Na dirisha dogo
@@ -406,6 +713,36 @@ defmodule MyAppWeb.ButtonGroupPopover do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ buttonGroupPopover() {
+	<div id="example" class="flex justify-center p-6">
+		@ui.ButtonGroup(ui.ButtonGroupProps{Label: "Call actions"}) {
+			@ui.Button(ui.ButtonProps{Variant: "outline"}) {
+				@ui.Icon(ui.IconProps{Name: "phone"})
+				Call
+			}
+			@ui.Popover(ui.PopoverProps{ID: "group-popover"}) {
+				@ui.PopoverTrigger(ui.PopoverTriggerProps{
+					For:     "group-popover",
+					Variant: "outline",
+					Size:    "icon",
+					Label:   "Call options",
+				}) {
+					@ui.Icon(ui.IconProps{Name: "chevron-down"})
+				}
+				@ui.PopoverContent(ui.PopoverContentProps{For: "group-popover", Align: "end", Class: "w-64 text-sm"}) {
+					Calls go out from your company number.
+				}
+			}
+		}
+	</div>
+}
+```
+
 ### Kulia kwenda kushoto
 
 Ncha za mviringo zinafuata mwelekeo.
@@ -429,6 +766,28 @@ defmodule MyAppWeb.ButtonGroupRtl do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ buttonGroupRTL() {
+	<div id="example" dir="rtl" class="flex justify-center p-6">
+		@ui.ButtonGroup(ui.ButtonGroupProps{Label: "Message actions"}) {
+			@ui.Button(ui.ButtonProps{Variant: "outline"}) {
+				Reply
+			}
+			@ui.Button(ui.ButtonProps{Variant: "outline"}) {
+				Forward
+			}
+			@ui.Button(ui.ButtonProps{Variant: "outline"}) {
+				Delete
+			}
+		}
+	</div>
+}
 ```
 
 ## Kuhusu
@@ -483,6 +842,50 @@ Maandishi ya HTML tu, hakuna JavaScript. Kikundi ni `role="group"` kinachoungani
 | `orientation` | `"horizontal" \| "vertical"` | `"vertical"` | mwelekeo wa mstari. Mstari wima uko kati ya vitufe vya kikundi cha mlalo. |
 | `class` | `any` | `nil` | madarasa ya ziada, yanaunganishwa mwisho. |
 | `rest` | `global` | `—` | sifa nyingine. |
+
+## Marejeo ya API (Go)
+
+### `ui.ButtonGroup`
+
+`ButtonGroup(p ButtonGroupProps)`
+
+ButtonGroup renders a role="group" that merges borders and corners of its children.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `Orientation` | `string` | `horizontal` (kawaida) au `vertical`. |
+| `Label` | `string` | jina la kikundi kwa teknolojia saidizi (`aria-label`). Inapendekezwa. |
+| `Class` | `string` | madarasa ya ziada, yanaunganishwa mwisho. |
+| `Attrs` | `templ.Attributes` | Sifa za ziada za elementi, kama `hx-get`. |
+
+### `ui.ButtonGroupText`
+
+`ButtonGroupText(p PartProps)`
+
+ButtonGroupText is a bordered label inside a ButtonGroup.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `Class` | `string` | madarasa ya ziada, yanaunganishwa mwisho. |
+| `Attrs` | `templ.Attributes` | Sifa za ziada za elementi, kama `hx-get`. |
+
+### `ui.ButtonGroupSeparator`
+
+`ButtonGroupSeparator(p ButtonGroupSeparatorProps)`
+
+ButtonGroupSeparator draws a visible divider between borderless buttons.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `Orientation` | `string` | mwelekeo wa mstari. Mstari wima uko kati ya vitufe vya kikundi cha mlalo. |
+| `Class` | `string` | madarasa ya ziada, yanaunganishwa mwisho. |
+| `Attrs` | `templ.Attributes` | Sifa za ziada za elementi, kama `hx-get`. |
+
+### `ui.ButtonGroupClasses`
+
+`ButtonGroupClasses(orientation string) (string, error)`
+
+ButtonGroupClasses returns the classes of a ButtonGroup for the given orientation.
 
 ## Kibodi
 

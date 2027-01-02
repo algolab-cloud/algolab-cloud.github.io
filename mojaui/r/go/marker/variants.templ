@@ -1,0 +1,23 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ markerVariants() {
+	<div id="example" class="flex w-full max-w-md flex-col gap-4">
+		@ui.Marker(ui.MarkerProps{}) {
+			@ui.MarkerContent(ui.MarkerContentProps{}) {
+				A quiet note
+			}
+		}
+		@ui.Marker(ui.MarkerProps{Variant: "separator"}) {
+			@ui.MarkerContent(ui.MarkerContentProps{}) {
+				A separator
+			}
+		}
+		@ui.Marker(ui.MarkerProps{Variant: "border"}) {
+			@ui.MarkerContent(ui.MarkerContentProps{}) {
+				A row with a line under it
+			}
+		}
+	</div>
+}

@@ -1,0 +1,37 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ contextMenuSubmenu() {
+	<div id="example" class="w-full max-w-xs p-6">
+		@ui.ContextMenu(ui.ContextMenuProps{ID: "context-submenu"}) {
+			@ui.ContextMenuTrigger(ui.ContextMenuTriggerProps{
+				Class: "flex h-36 w-full items-center justify-center rounded-md border border-dashed text-sm",
+				Attrs: templ.Attributes{"id": "context-submenu-area"},
+			}) {
+				Right click here
+			}
+			@ui.ContextMenuContent(ui.ContextMenuContentProps{Class: "w-52"}) {
+				@ui.ContextMenuItem(ui.ContextMenuItemProps{}) {
+					Open
+				}
+				@ui.ContextMenuSub(ui.PartProps{}) {
+					@ui.ContextMenuSubTrigger(ui.ContextMenuSubTriggerProps{}) {
+						Move to
+					}
+					@ui.ContextMenuSubContent(ui.ContextMenuSubContentProps{Class: "w-44"}) {
+						@ui.ContextMenuItem(ui.ContextMenuItemProps{}) {
+							Inbox
+						}
+						@ui.ContextMenuItem(ui.ContextMenuItemProps{}) {
+							Archive
+						}
+					}
+				}
+				@ui.ContextMenuItem(ui.ContextMenuItemProps{}) {
+					Rename
+				}
+			}
+		}
+	</div>
+}

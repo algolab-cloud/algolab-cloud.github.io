@@ -1,0 +1,43 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openImageCropperAvatar() Example {
+	return &imageCropperAvatar{
+		photo: moja.NewUpload(moja.UploadOptions{
+			Name:       "photo",
+			Accept:     []string{".jpg", ".jpeg", ".png"},
+			MaxEntries: 1,
+			Auto:       true,
+		}),
+	}
+}
+
+type imageCropperAvatar struct {
+	photo *moja.Upload
+}
+
+func (a *imageCropperAvatar) uploads() []*moja.Upload { return []*moja.Upload{a.photo} }
+
+func (a *imageCropperAvatar) handle(e *Event) {}
+
+func (a *imageCropperAvatar) view() templ.Component { return imageCropperAvatarView(a) }
+
+templ imageCropperAvatarView(a *imageCropperAvatar) {
+	<form id="example" { moja.On("change", moja.Post("change"))... } class="w-full max-w-lg">
+		@ui.ImageCropper(ui.ImageCropperProps{
+			Control: ui.Control{ID: "example-photo"},
+			Label:   "Your photo",
+			Upload:  a.photo,
+			Src:     "/images/photo.webp",
+			Aspect:  "1:1",
+			Shape:   "circle",
+			Width:   512,
+		})
+	</form>
+}

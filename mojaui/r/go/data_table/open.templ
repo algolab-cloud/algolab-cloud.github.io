@@ -1,0 +1,86 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"fmt"
+	"net/url"
+	"slices"
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openDataTableOpen() Example {
+	return &dataTableOpen{contacts: dataTableOpenContacts()}
+}
+
+func dataTableOpenContacts() []dataTableContact {
+	return []dataTableContact{
+		{id: 1, name: "Amina", phone: "0712 000 001", calls: 12},
+		{id: 2, name: "Baraka", phone: "0712 000 002", calls: 7},
+		{id: 3, name: "Chausiku", phone: "0712 000 003", calls: 3},
+	}
+}
+
+type dataTableOpen struct {
+	contacts []dataTableContact
+	query    url.Values
+	opened   *dataTableContact
+}
+
+func (o *dataTableOpen) params(query url.Values) {
+	o.query = query
+	o.opened = nil
+	if id := query.Get("open"); id != "" {
+		for i := range o.contacts {
+			if strconv.Itoa(o.contacts[i].id) == id {
+				o.opened = &o.contacts[i]
+				break
+			}
+		}
+	}
+}
+
+templ (o *dataTableOpen) view() {
+	{{
+		rowLink := func(c dataTableContact) string {
+			q := url.Values{}
+			for k, vals := range o.query {
+				q[k] = slices.Clone(vals)
+			}
+			q.Set("open", strconv.Itoa(c.id))
+			return "?" + q.Encode()
+		}
+	}}
+	<div id="example" class="flex w-full flex-col gap-4 p-6">
+		@ui.DataTable(ui.DataTableProps[dataTableContact]{
+			ID:      "people",
+			Label:   "Contacts",
+			Rows:    o.contacts,
+			RowKey:  func(c dataTableContact) string { return strconv.Itoa(c.id) },
+			RowLink: rowLink,
+			Columns: []ui.DataTableCol[dataTableContact]{
+				{Label: "Name", Class: "font-medium", Cell: func(c dataTableContact) templ.Component { return dataTableText(c.name) }},
+				{Label: "Phone number", Cell: func(c dataTableContact) templ.Component { return dataTableText(c.phone) }},
+				{Label: "Calls", Align: "end", Cell: func(c dataTableContact) templ.Component { return dataTableText(strconv.Itoa(c.calls)) }},
+			},
+		})
+		if o.opened != nil {
+			<p id="opened-person" role="status" class="text-sm text-muted-foreground">
+				{ fmt.Sprintf("Opened %v", o.opened.name) }
+			</p>
+		}
+	</div>
+}
+
+templ dataTableText(s string) {
+	{ s }
+}
+
+type dataTableContact struct {
+	id    int
+	name  string
+	phone string
+	calls int
+}

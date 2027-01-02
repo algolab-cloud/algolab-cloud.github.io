@@ -1,0 +1,98 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"context"
+	"fmt"
+	"net/url"
+	"unicode/utf8"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openSignUpMutedProviders() Example { return &signUpMutedProviders{} }
+
+type signUpMutedProviders struct {
+	email     string
+	password  string
+	form      url.Values
+	submitted bool
+	done      bool
+}
+
+func (s *signUpMutedProviders) passwordErrors(ctx context.Context) []string {
+	if !s.submitted && !moja.Used(s.form, "joining[password]") {
+		return nil
+	}
+	if utf8.RuneCountInString(s.password) < 12 {
+		return []string{fmt.Sprintf("should be at least %v character(s)", 12)}
+	}
+	return nil
+}
+
+func (s *signUpMutedProviders) handle(e *Event) {
+	s.form = e.Form
+	s.email = e.get("joining[email]")
+	s.password = e.get("joining[password]")
+	if e.Name == "create" {
+		s.submitted = true
+		s.done = utf8.RuneCountInString(s.password) >= 12
+	} else {
+		s.done = false
+	}
+}
+
+templ (s *signUpMutedProviders) view() {
+	<div id="example" class="w-full">
+		@ui.SignUpMuted(ui.SignUpMutedProps{
+			ID:             "example-block",
+			Class:          "min-h-160 rounded-xl",
+			FormName:       "joining",
+			Email:          ui.SignInSimpleField{Value: s.email},
+			Password:       ui.SignInSimpleField{Value: s.password, Errors: s.passwordErrors(ctx)},
+			OnChange:       moja.Post("check"),
+			OnSubmit:       moja.Post("create"),
+			PasswordHint:   "At least 12 characters.",
+			HideName:       true,
+			ProvidersFirst: true,
+			Logo:           signUpMutedLogo(),
+			Providers:      signUpMutedProviderButtons(),
+			Footer:         signUpMutedFooter(s.done),
+		})
+	</div>
+}
+
+templ signUpMutedLogo() {
+	<span class="flex size-7 items-center justify-center rounded-md bg-primary text-primary-foreground">
+		@ui.Icon(ui.IconProps{Name: "shopping-cart"})
+	</span>
+	Your app
+}
+
+templ signUpMutedProviderButtons() {
+	@ui.Button(ui.ButtonProps{Variant: "outline", Class: "max-sm:h-10"}) {
+		@ui.Icon(ui.IconProps{Name: "phone"})
+		Continue with your phone
+	}
+	@ui.Button(ui.ButtonProps{Variant: "outline", Class: "max-sm:h-10"}) {
+		@ui.Icon(ui.IconProps{Name: "mail"})
+		Continue with your email
+	}
+}
+
+templ signUpMutedFooter(done bool) {
+	if done {
+		<span id="example-done" role="status" class="font-medium text-foreground">
+			That is where the host makes the account.
+		</span>
+	} else {
+		<span>
+			Already have an account?
+			<a href="#sign-in" class="rounded-md font-medium text-link underline-offset-4 hover:underline">
+				Sign in
+			</a>
+		</span>
+	}
+}

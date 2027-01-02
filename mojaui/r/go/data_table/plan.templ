@@ -1,0 +1,116 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"fmt"
+	"net/url"
+	"time"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openDataTablePlan() Example {
+	return &dataTablePlan{
+		table: moja.NewTableQuery(moja.TableQueryOptions{OpenBranches: []string{"build", "walls"}}),
+	}
+}
+
+type dataTablePlan struct {
+	table moja.TableQuery
+	moved *int
+}
+
+func (p *dataTablePlan) handle(e *Event) {
+	switch e.Name {
+	case "branch":
+		p.table = p.table.ToggleBranch(e.Form)
+	case "select":
+		p.table = p.table.Select(e.Form)
+	case "move":
+		count := len(p.table.Selected())
+		p.moved = &count
+		p.table = p.table.Select(url.Values{"none": {""}})
+	}
+}
+
+templ (p *dataTablePlan) view() {
+	{{
+		d := func(m time.Month, day int) time.Time { return time.Date(2026, m, day, 0, 0, 0, 0, time.UTC) }
+		tasks := []dataTablePlanTask{
+			{
+				id: "prepare", name: "Prepare", who: "Amina", from: d(2, 2), to: d(2, 13), done: 100,
+				tasks: []dataTablePlanTask{
+					{id: "measure", name: "Measure the plot", who: "Amina", from: d(2, 2), to: d(2, 4), done: 100},
+					{id: "permit", name: "Get the permit", who: "Baraka", from: d(2, 5), to: d(2, 13), done: 100},
+				},
+			},
+			{
+				id: "build", name: "Build", who: "Baraka", from: d(2, 16), to: d(4, 24), done: 45,
+				tasks: []dataTablePlanTask{
+					{id: "base", name: "Lay the base", who: "Juma", from: d(2, 16), to: d(2, 27), done: 100},
+					{
+						id: "walls", name: "Walls", who: "Juma", from: d(3, 2), to: d(3, 27), done: 50,
+						tasks: []dataTablePlanTask{
+							{id: "bricks", name: "Order bricks", who: "Neema", from: d(3, 2), to: d(3, 4), done: 100},
+							{id: "lay", name: "Lay bricks", who: "Juma", from: d(3, 5), to: d(3, 27), done: 25},
+						},
+					},
+					{id: "roof", name: "Roof", who: "Baraka", from: d(3, 30), to: d(4, 24), done: 0},
+				},
+			},
+			{id: "open", name: "Open the shop", who: "Neema", from: d(5, 4), to: d(5, 4), done: 0},
+		}
+		q := p.table
+	}}
+	<div id="example" class="flex w-full flex-col gap-4 p-6">
+		@ui.DataTable(ui.DataTableProps[dataTablePlanTask]{
+			ID:       "plan",
+			Label:    "Plan",
+			Rows:     tasks,
+			Query:    &q,
+			RowKey:   func(t dataTablePlanTask) string { return t.id },
+			Children: func(t dataTablePlanTask) []dataTablePlanTask { return t.tasks },
+			OnBranch: moja.Post("branch"),
+			OnSelect: moja.Post("select"),
+			Columns: []ui.DataTableCol[dataTablePlanTask]{
+				{Label: "Task", Cell: func(t dataTablePlanTask) templ.Component { return dataTableText(t.name) }},
+				{Label: "Who", Cell: func(t dataTablePlanTask) templ.Component { return dataTableText(t.who) }},
+				{Label: "Start", Cell: func(t dataTablePlanTask) templ.Component { return dataTableText(t.from.Format("02/01")) }},
+				{Label: "End", Cell: func(t dataTablePlanTask) templ.Component { return dataTableText(t.to.Format("02/01")) }},
+				{Label: "Done", Cell: func(t dataTablePlanTask) templ.Component { return ui.CellRing(ui.CellRingProps{Value: t.done}) }},
+			},
+			Bulk: func([]string) templ.Component { return dataTablePlanBulk() },
+		})
+		<p id="plan-moved" role="status" class="text-sm text-muted-foreground">
+			if p.moved != nil {
+				{ fmt.Sprintf("Tasks moved: %v", *p.moved) }
+			}
+		</p>
+	</div>
+}
+
+templ dataTableText(s string) {
+	{ s }
+}
+
+type dataTablePlanTask struct {
+	id    string
+	name  string
+	who   string
+	from  time.Time
+	to    time.Time
+	done  int
+	tasks []dataTablePlanTask
+}
+
+templ dataTablePlanBulk() {
+	@ui.Button(ui.ButtonProps{
+		Size:    "sm",
+		Variant: "outline",
+		Attrs:   moja.OnClick(moja.Post("move").Then(moja.Focus("#plan-select-all"))),
+	}) {
+		One week later
+	}
+}

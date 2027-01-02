@@ -1,0 +1,38 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ alertDialogMedia() {
+	<div id="example" class="p-6">
+		@ui.AlertDialog(ui.AlertDialogProps{ID: "alert-media"}) {
+			@ui.AlertDialogTrigger(ui.AlertDialogTriggerProps{For: "alert-media", Variant: "outline"}) {
+				Share file
+			}
+			@ui.AlertDialogContent(ui.AlertDialogContentProps{For: "alert-media"}) {
+				@ui.AlertDialogHeader(ui.PartProps{}) {
+					<div class="mb-2 flex size-12 items-center justify-center justify-self-center rounded-lg bg-muted sm:justify-self-start">
+						@ui.Icon(ui.IconProps{Name: "file-text", Class: "size-6"})
+					</div>
+					@ui.AlertDialogTitle(ui.AlertDialogPartProps{For: "alert-media"}) {
+						Share this file?
+					}
+					@ui.AlertDialogDescription(ui.AlertDialogPartProps{For: "alert-media"}) {
+						Everyone in the team will be able to read it.
+					}
+				}
+				@ui.AlertDialogFooter(ui.PartProps{}) {
+					@ui.AlertDialogCancel(ui.AlertDialogPartProps{For: "alert-media"}) {
+						@ui.Button(ui.ButtonProps{Variant: "outline"}) {
+							Cancel
+						}
+					}
+					@ui.AlertDialogAction(ui.AlertDialogPartProps{For: "alert-media"}) {
+						@ui.Button(ui.ButtonProps{}) {
+							Share
+						}
+					}
+				}
+			}
+		}
+	</div>
+}

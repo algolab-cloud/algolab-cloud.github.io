@@ -40,10 +40,36 @@ defmodule MyAppWeb.RadioGroupDescription do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ radioGroupDescription() {
+	<div id="example" class="w-full max-w-sm">
+		@ui.RadioGroup(ui.RadioGroupProps{
+			Control: ui.Control{ID: "example-delivery", Name: "delivery", Value: "standard"},
+			Attrs:   templ.Attributes{"aria-label": "Delivery"},
+			Items: []ui.RadioGroupOption{
+				{Value: "standard", Label: "Standard", Description: "Two to three days."},
+				{Value: "same_day", Label: "Same day", Description: "Order before 11:00."},
+				{Value: "pickup", Label: "Collect from the shop", Description: "Ready in one hour."},
+			},
+		})
+	</div>
+}
+```
+
 ## Usakinishaji
 
 ```bash
 mix moja_ui.add radio_group
+```
+
+Go:
+
+```bash
+go get github.com/algolab-cloud/mojaui/go@main
 ```
 
 ## Matumizi
@@ -98,6 +124,26 @@ defmodule MyAppWeb.RadioGroupBasic do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ radioGroupBasic() {
+	<div id="example" class="w-full max-w-sm">
+		@ui.RadioGroup(ui.RadioGroupProps{
+			Control: ui.Control{ID: "example-density", Name: "density", Value: "comfortable"},
+			Attrs:   templ.Attributes{"aria-label": "Density"},
+			Items: []ui.RadioGroupOption{
+				{Value: "default", Label: "Default"},
+				{Value: "comfortable", Label: "Comfortable"},
+				{Value: "compact", Label: "Compact"},
+			},
+		})
+	</div>
+}
+```
+
 ### Mlalo
 
 Vipengee bega kwa bega.
@@ -127,6 +173,27 @@ defmodule MyAppWeb.RadioGroupHorizontal do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ radioGroupHorizontal() {
+	<div id="example" class="w-full max-w-md">
+		@ui.RadioGroup(ui.RadioGroupProps{
+			Control:     ui.Control{ID: "example-size", Name: "size", Value: "m"},
+			Orientation: "horizontal",
+			Attrs:       templ.Attributes{"aria-label": "Size"},
+			Items: []ui.RadioGroupOption{
+				{Value: "s", Label: "Small"},
+				{Value: "m", Label: "Medium"},
+				{Value: "l", Label: "Large"},
+			},
+		})
+	</div>
+}
 ```
 
 ### Kadi za kuchagua
@@ -177,6 +244,40 @@ defmodule MyAppWeb.RadioGroupChoiceCard do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ radioGroupChoiceCard() {
+	{{
+		plans := []struct{ value, name, note string }{
+			{"basic", "Basic", "One person answers calls."},
+			{"team", "Team", "Up to ten people."},
+		}
+	}}
+	<div id="example" class="grid w-full max-w-sm gap-3" role="radiogroup" aria-label="Plan">
+		for _, plan := range plans {
+			@ui.Label(ui.LabelProps{
+				For:   "example-" + plan.value,
+				Class: "flex items-start gap-3 rounded-lg border p-4 has-[:checked]:border-primary has-[:checked]:bg-muted/50",
+			}) {
+				<span class="grid flex-1 gap-1">
+					<span class="text-sm font-medium">{ plan.name }</span>
+					<span class="text-sm font-normal text-muted-foreground">{ plan.note }</span>
+				</span>
+				@ui.RadioGroupItem(ui.RadioGroupItemProps{
+					ID:      "example-" + plan.value,
+					Name:    "plan",
+					Value:   plan.value,
+					Checked: plan.value == "basic",
+				})
+			}
+		}
+	</div>
+}
+```
+
 ### Kundi la sehemu
 
 Fieldset inalipa kundi jina kwa kila mtu, na legend inayoonekana.
@@ -203,6 +304,28 @@ defmodule MyAppWeb.RadioGroupFieldset do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ radioGroupFieldset() {
+	<fieldset id="example" class="grid w-full max-w-sm gap-3">
+		<legend class="mb-1 text-sm font-medium">
+			How do you want your receipt?
+		</legend>
+		@ui.RadioGroup(ui.RadioGroupProps{
+			Control: ui.Control{ID: "example-receipt", Name: "receipt", Value: "sms"},
+			Items: []ui.RadioGroupOption{
+				{Value: "sms", Label: "Text message"},
+				{Value: "email", Label: "Email"},
+				{Value: "none", Label: "No receipt"},
+			},
+		})
+	</fieldset>
+}
 ```
 
 ### Imezimwa
@@ -246,6 +369,34 @@ defmodule MyAppWeb.RadioGroupDisabled do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ radioGroupDisabled() {
+	<div id="example" class="grid w-full max-w-sm gap-8">
+		@ui.RadioGroup(ui.RadioGroupProps{
+			Control: ui.Control{ID: "example-one", Name: "one", Value: "pro"},
+			Attrs:   templ.Attributes{"aria-label": "Plan"},
+			Items: []ui.RadioGroupOption{
+				{Value: "free", Label: "Free"},
+				{Value: "pro", Label: "Pro"},
+				{Value: "team", Label: "Team, not available yet", Disabled: true},
+			},
+		})
+		@ui.RadioGroup(ui.RadioGroupProps{
+			Control: ui.Control{ID: "example-all", Name: "all", Value: "free", Disabled: true},
+			Attrs:   templ.Attributes{"aria-label": "Locked plan"},
+			Items: []ui.RadioGroupOption{
+				{Value: "free", Label: "Free"},
+				{Value: "pro", Label: "Pro"},
+			},
+		})
+	</div>
+}
+```
+
 ### Si sahihi
 
 Kosa limeunganishwa na kundi na linasomwa.
@@ -280,6 +431,33 @@ defmodule MyAppWeb.RadioGroupInvalid do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ radioGroupInvalid() {
+	{{
+		pay := ui.FieldProps{
+			ID: "example-pay", Label: "Payment",
+			Errors: []string{"Choose how to pay."},
+		}
+	}}
+	<div id="example" class="w-full max-w-sm">
+		@ui.Field(pay) {
+			@ui.RadioGroup(ui.RadioGroupProps{
+				Control: pay.Control(),
+				Attrs:   templ.Attributes{"aria-labelledby": pay.ID + "-label"},
+				Items: []ui.RadioGroupOption{
+					{Value: "cash", Label: "Cash on delivery"},
+					{Value: "mobile", Label: "Mobile money"},
+				},
+			})
+		}
+	</div>
+}
 ```
 
 ### Ndani ya uga
@@ -324,6 +502,50 @@ defmodule MyAppWeb.RadioGroupWithField do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ radioGroupWithField() {
+	{{
+		size := ui.FieldProps{
+			ID: "example-size", Value: "m",
+			Label: "Size", Description: "You can change it later.",
+		}
+	}}
+	{{
+		plan := ui.FieldProps{
+			ID: "example-plan", Label: "Plan",
+			Errors: []string{"Choose a plan to continue."},
+		}
+	}}
+	<div id="example" class="grid w-full max-w-sm gap-8">
+		@ui.Field(size) {
+			@ui.RadioGroup(ui.RadioGroupProps{
+				Control: size.Control(),
+				Attrs:   templ.Attributes{"aria-labelledby": size.ID + "-label"},
+				Items: []ui.RadioGroupOption{
+					{Value: "s", Label: "Small"},
+					{Value: "m", Label: "Medium"},
+					{Value: "l", Label: "Large"},
+				},
+			})
+		}
+		@ui.Field(plan) {
+			@ui.RadioGroup(ui.RadioGroupProps{
+				Control: plan.Control(),
+				Attrs:   templ.Attributes{"aria-labelledby": plan.ID + "-label"},
+				Items: []ui.RadioGroupOption{
+					{Value: "free", Label: "Free"},
+					{Value: "pro", Label: "Pro"},
+				},
+			})
+		}
+	</div>
+}
+```
+
 ### Kadi
 
 Kila kipengele ni kadi inayoweza kubonyezwa popote, yenye aikoni na mstari wa msaada.
@@ -365,6 +587,27 @@ defmodule MyAppWeb.RadioGroupCards do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ radioGroupCards() {
+	<div id="example" class="w-full max-w-md">
+		@ui.RadioGroup(ui.RadioGroupProps{
+			Control:     ui.Control{ID: "example-send", Name: "send", Value: "phone"},
+			Variant:     "card",
+			Orientation: "horizontal",
+			Attrs:       templ.Attributes{"aria-label": "Send the receipt by"},
+			Items: []ui.RadioGroupOption{
+				{Value: "phone", Icon: "phone", Label: "Phone", Description: "Arrives at once."},
+				{Value: "email", Icon: "mail", Label: "Email", Description: "With the receipt attached."},
+			},
+		})
+	</div>
+}
+```
+
 ### Kulia kwenda kushoto
 
 Duara zinahamia kulia na vitufe vya mishale vinafuata.
@@ -387,6 +630,25 @@ defmodule MyAppWeb.RadioGroupRtl do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ radioGroupRtl() {
+	<div id="example" dir="rtl" lang="ar" class="w-full max-w-sm">
+		@ui.RadioGroup(ui.RadioGroupProps{
+			Control: ui.Control{ID: "example-pay", Name: "pay_ar", Value: "cash"},
+			Attrs:   templ.Attributes{"aria-label": "طريقة الدفع"},
+			Items: []ui.RadioGroupOption{
+				{Value: "cash", Label: "نقدا عند الاستلام"},
+				{Value: "card", Label: "بطاقة"},
+			},
+		})
+	</div>
+}
 ```
 
 ## Kuhusu
@@ -464,6 +726,62 @@ Bila `name`, vitufe vinashiriki `id` ya kundi kama jina lao, kwa hiyo vitufe vya
 | `disabled` | `boolean` | `false` | inazima kitufe. |
 | `class` | `any` | `nil` | madarasa ya ziada. Yanaunganishwa baada ya madarasa ya msingi, kwenye `input`. |
 | `rest` | `global` | `—` | sifa nyingine zinazopelekwa kwenye `input`: `aria-*` (kama `aria-describedby`), `phx-*`. |
+
+## Marejeo ya API (Go)
+
+### `ui.RadioGroup`
+
+`RadioGroup(p RadioGroupProps)`
+
+RadioGroup is a set of native radio buttons where one can be chosen.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `Control.ID` | `string` | Id ya kidhibiti, ambayo lebo yake inaielekezea. |
+| `Control.Name` | `string` | Jina la sehemu kwenye fomu. |
+| `Control.Value` | `string` | Thamani inayoonyesha. |
+| `Control.DescribedBy` | `string` | DescribedBy holds the ids of the description and of the error. |
+| `Control.Invalid` | `bool` | Kama thamani ina kosa. |
+| `Control.Disabled` | `bool` | Kama kimezimwa. |
+| `Orientation` | `string` | `vertical` (kawaida) au `horizontal`. |
+| `Variant` | `string` | default or card. |
+| `Size` | `string` | kitufe cha px 16 (`default`), px 14 (`sm`) au px 20 (`lg`). Kwenye kadi pia nafasi ya ndani. |
+| `Items` | `[]RadioGroupOption` |  |
+| `Class` | `string` | madarasa ya ziada. Yanaunganishwa baada ya madarasa ya msingi, kwenye kundi. |
+| `Attrs` | `templ.Attributes` | Sifa za ziada za elementi, kama `hx-get`. |
+
+### `ui.RadioGroupItem`
+
+`RadioGroupItem(p RadioGroupItemProps)`
+
+RadioGroupItem is one native radio button with its indicator dot.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `ID` | `string` | id ya kitufe. |
+| `Name` | `string` | jina ambalo vitufe vya kundi vinashiriki. Linatoka kwenye ramani ya kundi. |
+| `Value` | `string` | kinachotumwa kitufe hiki kikichaguliwa. |
+| `Selected` | `string` | thamani iliyochaguliwa ya kundi. Kitufe hiki kinateuliwa ikiwa inalingana na `value`. |
+| `Checked` | `bool` | inabatilisha ulinganisho wa `selected` na `value`. |
+| `Invalid` | `bool` | inaweka `aria-invalid="true"`. Inatoka kwenye ramani ya kundi. |
+| `Size` | `string` | px 16, px 14 au px 20. Inatoka kwenye ramani ya kundi. |
+| `Disabled` | `bool` | inazima kitufe. |
+| `Class` | `string` | madarasa ya ziada. Yanaunganishwa baada ya madarasa ya msingi, kwenye `input`. |
+| `Attrs` | `templ.Attributes` | Sifa za ziada za elementi, kama `hx-get`. |
+
+### `ui.RadioGroupOption`
+
+RadioGroupOption is one radio button with its label in RadioGroupProps.Items.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `Value` | `string` |  |
+| `ID` | `string` | Id ya elementi. |
+| `Label` | `string` |  |
+| `Description` | `string` |  |
+| `Icon` | `string` |  |
+| `Disabled` | `bool` | Kama kimezimwa. |
+| `Class` | `string` | Klasi za ziada. Zinashinda zake mwenyewe. |
 
 ## Kibodi
 

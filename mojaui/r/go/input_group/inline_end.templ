@@ -1,0 +1,23 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ inputGroupInlineEnd() {
+	<div id="example" class="w-full max-w-sm">
+		@ui.InputGroup(ui.InputGroupProps{}) {
+			@ui.InputGroupInput(ui.InputGroupInputProps{
+				Control: ui.Control{Name: "weight"},
+				Attrs: templ.Attributes{
+					"inputmode":   "decimal",
+					"aria-label":  "Weight in kilograms",
+					"placeholder": "0.0",
+				},
+			})
+			@ui.InputGroupAddon(ui.InputGroupAddonProps{Align: "inline-end"}) {
+				@ui.InputGroupText(ui.PartProps{}) {
+					kg
+				}
+			}
+		}
+	</div>
+}

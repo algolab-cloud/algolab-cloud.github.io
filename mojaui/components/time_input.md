@@ -31,10 +31,43 @@ defmodule MyAppWeb.TimeInputBasic do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ timeInputBasic() {
+	<div id="example" class="grid w-full max-w-xs gap-6">
+		<div class="grid gap-2">
+			@ui.Label(ui.LabelProps{ID: "example-start-label", For: "example-start"}) {
+				Start time
+			}
+			@ui.TimeInput(ui.TimeInputProps{
+				Control: ui.Control{ID: "example-start", Name: "start", Value: "09:30"},
+			})
+		</div>
+		<div class="grid gap-2">
+			@ui.Label(ui.LabelProps{ID: "example-end-label", For: "example-end"}) {
+				End time
+			}
+			@ui.TimeInput(ui.TimeInputProps{
+				Control: ui.Control{ID: "example-end", Name: "end"},
+			})
+		</div>
+	</div>
+}
+```
+
 ## Installation
 
 ```bash
 mix moja_ui.add time_input
+```
+
+Go:
+
+```bash
+go get github.com/algolab-cloud/mojaui/go@main
 ```
 
 ## Usage
@@ -75,6 +108,27 @@ defmodule MyAppWeb.TimeInputTwelveHour do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ timeInputTwelveHour() {
+	<div id="example" class="grid w-full max-w-xs gap-2">
+		@ui.Label(ui.LabelProps{ID: "example-call-label", For: "example-call"}) {
+			Call me at
+		}
+		@ui.TimeInput(ui.TimeInputProps{
+			Control:   ui.Control{ID: "example-call", Name: "call_at", Value: "16:45"},
+			HourCycle: "12",
+		})
+		<p class="text-sm text-muted-foreground">
+			Type the digits, then A or P.
+		</p>
+	</div>
+}
+```
+
 ### Opening hours and steps
 
 Only times inside the opening hours are accepted.
@@ -101,6 +155,29 @@ defmodule MyAppWeb.TimeInputBounds do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ timeInputBounds() {
+	<div id="example" class="grid w-full max-w-xs gap-2">
+		@ui.Label(ui.LabelProps{ID: "example-visit-label", For: "example-visit"}) {
+			Visit time
+		}
+		@ui.TimeInput(ui.TimeInputProps{
+			Control:    ui.Control{ID: "example-visit", Name: "visit"},
+			Min:        "08:00",
+			Max:        "17:00",
+			MinuteStep: 15,
+		})
+		<p class="text-sm text-muted-foreground">
+			From 08:00 to 17:00, every 15 minutes.
+		</p>
+	</div>
+}
 ```
 
 ### In a form
@@ -177,6 +254,75 @@ defmodule MyAppWeb.TimeInputForm do
 end
 ```
 
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openTimeInputForm() Example { return &timeInputForm{} }
+
+type timeInputForm struct {
+	at    string
+	saved string
+	used  bool
+}
+
+func (t *timeInputForm) handle(e *Event) {
+	t.at = e.get("booking[at]")
+	switch e.Name {
+	case "validate":
+		t.used = moja.Used(e.Form, "booking[at]")
+	case "save":
+		t.used = true
+		if t.at != "" {
+			t.saved = t.at
+		} else {
+			t.saved = ""
+		}
+	}
+}
+
+templ (t *timeInputForm) view() {
+	{{
+		field := ui.FieldProps{
+			ID:          "booking_at",
+			Name:        "booking[at]",
+			Value:       t.at,
+			Label:       "Pick-up time",
+			Description: "When we should collect the parcel.",
+		}
+		if t.used && t.at == "" {
+			field.Errors = []string{"can't be blank"}
+		}
+	}}
+	<div id="example" class="w-full max-w-xs">
+		<form
+			id="example-form"
+			{ moja.On("change", moja.Post("validate"))... }
+			{ moja.On("submit", moja.Post("save"))... }
+			class="grid gap-6"
+		>
+			@ui.Field(field) {
+				@ui.TimeInput(ui.TimeInputProps{Control: field.Control()})
+			}
+			@ui.Button(ui.ButtonProps{Type: "submit", Class: "w-fit"}) {
+				Save
+			}
+			if t.saved != "" {
+				<p id="example-saved" role="status" class="text-sm font-medium">
+					Saved: <span dir="ltr">{ t.saved }</span>
+				</p>
+			}
+		</form>
+	</div>
+}
+```
+
 ### Value set by the server
 
 The server sets the time.
@@ -244,6 +390,71 @@ defmodule MyAppWeb.TimeInputServerValue do
     """
   end
 end
+```
+
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openTimeInputServerValue() Example { return &timeInputServerValue{} }
+
+type timeInputServerValue struct {
+	value          string
+	changes, count int
+}
+
+func (t *timeInputServerValue) tick(n int) { t.count = n }
+
+func (t *timeInputServerValue) handle(e *Event) {
+	switch e.Name {
+	case "set":
+		t.value = e.get("to")
+	case "changed":
+		t.value = e.get("time")
+		t.changes++
+	}
+}
+
+templ (t *timeInputServerValue) view() {
+	<div id="example" class="flex w-full max-w-xs flex-col gap-4">
+		<form id="example-form" { moja.On("change", moja.Post("changed"))... } class="grid gap-2">
+			@ui.Label(ui.LabelProps{ID: "example-time-label", For: "example-time"}) {
+				Meeting time
+			}
+			@ui.TimeInput(ui.TimeInputProps{
+				Control: ui.Control{ID: "example-time", Name: "time", Value: t.value},
+			})
+		</form>
+		<div class="flex flex-wrap gap-2">
+			@ui.Button(ui.ButtonProps{
+				Variant: "outline", Size: "sm", ID: "example-set",
+				Attrs: moja.Attrs(moja.OnClick(moja.Post("set")), templ.Attributes{"phx-value-to": "14:30"}),
+			}) {
+				Set to 14:30
+			}
+			@ui.Button(ui.ButtonProps{
+				Variant: "outline", Size: "sm", ID: "example-clear",
+				Attrs: moja.Attrs(moja.OnClick(moja.Post("set")), templ.Attributes{"phx-value-to": ""}),
+			}) {
+				Clear
+			}
+		</div>
+		<p class="text-sm text-muted-foreground">
+			Value on the server:
+			<span id="example-value" dir="ltr" class="font-medium text-foreground">{ t.value }</span>
+			<span id="example-changes" class="sr-only">{ strconv.Itoa(t.changes) }</span>
+			<span id="example-tick" class="sr-only">{ strconv.Itoa(t.count) }</span>
+		</p>
+	</div>
+}
 ```
 
 ## About
@@ -330,6 +541,32 @@ alone by patches, so what a person typed stays.
 | Slot | Attributes | Description |
 | --- | --- | --- |
 | `addon` |  |  |
+
+## API Reference (Go)
+
+### `ui.TimeInput`
+
+`TimeInput(p TimeInputProps)`
+
+TimeInput is a time field made of spin-button parts for hour, minute and optional AM/PM.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `Control.ID` | `string` | Control.ID is the id of the first part, so a Label's For focuses it. |
+| `Control.Name` | `string` | The name of the field in the form. |
+| `Control.Value` | `string` | The value it shows. |
+| `Control.DescribedBy` | `string` | DescribedBy holds the ids of the description and of the error. |
+| `Control.Invalid` | `bool` | Whether the value is wrong. |
+| `Control.Disabled` | `bool` | Whether it is switched off. |
+| `HourCycle` | `string` | "24" (default) or "12". |
+| `MinuteStep` | `int` | MinuteStep is how many minutes one arrow press moves, 1 to 30 (1 when 0). |
+| `Min` | `string` | Min and Max bound the time in 24 hour "HH:MM". |
+| `Max` | `string` | The latest time, `"HH:MM"` or a `Time`. |
+| `Size` | `string` | default (h-9) or sm (h-8). |
+| `Required` | `bool` |  |
+| `Label` | `string` | Label is the group's name when no Field or visible Label names it. |
+| `Class` | `string` | Class goes to the box, Attrs to the wrapper (except aria-describedby and aria-invalid). |
+| `Attrs` | `templ.Attributes` | More attributes of the element, such as `hx-get`. |
 
 ## Keyboard
 

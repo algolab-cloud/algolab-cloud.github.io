@@ -1,0 +1,18 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ sliderRtl() {
+	<div id="example" dir="rtl" lang="ar" class="grid w-full max-w-sm gap-8">
+		@ui.Slider(ui.SliderProps{
+			Control: ui.Control{ID: "example-volume", Name: "volume", Value: "30"},
+			Attrs:   templ.Attributes{"aria-label": "مستوى الصوت"},
+		})
+		@ui.Slider(ui.SliderProps{
+			Control: ui.Control{ID: "example-price", Name: "price"},
+			Values:  []string{"10", "40"},
+			Labels:  []string{"أدنى سعر", "أعلى سعر"},
+			Attrs:   templ.Attributes{"aria-label": "السعر"},
+		})
+	</div>
+}

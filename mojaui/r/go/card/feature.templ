@@ -1,0 +1,38 @@
+package main
+
+import (
+	"fmt"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+templ cardFeature() {
+	{{
+		features := []struct{ icon, title, text string }{
+			{"send", "Reminders", "A message goes out before an invoice is due."},
+			{"chart-column", "Reports", "See what came in, by week and by month."},
+			{"users", "Team", "Each person sees only what they need."},
+		}
+	}}
+	<div id="example" class="grid w-full max-w-3xl gap-4 p-6 sm:grid-cols-3">
+		for _, f := range features {
+			@ui.Card(ui.CardProps{Variant: "outline", Size: "sm"}) {
+				@ui.CardContent(ui.PartProps{Class: "flex h-full flex-col items-start gap-3 text-sm"}) {
+					@ui.IconTile(ui.IconTileProps{Variant: "soft"}) {
+						@ui.Icon(ui.IconProps{Name: f.icon})
+					}
+					<p class="font-medium">{ f.title }</p>
+					<p class="text-muted-foreground">{ f.text }</p>
+					<a
+						href="#"
+						aria-label={ fmt.Sprintf("Read more: %v", f.title) }
+						class="mt-auto inline-flex items-center gap-1 font-medium text-primary underline-offset-4 hover:underline"
+					>
+						Read more
+						@ui.Icon(ui.IconProps{Name: "chevron-right", Class: "size-3.5 rtl:-scale-x-100"})
+					</a>
+				}
+			}
+		}
+	</div>
+}

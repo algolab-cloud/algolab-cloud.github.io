@@ -1,0 +1,130 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"fmt"
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openMenubarWithOptions() Example { return &menubarWithOptions{urls: true, profile: "benoit"} }
+
+type menubarWithOptions struct {
+	ticks     int
+	bookmarks bool
+	urls      bool
+	profile   string
+	changes   int
+}
+
+func (m *menubarWithOptions) tick(n int) { m.ticks = n }
+
+func (m *menubarWithOptions) handle(e *Event) {
+	switch e.Name {
+	case "toggle":
+		checked := e.get("checked") == "true"
+		switch e.get("item") {
+		case "bookmarks":
+			m.bookmarks = checked
+			m.changes++
+		case "urls":
+			m.urls = checked
+			m.changes++
+		}
+	case "profile":
+		m.profile = e.get("value")
+		m.changes++
+	case "set":
+		m.bookmarks = e.get("bookmarks") == "true"
+		m.profile = e.get("profile")
+	}
+}
+
+templ (m *menubarWithOptions) view() {
+	<div id="example" class="flex flex-col items-start gap-4" data-tick={ strconv.Itoa(m.ticks) }>
+		@ui.Menubar(ui.MenubarProps{
+			ID:    "options-bar",
+			Label: "Browser",
+			Class: "w-fit",
+			Attrs: ui.MenubarState(
+				map[string]bool{"bookmarks": m.bookmarks, "urls": m.urls},
+				map[string]string{"profile": m.profile},
+			),
+		}) {
+			@ui.MenubarMenu(ui.PartProps{}) {
+				@ui.MenubarTrigger(ui.MenubarTriggerProps{Attrs: templ.Attributes{"id": "options-bar-view"}}) {
+					View
+				}
+				@ui.MenubarContent(ui.MenubarContentProps{}) {
+					@ui.MenubarCheckboxItem(ui.MenubarCheckboxItemProps{Value: "bookmarks", Checked: m.bookmarks, OnChange: moja.Post("toggle")}) {
+						Always Show Bookmarks Bar
+					}
+					@ui.MenubarCheckboxItem(ui.MenubarCheckboxItemProps{Value: "urls", Checked: m.urls, OnChange: moja.Post("toggle")}) {
+						Always Show Full URLs
+					}
+					@ui.MenubarSeparator(ui.PartProps{})
+					@ui.MenubarItem(ui.MenubarItemProps{Inset: true}) {
+						Reload
+						@ui.MenubarShortcut(ui.PartProps{}) {
+							⌘R
+						}
+					}
+					@ui.MenubarItem(ui.MenubarItemProps{Inset: true, Disabled: true}) {
+						Force Reload
+						@ui.MenubarShortcut(ui.PartProps{}) {
+							⇧⌘R
+						}
+					}
+				}
+			}
+			@ui.MenubarMenu(ui.PartProps{}) {
+				@ui.MenubarTrigger(ui.MenubarTriggerProps{Attrs: templ.Attributes{"id": "options-bar-profiles"}}) {
+					Profiles
+				}
+				@ui.MenubarContent(ui.MenubarContentProps{}) {
+					@ui.MenubarRadioGroup(ui.MenubarRadioGroupProps{Name: "profile", Value: m.profile, OnChange: moja.Post("profile")}) {
+						@ui.MenubarRadioItem(ui.MenubarRadioItemProps{Value: "andy"}) {
+							Andy
+						}
+						@ui.MenubarRadioItem(ui.MenubarRadioItemProps{Value: "benoit"}) {
+							Benoit
+						}
+						@ui.MenubarRadioItem(ui.MenubarRadioItemProps{Value: "luis"}) {
+							Luis
+						}
+					}
+					@ui.MenubarSeparator(ui.PartProps{})
+					@ui.MenubarItem(ui.MenubarItemProps{Inset: true}) {
+						Edit...
+					}
+					@ui.MenubarSeparator(ui.PartProps{})
+					@ui.MenubarItem(ui.MenubarItemProps{Inset: true}) {
+						Add Profile...
+					}
+				}
+			}
+		}
+		<div class="flex flex-wrap gap-2">
+			@ui.Button(ui.ButtonProps{
+				ID:      "options-set-on",
+				Variant: "outline",
+				Size:    "sm",
+				Attrs: moja.Attrs(
+					moja.OnClick(moja.Post("set")),
+					templ.Attributes{"phx-value-bookmarks": "true", "phx-value-profile": "luis"},
+				),
+			}) {
+				Bookmarks on, profile Luis
+			}
+		</div>
+		<p id="options-bar-state" class="text-sm text-muted-foreground">
+			{ fmt.Sprintf("Bookmarks: %v, full URLs: %v, profile: %v", strconv.FormatBool(m.bookmarks), strconv.FormatBool(m.urls), m.profile) }
+		</p>
+		<p id="options-bar-changes" class="text-sm text-muted-foreground" data-count={ strconv.Itoa(m.changes) }>
+			{ fmt.Sprintf("Changes made in the menus: %v", m.changes) }
+		</p>
+	</div>
+}

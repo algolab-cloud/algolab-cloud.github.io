@@ -35,10 +35,48 @@ defmodule MyAppWeb.SelectBasic do
 end
 ```
 
+```templ
+package main
+
+import (
+	"context"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+templ selectBasic() {
+	<div id="example" class="p-6">
+		@ui.Select(ui.SelectProps{
+			Control:     ui.Control{ID: "basic-fruit", Name: "fruit"},
+			Label:       "Fruit",
+			Placeholder: "Select a fruit",
+			Options:     fruits(ctx),
+			Class:       "w-[180px]",
+		})
+	</div>
+}
+
+func fruits(ctx context.Context) []ui.SelectOption {
+	return []ui.SelectOption{
+		{Label: "Apple", Value: "apple"},
+		{Label: "Banana", Value: "banana"},
+		{Label: "Mango", Value: "mango"},
+		{Label: "Orange", Value: "orange"},
+		{Label: "Pineapple", Value: "pineapple"},
+	}
+}
+```
+
 ## Installation
 
 ```bash
 mix moja_ui.add select
+```
+
+Go:
+
+```bash
+go get github.com/algolab-cloud/mojaui/go@main
 ```
 
 ## Usage
@@ -106,6 +144,53 @@ defmodule MyAppWeb.SelectGroups do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ selectGroups() {
+	<div id="example" class="p-6">
+		@ui.Select(ui.SelectProps{
+			Control:     ui.Control{ID: "groups-food", Name: "food"},
+			Label:       "Food",
+			Placeholder: "Select a food",
+			Class:       "w-[200px]",
+		}) {
+			@ui.SelectGroup(ui.PartProps{}) {
+				@ui.SelectLabel(ui.PartProps{}) {
+					Fruits
+				}
+				@ui.SelectItem(ui.SelectItemProps{Value: "apple"}) {
+					Apple
+				}
+				@ui.SelectItem(ui.SelectItemProps{Value: "banana"}) {
+					Banana
+				}
+				@ui.SelectItem(ui.SelectItemProps{Value: "mango", Disabled: true}) {
+					Mango
+				}
+			}
+			@ui.SelectSeparator(ui.PartProps{})
+			@ui.SelectGroup(ui.PartProps{}) {
+				@ui.SelectLabel(ui.PartProps{}) {
+					Vegetables
+				}
+				@ui.SelectItem(ui.SelectItemProps{Value: "carrot"}) {
+					Carrot
+				}
+				@ui.SelectItem(ui.SelectItemProps{Value: "spinach"}) {
+					Spinach
+				}
+				@ui.SelectItem(ui.SelectItemProps{Value: "tomato"}) {
+					Tomato
+				}
+			}
+		}
+	</div>
+}
+```
+
 ### Many options
 
 A long list scrolls inside its box.
@@ -139,6 +224,38 @@ defmodule MyAppWeb.SelectManyOptions do
     """
   end
 end
+```
+
+```templ
+package main
+
+import (
+	"context"
+	"fmt"
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+templ selectMany() {
+	<div id="example" class="p-6">
+		@ui.Select(ui.SelectProps{
+			Control:     ui.Control{ID: "many-item", Name: "item"},
+			Label:       "Item",
+			Placeholder: "Select an item",
+			Options:     manyOptions(ctx),
+			Class:       "w-[200px]",
+		})
+	</div>
+}
+
+func manyOptions(ctx context.Context) []ui.SelectOption {
+	options := make([]ui.SelectOption, 200)
+	for i := range options {
+		options[i] = ui.SelectOption{Label: fmt.Sprintf("Item %v", i+1), Value: "item-" + strconv.Itoa(i+1)}
+	}
+	return options
+}
 ```
 
 ### Disabled
@@ -182,6 +299,36 @@ defmodule MyAppWeb.SelectDisabled do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ selectDisabled() {
+	<div id="example" class="flex flex-wrap gap-4">
+		@ui.Select(ui.SelectProps{
+			Control:     ui.Control{ID: "example-off", Name: "off", Disabled: true},
+			Label:       "Branch",
+			Placeholder: "Branch",
+			Class:       "w-44",
+		})
+		@ui.Select(ui.SelectProps{
+			Control:     ui.Control{ID: "example-one", Name: "one"},
+			Label:       "Delivery",
+			Placeholder: "Delivery",
+			Class:       "w-44",
+		}) {
+			@ui.SelectItem(ui.SelectItemProps{Value: "standard"}) {
+				Standard
+			}
+			@ui.SelectItem(ui.SelectItemProps{Value: "express", Disabled: true}) {
+				Express, not available
+			}
+		}
+	</div>
+}
+```
+
 ### Invalid
 
 A missing choice gets the danger border and a message.
@@ -219,6 +366,37 @@ defmodule MyAppWeb.SelectInvalid do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ selectInvalid() {
+	{{
+		branch := ui.FieldProps{
+			ID:     "example-branch",
+			Name:   "branch",
+			Label:  "Branch",
+			Errors: []string{"Choose a branch."},
+		}
+	}}
+	<div id="example" class="w-full max-w-xs">
+		@ui.Field(branch) {
+			@ui.Select(ui.SelectProps{
+				Control:     branch.Control(),
+				Placeholder: "Choose a branch",
+				Options: []ui.SelectOption{
+					{Label: "Kariakoo", Value: "Kariakoo"},
+					{Label: "Mlimani", Value: "Mlimani"},
+					{Label: "Posta", Value: "Posta"},
+				},
+				Class: "w-full",
+			})
+		}
+	</div>
+}
 ```
 
 ### Where the list opens
@@ -262,6 +440,30 @@ defmodule MyAppWeb.SelectPosition do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ selectPosition() {
+	{{
+		zones := []ui.SelectOption{
+			{Label: "Dar es Salaam", Value: "dar"}, {Label: "Nairobi", Value: "nairobi"}, {Label: "Kampala", Value: "kampala"},
+		}
+	}}
+	<div id="example" class="flex flex-wrap items-center justify-center gap-4 p-6 py-40">
+		@ui.Select(ui.SelectProps{
+			Control: ui.Control{ID: "select-end"}, Label: "Ends together", Placeholder: "Ends together",
+			Options: zones, Align: "end", Class: "w-[180px]", ContentClass: "min-w-64",
+		})
+		@ui.Select(ui.SelectProps{
+			Control: ui.Control{ID: "select-top"}, Label: "Opens upwards", Placeholder: "Opens upwards",
+			Options: zones, Side: "top", Class: "w-[180px]",
+		})
+	</div>
+}
 ```
 
 ### In a form
@@ -342,6 +544,72 @@ defmodule MyAppWeb.SelectForm do
     """
   end
 end
+```
+
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"context"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openSelectForm() Example { return &selectForm{} }
+
+type selectForm struct{ name, fruit string }
+
+func (s *selectForm) handle(e *Event) {
+	s.name, s.fruit = e.get("name"), e.get("fruit")
+}
+
+templ (s *selectForm) view() {
+	<div id="example" class="p-6">
+		<form
+			id="fruit-form"
+			{ moja.On("change", moja.Post("validate"))... }
+			{ moja.On("submit", moja.Post("save"))... }
+			class="grid w-full max-w-sm gap-6"
+		>
+			<div class="grid gap-2">
+				@ui.Label(ui.LabelProps{ID: "form-name-label", For: "form-name"}) {
+					Name
+				}
+				@ui.Input(ui.InputProps{
+					Control: ui.Control{ID: "form-name", Name: "name", Value: s.name},
+					Attrs:   templ.Attributes{"placeholder": "Your name"},
+				})
+			</div>
+			<div class="grid gap-2">
+				@ui.Label(ui.LabelProps{ID: "form-fruit-label", For: "form-fruit"}) {
+					Favourite fruit
+				}
+				@ui.Select(ui.SelectProps{
+					Control:     ui.Control{ID: "form-fruit", Name: "fruit", Value: s.fruit},
+					Placeholder: "Select a fruit",
+					Options:     fruits(ctx),
+				})
+			</div>
+			<p class="text-sm text-muted-foreground">
+				Chosen on the server:
+				<span id="form-chosen" class="font-medium text-foreground">{ s.fruit }</span>
+			</p>
+		</form>
+	</div>
+}
+
+func fruits(ctx context.Context) []ui.SelectOption {
+	return []ui.SelectOption{
+		{Label: "Apple", Value: "apple"},
+		{Label: "Banana", Value: "banana"},
+		{Label: "Mango", Value: "mango"},
+		{Label: "Orange", Value: "orange"},
+		{Label: "Pineapple", Value: "pineapple"},
+	}
+}
 ```
 
 ### Value set by the server
@@ -426,6 +694,82 @@ defmodule MyAppWeb.SelectServerValue do
 end
 ```
 
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"context"
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openSelectServerValue() Example { return &selectServerValue{} }
+
+type selectServerValue struct {
+	value          string
+	changes, count int
+}
+
+func (s *selectServerValue) tick(n int) { s.count = n }
+
+func (s *selectServerValue) handle(e *Event) {
+	switch e.Name {
+	case "set":
+		s.value = e.get("fruit")
+	case "changed": // the person's choice
+		s.value = e.get("value")
+		s.changes++
+	}
+}
+
+templ (s *selectServerValue) view() {
+	<div id="example" class="flex flex-col gap-4 p-6">
+		@ui.Select(ui.SelectProps{
+			Control:     ui.Control{ID: "server-fruit", Name: "fruit", Value: s.value},
+			Label:       "Fruit",
+			Placeholder: "Select a fruit",
+			Options:     fruits(ctx),
+			OnChange:    moja.Post("changed"),
+			Class:       "w-[180px]",
+		})
+		<div class="flex flex-wrap gap-2">
+			@ui.Button(ui.ButtonProps{
+				Variant: "outline", Size: "sm", ID: "server-set-mango",
+				Attrs: moja.Attrs(moja.OnClick(moja.Post("set")), templ.Attributes{"phx-value-fruit": "mango"}),
+			}) {
+				Choose mango
+			}
+			@ui.Button(ui.ButtonProps{
+				Variant: "outline", Size: "sm", ID: "server-clear",
+				Attrs: moja.Attrs(moja.OnClick(moja.Post("set")), templ.Attributes{"phx-value-fruit": ""}),
+			}) {
+				Clear
+			}
+		</div>
+		<p class="text-sm text-muted-foreground">
+			Value on the server:
+			<span id="server-value" class="font-medium text-foreground">{ s.value }</span>
+			<span id="server-changes" class="sr-only">{ strconv.Itoa(s.changes) }</span>
+			<span id="server-tick" class="sr-only">{ strconv.Itoa(s.count) }</span>
+		</p>
+	</div>
+}
+
+func fruits(ctx context.Context) []ui.SelectOption {
+	return []ui.SelectOption{
+		{Label: "Apple", Value: "apple"},
+		{Label: "Banana", Value: "banana"},
+		{Label: "Mango", Value: "mango"},
+		{Label: "Orange", Value: "orange"},
+		{Label: "Pineapple", Value: "pineapple"},
+	}
+}
+```
+
 ### An All option, and an error
 
 A select that filters a list on the page.
@@ -508,6 +852,73 @@ defmodule MyAppWeb.SelectFilter do
 end
 ```
 
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"net/url"
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openSelectFilter() Example { return &selectFilter{status: "paid"} }
+
+type selectFilter struct {
+	status, method string
+	used           url.Values
+}
+
+func (s *selectFilter) handle(e *Event) {
+	s.used = e.Form
+	switch e.Name {
+	case "change":
+		s.status, s.method = e.get("status"), e.get("method")
+	case "reset":
+		s.status = ""
+	}
+}
+
+templ (s *selectFilter) view() {
+	{{ byStatus := ui.FieldProps{ID: "status", Name: "status", Value: s.status, Label: "Status"} }}
+	{{ byMethod := ui.FieldProps{ID: "method", Name: "method", Value: s.method, Label: "Payment"} }}
+	if s.method == "cash" && s.status != "paid" && moja.Used(s.used, "method") {
+		{{ byMethod.Errors = []string{"Cash is only for paid orders"} }}
+	}
+	<div id="example" class="p-6">
+		<form
+			id="filter-form"
+			{ moja.On("change", moja.Post("change"))... }
+			class="grid w-full max-w-sm gap-6"
+		>
+			@ui.Field(byStatus) {
+				@ui.Select(ui.SelectProps{Control: byStatus.Control(), Options: []ui.SelectOption{
+					{Label: "All"},
+					{Label: "Paid", Value: "paid"},
+					{Label: "Not paid", Value: "unpaid"},
+				}})
+			}
+			@ui.Field(byMethod) {
+				@ui.Select(ui.SelectProps{Control: byMethod.Control(), Options: []ui.SelectOption{
+					{Label: "Cash", Value: "cash"},
+					{Label: "Card", Value: "card"},
+				}})
+			}
+			<p class="text-sm text-muted-foreground">
+				Chosen on the server:
+				<span id="filter-chosen" class="font-medium text-foreground">{ strconv.Quote(s.status) }</span>
+			</p>
+			@ui.Button(ui.ButtonProps{ID: "filter-reset", Variant: "outline", Attrs: moja.OnClick(moja.Post("reset"))}) {
+				Show all
+			}
+		</form>
+	</div>
+}
+```
+
 ### Right to left
 
 The list opens aligned to the right.
@@ -534,6 +945,28 @@ defmodule MyAppWeb.SelectRtl do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ selectRTL() {
+	<div id="example" dir="rtl" lang="ar">
+		@ui.Select(ui.SelectProps{
+			Control:     ui.Control{ID: "example-city", Name: "city_ar"},
+			Label:       "المدينة",
+			Placeholder: "اختر المدينة",
+			Options: []ui.SelectOption{
+				{Label: "دار السلام", Value: "dar"},
+				{Label: "أروشا", Value: "arusha"},
+				{Label: "دودوما", Value: "dodoma"},
+			},
+			Class: "w-48",
+		})
+	</div>
+}
 ```
 
 ## About
@@ -659,6 +1092,90 @@ custom element. Send its value with `MojaUI.Test.change_value/4`:
 | --- | --- | --- | --- |
 | `class` | `any` | `nil` |  |
 | `rest` | `global` | `—` |  |
+
+## API Reference (Go)
+
+### `ui.Select`
+
+`Select(p SelectProps)`
+
+Select is a button that opens a list of options to choose one from.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `Control.ID` | `string` | Control.ID is the id of the select itself: a Label's For names it. |
+| `Control.Name` | `string` | The name of the field in the form. |
+| `Control.Value` | `string` | The value it shows. |
+| `Control.DescribedBy` | `string` | DescribedBy holds the ids of the description and of the error. |
+| `Control.Invalid` | `bool` | Whether the value is wrong. |
+| `Control.Disabled` | `bool` | Whether it is switched off. |
+| `Options` | `[]SelectOption` | Options are drawn before the children, which may be SelectItem and SelectGroup parts. |
+| `Placeholder` | `string` | Placeholder shows while nothing is chosen. |
+| `Label` | `string` | Label is the accessible name when no visible Label or Field gives one. |
+| `Size` | `string` | default or sm. |
+| `Side` | `string` | bottom (the default), top, left or right. |
+| `Align` | `string` | start (the default), center or end. |
+| `Required` | `bool` |  |
+| `OnChange` | `moja.JS` | OnChange is sent when the person chooses, with the parameters id and value. A form does not need it. |
+| `Class` | `string` | Class goes to the button, ContentClass to the list, Attrs to the wrapper. |
+| `ContentClass` | `string` | Merged into the list's classes. |
+| `Attrs` | `templ.Attributes` | More attributes of the element, such as `hx-get`. |
+
+### `ui.SelectItem`
+
+`SelectItem(p SelectItemProps)`
+
+SelectItem is one option.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `Value` | `string` | What the select's value becomes. Compared as a string. |
+| `Label` | `string` | The text for the trigger and typeahead, when the content is not plain text. |
+| `Disabled` | `bool` | Whether it is switched off. |
+| `Class` | `string` | More classes. They win over its own. |
+| `Attrs` | `templ.Attributes` | More attributes of the element, such as `hx-get`. |
+
+### `ui.SelectGroup`
+
+`SelectGroup(p PartProps)`
+
+SelectGroup is a group of options, named by a SelectLabel inside it.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `Class` | `string` | More classes. They win over its own. |
+| `Attrs` | `templ.Attributes` | More attributes of the element, such as `hx-get`. |
+
+### `ui.SelectLabel`
+
+`SelectLabel(p PartProps)`
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `Class` | `string` | More classes. They win over its own. |
+| `Attrs` | `templ.Attributes` | More attributes of the element, such as `hx-get`. |
+
+### `ui.SelectSeparator`
+
+`SelectSeparator(p PartProps)`
+
+SelectSeparator is a line between options or groups.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `Class` | `string` | More classes. They win over its own. |
+| `Attrs` | `templ.Attributes` | More attributes of the element, such as `hx-get`. |
+
+### `ui.SelectOption`
+
+SelectOption is one choice, or with Options a group of them named by Label. An option with an empty Value ("All") is a choice like the others.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `Label` | `string` |  |
+| `Value` | `string` |  |
+| `Disabled` | `bool` | Whether it is switched off. |
+| `Options` | `[]SelectOption` |  |
 
 ## Keyboard
 

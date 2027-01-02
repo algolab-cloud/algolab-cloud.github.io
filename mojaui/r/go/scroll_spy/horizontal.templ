@@ -1,0 +1,75 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"context"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openScrollSpyHorizontal() Example { return &scrollSpyHorizontal{} }
+
+type scrollSpyHorizontal struct{ value string }
+
+func (s *scrollSpyHorizontal) handle(e *Event) {
+	if e.Name == "section" {
+		s.value = e.get("value")
+	}
+}
+
+templ (s *scrollSpyHorizontal) view() {
+	{{ sections := scrollSpySections(ctx, "row") }}
+	<div id="example" class="grid w-full max-w-xs gap-3">
+		@ui.ScrollSpy(ui.ScrollSpyProps{
+			ID:          "row-spy",
+			Orientation: "horizontal",
+			Label:       "House rules",
+			Items:       scrollSpyItems(sections),
+			Root:        "#row-text",
+			Offset:      new(24),
+			OnChange:    moja.Post("section"),
+		})
+		<div
+			id="row-text"
+			tabindex="0"
+			role="region"
+			aria-label="The text"
+			class="h-64 overflow-y-auto"
+		>
+			for _, sec := range sections {
+				<section id={ sec.id } class="grid gap-2 py-4">
+					<h3 class="font-medium">{ sec.label }</h3>
+					<p class="text-sm text-muted-foreground">{ sec.text }</p>
+					<div class="h-32 rounded-md bg-muted"></div>
+				</section>
+			}
+		</div>
+		<p class="text-xs text-muted-foreground">
+			On the server: <code id="example-kept">{ s.value }</code>
+		</p>
+	</div>
+}
+
+type scrollSpySection struct {
+	id, label, text string
+}
+
+func scrollSpySections(ctx context.Context, prefix string) []scrollSpySection {
+	return []scrollSpySection{
+		{prefix + "-rent", "Rent", "The rent is paid before the fifth of the month, by phone or at the office."},
+		{prefix + "-deposit", "Deposit", "The deposit is one month's rent. It comes back when the keys do."},
+		{prefix + "-repairs", "Repairs", "Tell us what is broken. Water and power come first, the same day."},
+		{prefix + "-guests", "Guests", "Guests are welcome. Tell the guard who stays the night."},
+		{prefix + "-leaving", "Leaving", "Give notice a month before, and we look at the rooms together."},
+	}
+}
+
+func scrollSpyItems(sections []scrollSpySection) []ui.ScrollSpyItem {
+	items := make([]ui.ScrollSpyItem, len(sections))
+	for i, s := range sections {
+		items[i] = ui.ScrollSpyItem{Label: s.label, ID: s.id}
+	}
+	return items
+}

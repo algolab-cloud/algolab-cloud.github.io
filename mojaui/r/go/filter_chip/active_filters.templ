@@ -1,0 +1,18 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ filterChipActiveFilters() {
+	<div id="example" class="p-6">
+		@ui.ActiveFilters(ui.ActiveFiltersProps{
+			ID:        "active-filters",
+			Count:     new(42),
+			Noun:      "calls",
+			ClearPath: "?",
+			Filters: []ui.ActiveFilter{
+				{Label: "Status", Value: "Missed", Path: "?status=missed"},
+				{Label: "Phone line", Value: "Sales", Path: "?line=sales"},
+			},
+		})
+	</div>
+}

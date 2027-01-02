@@ -1,0 +1,18 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ spinnerVariants() {
+	<div id="example" class="grid grid-cols-4 items-center justify-items-center gap-x-10 gap-y-6">
+		for _, size := range spinnerSizesList {
+			for _, variant := range spinnerVariantsList {
+				@ui.Spinner(ui.SpinnerProps{Variant: variant, Size: size})
+			}
+		}
+	</div>
+}
+
+var (
+	spinnerSizesList    = []string{"default", "lg", "xl"}
+	spinnerVariantsList = []string{"ring", "dots", "bars", "grid"}
+)

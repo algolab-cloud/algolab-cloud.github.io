@@ -1,0 +1,53 @@
+package main
+
+import (
+	"fmt"
+	"net/url"
+	"strings"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+templ avatarBasic() {
+	<div id="example" class="flex items-center gap-4 p-6">
+		@ui.Avatar(ui.AvatarProps{}) {
+			@ui.AvatarImage(ui.AvatarImageProps{Src: avatarPicture(215), Alt: "Amina Juma"})
+			@ui.AvatarFallback(ui.PartProps{}) {
+				AJ
+			}
+		}
+		@ui.Avatar(ui.AvatarProps{}) {
+			@ui.AvatarFallback(ui.PartProps{}) {
+				BM
+			}
+		}
+		<div class="flex items-center gap-3">
+			@ui.Avatar(ui.AvatarProps{Size: "lg"}) {
+				@ui.AvatarImage(ui.AvatarImageProps{Src: avatarPicture(25), Alt: "Neema Kileo"})
+				@ui.AvatarFallback(ui.PartProps{}) {
+					NK
+				}
+			}
+			<div class="text-sm leading-tight">
+				<p class="font-medium">Neema Kileo</p>
+				<p class="text-muted-foreground">Support lead</p>
+			</div>
+		</div>
+	</div>
+}
+
+func avatarPicture(hue int) string {
+	svg := fmt.Sprintf(
+		`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">`+
+			`<rect width="64" height="64" fill="hsl(%d 25%% 60%%)"/>`+
+			`<circle cx="32" cy="25" r="11" fill="hsl(%d 30%% 90%%)"/>`+
+			`<path d="M10 64c2-14 12-22 22-22s20 8 22 22z" fill="hsl(%d 30%% 90%%)"/></svg>`,
+		hue, hue, hue,
+	)
+	return drawing(svg)
+}
+
+// drawing is the address of an SVG picture that stands in the address itself.
+func drawing(svg string) string {
+	return "data:image/svg+xml," + strings.ReplaceAll(url.QueryEscape(svg), "+", "%20")
+}

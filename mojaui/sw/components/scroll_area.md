@@ -32,10 +32,43 @@ defmodule MyAppWeb.ScrollAreaTags do
 end
 ```
 
+```templ
+package main
+
+import (
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+templ scrollAreaTags() {
+	<div id="example" class="p-6">
+		@ui.ScrollArea(ui.ScrollAreaProps{
+			ID: "scroll-tags", Label: "Release tags", Class: "h-72 w-48 rounded-md border",
+		}) {
+			<div class="p-4">
+				<h2 class="mb-4 text-sm leading-none font-medium">Tags</h2>
+				<ul>
+					for n := 50; n >= 1; n-- {
+						<li class="border-b py-2 text-sm last:border-b-0">{ "v1.2.0-beta." + strconv.Itoa(n) }</li>
+					}
+				</ul>
+			</div>
+		}
+	</div>
+}
+```
+
 ## Usakinishaji
 
 ```bash
 mix moja_ui.add scroll_area
+```
+
+Go:
+
+```bash
+go get github.com/algolab-cloud/mojaui/go@main
 ```
 
 ## Matumizi
@@ -96,6 +129,42 @@ defmodule MyAppWeb.ScrollAreaImages do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ scrollAreaImages() {
+	{{
+		tiles := []struct{ name, color string }{
+			{"Sunrise", "bg-chart-1/40"},
+			{"Market", "bg-chart-2/40"},
+			{"Harbour", "bg-chart-3/40"},
+			{"Savanna", "bg-chart-4/40"},
+			{"Mountain", "bg-chart-5/40"},
+			{"Coast", "bg-accent"},
+		}
+	}}
+	<div id="example" class="p-6">
+		@ui.ScrollArea(ui.ScrollAreaProps{
+			ID:          "scroll-images",
+			Orientation: "horizontal",
+			Label:       "Pictures",
+			Class:       "w-96 max-w-full rounded-md border whitespace-nowrap",
+		}) {
+			<div class="flex w-max gap-4 p-4">
+				for _, tile := range tiles {
+					<figure class="shrink-0">
+						<div role="img" aria-label={ tile.name } class={ "h-40 w-32 rounded-md " + tile.color }></div>
+						<figcaption class="pt-2 text-xs text-muted-foreground">{ tile.name }</figcaption>
+					</figure>
+				}
+			</div>
+		}
+	</div>
+}
+```
+
 ### Paneli ya ujumbe
 
 Kichwa kinabaki huku orodha chini yake ikisogea.
@@ -123,6 +192,32 @@ defmodule MyAppWeb.ScrollAreaChat do
     """
   end
 end
+```
+
+```templ
+package main
+
+import (
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+templ scrollAreaChat() {
+	<div id="example" class="w-full max-w-sm rounded-xl border">
+		<p class="border-b px-4 py-3 text-sm font-medium">Call notes</p>
+		@ui.ScrollArea(ui.ScrollAreaProps{ID: "example-notes", Label: "Call notes", Class: "h-64"}) {
+			<ul class="grid gap-3 p-4 text-sm">
+				for n := 1; n <= 14; n++ {
+					<li class="flex justify-between gap-4">
+						<span>Asked about the delivery day</span>
+						<span class="text-muted-foreground tabular-nums">{ strconv.Itoa(n) }</span>
+					</li>
+				}
+			</ul>
+		}
+	</div>
+}
 ```
 
 ### Kivuli palipo na zaidi
@@ -168,6 +263,39 @@ defmodule MyAppWeb.ScrollAreaEdges do
 end
 ```
 
+```templ
+package main
+
+import (
+	"fmt"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+templ scrollAreaEdges() {
+	<div id="example" class="grid w-full max-w-md gap-6">
+		@ui.ScrollArea(ui.ScrollAreaProps{
+			ID: "example-rows", Edges: "shadow", Class: "h-48 rounded-md border", Label: "Orders",
+		}) {
+			<ul class="divide-y px-4 text-sm">
+				for n := 1040; n <= 1056; n++ {
+					<li class="py-2">{ fmt.Sprintf("Order %v", n) }</li>
+				}
+			</ul>
+		}
+		@ui.ScrollArea(ui.ScrollAreaProps{
+			ID: "example-row", Orientation: "horizontal", Edges: "shadow", Scrollbar: "none", Label: "Villages",
+		}) {
+			<ul class="flex w-max gap-6 px-2 py-3 text-sm">
+				for n := 1; n <= 16; n++ {
+					<li>{ fmt.Sprintf("Village %v", n) }</li>
+				}
+			</ul>
+		}
+	</div>
+}
+```
+
 ### Kulia kwenda kushoto
 
 Upau wa kusogeza unahamia kushoto.
@@ -211,6 +339,25 @@ defmodule MyAppWeb.ScrollAreaRtl do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ scrollAreaRtl() {
+	{{ cities := []string{"دار السلام", "دودوما", "أروشا", "مبيا", "موانزا", "تانغا", "موروغورو", "كيغوما", "طابورا", "سينغيدا"} }}
+	<div id="example" dir="rtl" lang="ar">
+		@ui.ScrollArea(ui.ScrollAreaProps{ID: "example-list", Label: "المدن", Class: "h-56 w-48 rounded-md border"}) {
+			<ul class="p-4 text-sm">
+				for _, city := range cities {
+					<li class="border-b py-2">{ city }</li>
+				}
+			</ul>
+		}
+	</div>
+}
+```
+
 ## Kuhusu
 
 Maandishi ya HTML tu, hakuna JavaScript, na hakuna upau wa kusogeza wa kwetu. Ni kipengele cha kawaida chenye `overflow: auto` na sifa za kawaida `scrollbar-width` na `scrollbar-color`, kwa hiyo usogezaji wa kivinjari chenyewe (gurudumu, mguso, vitufe) unahifadhiwa. Hii inatofautiana na ile ya shadcn, inayochora upau wake kwa Radix.
@@ -245,6 +392,24 @@ Eneo linaweza kupewa kitovu (`tabindex="0"`) na lina jina (`role="region"` pamoj
 | Nafasi | Sifa | Maelezo |
 | --- | --- | --- |
 | `inner_block` (Inahitajika) |  | maudhui yanayosogezwa. |
+
+## Marejeo ya API (Go)
+
+### `ui.ScrollArea`
+
+`ScrollArea(p ScrollAreaProps)`
+
+ScrollArea renders a focusable, named region that scrolls its content.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `ID` | `string` | Id ya elementi. |
+| `Orientation` | `string` | mhimili unaosogeza: `vertical`, `horizontal` au `both`. |
+| `Edges` | `string` | `shadow` huchora kivuli laini ukingoni wakati kuna zaidi ya kuona. Kawaida ni `none`. |
+| `Scrollbar` | `string` | `thin` (kawaida), `none` huficha upau, `auto` ni wa kivinjari chenyewe. |
+| `Label` | `string` | jina la eneo kwa teknolojia saidizi (`aria-label`). Kwa kawaida ni "Eneo linaloweza kusogezwa" lililotafsiriwa. |
+| `Class` | `string` | madarasa ya ziada, yanaunganishwa mwisho. Lipe eneo ukubwa hapa. |
+| `Attrs` | `templ.Attributes` | Sifa za ziada za elementi, kama `hx-get`. |
 
 ## Kibodi
 

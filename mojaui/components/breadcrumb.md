@@ -32,10 +32,48 @@ defmodule MyAppWeb.BreadcrumbBasic do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ breadcrumbBasic() {
+	<div id="example" class="p-6">
+		@ui.Breadcrumb(ui.BreadcrumbProps{}) {
+			@ui.BreadcrumbList(ui.PartProps{}) {
+				@ui.BreadcrumbItem(ui.PartProps{}) {
+					@ui.BreadcrumbLink(ui.BreadcrumbLinkProps{Href: "#"}) {
+						Home
+					}
+				}
+				@ui.BreadcrumbSeparator(ui.BreadcrumbSeparatorProps{})
+				@ui.BreadcrumbItem(ui.PartProps{}) {
+					@ui.BreadcrumbLink(ui.BreadcrumbLinkProps{Href: "#"}) {
+						Components
+					}
+				}
+				@ui.BreadcrumbSeparator(ui.BreadcrumbSeparatorProps{})
+				@ui.BreadcrumbItem(ui.PartProps{}) {
+					@ui.BreadcrumbPage(ui.PartProps{}) {
+						Breadcrumb
+					}
+				}
+			}
+		}
+	</div>
+}
+```
+
 ## Installation
 
 ```bash
 mix moja_ui.add breadcrumb
+```
+
+Go:
+
+```bash
+go get github.com/algolab-cloud/mojaui/go@main
 ```
 
 ## Usage
@@ -105,6 +143,42 @@ defmodule MyAppWeb.BreadcrumbSeparator do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ breadcrumbSeparator() {
+	<div id="example" class="p-6">
+		@ui.Breadcrumb(ui.BreadcrumbProps{}) {
+			@ui.BreadcrumbList(ui.PartProps{}) {
+				@ui.BreadcrumbItem(ui.PartProps{}) {
+					@ui.BreadcrumbLink(ui.BreadcrumbLinkProps{Href: "#"}) {
+						Home
+					}
+				}
+				@ui.BreadcrumbSeparator(ui.BreadcrumbSeparatorProps{Content: breadcrumbSlashIcon()})
+				@ui.BreadcrumbItem(ui.PartProps{}) {
+					@ui.BreadcrumbLink(ui.BreadcrumbLinkProps{Href: "#"}) {
+						Components
+					}
+				}
+				@ui.BreadcrumbSeparator(ui.BreadcrumbSeparatorProps{Content: breadcrumbSlashIcon()})
+				@ui.BreadcrumbItem(ui.PartProps{}) {
+					@ui.BreadcrumbPage(ui.PartProps{}) {
+						Breadcrumb
+					}
+				}
+			}
+		}
+	</div>
+}
+
+templ breadcrumbSlashIcon() {
+	@ui.Icon(ui.IconProps{Name: "slash", Class: "rtl:-scale-x-100"})
+}
+```
+
 ### With an ellipsis and a menu
 
 Levels left out, opened from a menu.
@@ -164,6 +238,66 @@ defmodule MyAppWeb.BreadcrumbEllipsis do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ breadcrumbEllipsis() {
+	<div id="example" class="p-6">
+		@ui.Breadcrumb(ui.BreadcrumbProps{}) {
+			@ui.BreadcrumbList(ui.PartProps{}) {
+				@ui.BreadcrumbItem(ui.PartProps{}) {
+					@ui.BreadcrumbLink(ui.BreadcrumbLinkProps{Href: "#"}) {
+						Home
+					}
+				}
+				@ui.BreadcrumbSeparator(ui.BreadcrumbSeparatorProps{})
+				@ui.BreadcrumbItem(ui.PartProps{}) {
+					@ui.DropdownMenu(ui.DropdownMenuProps{ID: "breadcrumb-levels", Class: "flex items-center"}) {
+						@ui.DropdownMenuTrigger(ui.DropdownMenuTriggerProps{}) {
+							<button
+								type="button"
+								id="breadcrumb-levels-button"
+								class="flex items-center gap-1 rounded-md hover:text-foreground"
+							>
+								@ui.BreadcrumbEllipsis(ui.BreadcrumbEllipsisProps{
+									Class: "size-4",
+									Label: "Show hidden levels",
+								})
+							</button>
+						}
+						@ui.DropdownMenuContent(ui.DropdownMenuContentProps{Align: "start"}) {
+							@ui.DropdownMenuItem(ui.DropdownMenuItemProps{Href: "#"}) {
+								Documentation
+							}
+							@ui.DropdownMenuItem(ui.DropdownMenuItemProps{Href: "#"}) {
+								Themes
+							}
+							@ui.DropdownMenuItem(ui.DropdownMenuItemProps{Href: "#"}) {
+								GitHub
+							}
+						}
+					}
+				}
+				@ui.BreadcrumbSeparator(ui.BreadcrumbSeparatorProps{})
+				@ui.BreadcrumbItem(ui.PartProps{}) {
+					@ui.BreadcrumbLink(ui.BreadcrumbLinkProps{Href: "#"}) {
+						Components
+					}
+				}
+				@ui.BreadcrumbSeparator(ui.BreadcrumbSeparatorProps{})
+				@ui.BreadcrumbItem(ui.PartProps{}) {
+					@ui.BreadcrumbPage(ui.PartProps{}) {
+						Breadcrumb
+					}
+				}
+			}
+		}
+	</div>
+}
+```
+
 ### With a menu
 
 A level that opens a menu of its sibling pages.
@@ -215,6 +349,58 @@ defmodule MyAppWeb.BreadcrumbDropdown do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ breadcrumbDropdown() {
+	<div id="example" class="p-6">
+		@ui.Breadcrumb(ui.BreadcrumbProps{}) {
+			@ui.BreadcrumbList(ui.PartProps{}) {
+				@ui.BreadcrumbItem(ui.PartProps{}) {
+					@ui.BreadcrumbLink(ui.BreadcrumbLinkProps{Href: "#"}) {
+						Home
+					}
+				}
+				@ui.BreadcrumbSeparator(ui.BreadcrumbSeparatorProps{})
+				@ui.BreadcrumbItem(ui.PartProps{}) {
+					@ui.DropdownMenu(ui.DropdownMenuProps{ID: "breadcrumb-dropdown-menu"}) {
+						@ui.DropdownMenuTrigger(ui.DropdownMenuTriggerProps{}) {
+							<button
+								type="button"
+								id="breadcrumb-dropdown-button"
+								class="flex items-center gap-1 rounded-md hover:text-foreground"
+							>
+								Components
+								@ui.Icon(ui.IconProps{Name: "chevron-down", Class: "size-3.5"})
+							</button>
+						}
+						@ui.DropdownMenuContent(ui.DropdownMenuContentProps{Align: "start"}) {
+							@ui.DropdownMenuItem(ui.DropdownMenuItemProps{Href: "#"}) {
+								Guides
+							}
+							@ui.DropdownMenuItem(ui.DropdownMenuItemProps{Href: "#"}) {
+								Blocks
+							}
+							@ui.DropdownMenuItem(ui.DropdownMenuItemProps{Href: "#"}) {
+								Charts
+							}
+						}
+					}
+				}
+				@ui.BreadcrumbSeparator(ui.BreadcrumbSeparatorProps{})
+				@ui.BreadcrumbItem(ui.PartProps{}) {
+					@ui.BreadcrumbPage(ui.PartProps{}) {
+						Breadcrumb
+					}
+				}
+			}
+		}
+	</div>
+}
+```
+
 ### LiveView navigation
 
 navigate and patch move between LiveViews without a full page load.
@@ -247,6 +433,38 @@ defmodule MyAppWeb.BreadcrumbLinkComponent do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ breadcrumbLinkComponent() {
+	<div id="example" class="p-6">
+		@ui.Breadcrumb(ui.BreadcrumbProps{Label: "Documentation path"}) {
+			@ui.BreadcrumbList(ui.PartProps{}) {
+				@ui.BreadcrumbItem(ui.PartProps{}) {
+					@ui.BreadcrumbLink(ui.BreadcrumbLinkProps{Href: "/"}) {
+						Home
+					}
+				}
+				@ui.BreadcrumbSeparator(ui.BreadcrumbSeparatorProps{})
+				@ui.BreadcrumbItem(ui.PartProps{}) {
+					@ui.BreadcrumbLink(ui.BreadcrumbLinkProps{Href: "/components/button"}) {
+						Button
+					}
+				}
+				@ui.BreadcrumbSeparator(ui.BreadcrumbSeparatorProps{})
+				@ui.BreadcrumbItem(ui.PartProps{}) {
+					@ui.BreadcrumbPage(ui.PartProps{}) {
+						Breadcrumb
+					}
+				}
+			}
+		}
+	</div>
+}
 ```
 
 ### From a list, folded
@@ -284,6 +502,37 @@ defmodule MyAppWeb.BreadcrumbTrail do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ breadcrumbTrail() {
+	{{
+		items := []ui.BreadcrumbTrailItem{
+			{Label: "Home", Href: "#home"},
+			{Label: "Reports", Href: "#reports"},
+			{Label: "Sales", Href: "#sales"},
+			{Label: "Northern region", Href: "#north"},
+			{Label: "Orders by month"},
+		}
+	}}
+	<div id="example" class="grid gap-6">
+		@ui.BreadcrumbTrail(ui.BreadcrumbTrailProps{
+			ID:    "example-long",
+			Max:   3,
+			Items: items,
+		})
+		@ui.BreadcrumbTrail(ui.BreadcrumbTrailProps{
+			ID:        "example-short",
+			Label:     "Reports",
+			Separator: "slash",
+			Items:     items[:3],
+		})
+	</div>
+}
 ```
 
 ### Other marks
@@ -324,6 +573,46 @@ defmodule MyAppWeb.BreadcrumbSeparators do
 end
 ```
 
+```templ
+package main
+
+import (
+	"fmt"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+templ breadcrumbSeparators() {
+	<div id="example" class="grid gap-4">
+		for i, variant := range breadcrumbSeparatorVariants {
+			@ui.Breadcrumb(ui.BreadcrumbProps{Label: fmt.Sprintf("Path %v", i+1)}) {
+				@ui.BreadcrumbList(ui.PartProps{}) {
+					@ui.BreadcrumbItem(ui.PartProps{}) {
+						@ui.BreadcrumbLink(ui.BreadcrumbLinkProps{Href: "#home"}) {
+							Home
+						}
+					}
+					@ui.BreadcrumbSeparator(ui.BreadcrumbSeparatorProps{Variant: variant})
+					@ui.BreadcrumbItem(ui.PartProps{}) {
+						@ui.BreadcrumbLink(ui.BreadcrumbLinkProps{Href: "#reports"}) {
+							Reports
+						}
+					}
+					@ui.BreadcrumbSeparator(ui.BreadcrumbSeparatorProps{Variant: variant})
+					@ui.BreadcrumbItem(ui.PartProps{}) {
+						@ui.BreadcrumbPage(ui.PartProps{}) {
+							Sales
+						}
+					}
+				}
+			}
+		}
+	</div>
+}
+
+var breadcrumbSeparatorVariants = []string{"slash", "dot", "arrow"}
+```
+
 ### Right to left
 
 The path reads from the right and the chevrons flip.
@@ -356,6 +645,38 @@ defmodule MyAppWeb.BreadcrumbRtl do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ breadcrumbRTL() {
+	<div id="example" dir="rtl" class="p-6">
+		@ui.Breadcrumb(ui.BreadcrumbProps{}) {
+			@ui.BreadcrumbList(ui.PartProps{}) {
+				@ui.BreadcrumbItem(ui.PartProps{}) {
+					@ui.BreadcrumbLink(ui.BreadcrumbLinkProps{Href: "#"}) {
+						Home
+					}
+				}
+				@ui.BreadcrumbSeparator(ui.BreadcrumbSeparatorProps{})
+				@ui.BreadcrumbItem(ui.PartProps{}) {
+					@ui.BreadcrumbLink(ui.BreadcrumbLinkProps{Href: "#"}) {
+						Customers
+					}
+				}
+				@ui.BreadcrumbSeparator(ui.BreadcrumbSeparatorProps{})
+				@ui.BreadcrumbItem(ui.PartProps{}) {
+					@ui.BreadcrumbPage(ui.PartProps{}) {
+						Details
+					}
+				}
+			}
+		}
+	</div>
+}
 ```
 
 ## About
@@ -496,6 +817,120 @@ people reach those levels.
 | `label` | `string` | `nil` | The hidden text. Defaults to the translated "More". |
 | `class` | `any` | `nil` |  |
 | `rest` | `global` | `—` |  |
+
+## API Reference (Go)
+
+### `ui.Breadcrumb`
+
+`Breadcrumb(p BreadcrumbProps)`
+
+Breadcrumb wraps a BreadcrumbList in a labelled nav element.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `ID` | `string` | The id of the element. |
+| `Label` | `string` | Label is the accessible name of the nav. Defaults to "Breadcrumb". |
+| `Class` | `string` | More classes. They win over its own. |
+| `Attrs` | `templ.Attributes` | More attributes of the element, such as `hx-get`. |
+
+### `ui.BreadcrumbList`
+
+`BreadcrumbList(p PartProps)`
+
+BreadcrumbList is the ordered list of items and separators.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `Class` | `string` | More classes. They win over its own. |
+| `Attrs` | `templ.Attributes` | More attributes of the element, such as `hx-get`. |
+
+### `ui.BreadcrumbItem`
+
+`BreadcrumbItem(p PartProps)`
+
+BreadcrumbItem is one level of the path.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `Class` | `string` | More classes. They win over its own. |
+| `Attrs` | `templ.Attributes` | More attributes of the element, such as `hx-get`. |
+
+### `ui.BreadcrumbLink`
+
+`BreadcrumbLink(p BreadcrumbLinkProps)`
+
+BreadcrumbLink renders a link to a parent level.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `ID` | `string` | The id of the element. |
+| `Href` | `string` | Renders a plain link. |
+| `Patch` | `string` |  |
+| `Class` | `string` | More classes. They win over its own. |
+| `Attrs` | `templ.Attributes` | More attributes of the element, such as `hx-get`. |
+
+### `ui.BreadcrumbPage`
+
+`BreadcrumbPage(p PartProps)`
+
+BreadcrumbPage is the current page: not a link, with aria-current="page".
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `Class` | `string` | More classes. They win over its own. |
+| `Attrs` | `templ.Attributes` | More attributes of the element, such as `hx-get`. |
+
+### `ui.BreadcrumbSeparator`
+
+`BreadcrumbSeparator(p BreadcrumbSeparatorProps)`
+
+BreadcrumbSeparator draws a decorative separator between breadcrumb items.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `Variant` | `string` | chevron (default), slash, dot or arrow. Ignored when Content is set. |
+| `Content` | `templ.Component` | Content replaces the default mark icon. |
+| `Class` | `string` | More classes. They win over its own. |
+| `Attrs` | `templ.Attributes` | More attributes of the element, such as `hx-get`. |
+
+### `ui.BreadcrumbTrail`
+
+`BreadcrumbTrail(p BreadcrumbTrailProps)`
+
+BreadcrumbTrail renders a breadcrumb path from a slice, folding long middle runs.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `ID` | `string` | ID is required; the ellipsis and hidden levels derive their ids from it. |
+| `Items` | `[]BreadcrumbTrailItem` |  |
+| `Max` | `int` | Max is the maximum visible levels before folding (default 4, at least 2). |
+| `Separator` | `string` | chevron (default), slash, dot or arrow. |
+| `Label` | `string` | Label is the accessible name of the nav. |
+| `ExpandLabel` | `string` | ExpandLabel names the ellipsis button. Defaults to "Show the full path". |
+| `Class` | `string` | More classes. They win over its own. |
+| `Attrs` | `templ.Attributes` | More attributes of the element, such as `hx-get`. |
+
+### `ui.BreadcrumbEllipsis`
+
+`BreadcrumbEllipsis(p BreadcrumbEllipsisProps)`
+
+BreadcrumbEllipsis stands for omitted levels, typically inside a menu trigger.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `Label` | `string` | Label is the screen-reader text. Defaults to "More". |
+| `Class` | `string` | More classes. They win over its own. |
+| `Attrs` | `templ.Attributes` | More attributes of the element, such as `hx-get`. |
+
+### `ui.BreadcrumbTrailItem`
+
+BreadcrumbTrailItem is one level in a BreadcrumbTrail. The last item is the current page.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `Label` | `string` |  |
+| `Href` | `string` | Where it leads. |
+| `Patch` | `string` |  |
 
 ## Keyboard
 

@@ -122,10 +122,156 @@ defmodule MyAppWeb.ChatDemo do
 end
 ```
 
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"context"
+	"fmt"
+	"strings"
+	"time"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openChatDemo() Example { return &chatDemo{} }
+
+type chatDemo struct {
+	added     []chatDemoTurn
+	answering int
+	words     []string
+	said      string
+}
+
+func (c *chatDemo) write(e *Event, id int) {
+	if len(c.words) == 0 {
+		c.answering = 0
+		c.said = "The answer is ready."
+		return
+	}
+	word := c.words[0]
+	c.words = c.words[1:]
+	for i := range c.added {
+		if c.added[i].id == id {
+			c.added[i].text += word + " "
+			break
+		}
+	}
+	e.after(60*time.Millisecond, "word", map[string]any{"id": id})
+}
+
+func (c *chatDemo) handle(e *Event) {
+	switch e.Name {
+	case "ask":
+		if c.answering != 0 {
+			return
+		}
+		id := 2 + len(c.added) + 1
+		c.added = append(c.added,
+			chatDemoTurn{id: id, role: "user", text: e.get("prompt")},
+			chatDemoTurn{id: id + 1, role: "assistant", text: ""},
+		)
+		c.answering = id + 1
+		c.said = "The assistant is answering."
+		c.words = strings.Split(chatDemoAnswer(e.ctx), " ")
+		c.write(e, id+1)
+	case "word":
+		if e.int("id") == c.answering && c.answering != 0 {
+			c.write(e, c.answering)
+		}
+	case "stop":
+		c.answering = 0
+		c.words = nil
+		c.said = "The answer was stopped."
+	}
+}
+
+templ (c *chatDemo) view() {
+	{{
+		turns := make([]chatDemoTurn, 0, 2+len(c.added))
+		turns = append(turns,
+			chatDemoTurn{id: 1, role: "user", text: "When is the shop quietest?"},
+			chatDemoTurn{id: 2, role: "assistant", text: "On Tuesdays, between 14:00 and 16:00."},
+		)
+		turns = append(turns, c.added...)
+	}}
+	<div id="example" class="flex h-128 w-full flex-col">
+		@ui.MessageScroller(ui.MessageScrollerProps{ID: "example-scroller", AnchorTurns: true, Class: "min-h-0 flex-1"}) {
+			@ui.MessageScrollerViewport(ui.PartProps{Attrs: templ.Attributes{"aria-label": "Conversation"}}) {
+				@ui.MessageScrollerContent(ui.MessageScrollerContentProps{NoAnnounce: true, Class: "mx-auto w-full max-w-xl gap-6 p-4"}) {
+					for _, turn := range turns {
+						@ui.MessageScrollerItem(ui.MessageScrollerItemProps{
+							ID:           fmt.Sprintf("example-turn-%d", turn.id),
+							ScrollAnchor: turn.role == "user",
+						}) {
+							@ui.Message(ui.MessageProps{Align: chatDemoAlign(turn.role)}) {
+								@ui.MessageContent(ui.PartProps{}) {
+									@ui.Bubble(ui.BubbleProps{Variant: chatDemoVariant(turn.role)}) {
+										@ui.BubbleContent(ui.BubbleContentProps{Class: "space-y-3"}) {
+											for _, p := range strings.Split(turn.text, "\n\n") {
+												<p>{ p }</p>
+											}
+										}
+									}
+								}
+							}
+						}
+					}
+				}
+			}
+			@ui.MessageScrollerButton(ui.MessageScrollerButtonProps{})
+		}
+		<p role="status" class="sr-only">{ c.said }</p>
+		<div class="mx-auto w-full max-w-xl p-4 pt-0">
+			@ui.PromptInput(ui.PromptInputProps{
+				Control:     ui.Control{ID: "example-ask"},
+				OnSubmit:    moja.Post("ask"),
+				OnStop:      moja.Post("stop"),
+				Busy:        c.answering != 0,
+				Placeholder: "Ask about the shop…",
+			})
+		</div>
+	</div>
+}
+
+type chatDemoTurn struct {
+	id   int
+	role string
+	text string
+}
+
+func chatDemoAnswer(ctx context.Context) string {
+	return "This answer was written in advance: the example has no assistant behind it.\n\nYours sends its words here as they come. Only the paragraph that grows goes to the page, so a long answer stays quick."
+}
+
+func chatDemoAlign(role string) string {
+	if role == "user" {
+		return "end"
+	}
+	return "start"
+}
+
+func chatDemoVariant(role string) string {
+	if role == "user" {
+		return "muted"
+	}
+	return "ghost"
+}
+```
+
 ## Usakinishaji
 
 ```bash
 mix moja_ui.add message_scroller message bubble prompt_input
+```
+
+Go:
+
+```bash
+go get github.com/algolab-cloud/mojaui/go@main
 ```
 
 ## Matumizi
@@ -242,6 +388,84 @@ defmodule MyAppWeb.ChatStart do
     """
   end
 end
+```
+
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"fmt"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openChatStart() Example { return &chatStart{} }
+
+type chatStart struct {
+	text string
+	sent string
+}
+
+func (s *chatStart) handle(e *Event) {
+	switch e.Name {
+	case "suggest":
+		s.text = e.get("text")
+	case "ask":
+		s.text = ""
+		s.sent = e.get("prompt")
+	}
+}
+
+templ (s *chatStart) view() {
+	{{
+		suggestions := []string{
+			"Write a reminder for unpaid invoices",
+			"Sum up this week's sales",
+			"Plan the Saturday shift",
+		}
+	}}
+	<div id="example" class="flex w-full max-w-lg flex-col gap-4">
+		@ui.Empty(ui.EmptyProps{Class: "p-6 md:p-6"}) {
+			@ui.EmptyHeader(ui.PartProps{}) {
+				@ui.EmptyMedia(ui.EmptyMediaProps{Variant: "icon"}) {
+					@ui.Icon(ui.IconProps{Name: "bot", Class: "size-6"})
+				}
+				@ui.EmptyTitle(ui.PartProps{}) {
+					What shall we do first?
+				}
+				@ui.EmptyDescription(ui.PartProps{}) {
+					The assistant reads your orders and invoices. It changes nothing without asking.
+				}
+			}
+		}
+		<ul class="flex flex-wrap justify-center gap-2">
+			for _, text := range suggestions {
+				<li class="max-w-full">
+					@ui.Button(ui.ButtonProps{
+						Variant: "outline",
+						Size:    "sm",
+						Class:   "h-auto min-h-8 whitespace-normal",
+						Attrs:   moja.Attrs(moja.OnClick(moja.Post("suggest")), templ.Attributes{"phx-value-text": text}),
+					}) {
+						{ text }
+					}
+				</li>
+			}
+		</ul>
+		@ui.PromptInput(ui.PromptInputProps{
+			Control:  ui.Control{ID: "example-ask", Value: s.text},
+			OnSubmit: moja.Post("ask"),
+		})
+		<p role="status" class="min-h-5 text-center text-sm text-muted-foreground">
+			if s.sent != "" {
+				{ fmt.Sprintf("Sent: %v", s.sent) }
+			}
+		</p>
+	</div>
+}
 ```
 
 ## Kuhusu

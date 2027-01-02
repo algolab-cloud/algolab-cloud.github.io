@@ -1,0 +1,58 @@
+package main
+
+import (
+	"fmt"
+	"net/url"
+	"strings"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+templ attachmentImage() {
+	{{
+		photos := []struct {
+			name string
+			hue  int
+		}{
+			{"hill.jpg", 205},
+			{"farm.jpg", 140},
+			{"sunset.jpg", 30},
+		}
+	}}
+	<div id="example" class="w-full min-w-0 p-6">
+		@ui.AttachmentGroup(ui.PartProps{Attrs: templ.Attributes{"aria-label": "Photos"}}) {
+			for _, photo := range photos {
+				@ui.Attachment(ui.AttachmentProps{Orientation: "vertical"}) {
+					@ui.AttachmentMedia(ui.AttachmentMediaProps{Variant: "image"}) {
+						<img src={ attachmentScene(photo.hue) } alt=""/>
+					}
+					@ui.AttachmentContent(ui.PartProps{}) {
+						@ui.AttachmentTitle(ui.PartProps{}) {
+							{ photo.name }
+						}
+						@ui.AttachmentDescription(ui.PartProps{}) {
+							JPG
+						}
+					}
+					@ui.AttachmentTrigger(ui.AttachmentTriggerProps{Label: fmt.Sprintf("Open %v", photo.name)})
+				}
+			}
+		}
+	</div>
+}
+
+func attachmentScene(hue int) templ.SafeURL {
+	svg := fmt.Sprintf(
+		`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 120">`+
+			`<rect width="160" height="120" fill="hsl(%d 40%% 82%%)"/>`+
+			`<circle cx="118" cy="34" r="16" fill="hsl(%d 60%% 94%%)"/>`+
+			`<path d="M0 120 52 52l34 44 22-26 52 50z" fill="hsl(%d 28%% 42%%)"/></svg>`,
+		hue, hue, hue,
+	)
+	return templ.SafeURL(drawing(svg))
+}
+
+// drawing is the address of an SVG picture that stands in the address itself.
+func drawing(svg string) string {
+	return "data:image/svg+xml," + strings.ReplaceAll(url.QueryEscape(svg), "+", "%20")
+}

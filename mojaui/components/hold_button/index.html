@@ -48,6 +48,18 @@
     window.addEventListener("storage", (e) => {
       if (e.key === KEY && (e.newValue === "dark" || e.newValue === "light")) apply(e.newValue);
     });
+    // The code that the pages show: LiveView or Go.
+    const CODE = "moja-docs:code";
+    const choose = (code) => {
+      root.dataset.code = code === "go" ? "go" : "liveview";
+      window.dispatchEvent(new Event("moja-docs:code"));
+    };
+    try { choose(localStorage.getItem(CODE)); } catch (_) { choose(null); }
+    window.addEventListener("moja-docs:choose-code", (e) => {
+      choose(e.detail.code);
+      try { localStorage.setItem(CODE, root.dataset.code); } catch (_) {}
+    });
+    window.addEventListener("storage", (e) => { if (e.key === CODE) choose(e.newValue); });
     // The key of a shortcut is named as the machine names it.
     if (/Mac|iPhone|iPad/.test(navigator.platform)) root.setAttribute("data-mac", "");
     // The left navigation: back to where the reader left it, with the
@@ -67,9 +79,9 @@
   })();
 </script>
     <link rel="preload" as="font" type="font/woff2" href="/mojaui/fonts/inter-latin.woff2" crossorigin>
-    <link phx-track-static rel="stylesheet" href="/mojaui/assets/css/app-4e875b8286.css">
+    <link phx-track-static rel="stylesheet" href="/mojaui/assets/css/app-b9b3c684bc.css">
     
-    <script defer src="/mojaui/assets/js/static-1a147fdff1.js" data-echarts="/mojaui/assets/js/echarts-c7f1db78b2.js" data-rich-text="/mojaui/assets/js/rich_text-aec39e8490.js" data-emoji="/mojaui/assets/js/emoji-1ae38724a1.js"></script><script defer src="/mojaui/assets/js/site-ef30550353.js"></script><script defer src="/mojaui/assets/js/page-556-c367c98291.js"></script><script defer src="/mojaui/assets/js/page-249-c332c2eaee.js"></script>
+    <script defer src="/mojaui/assets/js/static-7264d75189.js" data-echarts="/mojaui/assets/js/echarts-c7f1db78b2.js" data-rich-text="/mojaui/assets/js/rich_text-aec39e8490.js" data-emoji="/mojaui/assets/js/emoji-1ae38724a1.js"></script><script defer src="/mojaui/assets/js/site-f3dded0fe6.js"></script><script defer src="/mojaui/assets/js/page-556-5efc537f92.js"></script><script defer src="/mojaui/assets/js/page-249-09a3304440.js"></script>
   <script>
   try {
     const theme = JSON.parse(localStorage.getItem("moja-docs:site-theme"));
@@ -523,6 +535,8 @@
     <h2 class="mb-1.5 px-2 text-xs font-medium text-muted-foreground">Guides</h2>
     <ul class="space-y-0.5">
       <li>
+        <a phx-r href="/mojaui/docs/go/" data-phx-link-state="push">Go and htmx</a>
+      </li><li>
         <a phx-r href="/mojaui/docs/dark-mode/" data-phx-link-state="push">Dark mode</a>
       </li><li>
         <a phx-r href="/mojaui/docs/rtl/" data-phx-link-state="push">Right to left</a>
@@ -1101,6 +1115,8 @@
     <h2 class="mb-1.5 px-2 text-xs font-medium text-muted-foreground">Guides</h2>
     <ul class="space-y-0.5">
       <li>
+        <a phx-r href="/mojaui/docs/go/" data-phx-link-state="push">Go and htmx</a>
+      </li><li>
         <a phx-r href="/mojaui/docs/dark-mode/" data-phx-link-state="push">Dark mode</a>
       </li><li>
         <a phx-r href="/mojaui/docs/rtl/" data-phx-link-state="push">Right to left</a>
@@ -1250,11 +1266,19 @@
     <div class="mt-8">
     <div phx-r class="space-y-12">
       <section id="preview" aria-label="Preview">
+        <div phx-r id="edition-switch" role="group" aria-label="Code for" phx-hook="MojaUIDocsWeb.DocComponents.CodeSwitch" data-code-switch class="flex h-9 w-fit items-center gap-0.5 rounded-lg bg-muted p-[3px] text-muted-foreground mb-4">
+  <button type="button" data-choice="liveview" aria-pressed="true" phx-click="[[&quot;dispatch&quot;,{&quot;detail&quot;:{&quot;code&quot;:&quot;liveview&quot;},&quot;event&quot;:&quot;moja-docs:choose-code&quot;}]]" class="inline-flex h-full items-center rounded-md px-3 text-sm font-medium hover:text-foreground">
+    LiveView
+  </button><button type="button" data-choice="go" aria-pressed="false" phx-click="[[&quot;dispatch&quot;,{&quot;detail&quot;:{&quot;code&quot;:&quot;go&quot;},&quot;event&quot;:&quot;moja-docs:choose-code&quot;}]]" class="inline-flex h-full items-center rounded-md px-3 text-sm font-medium hover:text-foreground">
+    Go
+  </button>
+</div>
+
         <div id="example-basic">
           <div phx-r class="rounded-xl border " data-example-frame>
   
   <div id="preview-basic" phx-hook="MojaUIDocsWeb.ExampleFrame.Reach" class="flex min-h-72 items-center justify-center-safe max-sm:overflow-x-auto p-4 sm:p-10">
-    <div data-moja-part="2" phx-r id="example-live-basic" class="grid justify-items-start gap-3">
+    <div data-moja-part="0" phx-r id="example-live-basic" class="grid justify-items-start gap-3">
   <button phx-r type="button" id="example-live-basic-hold" phx-hook="MojaUI.Components.HoldButton.HoldButton" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;data-holding&quot;]}]]" data-slot="hold-button" data-duration="1200" data-again="Press again to confirm" data-on-confirm="[[&quot;push&quot;,{&quot;target&quot;:1,&quot;event&quot;:&quot;delete&quot;}]]" style="--hold: 1200ms" class="group/hold inline-flex shrink-0 items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50 h-9 px-4 py-2 has-[&gt;svg]:px-3 relative isolate touch-none overflow-hidden select-none">
   <span aria-hidden="true" data-slot="hold-button-fill" class="absolute inset-y-0 start-0 -z-10 w-0 transition-[width] duration-(--motion-base) ease-enter group-data-holding/hold:w-full group-data-holding/hold:duration-(--hold) group-data-holding/hold:ease-linear bg-destructive/20"></span>
   
@@ -1276,8 +1300,8 @@
   </p>
 </div>
   </div>
-  <div class="border-t">
-    <div data-moja-part="0" phx-r id="code-basic" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
+  <div class="border-t" data-edition="liveview">
+    <div data-moja-part="1" phx-r id="code-basic" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
   
   <div id="code-basic-body" aria-hidden="true" inert class="h-28 overflow-hidden">
     
@@ -1320,15 +1344,59 @@
   </div>
 </div>
   </div>
+  <div class="border-t" data-edition="go">
+    <div data-moja-part="2" phx-r id="go-basic" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
+  
+  <div id="go-basic-body" aria-hidden="true" inert class="h-28 overflow-hidden">
+    
+    <figure phx-r id="go-basic-start" phx-hook="MojaUI.Components.CodeBlock.CodeBlock" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;data-copied&quot;,&quot;data-expanded&quot;,&quot;data-more-end&quot;]}]]" data-slot="code-block" data-copied-text="Code copied" data-failed-text="Could not copy" class="group/code-block relative m-0 min-w-0 overflow-hidden text-foreground max-sm:[&amp;&gt;[data-slot=code-block-pre]]:me-12 max-sm:[&amp;&gt;[data-slot=code-block-pre]]:pe-2 rounded-none bg-transparent [&amp;_[data-code-block-copy]]:hidden [&amp;_pre]:overflow-hidden">
+  
+  <button phx-r type="button" aria-label="Copy code" class="inline-flex shrink-0 items-center justify-center gap-2 text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-6 rounded-sm [&amp;_svg:not([class*=&#39;size-&#39;])]:size-3 absolute end-2 z-10 bg-muted top-3" data-slot="button" data-variant="ghost" data-size="icon-xs" data-code="package main
+
+// Example and Event are in the guide &quot;Go and htmx&quot;, with what calls them." data-code-block-copy>
+  
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 group-data-[copied=true]/code-block:hidden" aria-hidden="true">
+  
+  <rect phx-r width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
+  <path phx-r d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
+
+</svg>
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 hidden group-data-[copied=true]/code-block:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+
+</button>
+  <pre id="go-basic-start-code" dir="ltr" data-slot="code-block-pre" tabindex="0" style="" class="m-0 overflow-x-auto bg-transparent font-mono outline-none focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring py-4 text-sm leading-6 group-data-more-end/code-block:mask-r-from-[calc(100%-2.5rem)]"><code data-slot="code-block-code" data-line-numbers="true" data-language="templ" style="--gutter: 2ch; counter-reset: line 0" class="block min-w-full w-max"><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]"><span class="hl-k">package</span><span class=""> main</span>
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]">
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]"><span class="hl-c">// Example and Event are in the guide &quot;Go and htmx&quot;, with what calls them.</span>
+</span></code></pre>
+  
+  <span data-slot="code-block-status" role="status" aria-live="polite" class="sr-only" phx-update="ignore" id="go-basic-start-status"></span>
+</figure>
+
+  </div>
+  <div id="go-basic-foot" class="flex justify-center absolute inset-0 items-center bg-linear-to-t from-background/90 to-transparent">
+    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="go-basic-toggle" aria-label="View code: Hold to delete" phx-click="toggle" phx-target="3" aria-expanded="false">
+  
+      View code
+    
+</button>
+  </div>
+</div>
+  </div>
 </div>
 
         </div>
       </section>
 
-      <section phx-r id="install" class="scroll-m-20">
-  <h2 class="scroll-m-20 font-semibold tracking-tight text-xl">
+      <section id="install" class="scroll-m-20">
+        <h2 class="scroll-m-20 font-semibold tracking-tight text-xl">
   <a phx-r href="#install" class="underline-offset-4 hover:underline">Installation</a>
 </h2>
+        <div data-edition="liveview">
+          <div phx-r>
   <div phx-r id="install-tabs" data-moja-id="install-tabs" class="contents" data-moja-root="attrs" data-moja-value="command" data-moja-open="false" data-moja-items="">
   
   <ui-tabs phx-r data-moja-el id="install-tabs-tabs" default-value="command" orientation="horizontal" activation="automatic" data-orientation="horizontal" class="group/tabs flex data-[orientation=horizontal]:flex-col mt-4 gap-4" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;role&quot;,&quot;aria-*&quot;,&quot;data-*&quot;,&quot;tabindex&quot;,&quot;popover&quot;,&quot;open&quot;,&quot;inert&quot;,&quot;hidden&quot;,&quot;style&quot;]}]]">
@@ -1405,7 +1473,7 @@
       Copy the source into <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">lib/my_app_web/components/ui/hold_button.ex</code>, and put your app&#39;s name in place of <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">MyAppWeb</code>:
     </p>
     <div class="mt-3 [&_[data-source-fold]]:rounded-xl">
-      <div data-moja-part="1" phx-r id="install-source" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
+      <div data-moja-part="3" phx-r id="install-source" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
   
   <div id="install-source-body" aria-hidden="true" inert class="h-28 overflow-hidden">
     
@@ -1438,7 +1506,7 @@
 
   </div>
   <div id="install-source-foot" class="flex justify-center absolute inset-0 items-center bg-linear-to-t from-background/90 to-transparent">
-    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="install-source-toggle" aria-label="View code: hold_button.ex" phx-click="toggle" phx-target="3" aria-expanded="false">
+    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="install-source-toggle" aria-label="View code: hold_button.ex" phx-click="toggle" phx-target="4" aria-expanded="false">
   
       View code
     
@@ -1484,7 +1552,63 @@
 </div>
   
   
-</section>
+</div>
+        </div>
+        <div id="install-go" data-edition="go" class="mt-4 grid grid-cols-1 gap-4">
+          <figure phx-r id="install-go-command" phx-hook="MojaUI.Components.CodeBlock.CodeBlock" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;data-copied&quot;,&quot;data-expanded&quot;,&quot;data-more-end&quot;]}]]" data-slot="code-block" data-copied-text="Code copied" data-failed-text="Could not copy" class="group/code-block relative m-0 min-w-0 overflow-hidden rounded-lg bg-muted/60 text-foreground max-sm:[&amp;&gt;[data-slot=code-block-pre]]:me-12 max-sm:[&amp;&gt;[data-slot=code-block-pre]]:pe-2">
+  
+  <button phx-r type="button" aria-label="Copy code" class="inline-flex shrink-0 items-center justify-center gap-2 text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-6 rounded-sm [&amp;_svg:not([class*=&#39;size-&#39;])]:size-3 absolute end-2 z-10 bg-muted top-3" data-slot="button" data-variant="ghost" data-size="icon-xs" data-code="go get github.com/algolab-cloud/mojaui/go@main" data-code-block-copy>
+  
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 group-data-[copied=true]/code-block:hidden" aria-hidden="true">
+  
+  <rect phx-r width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
+  <path phx-r d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
+
+</svg>
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 hidden group-data-[copied=true]/code-block:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+
+</button>
+  <pre id="install-go-command-code" dir="ltr" data-slot="code-block-pre" tabindex="0" style="" class="m-0 overflow-x-auto bg-transparent font-mono outline-none focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring py-4 text-sm leading-6 group-data-more-end/code-block:mask-r-from-[calc(100%-2.5rem)]"><code data-slot="code-block-code" data-language="bash" style="--gutter: 2ch; counter-reset: line 0" class="block min-w-full w-max"><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-4 pe-12"><span class="hl-f">go</span><span class=""> get github.com/algolab-cloud/mojaui/go@main</span>
+</span></code></pre>
+  
+  <span data-slot="code-block-status" role="status" aria-live="polite" class="sr-only" phx-update="ignore" id="install-go-command-status"></span>
+</figure>
+
+          <p class="leading-7">
+            Once for all components. What else an app needs, and how it answers events, is in the guide:
+            <a phx-r href="/mojaui/docs/go/" data-phx-link-state="push" class="font-medium underline underline-offset-4">
+              Go and htmx
+            </a>
+          </p>
+          <figure phx-r id="install-go-import" phx-hook="MojaUI.Components.CodeBlock.CodeBlock" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;data-copied&quot;,&quot;data-expanded&quot;,&quot;data-more-end&quot;]}]]" data-slot="code-block" data-copied-text="Code copied" data-failed-text="Could not copy" class="group/code-block relative m-0 min-w-0 overflow-hidden rounded-lg bg-muted/60 text-foreground max-sm:[&amp;&gt;[data-slot=code-block-pre]]:me-12 max-sm:[&amp;&gt;[data-slot=code-block-pre]]:pe-2">
+  
+  <button phx-r type="button" aria-label="Copy code" class="inline-flex shrink-0 items-center justify-center gap-2 text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-6 rounded-sm [&amp;_svg:not([class*=&#39;size-&#39;])]:size-3 absolute end-2 z-10 bg-muted top-3" data-slot="button" data-variant="ghost" data-size="icon-xs" data-code="import &quot;github.com/algolab-cloud/mojaui/go/ui&quot;" data-code-block-copy>
+  
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 group-data-[copied=true]/code-block:hidden" aria-hidden="true">
+  
+  <rect phx-r width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
+  <path phx-r d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
+
+</svg>
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 hidden group-data-[copied=true]/code-block:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+
+</button>
+  <pre id="install-go-import-code" dir="ltr" data-slot="code-block-pre" tabindex="0" style="" class="m-0 overflow-x-auto bg-transparent font-mono outline-none focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring py-4 text-sm leading-6 group-data-more-end/code-block:mask-r-from-[calc(100%-2.5rem)]"><code data-slot="code-block-code" data-language="go" style="--gutter: 2ch; counter-reset: line 0" class="block min-w-full w-max"><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-4 pe-12"><span class="hl-k">import</span><span class=""> </span><span class="hl-s">&quot;github.com/algolab-cloud/mojaui/go/ui&quot;</span>
+</span></code></pre>
+  
+  <span data-slot="code-block-status" role="status" aria-live="polite" class="sr-only" phx-update="ignore" id="install-go-import-status"></span>
+</figure>
+
+        </div>
+      </section>
 
       
 
@@ -1532,7 +1656,7 @@
         <h2 class="scroll-m-20 font-semibold tracking-tight text-xl">
   <a phx-r href="#api" class="underline-offset-4 hover:underline">API Reference</a>
 </h2>
-        <div id="api-hold_button" class="scroll-m-20 space-y-3">
+        <div id="api-hold_button" data-edition="liveview" class="scroll-m-20 space-y-3">
           <h3 class="scroll-m-20 font-semibold tracking-tight font-mono text-[0.9375rem]">
   <a phx-r href="#api-hold_button" class="underline-offset-4 hover:underline">
             &lt;.hold_button&gt;
@@ -1660,6 +1784,89 @@
   </tbody>
 </table>
         </div>
+        <div phx-r id="go-HoldButton" data-edition="go" class="scroll-m-20 space-y-3">
+  <h3 class="scroll-m-20 font-semibold tracking-tight font-mono text-[0.9375rem]">
+  <a phx-r href="#go-HoldButton" class="underline-offset-4 hover:underline">
+    ui.HoldButton
+  </a>
+</h3>
+  <p class="font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+    HoldButton(p HoldButtonProps)
+  </p>
+  <p class="text-sm leading-6">HoldButton is a button that acts only after it has been held.</p>
+  <table phx-r id="fields-HoldButton" role="table" class="w-full text-sm max-sm:block">
+  <thead role="rowgroup" class="border-b max-sm:sr-only [&amp;_th]:py-2 [&amp;_th]:pe-4 [&amp;_th]:text-start [&amp;_th]:font-medium">
+    <tr role="row">
+      <th role="columnheader" class="w-[26%]">Field</th>
+      <th role="columnheader" class="w-[28%]">Type</th>
+      <th role="columnheader">Description</th>
+    </tr>
+  </thead>
+  <tbody role="rowgroup" class="max-sm:block">
+    <tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="ID">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">ID</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        string
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">ID is required by the hook.</p></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="OnConfirm">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">OnConfirm</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        moja.JS
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">OnConfirm runs once when held to the end.</p></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Duration">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Duration</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        int
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">Duration is how long to hold in milliseconds, 1200 when 0.</p></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Variant">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Variant</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        string
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">Variant is as on Button, outline by default.</p></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Size">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Size</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        string
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">Size is as on Button, default by default.</p></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Tone">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Tone</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        string
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">destructive (default) or primary.</p></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="AgainText">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">AgainText</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        string
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">AgainText is announced after a plain click. Defaults to &quot;Press again to confirm&quot;.</p></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Disabled">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Disabled</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        bool
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">Whether it is switched off.</p></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Class">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Class</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        string
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">More classes. They win over its own.</p></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Attrs">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Attrs</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        templ.Attributes
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">More attributes of the element, such as <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">hx-get</code>.</p></td>
+    </tr>
+  </tbody>
+</table>
+</div>
       </section>
 
       <section id="keyboard" class="scroll-m-20 space-y-4">
@@ -1760,8 +1967,10 @@
       <a href="#about" data-level="2">About</a>
     </li><li>
       <a href="#api" data-level="2">API Reference</a>
-    </li><li>
+    </li><li data-edition="liveview">
       <a href="#api-hold_button" data-level="3">hold_button</a>
+    </li><li data-edition="go">
+      <a href="#go-HoldButton" data-level="3">HoldButton</a>
     </li><li>
       <a href="#keyboard" data-level="2">Keyboard</a>
     </li>
@@ -1950,5 +2159,5 @@
 </div>
 </div>
     
-  <script type="application/json" id="moja-static">{"code":true,"vsn":"1.2.18","search":["phx-page-1",["a","Elixir.MojaUIDocsWeb.SearchLive"]],"base":"/mojaui","backends":["Elixir.MojaUIDocs.Gettext","Elixir.MojaUI.Host.Gettext"],"files":{"search-en.json":"assets/search-en-10feb27749.json","search-sw.json":"assets/search-sw-f9261ad6fa.json"},"page":{"id":"phx-page-0","session":["m","locale","en"],"title":"Hold Button","parts":[["m",["a","assigns"],["m",["a","code"],"defmodule MyAppWeb.HoldButtonBasic do\n  use MyAppWeb, :live_component\n\n  import MyAppWeb.Components.UI.HoldButton\n  import MyAppWeb.Components.UI.Icon\n\n  @impl true\n  def update(assigns, socket),\n    do: {:ok, socket |> assign(assigns) |> assign_new(:deleted, fn -> 0 end)}\n\n  @impl true\n  def handle_event(\"delete\", _params, socket), do: {:noreply, update(socket, :deleted, &(&1 + 1))}\n\n  @impl true\n  def render(assigns) do\n    ~H\"\"\"\n    <div id={@id} class=\"grid justify-items-start gap-3\">\n      <.hold_button id={\"#{@id}-hold\"} on_confirm=\"delete\" target={@myself}>\n        <.icon name=\"trash-2\" /> Hold to delete\n      <\/.hold_button>\n      <p role=\"status\" class=\"text-sm text-muted-foreground tabular-nums\">\n        Deleted: {@deleted}\n      <\/p>\n    <\/div>\n    \"\"\"\n  end\nend\n",["a","file"],"basic.ex",["a","name"],"Hold to delete"],["a","id"],"code-basic",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"defmodule MyAppWeb.Components.UI.HoldButton do\n  @moduledoc \"\"\"\n  A button that acts only after it has been held, for something that is hard to undo.\n\n      <.hold_button id=\"delete-order\" on_confirm=\"delete\">Hold to delete<\/.hold_button>\n\n  A colour fills the button while it is held, with a finger, the mouse, `Enter` or\n  `Space`. Letting go before the end takes it back, and nothing happens. The text\n  should say that it is to be held.\n\n  A person who cannot hold is not shut out: assistive technology that sends a plain\n  click (a screen reader, voice control) gets a second step instead. The first click\n  says \"Press again to confirm\", and a second one within five seconds confirms.\n\n  It is a guard against a slip, not a question. Where the person has to read what\n  will be lost, use an `alert_dialog`.\n\n  The filling shows how long is left, so it stays under `prefers-reduced-motion`.\n\n  ## Keyboard\n\n  Pattern: Button\n\n  | Key | Action |\n  |---|---|\n  | `Enter` | Held to the end, confirms |\n  | `Space` | Held to the end, confirms |\n  | `Escape` | Takes a started hold back |\n  \"\"\"\n  use MojaUI.Component\n  use Gettext, backend: MyAppWeb.Gettext\n\n  import MyAppWeb.Components.UI.Button, only: [button_variants: 1]\n\n  @moja_ui_name \"hold_button\"\n\n  attr :id, :string, required: true, doc: \"The hook needs it.\"\n\n  attr :on_confirm, :any,\n    required: true,\n    doc: \"Event name or `%JS{}`, run once when it has been held to the end.\"\n\n  attr :target, :any, default: nil, doc: \"`phx-target` for `on_confirm`.\"\n  attr :duration, :integer, default: 1200, doc: \"How long to hold, in milliseconds.\"\n  attr :variant, :string, default: \"outline\", doc: \"As on `button`.\"\n  attr :size, :string, default: \"default\", doc: \"As on `button`.\"\n\n  attr :tone, :string,\n    default: \"destructive\",\n    values: ~w(destructive primary),\n    doc: \"The colour that fills it.\"\n\n  attr :again_text, :string,\n    default: nil,\n    doc: \"Said after a plain click. Defaults to \\\"Press again to confirm\\\".\"\n\n  attr :class, :any, default: nil\n  attr :rest, :global, include: ~w(disabled)\n  slot :inner_block, required: true, doc: \"Say that it is held: \\\"Hold to delete\\\".\"\n\n  def hold_button(assigns) do\n    assigns =\n      assign(assigns,\n        again_text: assigns.again_text || dgettext(\"moja_ui\", \"Press again to confirm\"),\n        confirm: confirm(assigns.on_confirm, assigns.target),\n        classes:\n          cn([\n            button_variants(variant: assigns.variant, size: assigns.size),\n            \"relative isolate touch-none overflow-hidden select-none\",\n            assigns.class\n          ])\n      )\n\n    ~H\"\"\"\n    <button\n      type=\"button\"\n      id={@id}\n      phx-hook=\".HoldButton\"\n      phx-mounted={JS.ignore_attributes(\"data-holding\")}\n      data-slot=\"hold-button\"\n      data-duration={@duration}\n      data-again={@again_text}\n      data-on-confirm={@confirm}\n      style={\"--hold: #{@duration}ms\"}\n      class={[\"group/hold\", @classes]}\n      {@rest}\n    >\n      <span\n        aria-hidden=\"true\"\n        data-slot=\"hold-button-fill\"\n        class={[\n          \"absolute inset-y-0 start-0 -z-10 w-0 transition-[width] duration-(--motion-base) ease-enter\",\n          \"group-data-holding/hold:w-full group-data-holding/hold:duration-(--hold) group-data-holding/hold:ease-linear\",\n          if(@tone == \"primary\", do: \"bg-primary/20\", else: \"bg-destructive/20\")\n        ]}\n      ><\/span>\n      {render_slot(@inner_block)}\n    <\/button>\n    <span\n      id={\"#{@id}-status\"}\n      role=\"status\"\n      phx-update=\"ignore\"\n      data-slot=\"hold-button-status\"\n      class=\"sr-only\"\n    ><\/span>\n    <script :type={Phoenix.LiveView.ColocatedHook} name=\".HoldButton\">\n      // A pointer or a key held to the end confirms, once. A click that no pointer and\n      // no key began comes from assistive technology, and confirms at the second.\n      export default {\n        mounted() {\n          const el = this.el;\n          el.addEventListener(\"pointerdown\", (e) => {\n            if (e.button === 0) this.start();\n          });\n          for (const type of [\"pointerup\", \"pointerleave\", \"pointercancel\", \"blur\"])\n            el.addEventListener(type, () => this.stop());\n          el.addEventListener(\"contextmenu\", (e) => this.timer && e.preventDefault());\n          el.addEventListener(\"keydown\", (e) => {\n            if (e.key === \"Escape\" && this.timer) return this.stop();\n            if (e.key !== \"Enter\" && e.key !== \" \") return;\n            // No click of its own from the key.\n            e.preventDefault();\n            if (!e.repeat) this.start();\n          });\n          el.addEventListener(\"keyup\", (e) => {\n            if (e.key === \"Enter\" || e.key === \" \") {\n              e.preventDefault();\n              this.stop();\n            }\n          });\n          el.addEventListener(\"click\", (e) => {\n            if (e.detail === 0 && !this.timer) this.step();\n          });\n        },\n\n        updated() {\n          if (this.el.disabled) this.stop();\n        },\n\n        destroyed() {\n          this.stop();\n          clearTimeout(this.asked);\n        },\n\n        start() {\n          if (this.el.disabled || this.timer) return;\n          this.el.toggleAttribute(\"data-holding\", true);\n          this.timer = setTimeout(() => {\n            this.stop();\n            this.confirm();\n          }, Number(this.el.dataset.duration));\n        },\n\n        stop() {\n          clearTimeout(this.timer);\n          this.timer = null;\n          this.el.removeAttribute(\"data-holding\");\n        },\n\n        step() {\n          const status = document.getElementById(`${this.el.id}-status`);\n          clearTimeout(this.asked);\n          if (status.textContent) {\n            status.textContent = \"\";\n            return this.confirm();\n          }\n          status.textContent = this.el.dataset.again;\n          this.asked = setTimeout(() => (status.textContent = \"\"), 5000);\n        },\n\n        confirm() {\n          this.js().exec(this.el.dataset.onConfirm);\n        },\n      };\n    <\/script>\n    \"\"\"\n  end\n\n  defp confirm(%JS{ops: ops}, _target), do: ops |> Phoenix.json_library().encode!()\n  defp confirm(event, nil), do: confirm(JS.push(event), nil)\n  defp confirm(event, target), do: confirm(JS.push(event, target: target), nil)\nend\n",["a","file"],"hold_button.ex",["a","name"],"hold_button.ex"],["a","id"],"install-source",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","next_page"],"/components/hold_button",["a","query"],["m","locale","en"],["a","this_page"],"/components/hold_button"],["a","id"],"example-live-basic",["a","module"],["a","Elixir.MojaUI.Examples.HoldButton.Basic"]]],"paths":[["/components/hold_button",["m","name","hold_button"]]],"own":false,"view":["a","Elixir.MojaUIDocs.Static.Page"]},"locale":"en","bar":"<aside phx-r id=\"site-theme-bar\" aria-label=\"Theme on trial\" class=\"fixed inset-x-0 bottom-4 z-50 mx-auto flex w-fit max-w-[calc(100vw-2rem)] items-center gap-2 rounded-lg border bg-popover py-1.5 ps-4 pe-1.5 text-sm text-popover-foreground shadow-lg [body:has(#theme-builder)_&]:hidden\">\n  <span class=\"truncate\">You are trying a theme on this site.<\/span>\n  <a phx-r href=\"/mojaui/themes/?preset=\u0001\" class=\"inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5\" data-slot=\"button\" data-size=\"sm\" data-variant=\"ghost\">\n  \n    Change it\n  \n<\/a>\n  <form phx-r action=\"/mojaui/theme/stop\" method=\"post\" onsubmit=\"this.elements.to.value = location.pathname\">\n  \n  <input name=\"_csrf_token\" type=\"hidden\" hidden value=\"Iit2WgJlETQfYAV1WQIwehpEBkYNBCQhmfAihVkNN5k0tTy9p4n7ewWT\">\n  \n  <input phx-r type=\"hidden\" name=\"to\" value=\"/\">\n  <button phx-r type=\"submit\" class=\"inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) bg-primary text-primary-foreground hover:bg-primary/90 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5\" data-slot=\"button\" data-variant=\"default\" data-size=\"sm\">\n  Back to normal\n<\/button>\n\n<\/form>\n<\/aside>","recorded":[["Elixir.MojaUIDocs.Examples","for_component/1",["hold_button"],["l",["m",["a","module"],["a","Elixir.MojaUI.Examples.HoldButton.Basic"],["a","name"],"basic",["a","source"],""]]]],"shared":[]}</script></body>
+  <script type="application/json" id="moja-static">{"code":true,"vsn":"1.2.18","search":["phx-page-1",["a","Elixir.MojaUIDocsWeb.SearchLive"]],"base":"/mojaui","backends":["Elixir.MojaUIDocs.Gettext","Elixir.MojaUI.Host.Gettext"],"files":{"search-en.json":"assets/search-en-2cbb422152.json","search-sw.json":"assets/search-sw-ddc4b9b815.json"},"page":{"id":"phx-page-0","session":["m","locale","en"],"title":"Hold Button","parts":[["m",["a","assigns"],["m",["a","next_page"],"/components/hold_button",["a","query"],["m","locale","en"],["a","this_page"],"/components/hold_button"],["a","id"],"example-live-basic",["a","module"],["a","Elixir.MojaUI.Examples.HoldButton.Basic"]],["m",["a","assigns"],["m",["a","code"],"defmodule MyAppWeb.HoldButtonBasic do\n  use MyAppWeb, :live_component\n\n  import MyAppWeb.Components.UI.HoldButton\n  import MyAppWeb.Components.UI.Icon\n\n  @impl true\n  def update(assigns, socket),\n    do: {:ok, socket |> assign(assigns) |> assign_new(:deleted, fn -> 0 end)}\n\n  @impl true\n  def handle_event(\"delete\", _params, socket), do: {:noreply, update(socket, :deleted, &(&1 + 1))}\n\n  @impl true\n  def render(assigns) do\n    ~H\"\"\"\n    <div id={@id} class=\"grid justify-items-start gap-3\">\n      <.hold_button id={\"#{@id}-hold\"} on_confirm=\"delete\" target={@myself}>\n        <.icon name=\"trash-2\" /> Hold to delete\n      <\/.hold_button>\n      <p role=\"status\" class=\"text-sm text-muted-foreground tabular-nums\">\n        Deleted: {@deleted}\n      <\/p>\n    <\/div>\n    \"\"\"\n  end\nend\n",["a","file"],"basic.ex",["a","name"],"Hold to delete"],["a","id"],"code-basic",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"strconv\"\n\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openHoldButtonBasic() Example { return &holdButtonBasic{} }\n\ntype holdButtonBasic struct {\n\tdeleted int\n}\n\nfunc (h *holdButtonBasic) handle(e *Event) {\n\tif e.Name == \"delete\" {\n\t\th.deleted++\n\t}\n}\n\ntempl (h *holdButtonBasic) view() {\n\t<div id=\"example\" class=\"grid justify-items-start gap-3\">\n\t\t@ui.HoldButton(ui.HoldButtonProps{\n\t\t\tID:        \"example-hold\",\n\t\t\tOnConfirm: moja.Post(\"delete\"),\n\t\t}) {\n\t\t\t@ui.Icon(ui.IconProps{Name: \"trash-2\"})\n\t\t\t{ \" \" }\n\t\t\tHold to delete\n\t\t}\n\t\t<p role=\"status\" class=\"text-sm text-muted-foreground tabular-nums\">\n\t\t\tDeleted: { strconv.Itoa(h.deleted) }\n\t\t<\/p>\n\t<\/div>\n}\n",["a","file"],"basic.templ",["a","lang"],"templ",["a","name"],"Hold to delete"],["a","id"],"go-basic",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"defmodule MyAppWeb.Components.UI.HoldButton do\n  @moduledoc \"\"\"\n  A button that acts only after it has been held, for something that is hard to undo.\n\n      <.hold_button id=\"delete-order\" on_confirm=\"delete\">Hold to delete<\/.hold_button>\n\n  A colour fills the button while it is held, with a finger, the mouse, `Enter` or\n  `Space`. Letting go before the end takes it back, and nothing happens. The text\n  should say that it is to be held.\n\n  A person who cannot hold is not shut out: assistive technology that sends a plain\n  click (a screen reader, voice control) gets a second step instead. The first click\n  says \"Press again to confirm\", and a second one within five seconds confirms.\n\n  It is a guard against a slip, not a question. Where the person has to read what\n  will be lost, use an `alert_dialog`.\n\n  The filling shows how long is left, so it stays under `prefers-reduced-motion`.\n\n  ## Keyboard\n\n  Pattern: Button\n\n  | Key | Action |\n  |---|---|\n  | `Enter` | Held to the end, confirms |\n  | `Space` | Held to the end, confirms |\n  | `Escape` | Takes a started hold back |\n  \"\"\"\n  use MojaUI.Component\n  use Gettext, backend: MyAppWeb.Gettext\n\n  import MyAppWeb.Components.UI.Button, only: [button_variants: 1]\n\n  @moja_ui_name \"hold_button\"\n\n  attr :id, :string, required: true, doc: \"The hook needs it.\"\n\n  attr :on_confirm, :any,\n    required: true,\n    doc: \"Event name or `%JS{}`, run once when it has been held to the end.\"\n\n  attr :target, :any, default: nil, doc: \"`phx-target` for `on_confirm`.\"\n  attr :duration, :integer, default: 1200, doc: \"How long to hold, in milliseconds.\"\n  attr :variant, :string, default: \"outline\", doc: \"As on `button`.\"\n  attr :size, :string, default: \"default\", doc: \"As on `button`.\"\n\n  attr :tone, :string,\n    default: \"destructive\",\n    values: ~w(destructive primary),\n    doc: \"The colour that fills it.\"\n\n  attr :again_text, :string,\n    default: nil,\n    doc: \"Said after a plain click. Defaults to \\\"Press again to confirm\\\".\"\n\n  attr :class, :any, default: nil\n  attr :rest, :global, include: ~w(disabled)\n  slot :inner_block, required: true, doc: \"Say that it is held: \\\"Hold to delete\\\".\"\n\n  def hold_button(assigns) do\n    assigns =\n      assign(assigns,\n        again_text: assigns.again_text || dgettext(\"moja_ui\", \"Press again to confirm\"),\n        confirm: confirm(assigns.on_confirm, assigns.target),\n        classes:\n          cn([\n            button_variants(variant: assigns.variant, size: assigns.size),\n            \"relative isolate touch-none overflow-hidden select-none\",\n            assigns.class\n          ])\n      )\n\n    ~H\"\"\"\n    <button\n      type=\"button\"\n      id={@id}\n      phx-hook=\".HoldButton\"\n      phx-mounted={JS.ignore_attributes(\"data-holding\")}\n      data-slot=\"hold-button\"\n      data-duration={@duration}\n      data-again={@again_text}\n      data-on-confirm={@confirm}\n      style={\"--hold: #{@duration}ms\"}\n      class={[\"group/hold\", @classes]}\n      {@rest}\n    >\n      <span\n        aria-hidden=\"true\"\n        data-slot=\"hold-button-fill\"\n        class={[\n          \"absolute inset-y-0 start-0 -z-10 w-0 transition-[width] duration-(--motion-base) ease-enter\",\n          \"group-data-holding/hold:w-full group-data-holding/hold:duration-(--hold) group-data-holding/hold:ease-linear\",\n          if(@tone == \"primary\", do: \"bg-primary/20\", else: \"bg-destructive/20\")\n        ]}\n      ><\/span>\n      {render_slot(@inner_block)}\n    <\/button>\n    <span\n      id={\"#{@id}-status\"}\n      role=\"status\"\n      phx-update=\"ignore\"\n      data-slot=\"hold-button-status\"\n      class=\"sr-only\"\n    ><\/span>\n    <script :type={Phoenix.LiveView.ColocatedHook} name=\".HoldButton\">\n      // A pointer or a key held to the end confirms, once. A click that no pointer and\n      // no key began comes from assistive technology, and confirms at the second.\n      export default {\n        mounted() {\n          const el = this.el;\n          el.addEventListener(\"pointerdown\", (e) => {\n            if (e.button === 0) this.start();\n          });\n          for (const type of [\"pointerup\", \"pointerleave\", \"pointercancel\", \"blur\"])\n            el.addEventListener(type, () => this.stop());\n          el.addEventListener(\"contextmenu\", (e) => this.timer && e.preventDefault());\n          el.addEventListener(\"keydown\", (e) => {\n            if (e.key === \"Escape\" && this.timer) return this.stop();\n            if (e.key !== \"Enter\" && e.key !== \" \") return;\n            // No click of its own from the key.\n            e.preventDefault();\n            if (!e.repeat) this.start();\n          });\n          el.addEventListener(\"keyup\", (e) => {\n            if (e.key === \"Enter\" || e.key === \" \") {\n              e.preventDefault();\n              this.stop();\n            }\n          });\n          el.addEventListener(\"click\", (e) => {\n            if (e.detail === 0 && !this.timer) this.step();\n          });\n        },\n\n        updated() {\n          if (this.el.disabled) this.stop();\n        },\n\n        destroyed() {\n          this.stop();\n          clearTimeout(this.asked);\n        },\n\n        start() {\n          if (this.el.disabled || this.timer) return;\n          this.el.toggleAttribute(\"data-holding\", true);\n          this.timer = setTimeout(() => {\n            this.stop();\n            this.confirm();\n          }, Number(this.el.dataset.duration));\n        },\n\n        stop() {\n          clearTimeout(this.timer);\n          this.timer = null;\n          this.el.removeAttribute(\"data-holding\");\n        },\n\n        step() {\n          const status = document.getElementById(`${this.el.id}-status`);\n          clearTimeout(this.asked);\n          if (status.textContent) {\n            status.textContent = \"\";\n            return this.confirm();\n          }\n          status.textContent = this.el.dataset.again;\n          this.asked = setTimeout(() => (status.textContent = \"\"), 5000);\n        },\n\n        confirm() {\n          this.js().exec(this.el.dataset.onConfirm);\n        },\n      };\n    <\/script>\n    \"\"\"\n  end\n\n  defp confirm(%JS{ops: ops}, _target), do: ops |> Phoenix.json_library().encode!()\n  defp confirm(event, nil), do: confirm(JS.push(event), nil)\n  defp confirm(event, target), do: confirm(JS.push(event, target: target), nil)\nend\n",["a","file"],"hold_button.ex",["a","name"],"hold_button.ex"],["a","id"],"install-source",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]]],"paths":[["/components/hold_button",["m","name","hold_button"]]],"own":false,"view":["a","Elixir.MojaUIDocs.Static.Page"]},"locale":"en","bar":"<aside phx-r id=\"site-theme-bar\" aria-label=\"Theme on trial\" class=\"fixed inset-x-0 bottom-4 z-50 mx-auto flex w-fit max-w-[calc(100vw-2rem)] items-center gap-2 rounded-lg border bg-popover py-1.5 ps-4 pe-1.5 text-sm text-popover-foreground shadow-lg [body:has(#theme-builder)_&]:hidden\">\n  <span class=\"truncate\">You are trying a theme on this site.<\/span>\n  <a phx-r href=\"/mojaui/themes/?preset=\u0001\" class=\"inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5\" data-slot=\"button\" data-size=\"sm\" data-variant=\"ghost\">\n  \n    Change it\n  \n<\/a>\n  <form phx-r action=\"/mojaui/theme/stop\" method=\"post\" onsubmit=\"this.elements.to.value = location.pathname\">\n  \n  <input name=\"_csrf_token\" type=\"hidden\" hidden value=\"CTw_GhooOCUHFjcdcCc_Kio4DygNPCMPAXiSucqFOPNgBLvAfLKziNg7\">\n  \n  <input phx-r type=\"hidden\" name=\"to\" value=\"/\">\n  <button phx-r type=\"submit\" class=\"inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) bg-primary text-primary-foreground hover:bg-primary/90 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5\" data-slot=\"button\" data-variant=\"default\" data-size=\"sm\">\n  Back to normal\n<\/button>\n\n<\/form>\n<\/aside>","shared":[],"recorded":[["Elixir.MojaUIDocs.Examples","for_component/1",["hold_button"],["l",["m",["a","module"],["a","Elixir.MojaUI.Examples.HoldButton.Basic"],["a","name"],"basic",["a","source"],""]]]]}</script></body>
 </html>

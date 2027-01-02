@@ -1,0 +1,17 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ inputOtpRtl() {
+	<div id="example" dir="rtl" lang="ar" class="flex flex-col items-center gap-2">
+		<p class="text-sm">رمز التحقق</p>
+		<div dir="ltr">
+			@ui.InputOtp(ui.InputOtpProps{
+				Control: ui.Control{ID: "example-code", Name: "code_ar"},
+				Length:  6,
+				Groups:  []int{3, 3},
+				Label:   "رمز التحقق",
+			})
+		</div>
+	</div>
+}

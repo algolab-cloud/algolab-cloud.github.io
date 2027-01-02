@@ -1,0 +1,24 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ badgeCustomColors() {
+	<div id="example" class="flex flex-wrap items-center gap-3 p-6">
+		@ui.Badge(ui.BadgeProps{Variant: "success"}) {
+			@ui.Icon(ui.IconProps{Name: "circle-check"})
+			Paid
+		}
+		@ui.Badge(ui.BadgeProps{Variant: "warning"}) {
+			@ui.Icon(ui.IconProps{Name: "circle-alert"})
+			Due soon
+		}
+		@ui.Badge(ui.BadgeProps{Variant: "info"}) {
+			@ui.Icon(ui.IconProps{Name: "info"})
+			In review
+		}
+		@ui.Badge(ui.BadgeProps{Variant: "destructive-soft"}) {
+			@ui.Icon(ui.IconProps{Name: "triangle-alert"})
+			Overdue
+		}
+	</div>
+}

@@ -1,0 +1,77 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openSignInSimpleProviders() Example { return &signInSimpleProviders{} }
+
+type signInSimpleProviders struct {
+	email    string
+	password string
+	errMsg   string
+	done     bool
+}
+
+func (s *signInSimpleProviders) handle(e *Event) {
+	s.email = e.get("other[email]")
+	s.password = e.get("other[password]")
+	if e.Name == "sign_in" {
+		if len([]rune(s.password)) < 8 {
+			s.done = false
+			s.errMsg = "Wrong email or password."
+		} else {
+			s.done = true
+			s.errMsg = ""
+		}
+	}
+}
+
+templ (s *signInSimpleProviders) view() {
+	<div id="example" class="w-full">
+		@ui.SignInSimple(ui.SignInSimpleProps{
+			ID:           "example-block",
+			FormName:     "other",
+			Email:        ui.SignInSimpleField{Value: s.email},
+			Password:     ui.SignInSimpleField{Value: s.password},
+			OnChange:     moja.Post("change"),
+			OnSubmit:     moja.Post("sign_in"),
+			HideRemember: true,
+			ForgotHref:   "#forgot",
+			Logo:         signInSimpleLogo(),
+			Providers:    signInSimpleProviderButtons(),
+			Footer:       signInSimpleFooter(),
+		})
+		if s.done {
+			<p id="example-done" role="status" class="mt-4 text-center text-sm font-medium">
+				That is where the host signs the person in.
+			</p>
+		}
+	</div>
+}
+
+templ signInSimpleLogo() {
+	<span class="flex size-9 items-center justify-center rounded-md bg-primary text-primary-foreground">
+		@ui.Icon(ui.IconProps{Name: "check"})
+	</span>
+}
+
+templ signInSimpleProviderButtons() {
+	@ui.Button(ui.ButtonProps{Variant: "outline", Class: "max-sm:h-10"}) {
+		@ui.Icon(ui.IconProps{Name: "mail"})
+		Email me a sign-in link
+	}
+}
+
+templ signInSimpleFooter() {
+	No account yet?
+	<a
+		href="#sign-up"
+		class="rounded-md font-medium text-link underline-offset-4 hover:underline"
+	>
+		Create one
+	</a>
+}

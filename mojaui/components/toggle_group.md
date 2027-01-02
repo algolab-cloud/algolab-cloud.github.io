@@ -72,10 +72,85 @@ defmodule MyAppWeb.ToggleGroupSingle do
 end
 ```
 
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openToggleGroupSingle() Example { return &toggleGroupSingle{value: "week"} }
+
+type toggleGroupSingle struct {
+	value          string
+	changes, count int
+}
+
+func (t *toggleGroupSingle) tick(n int) { t.count = n }
+
+func (t *toggleGroupSingle) handle(e *Event) {
+	switch e.Name {
+	case "set":
+		t.value = e.get("period")
+	case "changed":
+		t.value = e.get("value")
+		t.changes++
+	}
+}
+
+templ (t *toggleGroupSingle) view() {
+	<div id="example" class="flex flex-col items-start gap-4">
+		@ui.ToggleGroup(ui.ToggleGroupProps{
+			ID:       "toggle-group-single",
+			Type:     "single",
+			Value:    t.value,
+			OnChange: moja.Post("changed"),
+			Label:    "Period",
+			Items: []ui.ToggleGroupItem{
+				{Value: "day", Text: "Day"},
+				{Value: "week", Text: "Week"},
+				{Value: "month", Text: "Month"},
+			},
+		})
+		<div class="flex flex-wrap gap-2">
+			@ui.Button(ui.ButtonProps{
+				ID: "toggle-group-single-set-month", Variant: "outline", Size: "sm",
+				Attrs: moja.Attrs(moja.OnClick(moja.Post("set")), templ.Attributes{"phx-value-period": "month"}),
+			}) {
+				Choose month
+			}
+			@ui.Button(ui.ButtonProps{
+				ID: "toggle-group-single-clear", Variant: "outline", Size: "sm",
+				Attrs: moja.Attrs(moja.OnClick(moja.Post("set")), templ.Attributes{"phx-value-period": ""}),
+			}) {
+				Clear
+			}
+		</div>
+		<p class="text-sm text-muted-foreground">
+			Value on the server:
+			<span id="toggle-group-single-value" class="font-medium text-foreground">{ t.value }</span>
+			<span id="toggle-group-single-changes" class="sr-only">{ strconv.Itoa(t.changes) }</span>
+			<span id="toggle-group-single-tick" class="sr-only">{ strconv.Itoa(t.count) }</span>
+		</p>
+	</div>
+}
+```
+
 ## Installation
 
 ```bash
 mix moja_ui.add toggle_group
+```
+
+Go:
+
+```bash
+go get github.com/algolab-cloud/mojaui/go@main
 ```
 
 ## Usage
@@ -130,6 +205,31 @@ defmodule MyAppWeb.ToggleGroupOutline do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ toggleGroupOutline() {
+	<div id="example" class="flex flex-col items-start gap-4">
+		for _, size := range []string{"sm", "default", "lg"} {
+			@ui.ToggleGroup(ui.ToggleGroupProps{
+				ID:      "toggle-group-outline-" + size,
+				Variant: "outline",
+				Size:    size,
+				Value:   "left",
+				Label:   "Alignment",
+				Items: []ui.ToggleGroupItem{
+					{Value: "left", Text: "Left"},
+					{Value: "center", Text: "Centre"},
+					{Value: "right", Text: "Right"},
+				},
+			})
+		}
+	</div>
+}
+```
+
 ### Several at once
 
 Any number can be pressed.
@@ -176,6 +276,52 @@ defmodule MyAppWeb.ToggleGroupMultiple do
 end
 ```
 
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"strings"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openToggleGroupMultiple() Example { return &toggleGroupMultiple{value: []string{"bold"}} }
+
+type toggleGroupMultiple struct{ value []string }
+
+func (t *toggleGroupMultiple) handle(e *Event) {
+	if e.Name == "changed" {
+		t.value = e.all("value")
+	}
+}
+
+templ (t *toggleGroupMultiple) view() {
+	<div id="example" class="flex flex-col items-start gap-4">
+		@ui.ToggleGroup(ui.ToggleGroupProps{
+			ID:       "toggle-group-multiple",
+			Type:     "multiple",
+			Values:   t.value,
+			OnChange: moja.Post("changed"),
+			Label:    "Text formatting",
+			Items: []ui.ToggleGroupItem{
+				{Value: "bold", Text: "Bold"},
+				{Value: "italic", Text: "Italic"},
+				{Value: "underline", Text: "Underline"},
+			},
+		})
+		<p class="text-sm text-muted-foreground">
+			Value on the server:
+			<span id="toggle-group-multiple-value" class="font-medium text-foreground">
+				{ strings.Join(t.value, ", ") }
+			</span>
+		</p>
+	</div>
+}
+```
+
 ### With icons
 
 Icons only, each with a name.
@@ -215,6 +361,37 @@ defmodule MyAppWeb.ToggleGroupIcons do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ toggleGroupIcons() {
+	<div id="example" class="flex flex-col items-start gap-4">
+		@ui.ToggleGroup(ui.ToggleGroupProps{
+			ID:      "toggle-group-sort",
+			Variant: "outline",
+			Value:   "up",
+			Label:   "Sort order",
+			Items: []ui.ToggleGroupItem{
+				{Value: "up", Icon: "arrow-up", Label: "Sort ascending"},
+				{Value: "down", Icon: "arrow-down", Label: "Sort descending"},
+			},
+		})
+		@ui.ToggleGroup(ui.ToggleGroupProps{
+			ID:     "toggle-group-visibility",
+			Type:   "multiple",
+			Values: []string{"shown"},
+			Label:  "Show",
+			Items: []ui.ToggleGroupItem{
+				{Value: "shown", Icon: "eye", Text: "Visible"},
+				{Value: "hidden", Icon: "eye-off", Text: "Hidden"},
+			},
+		})
+	</div>
+}
+```
+
 ### Size
 
 Small, default and large.
@@ -248,6 +425,32 @@ defmodule MyAppWeb.ToggleGroupSize do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ toggleGroupSize() {
+	<div id="example" class="grid justify-items-center gap-4">
+		for _, size := range []string{"sm", "default", "lg"} {
+			@ui.ToggleGroup(ui.ToggleGroupProps{
+				ID:      "example-" + size,
+				Type:    "single",
+				Variant: "outline",
+				Size:    size,
+				Value:   "day",
+				Label:   "Period",
+				Items: []ui.ToggleGroupItem{
+					{Value: "day", Text: "Day"},
+					{Value: "week", Text: "Week"},
+					{Value: "month", Text: "Month"},
+				},
+			})
+		}
+	</div>
+}
+```
+
 ### Spaced
 
 A gap between the buttons instead of joined edges.
@@ -278,6 +481,30 @@ defmodule MyAppWeb.ToggleGroupSpacing do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ toggleGroupSpacing() {
+	<div id="example" class="flex justify-center">
+		@ui.ToggleGroup(ui.ToggleGroupProps{
+			ID:      "example-days",
+			Type:    "multiple",
+			Variant: "outline",
+			Values:  []string{"mon", "wed"},
+			Label:   "Delivery days",
+			Class:   "gap-2 [&_button]:rounded-md! [&_button]:border!",
+			Items: []ui.ToggleGroupItem{
+				{Value: "mon", Text: "Mon"},
+				{Value: "wed", Text: "Wed"},
+				{Value: "fri", Text: "Fri"},
+			},
+		})
+	</div>
+}
 ```
 
 ### Custom items
@@ -318,6 +545,35 @@ defmodule MyAppWeb.ToggleGroupCustom do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ toggleGroupCustom() {
+	<div id="example" class="flex justify-center">
+		@ui.ToggleGroup(ui.ToggleGroupProps{
+			ID:      "example-weight",
+			Type:    "single",
+			Variant: "outline",
+			Value:   "light",
+			Label:   "Text weight",
+			Class:   "[&_button]:h-auto [&_button]:flex-col [&_button]:gap-1 [&_button]:px-5 [&_button]:py-3",
+			Items: []ui.ToggleGroupItem{
+				{Value: "light", Content: toggleGroupWeightLabel("font-light", "Light")},
+				{Value: "medium", Content: toggleGroupWeightLabel("font-medium", "Medium")},
+				{Value: "bold", Content: toggleGroupWeightLabel("font-bold", "Bold")},
+			},
+		})
+	</div>
+}
+
+templ toggleGroupWeightLabel(weightClass, text string) {
+	<span class={ "text-2xl " + weightClass }>Aa</span>
+	<span class="text-xs">{ text }</span>
+}
+```
+
 ### Disabled
 
 The group or one item can be off.
@@ -356,6 +612,39 @@ defmodule MyAppWeb.ToggleGroupDisabled do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ toggleGroupDisabled() {
+	<div id="example" class="flex flex-col items-start gap-4">
+		@ui.ToggleGroup(ui.ToggleGroupProps{
+			ID:     "toggle-group-disabled-item",
+			Type:   "multiple",
+			Values: []string{"bold"},
+			Label:  "Text formatting",
+			Items: []ui.ToggleGroupItem{
+				{Value: "bold", Text: "Bold"},
+				{Value: "italic", Text: "Italic", Disabled: true},
+				{Value: "underline", Text: "Underline"},
+			},
+		})
+		@ui.ToggleGroup(ui.ToggleGroupProps{
+			ID:       "toggle-group-disabled-all",
+			Disabled: true,
+			Value:    "week",
+			Label:    "Period",
+			Items: []ui.ToggleGroupItem{
+				{Value: "day", Text: "Day"},
+				{Value: "week", Text: "Week"},
+				{Value: "month", Text: "Month"},
+			},
+		})
+	</div>
+}
 ```
 
 ### The server decides
@@ -431,6 +720,88 @@ defmodule MyAppWeb.ToggleGroupRefused do
 end
 ```
 
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"strconv"
+	"strings"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openToggleGroupRefused() Example {
+	return &toggleGroupRefused{day: "friday", extras: []string{"wrapping"}}
+}
+
+type toggleGroupRefused struct {
+	day            string
+	extras         []string
+	answers, count int
+}
+
+func (t *toggleGroupRefused) tick(n int) { t.count = n }
+
+func (t *toggleGroupRefused) handle(e *Event) {
+	t.answers++
+	switch e.Name {
+	case "day":
+		if d := e.get("value"); d == "friday" || d == "saturday" {
+			t.day = d
+		}
+	case "extras":
+		if vals := e.all("value"); len(vals) <= 2 {
+			t.extras = vals
+		}
+	}
+}
+
+templ (t *toggleGroupRefused) view() {
+	<div id="example" class="flex flex-col items-start gap-4">
+		@ui.ToggleGroup(ui.ToggleGroupProps{
+			ID:       "toggle-group-day",
+			Type:     "single",
+			Variant:  "outline",
+			Value:    t.day,
+			OnChange: moja.Post("day"),
+			Label:    "Delivery day",
+			Attrs:    templ.Attributes{"data-moja-controlled": true},
+			Items: []ui.ToggleGroupItem{
+				{Value: "friday", Text: "Friday"},
+				{Value: "saturday", Text: "Saturday"},
+				{Value: "sunday", Text: "Sunday"},
+			},
+		})
+		@ui.ToggleGroup(ui.ToggleGroupProps{
+			ID:       "toggle-group-extras",
+			Type:     "multiple",
+			Variant:  "outline",
+			Values:   t.extras,
+			OnChange: moja.Post("extras"),
+			Label:    "Extras",
+			Attrs:    templ.Attributes{"data-moja-controlled": true},
+			Items: []ui.ToggleGroupItem{
+				{Value: "wrapping", Text: "Wrapping"},
+				{Value: "card", Text: "Card"},
+				{Value: "ribbon", Text: "Ribbon"},
+			},
+		})
+		<p class="text-sm text-muted-foreground">
+			Value on the server:
+			<span id="toggle-group-day-value" class="font-medium text-foreground">{ t.day }</span>
+			<span id="toggle-group-extras-value" class="font-medium text-foreground">
+				{ strings.Join(t.extras, ", ") }
+			</span>
+			<span id="toggle-group-refused-answers" class="sr-only">{ strconv.Itoa(t.answers) }</span>
+			<span id="toggle-group-refused-tick" class="sr-only">{ strconv.Itoa(t.count) }</span>
+		</p>
+	</div>
+}
+```
+
 ### Right to left
 
 The first item is on the right.
@@ -459,6 +830,28 @@ defmodule MyAppWeb.ToggleGroupRtl do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ toggleGroupRtl() {
+	<div id="example" dir="rtl" lang="ar" class="flex justify-center">
+		@ui.ToggleGroup(ui.ToggleGroupProps{
+			ID:      "example-align",
+			Type:    "single",
+			Variant: "outline",
+			Value:   "one",
+			Label:   "العرض",
+			Items: []ui.ToggleGroupItem{
+				{Value: "one", Text: "يوم"},
+				{Value: "two", Text: "أسبوع"},
+			},
+		})
+	</div>
+}
 ```
 
 ## About
@@ -518,6 +911,43 @@ A change of `value` alone does not remount it.
 | Slot | Attributes | Description |
 | --- | --- | --- |
 | `item` (Required) | `value`, `label`, `icon`, `disabled`, `class` | One toggle button. Its inner block is its text. |
+
+## API Reference (Go)
+
+### `ui.ToggleGroup`
+
+`ToggleGroup(p ToggleGroupProps)`
+
+ToggleGroup is a row of toggle buttons built on UI SDK's ui-toggle-group.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `ID` | `string` | The id of the element. |
+| `Type` | `string` | single (default) or multiple. |
+| `Value` | `string` | Value is the pressed item's value for Type "single". |
+| `Values` | `[]string` | Values holds the pressed values for Type "multiple". |
+| `OnChange` | `moja.JS` | What is done then, such as `moja.Post("/save")`. |
+| `Label` | `string` | Label is aria-label on the group. |
+| `Variant` | `string` | default or outline. |
+| `Size` | `string` | default, sm or lg. |
+| `Disabled` | `bool` | No button can be pressed. They stay focusable. |
+| `Items` | `[]ToggleGroupItem` |  |
+| `Class` | `string` | Merged onto the group. |
+| `Attrs` | `templ.Attributes` | More attributes of the element, such as `hx-get`. |
+
+### `ui.ToggleGroupItem`
+
+ToggleGroupItem is one button inside a ToggleGroup.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `Value` | `string` |  |
+| `Text` | `string` | Text is the button's plain text; use Content for richer markup. |
+| `Content` | `templ.Component` |  |
+| `Label` | `string` | Label is aria-label; required when Text is empty and Content is nil. |
+| `Icon` | `string` |  |
+| `Disabled` | `bool` | Whether it is switched off. |
+| `Class` | `string` | More classes. They win over its own. |
 
 ## Keyboard
 

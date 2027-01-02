@@ -33,10 +33,37 @@ defmodule MyAppWeb.CopyButtonBasic do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ copyButtonBasic() {
+	<div id="example" class="grid w-full max-w-sm justify-items-start gap-4">
+		<div class="flex w-full items-center gap-2 rounded-md border py-1 ps-3 pe-1 text-sm">
+			<span id="example-number" class="min-w-0 flex-1 truncate tabular-nums">0712 345 678</span>
+			@ui.CopyButton(ui.CopyButtonProps{
+				ID: "example-copy", Value: "0712 345 678", Label: "Copy the number",
+			})
+		</div>
+		@ui.CopyButton(ui.CopyButtonProps{
+			ID: "example-link", Value: "https://example.com/orders/1042",
+			Label: "Copy link", Variant: "outline", ShowLabel: true,
+		})
+	</div>
+}
+```
+
 ## Usakinishaji
 
 ```bash
 mix moja_ui.add copy_button
+```
+
+Go:
+
+```bash
+go get github.com/algolab-cloud/mojaui/go@main
 ```
 
 ## Kuhusu
@@ -66,6 +93,28 @@ Kunakili kunafanyika kwenye kivinjari. Hakuna kinachotumwa kwa seva, na thamani 
 | `size` | `string` | `nil` | As on `button`. `icon-sm` by default, and `sm` with `show_label`. |
 | `class` | `any` | `nil` | madarasa ya ziada. |
 | `rest` | `global` | `—` | sifa nyingine zinazopelekwa kwenye `button`. |
+
+## Marejeo ya API (Go)
+
+### `ui.CopyButton`
+
+`CopyButton(p CopyButtonProps)`
+
+CopyButton copies a text and shows that it did: the icon turns into a tick for two seconds, and a screen reader hears "Copied".
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `ID` | `string` | inahitajika na hook. |
+| `Value` | `string` | maandishi ya kunakili. |
+| `Label` | `string` | kinachonakiliwa, kama "Nakili kiungo". Kawaida ni "Nakili". |
+| `CopiedLabel` | `string` | Said and shown after. Defaults to "Copied". |
+| `FailedLabel` | `string` | Said when the browser refuses. Defaults to "Could not copy". |
+| `ShowLabel` | `bool` | inaonyesha maneno kando ya aikoni. |
+| `Variant` | `string` | Variant is as on Button, ghost by default. |
+| `Size` | `string` | Size is as on Button: icon-sm by default, and sm with ShowLabel. |
+| `Disabled` | `bool` | Kama kimezimwa. |
+| `Class` | `string` | madarasa ya ziada. |
+| `Attrs` | `templ.Attributes` | Sifa za ziada za elementi, kama `hx-get`. |
 
 ## Kibodi
 

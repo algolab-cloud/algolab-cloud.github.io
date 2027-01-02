@@ -1,0 +1,82 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"context"
+	"unicode"
+	"unicode/utf8"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openPasswordInputRequirements() Example { return &passwordInputRequirements{} }
+
+type passwordInputRequirements struct {
+	password string
+}
+
+func (p *passwordInputRequirements) handle(e *Event) {
+	if e.Name == "check" {
+		p.password = e.get("join[password]")
+	}
+}
+
+templ (p *passwordInputRequirements) view() {
+	{{
+		field := ui.FieldProps{
+			ID:    "join_password",
+			Name:  "join[password]",
+			Value: p.password,
+			Label: "New password",
+		}
+		reqs, met := passwordInputReqs(ctx, p.password)
+	}}
+	<div id="example" class="w-full max-w-sm">
+		<form id="example-form" { moja.On("change", moja.Post("check"))... }>
+			@ui.Field(field) {
+				@ui.PasswordInput(ui.PasswordInputProps{
+					Control:      field.Control(),
+					Meter:        "line",
+					Strength:     new(met),
+					Requirements: reqs,
+					Attrs:        templ.Attributes{"autocomplete": "new-password"},
+				})
+			}
+		</form>
+	</div>
+}
+
+func passwordInputCheckKinds(s string) (lower, upper, digit, other bool) {
+	for _, r := range s {
+		switch {
+		case unicode.IsLower(r):
+			lower = true
+		case unicode.IsUpper(r):
+			upper = true
+		case r >= '0' && r <= '9':
+			digit = true
+		case !unicode.IsLetter(r):
+			other = true
+		}
+	}
+	return
+}
+
+func passwordInputReqs(ctx context.Context, password string) ([]ui.PasswordRequirement, int) {
+	lower, upper, digit, _ := passwordInputCheckKinds(password)
+	reqs := []ui.PasswordRequirement{
+		{Text: "At least 8 characters", Met: utf8.RuneCountInString(password) >= 8},
+		{Text: "A small letter", Met: lower},
+		{Text: "A capital letter", Met: upper},
+		{Text: "A number", Met: digit},
+	}
+	met := 0
+	for _, r := range reqs {
+		if r.Met {
+			met++
+		}
+	}
+	return reqs, met
+}

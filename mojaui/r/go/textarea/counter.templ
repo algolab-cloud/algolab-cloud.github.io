@@ -1,0 +1,44 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"fmt"
+	"unicode/utf8"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openTextareaCounter() Example { return &textareaCounter{} }
+
+type textareaCounter struct{ note string }
+
+func (t *textareaCounter) handle(e *Event) {
+	t.note = e.get("post[note]")
+}
+
+templ (t *textareaCounter) view() {
+	{{
+		note := ui.FieldProps{
+			ID: "post_note", Name: "post[note]", Value: t.note,
+			Label: "Note", Description: "A short note for your team.",
+		}
+	}}
+	<div id="example" class="w-full max-w-sm">
+		<form id="example-form" { moja.On("change", moja.Post("change"))... } class="grid gap-2">
+			@ui.Field(note) {
+				@ui.Textarea(ui.TextareaProps{
+					Control: note.Control(),
+					Attrs: templ.Attributes{
+						"maxlength":   "120",
+						"placeholder": "Write a note.",
+					},
+				})
+			}
+			<p id="example-count" class="text-end text-sm text-muted-foreground tabular-nums">
+				{ fmt.Sprintf("%v of %v characters", utf8.RuneCountInString(t.note), 120) }
+			</p>
+		</form>
+	</div>
+}

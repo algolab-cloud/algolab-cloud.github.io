@@ -1,0 +1,28 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ buttonGroupBasic() {
+	<div id="example" class="flex flex-col items-start gap-6 p-6">
+		@ui.ButtonGroup(ui.ButtonGroupProps{Label: "Message actions", Attrs: templ.Attributes{"id": "group-basic"}}) {
+			@ui.Button(ui.ButtonProps{Variant: "outline"}) {
+				Archive
+			}
+			@ui.Button(ui.ButtonProps{Variant: "outline"}) {
+				Report
+			}
+			@ui.Button(ui.ButtonProps{Variant: "outline"}) {
+				Snooze
+			}
+		}
+		@ui.ButtonGroup(ui.ButtonGroupProps{Label: "Message actions", Attrs: templ.Attributes{"id": "group-separator"}}) {
+			@ui.Button(ui.ButtonProps{Variant: "secondary"}) {
+				Copy
+			}
+			@ui.ButtonGroupSeparator(ui.ButtonGroupSeparatorProps{})
+			@ui.Button(ui.ButtonProps{Variant: "secondary"}) {
+				Paste
+			}
+		}
+	</div>
+}

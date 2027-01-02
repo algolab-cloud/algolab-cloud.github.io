@@ -1,0 +1,28 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ itemSizes() {
+	<div id="example" class="grid w-full max-w-md gap-4">
+		@ui.Item(ui.ItemProps{Variant: "outline"}) {
+			@ui.ItemMedia(ui.ItemMediaProps{}) {
+				@ui.Icon(ui.IconProps{Name: "circle-check"})
+			}
+			@ui.ItemContent(ui.PartProps{}) {
+				@ui.ItemTitle(ui.PartProps{}) {
+					Payment received
+				}
+			}
+		}
+		@ui.Item(ui.ItemProps{Variant: "outline", Size: "sm"}) {
+			@ui.ItemMedia(ui.ItemMediaProps{}) {
+				@ui.Icon(ui.IconProps{Name: "circle-check"})
+			}
+			@ui.ItemContent(ui.PartProps{}) {
+				@ui.ItemTitle(ui.PartProps{}) {
+					Payment received, small
+				}
+			}
+		}
+	</div>
+}

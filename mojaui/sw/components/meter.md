@@ -42,10 +42,51 @@ defmodule MyAppWeb.MeterWithText do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ meterWithText() {
+	<div id="example" class="flex w-full max-w-md flex-col gap-5 p-6">
+		<div class="flex flex-col gap-1.5">
+			<span class="text-sm font-medium" aria-hidden="true">
+				Channels in use
+			</span>
+			@ui.Meter(ui.MeterProps{
+				ID:       "example-channels",
+				Value:    10,
+				Max:      16,
+				ShowText: true,
+				Label:    "Channels in use",
+			})
+		</div>
+		<div class="flex flex-col gap-1.5">
+			<span class="text-sm font-medium" aria-hidden="true">
+				Storage used
+			</span>
+			@ui.Meter(ui.MeterProps{
+				ID:       "example-storage",
+				Value:    12.5,
+				Max:      15,
+				ShowText: true,
+				Label:    "Storage used",
+			})
+		</div>
+	</div>
+}
+```
+
 ## Usakinishaji
 
 ```bash
 mix moja_ui.add meter
+```
+
+Go:
+
+```bash
+go get github.com/algolab-cloud/mojaui/go@main
 ```
 
 ## Matumizi
@@ -90,6 +131,21 @@ defmodule MyAppWeb.MeterLevels do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ meterLevels() {
+	<div id="example" class="flex w-full max-w-md flex-col gap-5 p-6">
+		@ui.Meter(ui.MeterProps{ID: "example-ok", Value: 6, Max: 16, Label: "Lines in use"})
+		@ui.Meter(ui.MeterProps{ID: "example-primary", Value: 9, Max: 16, Tone: "primary", Label: "Seats taken"})
+		@ui.Meter(ui.MeterProps{ID: "example-warn", Value: 14, Max: 16, Label: "Storage used"})
+		@ui.Meter(ui.MeterProps{ID: "example-bad", Value: 16, Max: 16, Label: "Call minutes used"})
+	</div>
+}
 ```
 
 ### Matumizi ndani ya kadi
@@ -145,6 +201,61 @@ defmodule MyAppWeb.MeterUsage do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ meterUsage() {
+	{{
+		items := []struct {
+			key, name, text string
+			value, max      float64
+		}{
+			{"calls", "Call minutes", "420 / 600", 420, 600},
+			{"sms", "SMS", "180 / 1000", 180, 1000},
+			{"seats", "Seats", "5 / 5", 5, 5},
+		}
+	}}
+	<div id="example" class="w-full max-w-sm">
+		@ui.Card(ui.CardProps{}) {
+			@ui.CardHeader(ui.PartProps{}) {
+				@ui.CardTitle(ui.CardTitleProps{}) {
+					This month
+				}
+				@ui.CardDescription(ui.PartProps{}) {
+					Your plan resets on the first.
+				}
+			}
+			@ui.CardContent(ui.PartProps{Class: "grid gap-5"}) {
+				for _, item := range items {
+					{{
+						tone := "neutral"
+						if item.value >= item.max {
+							tone = "primary"
+						}
+					}}
+					<div class="grid gap-1.5">
+						<div class="flex justify-between text-sm">
+							<span>{ item.name }</span>
+							<span class="tabular-nums text-muted-foreground">{ item.text }</span>
+						</div>
+						@ui.Meter(ui.MeterProps{
+							ID:        "example-" + item.key,
+							Value:     item.value,
+							Max:       item.max,
+							Label:     item.name,
+							ValueText: item.text,
+							Tone:      tone,
+						})
+					</div>
+				}
+			}
+		}
+	</div>
+}
+```
+
 ### Kulia kwenda kushoto
 
 Upau unajaa kutoka kulia.
@@ -165,6 +276,19 @@ defmodule MyAppWeb.MeterRtl do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ meterRTL() {
+	<div id="example" dir="rtl" lang="ar" class="grid w-full max-w-sm gap-2">
+		<p class="text-sm">مساحة التخزين</p>
+		@ui.Meter(ui.MeterProps{ID: "example-meter", Value: 6, Max: 10, Label: "مساحة التخزين"})
+	</div>
+}
 ```
 
 ## Kuhusu
@@ -197,6 +321,28 @@ Kujaza hubadilika kuanzia asilimia 80 ya kikomo (`data-state="warn"`) na kuwa `d
 | `animate` | `boolean` | `false` | upau unajaa kutoka mwanzo unapoonekana mara ya kwanza. |
 | `class` | `any` | `nil` |  |
 | `rest` | `global` | `—` | Spread on the root element. |
+
+## Marejeo ya API (Go)
+
+### `ui.Meter`
+
+`Meter(p MeterProps)`
+
+Meter renders a gauge for a value inside a known range (role="meter").
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `ID` | `string` | Id ya elementi. |
+| `Value` | `float64` | A number, normally from 0 to `max`. |
+| `Max` | `float64` | The limit. Above 0. |
+| `Tone` | `string` | neutral (default) or primary while below 80%. |
+| `Label` | `string` | The accessible name (`aria-label`). Required: a meter has no text of its own. |
+| `ValueText` | `string` | ValueText overrides aria-valuetext; defaults to "value / max". |
+| `ShowText` | `bool` | Write `value / max` beside the track. |
+| `Size` | `string` | kimo: `sm`, `default` au `lg`. |
+| `Animate` | `bool` | upau unajaa kutoka mwanzo unapoonekana mara ya kwanza. |
+| `Class` | `string` | Klasi za ziada. Zinashinda zake mwenyewe. |
+| `Attrs` | `templ.Attributes` | Sifa za ziada za elementi, kama `hx-get`. |
 
 ## Kibodi
 

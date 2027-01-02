@@ -1,0 +1,44 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ inputGroupBasic() {
+	<div id="example" class="grid w-full max-w-sm gap-6">
+		@ui.InputGroup(ui.InputGroupProps{}) {
+			@ui.InputGroupAddon(ui.InputGroupAddonProps{}) {
+				@ui.Icon(ui.IconProps{Name: "search"})
+			}
+			@ui.InputGroupInput(ui.InputGroupInputProps{
+				Control: ui.Control{ID: "example-search"},
+				Attrs: templ.Attributes{
+					"aria-label":  "Search",
+					"placeholder": "Search…",
+				},
+			})
+			@ui.InputGroupAddon(ui.InputGroupAddonProps{Align: "inline-end"}) {
+				@ui.InputGroupText(ui.PartProps{}) {
+					12 results
+				}
+			}
+		}
+		@ui.InputGroup(ui.InputGroupProps{}) {
+			@ui.InputGroupAddon(ui.InputGroupAddonProps{}) {
+				@ui.InputGroupText(ui.PartProps{}) {
+					https://
+				}
+			}
+			@ui.InputGroupInput(ui.InputGroupInputProps{
+				Control: ui.Control{ID: "example-site"},
+				Attrs: templ.Attributes{
+					"aria-label":  "Website",
+					"placeholder": "example.com",
+				},
+			})
+			@ui.InputGroupAddon(ui.InputGroupAddonProps{Align: "inline-end"}) {
+				@ui.InputGroupText(ui.PartProps{}) {
+					.com
+				}
+			}
+		}
+	</div>
+}

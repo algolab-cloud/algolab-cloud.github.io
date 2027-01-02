@@ -1,0 +1,20 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ skeletonForm() {
+	<div
+		id="example"
+		class="grid w-full max-w-sm gap-6"
+		role="status"
+		aria-label="Loading"
+	>
+		for range 2 {
+			<div class="grid gap-2">
+				@ui.Skeleton(ui.SkeletonProps{Class: "h-4 w-24"})
+				@ui.Skeleton(ui.SkeletonProps{Class: "h-9 w-full"})
+			</div>
+		}
+		@ui.Skeleton(ui.SkeletonProps{Class: "h-9 w-24"})
+	</div>
+}

@@ -1,0 +1,13 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ datePickerRTL() {
+	<div id="example" dir="rtl" class="flex justify-center p-6">
+		@ui.DatePicker(ui.DatePickerProps{
+			Control: ui.Control{ID: "date-picker-rtl", Name: "due", Value: "2027-03-10"},
+			Label:   "Due date",
+			Class:   "w-60",
+		})
+	</div>
+}

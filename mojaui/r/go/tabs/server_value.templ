@@ -1,0 +1,92 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"fmt"
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openTabsServerValue() Example { return &tabsServerValue{value: "overview"} }
+
+type tabsServerValue struct {
+	count   int
+	value   string
+	changes int
+}
+
+func (t *tabsServerValue) tick(n int) { t.count = n }
+
+func (t *tabsServerValue) handle(e *Event) {
+	switch e.Name {
+	case "set":
+		t.value = e.get("tab")
+	case "changed":
+		t.value = e.get("value")
+		t.changes++
+	}
+}
+
+templ (t *tabsServerValue) view() {
+	{{
+		panels := []struct{ value, text string }{
+			{"overview", "Calls, visitors and sign-ups for the last 30 days."},
+			{"analytics", "Where your visitors come from and what they read."},
+			{"reports", "Monthly reports, ready to download."},
+		}
+	}}
+	<div id="example" class="flex w-full max-w-md flex-col gap-4">
+		@ui.Tabs(ui.TabsProps{ID: "tabs-server", Value: t.value, OnChange: moja.Post("changed")}) {
+			@ui.TabsList(ui.TabsListProps{For: "tabs-server", Label: "Report"}) {
+				@ui.TabsTrigger(ui.TabsTriggerProps{For: "tabs-server", Value: "overview"}) {
+					Overview
+				}
+				@ui.TabsTrigger(ui.TabsTriggerProps{For: "tabs-server", Value: "analytics"}) {
+					Analytics
+				}
+				@ui.TabsTrigger(ui.TabsTriggerProps{For: "tabs-server", Value: "reports"}) {
+					Reports
+				}
+			}
+			for _, p := range panels {
+				@ui.TabsContent(ui.TabsContentProps{
+					For:      "tabs-server",
+					Value:    p.value,
+					Selected: p.value == t.value,
+					Class:    "rounded-xl border p-4 text-sm",
+				}) {
+					<p>{ p.text }</p>
+					<p id={ "tabs-server-" + p.value + "-tick" } class="text-muted-foreground">
+						{ fmt.Sprintf("Server updates: %v", t.count) }
+					</p>
+				}
+			}
+		}
+		<div class="flex flex-wrap gap-2">
+			@ui.Button(ui.ButtonProps{
+				ID:      "tabs-server-set-reports",
+				Variant: "outline",
+				Size:    "sm",
+				Attrs:   moja.Attrs(moja.OnClick(moja.Post("set")), templ.Attributes{"phx-value-tab": "reports"}),
+			}) {
+				Show reports
+			}
+			@ui.Button(ui.ButtonProps{
+				ID:      "tabs-server-set-overview",
+				Variant: "outline",
+				Size:    "sm",
+				Attrs:   moja.Attrs(moja.OnClick(moja.Post("set")), templ.Attributes{"phx-value-tab": "overview"}),
+			}) {
+				Show overview
+			}
+		</div>
+		<p class="text-sm text-muted-foreground">
+			Value on the server:
+			<span id="tabs-server-value" class="font-medium text-foreground">{ t.value }</span>
+			<span id="tabs-server-changes" class="sr-only">{ strconv.Itoa(t.changes) }</span>
+		</p>
+	</div>
+}

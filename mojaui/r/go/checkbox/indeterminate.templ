@@ -1,0 +1,72 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openCheckboxIndeterminate() Example {
+	return &checkboxIndeterminate{picked: map[string]bool{"tue": true}}
+}
+
+type checkboxIndeterminate struct {
+	picked map[string]bool
+}
+
+func (c *checkboxIndeterminate) handle(e *Event) {
+	switch e.Name {
+	case "toggle_all":
+		if len(c.picked) == len(checkboxIndeterminateRows) {
+			c.picked = map[string]bool{}
+		} else {
+			c.picked = map[string]bool{"mon": true, "tue": true, "wed": true}
+		}
+	case "toggle":
+		row := e.get("row")
+		if c.picked[row] {
+			delete(c.picked, row)
+		} else if row != "" {
+			c.picked[row] = true
+		}
+	}
+}
+
+templ (c *checkboxIndeterminate) view() {
+	{{ count := len(c.picked) }}
+	{{
+		rows := []struct{ id, name string }{
+			{"mon", "Monday"},
+			{"tue", "Tuesday"},
+			{"wed", "Wednesday"},
+		}
+	}}
+	<div id="example" class="grid w-full max-w-sm gap-3">
+		<div class="flex items-center gap-3">
+			@ui.Checkbox(ui.CheckboxProps{
+				Control:       ui.Control{ID: "example-all"},
+				Checked:       count == len(rows),
+				Indeterminate: count > 0 && count < len(rows),
+				Attrs:         moja.OnClick(moja.Post("toggle_all")),
+			})
+			@ui.Label(ui.LabelProps{For: "example-all"}) {
+				All days
+			}
+		</div>
+		for _, row := range rows {
+			<div class="ms-7 flex items-center gap-3">
+				@ui.Checkbox(ui.CheckboxProps{
+					Control: ui.Control{ID: "example-" + row.id},
+					Checked: c.picked[row.id],
+					Attrs:   moja.Attrs(moja.OnClick(moja.Post("toggle")), templ.Attributes{"phx-value-row": row.id}),
+				})
+				@ui.Label(ui.LabelProps{For: "example-" + row.id}) {
+					{ row.name }
+				}
+			</div>
+		}
+	</div>
+}
+
+var checkboxIndeterminateRows = []string{"mon", "tue", "wed"}

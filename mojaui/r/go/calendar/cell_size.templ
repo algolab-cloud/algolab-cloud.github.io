@@ -1,0 +1,12 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ calendarCellSize() {
+	<div id="example" class="flex justify-center-safe overflow-x-auto p-6">
+		@ui.Calendar(ui.CalendarProps{
+			ID:    "calendar-cell-size",
+			Class: "rounded-md border shadow-sm [--cell-size:--spacing(9)] sm:[--cell-size:--spacing(10)]",
+		})
+	</div>
+}

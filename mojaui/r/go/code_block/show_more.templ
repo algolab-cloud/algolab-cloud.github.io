@@ -1,0 +1,51 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openCodeBlockShowMore() Example { return &codeBlockShowMore{} }
+
+type codeBlockShowMore struct{ n int }
+
+func (s *codeBlockShowMore) tick(n int) { s.n = n }
+
+func (s *codeBlockShowMore) view() templ.Component { return codeBlockShowMoreView(s.n) }
+
+const codeBlockShowMoreCode = `defmodule Shop.Orders do
+  alias Shop.Repo
+
+  def place(customer, items) do
+    total = Enum.sum_by(items, & &1.price)
+
+    %Order{customer_id: customer.id, total: total}
+    |> Order.changeset(%{items: items})
+    |> Repo.insert()
+    |> notify()
+  end
+
+  defp notify({:ok, order}) do
+    Mailer.deliver(order)
+    {:ok, order}
+  end
+
+  defp notify(error), do: error
+end`
+
+templ codeBlockShowMoreView(tick int) {
+	<div id="example" data-tick={ strconv.Itoa(tick) } class="w-full max-w-xl p-6">
+		@ui.CodeBlock(ui.CodeBlockProps{
+			ID:          "code-block-more",
+			Code:        codeBlockShowMoreCode,
+			Title:       "orders.ex",
+			Icon:        "file-code",
+			LineNumbers: true,
+			MaxLines:    8,
+			Expandable:  true,
+		})
+	</div>
+}

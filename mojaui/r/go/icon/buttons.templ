@@ -1,0 +1,19 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ iconButtons() {
+	<div id="example" class="flex flex-wrap gap-2">
+		@ui.Button(ui.ButtonProps{}) {
+			@ui.Icon(ui.IconProps{Name: "upload"})
+			Upload
+		}
+		@ui.Button(ui.ButtonProps{Variant: "outline"}) {
+			@ui.Icon(ui.IconProps{Name: "download"})
+			Download
+		}
+		@ui.Button(ui.ButtonProps{Variant: "outline", Size: "icon", Label: "Settings"}) {
+			@ui.Icon(ui.IconProps{Name: "settings"})
+		}
+	</div>
+}

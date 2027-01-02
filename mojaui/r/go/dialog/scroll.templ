@@ -1,0 +1,49 @@
+package main
+
+import (
+	"fmt"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+templ dialogScroll() {
+	<div id="example">
+		@ui.Dialog(ui.DialogProps{ID: "dialog-scroll"}) {
+			@ui.DialogTrigger(ui.DialogTriggerProps{For: "dialog-scroll", Variant: "outline"}) {
+				Read the terms
+			}
+			@ui.DialogContent(ui.DialogContentProps{For: "dialog-scroll"}) {
+				@ui.DialogHeader(ui.PartProps{}) {
+					@ui.DialogTitle(ui.DialogPartProps{For: "dialog-scroll"}) {
+						Terms of use
+					}
+					@ui.DialogDescription(ui.DialogPartProps{For: "dialog-scroll"}) {
+						The text scrolls; the title and the buttons stay.
+					}
+				}
+				<div id="dialog-scroll-body" tabindex="0" class="-mx-6 max-h-[50vh] overflow-y-auto px-6">
+					for n := range 12 {
+						<section class="mb-4">
+							<h3 class="mb-1 text-sm font-medium">{ fmt.Sprintf("Section %v", n+1) }</h3>
+							<p class="text-sm leading-relaxed text-muted-foreground">
+								Keep your account details correct and up to date. Tell us at once if someone else uses your account. We keep a record of changes so that you can see who did what and when.
+							</p>
+						</section>
+					}
+				</div>
+				@ui.DialogFooter(ui.PartProps{}) {
+					@ui.DialogClose(ui.DialogPartProps{For: "dialog-scroll"}) {
+						@ui.Button(ui.ButtonProps{Variant: "outline"}) {
+							Decline
+						}
+					}
+					@ui.DialogClose(ui.DialogPartProps{For: "dialog-scroll", ID: "dialog-scroll-accept"}) {
+						@ui.Button(ui.ButtonProps{}) {
+							Accept
+						}
+					}
+				}
+			}
+		}
+	</div>
+}

@@ -1,0 +1,52 @@
+package main
+
+import (
+	"fmt"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+templ drawerScrollable() {
+	<div id="example" class="p-6">
+		@ui.Drawer(ui.DrawerProps{ID: "drawer-scrollable"}) {
+			@ui.DrawerTrigger(ui.DrawerTriggerProps{For: "drawer-scrollable", Variant: "outline"}) {
+				Pick a branch
+			}
+			@ui.DrawerContent(ui.DrawerContentProps{For: "drawer-scrollable"}) {
+				<div class="mx-auto w-full max-w-sm">
+					@ui.DrawerHeader(ui.PartProps{}) {
+						@ui.DrawerTitle(ui.DrawerPartProps{For: "drawer-scrollable"}) {
+							Branches
+						}
+						@ui.DrawerDescription(ui.DrawerPartProps{For: "drawer-scrollable"}) {
+							Choose where the call goes.
+						}
+					}
+					<ul
+						class="max-h-48 overflow-y-auto px-4 text-sm"
+						tabindex="0"
+						aria-label="Branches"
+					>
+						for n := 1; n <= 20; n++ {
+							<li class="border-b py-2 last:border-b-0">
+								{ fmt.Sprintf("Branch %v", n) }
+							</li>
+						}
+					</ul>
+					@ui.DrawerFooter(ui.PartProps{}) {
+						@ui.DrawerClose(ui.DrawerPartProps{For: "drawer-scrollable"}) {
+							@ui.Button(ui.ButtonProps{}) {
+								Choose
+							}
+						}
+						@ui.DrawerClose(ui.DrawerPartProps{For: "drawer-scrollable", ID: "drawer-scrollable-close-2"}) {
+							@ui.Button(ui.ButtonProps{Variant: "outline"}) {
+								Cancel
+							}
+						}
+					}
+				</div>
+			}
+		}
+	</div>
+}

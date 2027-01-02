@@ -1,0 +1,21 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ kbdTooltip() {
+	<div id="example" class="flex justify-center p-12">
+		@ui.Tooltip(ui.TooltipProps{ID: "example-tip"}) {
+			@ui.TooltipTrigger(ui.PartProps{}) {
+				@ui.Button(ui.ButtonProps{Size: "icon", Variant: "outline", Label: "Copy"}) {
+					@ui.Icon(ui.IconProps{Name: "copy"})
+				}
+			}
+			@ui.TooltipContent(ui.TooltipContentProps{}) {
+				Copy
+				@ui.Kbd(ui.KbdProps{}) {
+					Ctrl C
+				}
+			}
+		}
+	</div>
+}

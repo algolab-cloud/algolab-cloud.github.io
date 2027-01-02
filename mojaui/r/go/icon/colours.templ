@@ -1,0 +1,20 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ iconColours() {
+	<div id="example" class="grid gap-2 text-sm">
+		<p class="flex items-center gap-2 text-success">
+			@ui.Icon(ui.IconProps{Name: "circle-check"})
+			Delivered
+		</p>
+		<p class="flex items-center gap-2 text-destructive">
+			@ui.Icon(ui.IconProps{Name: "circle-x"})
+			Failed
+		</p>
+		<p class="flex items-center gap-2 text-muted-foreground">
+			@ui.Icon(ui.IconProps{Name: "info"})
+			Waiting
+		</p>
+	</div>
+}

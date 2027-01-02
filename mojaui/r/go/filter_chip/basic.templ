@@ -1,0 +1,40 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openFilterChipBasic() Example { return &filterChipBasic{} }
+
+type filterChipBasic struct{ status string }
+
+func (f *filterChipBasic) handle(e *Event) {
+	if e.Name == "toggle" {
+		if f.status != "" {
+			f.status = ""
+		} else {
+			f.status = "Paid"
+		}
+	}
+}
+
+templ (f *filterChipBasic) view() {
+	{{ value := "" }}
+	if f.status != "" {
+		{{ value = "Paid" }}
+	}
+	<div id="example" class="flex flex-wrap items-center gap-2 p-6">
+		@ui.FilterChip(ui.FilterChipProps{
+			ID:     "chip-status",
+			Label:  "Status",
+			Value:  value,
+			Active: f.status != "",
+			Attrs:  moja.OnClick(moja.Post("toggle")),
+		})
+		@ui.FilterChip(ui.FilterChipProps{ID: "chip-date", Label: "Date range"})
+		@ui.FilterChip(ui.FilterChipProps{ID: "chip-off", Label: "Disabled", Disabled: true})
+	</div>
+}

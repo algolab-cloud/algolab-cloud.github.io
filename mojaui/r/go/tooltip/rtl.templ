@@ -1,0 +1,18 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ tooltipRTL() {
+	<div id="example" dir="rtl" lang="ar" class="flex justify-center p-12">
+		@ui.Tooltip(ui.TooltipProps{ID: "example-tip"}) {
+			@ui.TooltipTrigger(ui.PartProps{}) {
+				@ui.Button(ui.ButtonProps{Variant: "outline"}) {
+					مرر هنا
+				}
+			}
+			@ui.TooltipContent(ui.TooltipContentProps{}) {
+				إضافة إلى القائمة
+			}
+		}
+	</div>
+}

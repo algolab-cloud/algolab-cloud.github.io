@@ -132,10 +132,129 @@ defmodule MyAppWeb.SidebarGroupedBasic do
 end
 ```
 
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"context"
+	"net/url"
+	"slices"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openSidebarGroupedBasic() Example { return &sidebarGroupedBasic{page: "overview"} }
+
+type sidebarGroupedBasic struct{ page string }
+
+func (s *sidebarGroupedBasic) params(query url.Values) {
+	if p := query.Get("page"); p != "" {
+		s.page = p
+	} else {
+		s.page = "overview"
+	}
+}
+
+templ (s *sidebarGroupedBasic) view() {
+	<div id="example" class="relative h-160 w-full transform-gpu overflow-hidden rounded-xl border">
+		@ui.SidebarGrouped(ui.SidebarGroupedProps{
+			ID:           "example-app",
+			Current:      s.page,
+			Brand:        "Workspace",
+			BrandNote:    "Main branch",
+			User:         sidebarGroupedUser(ctx),
+			Groups:       sidebarGroupedGroups(ctx, []string{"account"}),
+			AccountMenu:  sidebarGroupedAccountMenu(),
+			Class:        "h-full min-h-0 [&>main]:overflow-auto",
+			SidebarClass: "absolute h-full",
+		}) {
+			@sidebarGroupedStats()
+			<div aria-hidden="true" class="grid gap-4 md:grid-cols-3">
+				for range 3 {
+					<div class="aspect-video rounded-xl bg-muted/60"></div>
+				}
+			</div>
+			<div aria-hidden="true" class="h-80 rounded-xl bg-muted/60"></div>
+		}
+	</div>
+}
+
+func sidebarGroupedUser(ctx context.Context) *ui.SidebarUser {
+	return &ui.SidebarUser{Name: "Alex Morgan", Email: "alex@example.com"}
+}
+
+func sidebarGroupedGroups(ctx context.Context, shut []string) []ui.SidebarNavGroup {
+	return []ui.SidebarNavGroup{
+		{
+			ID:     "work",
+			Label:  "Work",
+			Closed: slices.Contains(shut, "work"),
+			Items: []ui.SidebarNavItem{
+				{ID: "overview", Label: "Overview", Icon: "layout-dashboard", Patch: "?page=overview"},
+				{ID: "orders", Label: "Orders", Icon: "list-checks", Patch: "?page=orders", Count: "3"},
+				{ID: "customers", Label: "Customers", Icon: "users", Patch: "?page=customers"},
+			},
+		},
+		{
+			ID:     "talk",
+			Label:  "Talk",
+			Closed: slices.Contains(shut, "talk"),
+			Items: []ui.SidebarNavItem{
+				{ID: "calls", Label: "Calls", Icon: "phone", Patch: "?page=calls"},
+				{ID: "messages", Label: "Messages", Icon: "mail", Patch: "?page=messages", Count: "5"},
+			},
+		},
+		{
+			ID:     "account",
+			Label:  "Account",
+			Closed: slices.Contains(shut, "account"),
+			Items: []ui.SidebarNavItem{
+				{ID: "team", Label: "Team", Icon: "contact", Patch: "?page=team"},
+				{ID: "billing", Label: "Billing", Icon: "credit-card", Patch: "?page=billing"},
+				{ID: "settings", Label: "Settings", Icon: "settings", Patch: "?page=settings"},
+			},
+		},
+	}
+}
+
+templ sidebarGroupedAccountMenu() {
+	@ui.DropdownMenuItem(ui.DropdownMenuItemProps{Patch: "?page=settings"}) {
+		@ui.Icon(ui.IconProps{Name: "settings"})
+		Settings
+	}
+	@ui.DropdownMenuItem(ui.DropdownMenuItemProps{}) {
+		@ui.Icon(ui.IconProps{Name: "log-out"})
+		Sign out
+	}
+}
+
+templ sidebarGroupedStats() {
+	<p class="text-sm text-muted-foreground">The page goes here.</p>
+	<dl class="max-w-md divide-y text-sm">
+		<div class="flex justify-between gap-4 py-2">
+			<dt class="text-muted-foreground">Open orders</dt>
+			<dd class="font-medium tabular-nums">12</dd>
+		</div>
+		<div class="flex justify-between gap-4 py-2">
+			<dt class="text-muted-foreground">Unread messages</dt>
+			<dd class="font-medium tabular-nums">5</dd>
+		</div>
+	</dl>
+}
+```
+
 ## Installation
 
 ```bash
 mix moja_ui.add sidebar_grouped
+```
+
+Go:
+
+```bash
+go get github.com/algolab-cloud/mojaui/go@main
 ```
 
 ## Examples
@@ -269,6 +388,115 @@ defmodule MyAppWeb.SidebarGroupedCounts do
     ]
   end
 end
+```
+
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"context"
+	"net/url"
+	"slices"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openSidebarGroupedCounts() Example { return &sidebarGroupedCounts{page: "overview"} }
+
+type sidebarGroupedCounts struct{ page string }
+
+func (s *sidebarGroupedCounts) params(query url.Values) {
+	if p := query.Get("page"); p != "" {
+		s.page = p
+	} else {
+		s.page = "overview"
+	}
+}
+
+templ (s *sidebarGroupedCounts) view() {
+	<div id="example" class="relative h-160 w-full transform-gpu overflow-hidden rounded-xl border">
+		@ui.SidebarGrouped(ui.SidebarGroupedProps{
+			ID:           "example-app",
+			Current:      s.page,
+			Brand:        "Workspace",
+			BrandNote:    "Main branch",
+			User:         sidebarGroupedUser(ctx),
+			Groups:       sidebarGroupedGroups(ctx, []string{"talk", "account"}),
+			NoShortcut:   true,
+			NoCookie:     true,
+			AccountMenu:  sidebarGroupedAccountMenu(),
+			Class:        "h-full min-h-0 [&>main]:overflow-auto",
+			SidebarClass: "absolute h-full",
+		}) {
+			@sidebarGroupedStats()
+		}
+	</div>
+}
+
+func sidebarGroupedUser(ctx context.Context) *ui.SidebarUser {
+	return &ui.SidebarUser{Name: "Alex Morgan", Email: "alex@example.com"}
+}
+
+func sidebarGroupedGroups(ctx context.Context, shut []string) []ui.SidebarNavGroup {
+	return []ui.SidebarNavGroup{
+		{
+			ID:     "work",
+			Label:  "Work",
+			Closed: slices.Contains(shut, "work"),
+			Items: []ui.SidebarNavItem{
+				{ID: "overview", Label: "Overview", Icon: "layout-dashboard", Patch: "?page=overview"},
+				{ID: "orders", Label: "Orders", Icon: "list-checks", Patch: "?page=orders", Count: "3"},
+				{ID: "customers", Label: "Customers", Icon: "users", Patch: "?page=customers"},
+			},
+		},
+		{
+			ID:     "talk",
+			Label:  "Talk",
+			Closed: slices.Contains(shut, "talk"),
+			Items: []ui.SidebarNavItem{
+				{ID: "calls", Label: "Calls", Icon: "phone", Patch: "?page=calls"},
+				{ID: "messages", Label: "Messages", Icon: "mail", Patch: "?page=messages", Count: "5"},
+			},
+		},
+		{
+			ID:     "account",
+			Label:  "Account",
+			Closed: slices.Contains(shut, "account"),
+			Items: []ui.SidebarNavItem{
+				{ID: "team", Label: "Team", Icon: "contact", Patch: "?page=team"},
+				{ID: "billing", Label: "Billing", Icon: "credit-card", Patch: "?page=billing"},
+				{ID: "settings", Label: "Settings", Icon: "settings", Patch: "?page=settings"},
+			},
+		},
+	}
+}
+
+templ sidebarGroupedAccountMenu() {
+	@ui.DropdownMenuItem(ui.DropdownMenuItemProps{Patch: "?page=settings"}) {
+		@ui.Icon(ui.IconProps{Name: "settings"})
+		Settings
+	}
+	@ui.DropdownMenuItem(ui.DropdownMenuItemProps{}) {
+		@ui.Icon(ui.IconProps{Name: "log-out"})
+		Sign out
+	}
+}
+
+templ sidebarGroupedStats() {
+	<p class="text-sm text-muted-foreground">The page goes here.</p>
+	<dl class="max-w-md divide-y text-sm">
+		<div class="flex justify-between gap-4 py-2">
+			<dt class="text-muted-foreground">Open orders</dt>
+			<dd class="font-medium tabular-nums">12</dd>
+		</div>
+		<div class="flex justify-between gap-4 py-2">
+			<dt class="text-muted-foreground">Unread messages</dt>
+			<dd class="font-medium tabular-nums">5</dd>
+		</div>
+	</dl>
+}
 ```
 
 ### The server keeps what is open
@@ -420,6 +648,143 @@ defmodule MyAppWeb.SidebarGroupedServer do
 end
 ```
 
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"context"
+	"net/url"
+	"slices"
+	"strconv"
+	"strings"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openSidebarGroupedServer() Example {
+	return &sidebarGroupedServer{page: "overview", shut: []string{"account"}}
+}
+
+type sidebarGroupedServer struct {
+	page string
+	shut []string
+}
+
+func (s *sidebarGroupedServer) params(query url.Values) {
+	if p := query.Get("page"); p != "" {
+		s.page = p
+	} else {
+		s.page = "overview"
+	}
+}
+
+func (s *sidebarGroupedServer) handle(e *Event) {
+	if e.Name != "group" {
+		return
+	}
+	id := strings.TrimSuffix(e.get("id"), "-mobile")
+	_, group, ok := strings.Cut(id, "-group-")
+	if !ok {
+		return
+	}
+	s.shut = slices.DeleteFunc(s.shut, func(g string) bool { return g == group })
+	if e.get("open") != "true" {
+		s.shut = append(s.shut, group)
+	}
+}
+
+templ (s *sidebarGroupedServer) view() {
+	<div id="example" class="relative h-160 w-full transform-gpu overflow-hidden rounded-xl border">
+		@ui.SidebarGrouped(ui.SidebarGroupedProps{
+			ID:                "example-app",
+			Current:           s.page,
+			Brand:             "Workspace",
+			BrandNote:         "Main branch",
+			User:              sidebarGroupedUser(ctx),
+			Groups:            sidebarGroupedGroups(ctx, s.shut),
+			OnGroupOpenChange: moja.Post("group"),
+			NoShortcut:        true,
+			NoCookie:          true,
+			AccountMenu:       sidebarGroupedAccountMenu(),
+			Class:             "h-full min-h-0 [&>main]:overflow-auto",
+			SidebarClass:      "absolute h-full",
+		}) {
+			<p class="text-sm">
+				Closed groups:
+				<span id="example-shut" class="font-medium tabular-nums">{ strconv.Itoa(len(s.shut)) }</span>
+			</p>
+			@sidebarGroupedStats()
+		}
+	</div>
+}
+
+func sidebarGroupedUser(ctx context.Context) *ui.SidebarUser {
+	return &ui.SidebarUser{Name: "Alex Morgan", Email: "alex@example.com"}
+}
+
+func sidebarGroupedGroups(ctx context.Context, shut []string) []ui.SidebarNavGroup {
+	return []ui.SidebarNavGroup{
+		{
+			ID:     "work",
+			Label:  "Work",
+			Closed: slices.Contains(shut, "work"),
+			Items: []ui.SidebarNavItem{
+				{ID: "overview", Label: "Overview", Icon: "layout-dashboard", Patch: "?page=overview"},
+				{ID: "orders", Label: "Orders", Icon: "list-checks", Patch: "?page=orders", Count: "3"},
+				{ID: "customers", Label: "Customers", Icon: "users", Patch: "?page=customers"},
+			},
+		},
+		{
+			ID:     "talk",
+			Label:  "Talk",
+			Closed: slices.Contains(shut, "talk"),
+			Items: []ui.SidebarNavItem{
+				{ID: "calls", Label: "Calls", Icon: "phone", Patch: "?page=calls"},
+				{ID: "messages", Label: "Messages", Icon: "mail", Patch: "?page=messages", Count: "5"},
+			},
+		},
+		{
+			ID:     "account",
+			Label:  "Account",
+			Closed: slices.Contains(shut, "account"),
+			Items: []ui.SidebarNavItem{
+				{ID: "team", Label: "Team", Icon: "contact", Patch: "?page=team"},
+				{ID: "billing", Label: "Billing", Icon: "credit-card", Patch: "?page=billing"},
+				{ID: "settings", Label: "Settings", Icon: "settings", Patch: "?page=settings"},
+			},
+		},
+	}
+}
+
+templ sidebarGroupedAccountMenu() {
+	@ui.DropdownMenuItem(ui.DropdownMenuItemProps{Patch: "?page=settings"}) {
+		@ui.Icon(ui.IconProps{Name: "settings"})
+		Settings
+	}
+	@ui.DropdownMenuItem(ui.DropdownMenuItemProps{}) {
+		@ui.Icon(ui.IconProps{Name: "log-out"})
+		Sign out
+	}
+}
+
+templ sidebarGroupedStats() {
+	<p class="text-sm text-muted-foreground">The page goes here.</p>
+	<dl class="max-w-md divide-y text-sm">
+		<div class="flex justify-between gap-4 py-2">
+			<dt class="text-muted-foreground">Open orders</dt>
+			<dd class="font-medium tabular-nums">12</dd>
+		</div>
+		<div class="flex justify-between gap-4 py-2">
+			<dt class="text-muted-foreground">Unread messages</dt>
+			<dd class="font-medium tabular-nums">5</dd>
+		</div>
+	</dl>
+}
+```
+
 ## About
 
 A block. It is `sidebar_simple` with its items in groups. A group's heading
@@ -466,6 +831,83 @@ the sheet.
 | `account_menu` |  | `dropdown_menu_item`s of the account button. |
 | `actions` |  | Buttons at the end of the header. |
 | `inner_block` (Required) |  | The page. |
+
+## API Reference (Go)
+
+### `ui.SidebarGrouped`
+
+`SidebarGrouped(p SidebarGroupedProps)`
+
+SidebarGrouped renders an app page whose sidebar groups open and close with item count totals.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `ID` | `string` | Part ids are derived from it. The sidebar is `<id>-sidebar`. |
+| `Current` | `string` | The `id` of the item of the page being shown. |
+| `Groups` | `[]SidebarNavGroup` |  |
+| `OnGroupOpenChange` | `moja.JS` | Sends `id` and `open` when a group is pressed. |
+| `Brand` | `string` | The name at the top of the sidebar. |
+| `BrandNote` | `string` | A small line under `brand`. |
+| `BrandIcon` | `string` | The icon beside `brand`. |
+| `User` | `*SidebarUser` |  |
+| `Breadcrumb` | `[]PagePathItem` |  |
+| `Collapsed` | `bool` |  |
+| `OnOpenChange` | `moja.JS` | What is done then, such as `moja.Post("/save")`. |
+| `Cookie` | `string` |  |
+| `NoCookie` | `bool` |  |
+| `Shortcut` | `string` |  |
+| `NoShortcut` | `bool` |  |
+| `Label` | `string` | The navigation's name. Defaults to "Main menu". |
+| `SidebarClass` | `string` | Merged onto the sidebar's container. |
+| `AccountMenu` | `templ.Component` |  |
+| `Actions` | `templ.Component` | Buttons at the end of the header. |
+| `Class` | `string` | Merged into the classes of the whole block. |
+| `Attrs` | `templ.Attributes` | More attributes of the element, such as `hx-get`. |
+
+### `ui.SidebarNavGroup`
+
+SidebarNavGroup is a labelled group of navigation items.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `ID` | `string` | The id of the element. |
+| `Label` | `string` |  |
+| `Items` | `[]SidebarNavItem` |  |
+| `Closed` | `bool` | Closed starts a collapsible group collapsed (false = expanded, the default). |
+
+### `ui.SidebarNavItem`
+
+SidebarNavItem is one item in a sidebar navigation menu.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `ID` | `string` | The id of the element. |
+| `Label` | `string` |  |
+| `Icon` | `string` |  |
+| `Href` | `string` | Where it leads. |
+| `Patch` | `string` |  |
+| `Count` | `string` |  |
+| `Open` | `bool` |  |
+| `Children` | `[]SidebarNavItem` |  |
+
+### `ui.SidebarUser`
+
+SidebarUser is the signed-in person shown in the account menu.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `Name` | `string` |  |
+| `Email` | `string` |  |
+
+### `ui.PagePathItem`
+
+PagePathItem is one level in the header breadcrumb path.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `Label` | `string` |  |
+| `Href` | `string` | Where it leads. |
+| `Patch` | `string` |  |
 
 ## Keyboard
 

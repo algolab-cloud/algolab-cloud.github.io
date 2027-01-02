@@ -1,0 +1,53 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openTextareaLooks() Example { return &textareaLooks{} }
+
+type textareaLooks struct{ note string }
+
+func (t *textareaLooks) handle(e *Event) {
+	if e.has("note") {
+		t.note = e.get("note")
+	}
+}
+
+templ (t *textareaLooks) view() {
+	<form
+		id="example"
+		class="grid w-full max-w-sm gap-6"
+		{ moja.On("change", moja.Post("type"))... }
+		{ moja.On("submit", moja.Post("type"))... }
+	>
+		<div class="grid gap-2">
+			@ui.Label(ui.LabelProps{For: "example-filled"}) {
+				Filled
+			}
+			@ui.Textarea(ui.TextareaProps{
+				Control: ui.Control{ID: "example-filled", Name: "note", Value: t.note},
+				Variant: "filled",
+				Resize:  "none",
+				Counter: true,
+				Class:   "max-h-40",
+				Attrs:   templ.Attributes{"maxlength": "80"},
+			})
+		</div>
+		<div class="grid gap-2">
+			@ui.Label(ui.LabelProps{For: "example-underline"}) {
+				Underline
+			}
+			@ui.Textarea(ui.TextareaProps{
+				Control: ui.Control{ID: "example-underline", Name: "more"},
+				Size:    "sm",
+				Variant: "underline",
+				Resize:  "vertical",
+				Attrs:   templ.Attributes{"placeholder": "Write a note."},
+			})
+		</div>
+	</form>
+}

@@ -1,0 +1,75 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"context"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openSortableRtl() Example { return &sortableRtl{} }
+
+type sortableRtl struct{ steps []sortableStep }
+
+func (s *sortableRtl) init(ctx context.Context) {
+	if s.steps != nil {
+		return
+	}
+	s.steps = []sortableStep{
+		{depth: 0, id: "welcome", name: "Welcome message", note: "Sent at once"},
+		{depth: 0, id: "papers", name: "Ask for the papers", note: "After one day"},
+		{depth: 0, id: "call", name: "Call the customer", note: "After three days"},
+		{depth: 0, id: "contract", name: "Send the contract", note: "When the papers are in"},
+	}
+}
+
+func (s *sortableRtl) handle(e *Event) {
+	s.init(e.ctx)
+	if e.Name == "reorder" {
+		s.steps = ui.SortableReorderNested(
+			s.steps,
+			e.all("value"),
+			e.get("item"),
+			e.int("depth"),
+			func(st sortableStep) string { return st.id },
+			func(st sortableStep) int { return st.depth },
+			func(st sortableStep, d int) sortableStep { st.depth = d; return st },
+		)
+	}
+}
+
+templ (s *sortableRtl) view() {
+	{{
+		s.init(ctx)
+		items := make([]ui.SortableItem, len(s.steps))
+		for i, step := range s.steps {
+			items[i] = ui.SortableItem{
+				Value:   step.id,
+				Label:   step.name,
+				Depth:   new(step.depth),
+				Content: sortableStepContent(step.name, step.note),
+			}
+		}
+	}}
+	<div id="example" dir="rtl" class="mx-auto w-full max-w-md">
+		@ui.Sortable(ui.SortableProps{
+			ID:       "steps-rtl",
+			Label:    "Steps",
+			MaxDepth: 1,
+			OnChange: moja.Post("reorder"),
+			Items:    items,
+		})
+	</div>
+}
+
+type sortableStep struct {
+	id, name, note string
+	depth          int
+}
+
+templ sortableStepContent(name, note string) {
+	<p class="truncate font-medium">{ name }</p>
+	<p class="truncate text-xs text-muted-foreground">{ note }</p>
+}

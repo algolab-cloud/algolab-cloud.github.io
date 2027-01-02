@@ -1,0 +1,17 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ buttonGroupSplit() {
+	<div id="example" class="flex justify-center p-6">
+		@ui.ButtonGroup(ui.ButtonGroupProps{Label: "Save"}) {
+			@ui.Button(ui.ButtonProps{Variant: "secondary"}) {
+				Save
+			}
+			@ui.ButtonGroupSeparator(ui.ButtonGroupSeparatorProps{})
+			@ui.Button(ui.ButtonProps{Variant: "secondary", Size: "icon", Label: "More ways to save"}) {
+				@ui.Icon(ui.IconProps{Name: "plus"})
+			}
+		}
+	</div>
+}

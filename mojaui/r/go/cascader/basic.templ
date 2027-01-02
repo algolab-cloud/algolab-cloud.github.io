@@ -1,0 +1,94 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"context"
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openCascaderBasic() Example { return &cascaderBasic{} }
+
+type cascaderBasic struct {
+	value string
+	count int
+}
+
+func (c *cascaderBasic) tick(n int) { c.count = n }
+
+func (c *cascaderBasic) handle(e *Event) {
+	if e.Name == "place" {
+		c.value = e.get("value")
+	}
+}
+
+templ (c *cascaderBasic) view() {
+	<div id="example" data-tick={ strconv.Itoa(c.count) } class="grid w-full max-w-xs gap-3">
+		@ui.Cascader(ui.CascaderProps{
+			Control:     ui.Control{ID: "place", Value: c.value},
+			Options:     cascaderPlaces,
+			Levels:      cascaderPlaceLevels(ctx),
+			Placeholder: "Choose a ward",
+			Label:       "Ward",
+			OnChange:    moja.Post("place"),
+		})
+		<p class="text-sm text-muted-foreground">
+			On the server:
+			<code id="example-kept" class="text-foreground">{ c.value }</code>
+		</p>
+	</div>
+}
+
+var cascaderPlaces = []ui.CascaderOption{
+	{
+		Label: "Dar es Salaam", Value: "dar",
+		Children: []ui.CascaderOption{
+			{Label: "Ilala", Value: "ilala", Children: []ui.CascaderOption{
+				{Label: "Kariakoo", Value: "kariakoo"},
+				{Label: "Upanga", Value: "upanga"},
+				{Label: "Gerezani", Value: "gerezani"},
+			}},
+			{Label: "Kinondoni", Value: "kinondoni", Children: []ui.CascaderOption{
+				{Label: "Mikocheni", Value: "mikocheni"},
+				{Label: "Msasani", Value: "msasani"},
+			}},
+			{Label: "Temeke", Value: "temeke", Children: []ui.CascaderOption{
+				{Label: "Chang'ombe", Value: "changombe"},
+				{Label: "Mbagala", Value: "mbagala"},
+			}},
+		},
+	},
+	{
+		Label: "Arusha", Value: "arusha",
+		Children: []ui.CascaderOption{
+			{Label: "Arusha Mjini", Value: "arusha-mjini", Children: []ui.CascaderOption{
+				{Label: "Kaloleni", Value: "kaloleni"},
+				{Label: "Sekei", Value: "sekei"},
+			}},
+			{Label: "Karatu", Value: "karatu", Children: []ui.CascaderOption{
+				{Label: "Rhotia", Value: "rhotia"},
+				{Label: "Mang'ola", Value: "mangola"},
+			}},
+		},
+	},
+	{
+		Label: "Mwanza", Value: "mwanza",
+		Children: []ui.CascaderOption{
+			{Label: "Ilemela", Value: "ilemela", Children: []ui.CascaderOption{
+				{Label: "Kirumba", Value: "kirumba"},
+				{Label: "Buswelu", Value: "buswelu"},
+			}},
+			{Label: "Nyamagana", Value: "nyamagana", Children: []ui.CascaderOption{
+				{Label: "Pamba", Value: "pamba"},
+				{Label: "Igoma", Value: "igoma"},
+			}},
+		},
+	},
+}
+
+func cascaderPlaceLevels(ctx context.Context) []string {
+	return []string{"Region", "District", "Ward"}
+}

@@ -44,10 +44,62 @@ defmodule MyAppWeb.ImageCropperAvatar do
 end
 ```
 
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openImageCropperAvatar() Example {
+	return &imageCropperAvatar{
+		photo: moja.NewUpload(moja.UploadOptions{
+			Name:       "photo",
+			Accept:     []string{".jpg", ".jpeg", ".png"},
+			MaxEntries: 1,
+			Auto:       true,
+		}),
+	}
+}
+
+type imageCropperAvatar struct {
+	photo *moja.Upload
+}
+
+func (a *imageCropperAvatar) uploads() []*moja.Upload { return []*moja.Upload{a.photo} }
+
+func (a *imageCropperAvatar) handle(e *Event) {}
+
+func (a *imageCropperAvatar) view() templ.Component { return imageCropperAvatarView(a) }
+
+templ imageCropperAvatarView(a *imageCropperAvatar) {
+	<form id="example" { moja.On("change", moja.Post("change"))... } class="w-full max-w-lg">
+		@ui.ImageCropper(ui.ImageCropperProps{
+			Control: ui.Control{ID: "example-photo"},
+			Label:   "Your photo",
+			Upload:  a.photo,
+			Src:     "/images/photo.webp",
+			Aspect:  "1:1",
+			Shape:   "circle",
+			Width:   512,
+		})
+	</form>
+}
+```
+
 ## Installation
 
 ```bash
 mix moja_ui.add image_cropper
+```
+
+Go:
+
+```bash
+go get github.com/algolab-cloud/mojaui/go@main
 ```
 
 ## Usage
@@ -152,6 +204,57 @@ defmodule MyAppWeb.ImageCropperFree do
 end
 ```
 
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openImageCropperFree() Example {
+	return &imageCropperFree{
+		cover: moja.NewUpload(moja.UploadOptions{
+			Name:       "cover",
+			Accept:     []string{".jpg", ".jpeg", ".png", ".webp"},
+			MaxEntries: 1,
+		}),
+	}
+}
+
+type imageCropperFree struct {
+	cover *moja.Upload
+}
+
+func (f *imageCropperFree) uploads() []*moja.Upload { return []*moja.Upload{f.cover} }
+
+func (f *imageCropperFree) handle(e *Event) {}
+
+func (f *imageCropperFree) view() templ.Component { return imageCropperFreeView(f) }
+
+templ imageCropperFreeView(f *imageCropperFree) {
+	<form id="example" { moja.On("change", moja.Post("change"))... } class="w-full max-w-lg">
+		@ui.ImageCropper(ui.ImageCropperProps{
+			Control: ui.Control{ID: "example-cover", Name: "part"},
+			Label:   "Cover",
+			Upload:  f.cover,
+			Aspects: []ui.ImageCropperAspect{
+				{Value: "free"},
+				{Value: "original"},
+				{Value: "1:1"},
+				{Value: "4:5"},
+				{Value: "16:9"},
+			},
+			MinWidth:  200,
+			MinHeight: 200,
+			Hint:      "At least 200 by 200 pixels",
+		})
+	</form>
+}
+```
+
 ### In a dialog
 
 The whole picture is kept, with the part that shows. Save writes the numbers.
@@ -220,6 +323,89 @@ defmodule MyAppWeb.ImageCropperDialog do
 end
 ```
 
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openImageCropperDialog() Example {
+	return &imageCropperDialog{
+		photo: "/images/photo.webp",
+		crop: ui.ImageCrop{
+			X: 640, Y: 240, Width: 420, Height: 420,
+			SourceWidth: 1600, SourceHeight: 1067,
+		},
+	}
+}
+
+type imageCropperDialog struct {
+	crop  ui.ImageCrop
+	photo string
+	open  bool
+}
+
+func (d *imageCropperDialog) handle(e *Event) {
+	switch e.Name {
+	case "open":
+		d.open = e.get("open") == "true"
+	case "save":
+		if crop, ok := ui.ImageCropperRead(e.get("crop")); ok {
+			d.crop = crop
+			d.open = false
+		}
+	}
+}
+
+func (d *imageCropperDialog) view() templ.Component { return imageCropperDialogView(d) }
+
+templ imageCropperDialogView(d *imageCropperDialog) {
+	<div id="example" class="flex items-center gap-4">
+		@ui.CroppedImage(ui.CroppedImageProps{
+			Src:   d.photo,
+			Crop:  &d.crop,
+			Alt:   "Your photo",
+			Class: "size-20 rounded-full",
+		})
+		@ui.Dialog(ui.DialogProps{
+			ID:           "example-dialog",
+			Open:         d.open,
+			OnOpenChange: moja.Post("open"),
+		}) {
+			@ui.DialogTrigger(ui.DialogTriggerProps{For: "example-dialog", Variant: "outline"}) {
+				Edit photo
+			}
+			@ui.DialogContent(ui.DialogContentProps{For: "example-dialog", Class: "sm:max-w-lg"}) {
+				<form id="example-form" { moja.On("submit", moja.Post("save"))... } class="grid gap-4">
+					@ui.DialogHeader(ui.PartProps{}) {
+						@ui.DialogTitle(ui.DialogPartProps{For: "example-dialog"}) {
+							Edit photo
+						}
+					}
+					@ui.ImageCropper(ui.ImageCropperProps{
+						Control: ui.Control{ID: "example-crop", Name: "crop"},
+						Crop:    &d.crop,
+						Label:   "Your photo",
+						Src:     d.photo,
+						Aspect:  "1:1",
+						Shape:   "circle",
+					})
+					@ui.DialogFooter(ui.PartProps{}) {
+						@ui.Button(ui.ButtonProps{Type: "submit"}) {
+							Save
+						}
+					}
+				</form>
+			}
+		}
+	</div>
+}
+```
+
 ### Only the numbers
 
 Nothing is uploaded. The form gets where the frame is, and the server shows that part.
@@ -279,6 +465,83 @@ defmodule MyAppWeb.ImageCropperNumbers do
 end
 ```
 
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"strconv"
+	"strings"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openImageCropperNumbers() Example {
+	return &imageCropperNumbers{photo: "/images/photo.webp"}
+}
+
+type imageCropperNumbers struct {
+	crop  *ui.ImageCrop
+	photo string
+}
+
+func (n *imageCropperNumbers) handle(e *Event) {
+	if e.Name == "change" {
+		if crop, ok := ui.ImageCropperRead(e.get("cover")); ok {
+			n.crop = &crop
+		}
+	}
+}
+
+func (n *imageCropperNumbers) view() templ.Component { return imageCropperNumbersView(n) }
+
+func imageCropperRotateText(f float64) string {
+	s := strconv.FormatFloat(f, 'f', -1, 64)
+	if !strings.Contains(s, ".") {
+		s += ".0"
+	}
+	return s + "°"
+}
+
+templ imageCropperNumbersView(n *imageCropperNumbers) {
+	<div id="example" class="grid w-full max-w-3xl items-start gap-6 md:grid-cols-[2fr_1fr]">
+		<form id="example-form" { moja.On("change", moja.Post("change"))... }>
+			@ui.ImageCropper(ui.ImageCropperProps{
+				Control: ui.Control{ID: "example-cover", Name: "cover"},
+				Label:   "Cover",
+				Src:     n.photo,
+				Aspect:  "16:9",
+				Aspects: []ui.ImageCropperAspect{
+					{Value: "16:9"},
+					{Value: "1:1"},
+					{Value: "free"},
+				},
+			})
+		</form>
+		<div class="grid gap-3">
+			@ui.CroppedImage(ui.CroppedImageProps{
+				Src:   n.photo,
+				Crop:  n.crop,
+				Alt:   "The part you chose",
+				Class: "rounded-lg border",
+			})
+			if n.crop != nil {
+				<dl class="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm text-muted-foreground tabular-nums">
+					<dt>x, y</dt>
+					<dd>{ strconv.Itoa(n.crop.X) }, { strconv.Itoa(n.crop.Y) }</dd>
+					<dt>Size</dt>
+					<dd>{ strconv.Itoa(n.crop.Width) } × { strconv.Itoa(n.crop.Height) }</dd>
+					<dt>Turned</dt>
+					<dd>{ imageCropperRotateText(n.crop.Rotate) }</dd>
+				</dl>
+			}
+		</div>
+	</div>
+}
+```
+
 ### Tools, lines and height
 
 `tools` says which tools there are, `guides` when the lines show, and `stage_class` how high it is.
@@ -312,6 +575,33 @@ defmodule MyAppWeb.ImageCropperLooks do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ imageCropperLooks() {
+	<div id="example" class="grid w-full max-w-3xl gap-8 md:grid-cols-2">
+		@ui.ImageCropper(ui.ImageCropperProps{
+			Control: ui.Control{ID: "example-lines"},
+			Label:   "With lines",
+			Src:     "/images/photo.webp",
+			Aspect:  "4:5",
+			Guides:  "always",
+			Tools:   []string{"zoom"},
+		})
+		@ui.ImageCropper(ui.ImageCropperProps{
+			Control:    ui.Control{ID: "example-bare"},
+			Label:      "Without tools",
+			Src:        "/images/photo.webp",
+			Aspect:     "21:9",
+			Tools:      []string{},
+			StageClass: "h-48 rounded-none",
+		})
+	</div>
+}
 ```
 
 ### Shown again
@@ -352,6 +642,50 @@ defmodule MyAppWeb.ImageCropperShow do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ imageCropperShow() {
+	{{
+		parts := []imageCropperPart{
+			{
+				label: "A round part",
+				crop:  ui.ImageCrop{X: 640, Y: 240, Width: 420, Height: 420, SourceWidth: 1600, SourceHeight: 1067},
+				class: "rounded-full",
+			},
+			{
+				label: "A wide part",
+				crop:  ui.ImageCrop{X: 0, Y: 560, Width: 1200, Height: 500, SourceWidth: 1600, SourceHeight: 1067},
+				class: "rounded-lg",
+			},
+			{
+				label: "Flipped and tilted",
+				crop:  ui.ImageCrop{X: 520, Y: 420, Width: 700, Height: 560, Rotate: 8, Flip: true, SourceWidth: 1600, SourceHeight: 1067},
+				class: "rounded-lg",
+			},
+		}
+	}}
+	<div id="example" class="grid w-full max-w-2xl items-center gap-6 sm:grid-cols-3">
+		for _, part := range parts {
+			@ui.CroppedImage(ui.CroppedImageProps{
+				Src:   "/images/photo.webp",
+				Crop:  &part.crop,
+				Alt:   part.label,
+				Class: part.class,
+			})
+		}
+	</div>
+}
+
+type imageCropperPart struct {
+	label string
+	crop  ui.ImageCrop
+	class string
+}
 ```
 
 ## About
@@ -438,6 +772,95 @@ With `upload` and a `name` both are sent.
 | `alt` (Required) | `string` | `—` | Empty for a picture that says nothing new. |
 | `class` | `any` | `nil` |  |
 | `rest` | `global` | `—` |  |
+
+## API Reference (Go)
+
+### `ui.ImageCropper`
+
+`ImageCropper(p ImageCropperProps)`
+
+ImageCropper renders an interactive picture cropper with optional upload and hidden JSON crop numbers.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `Control.ID` | `string` | The id of the control, which its label points to. |
+| `Control.Name` | `string` | The name of the field in the form. |
+| `Control.Value` | `string` | The value it shows. |
+| `Control.DescribedBy` | `string` | DescribedBy holds the ids of the description and of the error. |
+| `Control.Invalid` | `bool` | Whether the value is wrong. |
+| `Control.Disabled` | `bool` | Whether it is switched off. |
+| `Crop` | `*ImageCrop` | Crop sets the initial crop numbers from a struct; takes precedence over Control.Value. |
+| `Label` | `string` | Label names the cropper for screen readers. Required. |
+| `Upload` | `*moja.Upload` | Upload is a single-file moja.Upload (MaxEntries == 1). Without it only numbers are sent. |
+| `Src` | `string` | Src is an initial image URL. |
+| `Aspect` | `string` | Aspect is "free" (default), "original", or "W:H" (e.g. "16:9"). |
+| `Aspects` | `[]ImageCropperAspect` | Aspects lists aspect ratio choices shown as buttons. |
+| `Shape` | `string` | Shape is "rectangle" (default) or "circle". |
+| `Width` | `int` | Width is the maximum output width in pixels (default 2048). |
+| `Format` | `string` | Format is "jpeg" (default), "png" or "webp". |
+| `Quality` | `int` | Quality is JPEG/WebP quality 1..100 (default 85). |
+| `MinWidth` | `int` | MinWidth and MinHeight are the minimum crop dimensions in pixels (default 1). |
+| `MinHeight` | `int` |  |
+| `MaxZoom` | `int` | MaxZoom is the maximum zoom factor (default 8). |
+| `Tools` | `[]string` | Tools lists enabled tools: zoom, straighten, turn, flip, reset. Nil enables all five; an empty non-nil slice disables all tools. |
+| `Guides` | `string` | Guides controls rule-of-thirds lines: "active" (default), "always" or "none". |
+| `StageClass` | `string` | On the ground. `h-96` makes it higher; it is `h-72`. |
+| `Hint` | `string` | Under the button that chooses a picture. |
+| `ApplyLabel` | `string` | The button that takes the part in the frame. |
+| `OnDone` | `moja.JS` | What is done then, such as `moja.Post("/save")`. |
+| `Class` | `string` | More classes. They win over its own. |
+| `Attrs` | `templ.Attributes` | More attributes of the element, such as `hx-get`. |
+
+### `ui.CroppedImage`
+
+`CroppedImage(p CroppedImageProps)`
+
+CroppedImage displays a non-destructive cropped view of an image using its crop numbers, falling back to the full image when no valid crop is given.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `Src` | `string` |  |
+| `Crop` | `*ImageCrop` |  |
+| `CropJSON` | `string` |  |
+| `Alt` | `string` | Empty for a picture that says nothing new. |
+| `Class` | `string` | More classes. They win over its own. |
+| `Attrs` | `templ.Attributes` | More attributes of the element, such as `hx-get`. |
+
+### `ui.ImageCrop`
+
+ImageCrop holds the validated crop rectangle and transforms in source pixels.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `X` | `int` |  |
+| `Y` | `int` |  |
+| `Width` | `int` |  |
+| `Height` | `int` |  |
+| `Rotate` | `float64` |  |
+| `Flip` | `bool` |  |
+| `SourceWidth` | `int` |  |
+| `SourceHeight` | `int` |  |
+
+### `ui.ImageCropperAspect`
+
+ImageCropperAspect is one aspect ratio button shown below the stage. Label defaults to "Free", "Original", or Value when empty.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `Value` | `string` |  |
+| `Label` | `string` |  |
+
+### `ui.ImageCropperRead`
+
+`ImageCropperRead(text string) (ImageCrop, bool)`
+
+ImageCropperRead parses and validates a JSON crop string from the browser.
+
+### `ui.ImageCropperValid`
+
+`ImageCropperValid(c ImageCrop) (ImageCrop, bool)`
+
+ImageCropperValid checks that a crop rectangle lies on the rotated source canvas.
 
 ## Keyboard
 

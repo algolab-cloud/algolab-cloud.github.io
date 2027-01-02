@@ -1,0 +1,29 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ checkboxGroup() {
+	{{
+		items := []struct{ value, label string }{
+			{"missed", "Missed calls"},
+			{"voicemail", "Voice messages"},
+			{"billing", "Bills and receipts"},
+		}
+	}}
+	<div id="example" class="p-6">
+		<fieldset class="grid gap-3">
+			<legend class="mb-3 text-sm font-medium">Tell me about</legend>
+			for _, item := range items {
+				<div class="flex items-center gap-3">
+					@ui.Checkbox(ui.CheckboxProps{
+						Control: ui.Control{ID: "checkbox-group-" + item.value, Name: "about[]", Value: item.value},
+						Checked: item.value != "billing",
+					})
+					@ui.Label(ui.LabelProps{For: "checkbox-group-" + item.value}) {
+						{ item.label }
+					}
+				</div>
+			}
+		</fieldset>
+	</div>
+}

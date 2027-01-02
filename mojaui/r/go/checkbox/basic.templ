@@ -1,0 +1,20 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ checkboxBasic() {
+	<div id="example" class="grid w-full max-w-sm gap-6">
+		<div class="flex items-center gap-3">
+			@ui.Checkbox(ui.CheckboxProps{Control: ui.Control{ID: "example-terms", Name: "terms"}})
+			@ui.Label(ui.LabelProps{For: "example-terms"}) {
+				Accept terms and conditions
+			}
+		</div>
+		<div class="flex items-center gap-3">
+			@ui.Checkbox(ui.CheckboxProps{Control: ui.Control{ID: "example-news", Name: "news"}, Checked: true})
+			@ui.Label(ui.LabelProps{For: "example-news"}) {
+				Send me the newsletter
+			}
+		</div>
+	</div>
+}

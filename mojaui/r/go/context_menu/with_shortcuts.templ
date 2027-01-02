@@ -1,0 +1,48 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ contextMenuWithShortcuts() {
+	<div id="example">
+		@ui.ContextMenu(ui.ContextMenuProps{ID: "shortcuts-menu"}) {
+			@ui.ContextMenuTrigger(ui.ContextMenuTriggerProps{
+				Class: "flex h-[150px] w-[300px] items-center justify-center rounded-md border border-dashed text-sm",
+				Attrs: templ.Attributes{"id": "shortcuts-menu-area"},
+			}) {
+				Right click here
+			}
+			@ui.ContextMenuContent(ui.ContextMenuContentProps{Class: "w-56"}) {
+				@ui.ContextMenuGroup(ui.PartProps{}) {
+					@ui.ContextMenuLabel(ui.ContextMenuLabelProps{}) {
+						Edit
+					}
+					@ui.ContextMenuItem(ui.ContextMenuItemProps{}) {
+						Cut
+						@ui.ContextMenuShortcut(ui.PartProps{}) {
+							⌘X
+						}
+					}
+					@ui.ContextMenuItem(ui.ContextMenuItemProps{}) {
+						Copy
+						@ui.ContextMenuShortcut(ui.PartProps{}) {
+							⌘C
+						}
+					}
+					@ui.ContextMenuItem(ui.ContextMenuItemProps{}) {
+						Paste
+						@ui.ContextMenuShortcut(ui.PartProps{}) {
+							⌘V
+						}
+					}
+				}
+				@ui.ContextMenuSeparator(ui.PartProps{})
+				@ui.ContextMenuItem(ui.ContextMenuItemProps{Variant: "destructive"}) {
+					Delete
+					@ui.ContextMenuShortcut(ui.PartProps{}) {
+						⌫
+					}
+				}
+			}
+		}
+	</div>
+}

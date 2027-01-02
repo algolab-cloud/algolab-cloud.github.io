@@ -1,0 +1,26 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ markerBorder() {
+	<div id="example" class="flex w-full max-w-md flex-col gap-3">
+		@ui.Marker(ui.MarkerProps{Variant: "border"}) {
+			@ui.MarkerIcon(ui.PartProps{}) {
+				@ui.Icon(ui.IconProps{Name: "calendar"})
+			}
+			@ui.MarkerContent(ui.MarkerContentProps{}) {
+				Monday
+			}
+		}
+		<p class="text-sm">Order placed and paid.</p>
+		@ui.Marker(ui.MarkerProps{Variant: "border"}) {
+			@ui.MarkerIcon(ui.PartProps{}) {
+				@ui.Icon(ui.IconProps{Name: "calendar"})
+			}
+			@ui.MarkerContent(ui.MarkerContentProps{}) {
+				Tuesday
+			}
+		}
+		<p class="text-sm">Parcel handed to the driver.</p>
+	</div>
+}

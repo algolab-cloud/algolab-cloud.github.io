@@ -1,0 +1,19 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ stepperStates() {
+	<div id="example" class="w-full max-w-3xl">
+		@ui.Stepper(ui.StepperProps{
+			ID:    "stepper-states",
+			Value: 3,
+			Label: "Loan request",
+			Steps: []ui.StepperStep{
+				{Label: "Applicant", Href: "#applicant"},
+				{Label: "Documents", Description: "A file is missing", Error: true, Href: "#documents"},
+				{Label: "Guarantor", Optional: true},
+				{Label: "Review"},
+			},
+		})
+	</div>
+}

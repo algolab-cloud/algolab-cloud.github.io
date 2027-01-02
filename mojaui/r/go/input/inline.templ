@@ -1,0 +1,19 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ inputInline() {
+	<form id="example" class="flex w-full max-w-sm items-center gap-2" onsubmit="return false">
+		@ui.Input(ui.InputProps{
+			Control: ui.Control{Name: "email"},
+			Type:    "email",
+			Attrs: templ.Attributes{
+				"aria-label":  "Email",
+				"placeholder": "name@example.com",
+			},
+		})
+		@ui.Button(ui.ButtonProps{Type: "submit"}) {
+			Subscribe
+		}
+	</form>
+}

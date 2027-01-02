@@ -92,10 +92,148 @@ defmodule MyAppWeb.RichTextBasic do
 end
 ```
 
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"context"
+	"encoding/json"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openRichTextBasic() Example { return &richTextBasic{} }
+
+type richTextBasic struct {
+	edited bool
+	body   moja.RichText
+	saved  moja.RichText
+	hasSav bool
+}
+
+func (b *richTextBasic) handle(e *Event) {
+	b.edited = true
+	b.body = moja.ReadRichText(e.get("note[body]"))
+	if e.Name == "save" {
+		b.saved = b.body
+		b.hasSav = true
+	}
+}
+
+templ (b *richTextBasic) view() {
+	{{
+		doc := b.body
+		if !b.edited {
+			doc = richTextBasicBody(ctx)
+		}
+		field := ui.FieldProps{
+			ID:    "rich-basic_body",
+			Name:  "note[body]",
+			Value: doc.JSON(),
+			Label: "Note for the team",
+		}
+	}}
+	<div id="example" class="grid w-full max-w-2xl gap-6">
+		<form
+			id="rich-basic"
+			{ moja.On("change", moja.Post("validate"))... }
+			{ moja.On("submit", moja.Post("save"))... }
+			class="grid gap-4"
+		>
+			@ui.Field(field) {
+				@ui.RichText(ui.RichTextProps{
+					Control:      field.Control(),
+					Doc:          doc,
+					Placeholder:  "Write something, or type / for the parts…",
+					ContentClass: "min-h-48",
+				})
+			}
+			@ui.Button(ui.ButtonProps{Type: "submit", Class: "justify-self-start"}) {
+				Save
+			}
+		</form>
+		if b.hasSav && !b.saved.IsZero() {
+			<section
+				id="example-saved"
+				aria-label="Saved"
+				class="rounded-md border p-4"
+			>
+				@ui.RichTextContent(ui.RichTextContentProps{Value: b.saved})
+			</section>
+		}
+	</div>
+}
+
+func richTextDoc(doc map[string]any) moja.RichText {
+	b, _ := json.Marshal(doc)
+	return moja.ReadRichText(string(b))
+}
+
+func richTextBasicBody(ctx context.Context) moja.RichText {
+	return richTextDoc(map[string]any{
+		"type": "doc",
+		"content": []any{
+			map[string]any{
+				"type":  "heading",
+				"attrs": map[string]any{"level": 2},
+				"content": []any{
+					map[string]any{"type": "text", "text": "Before we open"},
+				},
+			},
+			map[string]any{
+				"type": "paragraph",
+				"content": []any{
+					map[string]any{"type": "text", "text": "The doors open at eight." + " "},
+					map[string]any{
+						"type":  "text",
+						"text":  "Everyone comes at half past seven.",
+						"marks": []any{map[string]any{"type": "bold"}},
+					},
+				},
+			},
+			map[string]any{
+				"type": "taskList",
+				"content": []any{
+					map[string]any{
+						"type":  "taskItem",
+						"attrs": map[string]any{"checked": true},
+						"content": []any{
+							map[string]any{
+								"type":    "paragraph",
+								"content": []any{map[string]any{"type": "text", "text": "Turn on the lights"}},
+							},
+						},
+					},
+					map[string]any{
+						"type":  "taskItem",
+						"attrs": map[string]any{"checked": false},
+						"content": []any{
+							map[string]any{
+								"type":    "paragraph",
+								"content": []any{map[string]any{"type": "text", "text": "Count the cash"}},
+							},
+						},
+					},
+				},
+			},
+		},
+	})
+}
+```
+
 ## Installation
 
 ```bash
 mix moja_ui.add rich_text
+```
+
+Go:
+
+```bash
+go get github.com/algolab-cloud/mojaui/go@main
 ```
 
 ## Usage
@@ -192,6 +330,93 @@ defmodule MyAppWeb.RichTextMentions do
 end
 ```
 
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"fmt"
+	"strings"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openRichTextMentions() Example { return &richTextMentions{people: []ui.RichTextMention{}} }
+
+type richTextMentions struct {
+	people []ui.RichTextMention
+	told   []string
+}
+
+func (m *richTextMentions) handle(e *Event) {
+	switch e.Name {
+	case "people":
+		query := strings.ToLower(e.get("query"))
+		found := make([]ui.RichTextMention, 0, 5)
+		for _, p := range richTextPeople {
+			if strings.Contains(strings.ToLower(p[1]), query) {
+				role := "Office"
+				if p[0] == "amina" || p[0] == "daudi" || p[0] == "hadija" {
+					role = "Shop"
+				}
+				found = append(found, ui.RichTextMention{ID: p[0], Label: p[1], Description: role})
+				if len(found) == 5 {
+					break
+				}
+			}
+		}
+		m.people = found
+	case "change":
+		names := make(map[string]string, len(richTextPeople))
+		for _, p := range richTextPeople {
+			names[p[0]] = p[1]
+		}
+		doc := moja.ReadRichText(e.get("message"))
+		var told []string
+		for _, id := range doc.Mentions() {
+			if name, ok := names[id]; ok {
+				told = append(told, name)
+			}
+		}
+		m.told = told
+	}
+}
+
+templ (m *richTextMentions) view() {
+	<form id="example" { moja.On("change", moja.Post("change"))... } class="grid w-full max-w-lg gap-3">
+		@ui.RichText(ui.RichTextProps{
+			Control:     ui.Control{ID: "example-message", Name: "message"},
+			Label:       "Message",
+			Placeholder: "Type @ to tell someone…",
+			Tools:       []string{"bold", "italic", "|", "bullets", "tasks"},
+			Mentions:    m.people,
+			OnMention:   moja.Post("people"),
+			Debounce:    "100",
+		})
+		<p id="example-told" role="status" class="text-sm text-muted-foreground">
+			if len(m.told) == 0 {
+				Nobody is told yet.
+			} else {
+				{ fmt.Sprintf("Will be told: %v", strings.Join(m.told, ", ")) }
+			}
+		</p>
+	</form>
+}
+
+var richTextPeople = [][2]string{
+	{"amina", "Amina Said"},
+	{"baraka", "Baraka John"},
+	{"chausiku", "Chausiku Ally"},
+	{"daudi", "Daudi Peter"},
+	{"eshe", "Eshe Omari"},
+	{"faraji", "Faraji Musa"},
+	{"goma", "Goma Hassan"},
+	{"hadija", "Hadija Rajabu"},
+}
+```
+
 ### Tools over the selection
 
 Nothing but the text. Select some words and the tools appear.
@@ -227,6 +452,28 @@ defmodule MyAppWeb.RichTextFloating do
     """
   end
 end
+```
+
+```templ
+package main
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+templ richTextFloating() {
+	<div id="example" class="w-full max-w-lg pt-12">
+		@ui.RichText(ui.RichTextProps{
+			Control: ui.Control{ID: "example-story", Name: "story"},
+			Label:   "Story",
+			Doc:     moja.NewRichText("The market is busiest on Saturday morning. Come early, bring a basket, and ask for the price twice."),
+			Variant: "plain",
+			Toolbar: "floating",
+			Tools:   []string{"block", "|", "bold", "italic", "underline", "highlight", "link"},
+		})
+	</div>
+}
 ```
 
 ### Pictures
@@ -283,6 +530,59 @@ defmodule MyAppWeb.RichTextPictures do
     """
   end
 end
+```
+
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openRichTextPictures() Example {
+	return &richTextPictures{
+		pictures: moja.NewUpload(moja.UploadOptions{
+			Name:        "pictures",
+			Accept:      []string{".png", ".jpg", ".jpeg", ".webp"},
+			MaxFileSize: 5_000_000,
+			Auto:        true,
+		}),
+	}
+}
+
+type richTextPictures struct {
+	pictures *moja.Upload
+}
+
+func (p *richTextPictures) uploads() []*moja.Upload { return []*moja.Upload{p.pictures} }
+
+func (p *richTextPictures) handle(e *Event) {
+	if e.Name == "upload" {
+		for _, entry := range p.pictures.Files() {
+			e.then(moja.AddRichTextImage("example-report", richTextSampleImage, entry.Name))
+			p.pictures.Cancel(entry.Ref)
+		}
+	}
+}
+
+templ (p *richTextPictures) view() {
+	<form id="example" { moja.On("change", moja.Post("change"))... } class="w-full max-w-lg">
+		@ui.RichText(ui.RichTextProps{
+			Control:      ui.Control{ID: "example-report", Name: "report"},
+			Label:        "Report",
+			Placeholder:  "Write the report, and drop a picture in…",
+			Tools:        []string{"bold", "italic", "|", "bullets", "image"},
+			Upload:       p.pictures,
+			Variant:      "filled",
+			ContentClass: "min-h-40",
+		})
+	</form>
+}
+
+const richTextSampleImage = "/images/blocks/dashboard_simple-light.webp"
 ```
 
 ### A comment
@@ -346,6 +646,73 @@ defmodule MyAppWeb.RichTextComment do
 end
 ```
 
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openRichTextComment() Example { return &richTextComment{} }
+
+type richTextComment struct {
+	added []moja.RichText
+}
+
+func (c *richTextComment) handle(e *Event) {
+	if e.Name != "send" {
+		return
+	}
+	doc := moja.ReadRichText(e.get("body"))
+	if doc.Empty() {
+		return
+	}
+	c.added = append(c.added, doc)
+	e.then(moja.SetRichText("example-body", moja.RichText{}))
+}
+
+templ (c *richTextComment) view() {
+	{{
+		comments := make([]moja.RichText, 0, 1+len(c.added))
+		comments = append(comments, moja.NewRichText("The new shelves came this morning."))
+		comments = append(comments, c.added...)
+	}}
+	<div id="example" class="grid w-full max-w-lg gap-4">
+		<ul id="example-list" aria-label="Comments" class="grid gap-2">
+			for i, body := range comments {
+				<li id={ "example-" + strconv.Itoa(i+1) } class="rounded-md bg-muted px-3 py-2">
+					@ui.RichTextContent(ui.RichTextContentProps{Value: body})
+				</li>
+			}
+		</ul>
+		<form id="example-form" { moja.On("submit", moja.Post("send"))... }>
+			@ui.RichText(ui.RichTextProps{
+				Control:      ui.Control{ID: "example-body", Name: "body"},
+				Label:        "Comment",
+				Placeholder:  "Write a comment…",
+				Tools:        []string{"bold", "italic", "link", "|", "bullets"},
+				NoSlash:      true,
+				Limit:        200,
+				Counter:      true,
+				ContentClass: "min-h-20",
+				Actions:      richTextCommentSend(),
+			})
+		</form>
+	</div>
+}
+
+templ richTextCommentSend() {
+	@ui.Button(ui.ButtonProps{Type: "submit", Size: "sm"}) {
+		Send
+	}
+}
+```
+
 ### Looks
 
 `variant` is `outline`, `filled` or `plain`, and `tools` is yours.
@@ -388,6 +755,48 @@ defmodule MyAppWeb.RichTextLooks do
     """
   end
 end
+```
+
+```templ
+package main
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+templ richTextLooks() {
+	{{
+		looks := []struct {
+			variant string
+			label   string
+			tools   []string
+		}{
+			{"outline", "Outline", []string{"block", "|", "bold", "italic", "|", "bullets", "numbers"}},
+			{"filled", "Filled", []string{"bold", "italic", "strike", "|", "quote", "code"}},
+			{"plain", "Plain", []string{"bold", "italic", "|", "start", "center", "end"}},
+		}
+	}}
+	<div id="example" class="grid w-full max-w-lg gap-6">
+		for _, item := range looks {
+			@ui.RichText(ui.RichTextProps{
+				Control:      ui.Control{ID: "example-" + item.variant, Name: item.variant},
+				Label:        item.label,
+				Placeholder:  item.label,
+				Variant:      item.variant,
+				Tools:        item.tools,
+				ContentClass: "min-h-20",
+			})
+		}
+		@ui.RichText(ui.RichTextProps{
+			Control:      ui.Control{ID: "example-disabled", Name: "disabled", Disabled: true},
+			Label:        "Disabled",
+			Doc:          moja.NewRichText("This text cannot be changed."),
+			Tools:        []string{"bold", "italic", "link"},
+			ContentClass: "min-h-0",
+		})
+	</div>
+}
 ```
 
 ### Only shown
@@ -452,6 +861,100 @@ defmodule MyAppWeb.RichTextShow do
     """
   end
 end
+```
+
+```templ
+package main
+
+import (
+	"context"
+	"encoding/json"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+templ richTextShow() {
+	<article id="example" class="w-full max-w-lg">
+		@ui.RichTextContent(ui.RichTextContentProps{Value: richTextShowBody(ctx)})
+	</article>
+}
+
+func richTextDoc(doc map[string]any) moja.RichText {
+	b, _ := json.Marshal(doc)
+	return moja.ReadRichText(string(b))
+}
+
+func richTextShowBody(ctx context.Context) moja.RichText {
+	para := func(words string) map[string]any {
+		return map[string]any{
+			"type":    "paragraph",
+			"content": []any{map[string]any{"type": "text", "text": words}},
+		}
+	}
+	cell := func(kind, words string) map[string]any {
+		return map[string]any{"type": kind, "content": []any{para(words)}}
+	}
+	return richTextDoc(map[string]any{
+		"type": "doc",
+		"content": []any{
+			map[string]any{
+				"type":    "heading",
+				"attrs":   map[string]any{"level": 2},
+				"content": []any{map[string]any{"type": "text", "text": "Delivery"}},
+			},
+			map[string]any{
+				"type": "paragraph",
+				"content": []any{
+					map[string]any{"type": "text", "text": "The lorry leaves at noon." + " "},
+					map[string]any{
+						"type":  "text",
+						"text":  "Load it before.",
+						"marks": []any{map[string]any{"type": "highlight"}},
+					},
+				},
+			},
+			map[string]any{
+				"type": "orderedList",
+				"content": []any{
+					map[string]any{"type": "listItem", "content": []any{para("Check the list")}},
+					map[string]any{"type": "listItem", "content": []any{para("Weigh the sacks")}},
+					map[string]any{"type": "listItem", "content": []any{para("Close the doors")}},
+				},
+			},
+			map[string]any{
+				"type":    "blockquote",
+				"content": []any{para("A sack that is open does not travel.")},
+			},
+			map[string]any{
+				"type": "table",
+				"content": []any{
+					map[string]any{
+						"type": "tableRow",
+						"content": []any{
+							cell("tableHeader", "Item"),
+							cell("tableHeader", "Quantity"),
+						},
+					},
+					map[string]any{
+						"type": "tableRow",
+						"content": []any{
+							cell("tableCell", "Rice"),
+							cell("tableCell", "24"),
+						},
+					},
+					map[string]any{
+						"type": "tableRow",
+						"content": []any{
+							cell("tableCell", "Beans"),
+							cell("tableCell", "12"),
+						},
+					},
+				},
+			},
+		},
+	})
+}
 ```
 
 ## About
@@ -572,6 +1075,64 @@ a person writes. To set a text in any case, such as in a form that does not foll
 | Slot | Attributes | Description |
 | --- | --- | --- |
 | `inner_block` |  | In place of an empty text. |
+
+## API Reference (Go)
+
+### `ui.RichText`
+
+`RichText(p RichTextProps)`
+
+RichText renders a rich-text editor backed by a hidden JSON form input.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `Control.ID` | `string` | The id of the control, which its label points to. |
+| `Control.Name` | `string` | The name of the field in the form. |
+| `Control.Value` | `string` | The value it shows. |
+| `Control.DescribedBy` | `string` | DescribedBy holds the ids of the description and of the error. |
+| `Control.Invalid` | `bool` | Whether the value is wrong. |
+| `Control.Disabled` | `bool` | Whether it is switched off. |
+| `Doc` | `moja.RichText` | Doc is the document value. When zero, Control.Value (JSON) is read instead. |
+| `Label` | `string` | Label is the accessible name when the editor is not inside a Field. |
+| `Placeholder` | `string` | Shows while nothing is written. |
+| `Tools` | `[]string` | Tools lists toolbar tools and allowed marks/blocks, with "\|" between groups. Nil uses the default set of tools. |
+| `Toolbar` | `string` | top (default), floating or none. |
+| `NoSlash` | `bool` | NoSlash disables the "/" command menu at the start of a line. |
+| `Mentions` | `[]RichTextMention` | Mentions enables "@" mentions with these people (a non-nil empty slice enables mentions without initial entries). |
+| `OnMention` | `moja.JS` | OnMention is sent with query as the person types after "@". |
+| `Upload` | `*moja.Upload` | Upload enables picture uploads from file choice, paste or drop. |
+| `Limit` | `int` | Limit bounds the number of characters when > 0. |
+| `Counter` | `bool` | Counter shows the character count under the editor. |
+| `Variant` | `string` | outline (default), filled or plain. |
+| `Debounce` | `string` | Debounce is phx-debounce on the hidden input ("300" by default). |
+| `Form` | `string` | Form associates the hidden input with a form by id. |
+| `Required` | `bool` |  |
+| `Class` | `string` | More classes. They win over its own. |
+| `ContentClass` | `string` | ContentClass is applied to the editable text surface. |
+| `Actions` | `templ.Component` | Actions renders controls at the end of the bottom bar. |
+| `Attrs` | `templ.Attributes` | More attributes of the element, such as `hx-get`. |
+
+### `ui.RichTextContent`
+
+`RichTextContent(p RichTextContentProps)`
+
+RichTextContent renders a sanitized RichText document as HTML, or its children when the document is empty.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `Value` | `moja.RichText` |  |
+| `Class` | `string` | More classes. They win over its own. |
+| `Attrs` | `templ.Attributes` | More attributes of the element, such as `hx-get`. |
+
+### `ui.RichTextMention`
+
+RichTextMention is one person offered by @ in RichText.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `ID` | `string` | The id of the element. |
+| `Label` | `string` |  |
+| `Description` | `string` |  |
 
 ## Keyboard
 

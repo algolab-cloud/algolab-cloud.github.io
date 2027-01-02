@@ -1,0 +1,15 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ dateInputRTL() {
+	<div id="example" dir="rtl" class="grid w-full max-w-xs gap-2 p-6">
+		@ui.Label(ui.LabelProps{For: "date-input-rtl"}) {
+			Delivery date
+		}
+		@ui.DateInput(ui.DateInputProps{
+			Control: ui.Control{ID: "date-input-rtl", Name: "date", Value: "2027-03-10"},
+			Label:   "Delivery date",
+		})
+	</div>
+}

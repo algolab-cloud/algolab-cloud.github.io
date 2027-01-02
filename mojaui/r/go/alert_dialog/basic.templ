@@ -1,0 +1,35 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ alertDialogBasic() {
+	<div id="example">
+		@ui.AlertDialog(ui.AlertDialogProps{ID: "alert-basic"}) {
+			@ui.AlertDialogTrigger(ui.AlertDialogTriggerProps{For: "alert-basic", Variant: "outline"}) {
+				Delete account
+			}
+			@ui.AlertDialogContent(ui.AlertDialogContentProps{For: "alert-basic"}) {
+				@ui.AlertDialogHeader(ui.PartProps{}) {
+					@ui.AlertDialogTitle(ui.AlertDialogPartProps{For: "alert-basic"}) {
+						Are you absolutely sure?
+					}
+					@ui.AlertDialogDescription(ui.AlertDialogPartProps{For: "alert-basic"}) {
+						This action cannot be undone. This will permanently delete your account and remove your data from our servers.
+					}
+				}
+				@ui.AlertDialogFooter(ui.PartProps{}) {
+					@ui.AlertDialogCancel(ui.AlertDialogPartProps{For: "alert-basic"}) {
+						@ui.Button(ui.ButtonProps{Variant: "outline"}) {
+							Cancel
+						}
+					}
+					@ui.AlertDialogAction(ui.AlertDialogPartProps{For: "alert-basic"}) {
+						@ui.Button(ui.ButtonProps{Variant: "destructive"}) {
+							Delete
+						}
+					}
+				}
+			}
+		}
+	</div>
+}

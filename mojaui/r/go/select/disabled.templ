@@ -1,0 +1,27 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ selectDisabled() {
+	<div id="example" class="flex flex-wrap gap-4">
+		@ui.Select(ui.SelectProps{
+			Control:     ui.Control{ID: "example-off", Name: "off", Disabled: true},
+			Label:       "Branch",
+			Placeholder: "Branch",
+			Class:       "w-44",
+		})
+		@ui.Select(ui.SelectProps{
+			Control:     ui.Control{ID: "example-one", Name: "one"},
+			Label:       "Delivery",
+			Placeholder: "Delivery",
+			Class:       "w-44",
+		}) {
+			@ui.SelectItem(ui.SelectItemProps{Value: "standard"}) {
+				Standard
+			}
+			@ui.SelectItem(ui.SelectItemProps{Value: "express", Disabled: true}) {
+				Express, not available
+			}
+		}
+	</div>
+}

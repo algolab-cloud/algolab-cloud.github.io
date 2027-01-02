@@ -1,0 +1,16 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ separatorSemantic() {
+	<div id="example" class="flex w-full max-w-sm flex-col gap-4 p-6 text-sm">
+		<p>Settings</p>
+		@ui.Separator(ui.SeparatorProps{Semantic: true})
+		<p>Account</p>
+		<div class="flex h-5 items-center gap-4">
+			<span>Profile</span>
+			@ui.Separator(ui.SeparatorProps{Semantic: true, Orientation: "vertical"})
+			<span>Security</span>
+		</div>
+	</div>
+}

@@ -1,0 +1,29 @@
+package main
+
+import (
+	"context"
+	"fmt"
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+templ selectMany() {
+	<div id="example" class="p-6">
+		@ui.Select(ui.SelectProps{
+			Control:     ui.Control{ID: "many-item", Name: "item"},
+			Label:       "Item",
+			Placeholder: "Select an item",
+			Options:     manyOptions(ctx),
+			Class:       "w-[200px]",
+		})
+	</div>
+}
+
+func manyOptions(ctx context.Context) []ui.SelectOption {
+	options := make([]ui.SelectOption, 200)
+	for i := range options {
+		options[i] = ui.SelectOption{Label: fmt.Sprintf("Item %v", i+1), Value: "item-" + strconv.Itoa(i+1)}
+	}
+	return options
+}

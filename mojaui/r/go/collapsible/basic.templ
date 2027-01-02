@@ -1,0 +1,31 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ collapsibleBasic() {
+	<div id="example" class="flex w-full max-w-sm flex-col gap-2 p-6">
+		<h3 class="text-sm font-semibold">Starred repositories</h3>
+		<div class="rounded-md border px-4 py-2 font-mono text-sm">acme/ui</div>
+		<div class="rounded-md border px-4 py-2 font-mono text-sm">acme/docs</div>
+		@ui.Collapsible(ui.CollapsibleProps{ID: "collapsible-basic", Class: "group flex flex-col gap-2"}) {
+			@ui.CollapsibleTrigger(ui.CollapsibleTriggerProps{
+				Class: collapsibleBtn("ghost", "sm", "self-start"),
+				Attrs: templ.Attributes{"id": "collapsible-basic-trigger"},
+			}) {
+				<span class="group-open:hidden">Show 3 more</span>
+				<span class="hidden group-open:inline">Show less</span>
+				@ui.Icon(ui.IconProps{Name: "chevrons-up-down"})
+			}
+			@ui.CollapsibleContent(ui.PartProps{Class: "flex flex-col gap-2"}) {
+				<div class="rounded-md border px-4 py-2 font-mono text-sm">acme/billing</div>
+				<div class="rounded-md border px-4 py-2 font-mono text-sm">acme/sms-gateway</div>
+				<div class="rounded-md border px-4 py-2 font-mono text-sm">acme/dashboards</div>
+			}
+		}
+	</div>
+}
+
+func collapsibleBtn(variant, size, extra string) string {
+	cls, _ := ui.ButtonClasses(variant, size)
+	return cls + " " + extra
+}

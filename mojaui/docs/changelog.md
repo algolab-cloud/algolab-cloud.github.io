@@ -8,6 +8,10 @@ What has changed, in short. Nothing is released yet, so all of this is work towa
 
 113 components, 32 blocks and 21 widgets.
 
+### Go and htmx
+
+- All components are there for a Go server too, with templ and htmx in the place of LiveView. They look and behave the same. Choose Go on the page of a component to see its code and its fields. See [Go and htmx](/mojaui/docs/go/)
+
 ### An emoji picker
 
 - [emoji_picker](/mojaui/components/emoji_picker/) is new: search all emoji in English or Kiswahili, look through the groups, choose a skin tone, or add pictures of your own. Put one in a message, keep it in a form, or show reactions with their counts

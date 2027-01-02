@@ -1,0 +1,71 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openPaginationPages() Example { return &paginationPages{page: 4, step: 2} }
+
+type paginationPages struct{ page, step int }
+
+func (p *paginationPages) handle(e *Event) {
+	switch e.Name {
+	case "page":
+		if n := e.int("page"); n > 0 {
+			p.page = n
+		}
+	case "step":
+		if n := e.int("page"); n > 0 {
+			p.step = n
+		}
+	}
+}
+
+templ (p *paginationPages) view() {
+	<div id="example" class="grid w-full justify-items-center gap-6">
+		for _, variant := range []string{"numbers", "segmented", "compact"} {
+			@ui.Pagination(ui.PaginationProps{
+				ID:    "example-" + variant,
+				Label: fmt.Sprintf("Pages, %v", paginationLook(ctx, variant)),
+			}) {
+				@ui.PaginationPages(ui.PaginationPagesProps{
+					Page:    p.page,
+					Count:   12,
+					Variant: variant,
+					Size:    "sm",
+					OnPage:  moja.Post("page"),
+				})
+			}
+		}
+		@ui.Pagination(ui.PaginationProps{
+			ID:    "example-dots",
+			Label: fmt.Sprintf("Pages, %v", paginationLook(ctx, "dots")),
+		}) {
+			@ui.PaginationPages(ui.PaginationPagesProps{
+				Page:    p.step,
+				Count:   5,
+				Variant: "dots",
+				OnPage:  moja.Post("step"),
+			})
+		}
+	</div>
+}
+
+func paginationLook(ctx context.Context, variant string) string {
+	switch variant {
+	case "numbers":
+		return "numbers"
+	case "segmented":
+		return "in a tray"
+	case "compact":
+		return "short"
+	default:
+		return "dots"
+	}
+}

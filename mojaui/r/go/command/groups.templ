@@ -1,0 +1,31 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ commandGroups() {
+	<div id="example" class="w-full max-w-md p-6">
+		@ui.Command(ui.CommandProps{ID: "command-groups", Class: "rounded-lg border shadow-md"}) {
+			@ui.CommandInput(ui.CommandInputProps{For: "command-groups"})
+			@ui.CommandEmpty(ui.CommandPartProps{For: "command-groups"})
+			@ui.CommandList(ui.CommandPartProps{For: "command-groups"}) {
+				@ui.CommandGroup(ui.CommandGroupProps{For: "command-groups", Key: "pages", Heading: "Pages"}) {
+					@ui.CommandItem(ui.CommandItemProps{For: "command-groups", Value: "home", Icon: "layout-dashboard"}) {
+						Home
+					}
+					@ui.CommandItem(ui.CommandItemProps{For: "command-groups", Value: "calls", Icon: "phone"}) {
+						Calls
+					}
+				}
+				@ui.CommandSeparator(ui.CommandSeparatorProps{For: "command-groups"})
+				@ui.CommandGroup(ui.CommandGroupProps{For: "command-groups", Key: "people", Heading: "People"}) {
+					@ui.CommandItem(ui.CommandItemProps{For: "command-groups", Value: "contacts", Icon: "contact"}) {
+						Contacts
+					}
+					@ui.CommandItem(ui.CommandItemProps{For: "command-groups", Value: "team", Icon: "users"}) {
+						Team
+					}
+				}
+			}
+		}
+	</div>
+}

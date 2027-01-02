@@ -1,0 +1,120 @@
+package main
+
+import (
+	"context"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+templ chartLineHighlight() {
+	{{
+		months := chartMonths(ctx, 6)
+		channels := []struct {
+			name string
+			data []int
+		}{
+			{"Phone", []int{312, 330, 298, 340, 352, 361}},
+			{"Chat", []int{180, 205, 214, 236, 251, 268}},
+			{"Web chat", []int{96, 118, 125, 140, 161, 174}},
+			{"SMS", []int{58, 52, 60, 49, 44, 40}},
+		}
+		headers := []string{"Month"}
+		cols := make([][]int, len(channels))
+		series := make([]map[string]any, len(channels))
+		for i, ch := range channels {
+			headers = append(headers, ch.name)
+			cols[i] = ch.data
+			series[i] = map[string]any{
+				"name":             ch.name,
+				"type":             "line",
+				"data":             ch.data,
+				"smooth":           true,
+				"symbol":           "none",
+				"lineStyle":        map[string]any{"width": 2.5},
+				"triggerLineEvent": true,
+			}
+		}
+		desc := "Calls by channel, January to June"
+		opts := map[string]any{
+			"tooltip": map[string]any{"trigger": "axis"},
+			"grid":    map[string]any{"left": 16, "right": 16, "top": 12, "bottom": 52},
+			"legend":  map[string]any{"bottom": 0, "itemGap": 12},
+			"xAxis":   map[string]any{"type": "category", "data": months, "boundaryGap": false, "axisLine": map[string]any{"show": false}},
+			"yAxis":   map[string]any{"type": "value", "splitNumber": 3, "axisLabel": map[string]any{"show": false}},
+			"series":  series,
+		}
+	}}
+	@chartCard(
+		"Line that steps forward",
+		desc,
+		"Point at a line or at its name: the others step back.",
+		ui.ChartProps{
+			ID:        "example-chart",
+			Class:     "h-64",
+			Highlight: true,
+			Label:     desc,
+			Headers:   headers,
+			Rows:      chartRows(months, cols...),
+			Options:   opts,
+		},
+	)
+}
+
+func chartMonths(ctx context.Context, n int) []string {
+	all := []string{
+		"Jan",
+		"Feb",
+		"Mar",
+		"Apr",
+		"May",
+		"Jun",
+		"Jul",
+		"Aug",
+		"Sep",
+		"Oct",
+		"Nov",
+		"Dec",
+	}
+	if n > len(all) {
+		n = len(all)
+	}
+	return all[:n]
+}
+
+func chartRows(labels []string, cols ...[]int) [][]any {
+	rows := make([][]any, len(labels))
+	for i, label := range labels {
+		row := make([]any, 1+len(cols))
+		row[0] = label
+		for j, col := range cols {
+			if i < len(col) {
+				row[1+j] = col[i]
+			}
+		}
+		rows[i] = row
+	}
+	return rows
+}
+
+templ chartCard(title, description, footer string, props ui.ChartProps) {
+	<div id="example" class="w-full max-w-xl p-6">
+		@ui.Card(ui.CardProps{}) {
+			@ui.CardHeader(ui.PartProps{}) {
+				@ui.CardTitle(ui.CardTitleProps{}) {
+					{ title }
+				}
+				@ui.CardDescription(ui.PartProps{}) {
+					{ description }
+				}
+			}
+			@ui.CardContent(ui.PartProps{}) {
+				@ui.Chart(props)
+			}
+			if footer != "" {
+				@ui.CardFooter(ui.PartProps{Class: "text-sm"}) {
+					{ footer }
+				}
+			}
+		}
+	</div>
+}

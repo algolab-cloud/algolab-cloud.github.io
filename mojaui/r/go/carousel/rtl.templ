@@ -1,0 +1,31 @@
+package main
+
+import (
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+templ carouselRtl() {
+	<div id="example" dir="rtl" class="flex w-full min-w-0 items-center justify-center p-6 px-16">
+		@ui.Carousel(ui.CarouselProps{
+			ID:    "carousel-rtl",
+			Label: "Photos from right to left",
+			Class: "w-full min-w-0 max-w-xs",
+		}) {
+			@ui.CarouselContent(ui.PartProps{}) {
+				for n := 1; n <= 5; n++ {
+					@ui.CarouselItem(ui.CarouselItemProps{}) {
+						<div class="p-1">
+							<div class="flex aspect-square items-center justify-center rounded-xl border bg-card p-6 text-card-foreground shadow-sm">
+								<span class="text-4xl font-semibold">{ strconv.Itoa(n) }</span>
+							</div>
+						</div>
+					}
+				}
+			}
+			@ui.CarouselPrevious(ui.CarouselNavProps{})
+			@ui.CarouselNext(ui.CarouselNavProps{})
+		}
+	</div>
+}

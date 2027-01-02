@@ -1,0 +1,17 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ inputBadge() {
+	<div id="example" class="grid w-full max-w-sm gap-2">
+		<div class="flex items-center gap-2">
+			@ui.Label(ui.LabelProps{For: "example-code"}) {
+				Discount code
+			}
+			@ui.Badge(ui.BadgeProps{Variant: "secondary", Class: "ms-auto"}) {
+				Optional
+			}
+		</div>
+		@ui.Input(ui.InputProps{Control: ui.Control{ID: "example-code", Name: "code"}})
+	</div>
+}

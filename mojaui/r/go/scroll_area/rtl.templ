@@ -1,0 +1,16 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ scrollAreaRtl() {
+	{{ cities := []string{"دار السلام", "دودوما", "أروشا", "مبيا", "موانزا", "تانغا", "موروغورو", "كيغوما", "طابورا", "سينغيدا"} }}
+	<div id="example" dir="rtl" lang="ar">
+		@ui.ScrollArea(ui.ScrollAreaProps{ID: "example-list", Label: "المدن", Class: "h-56 w-48 rounded-md border"}) {
+			<ul class="p-4 text-sm">
+				for _, city := range cities {
+					<li class="border-b py-2">{ city }</li>
+				}
+			</ul>
+		}
+	</div>
+}

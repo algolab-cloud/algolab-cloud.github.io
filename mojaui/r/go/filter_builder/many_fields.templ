@@ -1,0 +1,62 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"context"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openFilterBuilderManyFields() Example { return &filterBuilderMany{} }
+
+type filterBuilderMany struct{ filter ui.FilterState }
+
+func (f *filterBuilderMany) handle(e *Event) {
+	if e.Name == "filter" {
+		f.filter = ui.CastFilters(filterBuilderEventState(e), filterBuilderManyFields(e.ctx))
+	}
+}
+
+templ (f *filterBuilderMany) view() {
+	<div id="example" class="w-full max-w-2xl">
+		@ui.FilterBuilder(ui.FilterBuilderProps{
+			ID:       "people-filter",
+			Fields:   filterBuilderManyFields(ctx),
+			Value:    f.filter,
+			OnChange: moja.Post("filter"),
+			Label:    "Filters for people",
+		})
+	</div>
+}
+
+func filterBuilderEventState(e *Event) ui.FilterState {
+	var rules []ui.FilterRule
+	_ = e.json("filters", &rules)
+	return ui.FilterState{Match: e.get("match"), Filters: rules}
+}
+
+var filterBuilderRegions = []string{
+	"Arusha", "Dodoma", "Geita", "Iringa", "Kagera", "Katavi", "Kigoma", "Kilimanjaro",
+	"Lindi", "Manyara", "Mara", "Mbeya", "Morogoro", "Mtwara", "Mwanza", "Njombe",
+	"Pwani", "Rukwa", "Ruvuma", "Shinyanga", "Simiyu", "Singida", "Songwe", "Tabora", "Tanga",
+}
+
+func filterBuilderManyFields(ctx context.Context) []ui.FilterField {
+	regionOpts := make([]ui.FilterOption, len(filterBuilderRegions))
+	for i, r := range filterBuilderRegions {
+		regionOpts[i] = ui.FilterOption{Label: r, Value: r}
+	}
+	return []ui.FilterField{
+		{ID: "region", Label: "Region", Type: "select", Options: regionOpts},
+		{ID: "name", Label: "Name", Type: "text"},
+		{ID: "phone", Label: "Phone", Type: "text"},
+		{ID: "email", Label: "Email", Type: "text"},
+		{ID: "rooms", Label: "Rooms", Type: "number"},
+		{ID: "floor", Label: "Floor", Type: "number"},
+		{ID: "moved_in", Label: "Moved in", Type: "date"},
+		{ID: "moved_out", Label: "Moved out", Type: "date"},
+		{ID: "pets", Label: "Has pets", Type: "boolean"},
+	}
+}

@@ -48,6 +48,18 @@
     window.addEventListener("storage", (e) => {
       if (e.key === KEY && (e.newValue === "dark" || e.newValue === "light")) apply(e.newValue);
     });
+    // The code that the pages show: LiveView or Go.
+    const CODE = "moja-docs:code";
+    const choose = (code) => {
+      root.dataset.code = code === "go" ? "go" : "liveview";
+      window.dispatchEvent(new Event("moja-docs:code"));
+    };
+    try { choose(localStorage.getItem(CODE)); } catch (_) { choose(null); }
+    window.addEventListener("moja-docs:choose-code", (e) => {
+      choose(e.detail.code);
+      try { localStorage.setItem(CODE, root.dataset.code); } catch (_) {}
+    });
+    window.addEventListener("storage", (e) => { if (e.key === CODE) choose(e.newValue); });
     // The key of a shortcut is named as the machine names it.
     if (/Mac|iPhone|iPad/.test(navigator.platform)) root.setAttribute("data-mac", "");
     // The left navigation: back to where the reader left it, with the
@@ -67,9 +79,9 @@
   })();
 </script>
     <link rel="preload" as="font" type="font/woff2" href="/mojaui/fonts/inter-latin.woff2" crossorigin>
-    <link phx-track-static rel="stylesheet" href="/mojaui/assets/css/app-4e875b8286.css">
+    <link phx-track-static rel="stylesheet" href="/mojaui/assets/css/app-b9b3c684bc.css">
     
-    <script defer src="/mojaui/assets/js/static-1a147fdff1.js" data-echarts="/mojaui/assets/js/echarts-c7f1db78b2.js" data-rich-text="/mojaui/assets/js/rich_text-aec39e8490.js" data-emoji="/mojaui/assets/js/emoji-1ae38724a1.js"></script><script defer src="/mojaui/assets/js/site-ef30550353.js"></script><script defer src="/mojaui/assets/js/page-556-c367c98291.js"></script><script defer src="/mojaui/assets/js/page-561-ec32a442f6.js"></script>
+    <script defer src="/mojaui/assets/js/static-7264d75189.js" data-echarts="/mojaui/assets/js/echarts-c7f1db78b2.js" data-rich-text="/mojaui/assets/js/rich_text-aec39e8490.js" data-emoji="/mojaui/assets/js/emoji-1ae38724a1.js"></script><script defer src="/mojaui/assets/js/site-f3dded0fe6.js"></script><script defer src="/mojaui/assets/js/page-556-5efc537f92.js"></script><script defer src="/mojaui/assets/js/page-561-95fa3f4091.js"></script>
   <script>
   try {
     const theme = JSON.parse(localStorage.getItem("moja-docs:site-theme"));
@@ -523,6 +535,8 @@
     <h2 class="mb-1.5 px-2 text-xs font-medium text-muted-foreground">Guides</h2>
     <ul class="space-y-0.5">
       <li>
+        <a phx-r href="/mojaui/docs/go/" data-phx-link-state="push">Go and htmx</a>
+      </li><li>
         <a phx-r href="/mojaui/docs/dark-mode/" data-phx-link-state="push">Dark mode</a>
       </li><li>
         <a phx-r href="/mojaui/docs/rtl/" data-phx-link-state="push">Right to left</a>
@@ -1101,6 +1115,8 @@
     <h2 class="mb-1.5 px-2 text-xs font-medium text-muted-foreground">Guides</h2>
     <ul class="space-y-0.5">
       <li>
+        <a phx-r href="/mojaui/docs/go/" data-phx-link-state="push">Go and htmx</a>
+      </li><li>
         <a phx-r href="/mojaui/docs/dark-mode/" data-phx-link-state="push">Dark mode</a>
       </li><li>
         <a phx-r href="/mojaui/docs/rtl/" data-phx-link-state="push">Right to left</a>
@@ -1250,6 +1266,14 @@
     <div class="mt-8">
     <div phx-r class="space-y-12">
       <section id="preview" aria-label="Preview">
+        <div phx-r id="edition-switch" role="group" aria-label="Code for" phx-hook="MojaUIDocsWeb.DocComponents.CodeSwitch" data-code-switch class="flex h-9 w-fit items-center gap-0.5 rounded-lg bg-muted p-[3px] text-muted-foreground mb-4">
+  <button type="button" data-choice="liveview" aria-pressed="true" phx-click="[[&quot;dispatch&quot;,{&quot;detail&quot;:{&quot;code&quot;:&quot;liveview&quot;},&quot;event&quot;:&quot;moja-docs:choose-code&quot;}]]" class="inline-flex h-full items-center rounded-md px-3 text-sm font-medium hover:text-foreground">
+    LiveView
+  </button><button type="button" data-choice="go" aria-pressed="false" phx-click="[[&quot;dispatch&quot;,{&quot;detail&quot;:{&quot;code&quot;:&quot;go&quot;},&quot;event&quot;:&quot;moja-docs:choose-code&quot;}]]" class="inline-flex h-full items-center rounded-md px-3 text-sm font-medium hover:text-foreground">
+    Go
+  </button>
+</div>
+
         <div id="example-article">
           <div phx-r class="rounded-xl border " data-example-frame>
   
@@ -1291,7 +1315,7 @@
   </p>
 </article>
   </div>
-  <div class="border-t">
+  <div class="border-t" data-edition="liveview">
     <div data-moja-part="0" phx-r id="code-article" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
   
   <div id="code-article-body" aria-hidden="true" inert class="h-28 overflow-hidden">
@@ -1335,15 +1359,59 @@
   </div>
 </div>
   </div>
+  <div class="border-t" data-edition="go">
+    <div data-moja-part="1" phx-r id="go-article" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
+  
+  <div id="go-article-body" aria-hidden="true" inert class="h-28 overflow-hidden">
+    
+    <figure phx-r id="go-article-start" phx-hook="MojaUI.Components.CodeBlock.CodeBlock" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;data-copied&quot;,&quot;data-expanded&quot;,&quot;data-more-end&quot;]}]]" data-slot="code-block" data-copied-text="Code copied" data-failed-text="Could not copy" class="group/code-block relative m-0 min-w-0 overflow-hidden text-foreground max-sm:[&amp;&gt;[data-slot=code-block-pre]]:me-12 max-sm:[&amp;&gt;[data-slot=code-block-pre]]:pe-2 rounded-none bg-transparent [&amp;_[data-code-block-copy]]:hidden [&amp;_pre]:overflow-hidden">
+  
+  <button phx-r type="button" aria-label="Copy code" class="inline-flex shrink-0 items-center justify-center gap-2 text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-6 rounded-sm [&amp;_svg:not([class*=&#39;size-&#39;])]:size-3 absolute end-2 z-10 bg-muted top-3" data-slot="button" data-variant="ghost" data-size="icon-xs" data-code="package main
+
+import &quot;github.com/algolab-cloud/mojaui/go/ui&quot;" data-code-block-copy>
+  
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 group-data-[copied=true]/code-block:hidden" aria-hidden="true">
+  
+  <rect phx-r width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
+  <path phx-r d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
+
+</svg>
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 hidden group-data-[copied=true]/code-block:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+
+</button>
+  <pre id="go-article-start-code" dir="ltr" data-slot="code-block-pre" tabindex="0" style="" class="m-0 overflow-x-auto bg-transparent font-mono outline-none focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring py-4 text-sm leading-6 group-data-more-end/code-block:mask-r-from-[calc(100%-2.5rem)]"><code data-slot="code-block-code" data-line-numbers="true" data-language="templ" style="--gutter: 2ch; counter-reset: line 0" class="block min-w-full w-max"><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]"><span class="hl-k">package</span><span class=""> main</span>
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]">
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]"><span class="hl-k">import</span><span class=""> </span><span class="hl-s">&quot;github.com/algolab-cloud/mojaui/go/ui&quot;</span>
+</span></code></pre>
+  
+  <span data-slot="code-block-status" role="status" aria-live="polite" class="sr-only" phx-update="ignore" id="go-article-start-status"></span>
+</figure>
+
+  </div>
+  <div id="go-article-foot" class="flex justify-center absolute inset-0 items-center bg-linear-to-t from-background/90 to-transparent">
+    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="go-article-toggle" aria-label="View code: An article" phx-click="toggle" phx-target="3" aria-expanded="false">
+  
+      View code
+    
+</button>
+  </div>
+</div>
+  </div>
 </div>
 
         </div>
       </section>
 
-      <section phx-r id="install" class="scroll-m-20">
-  <h2 class="scroll-m-20 font-semibold tracking-tight text-xl">
+      <section id="install" class="scroll-m-20">
+        <h2 class="scroll-m-20 font-semibold tracking-tight text-xl">
   <a phx-r href="#install" class="underline-offset-4 hover:underline">Installation</a>
 </h2>
+        <div data-edition="liveview">
+          <div phx-r>
   <div phx-r id="install-tabs" data-moja-id="install-tabs" class="contents" data-moja-root="attrs" data-moja-value="command" data-moja-open="false" data-moja-items="">
   
   <ui-tabs phx-r data-moja-el id="install-tabs-tabs" default-value="command" orientation="horizontal" activation="automatic" data-orientation="horizontal" class="group/tabs flex data-[orientation=horizontal]:flex-col mt-4 gap-4" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;role&quot;,&quot;aria-*&quot;,&quot;data-*&quot;,&quot;tabindex&quot;,&quot;popover&quot;,&quot;open&quot;,&quot;inert&quot;,&quot;hidden&quot;,&quot;style&quot;]}]]">
@@ -1413,7 +1481,7 @@
       Copy the source into <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">lib/my_app_web/components/ui/typography.ex</code>, and put your app&#39;s name in place of <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">MyAppWeb</code>:
     </p>
     <div class="mt-3 [&_[data-source-fold]]:rounded-xl">
-      <div data-moja-part="1" phx-r id="install-source" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
+      <div data-moja-part="2" phx-r id="install-source" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
   
   <div id="install-source-body" aria-hidden="true" inert class="h-28 overflow-hidden">
     
@@ -1448,7 +1516,7 @@
 
   </div>
   <div id="install-source-foot" class="flex justify-center absolute inset-0 items-center bg-linear-to-t from-background/90 to-transparent">
-    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="install-source-toggle" aria-label="View code: typography.ex" phx-click="toggle" phx-target="3" aria-expanded="false">
+    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="install-source-toggle" aria-label="View code: typography.ex" phx-click="toggle" phx-target="4" aria-expanded="false">
   
       View code
     
@@ -1494,17 +1562,74 @@
 </div>
   
   
-</section>
+</div>
+        </div>
+        <div id="install-go" data-edition="go" class="mt-4 grid grid-cols-1 gap-4">
+          <figure phx-r id="install-go-command" phx-hook="MojaUI.Components.CodeBlock.CodeBlock" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;data-copied&quot;,&quot;data-expanded&quot;,&quot;data-more-end&quot;]}]]" data-slot="code-block" data-copied-text="Code copied" data-failed-text="Could not copy" class="group/code-block relative m-0 min-w-0 overflow-hidden rounded-lg bg-muted/60 text-foreground max-sm:[&amp;&gt;[data-slot=code-block-pre]]:me-12 max-sm:[&amp;&gt;[data-slot=code-block-pre]]:pe-2">
+  
+  <button phx-r type="button" aria-label="Copy code" class="inline-flex shrink-0 items-center justify-center gap-2 text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-6 rounded-sm [&amp;_svg:not([class*=&#39;size-&#39;])]:size-3 absolute end-2 z-10 bg-muted top-3" data-slot="button" data-variant="ghost" data-size="icon-xs" data-code="go get github.com/algolab-cloud/mojaui/go@main" data-code-block-copy>
+  
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 group-data-[copied=true]/code-block:hidden" aria-hidden="true">
+  
+  <rect phx-r width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
+  <path phx-r d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
 
-      <section id="usage-text">
-        <div phx-r class="wrap-break-word ">
+</svg>
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 hidden group-data-[copied=true]/code-block:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+
+</button>
+  <pre id="install-go-command-code" dir="ltr" data-slot="code-block-pre" tabindex="0" style="" class="m-0 overflow-x-auto bg-transparent font-mono outline-none focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring py-4 text-sm leading-6 group-data-more-end/code-block:mask-r-from-[calc(100%-2.5rem)]"><code data-slot="code-block-code" data-language="bash" style="--gutter: 2ch; counter-reset: line 0" class="block min-w-full w-max"><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-4 pe-12"><span class="hl-f">go</span><span class=""> get github.com/algolab-cloud/mojaui/go@main</span>
+</span></code></pre>
+  
+  <span data-slot="code-block-status" role="status" aria-live="polite" class="sr-only" phx-update="ignore" id="install-go-command-status"></span>
+</figure>
+
+          <p class="leading-7">
+            Once for all components. What else an app needs, and how it answers events, is in the guide:
+            <a phx-r href="/mojaui/docs/go/" data-phx-link-state="push" class="font-medium underline underline-offset-4">
+              Go and htmx
+            </a>
+          </p>
+          <figure phx-r id="install-go-import" phx-hook="MojaUI.Components.CodeBlock.CodeBlock" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;data-copied&quot;,&quot;data-expanded&quot;,&quot;data-more-end&quot;]}]]" data-slot="code-block" data-copied-text="Code copied" data-failed-text="Could not copy" class="group/code-block relative m-0 min-w-0 overflow-hidden rounded-lg bg-muted/60 text-foreground max-sm:[&amp;&gt;[data-slot=code-block-pre]]:me-12 max-sm:[&amp;&gt;[data-slot=code-block-pre]]:pe-2">
+  
+  <button phx-r type="button" aria-label="Copy code" class="inline-flex shrink-0 items-center justify-center gap-2 text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-6 rounded-sm [&amp;_svg:not([class*=&#39;size-&#39;])]:size-3 absolute end-2 z-10 bg-muted top-3" data-slot="button" data-variant="ghost" data-size="icon-xs" data-code="import &quot;github.com/algolab-cloud/mojaui/go/ui&quot;" data-code-block-copy>
+  
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 group-data-[copied=true]/code-block:hidden" aria-hidden="true">
+  
+  <rect phx-r width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
+  <path phx-r d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
+
+</svg>
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 hidden group-data-[copied=true]/code-block:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+
+</button>
+  <pre id="install-go-import-code" dir="ltr" data-slot="code-block-pre" tabindex="0" style="" class="m-0 overflow-x-auto bg-transparent font-mono outline-none focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring py-4 text-sm leading-6 group-data-more-end/code-block:mask-r-from-[calc(100%-2.5rem)]"><code data-slot="code-block-code" data-language="go" style="--gutter: 2ch; counter-reset: line 0" class="block min-w-full w-max"><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-4 pe-12"><span class="hl-k">import</span><span class=""> </span><span class="hl-s">&quot;github.com/algolab-cloud/mojaui/go/ui&quot;</span>
+</span></code></pre>
+  
+  <span data-slot="code-block-status" role="status" aria-live="polite" class="sr-only" phx-update="ignore" id="install-go-import-status"></span>
+</figure>
+
+        </div>
+      </section>
+
+      <section id="usage-text" class="space-y-10">
+        <div data-edition="liveview">
+          <div phx-r class="wrap-break-word ">
   
     
         <h2 id="usage" class="scroll-m-20 text-xl font-semibold tracking-tight mt-10 first:mt-0"><a href="#usage" class="underline-offset-4 hover:underline">Usage</a></h2>
     
   
     
-        <figure phx-r id="usage-code-1" phx-hook="MojaUI.Components.CodeBlock.CodeBlock" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;data-copied&quot;,&quot;data-expanded&quot;,&quot;data-more-end&quot;]}]]" data-slot="code-block" data-copied-text="Code copied" data-failed-text="Could not copy" class="group/code-block relative m-0 min-w-0 overflow-hidden rounded-lg bg-muted/60 text-foreground max-sm:[&amp;&gt;[data-slot=code-block-pre]]:me-12 max-sm:[&amp;&gt;[data-slot=code-block-pre]]:pe-2 mt-5">
+        <figure phx-r id="usage-part-0-code-1" phx-hook="MojaUI.Components.CodeBlock.CodeBlock" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;data-copied&quot;,&quot;data-expanded&quot;,&quot;data-more-end&quot;]}]]" data-slot="code-block" data-copied-text="Code copied" data-failed-text="Could not copy" class="group/code-block relative m-0 min-w-0 overflow-hidden rounded-lg bg-muted/60 text-foreground max-sm:[&amp;&gt;[data-slot=code-block-pre]]:me-12 max-sm:[&amp;&gt;[data-slot=code-block-pre]]:pe-2 mt-5">
   
   <button phx-r type="button" aria-label="Copy code" class="inline-flex shrink-0 items-center justify-center gap-2 text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-6 rounded-sm [&amp;_svg:not([class*=&#39;size-&#39;])]:size-3 absolute end-2 z-10 bg-muted top-3" data-slot="button" data-variant="ghost" data-size="icon-xs" data-code="&lt;.typography_h1&gt;Help centre&lt;/.typography_h1&gt;
 &lt;.typography_lead&gt;Short answers to common questions.&lt;/.typography_lead&gt;
@@ -1523,15 +1648,19 @@
 </svg>
 
 </button>
-  <pre id="usage-code-1-code" dir="ltr" data-slot="code-block-pre" tabindex="0" style="" class="m-0 overflow-x-auto bg-transparent font-mono outline-none focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring py-4 text-sm leading-6 group-data-more-end/code-block:mask-r-from-[calc(100%-2.5rem)]"><code data-slot="code-block-code" data-language="heex" style="--gutter: 2ch; counter-reset: line 0" class="block min-w-full w-max"><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-4 pe-12"><span class="hl-t">&lt;.typography_h1&gt;</span><span class="">Help centre</span><span class="hl-t">&lt;/.typography_h1&gt;</span>
+  <pre id="usage-part-0-code-1-code" dir="ltr" data-slot="code-block-pre" tabindex="0" style="" class="m-0 overflow-x-auto bg-transparent font-mono outline-none focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring py-4 text-sm leading-6 group-data-more-end/code-block:mask-r-from-[calc(100%-2.5rem)]"><code data-slot="code-block-code" data-language="heex" style="--gutter: 2ch; counter-reset: line 0" class="block min-w-full w-max"><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-4 pe-12"><span class="hl-t">&lt;.typography_h1&gt;</span><span class="">Help centre</span><span class="hl-t">&lt;/.typography_h1&gt;</span>
 </span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-4 pe-12"><span class="hl-t">&lt;.typography_lead&gt;</span><span class="">Short answers to common questions.</span><span class="hl-t">&lt;/.typography_lead&gt;</span>
 </span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-4 pe-12"><span class="hl-t">&lt;.typography_p&gt;</span><span class="">Write to us at any time.</span><span class="hl-t">&lt;/.typography_p&gt;</span>
 </span></code></pre>
   
-  <span data-slot="code-block-status" role="status" aria-live="polite" class="sr-only" phx-update="ignore" id="usage-code-1-status"></span>
+  <span data-slot="code-block-status" role="status" aria-live="polite" class="sr-only" phx-update="ignore" id="usage-part-0-code-1-status"></span>
 </figure>
 
       
+  
+</div>
+        </div><div>
+          <div phx-r class="wrap-break-word ">
   
     
         <h2 id="headings" class="scroll-m-20 text-xl font-semibold tracking-tight mt-10 first:mt-0"><a href="#headings" class="underline-offset-4 hover:underline">Headings</a></h2>
@@ -1542,6 +1671,7 @@
     
   
 </div>
+        </div>
       </section>
 
       <section id="examples" class="scroll-m-20 space-y-10">
@@ -1573,8 +1703,8 @@
   </p>
 </div>
   </div>
-  <div class="border-t">
-    <div data-moja-part="2" phx-r id="code-text_styles" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
+  <div class="border-t" data-edition="liveview">
+    <div data-moja-part="3" phx-r id="code-text_styles" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
   
   <div id="code-text_styles-body" aria-hidden="true" inert class="h-28 overflow-hidden">
     
@@ -1609,7 +1739,49 @@
 
   </div>
   <div id="code-text_styles-foot" class="flex justify-center absolute inset-0 items-center bg-linear-to-t from-background/90 to-transparent">
-    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="code-text_styles-toggle" aria-label="View code: Text styles" phx-click="toggle" phx-target="5" aria-expanded="false">
+    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="code-text_styles-toggle" aria-label="View code: Text styles" phx-click="toggle" phx-target="6" aria-expanded="false">
+  
+      View code
+    
+</button>
+  </div>
+</div>
+  </div>
+  <div class="border-t" data-edition="go">
+    <div data-moja-part="4" phx-r id="go-text_styles" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
+  
+  <div id="go-text_styles-body" aria-hidden="true" inert class="h-28 overflow-hidden">
+    
+    <figure phx-r id="go-text_styles-start" phx-hook="MojaUI.Components.CodeBlock.CodeBlock" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;data-copied&quot;,&quot;data-expanded&quot;,&quot;data-more-end&quot;]}]]" data-slot="code-block" data-copied-text="Code copied" data-failed-text="Could not copy" class="group/code-block relative m-0 min-w-0 overflow-hidden text-foreground max-sm:[&amp;&gt;[data-slot=code-block-pre]]:me-12 max-sm:[&amp;&gt;[data-slot=code-block-pre]]:pe-2 rounded-none bg-transparent [&amp;_[data-code-block-copy]]:hidden [&amp;_pre]:overflow-hidden">
+  
+  <button phx-r type="button" aria-label="Copy code" class="inline-flex shrink-0 items-center justify-center gap-2 text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-6 rounded-sm [&amp;_svg:not([class*=&#39;size-&#39;])]:size-3 absolute end-2 z-10 bg-muted top-3" data-slot="button" data-variant="ghost" data-size="icon-xs" data-code="package main
+
+import &quot;github.com/algolab-cloud/mojaui/go/ui&quot;" data-code-block-copy>
+  
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 group-data-[copied=true]/code-block:hidden" aria-hidden="true">
+  
+  <rect phx-r width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
+  <path phx-r d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
+
+</svg>
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 hidden group-data-[copied=true]/code-block:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+
+</button>
+  <pre id="go-text_styles-start-code" dir="ltr" data-slot="code-block-pre" tabindex="0" style="" class="m-0 overflow-x-auto bg-transparent font-mono outline-none focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring py-4 text-sm leading-6 group-data-more-end/code-block:mask-r-from-[calc(100%-2.5rem)]"><code data-slot="code-block-code" data-line-numbers="true" data-language="templ" style="--gutter: 2ch; counter-reset: line 0" class="block min-w-full w-max"><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]"><span class="hl-k">package</span><span class=""> main</span>
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]">
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]"><span class="hl-k">import</span><span class=""> </span><span class="hl-s">&quot;github.com/algolab-cloud/mojaui/go/ui&quot;</span>
+</span></code></pre>
+  
+  <span data-slot="code-block-status" role="status" aria-live="polite" class="sr-only" phx-update="ignore" id="go-text_styles-start-status"></span>
+</figure>
+
+  </div>
+  <div id="go-text_styles-foot" class="flex justify-center absolute inset-0 items-center bg-linear-to-t from-background/90 to-transparent">
+    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="go-text_styles-toggle" aria-label="View code: Text styles" phx-click="toggle" phx-target="7" aria-expanded="false">
   
       View code
     
@@ -1689,8 +1861,8 @@
   </div>
 </div>
   </div>
-  <div class="border-t">
-    <div data-moja-part="3" phx-r id="code-table" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
+  <div class="border-t" data-edition="liveview">
+    <div data-moja-part="5" phx-r id="code-table" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
   
   <div id="code-table-body" aria-hidden="true" inert class="h-28 overflow-hidden">
     
@@ -1725,7 +1897,49 @@
 
   </div>
   <div id="code-table-foot" class="flex justify-center absolute inset-0 items-center bg-linear-to-t from-background/90 to-transparent">
-    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="code-table-toggle" aria-label="View code: Responsive table" phx-click="toggle" phx-target="7" aria-expanded="false">
+    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="code-table-toggle" aria-label="View code: Responsive table" phx-click="toggle" phx-target="9" aria-expanded="false">
+  
+      View code
+    
+</button>
+  </div>
+</div>
+  </div>
+  <div class="border-t" data-edition="go">
+    <div data-moja-part="6" phx-r id="go-table" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
+  
+  <div id="go-table-body" aria-hidden="true" inert class="h-28 overflow-hidden">
+    
+    <figure phx-r id="go-table-start" phx-hook="MojaUI.Components.CodeBlock.CodeBlock" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;data-copied&quot;,&quot;data-expanded&quot;,&quot;data-more-end&quot;]}]]" data-slot="code-block" data-copied-text="Code copied" data-failed-text="Could not copy" class="group/code-block relative m-0 min-w-0 overflow-hidden text-foreground max-sm:[&amp;&gt;[data-slot=code-block-pre]]:me-12 max-sm:[&amp;&gt;[data-slot=code-block-pre]]:pe-2 rounded-none bg-transparent [&amp;_[data-code-block-copy]]:hidden [&amp;_pre]:overflow-hidden">
+  
+  <button phx-r type="button" aria-label="Copy code" class="inline-flex shrink-0 items-center justify-center gap-2 text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-6 rounded-sm [&amp;_svg:not([class*=&#39;size-&#39;])]:size-3 absolute end-2 z-10 bg-muted top-3" data-slot="button" data-variant="ghost" data-size="icon-xs" data-code="package main
+
+import &quot;github.com/algolab-cloud/mojaui/go/ui&quot;" data-code-block-copy>
+  
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 group-data-[copied=true]/code-block:hidden" aria-hidden="true">
+  
+  <rect phx-r width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
+  <path phx-r d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
+
+</svg>
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 hidden group-data-[copied=true]/code-block:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+
+</button>
+  <pre id="go-table-start-code" dir="ltr" data-slot="code-block-pre" tabindex="0" style="" class="m-0 overflow-x-auto bg-transparent font-mono outline-none focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring py-4 text-sm leading-6 group-data-more-end/code-block:mask-r-from-[calc(100%-2.5rem)]"><code data-slot="code-block-code" data-line-numbers="true" data-language="templ" style="--gutter: 2ch; counter-reset: line 0" class="block min-w-full w-max"><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]"><span class="hl-k">package</span><span class=""> main</span>
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]">
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]"><span class="hl-k">import</span><span class=""> </span><span class="hl-s">&quot;github.com/algolab-cloud/mojaui/go/ui&quot;</span>
+</span></code></pre>
+  
+  <span data-slot="code-block-status" role="status" aria-live="polite" class="sr-only" phx-update="ignore" id="go-table-start-status"></span>
+</figure>
+
+  </div>
+  <div id="go-table-foot" class="flex justify-center absolute inset-0 items-center bg-linear-to-t from-background/90 to-transparent">
+    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="go-table-toggle" aria-label="View code: Responsive table" phx-click="toggle" phx-target="10" aria-expanded="false">
   
       View code
     
@@ -1756,8 +1970,8 @@
 </ul>
 </article>
   </div>
-  <div class="border-t">
-    <div data-moja-part="4" phx-r id="code-rtl" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
+  <div class="border-t" data-edition="liveview">
+    <div data-moja-part="7" phx-r id="code-rtl" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
   
   <div id="code-rtl-body" aria-hidden="true" inert class="h-28 overflow-hidden">
     
@@ -1792,7 +2006,49 @@
 
   </div>
   <div id="code-rtl-foot" class="flex justify-center absolute inset-0 items-center bg-linear-to-t from-background/90 to-transparent">
-    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="code-rtl-toggle" aria-label="View code: Right to left" phx-click="toggle" phx-target="9" aria-expanded="false">
+    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="code-rtl-toggle" aria-label="View code: Right to left" phx-click="toggle" phx-target="12" aria-expanded="false">
+  
+      View code
+    
+</button>
+  </div>
+</div>
+  </div>
+  <div class="border-t" data-edition="go">
+    <div data-moja-part="8" phx-r id="go-rtl" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
+  
+  <div id="go-rtl-body" aria-hidden="true" inert class="h-28 overflow-hidden">
+    
+    <figure phx-r id="go-rtl-start" phx-hook="MojaUI.Components.CodeBlock.CodeBlock" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;data-copied&quot;,&quot;data-expanded&quot;,&quot;data-more-end&quot;]}]]" data-slot="code-block" data-copied-text="Code copied" data-failed-text="Could not copy" class="group/code-block relative m-0 min-w-0 overflow-hidden text-foreground max-sm:[&amp;&gt;[data-slot=code-block-pre]]:me-12 max-sm:[&amp;&gt;[data-slot=code-block-pre]]:pe-2 rounded-none bg-transparent [&amp;_[data-code-block-copy]]:hidden [&amp;_pre]:overflow-hidden">
+  
+  <button phx-r type="button" aria-label="Copy code" class="inline-flex shrink-0 items-center justify-center gap-2 text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-6 rounded-sm [&amp;_svg:not([class*=&#39;size-&#39;])]:size-3 absolute end-2 z-10 bg-muted top-3" data-slot="button" data-variant="ghost" data-size="icon-xs" data-code="package main
+
+import &quot;github.com/algolab-cloud/mojaui/go/ui&quot;" data-code-block-copy>
+  
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 group-data-[copied=true]/code-block:hidden" aria-hidden="true">
+  
+  <rect phx-r width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
+  <path phx-r d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
+
+</svg>
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 hidden group-data-[copied=true]/code-block:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+
+</button>
+  <pre id="go-rtl-start-code" dir="ltr" data-slot="code-block-pre" tabindex="0" style="" class="m-0 overflow-x-auto bg-transparent font-mono outline-none focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring py-4 text-sm leading-6 group-data-more-end/code-block:mask-r-from-[calc(100%-2.5rem)]"><code data-slot="code-block-code" data-line-numbers="true" data-language="templ" style="--gutter: 2ch; counter-reset: line 0" class="block min-w-full w-max"><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]"><span class="hl-k">package</span><span class=""> main</span>
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]">
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]"><span class="hl-k">import</span><span class=""> </span><span class="hl-s">&quot;github.com/algolab-cloud/mojaui/go/ui&quot;</span>
+</span></code></pre>
+  
+  <span data-slot="code-block-status" role="status" aria-live="polite" class="sr-only" phx-update="ignore" id="go-rtl-start-status"></span>
+</figure>
+
+  </div>
+  <div id="go-rtl-foot" class="flex justify-center absolute inset-0 items-center bg-linear-to-t from-background/90 to-transparent">
+    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="go-rtl-toggle" aria-label="View code: Right to left" phx-click="toggle" phx-target="13" aria-expanded="false">
   
       View code
     
@@ -1878,7 +2134,7 @@
         <h2 class="scroll-m-20 font-semibold tracking-tight text-xl">
   <a phx-r href="#api" class="underline-offset-4 hover:underline">API Reference</a>
 </h2>
-        <div id="api-typography_h1" class="scroll-m-20 space-y-3">
+        <div id="api-typography_h1" data-edition="liveview" class="scroll-m-20 space-y-3">
           <h3 class="scroll-m-20 font-semibold tracking-tight font-mono text-[0.9375rem]">
   <a phx-r href="#api-typography_h1" class="underline-offset-4 hover:underline">
             &lt;.typography_h1&gt;
@@ -1933,7 +2189,7 @@
     </tr>
   </tbody>
 </table>
-        </div><div id="api-typography_h2" class="scroll-m-20 space-y-3">
+        </div><div id="api-typography_h2" data-edition="liveview" class="scroll-m-20 space-y-3">
           <h3 class="scroll-m-20 font-semibold tracking-tight font-mono text-[0.9375rem]">
   <a phx-r href="#api-typography_h2" class="underline-offset-4 hover:underline">
             &lt;.typography_h2&gt;
@@ -1988,7 +2244,7 @@
     </tr>
   </tbody>
 </table>
-        </div><div id="api-typography_h3" class="scroll-m-20 space-y-3">
+        </div><div id="api-typography_h3" data-edition="liveview" class="scroll-m-20 space-y-3">
           <h3 class="scroll-m-20 font-semibold tracking-tight font-mono text-[0.9375rem]">
   <a phx-r href="#api-typography_h3" class="underline-offset-4 hover:underline">
             &lt;.typography_h3&gt;
@@ -2043,7 +2299,7 @@
     </tr>
   </tbody>
 </table>
-        </div><div id="api-typography_h4" class="scroll-m-20 space-y-3">
+        </div><div id="api-typography_h4" data-edition="liveview" class="scroll-m-20 space-y-3">
           <h3 class="scroll-m-20 font-semibold tracking-tight font-mono text-[0.9375rem]">
   <a phx-r href="#api-typography_h4" class="underline-offset-4 hover:underline">
             &lt;.typography_h4&gt;
@@ -2098,7 +2354,7 @@
     </tr>
   </tbody>
 </table>
-        </div><div id="api-typography_p" class="scroll-m-20 space-y-3">
+        </div><div id="api-typography_p" data-edition="liveview" class="scroll-m-20 space-y-3">
           <h3 class="scroll-m-20 font-semibold tracking-tight font-mono text-[0.9375rem]">
   <a phx-r href="#api-typography_p" class="underline-offset-4 hover:underline">
             &lt;.typography_p&gt;
@@ -2153,7 +2409,7 @@
     </tr>
   </tbody>
 </table>
-        </div><div id="api-typography_blockquote" class="scroll-m-20 space-y-3">
+        </div><div id="api-typography_blockquote" data-edition="liveview" class="scroll-m-20 space-y-3">
           <h3 class="scroll-m-20 font-semibold tracking-tight font-mono text-[0.9375rem]">
   <a phx-r href="#api-typography_blockquote" class="underline-offset-4 hover:underline">
             &lt;.typography_blockquote&gt;
@@ -2208,7 +2464,7 @@
     </tr>
   </tbody>
 </table>
-        </div><div id="api-typography_list" class="scroll-m-20 space-y-3">
+        </div><div id="api-typography_list" data-edition="liveview" class="scroll-m-20 space-y-3">
           <h3 class="scroll-m-20 font-semibold tracking-tight font-mono text-[0.9375rem]">
   <a phx-r href="#api-typography_list" class="underline-offset-4 hover:underline">
             &lt;.typography_list&gt;
@@ -2263,7 +2519,7 @@
     </tr>
   </tbody>
 </table>
-        </div><div id="api-typography_code" class="scroll-m-20 space-y-3">
+        </div><div id="api-typography_code" data-edition="liveview" class="scroll-m-20 space-y-3">
           <h3 class="scroll-m-20 font-semibold tracking-tight font-mono text-[0.9375rem]">
   <a phx-r href="#api-typography_code" class="underline-offset-4 hover:underline">
             &lt;.typography_code&gt;
@@ -2318,7 +2574,7 @@
     </tr>
   </tbody>
 </table>
-        </div><div id="api-typography_lead" class="scroll-m-20 space-y-3">
+        </div><div id="api-typography_lead" data-edition="liveview" class="scroll-m-20 space-y-3">
           <h3 class="scroll-m-20 font-semibold tracking-tight font-mono text-[0.9375rem]">
   <a phx-r href="#api-typography_lead" class="underline-offset-4 hover:underline">
             &lt;.typography_lead&gt;
@@ -2373,7 +2629,7 @@
     </tr>
   </tbody>
 </table>
-        </div><div id="api-typography_large" class="scroll-m-20 space-y-3">
+        </div><div id="api-typography_large" data-edition="liveview" class="scroll-m-20 space-y-3">
           <h3 class="scroll-m-20 font-semibold tracking-tight font-mono text-[0.9375rem]">
   <a phx-r href="#api-typography_large" class="underline-offset-4 hover:underline">
             &lt;.typography_large&gt;
@@ -2428,7 +2684,7 @@
     </tr>
   </tbody>
 </table>
-        </div><div id="api-typography_small" class="scroll-m-20 space-y-3">
+        </div><div id="api-typography_small" data-edition="liveview" class="scroll-m-20 space-y-3">
           <h3 class="scroll-m-20 font-semibold tracking-tight font-mono text-[0.9375rem]">
   <a phx-r href="#api-typography_small" class="underline-offset-4 hover:underline">
             &lt;.typography_small&gt;
@@ -2483,7 +2739,7 @@
     </tr>
   </tbody>
 </table>
-        </div><div id="api-typography_muted" class="scroll-m-20 space-y-3">
+        </div><div id="api-typography_muted" data-edition="liveview" class="scroll-m-20 space-y-3">
           <h3 class="scroll-m-20 font-semibold tracking-tight font-mono text-[0.9375rem]">
   <a phx-r href="#api-typography_muted" class="underline-offset-4 hover:underline">
             &lt;.typography_muted&gt;
@@ -2539,6 +2795,415 @@
   </tbody>
 </table>
         </div>
+        <div phx-r id="go-TypographyH1" data-edition="go" class="scroll-m-20 space-y-3">
+  <h3 class="scroll-m-20 font-semibold tracking-tight font-mono text-[0.9375rem]">
+  <a phx-r href="#go-TypographyH1" class="underline-offset-4 hover:underline">
+    ui.TypographyH1
+  </a>
+</h3>
+  <p class="font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+    TypographyH1(p PartProps)
+  </p>
+  <p class="text-sm leading-6">TypographyH1 renders an h1 heading.</p>
+  <table phx-r id="fields-TypographyH1" role="table" class="w-full text-sm max-sm:block">
+  <thead role="rowgroup" class="border-b max-sm:sr-only [&amp;_th]:py-2 [&amp;_th]:pe-4 [&amp;_th]:text-start [&amp;_th]:font-medium">
+    <tr role="row">
+      <th role="columnheader" class="w-[26%]">Field</th>
+      <th role="columnheader" class="w-[28%]">Type</th>
+      <th role="columnheader">Description</th>
+    </tr>
+  </thead>
+  <tbody role="rowgroup" class="max-sm:block">
+    <tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Class">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Class</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        string
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">More classes. They win over its own.</p></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Attrs">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Attrs</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        templ.Attributes
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">More attributes of the element, such as <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">hx-get</code>.</p></td>
+    </tr>
+  </tbody>
+</table>
+</div><div phx-r id="go-TypographyH2" data-edition="go" class="scroll-m-20 space-y-3">
+  <h3 class="scroll-m-20 font-semibold tracking-tight font-mono text-[0.9375rem]">
+  <a phx-r href="#go-TypographyH2" class="underline-offset-4 hover:underline">
+    ui.TypographyH2
+  </a>
+</h3>
+  <p class="font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+    TypographyH2(p PartProps)
+  </p>
+  <p class="text-sm leading-6">TypographyH2 renders an h2 heading.</p>
+  <table phx-r id="fields-TypographyH2" role="table" class="w-full text-sm max-sm:block">
+  <thead role="rowgroup" class="border-b max-sm:sr-only [&amp;_th]:py-2 [&amp;_th]:pe-4 [&amp;_th]:text-start [&amp;_th]:font-medium">
+    <tr role="row">
+      <th role="columnheader" class="w-[26%]">Field</th>
+      <th role="columnheader" class="w-[28%]">Type</th>
+      <th role="columnheader">Description</th>
+    </tr>
+  </thead>
+  <tbody role="rowgroup" class="max-sm:block">
+    <tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Class">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Class</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        string
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">More classes. They win over its own.</p></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Attrs">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Attrs</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        templ.Attributes
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">More attributes of the element, such as <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">hx-get</code>.</p></td>
+    </tr>
+  </tbody>
+</table>
+</div><div phx-r id="go-TypographyH3" data-edition="go" class="scroll-m-20 space-y-3">
+  <h3 class="scroll-m-20 font-semibold tracking-tight font-mono text-[0.9375rem]">
+  <a phx-r href="#go-TypographyH3" class="underline-offset-4 hover:underline">
+    ui.TypographyH3
+  </a>
+</h3>
+  <p class="font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+    TypographyH3(p PartProps)
+  </p>
+  <p class="text-sm leading-6">TypographyH3 renders an h3 heading.</p>
+  <table phx-r id="fields-TypographyH3" role="table" class="w-full text-sm max-sm:block">
+  <thead role="rowgroup" class="border-b max-sm:sr-only [&amp;_th]:py-2 [&amp;_th]:pe-4 [&amp;_th]:text-start [&amp;_th]:font-medium">
+    <tr role="row">
+      <th role="columnheader" class="w-[26%]">Field</th>
+      <th role="columnheader" class="w-[28%]">Type</th>
+      <th role="columnheader">Description</th>
+    </tr>
+  </thead>
+  <tbody role="rowgroup" class="max-sm:block">
+    <tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Class">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Class</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        string
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">More classes. They win over its own.</p></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Attrs">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Attrs</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        templ.Attributes
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">More attributes of the element, such as <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">hx-get</code>.</p></td>
+    </tr>
+  </tbody>
+</table>
+</div><div phx-r id="go-TypographyH4" data-edition="go" class="scroll-m-20 space-y-3">
+  <h3 class="scroll-m-20 font-semibold tracking-tight font-mono text-[0.9375rem]">
+  <a phx-r href="#go-TypographyH4" class="underline-offset-4 hover:underline">
+    ui.TypographyH4
+  </a>
+</h3>
+  <p class="font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+    TypographyH4(p PartProps)
+  </p>
+  <p class="text-sm leading-6">TypographyH4 renders an h4 heading.</p>
+  <table phx-r id="fields-TypographyH4" role="table" class="w-full text-sm max-sm:block">
+  <thead role="rowgroup" class="border-b max-sm:sr-only [&amp;_th]:py-2 [&amp;_th]:pe-4 [&amp;_th]:text-start [&amp;_th]:font-medium">
+    <tr role="row">
+      <th role="columnheader" class="w-[26%]">Field</th>
+      <th role="columnheader" class="w-[28%]">Type</th>
+      <th role="columnheader">Description</th>
+    </tr>
+  </thead>
+  <tbody role="rowgroup" class="max-sm:block">
+    <tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Class">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Class</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        string
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">More classes. They win over its own.</p></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Attrs">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Attrs</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        templ.Attributes
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">More attributes of the element, such as <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">hx-get</code>.</p></td>
+    </tr>
+  </tbody>
+</table>
+</div><div phx-r id="go-TypographyP" data-edition="go" class="scroll-m-20 space-y-3">
+  <h3 class="scroll-m-20 font-semibold tracking-tight font-mono text-[0.9375rem]">
+  <a phx-r href="#go-TypographyP" class="underline-offset-4 hover:underline">
+    ui.TypographyP
+  </a>
+</h3>
+  <p class="font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+    TypographyP(p PartProps)
+  </p>
+  <p class="text-sm leading-6">TypographyP renders a body paragraph.</p>
+  <table phx-r id="fields-TypographyP" role="table" class="w-full text-sm max-sm:block">
+  <thead role="rowgroup" class="border-b max-sm:sr-only [&amp;_th]:py-2 [&amp;_th]:pe-4 [&amp;_th]:text-start [&amp;_th]:font-medium">
+    <tr role="row">
+      <th role="columnheader" class="w-[26%]">Field</th>
+      <th role="columnheader" class="w-[28%]">Type</th>
+      <th role="columnheader">Description</th>
+    </tr>
+  </thead>
+  <tbody role="rowgroup" class="max-sm:block">
+    <tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Class">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Class</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        string
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">More classes. They win over its own.</p></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Attrs">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Attrs</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        templ.Attributes
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">More attributes of the element, such as <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">hx-get</code>.</p></td>
+    </tr>
+  </tbody>
+</table>
+</div><div phx-r id="go-TypographyBlockquote" data-edition="go" class="scroll-m-20 space-y-3">
+  <h3 class="scroll-m-20 font-semibold tracking-tight font-mono text-[0.9375rem]">
+  <a phx-r href="#go-TypographyBlockquote" class="underline-offset-4 hover:underline">
+    ui.TypographyBlockquote
+  </a>
+</h3>
+  <p class="font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+    TypographyBlockquote(p PartProps)
+  </p>
+  <p class="text-sm leading-6">TypographyBlockquote renders a quotation with a leading border.</p>
+  <table phx-r id="fields-TypographyBlockquote" role="table" class="w-full text-sm max-sm:block">
+  <thead role="rowgroup" class="border-b max-sm:sr-only [&amp;_th]:py-2 [&amp;_th]:pe-4 [&amp;_th]:text-start [&amp;_th]:font-medium">
+    <tr role="row">
+      <th role="columnheader" class="w-[26%]">Field</th>
+      <th role="columnheader" class="w-[28%]">Type</th>
+      <th role="columnheader">Description</th>
+    </tr>
+  </thead>
+  <tbody role="rowgroup" class="max-sm:block">
+    <tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Class">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Class</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        string
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">More classes. They win over its own.</p></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Attrs">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Attrs</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        templ.Attributes
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">More attributes of the element, such as <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">hx-get</code>.</p></td>
+    </tr>
+  </tbody>
+</table>
+</div><div phx-r id="go-TypographyList" data-edition="go" class="scroll-m-20 space-y-3">
+  <h3 class="scroll-m-20 font-semibold tracking-tight font-mono text-[0.9375rem]">
+  <a phx-r href="#go-TypographyList" class="underline-offset-4 hover:underline">
+    ui.TypographyList
+  </a>
+</h3>
+  <p class="font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+    TypographyList(p PartProps)
+  </p>
+  <p class="text-sm leading-6">TypographyList renders a bulleted list; pass li items as children.</p>
+  <table phx-r id="fields-TypographyList" role="table" class="w-full text-sm max-sm:block">
+  <thead role="rowgroup" class="border-b max-sm:sr-only [&amp;_th]:py-2 [&amp;_th]:pe-4 [&amp;_th]:text-start [&amp;_th]:font-medium">
+    <tr role="row">
+      <th role="columnheader" class="w-[26%]">Field</th>
+      <th role="columnheader" class="w-[28%]">Type</th>
+      <th role="columnheader">Description</th>
+    </tr>
+  </thead>
+  <tbody role="rowgroup" class="max-sm:block">
+    <tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Class">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Class</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        string
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">More classes. They win over its own.</p></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Attrs">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Attrs</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        templ.Attributes
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">More attributes of the element, such as <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">hx-get</code>.</p></td>
+    </tr>
+  </tbody>
+</table>
+</div><div phx-r id="go-TypographyCode" data-edition="go" class="scroll-m-20 space-y-3">
+  <h3 class="scroll-m-20 font-semibold tracking-tight font-mono text-[0.9375rem]">
+  <a phx-r href="#go-TypographyCode" class="underline-offset-4 hover:underline">
+    ui.TypographyCode
+  </a>
+</h3>
+  <p class="font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+    TypographyCode(p PartProps)
+  </p>
+  <p class="text-sm leading-6">TypographyCode renders inline code.</p>
+  <table phx-r id="fields-TypographyCode" role="table" class="w-full text-sm max-sm:block">
+  <thead role="rowgroup" class="border-b max-sm:sr-only [&amp;_th]:py-2 [&amp;_th]:pe-4 [&amp;_th]:text-start [&amp;_th]:font-medium">
+    <tr role="row">
+      <th role="columnheader" class="w-[26%]">Field</th>
+      <th role="columnheader" class="w-[28%]">Type</th>
+      <th role="columnheader">Description</th>
+    </tr>
+  </thead>
+  <tbody role="rowgroup" class="max-sm:block">
+    <tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Class">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Class</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        string
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">More classes. They win over its own.</p></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Attrs">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Attrs</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        templ.Attributes
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">More attributes of the element, such as <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">hx-get</code>.</p></td>
+    </tr>
+  </tbody>
+</table>
+</div><div phx-r id="go-TypographyLead" data-edition="go" class="scroll-m-20 space-y-3">
+  <h3 class="scroll-m-20 font-semibold tracking-tight font-mono text-[0.9375rem]">
+  <a phx-r href="#go-TypographyLead" class="underline-offset-4 hover:underline">
+    ui.TypographyLead
+  </a>
+</h3>
+  <p class="font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+    TypographyLead(p PartProps)
+  </p>
+  <p class="text-sm leading-6">TypographyLead renders a larger, muted opening paragraph.</p>
+  <table phx-r id="fields-TypographyLead" role="table" class="w-full text-sm max-sm:block">
+  <thead role="rowgroup" class="border-b max-sm:sr-only [&amp;_th]:py-2 [&amp;_th]:pe-4 [&amp;_th]:text-start [&amp;_th]:font-medium">
+    <tr role="row">
+      <th role="columnheader" class="w-[26%]">Field</th>
+      <th role="columnheader" class="w-[28%]">Type</th>
+      <th role="columnheader">Description</th>
+    </tr>
+  </thead>
+  <tbody role="rowgroup" class="max-sm:block">
+    <tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Class">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Class</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        string
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">More classes. They win over its own.</p></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Attrs">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Attrs</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        templ.Attributes
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">More attributes of the element, such as <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">hx-get</code>.</p></td>
+    </tr>
+  </tbody>
+</table>
+</div><div phx-r id="go-TypographyLarge" data-edition="go" class="scroll-m-20 space-y-3">
+  <h3 class="scroll-m-20 font-semibold tracking-tight font-mono text-[0.9375rem]">
+  <a phx-r href="#go-TypographyLarge" class="underline-offset-4 hover:underline">
+    ui.TypographyLarge
+  </a>
+</h3>
+  <p class="font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+    TypographyLarge(p PartProps)
+  </p>
+  <p class="text-sm leading-6">TypographyLarge renders a large, semibold line.</p>
+  <table phx-r id="fields-TypographyLarge" role="table" class="w-full text-sm max-sm:block">
+  <thead role="rowgroup" class="border-b max-sm:sr-only [&amp;_th]:py-2 [&amp;_th]:pe-4 [&amp;_th]:text-start [&amp;_th]:font-medium">
+    <tr role="row">
+      <th role="columnheader" class="w-[26%]">Field</th>
+      <th role="columnheader" class="w-[28%]">Type</th>
+      <th role="columnheader">Description</th>
+    </tr>
+  </thead>
+  <tbody role="rowgroup" class="max-sm:block">
+    <tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Class">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Class</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        string
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">More classes. They win over its own.</p></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Attrs">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Attrs</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        templ.Attributes
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">More attributes of the element, such as <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">hx-get</code>.</p></td>
+    </tr>
+  </tbody>
+</table>
+</div><div phx-r id="go-TypographySmall" data-edition="go" class="scroll-m-20 space-y-3">
+  <h3 class="scroll-m-20 font-semibold tracking-tight font-mono text-[0.9375rem]">
+  <a phx-r href="#go-TypographySmall" class="underline-offset-4 hover:underline">
+    ui.TypographySmall
+  </a>
+</h3>
+  <p class="font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+    TypographySmall(p PartProps)
+  </p>
+  <p class="text-sm leading-6">TypographySmall renders fine print.</p>
+  <table phx-r id="fields-TypographySmall" role="table" class="w-full text-sm max-sm:block">
+  <thead role="rowgroup" class="border-b max-sm:sr-only [&amp;_th]:py-2 [&amp;_th]:pe-4 [&amp;_th]:text-start [&amp;_th]:font-medium">
+    <tr role="row">
+      <th role="columnheader" class="w-[26%]">Field</th>
+      <th role="columnheader" class="w-[28%]">Type</th>
+      <th role="columnheader">Description</th>
+    </tr>
+  </thead>
+  <tbody role="rowgroup" class="max-sm:block">
+    <tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Class">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Class</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        string
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">More classes. They win over its own.</p></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Attrs">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Attrs</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        templ.Attributes
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">More attributes of the element, such as <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">hx-get</code>.</p></td>
+    </tr>
+  </tbody>
+</table>
+</div><div phx-r id="go-TypographyMuted" data-edition="go" class="scroll-m-20 space-y-3">
+  <h3 class="scroll-m-20 font-semibold tracking-tight font-mono text-[0.9375rem]">
+  <a phx-r href="#go-TypographyMuted" class="underline-offset-4 hover:underline">
+    ui.TypographyMuted
+  </a>
+</h3>
+  <p class="font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+    TypographyMuted(p PartProps)
+  </p>
+  <p class="text-sm leading-6">TypographyMuted renders dimmed help text.</p>
+  <table phx-r id="fields-TypographyMuted" role="table" class="w-full text-sm max-sm:block">
+  <thead role="rowgroup" class="border-b max-sm:sr-only [&amp;_th]:py-2 [&amp;_th]:pe-4 [&amp;_th]:text-start [&amp;_th]:font-medium">
+    <tr role="row">
+      <th role="columnheader" class="w-[26%]">Field</th>
+      <th role="columnheader" class="w-[28%]">Type</th>
+      <th role="columnheader">Description</th>
+    </tr>
+  </thead>
+  <tbody role="rowgroup" class="max-sm:block">
+    <tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Class">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Class</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        string
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">More classes. They win over its own.</p></td>
+    </tr><tr role="row" class="border-b last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3" data-field="Attrs">
+      <td role="cell" class="py-2.5 pe-4 align-top font-mono text-[0.8125rem] font-medium max-sm:p-0 wrap-anywhere">Attrs</td>
+      <td role="cell" class="py-2.5 pe-4 align-top max-sm:p-0 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        templ.Attributes
+      </td>
+      <td role="cell" class="py-2.5 align-top leading-6 [&amp;_p]:leading-6 max-sm:w-full max-sm:p-0 max-sm:pt-1"><p class="mt-5 leading-7 first:mt-0">More attributes of the element, such as <code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">hx-get</code>.</p></td>
+    </tr>
+  </tbody>
+</table>
+</div>
       </section>
 
       <section id="keyboard" class="scroll-m-20 space-y-4">
@@ -2592,7 +3257,7 @@
   <ul id="toc-list" phx-update="ignore" class="[&amp;_a]:block [&amp;_a]:py-1 [&amp;_a]:text-[0.8125rem] [&amp;_a]:leading-5 [&amp;_a]:text-muted-foreground [&amp;_a]:transition-colors [&amp;_a:hover]:text-foreground [&amp;_a[aria-current]]:font-medium [&amp;_a[aria-current]]:text-foreground [&amp;_a[data-level=&#39;3&#39;]]:ps-4">
     <li>
       <a href="#install" data-level="2">Installation</a>
-    </li><li>
+    </li><li data-edition="liveview">
       <a href="#usage" data-level="2">Usage</a>
     </li><li>
       <a href="#headings" data-level="2">Headings</a>
@@ -2608,30 +3273,54 @@
       <a href="#about" data-level="2">About</a>
     </li><li>
       <a href="#api" data-level="2">API Reference</a>
-    </li><li>
+    </li><li data-edition="liveview">
       <a href="#api-typography_h1" data-level="3">typography_h1</a>
-    </li><li>
+    </li><li data-edition="liveview">
       <a href="#api-typography_h2" data-level="3">typography_h2</a>
-    </li><li>
+    </li><li data-edition="liveview">
       <a href="#api-typography_h3" data-level="3">typography_h3</a>
-    </li><li>
+    </li><li data-edition="liveview">
       <a href="#api-typography_h4" data-level="3">typography_h4</a>
-    </li><li>
+    </li><li data-edition="liveview">
       <a href="#api-typography_p" data-level="3">typography_p</a>
-    </li><li>
+    </li><li data-edition="liveview">
       <a href="#api-typography_blockquote" data-level="3">typography_blockquote</a>
-    </li><li>
+    </li><li data-edition="liveview">
       <a href="#api-typography_list" data-level="3">typography_list</a>
-    </li><li>
+    </li><li data-edition="liveview">
       <a href="#api-typography_code" data-level="3">typography_code</a>
-    </li><li>
+    </li><li data-edition="liveview">
       <a href="#api-typography_lead" data-level="3">typography_lead</a>
-    </li><li>
+    </li><li data-edition="liveview">
       <a href="#api-typography_large" data-level="3">typography_large</a>
-    </li><li>
+    </li><li data-edition="liveview">
       <a href="#api-typography_small" data-level="3">typography_small</a>
-    </li><li>
+    </li><li data-edition="liveview">
       <a href="#api-typography_muted" data-level="3">typography_muted</a>
+    </li><li data-edition="go">
+      <a href="#go-TypographyH1" data-level="3">TypographyH1</a>
+    </li><li data-edition="go">
+      <a href="#go-TypographyH2" data-level="3">TypographyH2</a>
+    </li><li data-edition="go">
+      <a href="#go-TypographyH3" data-level="3">TypographyH3</a>
+    </li><li data-edition="go">
+      <a href="#go-TypographyH4" data-level="3">TypographyH4</a>
+    </li><li data-edition="go">
+      <a href="#go-TypographyP" data-level="3">TypographyP</a>
+    </li><li data-edition="go">
+      <a href="#go-TypographyBlockquote" data-level="3">TypographyBlockquote</a>
+    </li><li data-edition="go">
+      <a href="#go-TypographyList" data-level="3">TypographyList</a>
+    </li><li data-edition="go">
+      <a href="#go-TypographyCode" data-level="3">TypographyCode</a>
+    </li><li data-edition="go">
+      <a href="#go-TypographyLead" data-level="3">TypographyLead</a>
+    </li><li data-edition="go">
+      <a href="#go-TypographyLarge" data-level="3">TypographyLarge</a>
+    </li><li data-edition="go">
+      <a href="#go-TypographySmall" data-level="3">TypographySmall</a>
+    </li><li data-edition="go">
+      <a href="#go-TypographyMuted" data-level="3">TypographyMuted</a>
     </li><li>
       <a href="#keyboard" data-level="2">Keyboard</a>
     </li>
@@ -2820,5 +3509,5 @@
 </div>
 </div>
     
-  <script type="application/json" id="moja-static">{"code":true,"vsn":"1.2.18","search":["phx-page-1",["a","Elixir.MojaUIDocsWeb.SearchLive"]],"base":"/mojaui","backends":["Elixir.MojaUIDocs.Gettext","Elixir.MojaUI.Host.Gettext"],"files":{"search-en.json":"assets/search-en-10feb27749.json","search-sw.json":"assets/search-sw-f9261ad6fa.json"},"page":{"id":"phx-page-0","session":["m","locale","en"],"title":"Typography","parts":[["m",["a","assigns"],["m",["a","code"],"defmodule MyAppWeb.TypographyArticle do\n  use MyAppWeb, :live_component\n\n  import MyAppWeb.Components.UI.Typography\n\n  @impl true\n  def render(assigns) do\n    ~H\"\"\"\n    <article id={@id} class=\"max-w-2xl p-6\">\n      <.typography_h1 class=\"text-start\">\n        Keeping the books on a small shop\n      <\/.typography_h1>\n      <.typography_lead class=\"mt-4\">\n        A few habits that save an hour every week.\n      <\/.typography_lead>\n      <.typography_h2 class=\"mt-10\">\n        Write it down the same day\n      <\/.typography_h2>\n      <.typography_p>\n        A sale you note tonight is a sale you do not have to remember on Friday.\n        Keep one notebook, or open the\n        <.typography_code>Sales<\/.typography_code>\n        page, and use it for everything.\n      <\/.typography_p>\n      <.typography_blockquote>\n        What is not written down did not happen.\n      <\/.typography_blockquote>\n      <.typography_h3 class=\"mt-8\">What to note<\/.typography_h3>\n      <.typography_list>\n        <li>Every sale, however small<\/li>\n        <li>Money you took out for yourself<\/li>\n        <li>Stock that came in<\/li>\n      <\/.typography_list>\n      <.typography_h4 class=\"mt-8\">A note on mobile money<\/.typography_h4>\n      <.typography_p>\n        Record the fee as its own line, so your profit stays honest.\n      <\/.typography_p>\n    <\/article>\n    \"\"\"\n  end\nend\n",["a","file"],"article.ex",["a","name"],"An article"],["a","id"],"code-article",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"defmodule MyAppWeb.Components.UI.Typography do\n  @moduledoc \"\"\"\n  Styled text: headings, paragraphs, a quote, a list, inline code and the small\n  text styles of an article.\n\n  Markup only, no JavaScript. shadcn/ui's typography page is a set of class\n  strings, not a component, so mojaui turns each one into a function component\n  of this one module, all named `typography_*`:\n\n      <.typography_h1>Release notes<\/.typography_h1>\n      <.typography_lead>What changed this month.<\/.typography_lead>\n      <.typography_p>Open the <.typography_code>settings<\/.typography_code> page.<\/.typography_p>\n      <.typography_list>\n        <li>Faster search<\/li>\n        <li>Fewer clicks<\/li>\n      <\/.typography_list>\n\n  | Function | Element | Use |\n  |---|---|---|\n  | `typography_h1` to `typography_h4` | `h1` to `h4` | Headings. The level is the element, so pick it for the outline of the page, and not for the size: change the size with `class` |\n  | `typography_p` | `p` | A paragraph, with space above it unless it is the first child |\n  | `typography_blockquote` | `blockquote` | A quotation, with a rule at the start |\n  | `typography_list` | `ul` | A bulleted list; write the `li` items yourself |\n  | `typography_code` | `code` | Inline code |\n  | `typography_lead` | `p` | The larger, muted opening paragraph |\n  | `typography_large` | `div` | A large, semibold line |\n  | `typography_small` | `small` | Fine print |\n  | `typography_muted` | `p` | Dimmed help text |\n\n  The element is fixed for each function, because the element carries the\n  meaning. Every function takes `class`, merged so that yours wins, and `rest`.\n\n  ## Keyboard\n\n  Pattern: none\n\n  No keys of its own. It is not focusable.\n  \"\"\"\n  use MojaUI.Component\n\n  @moja_ui_name \"typography\"\n\n  # Class strings of shadcn/ui's typography page, in order. Changed on purpose:\n  # `ml-6` is `ms-6`, `border-l-2 pl-6` is `border-s-2 ps-6` (logical direction),\n  # and the inline code's bare `rounded` is `rounded-xs`, the same 4 px.\n  @h1 \"scroll-m-20 text-center text-4xl font-extrabold tracking-tight text-balance\"\n  @h2 \"scroll-m-20 border-b pb-2 text-3xl font-semibold tracking-tight first:mt-0\"\n  @h3 \"scroll-m-20 text-2xl font-semibold tracking-tight\"\n  @h4 \"scroll-m-20 text-xl font-semibold tracking-tight\"\n  @p \"leading-7 [&:not(:first-child)]:mt-6\"\n  @blockquote \"mt-6 border-s-2 ps-6 italic\"\n  @list \"my-6 ms-6 list-disc [&>li]:mt-2\"\n  @code \"relative rounded-xs bg-muted px-[0.3rem] py-[0.2rem] font-mono text-sm font-semibold\"\n  @lead \"text-xl text-muted-foreground\"\n  @large \"text-lg font-semibold\"\n  @small \"text-sm leading-none font-medium\"\n  @muted \"text-sm text-muted-foreground\"\n\n  attr :class, :any, default: nil\n  attr :rest, :global\n  slot :inner_block, required: true\n\n  def typography_h1(assigns) do\n    ~H\"\"\"\n    <h1 data-slot=\"typography-h1\" class={cn([h1(), @class])} {@rest}>{render_slot(@inner_block)}<\/h1>\n    \"\"\"\n  end\n\n  attr :class, :any, default: nil\n  attr :rest, :global\n  slot :inner_block, required: true\n\n  def typography_h2(assigns) do\n    ~H\"\"\"\n    <h2 data-slot=\"typography-h2\" class={cn([h2(), @class])} {@rest}>{render_slot(@inner_block)}<\/h2>\n    \"\"\"\n  end\n\n  attr :class, :any, default: nil\n  attr :rest, :global\n  slot :inner_block, required: true\n\n  def typography_h3(assigns) do\n    ~H\"\"\"\n    <h3 data-slot=\"typography-h3\" class={cn([h3(), @class])} {@rest}>{render_slot(@inner_block)}<\/h3>\n    \"\"\"\n  end\n\n  attr :class, :any, default: nil\n  attr :rest, :global\n  slot :inner_block, required: true\n\n  def typography_h4(assigns) do\n    ~H\"\"\"\n    <h4 data-slot=\"typography-h4\" class={cn([h4(), @class])} {@rest}>{render_slot(@inner_block)}<\/h4>\n    \"\"\"\n  end\n\n  attr :class, :any, default: nil\n  attr :rest, :global\n  slot :inner_block, required: true\n\n  def typography_p(assigns) do\n    ~H\"\"\"\n    <p data-slot=\"typography-p\" class={cn([p(), @class])} {@rest}>{render_slot(@inner_block)}<\/p>\n    \"\"\"\n  end\n\n  attr :class, :any, default: nil\n  attr :rest, :global\n  slot :inner_block, required: true\n\n  def typography_blockquote(assigns) do\n    ~H\"\"\"\n    <blockquote data-slot=\"typography-blockquote\" class={cn([blockquote(), @class])} {@rest}>\n      {render_slot(@inner_block)}\n    <\/blockquote>\n    \"\"\"\n  end\n\n  attr :class, :any, default: nil\n  attr :rest, :global\n  slot :inner_block, required: true, doc: \"The `li` items.\"\n\n  def typography_list(assigns) do\n    ~H\"\"\"\n    <ul data-slot=\"typography-list\" class={cn([list(), @class])} {@rest}>\n      {render_slot(@inner_block)}\n    <\/ul>\n    \"\"\"\n  end\n\n  attr :class, :any, default: nil\n  attr :rest, :global\n  slot :inner_block, required: true\n\n  def typography_code(assigns) do\n    ~H\"\"\"\n    <code data-slot=\"typography-code\" class={cn([code(), @class])} {@rest}>{render_slot(@inner_block)}<\/code>\n    \"\"\"\n  end\n\n  attr :class, :any, default: nil\n  attr :rest, :global\n  slot :inner_block, required: true\n\n  def typography_lead(assigns) do\n    ~H\"\"\"\n    <p data-slot=\"typography-lead\" class={cn([lead(), @class])} {@rest}>\n      {render_slot(@inner_block)}\n    <\/p>\n    \"\"\"\n  end\n\n  attr :class, :any, default: nil\n  attr :rest, :global\n  slot :inner_block, required: true\n\n  def typography_large(assigns) do\n    ~H\"\"\"\n    <div data-slot=\"typography-large\" class={cn([large(), @class])} {@rest}>\n      {render_slot(@inner_block)}\n    <\/div>\n    \"\"\"\n  end\n\n  attr :class, :any, default: nil\n  attr :rest, :global\n  slot :inner_block, required: true\n\n  def typography_small(assigns) do\n    ~H\"\"\"\n    <small data-slot=\"typography-small\" class={cn([small(), @class])} {@rest}>{render_slot(\n      @inner_block\n    )}<\/small>\n    \"\"\"\n  end\n\n  attr :class, :any, default: nil\n  attr :rest, :global\n  slot :inner_block, required: true\n\n  def typography_muted(assigns) do\n    ~H\"\"\"\n    <p data-slot=\"typography-muted\" class={cn([muted(), @class])} {@rest}>\n      {render_slot(@inner_block)}\n    <\/p>\n    \"\"\"\n  end\n\n  defp h1, do: @h1\n  defp h2, do: @h2\n  defp h3, do: @h3\n  defp h4, do: @h4\n  defp p, do: @p\n  defp blockquote, do: @blockquote\n  defp list, do: @list\n  defp code, do: @code\n  defp lead, do: @lead\n  defp large, do: @large\n  defp small, do: @small\n  defp muted, do: @muted\nend\n",["a","file"],"typography.ex",["a","name"],"typography.ex"],["a","id"],"install-source",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"defmodule MyAppWeb.TypographyTextStyles do\n  use MyAppWeb, :live_component\n\n  import MyAppWeb.Components.UI.Typography\n\n  @impl true\n  def render(assigns) do\n    ~H\"\"\"\n    <div id={@id} class=\"flex flex-col gap-4 p-6\">\n      <.typography_lead>Lead: the opening line of a page.<\/.typography_lead>\n      <.typography_large>Large: a line that matters.<\/.typography_large>\n      <.typography_small>Small: fine print.<\/.typography_small>\n      <.typography_muted>Muted: help text, dimmed.<\/.typography_muted>\n      <p class=\"text-sm\">\n        Inline code looks like\n        <.typography_code>{\"mix moja_ui.add button\"}<\/.typography_code>\n      <\/p>\n    <\/div>\n    \"\"\"\n  end\nend\n",["a","file"],"text_styles.ex",["a","name"],"Text styles"],["a","id"],"code-text_styles",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"defmodule MyAppWeb.TypographyTable do\n  use MyAppWeb, :live_component\n\n  import MyAppWeb.Components.UI.Table\n  import MyAppWeb.Components.UI.Typography\n\n  @impl true\n  def render(assigns) do\n    ~H\"\"\"\n    <div id={@id} class=\"w-full max-w-md\">\n      <.typography_h3>Delivery prices<\/.typography_h3>\n      <.typography_p>Prices are for one parcel.<\/.typography_p>\n      <div class=\"mt-4 overflow-x-auto\">\n        <.table label=\"Delivery prices\">\n          <.table_header>\n            <.table_row>\n              <.table_head>Area<\/.table_head><.table_head>\n                Time\n              <\/.table_head><.table_head class=\"text-end\">\n                Price\n              <\/.table_head>\n            <\/.table_row>\n          <\/.table_header>\n          <.table_body>\n            <.table_row>\n              <.table_cell>City centre<\/.table_cell><.table_cell>\n                Same day\n              <\/.table_cell><.table_cell class=\"text-end\">{\"TZS 3,000\"}<\/.table_cell>\n            <\/.table_row>\n            <.table_row>\n              <.table_cell>Outer areas<\/.table_cell><.table_cell>\n                Next day\n              <\/.table_cell><.table_cell class=\"text-end\">{\"TZS 6,000\"}<\/.table_cell>\n            <\/.table_row>\n          <\/.table_body>\n        <\/.table>\n      <\/div>\n    <\/div>\n    \"\"\"\n  end\nend\n",["a","file"],"table.ex",["a","name"],"Responsive table"],["a","id"],"code-table",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"defmodule MyAppWeb.TypographyRtl do\n  use MyAppWeb, :live_component\n\n  import MyAppWeb.Components.UI.Typography\n\n  @impl true\n  def render(assigns) do\n    ~H\"\"\"\n    <article id={@id} dir=\"rtl\" lang=\"ar\" class=\"w-full max-w-md\">\n      <.typography_h3>{\"دليل الاستخدام\"}<\/.typography_h3>\n      <.typography_p>{\"هذه فقرة قصيرة لتجربة الخط.\"}<\/.typography_p>\n      <.typography_blockquote>{\"الوضوح أهم من الزخرفة.\"}<\/.typography_blockquote>\n      <.typography_list>\n        <li>{\"سهل القراءة\"}<\/li><li>{\"متوازن\"}<\/li>\n      <\/.typography_list>\n    <\/article>\n    \"\"\"\n  end\nend\n",["a","file"],"rtl.ex",["a","name"],"Right to left"],["a","id"],"code-rtl",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]]],"paths":[["/components/typography",["m","name","typography"]]],"own":false,"view":["a","Elixir.MojaUIDocs.Static.Page"]},"locale":"en","bar":"<aside phx-r id=\"site-theme-bar\" aria-label=\"Theme on trial\" class=\"fixed inset-x-0 bottom-4 z-50 mx-auto flex w-fit max-w-[calc(100vw-2rem)] items-center gap-2 rounded-lg border bg-popover py-1.5 ps-4 pe-1.5 text-sm text-popover-foreground shadow-lg [body:has(#theme-builder)_&]:hidden\">\n  <span class=\"truncate\">You are trying a theme on this site.<\/span>\n  <a phx-r href=\"/mojaui/themes/?preset=\u0001\" class=\"inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5\" data-slot=\"button\" data-size=\"sm\" data-variant=\"ghost\">\n  \n    Change it\n  \n<\/a>\n  <form phx-r action=\"/mojaui/theme/stop\" method=\"post\" onsubmit=\"this.elements.to.value = location.pathname\">\n  \n  <input name=\"_csrf_token\" type=\"hidden\" hidden value=\"JRwDCAsvHQ4eNy5Ndys8AyhtAjwgCggzFPoKxDWefnaxAdPVpThSHaGl\">\n  \n  <input phx-r type=\"hidden\" name=\"to\" value=\"/\">\n  <button phx-r type=\"submit\" class=\"inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) bg-primary text-primary-foreground hover:bg-primary/90 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5\" data-slot=\"button\" data-variant=\"default\" data-size=\"sm\">\n  Back to normal\n<\/button>\n\n<\/form>\n<\/aside>","recorded":[["Elixir.MojaUIDocs.Examples","for_component/1",["typography"],["l",["m",["a","module"],["a","Elixir.MojaUI.Examples.Typography.Article"],["a","name"],"article",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Typography.Rtl"],["a","name"],"rtl",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Typography.Table"],["a","name"],"table",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Typography.TextStyles"],["a","name"],"text_styles",["a","source"],""]]]],"shared":[]}</script></body>
+  <script type="application/json" id="moja-static">{"code":true,"vsn":"1.2.18","search":["phx-page-1",["a","Elixir.MojaUIDocsWeb.SearchLive"]],"base":"/mojaui","backends":["Elixir.MojaUIDocs.Gettext","Elixir.MojaUI.Host.Gettext"],"files":{"search-en.json":"assets/search-en-2cbb422152.json","search-sw.json":"assets/search-sw-ddc4b9b815.json"},"page":{"id":"phx-page-0","session":["m","locale","en"],"title":"Typography","parts":[["m",["a","assigns"],["m",["a","code"],"defmodule MyAppWeb.TypographyArticle do\n  use MyAppWeb, :live_component\n\n  import MyAppWeb.Components.UI.Typography\n\n  @impl true\n  def render(assigns) do\n    ~H\"\"\"\n    <article id={@id} class=\"max-w-2xl p-6\">\n      <.typography_h1 class=\"text-start\">\n        Keeping the books on a small shop\n      <\/.typography_h1>\n      <.typography_lead class=\"mt-4\">\n        A few habits that save an hour every week.\n      <\/.typography_lead>\n      <.typography_h2 class=\"mt-10\">\n        Write it down the same day\n      <\/.typography_h2>\n      <.typography_p>\n        A sale you note tonight is a sale you do not have to remember on Friday.\n        Keep one notebook, or open the\n        <.typography_code>Sales<\/.typography_code>\n        page, and use it for everything.\n      <\/.typography_p>\n      <.typography_blockquote>\n        What is not written down did not happen.\n      <\/.typography_blockquote>\n      <.typography_h3 class=\"mt-8\">What to note<\/.typography_h3>\n      <.typography_list>\n        <li>Every sale, however small<\/li>\n        <li>Money you took out for yourself<\/li>\n        <li>Stock that came in<\/li>\n      <\/.typography_list>\n      <.typography_h4 class=\"mt-8\">A note on mobile money<\/.typography_h4>\n      <.typography_p>\n        Record the fee as its own line, so your profit stays honest.\n      <\/.typography_p>\n    <\/article>\n    \"\"\"\n  end\nend\n",["a","file"],"article.ex",["a","name"],"An article"],["a","id"],"code-article",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl typographyArticle() {\n\t<article id=\"example\" class=\"max-w-2xl p-6\">\n\t\t@ui.TypographyH1(ui.PartProps{Class: \"text-start\"}) {\n\t\t\tKeeping the books on a small shop\n\t\t}\n\t\t@ui.TypographyLead(ui.PartProps{Class: \"mt-4\"}) {\n\t\t\tA few habits that save an hour every week.\n\t\t}\n\t\t@ui.TypographyH2(ui.PartProps{Class: \"mt-10\"}) {\n\t\t\tWrite it down the same day\n\t\t}\n\t\t@ui.TypographyP(ui.PartProps{}) {\n\t\t\tA sale you note tonight is a sale you do not have to remember on Friday.\n\t\t\t{ \" \" }\n\t\t\tKeep one notebook, or open the\n\t\t\t{ \" \" }\n\t\t\t@ui.TypographyCode(ui.PartProps{}) {\n\t\t\t\tSales\n\t\t\t}\n\t\t\t{ \" \" }\n\t\t\tpage, and use it for everything.\n\t\t}\n\t\t@ui.TypographyBlockquote(ui.PartProps{}) {\n\t\t\tWhat is not written down did not happen.\n\t\t}\n\t\t@ui.TypographyH3(ui.PartProps{Class: \"mt-8\"}) {\n\t\t\tWhat to note\n\t\t}\n\t\t@ui.TypographyList(ui.PartProps{}) {\n\t\t\t<li>Every sale, however small<\/li>\n\t\t\t<li>Money you took out for yourself<\/li>\n\t\t\t<li>Stock that came in<\/li>\n\t\t}\n\t\t@ui.TypographyH4(ui.PartProps{Class: \"mt-8\"}) {\n\t\t\tA note on mobile money\n\t\t}\n\t\t@ui.TypographyP(ui.PartProps{}) {\n\t\t\tRecord the fee as its own line, so your profit stays honest.\n\t\t}\n\t<\/article>\n}\n",["a","file"],"article.templ",["a","lang"],"templ",["a","name"],"An article"],["a","id"],"go-article",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"defmodule MyAppWeb.Components.UI.Typography do\n  @moduledoc \"\"\"\n  Styled text: headings, paragraphs, a quote, a list, inline code and the small\n  text styles of an article.\n\n  Markup only, no JavaScript. shadcn/ui's typography page is a set of class\n  strings, not a component, so mojaui turns each one into a function component\n  of this one module, all named `typography_*`:\n\n      <.typography_h1>Release notes<\/.typography_h1>\n      <.typography_lead>What changed this month.<\/.typography_lead>\n      <.typography_p>Open the <.typography_code>settings<\/.typography_code> page.<\/.typography_p>\n      <.typography_list>\n        <li>Faster search<\/li>\n        <li>Fewer clicks<\/li>\n      <\/.typography_list>\n\n  | Function | Element | Use |\n  |---|---|---|\n  | `typography_h1` to `typography_h4` | `h1` to `h4` | Headings. The level is the element, so pick it for the outline of the page, and not for the size: change the size with `class` |\n  | `typography_p` | `p` | A paragraph, with space above it unless it is the first child |\n  | `typography_blockquote` | `blockquote` | A quotation, with a rule at the start |\n  | `typography_list` | `ul` | A bulleted list; write the `li` items yourself |\n  | `typography_code` | `code` | Inline code |\n  | `typography_lead` | `p` | The larger, muted opening paragraph |\n  | `typography_large` | `div` | A large, semibold line |\n  | `typography_small` | `small` | Fine print |\n  | `typography_muted` | `p` | Dimmed help text |\n\n  The element is fixed for each function, because the element carries the\n  meaning. Every function takes `class`, merged so that yours wins, and `rest`.\n\n  ## Keyboard\n\n  Pattern: none\n\n  No keys of its own. It is not focusable.\n  \"\"\"\n  use MojaUI.Component\n\n  @moja_ui_name \"typography\"\n\n  # Class strings of shadcn/ui's typography page, in order. Changed on purpose:\n  # `ml-6` is `ms-6`, `border-l-2 pl-6` is `border-s-2 ps-6` (logical direction),\n  # and the inline code's bare `rounded` is `rounded-xs`, the same 4 px.\n  @h1 \"scroll-m-20 text-center text-4xl font-extrabold tracking-tight text-balance\"\n  @h2 \"scroll-m-20 border-b pb-2 text-3xl font-semibold tracking-tight first:mt-0\"\n  @h3 \"scroll-m-20 text-2xl font-semibold tracking-tight\"\n  @h4 \"scroll-m-20 text-xl font-semibold tracking-tight\"\n  @p \"leading-7 [&:not(:first-child)]:mt-6\"\n  @blockquote \"mt-6 border-s-2 ps-6 italic\"\n  @list \"my-6 ms-6 list-disc [&>li]:mt-2\"\n  @code \"relative rounded-xs bg-muted px-[0.3rem] py-[0.2rem] font-mono text-sm font-semibold\"\n  @lead \"text-xl text-muted-foreground\"\n  @large \"text-lg font-semibold\"\n  @small \"text-sm leading-none font-medium\"\n  @muted \"text-sm text-muted-foreground\"\n\n  attr :class, :any, default: nil\n  attr :rest, :global\n  slot :inner_block, required: true\n\n  def typography_h1(assigns) do\n    ~H\"\"\"\n    <h1 data-slot=\"typography-h1\" class={cn([h1(), @class])} {@rest}>{render_slot(@inner_block)}<\/h1>\n    \"\"\"\n  end\n\n  attr :class, :any, default: nil\n  attr :rest, :global\n  slot :inner_block, required: true\n\n  def typography_h2(assigns) do\n    ~H\"\"\"\n    <h2 data-slot=\"typography-h2\" class={cn([h2(), @class])} {@rest}>{render_slot(@inner_block)}<\/h2>\n    \"\"\"\n  end\n\n  attr :class, :any, default: nil\n  attr :rest, :global\n  slot :inner_block, required: true\n\n  def typography_h3(assigns) do\n    ~H\"\"\"\n    <h3 data-slot=\"typography-h3\" class={cn([h3(), @class])} {@rest}>{render_slot(@inner_block)}<\/h3>\n    \"\"\"\n  end\n\n  attr :class, :any, default: nil\n  attr :rest, :global\n  slot :inner_block, required: true\n\n  def typography_h4(assigns) do\n    ~H\"\"\"\n    <h4 data-slot=\"typography-h4\" class={cn([h4(), @class])} {@rest}>{render_slot(@inner_block)}<\/h4>\n    \"\"\"\n  end\n\n  attr :class, :any, default: nil\n  attr :rest, :global\n  slot :inner_block, required: true\n\n  def typography_p(assigns) do\n    ~H\"\"\"\n    <p data-slot=\"typography-p\" class={cn([p(), @class])} {@rest}>{render_slot(@inner_block)}<\/p>\n    \"\"\"\n  end\n\n  attr :class, :any, default: nil\n  attr :rest, :global\n  slot :inner_block, required: true\n\n  def typography_blockquote(assigns) do\n    ~H\"\"\"\n    <blockquote data-slot=\"typography-blockquote\" class={cn([blockquote(), @class])} {@rest}>\n      {render_slot(@inner_block)}\n    <\/blockquote>\n    \"\"\"\n  end\n\n  attr :class, :any, default: nil\n  attr :rest, :global\n  slot :inner_block, required: true, doc: \"The `li` items.\"\n\n  def typography_list(assigns) do\n    ~H\"\"\"\n    <ul data-slot=\"typography-list\" class={cn([list(), @class])} {@rest}>\n      {render_slot(@inner_block)}\n    <\/ul>\n    \"\"\"\n  end\n\n  attr :class, :any, default: nil\n  attr :rest, :global\n  slot :inner_block, required: true\n\n  def typography_code(assigns) do\n    ~H\"\"\"\n    <code data-slot=\"typography-code\" class={cn([code(), @class])} {@rest}>{render_slot(@inner_block)}<\/code>\n    \"\"\"\n  end\n\n  attr :class, :any, default: nil\n  attr :rest, :global\n  slot :inner_block, required: true\n\n  def typography_lead(assigns) do\n    ~H\"\"\"\n    <p data-slot=\"typography-lead\" class={cn([lead(), @class])} {@rest}>\n      {render_slot(@inner_block)}\n    <\/p>\n    \"\"\"\n  end\n\n  attr :class, :any, default: nil\n  attr :rest, :global\n  slot :inner_block, required: true\n\n  def typography_large(assigns) do\n    ~H\"\"\"\n    <div data-slot=\"typography-large\" class={cn([large(), @class])} {@rest}>\n      {render_slot(@inner_block)}\n    <\/div>\n    \"\"\"\n  end\n\n  attr :class, :any, default: nil\n  attr :rest, :global\n  slot :inner_block, required: true\n\n  def typography_small(assigns) do\n    ~H\"\"\"\n    <small data-slot=\"typography-small\" class={cn([small(), @class])} {@rest}>{render_slot(\n      @inner_block\n    )}<\/small>\n    \"\"\"\n  end\n\n  attr :class, :any, default: nil\n  attr :rest, :global\n  slot :inner_block, required: true\n\n  def typography_muted(assigns) do\n    ~H\"\"\"\n    <p data-slot=\"typography-muted\" class={cn([muted(), @class])} {@rest}>\n      {render_slot(@inner_block)}\n    <\/p>\n    \"\"\"\n  end\n\n  defp h1, do: @h1\n  defp h2, do: @h2\n  defp h3, do: @h3\n  defp h4, do: @h4\n  defp p, do: @p\n  defp blockquote, do: @blockquote\n  defp list, do: @list\n  defp code, do: @code\n  defp lead, do: @lead\n  defp large, do: @large\n  defp small, do: @small\n  defp muted, do: @muted\nend\n",["a","file"],"typography.ex",["a","name"],"typography.ex"],["a","id"],"install-source",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"defmodule MyAppWeb.TypographyTextStyles do\n  use MyAppWeb, :live_component\n\n  import MyAppWeb.Components.UI.Typography\n\n  @impl true\n  def render(assigns) do\n    ~H\"\"\"\n    <div id={@id} class=\"flex flex-col gap-4 p-6\">\n      <.typography_lead>Lead: the opening line of a page.<\/.typography_lead>\n      <.typography_large>Large: a line that matters.<\/.typography_large>\n      <.typography_small>Small: fine print.<\/.typography_small>\n      <.typography_muted>Muted: help text, dimmed.<\/.typography_muted>\n      <p class=\"text-sm\">\n        Inline code looks like\n        <.typography_code>{\"mix moja_ui.add button\"}<\/.typography_code>\n      <\/p>\n    <\/div>\n    \"\"\"\n  end\nend\n",["a","file"],"text_styles.ex",["a","name"],"Text styles"],["a","id"],"code-text_styles",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl typographyTextStyles() {\n\t<div id=\"example\" class=\"flex flex-col gap-4 p-6\">\n\t\t@ui.TypographyLead(ui.PartProps{}) {\n\t\t\tLead: the opening line of a page.\n\t\t}\n\t\t@ui.TypographyLarge(ui.PartProps{}) {\n\t\t\tLarge: a line that matters.\n\t\t}\n\t\t@ui.TypographySmall(ui.PartProps{}) {\n\t\t\tSmall: fine print.\n\t\t}\n\t\t@ui.TypographyMuted(ui.PartProps{}) {\n\t\t\tMuted: help text, dimmed.\n\t\t}\n\t\t<p class=\"text-sm\">\n\t\t\tInline code looks like\n\t\t\t{ \" \" }\n\t\t\t@ui.TypographyCode(ui.PartProps{}) {\n\t\t\t\tmix moja_ui.add button\n\t\t\t}\n\t\t<\/p>\n\t<\/div>\n}\n",["a","file"],"text_styles.templ",["a","lang"],"templ",["a","name"],"Text styles"],["a","id"],"go-text_styles",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"defmodule MyAppWeb.TypographyTable do\n  use MyAppWeb, :live_component\n\n  import MyAppWeb.Components.UI.Table\n  import MyAppWeb.Components.UI.Typography\n\n  @impl true\n  def render(assigns) do\n    ~H\"\"\"\n    <div id={@id} class=\"w-full max-w-md\">\n      <.typography_h3>Delivery prices<\/.typography_h3>\n      <.typography_p>Prices are for one parcel.<\/.typography_p>\n      <div class=\"mt-4 overflow-x-auto\">\n        <.table label=\"Delivery prices\">\n          <.table_header>\n            <.table_row>\n              <.table_head>Area<\/.table_head><.table_head>\n                Time\n              <\/.table_head><.table_head class=\"text-end\">\n                Price\n              <\/.table_head>\n            <\/.table_row>\n          <\/.table_header>\n          <.table_body>\n            <.table_row>\n              <.table_cell>City centre<\/.table_cell><.table_cell>\n                Same day\n              <\/.table_cell><.table_cell class=\"text-end\">{\"TZS 3,000\"}<\/.table_cell>\n            <\/.table_row>\n            <.table_row>\n              <.table_cell>Outer areas<\/.table_cell><.table_cell>\n                Next day\n              <\/.table_cell><.table_cell class=\"text-end\">{\"TZS 6,000\"}<\/.table_cell>\n            <\/.table_row>\n          <\/.table_body>\n        <\/.table>\n      <\/div>\n    <\/div>\n    \"\"\"\n  end\nend\n",["a","file"],"table.ex",["a","name"],"Responsive table"],["a","id"],"code-table",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl typographyTable() {\n\t<div id=\"example\" class=\"w-full max-w-md\">\n\t\t@ui.TypographyH3(ui.PartProps{}) {\n\t\t\tDelivery prices\n\t\t}\n\t\t@ui.TypographyP(ui.PartProps{}) {\n\t\t\tPrices are for one parcel.\n\t\t}\n\t\t<div class=\"mt-4 overflow-x-auto\">\n\t\t\t@ui.Table(ui.TableProps{Label: \"Delivery prices\"}) {\n\t\t\t\t@ui.TableHeader(ui.PartProps{}) {\n\t\t\t\t\t@ui.TableRow(ui.TableRowProps{}) {\n\t\t\t\t\t\t@ui.TableHead(ui.PartProps{}) {\n\t\t\t\t\t\t\tArea\n\t\t\t\t\t\t}\n\t\t\t\t\t\t@ui.TableHead(ui.PartProps{}) {\n\t\t\t\t\t\t\tTime\n\t\t\t\t\t\t}\n\t\t\t\t\t\t@ui.TableHead(ui.PartProps{Class: \"text-end\"}) {\n\t\t\t\t\t\t\tPrice\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t\t@ui.TableBody(ui.PartProps{}) {\n\t\t\t\t\t@ui.TableRow(ui.TableRowProps{}) {\n\t\t\t\t\t\t@ui.TableCell(ui.PartProps{}) {\n\t\t\t\t\t\t\tCity centre\n\t\t\t\t\t\t}\n\t\t\t\t\t\t@ui.TableCell(ui.PartProps{}) {\n\t\t\t\t\t\t\tSame day\n\t\t\t\t\t\t}\n\t\t\t\t\t\t@ui.TableCell(ui.PartProps{Class: \"text-end\"}) {\n\t\t\t\t\t\t\tTZS 3,000\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t\t@ui.TableRow(ui.TableRowProps{}) {\n\t\t\t\t\t\t@ui.TableCell(ui.PartProps{}) {\n\t\t\t\t\t\t\tOuter areas\n\t\t\t\t\t\t}\n\t\t\t\t\t\t@ui.TableCell(ui.PartProps{}) {\n\t\t\t\t\t\t\tNext day\n\t\t\t\t\t\t}\n\t\t\t\t\t\t@ui.TableCell(ui.PartProps{Class: \"text-end\"}) {\n\t\t\t\t\t\t\tTZS 6,000\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t<\/div>\n\t<\/div>\n}\n",["a","file"],"table.templ",["a","lang"],"templ",["a","name"],"Responsive table"],["a","id"],"go-table",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"defmodule MyAppWeb.TypographyRtl do\n  use MyAppWeb, :live_component\n\n  import MyAppWeb.Components.UI.Typography\n\n  @impl true\n  def render(assigns) do\n    ~H\"\"\"\n    <article id={@id} dir=\"rtl\" lang=\"ar\" class=\"w-full max-w-md\">\n      <.typography_h3>{\"دليل الاستخدام\"}<\/.typography_h3>\n      <.typography_p>{\"هذه فقرة قصيرة لتجربة الخط.\"}<\/.typography_p>\n      <.typography_blockquote>{\"الوضوح أهم من الزخرفة.\"}<\/.typography_blockquote>\n      <.typography_list>\n        <li>{\"سهل القراءة\"}<\/li><li>{\"متوازن\"}<\/li>\n      <\/.typography_list>\n    <\/article>\n    \"\"\"\n  end\nend\n",["a","file"],"rtl.ex",["a","name"],"Right to left"],["a","id"],"code-rtl",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl typographyRTL() {\n\t<article id=\"example\" dir=\"rtl\" lang=\"ar\" class=\"w-full max-w-md\">\n\t\t@ui.TypographyH3(ui.PartProps{}) {\n\t\t\tدليل الاستخدام\n\t\t}\n\t\t@ui.TypographyP(ui.PartProps{}) {\n\t\t\tهذه فقرة قصيرة لتجربة الخط.\n\t\t}\n\t\t@ui.TypographyBlockquote(ui.PartProps{}) {\n\t\t\tالوضوح أهم من الزخرفة.\n\t\t}\n\t\t@ui.TypographyList(ui.PartProps{}) {\n\t\t\t<li>سهل القراءة<\/li>\n\t\t\t<li>متوازن<\/li>\n\t\t}\n\t<\/article>\n}\n",["a","file"],"rtl.templ",["a","lang"],"templ",["a","name"],"Right to left"],["a","id"],"go-rtl",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]]],"paths":[["/components/typography",["m","name","typography"]]],"own":false,"view":["a","Elixir.MojaUIDocs.Static.Page"]},"locale":"en","bar":"<aside phx-r id=\"site-theme-bar\" aria-label=\"Theme on trial\" class=\"fixed inset-x-0 bottom-4 z-50 mx-auto flex w-fit max-w-[calc(100vw-2rem)] items-center gap-2 rounded-lg border bg-popover py-1.5 ps-4 pe-1.5 text-sm text-popover-foreground shadow-lg [body:has(#theme-builder)_&]:hidden\">\n  <span class=\"truncate\">You are trying a theme on this site.<\/span>\n  <a phx-r href=\"/mojaui/themes/?preset=\u0001\" class=\"inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5\" data-slot=\"button\" data-size=\"sm\" data-variant=\"ghost\">\n  \n    Change it\n  \n<\/a>\n  <form phx-r action=\"/mojaui/theme/stop\" method=\"post\" onsubmit=\"this.elements.to.value = location.pathname\">\n  \n  <input name=\"_csrf_token\" type=\"hidden\" hidden value=\"YnZLdD8zADZRbCo1VgBuPQAuMhc4HBVlOAsDKAaF4-mae_XwQXsTyzyU\">\n  \n  <input phx-r type=\"hidden\" name=\"to\" value=\"/\">\n  <button phx-r type=\"submit\" class=\"inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) bg-primary text-primary-foreground hover:bg-primary/90 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5\" data-slot=\"button\" data-variant=\"default\" data-size=\"sm\">\n  Back to normal\n<\/button>\n\n<\/form>\n<\/aside>","shared":[],"recorded":[["Elixir.MojaUIDocs.Examples","for_component/1",["typography"],["l",["m",["a","module"],["a","Elixir.MojaUI.Examples.Typography.Article"],["a","name"],"article",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Typography.Rtl"],["a","name"],"rtl",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Typography.Table"],["a","name"],"table",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Typography.TextStyles"],["a","name"],"text_styles",["a","source"],""]]]]}</script></body>
 </html>

@@ -1,0 +1,129 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"context"
+	"encoding/json"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openRichTextBasic() Example { return &richTextBasic{} }
+
+type richTextBasic struct {
+	edited bool
+	body   moja.RichText
+	saved  moja.RichText
+	hasSav bool
+}
+
+func (b *richTextBasic) handle(e *Event) {
+	b.edited = true
+	b.body = moja.ReadRichText(e.get("note[body]"))
+	if e.Name == "save" {
+		b.saved = b.body
+		b.hasSav = true
+	}
+}
+
+templ (b *richTextBasic) view() {
+	{{
+		doc := b.body
+		if !b.edited {
+			doc = richTextBasicBody(ctx)
+		}
+		field := ui.FieldProps{
+			ID:    "rich-basic_body",
+			Name:  "note[body]",
+			Value: doc.JSON(),
+			Label: "Note for the team",
+		}
+	}}
+	<div id="example" class="grid w-full max-w-2xl gap-6">
+		<form
+			id="rich-basic"
+			{ moja.On("change", moja.Post("validate"))... }
+			{ moja.On("submit", moja.Post("save"))... }
+			class="grid gap-4"
+		>
+			@ui.Field(field) {
+				@ui.RichText(ui.RichTextProps{
+					Control:      field.Control(),
+					Doc:          doc,
+					Placeholder:  "Write something, or type / for the parts…",
+					ContentClass: "min-h-48",
+				})
+			}
+			@ui.Button(ui.ButtonProps{Type: "submit", Class: "justify-self-start"}) {
+				Save
+			}
+		</form>
+		if b.hasSav && !b.saved.IsZero() {
+			<section
+				id="example-saved"
+				aria-label="Saved"
+				class="rounded-md border p-4"
+			>
+				@ui.RichTextContent(ui.RichTextContentProps{Value: b.saved})
+			</section>
+		}
+	</div>
+}
+
+func richTextDoc(doc map[string]any) moja.RichText {
+	b, _ := json.Marshal(doc)
+	return moja.ReadRichText(string(b))
+}
+
+func richTextBasicBody(ctx context.Context) moja.RichText {
+	return richTextDoc(map[string]any{
+		"type": "doc",
+		"content": []any{
+			map[string]any{
+				"type":  "heading",
+				"attrs": map[string]any{"level": 2},
+				"content": []any{
+					map[string]any{"type": "text", "text": "Before we open"},
+				},
+			},
+			map[string]any{
+				"type": "paragraph",
+				"content": []any{
+					map[string]any{"type": "text", "text": "The doors open at eight." + " "},
+					map[string]any{
+						"type":  "text",
+						"text":  "Everyone comes at half past seven.",
+						"marks": []any{map[string]any{"type": "bold"}},
+					},
+				},
+			},
+			map[string]any{
+				"type": "taskList",
+				"content": []any{
+					map[string]any{
+						"type":  "taskItem",
+						"attrs": map[string]any{"checked": true},
+						"content": []any{
+							map[string]any{
+								"type":    "paragraph",
+								"content": []any{map[string]any{"type": "text", "text": "Turn on the lights"}},
+							},
+						},
+					},
+					map[string]any{
+						"type":  "taskItem",
+						"attrs": map[string]any{"checked": false},
+						"content": []any{
+							map[string]any{
+								"type":    "paragraph",
+								"content": []any{map[string]any{"type": "text", "text": "Count the cash"}},
+							},
+						},
+					},
+				},
+			},
+		},
+	})
+}

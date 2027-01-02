@@ -43,10 +43,68 @@ defmodule MyAppWeb.AnimatedNumberBasic do
 end
 ```
 
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openAnimatedNumberBasic() Example { return &animatedNumberBasic{orders: 962} }
+
+type animatedNumberBasic struct {
+	orders int
+}
+
+func (a *animatedNumberBasic) handle(e *Event) {
+	if e.Name == "add" {
+		a.orders += e.int("by")
+	}
+}
+
+templ (a *animatedNumberBasic) view() {
+	<div id="example" class="grid justify-items-start gap-4">
+		<p class="grid gap-1">
+			<span class="text-sm text-muted-foreground">Orders today</span>
+			@ui.AnimatedNumber(ui.AnimatedNumberProps{
+				ID:    "example-orders",
+				Value: a.orders,
+				Class: "text-4xl font-semibold tracking-tight",
+			})
+		</p>
+		<div class="flex gap-2">
+			@ui.Button(ui.ButtonProps{
+				Variant: "outline",
+				Size:    "sm",
+				Attrs:   moja.Attrs(moja.OnClick(moja.Post("add")), templ.Attributes{"phx-value-by": "1"}),
+			}) {
+				Add one
+			}
+			@ui.Button(ui.ButtonProps{
+				Variant: "outline",
+				Size:    "sm",
+				Attrs:   moja.Attrs(moja.OnClick(moja.Post("add")), templ.Attributes{"phx-value-by": "137"}),
+			}) {
+				Add 137
+			}
+		</div>
+	</div>
+}
+```
+
 ## Installation
 
 ```bash
 mix moja_ui.add animated_number
+```
+
+Go:
+
+```bash
+go get github.com/algolab-cloud/mojaui/go@main
 ```
 
 ## About
@@ -80,6 +138,21 @@ changes.
 | `value` (Required) | `any` | `—` | An integer, or the text to show, such as `98.4%`. `nil` shows a dash. |
 | `class` | `any` | `nil` | The size and weight of the text. |
 | `rest` | `global` | `—` |  |
+
+## API Reference (Go)
+
+### `ui.AnimatedNumber`
+
+`AnimatedNumber(p AnimatedNumberProps)`
+
+AnimatedNumber renders a number whose digits roll to their new value on change.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `ID` | `string` | ID is required; each digit's id derives from it so patches animate only the digits that changed. |
+| `Value` | `any` | Value is an integer (grouped with commas), a string (such as "98.4%"), or nil (shown as an em dash). |
+| `Class` | `string` | The size and weight of the text. |
+| `Attrs` | `templ.Attributes` | More attributes of the element, such as `hx-get`. |
 
 ## Keyboard
 

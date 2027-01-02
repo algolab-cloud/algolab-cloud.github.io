@@ -1,0 +1,12 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ spinnerSizes() {
+	<div id="example" class="flex flex-wrap items-center gap-6 p-6">
+		@ui.Spinner(ui.SpinnerProps{Size: "sm"})
+		@ui.Spinner(ui.SpinnerProps{})
+		@ui.Spinner(ui.SpinnerProps{Size: "lg"})
+		@ui.Spinner(ui.SpinnerProps{Size: "xl"})
+	</div>
+}

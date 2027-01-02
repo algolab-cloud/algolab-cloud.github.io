@@ -57,10 +57,87 @@ defmodule MyAppWeb.TraceBasic do
 end
 ```
 
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"fmt"
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openTraceBasic() Example { return &traceBasic{} }
+
+type traceBasic struct{ n int }
+
+func (t *traceBasic) tick(n int) { t.n = n }
+
+func (t *traceBasic) view() templ.Component { return traceBasicView(t.n) }
+
+templ traceBasicView(tick int) {
+	<div id="example" class="w-full max-w-md">
+		@ui.Trace(ui.TraceProps{Label: "What the assistant did"}) {
+			@ui.TraceStep(ui.TraceStepProps{
+				ID:       "trace-thought",
+				Title:    "Thought about the question",
+				Duration: fmt.Sprintf("%v s", "4"),
+				Content:  traceText("The question is about opening hours, so the notes and the calendar should have the answer."),
+			})
+			@ui.TraceStep(ui.TraceStepProps{
+				ID:       "trace-search",
+				Title:    "Searched the workspace",
+				Duration: fmt.Sprintf("%v s", "1.2"),
+				Open:     true,
+				Content:  traceBasicNested(),
+			})
+			@ui.TraceStep(ui.TraceStepProps{
+				ID:       "trace-write",
+				Title:    "Write the answer",
+				Status:   "running",
+				Duration: fmt.Sprintf("%v s", strconv.Itoa(tick)),
+			})
+			@ui.TraceStep(ui.TraceStepProps{
+				Title:  "Check the answer",
+				Status: "pending",
+			})
+		}
+	</div>
+}
+
+templ traceBasicNested() {
+	@ui.Trace(ui.TraceProps{}) {
+		@ui.TraceStep(ui.TraceStepProps{
+			Title:    "Read the notes",
+			Duration: fmt.Sprintf("%v s", "0.3"),
+		})
+		@ui.TraceStep(ui.TraceStepProps{
+			ID:       "trace-calendar",
+			Title:    "Open the calendar",
+			Status:   "error",
+			Duration: fmt.Sprintf("%v s", "0.9"),
+			Content:  traceText("The calendar did not answer. The assistant went on without it."),
+		})
+	}
+}
+
+templ traceText(s string) {
+	{ s }
+}
+```
+
 ## Installation
 
 ```bash
 mix moja_ui.add trace
+```
+
+Go:
+
+```bash
+go get github.com/algolab-cloud/mojaui/go@main
 ```
 
 ## Usage
@@ -114,6 +191,23 @@ defmodule MyAppWeb.TraceStatus do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ traceStatus() {
+	<div id="example" class="w-full max-w-md">
+		@ui.Trace(ui.TraceProps{Label: "Order steps"}) {
+			@ui.TraceStep(ui.TraceStepProps{Title: "Payment checked", Status: "done", Duration: "1 s"})
+			@ui.TraceStep(ui.TraceStepProps{Title: "Packing", Status: "running"})
+			@ui.TraceStep(ui.TraceStepProps{Title: "Text message failed", Status: "error"})
+			@ui.TraceStep(ui.TraceStepProps{Title: "Delivery", Status: "pending"})
+		}
+	</div>
+}
+```
+
 ### Collapsible steps
 
 A step with content opens and closes. Give it an id so it stays as the person left it.
@@ -147,6 +241,36 @@ defmodule MyAppWeb.TraceCollapsible do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ traceCollapsible() {
+	<div id="example" class="w-full max-w-md">
+		@ui.Trace(ui.TraceProps{Label: "Import steps"}) {
+			@ui.TraceStep(ui.TraceStepProps{
+				ID:       "example-read",
+				Title:    "Read the file",
+				Duration: "2 s",
+				Content:  traceText("248 rows found, 3 of them empty."),
+			})
+			@ui.TraceStep(ui.TraceStepProps{
+				ID:       "example-check",
+				Title:    "Checked the phone numbers",
+				Duration: "5 s",
+				Open:     true,
+				Content:  traceText("5 numbers have too few digits and were set aside."),
+			})
+		}
+	</div>
+}
+
+templ traceText(s string) {
+	{ s }
+}
+```
+
 ### With links to sources
 
 A step's content can be anything, such as a list of links.
@@ -178,6 +302,37 @@ defmodule MyAppWeb.TraceSources do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ traceSources() {
+	<div id="example" class="w-full max-w-md">
+		@ui.Trace(ui.TraceProps{Label: "Research"}) {
+			@ui.TraceStep(ui.TraceStepProps{
+				ID:      "example-sources",
+				Title:   "Read two pages",
+				Open:    true,
+				Content: traceSourcesLinks(),
+			})
+			@ui.TraceStep(ui.TraceStepProps{Title: "Wrote the answer"})
+		}
+	</div>
+}
+
+templ traceSourcesLinks() {
+	<ul class="grid gap-1">
+		<li>
+			<a class="underline underline-offset-4" href="#hours">Opening hours</a>
+		</li>
+		<li>
+			<a class="underline underline-offset-4" href="#returns">Returns</a>
+		</li>
+	</ul>
+}
 ```
 
 ### In a dialog
@@ -216,6 +371,36 @@ defmodule MyAppWeb.TraceDialog do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ traceDialog() {
+	<div id="example">
+		@ui.Dialog(ui.DialogProps{ID: "example-dialog"}) {
+			@ui.DialogTrigger(ui.DialogTriggerProps{For: "example-dialog"}) {
+				See how it was done
+			}
+			@ui.DialogContent(ui.DialogContentProps{For: "example-dialog"}) {
+				@ui.DialogHeader(ui.PartProps{}) {
+					@ui.DialogTitle(ui.DialogPartProps{For: "example-dialog"}) {
+						Steps
+					}
+					@ui.DialogDescription(ui.DialogPartProps{For: "example-dialog"}) {
+						What happened to this request.
+					}
+				}
+				@ui.Trace(ui.TraceProps{Label: "Steps"}) {
+					@ui.TraceStep(ui.TraceStepProps{Title: "Request received"})
+					@ui.TraceStep(ui.TraceStepProps{Title: "Sent to the front desk"})
+				}
+			}
+		}
+	</div>
+}
 ```
 
 ### In a sheet
@@ -257,6 +442,43 @@ defmodule MyAppWeb.TraceSheet do
 end
 ```
 
+```templ
+package main
+
+import (
+	"fmt"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+templ traceSheet() {
+	<div id="example">
+		@ui.Sheet(ui.SheetProps{ID: "example-sheet"}) {
+			@ui.SheetTrigger(ui.SheetTriggerProps{For: "example-sheet", Variant: "outline"}) {
+				Activity
+			}
+			@ui.SheetContent(ui.SheetContentProps{For: "example-sheet"}) {
+				@ui.SheetHeader(ui.PartProps{}) {
+					@ui.SheetTitle(ui.SheetPartProps{For: "example-sheet"}) {
+						Activity
+					}
+					@ui.SheetDescription(ui.SheetPartProps{For: "example-sheet"}) {
+						Today, newest last.
+					}
+				}
+				<div class="px-4">
+					@ui.Trace(ui.TraceProps{Label: "Activity"}) {
+						for n := 1; n <= 6; n++ {
+							@ui.TraceStep(ui.TraceStepProps{Title: fmt.Sprintf("Call %v answered", n)})
+						}
+					}
+				</div>
+			}
+		}
+	</div>
+}
+```
+
 ### Right to left
 
 Icons start at the right.
@@ -279,6 +501,21 @@ defmodule MyAppWeb.TraceRtl do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ traceRTL() {
+	<div id="example" dir="rtl" lang="ar" class="w-full max-w-md">
+		@ui.Trace(ui.TraceProps{Label: "خطوات الطلب"}) {
+			@ui.TraceStep(ui.TraceStepProps{Title: "تم الدفع", Status: "done"})
+			@ui.TraceStep(ui.TraceStepProps{Title: "قيد التجهيز", Status: "running"})
+		}
+	</div>
+}
 ```
 
 ## About
@@ -340,6 +577,38 @@ of your own.
 | Slot | Attributes | Description |
 | --- | --- | --- |
 | `inner_block` |  | What the step shows when it is opened. |
+
+## API Reference (Go)
+
+### `ui.Trace`
+
+`Trace(p TraceProps)`
+
+Trace renders the ordered list of steps.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `Label` | `string` | Label is the accessible name of the list. |
+| `Class` | `string` | More classes. They win over its own. |
+| `Attrs` | `templ.Attributes` | More attributes of the element, such as `hx-get`. |
+
+### `ui.TraceStep`
+
+`TraceStep(p TraceStepProps)`
+
+TraceStep is one step in a Trace. With Content, it is a native collapsible.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `ID` | `string` | Required when the step has content. |
+| `Title` | `string` | What the step does or did. |
+| `Status` | `string` | pending, running, done (the default), error or skipped. |
+| `Icon` | `string` | Icon overrides the status icon except while running. |
+| `Duration` | `string` | Duration is already formatted in the reader's language, such as "1.2 s". |
+| `Open` | `bool` | Open is whether the content starts open. |
+| `Content` | `templ.Component` |  |
+| `Class` | `string` | More classes. They win over its own. |
+| `Attrs` | `templ.Attributes` | More attributes of the element, such as `hx-get`. |
 
 ## Keyboard
 

@@ -1,0 +1,30 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ tabsVertical() {
+	<div id="example" class="w-full max-w-lg">
+		@ui.Tabs(ui.TabsProps{ID: "tabs-vertical", Value: "general", Orientation: "vertical", Activation: "manual"}) {
+			@ui.TabsList(ui.TabsListProps{For: "tabs-vertical", Label: "Preferences"}) {
+				@ui.TabsTrigger(ui.TabsTriggerProps{For: "tabs-vertical", Value: "general"}) {
+					General
+				}
+				@ui.TabsTrigger(ui.TabsTriggerProps{For: "tabs-vertical", Value: "security"}) {
+					Security
+				}
+				@ui.TabsTrigger(ui.TabsTriggerProps{For: "tabs-vertical", Value: "integrations", Disabled: true}) {
+					Integrations
+				}
+			}
+			@ui.TabsContent(ui.TabsContentProps{For: "tabs-vertical", Value: "general", Class: "text-sm", Selected: true}) {
+				Choose your language, time zone and the page you start on.
+			}
+			@ui.TabsContent(ui.TabsContentProps{For: "tabs-vertical", Value: "security", Class: "text-sm"}) {
+				Manage passkeys, signed-in sessions and recovery codes.
+			}
+			@ui.TabsContent(ui.TabsContentProps{For: "tabs-vertical", Value: "integrations", Class: "text-sm"}) {
+				Connect your calendar and chat apps.
+			}
+		}
+	</div>
+}

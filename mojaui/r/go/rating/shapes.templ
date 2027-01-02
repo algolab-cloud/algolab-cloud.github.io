@@ -1,0 +1,15 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ ratingShapes() {
+	<div id="example" class="grid gap-1">
+		<span class="text-sm font-medium">How much did you like it?</span>
+		@ui.Rating(ui.RatingProps{
+			Control:   ui.Control{ID: "example-heart", Name: "heart", Value: "3"},
+			Icon:      "heart",
+			Clearable: true,
+			Label:     "How much did you like it?",
+		})
+	</div>
+}

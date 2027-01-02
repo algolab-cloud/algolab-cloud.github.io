@@ -1,0 +1,14 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ aspectRatioPortrait() {
+	<div id="example" class="w-full max-w-48 p-6">
+		@ui.AspectRatio(ui.AspectRatioProps{Ratio: "9/16", Class: "overflow-hidden rounded-lg bg-muted"}) {
+			<div class="flex size-full items-center justify-center text-muted-foreground">
+				@ui.Icon(ui.IconProps{Name: "image", Class: "size-8"})
+				<span class="sr-only">Portrait placeholder</span>
+			</div>
+		}
+	</div>
+}

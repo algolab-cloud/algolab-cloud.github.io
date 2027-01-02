@@ -48,6 +48,18 @@
     window.addEventListener("storage", (e) => {
       if (e.key === KEY && (e.newValue === "dark" || e.newValue === "light")) apply(e.newValue);
     });
+    // The code that the pages show: LiveView or Go.
+    const CODE = "moja-docs:code";
+    const choose = (code) => {
+      root.dataset.code = code === "go" ? "go" : "liveview";
+      window.dispatchEvent(new Event("moja-docs:code"));
+    };
+    try { choose(localStorage.getItem(CODE)); } catch (_) { choose(null); }
+    window.addEventListener("moja-docs:choose-code", (e) => {
+      choose(e.detail.code);
+      try { localStorage.setItem(CODE, root.dataset.code); } catch (_) {}
+    });
+    window.addEventListener("storage", (e) => { if (e.key === CODE) choose(e.newValue); });
     // The key of a shortcut is named as the machine names it.
     if (/Mac|iPhone|iPad/.test(navigator.platform)) root.setAttribute("data-mac", "");
     // The left navigation: back to where the reader left it, with the
@@ -67,9 +79,9 @@
   })();
 </script>
     <link rel="preload" as="font" type="font/woff2" href="/mojaui/fonts/inter-latin.woff2" crossorigin>
-    <link phx-track-static rel="stylesheet" href="/mojaui/assets/css/app-4e875b8286.css">
+    <link phx-track-static rel="stylesheet" href="/mojaui/assets/css/app-b9b3c684bc.css">
     
-    <script defer src="/mojaui/assets/js/static-1a147fdff1.js" data-echarts="/mojaui/assets/js/echarts-c7f1db78b2.js" data-rich-text="/mojaui/assets/js/rich_text-aec39e8490.js" data-emoji="/mojaui/assets/js/emoji-1ae38724a1.js"></script><script defer src="/mojaui/assets/js/site-ef30550353.js"></script><script defer src="/mojaui/assets/js/page-556-c367c98291.js"></script><script defer src="/mojaui/assets/js/page-75-2ff65225ca.js"></script>
+    <script defer src="/mojaui/assets/js/static-7264d75189.js" data-echarts="/mojaui/assets/js/echarts-c7f1db78b2.js" data-rich-text="/mojaui/assets/js/rich_text-aec39e8490.js" data-emoji="/mojaui/assets/js/emoji-1ae38724a1.js"></script><script defer src="/mojaui/assets/js/site-f3dded0fe6.js"></script><script defer src="/mojaui/assets/js/page-556-5efc537f92.js"></script><script defer src="/mojaui/assets/js/page-75-3089006cdf.js"></script>
   <script>
   try {
     const theme = JSON.parse(localStorage.getItem("moja-docs:site-theme"));
@@ -523,6 +535,8 @@
     <h2 class="mb-1.5 px-2 text-xs font-medium text-muted-foreground">Guides</h2>
     <ul class="space-y-0.5">
       <li>
+        <a phx-r href="/mojaui/docs/go/" data-phx-link-state="push">Go and htmx</a>
+      </li><li>
         <a phx-r href="/mojaui/docs/dark-mode/" data-phx-link-state="push">Dark mode</a>
       </li><li>
         <a phx-r href="/mojaui/docs/rtl/" data-phx-link-state="push">Right to left</a>
@@ -1101,6 +1115,8 @@
     <h2 class="mb-1.5 px-2 text-xs font-medium text-muted-foreground">Guides</h2>
     <ul class="space-y-0.5">
       <li>
+        <a phx-r href="/mojaui/docs/go/" data-phx-link-state="push">Go and htmx</a>
+      </li><li>
         <a phx-r href="/mojaui/docs/dark-mode/" data-phx-link-state="push">Dark mode</a>
       </li><li>
         <a phx-r href="/mojaui/docs/rtl/" data-phx-link-state="push">Right to left</a>
@@ -1250,11 +1266,19 @@
     <div class="mt-8">
     <div phx-r class="space-y-12">
       <section id="preview" aria-label="Preview">
+        <div phx-r id="edition-switch" role="group" aria-label="Code for" phx-hook="MojaUIDocsWeb.DocComponents.CodeSwitch" data-code-switch class="flex h-9 w-fit items-center gap-0.5 rounded-lg bg-muted p-[3px] text-muted-foreground mb-4">
+  <button type="button" data-choice="liveview" aria-pressed="true" phx-click="[[&quot;dispatch&quot;,{&quot;detail&quot;:{&quot;code&quot;:&quot;liveview&quot;},&quot;event&quot;:&quot;moja-docs:choose-code&quot;}]]" class="inline-flex h-full items-center rounded-md px-3 text-sm font-medium hover:text-foreground">
+    LiveView
+  </button><button type="button" data-choice="go" aria-pressed="false" phx-click="[[&quot;dispatch&quot;,{&quot;detail&quot;:{&quot;code&quot;:&quot;go&quot;},&quot;event&quot;:&quot;moja-docs:choose-code&quot;}]]" class="inline-flex h-full items-center rounded-md px-3 text-sm font-medium hover:text-foreground">
+    Go
+  </button>
+</div>
+
         <div id="example-demo">
           <div phx-r class="rounded-xl border " data-example-frame>
   
   <div id="preview-demo" phx-hook="MojaUIDocsWeb.ExampleFrame.Reach" class="flex min-h-72 items-center justify-center-safe max-sm:overflow-x-auto overflow-hidden rounded-t-xl">
-    <div data-moja-part="2" phx-r id="example-live-demo" class="flex h-128 w-full flex-col">
+    <div data-moja-part="0" phx-r id="example-live-demo" class="flex h-128 w-full flex-col">
   <div phx-r id="example-live-demo-scroller" phx-hook="MojaUI.Components.MessageScroller.MessageScroller" data-slot="message-scroller" data-auto-scroll="true" data-threshold="40" data-anchor-turns="true" class="group/message-scroller relative flex size-full flex-col overflow-hidden min-h-0 flex-1">
   
     <div phx-r data-slot="message-scroller-viewport" data-pending-scroll tabindex="0" class="size-full min-h-0 min-w-0 scrollbar-thin scrollbar-gutter-stable overflow-y-auto overscroll-contain contain-content data-autoscrolling:scrollbar-none [overflow-anchor:none] data-pending-scroll:invisible" aria-label="Conversation">
@@ -1352,8 +1376,8 @@
   </div>
 </div>
   </div>
-  <div class="border-t">
-    <div data-moja-part="0" phx-r id="code-demo" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
+  <div class="border-t" data-edition="liveview">
+    <div data-moja-part="2" phx-r id="code-demo" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
   
   <div id="code-demo-body" aria-hidden="true" inert class="h-28 overflow-hidden">
     
@@ -1396,15 +1420,59 @@
   </div>
 </div>
   </div>
+  <div class="border-t" data-edition="go">
+    <div data-moja-part="3" phx-r id="go-demo" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
+  
+  <div id="go-demo-body" aria-hidden="true" inert class="h-28 overflow-hidden">
+    
+    <figure phx-r id="go-demo-start" phx-hook="MojaUI.Components.CodeBlock.CodeBlock" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;data-copied&quot;,&quot;data-expanded&quot;,&quot;data-more-end&quot;]}]]" data-slot="code-block" data-copied-text="Code copied" data-failed-text="Could not copy" class="group/code-block relative m-0 min-w-0 overflow-hidden text-foreground max-sm:[&amp;&gt;[data-slot=code-block-pre]]:me-12 max-sm:[&amp;&gt;[data-slot=code-block-pre]]:pe-2 rounded-none bg-transparent [&amp;_[data-code-block-copy]]:hidden [&amp;_pre]:overflow-hidden">
+  
+  <button phx-r type="button" aria-label="Copy code" class="inline-flex shrink-0 items-center justify-center gap-2 text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-6 rounded-sm [&amp;_svg:not([class*=&#39;size-&#39;])]:size-3 absolute end-2 z-10 bg-muted top-3" data-slot="button" data-variant="ghost" data-size="icon-xs" data-code="package main
+
+// Example and Event are in the guide &quot;Go and htmx&quot;, with what calls them." data-code-block-copy>
+  
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 group-data-[copied=true]/code-block:hidden" aria-hidden="true">
+  
+  <rect phx-r width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
+  <path phx-r d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
+
+</svg>
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 hidden group-data-[copied=true]/code-block:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+
+</button>
+  <pre id="go-demo-start-code" dir="ltr" data-slot="code-block-pre" tabindex="0" style="" class="m-0 overflow-x-auto bg-transparent font-mono outline-none focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring py-4 text-sm leading-6 group-data-more-end/code-block:mask-r-from-[calc(100%-2.5rem)]"><code data-slot="code-block-code" data-line-numbers="true" data-language="templ" style="--gutter: 2ch; counter-reset: line 0" class="block min-w-full w-max"><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]"><span class="hl-k">package</span><span class=""> main</span>
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]">
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]"><span class="hl-c">// Example and Event are in the guide &quot;Go and htmx&quot;, with what calls them.</span>
+</span></code></pre>
+  
+  <span data-slot="code-block-status" role="status" aria-live="polite" class="sr-only" phx-update="ignore" id="go-demo-start-status"></span>
+</figure>
+
+  </div>
+  <div id="go-demo-foot" class="flex justify-center absolute inset-0 items-center bg-linear-to-t from-background/90 to-transparent">
+    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="go-demo-toggle" aria-label="View code: A conversation" phx-click="toggle" phx-target="3" aria-expanded="false">
+  
+      View code
+    
+</button>
+  </div>
+</div>
+  </div>
 </div>
 
         </div>
       </section>
 
-      <section phx-r id="install" class="scroll-m-20">
-  <h2 class="scroll-m-20 font-semibold tracking-tight text-xl">
+      <section id="install" class="scroll-m-20">
+        <h2 class="scroll-m-20 font-semibold tracking-tight text-xl">
   <a phx-r href="#install" class="underline-offset-4 hover:underline">Installation</a>
 </h2>
+        <div data-edition="liveview">
+          <div phx-r>
   
   <div phx-r class="mt-4">
   <figure phx-r id="install-command" phx-hook="MojaUI.Components.CodeBlock.CodeBlock" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;data-copied&quot;,&quot;data-expanded&quot;,&quot;data-more-end&quot;]}]]" data-slot="code-block" data-copied-text="Code copied" data-failed-text="Could not copy" class="group/code-block relative m-0 min-w-0 overflow-hidden rounded-lg bg-muted/60 text-foreground max-sm:[&amp;&gt;[data-slot=code-block-pre]]:me-12 max-sm:[&amp;&gt;[data-slot=code-block-pre]]:pe-2">
@@ -1435,17 +1503,74 @@
     A pattern, not a component: copy the code below. It is made of
     <span><a phx-r href="/mojaui/components/message_scroller/" data-phx-link-state="push" class="font-medium underline underline-offset-4">Message Scroller</a></span><span>, <a phx-r href="/mojaui/components/message/" data-phx-link-state="push" class="font-medium underline underline-offset-4">Message</a></span><span>, <a phx-r href="/mojaui/components/bubble/" data-phx-link-state="push" class="font-medium underline underline-offset-4">Bubble</a></span><span>, <a phx-r href="/mojaui/components/prompt_input/" data-phx-link-state="push" class="font-medium underline underline-offset-4">Prompt Input</a></span>.
   </p>
-</section>
+</div>
+        </div>
+        <div id="install-go" data-edition="go" class="mt-4 grid grid-cols-1 gap-4">
+          <figure phx-r id="install-go-command" phx-hook="MojaUI.Components.CodeBlock.CodeBlock" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;data-copied&quot;,&quot;data-expanded&quot;,&quot;data-more-end&quot;]}]]" data-slot="code-block" data-copied-text="Code copied" data-failed-text="Could not copy" class="group/code-block relative m-0 min-w-0 overflow-hidden rounded-lg bg-muted/60 text-foreground max-sm:[&amp;&gt;[data-slot=code-block-pre]]:me-12 max-sm:[&amp;&gt;[data-slot=code-block-pre]]:pe-2">
+  
+  <button phx-r type="button" aria-label="Copy code" class="inline-flex shrink-0 items-center justify-center gap-2 text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-6 rounded-sm [&amp;_svg:not([class*=&#39;size-&#39;])]:size-3 absolute end-2 z-10 bg-muted top-3" data-slot="button" data-variant="ghost" data-size="icon-xs" data-code="go get github.com/algolab-cloud/mojaui/go@main" data-code-block-copy>
+  
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 group-data-[copied=true]/code-block:hidden" aria-hidden="true">
+  
+  <rect phx-r width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
+  <path phx-r d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
 
-      <section id="usage-text">
-        <div phx-r class="wrap-break-word ">
+</svg>
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 hidden group-data-[copied=true]/code-block:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+
+</button>
+  <pre id="install-go-command-code" dir="ltr" data-slot="code-block-pre" tabindex="0" style="" class="m-0 overflow-x-auto bg-transparent font-mono outline-none focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring py-4 text-sm leading-6 group-data-more-end/code-block:mask-r-from-[calc(100%-2.5rem)]"><code data-slot="code-block-code" data-language="bash" style="--gutter: 2ch; counter-reset: line 0" class="block min-w-full w-max"><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-4 pe-12"><span class="hl-f">go</span><span class=""> get github.com/algolab-cloud/mojaui/go@main</span>
+</span></code></pre>
+  
+  <span data-slot="code-block-status" role="status" aria-live="polite" class="sr-only" phx-update="ignore" id="install-go-command-status"></span>
+</figure>
+
+          <p class="leading-7">
+            Once for all components. What else an app needs, and how it answers events, is in the guide:
+            <a phx-r href="/mojaui/docs/go/" data-phx-link-state="push" class="font-medium underline underline-offset-4">
+              Go and htmx
+            </a>
+          </p>
+          <figure phx-r id="install-go-import" phx-hook="MojaUI.Components.CodeBlock.CodeBlock" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;data-copied&quot;,&quot;data-expanded&quot;,&quot;data-more-end&quot;]}]]" data-slot="code-block" data-copied-text="Code copied" data-failed-text="Could not copy" class="group/code-block relative m-0 min-w-0 overflow-hidden rounded-lg bg-muted/60 text-foreground max-sm:[&amp;&gt;[data-slot=code-block-pre]]:me-12 max-sm:[&amp;&gt;[data-slot=code-block-pre]]:pe-2">
+  
+  <button phx-r type="button" aria-label="Copy code" class="inline-flex shrink-0 items-center justify-center gap-2 text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-6 rounded-sm [&amp;_svg:not([class*=&#39;size-&#39;])]:size-3 absolute end-2 z-10 bg-muted top-3" data-slot="button" data-variant="ghost" data-size="icon-xs" data-code="import &quot;github.com/algolab-cloud/mojaui/go/ui&quot;" data-code-block-copy>
+  
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 group-data-[copied=true]/code-block:hidden" aria-hidden="true">
+  
+  <rect phx-r width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
+  <path phx-r d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
+
+</svg>
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 hidden group-data-[copied=true]/code-block:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+
+</button>
+  <pre id="install-go-import-code" dir="ltr" data-slot="code-block-pre" tabindex="0" style="" class="m-0 overflow-x-auto bg-transparent font-mono outline-none focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring py-4 text-sm leading-6 group-data-more-end/code-block:mask-r-from-[calc(100%-2.5rem)]"><code data-slot="code-block-code" data-language="go" style="--gutter: 2ch; counter-reset: line 0" class="block min-w-full w-max"><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-4 pe-12"><span class="hl-k">import</span><span class=""> </span><span class="hl-s">&quot;github.com/algolab-cloud/mojaui/go/ui&quot;</span>
+</span></code></pre>
+  
+  <span data-slot="code-block-status" role="status" aria-live="polite" class="sr-only" phx-update="ignore" id="install-go-import-status"></span>
+</figure>
+
+        </div>
+      </section>
+
+      <section id="usage-text" class="space-y-10">
+        <div data-edition="liveview">
+          <div phx-r class="wrap-break-word ">
   
     
         <h2 id="usage" class="scroll-m-20 text-xl font-semibold tracking-tight mt-10 first:mt-0"><a href="#usage" class="underline-offset-4 hover:underline">Usage</a></h2>
     
   
     
-        <figure phx-r id="usage-code-1" phx-hook="MojaUI.Components.CodeBlock.CodeBlock" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;data-copied&quot;,&quot;data-expanded&quot;,&quot;data-more-end&quot;]}]]" data-slot="code-block" data-copied-text="Code copied" data-failed-text="Could not copy" class="group/code-block relative m-0 min-w-0 overflow-hidden rounded-lg bg-muted/60 text-foreground max-sm:[&amp;&gt;[data-slot=code-block-pre]]:me-12 max-sm:[&amp;&gt;[data-slot=code-block-pre]]:pe-2 mt-5">
+        <figure phx-r id="usage-part-0-code-1" phx-hook="MojaUI.Components.CodeBlock.CodeBlock" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;data-copied&quot;,&quot;data-expanded&quot;,&quot;data-more-end&quot;]}]]" data-slot="code-block" data-copied-text="Code copied" data-failed-text="Could not copy" class="group/code-block relative m-0 min-w-0 overflow-hidden rounded-lg bg-muted/60 text-foreground max-sm:[&amp;&gt;[data-slot=code-block-pre]]:me-12 max-sm:[&amp;&gt;[data-slot=code-block-pre]]:pe-2 mt-5">
   
   <button phx-r type="button" aria-label="Copy code" class="inline-flex shrink-0 items-center justify-center gap-2 text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-6 rounded-sm [&amp;_svg:not([class*=&#39;size-&#39;])]:size-3 absolute end-2 z-10 bg-muted top-3" data-slot="button" data-variant="ghost" data-size="icon-xs" data-code="&lt;.message_scroller id=&quot;chat&quot; class=&quot;h-96&quot;&gt;
   &lt;.message_scroller_viewport aria-label=&quot;Conversation&quot;&gt;
@@ -1481,7 +1606,7 @@
 </svg>
 
 </button>
-  <pre id="usage-code-1-code" dir="ltr" data-slot="code-block-pre" tabindex="0" style="" class="m-0 overflow-x-auto bg-transparent font-mono outline-none focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring py-4 text-sm leading-6 group-data-more-end/code-block:mask-r-from-[calc(100%-2.5rem)]"><code data-slot="code-block-code" data-language="heex" style="--gutter: 2ch; counter-reset: line 0" class="block min-w-full w-max"><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-4 pe-12"><span class="hl-t">&lt;.message_scroller</span><span class=""> </span><span class="hl-f">id</span><span class="">=</span><span class="hl-s">&quot;chat&quot;</span><span class=""> </span><span class="hl-f">class</span><span class="">=</span><span class="hl-s">&quot;h-96&quot;</span><span class="hl-t">&gt;</span>
+  <pre id="usage-part-0-code-1-code" dir="ltr" data-slot="code-block-pre" tabindex="0" style="" class="m-0 overflow-x-auto bg-transparent font-mono outline-none focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring py-4 text-sm leading-6 group-data-more-end/code-block:mask-r-from-[calc(100%-2.5rem)]"><code data-slot="code-block-code" data-language="heex" style="--gutter: 2ch; counter-reset: line 0" class="block min-w-full w-max"><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-4 pe-12"><span class="hl-t">&lt;.message_scroller</span><span class=""> </span><span class="hl-f">id</span><span class="">=</span><span class="hl-s">&quot;chat&quot;</span><span class=""> </span><span class="hl-f">class</span><span class="">=</span><span class="hl-s">&quot;h-96&quot;</span><span class="hl-t">&gt;</span>
 </span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-4 pe-12"><span class="">  </span><span class="hl-t">&lt;.message_scroller_viewport</span><span class=""> </span><span class="hl-f">aria-label</span><span class="">=</span><span class="hl-s">&quot;Conversation&quot;</span><span class="hl-t">&gt;</span>
 </span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-4 pe-12"><span class="">    </span><span class="hl-t">&lt;.message_scroller_content</span><span class=""> </span><span class="hl-f">announce</span><span class="">={</span><span class="hl-k">false</span><span class="">}</span><span class="hl-t">&gt;</span>
 </span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-4 pe-12"><span class="">      </span><span class="hl-t">&lt;.message_scroller_item</span><span class=""> </span><span class="hl-f">:for</span><span class="">={turn &lt;- </span><span class="hl-n">@turns</span><span class="">} </span><span class="hl-f">:key</span><span class="">={turn.id} </span><span class="hl-f">id</span><span class="">={</span><span class="hl-s">&quot;turn-#{turn.id}&quot;</span><span class="">}</span><span class="hl-t">&gt;</span>
@@ -1503,7 +1628,7 @@
 </span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-4 pe-12"><span class="hl-t">&lt;.prompt_input</span><span class=""> </span><span class="hl-f">id</span><span class="">=</span><span class="hl-s">&quot;ask&quot;</span><span class=""> </span><span class="hl-f">on_submit</span><span class="">=</span><span class="hl-s">&quot;ask&quot;</span><span class=""> </span><span class="hl-f">on_stop</span><span class="">=</span><span class="hl-s">&quot;stop&quot;</span><span class=""> </span><span class="hl-f">busy</span><span class="">={</span><span class="hl-n">@busy</span><span class="">} </span><span class="hl-t">/&gt;</span>
 </span></code></pre>
   
-  <span data-slot="code-block-status" role="status" aria-live="polite" class="sr-only" phx-update="ignore" id="usage-code-1-status"></span>
+  <span data-slot="code-block-status" role="status" aria-live="polite" class="sr-only" phx-update="ignore" id="usage-part-0-code-1-status"></span>
 </figure>
 
       
@@ -1521,7 +1646,7 @@
     
   
     
-        <figure phx-r id="usage-code-5" phx-hook="MojaUI.Components.CodeBlock.CodeBlock" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;data-copied&quot;,&quot;data-expanded&quot;,&quot;data-more-end&quot;]}]]" data-slot="code-block" data-copied-text="Code copied" data-failed-text="Could not copy" class="group/code-block relative m-0 min-w-0 overflow-hidden rounded-lg bg-muted/60 text-foreground max-sm:[&amp;&gt;[data-slot=code-block-pre]]:me-12 max-sm:[&amp;&gt;[data-slot=code-block-pre]]:pe-2 mt-5">
+        <figure phx-r id="usage-part-0-code-5" phx-hook="MojaUI.Components.CodeBlock.CodeBlock" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;data-copied&quot;,&quot;data-expanded&quot;,&quot;data-more-end&quot;]}]]" data-slot="code-block" data-copied-text="Code copied" data-failed-text="Could not copy" class="group/code-block relative m-0 min-w-0 overflow-hidden rounded-lg bg-muted/60 text-foreground max-sm:[&amp;&gt;[data-slot=code-block-pre]]:me-12 max-sm:[&amp;&gt;[data-slot=code-block-pre]]:pe-2 mt-5">
   
   <button phx-r type="button" aria-label="Copy code" class="inline-flex shrink-0 items-center justify-center gap-2 text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-6 rounded-sm [&amp;_svg:not([class*=&#39;size-&#39;])]:size-3 absolute end-2 z-10 bg-muted top-3" data-slot="button" data-variant="ghost" data-size="icon-xs" data-code="message_scroller
 ├── message_scroller_viewport
@@ -1545,7 +1670,7 @@ prompt_input" data-code-block-copy>
 </svg>
 
 </button>
-  <pre id="usage-code-5-code" dir="ltr" data-slot="code-block-pre" tabindex="0" style="" class="m-0 overflow-x-auto bg-transparent font-mono outline-none focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring py-4 text-sm leading-6 group-data-more-end/code-block:mask-r-from-[calc(100%-2.5rem)]"><code data-slot="code-block-code" data-language="text" style="--gutter: 2ch; counter-reset: line 0" class="block min-w-full w-max"><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-4 pe-12"><span class="">message_scroller</span>
+  <pre id="usage-part-0-code-5-code" dir="ltr" data-slot="code-block-pre" tabindex="0" style="" class="m-0 overflow-x-auto bg-transparent font-mono outline-none focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring py-4 text-sm leading-6 group-data-more-end/code-block:mask-r-from-[calc(100%-2.5rem)]"><code data-slot="code-block-code" data-language="text" style="--gutter: 2ch; counter-reset: line 0" class="block min-w-full w-max"><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-4 pe-12"><span class="">message_scroller</span>
 </span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-4 pe-12"><span class="">├── message_scroller_viewport</span>
 </span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-4 pe-12"><span class="">│   └── message_scroller_content</span>
 </span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-4 pe-12"><span class="">│       └── message_scroller_item (one for each turn)</span>
@@ -1555,10 +1680,14 @@ prompt_input" data-code-block-copy>
 </span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-4 pe-12"><span class="">prompt_input</span>
 </span></code></pre>
   
-  <span data-slot="code-block-status" role="status" aria-live="polite" class="sr-only" phx-update="ignore" id="usage-code-5-status"></span>
+  <span data-slot="code-block-status" role="status" aria-live="polite" class="sr-only" phx-update="ignore" id="usage-part-0-code-5-status"></span>
 </figure>
 
       
+  
+</div>
+        </div><div>
+          <div phx-r class="wrap-break-word ">
   
     
         <h2 id="accessibility" class="scroll-m-20 text-xl font-semibold tracking-tight mt-10 first:mt-0"><a href="#accessibility" class="underline-offset-4 hover:underline">Accessibility</a></h2>
@@ -1569,6 +1698,7 @@ prompt_input" data-code-block-copy>
     
   
 </div>
+        </div>
       </section>
 
       <section id="examples" class="scroll-m-20 space-y-10">
@@ -1583,7 +1713,7 @@ prompt_input" data-code-block-copy>
           <div phx-r class="rounded-xl border mt-4" data-example-frame>
   
   <div id="preview-start" phx-hook="MojaUIDocsWeb.ExampleFrame.Reach" class="flex min-h-72 items-center justify-center-safe max-sm:overflow-x-auto p-4 sm:p-10">
-    <div data-moja-part="3" phx-r id="example-live-start" class="flex w-full max-w-lg flex-col gap-4">
+    <div data-moja-part="1" phx-r id="example-live-start" class="flex w-full max-w-lg flex-col gap-4">
   <div phx-r data-slot="empty" class="flex min-w-0 flex-1 flex-col items-center justify-center gap-6 rounded-lg border-dashed text-center text-balance p-6 md:p-6">
   
     <div phx-r data-slot="empty-header" class="flex max-w-sm flex-col items-center gap-2 text-center">
@@ -1616,26 +1746,26 @@ prompt_input" data-code-block-copy>
 </div>
   <ul class="flex flex-wrap justify-center gap-2">
     <li class="max-w-full">
-      <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 h-auto min-h-8 whitespace-normal" data-slot="button" data-variant="outline" data-size="sm" phx-click="suggest" phx-target="3" phx-value-text="Write a reminder for unpaid invoices">
+      <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 h-auto min-h-8 whitespace-normal" data-slot="button" data-variant="outline" data-size="sm" phx-click="suggest" phx-target="4" phx-value-text="Write a reminder for unpaid invoices">
   
         Write a reminder for unpaid invoices
       
 </button>
     </li><li class="max-w-full">
-      <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 h-auto min-h-8 whitespace-normal" data-slot="button" data-variant="outline" data-size="sm" phx-click="suggest" phx-target="3" phx-value-text="Sum up this week&#39;s sales">
+      <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 h-auto min-h-8 whitespace-normal" data-slot="button" data-variant="outline" data-size="sm" phx-click="suggest" phx-target="4" phx-value-text="Sum up this week&#39;s sales">
   
         Sum up this week&#39;s sales
       
 </button>
     </li><li class="max-w-full">
-      <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 h-auto min-h-8 whitespace-normal" data-slot="button" data-variant="outline" data-size="sm" phx-click="suggest" phx-target="3" phx-value-text="Plan the Saturday shift">
+      <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 h-auto min-h-8 whitespace-normal" data-slot="button" data-variant="outline" data-size="sm" phx-click="suggest" phx-target="4" phx-value-text="Plan the Saturday shift">
   
         Plan the Saturday shift
       
 </button>
     </li>
   </ul>
-  <form phx-r id="example-live-start-ask" phx-hook="MojaUI.Components.PromptInput.PromptInput" phx-submit="ask" phx-target="3" data-slot="prompt-input" class="group/prompt-input w-full min-w-0">
+  <form phx-r id="example-live-start-ask" phx-hook="MojaUI.Components.PromptInput.PromptInput" phx-submit="ask" phx-target="4" data-slot="prompt-input" class="group/prompt-input w-full min-w-0">
   <div phx-r role="group" data-slot="input-group" class="group/input-group relative flex w-full items-center rounded-md border border-input shadow-xs transition-[color,box-shadow] outline-none dark:bg-input/30 h-9 min-w-0 has-[&gt;textarea]:h-auto has-[&gt;[data-align=inline-start]]:[&amp;&gt;input]:ps-2 has-[&gt;[data-align=inline-end]]:[&amp;&gt;input]:pe-2 has-[&gt;[data-align=block-start]]:h-auto has-[&gt;[data-align=block-start]]:flex-col has-[&gt;[data-align=block-start]]:[&amp;&gt;input]:pb-3 has-[&gt;[data-align=block-end]]:h-auto has-[&gt;[data-align=block-end]]:flex-col has-[&gt;[data-align=block-end]]:[&amp;&gt;input]:pt-3 has-[&gt;input:focus-visible,&gt;textarea:focus-visible]:ring-[1.5px] has-[&gt;input:focus-visible,&gt;textarea:focus-visible]:ring-inset has-[&gt;input:focus-visible,&gt;textarea:focus-visible]:ring-ring has-[[data-slot][aria-invalid=true]]:border-destructive has-[[data-slot][aria-invalid=true]]:ring-destructive/20 has-[[data-slot][aria-invalid=true]:focus-visible]:ring-destructive dark:has-[[data-slot][aria-invalid=true]]:ring-destructive/40">
   
     
@@ -1668,8 +1798,8 @@ prompt_input" data-code-block-copy>
   </p>
 </div>
   </div>
-  <div class="border-t">
-    <div data-moja-part="1" phx-r id="code-start" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
+  <div class="border-t" data-edition="liveview">
+    <div data-moja-part="4" phx-r id="code-start" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
   
   <div id="code-start-body" aria-hidden="true" inert class="h-28 overflow-hidden">
     
@@ -1704,7 +1834,49 @@ prompt_input" data-code-block-copy>
 
   </div>
   <div id="code-start-foot" class="flex justify-center absolute inset-0 items-center bg-linear-to-t from-background/90 to-transparent">
-    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="code-start-toggle" aria-label="View code: Before the first question" phx-click="toggle" phx-target="4" aria-expanded="false">
+    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="code-start-toggle" aria-label="View code: Before the first question" phx-click="toggle" phx-target="5" aria-expanded="false">
+  
+      View code
+    
+</button>
+  </div>
+</div>
+  </div>
+  <div class="border-t" data-edition="go">
+    <div data-moja-part="5" phx-r id="go-start" data-source-fold class="relative overflow-hidden rounded-b-xl bg-muted/60">
+  
+  <div id="go-start-body" aria-hidden="true" inert class="h-28 overflow-hidden">
+    
+    <figure phx-r id="go-start-start" phx-hook="MojaUI.Components.CodeBlock.CodeBlock" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;data-copied&quot;,&quot;data-expanded&quot;,&quot;data-more-end&quot;]}]]" data-slot="code-block" data-copied-text="Code copied" data-failed-text="Could not copy" class="group/code-block relative m-0 min-w-0 overflow-hidden text-foreground max-sm:[&amp;&gt;[data-slot=code-block-pre]]:me-12 max-sm:[&amp;&gt;[data-slot=code-block-pre]]:pe-2 rounded-none bg-transparent [&amp;_[data-code-block-copy]]:hidden [&amp;_pre]:overflow-hidden">
+  
+  <button phx-r type="button" aria-label="Copy code" class="inline-flex shrink-0 items-center justify-center gap-2 text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-6 rounded-sm [&amp;_svg:not([class*=&#39;size-&#39;])]:size-3 absolute end-2 z-10 bg-muted top-3" data-slot="button" data-variant="ghost" data-size="icon-xs" data-code="package main
+
+// Example and Event are in the guide &quot;Go and htmx&quot;, with what calls them." data-code-block-copy>
+  
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 group-data-[copied=true]/code-block:hidden" aria-hidden="true">
+  
+  <rect phx-r width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
+  <path phx-r d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
+
+</svg>
+  <svg phx-r xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 hidden group-data-[copied=true]/code-block:block" aria-hidden="true">
+  
+  <path phx-r d="M20 6 9 17l-5-5"></path>
+
+</svg>
+
+</button>
+  <pre id="go-start-start-code" dir="ltr" data-slot="code-block-pre" tabindex="0" style="" class="m-0 overflow-x-auto bg-transparent font-mono outline-none focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring py-4 text-sm leading-6 group-data-more-end/code-block:mask-r-from-[calc(100%-2.5rem)]"><code data-slot="code-block-code" data-line-numbers="true" data-language="templ" style="--gutter: 2ch; counter-reset: line 0" class="block min-w-full w-max"><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]"><span class="hl-k">package</span><span class=""> main</span>
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]">
+</span><span data-slot="code-block-line" class="relative block min-h-lh [counter-increment:line] data-[variant=highlighted]:bg-foreground/7 data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15 ps-[calc(var(--gutter)+1.75rem)] before:start-4 pe-12 before:absolute before:w-(--gutter) before:text-end before:text-muted-foreground before:select-none before:content-[counter(line)]"><span class="hl-c">// Example and Event are in the guide &quot;Go and htmx&quot;, with what calls them.</span>
+</span></code></pre>
+  
+  <span data-slot="code-block-status" role="status" aria-live="polite" class="sr-only" phx-update="ignore" id="go-start-start-status"></span>
+</figure>
+
+  </div>
+  <div id="go-start-foot" class="flex justify-center absolute inset-0 items-center bg-linear-to-t from-background/90 to-transparent">
+    <button phx-r type="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 dark:bg-background dark:hover:bg-accent" data-slot="button" data-variant="outline" data-size="sm" id="go-start-toggle" aria-label="View code: Before the first question" phx-click="toggle" phx-target="6" aria-expanded="false">
   
       View code
     
@@ -1761,9 +1933,9 @@ prompt_input" data-code-block-copy>
   <ul id="toc-list" phx-update="ignore" class="[&amp;_a]:block [&amp;_a]:py-1 [&amp;_a]:text-[0.8125rem] [&amp;_a]:leading-5 [&amp;_a]:text-muted-foreground [&amp;_a]:transition-colors [&amp;_a:hover]:text-foreground [&amp;_a[aria-current]]:font-medium [&amp;_a[aria-current]]:text-foreground [&amp;_a[data-level=&#39;3&#39;]]:ps-4">
     <li>
       <a href="#install" data-level="2">Installation</a>
-    </li><li>
+    </li><li data-edition="liveview">
       <a href="#usage" data-level="2">Usage</a>
-    </li><li>
+    </li><li data-edition="liveview">
       <a href="#composition" data-level="2">Composition</a>
     </li><li>
       <a href="#accessibility" data-level="2">Accessibility</a>
@@ -1957,5 +2129,5 @@ prompt_input" data-code-block-copy>
 </div>
 </div>
     
-  <script type="application/json" id="moja-static">{"code":true,"vsn":"1.2.18","search":["phx-page-1",["a","Elixir.MojaUIDocsWeb.SearchLive"]],"base":"/mojaui","backends":["Elixir.MojaUIDocs.Gettext","Elixir.MojaUI.Host.Gettext"],"files":{"search-en.json":"assets/search-en-10feb27749.json","search-sw.json":"assets/search-sw-f9261ad6fa.json"},"page":{"id":"phx-page-0","session":["m","locale","en"],"title":"Chat","parts":[["m",["a","assigns"],["m",["a","code"],"defmodule MyAppWeb.ChatDemo do\n  use MyAppWeb, :live_component\n\n  import MyAppWeb.Components.UI.Bubble\n  import MyAppWeb.Components.UI.Message\n  import MyAppWeb.Components.UI.MessageScroller\n  import MyAppWeb.Components.UI.PromptInput\n\n  @impl true\n  def mount(socket) do\n    turns = [\n      %{id: 1, role: \"user\", text: \"When is the shop quietest?\"},\n      %{\n        id: 2,\n        role: \"assistant\",\n        text: \"On Tuesdays, between 14:00 and 16:00.\"\n      }\n    ]\n\n    {:ok, assign(socket, turns: turns, answering: nil, said: nil)}\n  end\n\n  # The next words of the answer. A word for an answer that was stopped is late,\n  # and is dropped.\n  @impl true\n  def update(%{words: {id, words}}, %{assigns: %{answering: id}} = socket) do\n    {:ok, write(socket, words)}\n  end\n\n  def update(%{words: _late}, socket), do: {:ok, socket}\n  def update(assigns, socket), do: {:ok, assign(socket, assigns)}\n\n  @impl true\n  def handle_event(\"ask\", %{\"prompt\" => text}, %{assigns: %{answering: nil}} = socket) do\n    id = length(socket.assigns.turns) + 1\n\n    turns =\n      socket.assigns.turns ++\n        [%{id: id, role: \"user\", text: text}, %{id: id + 1, role: \"assistant\", text: \"\"}]\n\n    said = \"The assistant is answering.\"\n\n    {:noreply,\n     socket\n     |> assign(turns: turns, answering: id + 1, said: said)\n     |> write(String.split(answer(), \" \"))}\n  end\n\n  def handle_event(\"ask\", _params, socket), do: {:noreply, socket}\n\n  def handle_event(\"stop\", _params, socket) do\n    {:noreply,\n     assign(socket, answering: nil, said: \"The answer was stopped.\")}\n  end\n\n  defp write(socket, []),\n    do: assign(socket, answering: nil, said: \"The answer is ready.\")\n\n  defp write(%{assigns: %{answering: id}} = socket, [word | rest]) do\n    send_update_after(socket.assigns.myself, [words: {id, rest}], 60)\n\n    turns =\n      Enum.map(socket.assigns.turns, fn turn ->\n        if turn.id == id, do: %{turn | text: turn.text <> word <> \" \"}, else: turn\n      end)\n\n    assign(socket, :turns, turns)\n  end\n\n  defp answer do\n    \"This answer was written in advance: the example has no assistant behind it.\\n\\nYours sends its words here as they come. Only the paragraph that grows goes to the page, so a long answer stays quick.\"\n  end\n\n  defp paragraphs(text), do: text |> String.split(\"\\n\\n\") |> Enum.with_index()\n\n  @impl true\n  def render(assigns) do\n    ~H\"\"\"\n    <div id={@id} class=\"flex h-128 w-full flex-col\">\n      <.message_scroller id={\"#{@id}-scroller\"} anchor_turns class=\"min-h-0 flex-1\">\n        <.message_scroller_viewport aria-label=\"Conversation\">\n          <.message_scroller_content announce={false} class=\"mx-auto w-full max-w-xl gap-6 p-4\">\n            <.message_scroller_item\n              :for={turn <- @turns}\n              :key={turn.id}\n              id={\"#{@id}-turn-#{turn.id}\"}\n              scroll_anchor={turn.role == \"user\"}\n            >\n              <.message align={if turn.role == \"user\", do: \"end\", else: \"start\"}>\n                <.message_content>\n                  <.bubble variant={if turn.role == \"user\", do: \"muted\", else: \"ghost\"}>\n                    <.bubble_content class=\"space-y-3\">\n                      <p :for={{text, i} <- paragraphs(turn.text)} :key={i}>{text}<\/p>\n                    <\/.bubble_content>\n                  <\/.bubble>\n                <\/.message_content>\n              <\/.message>\n            <\/.message_scroller_item>\n          <\/.message_scroller_content>\n        <\/.message_scroller_viewport>\n        <.message_scroller_button />\n      <\/.message_scroller>\n      <p role=\"status\" class=\"sr-only\">{@said}<\/p>\n      <div class=\"mx-auto w-full max-w-xl p-4 pt-0\">\n        <.prompt_input\n          id={\"#{@id}-ask\"}\n          on_submit=\"ask\"\n          on_stop=\"stop\"\n          target={@myself}\n          busy={@answering != nil}\n          placeholder=\"Ask about the shop…\"\n        />\n      <\/div>\n    <\/div>\n    \"\"\"\n  end\nend\n",["a","file"],"demo.ex",["a","name"],"A conversation"],["a","id"],"code-demo",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"defmodule MyAppWeb.ChatStart do\n  use MyAppWeb, :live_component\n\n  import MyAppWeb.Components.UI.Button\n  import MyAppWeb.Components.UI.Empty\n  import MyAppWeb.Components.UI.Icon\n  import MyAppWeb.Components.UI.PromptInput\n\n  @impl true\n  def mount(socket), do: {:ok, assign(socket, text: nil, sent: nil)}\n\n  @impl true\n  def handle_event(\"suggest\", %{\"text\" => text}, socket),\n    do: {:noreply, assign(socket, text: text)}\n\n  def handle_event(\"ask\", %{\"prompt\" => text}, socket),\n    do: {:noreply, assign(socket, text: nil, sent: text)}\n\n  defp suggestions do\n    [\n      \"Write a reminder for unpaid invoices\",\n      \"Sum up this week's sales\",\n      \"Plan the Saturday shift\"\n    ]\n  end\n\n  @impl true\n  def render(assigns) do\n    ~H\"\"\"\n    <div id={@id} class=\"flex w-full max-w-lg flex-col gap-4\">\n      <.empty class=\"p-6 md:p-6\">\n        <.empty_header>\n          <.empty_media variant=\"icon\"><.icon name=\"bot\" class=\"size-6\" /><\/.empty_media>\n          <.empty_title>What shall we do first?<\/.empty_title>\n          <.empty_description>\n            The assistant reads your orders and invoices. It changes nothing without asking.\n          <\/.empty_description>\n        <\/.empty_header>\n      <\/.empty>\n      <ul class=\"flex flex-wrap justify-center gap-2\">\n        <li :for={text <- suggestions()} class=\"max-w-full\">\n          <.button\n            variant=\"outline\"\n            size=\"sm\"\n            class=\"h-auto min-h-8 whitespace-normal\"\n            phx-click=\"suggest\"\n            phx-value-text={text}\n            phx-target={@myself}\n          >\n            {text}\n          <\/.button>\n        <\/li>\n      <\/ul>\n      <.prompt_input id={\"#{@id}-ask\"} on_submit=\"ask\" target={@myself} value={@text} />\n      <p role=\"status\" class=\"min-h-5 text-center text-sm text-muted-foreground\">\n        {@sent && gettext(\"Sent: %{text}\", text: @sent)}\n      <\/p>\n    <\/div>\n    \"\"\"\n  end\nend\n",["a","file"],"start.ex",["a","name"],"Before the first question"],["a","id"],"code-start",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","next_page"],"/components/chat",["a","query"],["m","locale","en"],["a","this_page"],"/components/chat"],["a","id"],"example-live-demo",["a","module"],["a","Elixir.MojaUI.Examples.Chat.Demo"]],["m",["a","assigns"],["m",["a","next_page"],"/components/chat",["a","query"],["m","locale","en"],["a","this_page"],"/components/chat"],["a","id"],"example-live-start",["a","module"],["a","Elixir.MojaUI.Examples.Chat.Start"]]],"paths":[["/components/chat",["m","name","chat"]]],"own":false,"view":["a","Elixir.MojaUIDocs.Static.Page"]},"locale":"en","bar":"<aside phx-r id=\"site-theme-bar\" aria-label=\"Theme on trial\" class=\"fixed inset-x-0 bottom-4 z-50 mx-auto flex w-fit max-w-[calc(100vw-2rem)] items-center gap-2 rounded-lg border bg-popover py-1.5 ps-4 pe-1.5 text-sm text-popover-foreground shadow-lg [body:has(#theme-builder)_&]:hidden\">\n  <span class=\"truncate\">You are trying a theme on this site.<\/span>\n  <a phx-r href=\"/mojaui/themes/?preset=\u0001\" class=\"inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5\" data-slot=\"button\" data-size=\"sm\" data-variant=\"ghost\">\n  \n    Change it\n  \n<\/a>\n  <form phx-r action=\"/mojaui/theme/stop\" method=\"post\" onsubmit=\"this.elements.to.value = location.pathname\">\n  \n  <input name=\"_csrf_token\" type=\"hidden\" hidden value=\"JgVEASI2IWYGdwF9VjgILx9dKARCLlBeWs2oQfm7b8RMcszIG4cf2De3\">\n  \n  <input phx-r type=\"hidden\" name=\"to\" value=\"/\">\n  <button phx-r type=\"submit\" class=\"inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) bg-primary text-primary-foreground hover:bg-primary/90 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5\" data-slot=\"button\" data-variant=\"default\" data-size=\"sm\">\n  Back to normal\n<\/button>\n\n<\/form>\n<\/aside>","recorded":[["Elixir.MojaUIDocs.Examples","for_component/1",["chat"],["l",["m",["a","module"],["a","Elixir.MojaUI.Examples.Chat.Demo"],["a","name"],"demo",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chat.Start"],["a","name"],"start",["a","source"],""]]]],"shared":[]}</script></body>
+  <script type="application/json" id="moja-static">{"code":true,"vsn":"1.2.18","search":["phx-page-1",["a","Elixir.MojaUIDocsWeb.SearchLive"]],"base":"/mojaui","backends":["Elixir.MojaUIDocs.Gettext","Elixir.MojaUI.Host.Gettext"],"files":{"search-en.json":"assets/search-en-2cbb422152.json","search-sw.json":"assets/search-sw-ddc4b9b815.json"},"page":{"id":"phx-page-0","session":["m","locale","en"],"title":"Chat","parts":[["m",["a","assigns"],["m",["a","next_page"],"/components/chat",["a","query"],["m","locale","en"],["a","this_page"],"/components/chat"],["a","id"],"example-live-demo",["a","module"],["a","Elixir.MojaUI.Examples.Chat.Demo"]],["m",["a","assigns"],["m",["a","next_page"],"/components/chat",["a","query"],["m","locale","en"],["a","this_page"],"/components/chat"],["a","id"],"example-live-start",["a","module"],["a","Elixir.MojaUI.Examples.Chat.Start"]],["m",["a","assigns"],["m",["a","code"],"defmodule MyAppWeb.ChatDemo do\n  use MyAppWeb, :live_component\n\n  import MyAppWeb.Components.UI.Bubble\n  import MyAppWeb.Components.UI.Message\n  import MyAppWeb.Components.UI.MessageScroller\n  import MyAppWeb.Components.UI.PromptInput\n\n  @impl true\n  def mount(socket) do\n    turns = [\n      %{id: 1, role: \"user\", text: \"When is the shop quietest?\"},\n      %{\n        id: 2,\n        role: \"assistant\",\n        text: \"On Tuesdays, between 14:00 and 16:00.\"\n      }\n    ]\n\n    {:ok, assign(socket, turns: turns, answering: nil, said: nil)}\n  end\n\n  # The next words of the answer. A word for an answer that was stopped is late,\n  # and is dropped.\n  @impl true\n  def update(%{words: {id, words}}, %{assigns: %{answering: id}} = socket) do\n    {:ok, write(socket, words)}\n  end\n\n  def update(%{words: _late}, socket), do: {:ok, socket}\n  def update(assigns, socket), do: {:ok, assign(socket, assigns)}\n\n  @impl true\n  def handle_event(\"ask\", %{\"prompt\" => text}, %{assigns: %{answering: nil}} = socket) do\n    id = length(socket.assigns.turns) + 1\n\n    turns =\n      socket.assigns.turns ++\n        [%{id: id, role: \"user\", text: text}, %{id: id + 1, role: \"assistant\", text: \"\"}]\n\n    said = \"The assistant is answering.\"\n\n    {:noreply,\n     socket\n     |> assign(turns: turns, answering: id + 1, said: said)\n     |> write(String.split(answer(), \" \"))}\n  end\n\n  def handle_event(\"ask\", _params, socket), do: {:noreply, socket}\n\n  def handle_event(\"stop\", _params, socket) do\n    {:noreply,\n     assign(socket, answering: nil, said: \"The answer was stopped.\")}\n  end\n\n  defp write(socket, []),\n    do: assign(socket, answering: nil, said: \"The answer is ready.\")\n\n  defp write(%{assigns: %{answering: id}} = socket, [word | rest]) do\n    send_update_after(socket.assigns.myself, [words: {id, rest}], 60)\n\n    turns =\n      Enum.map(socket.assigns.turns, fn turn ->\n        if turn.id == id, do: %{turn | text: turn.text <> word <> \" \"}, else: turn\n      end)\n\n    assign(socket, :turns, turns)\n  end\n\n  defp answer do\n    \"This answer was written in advance: the example has no assistant behind it.\\n\\nYours sends its words here as they come. Only the paragraph that grows goes to the page, so a long answer stays quick.\"\n  end\n\n  defp paragraphs(text), do: text |> String.split(\"\\n\\n\") |> Enum.with_index()\n\n  @impl true\n  def render(assigns) do\n    ~H\"\"\"\n    <div id={@id} class=\"flex h-128 w-full flex-col\">\n      <.message_scroller id={\"#{@id}-scroller\"} anchor_turns class=\"min-h-0 flex-1\">\n        <.message_scroller_viewport aria-label=\"Conversation\">\n          <.message_scroller_content announce={false} class=\"mx-auto w-full max-w-xl gap-6 p-4\">\n            <.message_scroller_item\n              :for={turn <- @turns}\n              :key={turn.id}\n              id={\"#{@id}-turn-#{turn.id}\"}\n              scroll_anchor={turn.role == \"user\"}\n            >\n              <.message align={if turn.role == \"user\", do: \"end\", else: \"start\"}>\n                <.message_content>\n                  <.bubble variant={if turn.role == \"user\", do: \"muted\", else: \"ghost\"}>\n                    <.bubble_content class=\"space-y-3\">\n                      <p :for={{text, i} <- paragraphs(turn.text)} :key={i}>{text}<\/p>\n                    <\/.bubble_content>\n                  <\/.bubble>\n                <\/.message_content>\n              <\/.message>\n            <\/.message_scroller_item>\n          <\/.message_scroller_content>\n        <\/.message_scroller_viewport>\n        <.message_scroller_button />\n      <\/.message_scroller>\n      <p role=\"status\" class=\"sr-only\">{@said}<\/p>\n      <div class=\"mx-auto w-full max-w-xl p-4 pt-0\">\n        <.prompt_input\n          id={\"#{@id}-ask\"}\n          on_submit=\"ask\"\n          on_stop=\"stop\"\n          target={@myself}\n          busy={@answering != nil}\n          placeholder=\"Ask about the shop…\"\n        />\n      <\/div>\n    <\/div>\n    \"\"\"\n  end\nend\n",["a","file"],"demo.ex",["a","name"],"A conversation"],["a","id"],"code-demo",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"context\"\n\t\"fmt\"\n\t\"strings\"\n\t\"time\"\n\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openChatDemo() Example { return &chatDemo{} }\n\ntype chatDemo struct {\n\tadded     []chatDemoTurn\n\tanswering int\n\twords     []string\n\tsaid      string\n}\n\nfunc (c *chatDemo) write(e *Event, id int) {\n\tif len(c.words) == 0 {\n\t\tc.answering = 0\n\t\tc.said = \"The answer is ready.\"\n\t\treturn\n\t}\n\tword := c.words[0]\n\tc.words = c.words[1:]\n\tfor i := range c.added {\n\t\tif c.added[i].id == id {\n\t\t\tc.added[i].text += word + \" \"\n\t\t\tbreak\n\t\t}\n\t}\n\te.after(60*time.Millisecond, \"word\", map[string]any{\"id\": id})\n}\n\nfunc (c *chatDemo) handle(e *Event) {\n\tswitch e.Name {\n\tcase \"ask\":\n\t\tif c.answering != 0 {\n\t\t\treturn\n\t\t}\n\t\tid := 2 + len(c.added) + 1\n\t\tc.added = append(c.added,\n\t\t\tchatDemoTurn{id: id, role: \"user\", text: e.get(\"prompt\")},\n\t\t\tchatDemoTurn{id: id + 1, role: \"assistant\", text: \"\"},\n\t\t)\n\t\tc.answering = id + 1\n\t\tc.said = \"The assistant is answering.\"\n\t\tc.words = strings.Split(chatDemoAnswer(e.ctx), \" \")\n\t\tc.write(e, id+1)\n\tcase \"word\":\n\t\tif e.int(\"id\") == c.answering && c.answering != 0 {\n\t\t\tc.write(e, c.answering)\n\t\t}\n\tcase \"stop\":\n\t\tc.answering = 0\n\t\tc.words = nil\n\t\tc.said = \"The answer was stopped.\"\n\t}\n}\n\ntempl (c *chatDemo) view() {\n\t{{\n\t\tturns := make([]chatDemoTurn, 0, 2+len(c.added))\n\t\tturns = append(turns,\n\t\t\tchatDemoTurn{id: 1, role: \"user\", text: \"When is the shop quietest?\"},\n\t\t\tchatDemoTurn{id: 2, role: \"assistant\", text: \"On Tuesdays, between 14:00 and 16:00.\"},\n\t\t)\n\t\tturns = append(turns, c.added...)\n\t}}\n\t<div id=\"example\" class=\"flex h-128 w-full flex-col\">\n\t\t@ui.MessageScroller(ui.MessageScrollerProps{ID: \"example-scroller\", AnchorTurns: true, Class: \"min-h-0 flex-1\"}) {\n\t\t\t@ui.MessageScrollerViewport(ui.PartProps{Attrs: templ.Attributes{\"aria-label\": \"Conversation\"}}) {\n\t\t\t\t@ui.MessageScrollerContent(ui.MessageScrollerContentProps{NoAnnounce: true, Class: \"mx-auto w-full max-w-xl gap-6 p-4\"}) {\n\t\t\t\t\tfor _, turn := range turns {\n\t\t\t\t\t\t@ui.MessageScrollerItem(ui.MessageScrollerItemProps{\n\t\t\t\t\t\t\tID:           fmt.Sprintf(\"example-turn-%d\", turn.id),\n\t\t\t\t\t\t\tScrollAnchor: turn.role == \"user\",\n\t\t\t\t\t\t}) {\n\t\t\t\t\t\t\t@ui.Message(ui.MessageProps{Align: chatDemoAlign(turn.role)}) {\n\t\t\t\t\t\t\t\t@ui.MessageContent(ui.PartProps{}) {\n\t\t\t\t\t\t\t\t\t@ui.Bubble(ui.BubbleProps{Variant: chatDemoVariant(turn.role)}) {\n\t\t\t\t\t\t\t\t\t\t@ui.BubbleContent(ui.BubbleContentProps{Class: \"space-y-3\"}) {\n\t\t\t\t\t\t\t\t\t\t\tfor _, p := range strings.Split(turn.text, \"\\n\\n\") {\n\t\t\t\t\t\t\t\t\t\t\t\t<p>{ p }<\/p>\n\t\t\t\t\t\t\t\t\t\t\t}\n\t\t\t\t\t\t\t\t\t\t}\n\t\t\t\t\t\t\t\t\t}\n\t\t\t\t\t\t\t\t}\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t\t@ui.MessageScrollerButton(ui.MessageScrollerButtonProps{})\n\t\t}\n\t\t<p role=\"status\" class=\"sr-only\">{ c.said }<\/p>\n\t\t<div class=\"mx-auto w-full max-w-xl p-4 pt-0\">\n\t\t\t@ui.PromptInput(ui.PromptInputProps{\n\t\t\t\tControl:     ui.Control{ID: \"example-ask\"},\n\t\t\t\tOnSubmit:    moja.Post(\"ask\"),\n\t\t\t\tOnStop:      moja.Post(\"stop\"),\n\t\t\t\tBusy:        c.answering != 0,\n\t\t\t\tPlaceholder: \"Ask about the shop…\",\n\t\t\t})\n\t\t<\/div>\n\t<\/div>\n}\n\ntype chatDemoTurn struct {\n\tid   int\n\trole string\n\ttext string\n}\n\nfunc chatDemoAnswer(ctx context.Context) string {\n\treturn \"This answer was written in advance: the example has no assistant behind it.\\n\\nYours sends its words here as they come. Only the paragraph that grows goes to the page, so a long answer stays quick.\"\n}\n\nfunc chatDemoAlign(role string) string {\n\tif role == \"user\" {\n\t\treturn \"end\"\n\t}\n\treturn \"start\"\n}\n\nfunc chatDemoVariant(role string) string {\n\tif role == \"user\" {\n\t\treturn \"muted\"\n\t}\n\treturn \"ghost\"\n}\n",["a","file"],"demo.templ",["a","lang"],"templ",["a","name"],"A conversation"],["a","id"],"go-demo",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"defmodule MyAppWeb.ChatStart do\n  use MyAppWeb, :live_component\n\n  import MyAppWeb.Components.UI.Button\n  import MyAppWeb.Components.UI.Empty\n  import MyAppWeb.Components.UI.Icon\n  import MyAppWeb.Components.UI.PromptInput\n\n  @impl true\n  def mount(socket), do: {:ok, assign(socket, text: nil, sent: nil)}\n\n  @impl true\n  def handle_event(\"suggest\", %{\"text\" => text}, socket),\n    do: {:noreply, assign(socket, text: text)}\n\n  def handle_event(\"ask\", %{\"prompt\" => text}, socket),\n    do: {:noreply, assign(socket, text: nil, sent: text)}\n\n  defp suggestions do\n    [\n      \"Write a reminder for unpaid invoices\",\n      \"Sum up this week's sales\",\n      \"Plan the Saturday shift\"\n    ]\n  end\n\n  @impl true\n  def render(assigns) do\n    ~H\"\"\"\n    <div id={@id} class=\"flex w-full max-w-lg flex-col gap-4\">\n      <.empty class=\"p-6 md:p-6\">\n        <.empty_header>\n          <.empty_media variant=\"icon\"><.icon name=\"bot\" class=\"size-6\" /><\/.empty_media>\n          <.empty_title>What shall we do first?<\/.empty_title>\n          <.empty_description>\n            The assistant reads your orders and invoices. It changes nothing without asking.\n          <\/.empty_description>\n        <\/.empty_header>\n      <\/.empty>\n      <ul class=\"flex flex-wrap justify-center gap-2\">\n        <li :for={text <- suggestions()} class=\"max-w-full\">\n          <.button\n            variant=\"outline\"\n            size=\"sm\"\n            class=\"h-auto min-h-8 whitespace-normal\"\n            phx-click=\"suggest\"\n            phx-value-text={text}\n            phx-target={@myself}\n          >\n            {text}\n          <\/.button>\n        <\/li>\n      <\/ul>\n      <.prompt_input id={\"#{@id}-ask\"} on_submit=\"ask\" target={@myself} value={@text} />\n      <p role=\"status\" class=\"min-h-5 text-center text-sm text-muted-foreground\">\n        {@sent && gettext(\"Sent: %{text}\", text: @sent)}\n      <\/p>\n    <\/div>\n    \"\"\"\n  end\nend\n",["a","file"],"start.ex",["a","name"],"Before the first question"],["a","id"],"code-start",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]],["m",["a","assigns"],["m",["a","code"],"package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"fmt\"\n\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openChatStart() Example { return &chatStart{} }\n\ntype chatStart struct {\n\ttext string\n\tsent string\n}\n\nfunc (s *chatStart) handle(e *Event) {\n\tswitch e.Name {\n\tcase \"suggest\":\n\t\ts.text = e.get(\"text\")\n\tcase \"ask\":\n\t\ts.text = \"\"\n\t\ts.sent = e.get(\"prompt\")\n\t}\n}\n\ntempl (s *chatStart) view() {\n\t{{\n\t\tsuggestions := []string{\n\t\t\t\"Write a reminder for unpaid invoices\",\n\t\t\t\"Sum up this week's sales\",\n\t\t\t\"Plan the Saturday shift\",\n\t\t}\n\t}}\n\t<div id=\"example\" class=\"flex w-full max-w-lg flex-col gap-4\">\n\t\t@ui.Empty(ui.EmptyProps{Class: \"p-6 md:p-6\"}) {\n\t\t\t@ui.EmptyHeader(ui.PartProps{}) {\n\t\t\t\t@ui.EmptyMedia(ui.EmptyMediaProps{Variant: \"icon\"}) {\n\t\t\t\t\t@ui.Icon(ui.IconProps{Name: \"bot\", Class: \"size-6\"})\n\t\t\t\t}\n\t\t\t\t@ui.EmptyTitle(ui.PartProps{}) {\n\t\t\t\t\tWhat shall we do first?\n\t\t\t\t}\n\t\t\t\t@ui.EmptyDescription(ui.PartProps{}) {\n\t\t\t\t\tThe assistant reads your orders and invoices. It changes nothing without asking.\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t\t<ul class=\"flex flex-wrap justify-center gap-2\">\n\t\t\tfor _, text := range suggestions {\n\t\t\t\t<li class=\"max-w-full\">\n\t\t\t\t\t@ui.Button(ui.ButtonProps{\n\t\t\t\t\t\tVariant: \"outline\",\n\t\t\t\t\t\tSize:    \"sm\",\n\t\t\t\t\t\tClass:   \"h-auto min-h-8 whitespace-normal\",\n\t\t\t\t\t\tAttrs:   moja.Attrs(moja.OnClick(moja.Post(\"suggest\")), templ.Attributes{\"phx-value-text\": text}),\n\t\t\t\t\t}) {\n\t\t\t\t\t\t{ text }\n\t\t\t\t\t}\n\t\t\t\t<\/li>\n\t\t\t}\n\t\t<\/ul>\n\t\t@ui.PromptInput(ui.PromptInputProps{\n\t\t\tControl:  ui.Control{ID: \"example-ask\", Value: s.text},\n\t\t\tOnSubmit: moja.Post(\"ask\"),\n\t\t})\n\t\t<p role=\"status\" class=\"min-h-5 text-center text-sm text-muted-foreground\">\n\t\t\tif s.sent != \"\" {\n\t\t\t\t{ fmt.Sprintf(\"Sent: %v\", s.sent) }\n\t\t\t}\n\t\t<\/p>\n\t<\/div>\n}\n",["a","file"],"start.templ",["a","lang"],"templ",["a","name"],"Before the first question"],["a","id"],"go-start",["a","module"],["a","Elixir.MojaUIDocsWeb.SourceFold"]]],"paths":[["/components/chat",["m","name","chat"]]],"own":false,"view":["a","Elixir.MojaUIDocs.Static.Page"]},"locale":"en","bar":"<aside phx-r id=\"site-theme-bar\" aria-label=\"Theme on trial\" class=\"fixed inset-x-0 bottom-4 z-50 mx-auto flex w-fit max-w-[calc(100vw-2rem)] items-center gap-2 rounded-lg border bg-popover py-1.5 ps-4 pe-1.5 text-sm text-popover-foreground shadow-lg [body:has(#theme-builder)_&]:hidden\">\n  <span class=\"truncate\">You are trying a theme on this site.<\/span>\n  <a phx-r href=\"/mojaui/themes/?preset=\u0001\" class=\"inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5\" data-slot=\"button\" data-size=\"sm\" data-variant=\"ghost\">\n  \n    Change it\n  \n<\/a>\n  <form phx-r action=\"/mojaui/theme/stop\" method=\"post\" onsubmit=\"this.elements.to.value = location.pathname\">\n  \n  <input name=\"_csrf_token\" type=\"hidden\" hidden value=\"HQVFYj5uMx8CJiYWBSkGIwAkOTAPDjolh2s6P-DiIavujhLVPTwqVLPo\">\n  \n  <input phx-r type=\"hidden\" name=\"to\" value=\"/\">\n  <button phx-r type=\"submit\" class=\"inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#39;size-&#39;])]:size-4 active:scale-(--press) bg-primary text-primary-foreground hover:bg-primary/90 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5\" data-slot=\"button\" data-variant=\"default\" data-size=\"sm\">\n  Back to normal\n<\/button>\n\n<\/form>\n<\/aside>","shared":[],"recorded":[["Elixir.MojaUIDocs.Examples","for_component/1",["chat"],["l",["m",["a","module"],["a","Elixir.MojaUI.Examples.Chat.Demo"],["a","name"],"demo",["a","source"],""],["m",["a","module"],["a","Elixir.MojaUI.Examples.Chat.Start"],["a","name"],"start",["a","source"],""]]]]}</script></body>
 </html>

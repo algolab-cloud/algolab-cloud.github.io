@@ -1,0 +1,16 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ separatorLabel() {
+	<div id="example" class="grid w-full max-w-sm gap-6">
+		@ui.Separator(ui.SeparatorProps{Label: separatorWords("or")})
+		@ui.Separator(ui.SeparatorProps{Label: separatorWords("Today"), Align: "start"})
+		@ui.Separator(ui.SeparatorProps{Label: separatorWords("Total"), Align: "end", Variant: "dashed"})
+		@ui.Separator(ui.SeparatorProps{Label: separatorWords("Next step"), Variant: "fade"})
+	</div>
+}
+
+templ separatorWords(text string) {
+	{ text }
+}

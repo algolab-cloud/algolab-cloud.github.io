@@ -1,0 +1,102 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"fmt"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openCheckboxTable() Example { return &checkboxTable{picked: map[string]bool{"1": true}} }
+
+type checkboxTable struct {
+	picked map[string]bool
+}
+
+func (c *checkboxTable) handle(e *Event) {
+	switch e.Name {
+	case "pick":
+		id := e.get("row")
+		if c.picked[id] {
+			delete(c.picked, id)
+		} else if id != "" {
+			c.picked[id] = true
+		}
+	case "all":
+		if len(c.picked) == 3 {
+			c.picked = map[string]bool{}
+		} else {
+			c.picked = map[string]bool{"1": true, "2": true, "3": true}
+		}
+	}
+}
+
+templ (c *checkboxTable) view() {
+	{{
+		rows := []struct{ id, name, branch string }{
+			{"1", "Amina Juma", "Central"},
+			{"2", "Baraka Mushi", "North"},
+			{"3", "Neema Kileo", "South"},
+		}
+		count := len(c.picked)
+	}}
+	<div id="example" class="w-full max-w-md p-6">
+		@ui.Table(ui.TableProps{}) {
+			@ui.TableHeader(ui.PartProps{}) {
+				@ui.TableRow(ui.TableRowProps{}) {
+					@ui.TableHead(ui.PartProps{Class: "w-8"}) {
+						@ui.Checkbox(ui.CheckboxProps{
+							Control:       ui.Control{ID: "checkbox-table-all"},
+							Checked:       count == 3,
+							Indeterminate: count >= 1 && count <= 2,
+							Attrs: moja.Attrs(
+								moja.OnClick(moja.Post("all")),
+								templ.Attributes{"aria-label": "Select all rows"},
+							),
+						})
+					}
+					@ui.TableHead(ui.PartProps{}) {
+						Name
+					}
+					@ui.TableHead(ui.PartProps{}) {
+						Branch
+					}
+				}
+			}
+			@ui.TableBody(ui.PartProps{}) {
+				for _, row := range rows {
+					@ui.TableRow(ui.TableRowProps{Attrs: checkboxTableRowAttrs(c.picked[row.id])}) {
+						@ui.TableCell(ui.PartProps{}) {
+							@ui.Checkbox(ui.CheckboxProps{
+								Control: ui.Control{ID: "checkbox-table-" + row.id},
+								Checked: c.picked[row.id],
+								Attrs: moja.Attrs(
+									moja.OnClick(moja.Post("pick")),
+									templ.Attributes{
+										"aria-label":    fmt.Sprintf("Select %v", row.name),
+										"phx-value-row": row.id,
+									},
+								),
+							})
+						}
+						@ui.TableCell(ui.PartProps{Class: "font-medium"}) {
+							{ row.name }
+						}
+						@ui.TableCell(ui.PartProps{}) {
+							{ row.branch }
+						}
+					}
+				}
+			}
+		}
+	</div>
+}
+
+func checkboxTableRowAttrs(selected bool) templ.Attributes {
+	if selected {
+		return templ.Attributes{"data-state": "selected"}
+	}
+	return nil
+}

@@ -33,10 +33,37 @@ defmodule MyAppWeb.CopyButtonBasic do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ copyButtonBasic() {
+	<div id="example" class="grid w-full max-w-sm justify-items-start gap-4">
+		<div class="flex w-full items-center gap-2 rounded-md border py-1 ps-3 pe-1 text-sm">
+			<span id="example-number" class="min-w-0 flex-1 truncate tabular-nums">0712 345 678</span>
+			@ui.CopyButton(ui.CopyButtonProps{
+				ID: "example-copy", Value: "0712 345 678", Label: "Copy the number",
+			})
+		</div>
+		@ui.CopyButton(ui.CopyButtonProps{
+			ID: "example-link", Value: "https://example.com/orders/1042",
+			Label: "Copy link", Variant: "outline", ShowLabel: true,
+		})
+	</div>
+}
+```
+
 ## Installation
 
 ```bash
 mix moja_ui.add copy_button
+```
+
+Go:
+
+```bash
+go get github.com/algolab-cloud/mojaui/go@main
 ```
 
 ## About
@@ -70,6 +97,28 @@ is in the page: do not put a secret there that the person may not see.
 | `size` | `string` | `nil` | As on `button`. `icon-sm` by default, and `sm` with `show_label`. |
 | `class` | `any` | `nil` |  |
 | `rest` | `global` | `—` |  |
+
+## API Reference (Go)
+
+### `ui.CopyButton`
+
+`CopyButton(p CopyButtonProps)`
+
+CopyButton copies a text and shows that it did: the icon turns into a tick for two seconds, and a screen reader hears "Copied".
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `ID` | `string` | ID is needed by the script. |
+| `Value` | `string` | Value is the text to copy. |
+| `Label` | `string` | Label is what it copies, such as "Copy the link". "Copy" by default. |
+| `CopiedLabel` | `string` | CopiedLabel is said and shown after, "Copied" by default. |
+| `FailedLabel` | `string` | FailedLabel is said when the browser refuses, "Could not copy" by default. |
+| `ShowLabel` | `bool` | ShowLabel shows the words beside the icon. |
+| `Variant` | `string` | Variant is as on Button, ghost by default. |
+| `Size` | `string` | Size is as on Button: icon-sm by default, and sm with ShowLabel. |
+| `Disabled` | `bool` | Whether it is switched off. |
+| `Class` | `string` | More classes. They win over its own. |
+| `Attrs` | `templ.Attributes` | More attributes of the element, such as `hx-get`. |
 
 ## Keyboard
 

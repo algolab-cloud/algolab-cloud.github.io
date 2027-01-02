@@ -1,0 +1,41 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ timeChartCallsByHour() {
+	<div id="example" class="w-full max-w-3xl p-6">
+		@ui.TimeChart(ui.TimeChartProps{
+			ID:     "example-chart",
+			Title:  "Today's calls by hour",
+			XLabel: "Hour",
+			Every:  2,
+			Note:   "Calls",
+			Series: []ui.TimeChartSeries{
+				{Name: "Staff", Color: "chart-1"},
+				{Name: "AI", Color: "chart-3"},
+				{Name: "Missed", Color: "destructive", Hatch: true},
+			},
+			Data: []ui.TimeChartColumn{
+				{Label: "08", Values: timeChartNums(2, 1, 0)},
+				{Label: "09", Values: timeChartNums(5, 3, 1)},
+				{Label: "10", Values: timeChartNums(7, 5, 2)},
+				{Label: "11", Values: timeChartNums(6, 6, 1)},
+				{Label: "12", Values: timeChartNums(4, 4, 3)},
+				{Label: "13", Values: timeChartNums(3, 5, 2)},
+				{Label: "14", Values: timeChartNums(6, 7, 1)},
+				{Label: "15", Values: timeChartNums(8, 6, 0)},
+				{Label: "16", Values: timeChartNums(5, 4, 1)},
+				{Label: "17", Values: timeChartNums(2, 3, 0)},
+			},
+			Cap: &ui.TimeChartCap{Value: 16, Label: "16 channels"},
+		})
+	</div>
+}
+
+func timeChartNums(vals ...float64) []*float64 {
+	out := make([]*float64, len(vals))
+	for i, v := range vals {
+		out[i] = new(v)
+	}
+	return out
+}

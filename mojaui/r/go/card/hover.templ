@@ -1,0 +1,25 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ cardHover() {
+	<div id="example" class="grid w-full max-w-2xl gap-4 p-4 sm:grid-cols-2">
+		for _, hover := range []string{"lift", "light"} {
+			@ui.Card(ui.CardProps{ID: "card-" + hover, Hover: hover, Size: "sm"}) {
+				@ui.CardHeader(ui.PartProps{}) {
+					@ui.CardTitle(ui.CardTitleProps{Href: "#card-" + hover}) {
+						Order placed and paid.
+					}
+					@ui.CardDescription(ui.PartProps{}) {
+						Added to the main account
+					}
+					@ui.CardAction(ui.PartProps{}) {
+						@ui.IconTile(ui.IconTileProps{Hover: "tilt", Variant: "soft"}) {
+							@ui.Icon(ui.IconProps{Name: "package"})
+						}
+					}
+				}
+			}
+		}
+	</div>
+}

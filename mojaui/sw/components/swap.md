@@ -48,10 +48,91 @@ defmodule MyAppWeb.SwapBasic do
 end
 ```
 
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openSwapBasic() Example { return &swapBasic{} }
+
+type swapBasic struct {
+	step int
+}
+
+func (s *swapBasic) handle(e *Event) {
+	if e.Name == "next" {
+		s.step = (s.step + 1) % 3
+	}
+}
+
+templ (s *swapBasic) view() {
+	{{
+		btnLabel := "Close"
+		swapVal := "open"
+		if s.step == 0 {
+			btnLabel = "Open"
+			swapVal = "closed"
+		}
+	}}
+	<div id="example" class="grid justify-items-start gap-5">
+		@ui.Button(ui.ButtonProps{
+			Variant: "outline",
+			Size:    "icon",
+			Label:   btnLabel,
+			Attrs:   moja.OnClick(moja.Post("next")),
+		}) {
+			@ui.Swap(ui.SwapProps{
+				Value: swapVal,
+				Items: []ui.SwapItem{
+					{Value: "closed", Content: ui.Icon(ui.IconProps{Name: "plus"})},
+					{Value: "open", Content: ui.Icon(ui.IconProps{Name: "x"})},
+				},
+			})
+		}
+		<p role="status" class="text-sm font-medium">
+			@ui.Swap(ui.SwapProps{
+				ID:     "example-words",
+				Value:  strconv.Itoa(s.step),
+				Effect: "slide",
+				Align:  "start",
+				Items: []ui.SwapItem{
+					{Value: "0", Content: swapText("Order received")},
+					{Value: "1", Content: swapText("Being packed")},
+					{Value: "2", Content: swapText("On its way")},
+				},
+			})
+		</p>
+		@ui.Button(ui.ButtonProps{
+			Size:  "sm",
+			Attrs: moja.OnClick(moja.Post("next")),
+		}) {
+			Next step
+		}
+	</div>
+}
+
+templ swapText(s string) {
+	{ s }
+}
+```
+
 ## Usakinishaji
 
 ```bash
 mix moja_ui.add swap
+```
+
+Go:
+
+```bash
+go get github.com/algolab-cloud/mojaui/go@main
 ```
 
 ## Matumizi
@@ -113,6 +194,34 @@ Ndani ya kitufe chenye jina lake (`aria-label`), badilisha na jina hilo pia. Pal
 | Nafasi | Sifa | Maelezo |
 | --- | --- | --- |
 | `item` (Inahitajika) | `value`, `class` | maudhui moja, yenye `value` na `class`. |
+
+## Marejeo ya API (Go)
+
+### `ui.Swap`
+
+`Swap(p SwapProps)`
+
+Swap displays one of several contents in a fixed-size cell with a transition.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `ID` | `string` | Id ya elementi. |
+| `Value` | `string` | `value` ya kipengele kinachoonekana. |
+| `Effect` | `string` | `fade`, `scale` au `slide`. |
+| `Align` | `string` | mahali pa kipengele chembamba: `start`, `center` au `end`. |
+| `Items` | `[]SwapItem` |  |
+| `Class` | `string` | Klasi za ziada. Zinashinda zake mwenyewe. |
+| `Attrs` | `templ.Attributes` | Sifa za ziada za elementi, kama `hx-get`. |
+
+### `ui.SwapItem`
+
+SwapItem is one content in a Swap.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `Value` | `string` |  |
+| `Class` | `string` | Klasi za ziada. Zinashinda zake mwenyewe. |
+| `Content` | `templ.Component` |  |
 
 ## Kibodi
 

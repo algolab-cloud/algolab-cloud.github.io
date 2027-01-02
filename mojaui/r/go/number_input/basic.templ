@@ -1,0 +1,31 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ numberInputBasic() {
+	<div id="example" class="grid w-full max-w-sm gap-6">
+		<div class="grid gap-2">
+			@ui.Label(ui.LabelProps{For: "example-quantity"}) {
+				Quantity
+			}
+			@ui.NumberInput(ui.NumberInputProps{Control: ui.Control{ID: "example-quantity", Name: "quantity", Value: "1"}})
+		</div>
+		<div class="grid gap-2">
+			@ui.Label(ui.LabelProps{For: "example-name"}) {
+				Name
+			}
+			@ui.Input(ui.InputProps{
+				Control: ui.Control{ID: "example-name", Name: "name"},
+				Attrs:   templ.Attributes{"placeholder": "Your name"},
+			})
+		</div>
+		<div class="grid gap-2">
+			@ui.Label(ui.LabelProps{For: "example-small"}) {
+				Small
+			}
+			@ui.NumberInput(ui.NumberInputProps{
+				Control: ui.Control{ID: "example-small", Name: "small", Value: "3"}, Size: "sm",
+			})
+		</div>
+	</div>
+}

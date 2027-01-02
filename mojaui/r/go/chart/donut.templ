@@ -1,0 +1,99 @@
+package main
+
+import (
+	"context"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+templ chartDonut() {
+	{{
+		names := chartChannelNames(ctx)
+		desc := "900 calls in June, by channel"
+		opts := map[string]any{
+			"tooltip": map[string]any{"trigger": "item"},
+			"legend":  map[string]any{"show": false},
+			"series": []map[string]any{
+				{
+					"name":      "Calls",
+					"type":      "pie",
+					"radius":    []string{"55%", "85%"},
+					"itemStyle": map[string]any{"borderColor": "var(--card)", "borderWidth": 2},
+					"label":     map[string]any{"show": false},
+					"data":      chartChannelData(names, chartChannelValues),
+				},
+			},
+		}
+	}}
+	@chartCard(
+		"Donut",
+		desc,
+		"The phone brings 35% of the calls.",
+		ui.ChartProps{
+			ID:      "example-chart",
+			Class:   "h-64",
+			Label:   desc,
+			Headers: []string{"Channel", "Calls"},
+			Rows:    chartRows(names, chartChannelValues),
+			Options: opts,
+		},
+	)
+}
+
+func chartRows(labels []string, cols ...[]int) [][]any {
+	rows := make([][]any, len(labels))
+	for i, label := range labels {
+		row := make([]any, 1+len(cols))
+		row[0] = label
+		for j, col := range cols {
+			if i < len(col) {
+				row[1+j] = col[i]
+			}
+		}
+		rows[i] = row
+	}
+	return rows
+}
+
+templ chartCard(title, description, footer string, props ui.ChartProps) {
+	<div id="example" class="w-full max-w-xl p-6">
+		@ui.Card(ui.CardProps{}) {
+			@ui.CardHeader(ui.PartProps{}) {
+				@ui.CardTitle(ui.CardTitleProps{}) {
+					{ title }
+				}
+				@ui.CardDescription(ui.PartProps{}) {
+					{ description }
+				}
+			}
+			@ui.CardContent(ui.PartProps{}) {
+				@ui.Chart(props)
+			}
+			if footer != "" {
+				@ui.CardFooter(ui.PartProps{Class: "text-sm"}) {
+					{ footer }
+				}
+			}
+		}
+	</div>
+}
+
+var chartChannelValues = []int{312, 268, 174, 96, 50}
+
+func chartChannelNames(ctx context.Context) []string {
+	return []string{
+		"Phone",
+		"Chat",
+		"Web chat",
+		"SMS",
+		"Other",
+	}
+}
+
+func chartChannelData(names []string, values []int) []map[string]any {
+	out := make([]map[string]any, len(names))
+	for i, name := range names {
+		out[i] = map[string]any{"name": name, "value": values[i]}
+	}
+	return out
+}

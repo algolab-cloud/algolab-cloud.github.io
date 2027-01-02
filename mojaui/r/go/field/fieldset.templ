@@ -1,0 +1,31 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ fieldFieldset() {
+	{{
+		street := ui.FieldProps{ID: "field-set-street", Name: "field-set-street", Label: "Street"}
+		city := ui.FieldProps{ID: "field-set-city", Name: "field-set-city", Label: "City"}
+		post := ui.FieldProps{ID: "field-set-post", Name: "field-set-post", Label: "Postal code"}
+	}}
+	<div id="example" class="grid w-full max-w-sm gap-6 p-6">
+		<fieldset class="grid gap-4">
+			<legend class="mb-1 font-medium">Address</legend>
+			<p class="text-sm text-muted-foreground">Where we deliver.</p>
+			@ui.Field(street) {
+				@ui.Input(ui.InputProps{
+					Control: street.Control(),
+					Attrs:   templ.Attributes{"autocomplete": "street-address"},
+				})
+			}
+			<div class="grid grid-cols-2 gap-4">
+				@ui.Field(city) {
+					@ui.Input(ui.InputProps{Control: city.Control()})
+				}
+				@ui.Field(post) {
+					@ui.Input(ui.InputProps{Control: post.Control()})
+				}
+			</div>
+		</fieldset>
+	</div>
+}

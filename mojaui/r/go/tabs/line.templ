@@ -1,0 +1,30 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ tabsLine() {
+	<div id="example" class="w-full max-w-sm">
+		@ui.Tabs(ui.TabsProps{ID: "example-tabs", Value: "all"}) {
+			@ui.TabsList(ui.TabsListProps{For: "example-tabs", Variant: "line", Label: "Orders"}) {
+				@ui.TabsTrigger(ui.TabsTriggerProps{For: "example-tabs", Value: "all"}) {
+					All
+				}
+				@ui.TabsTrigger(ui.TabsTriggerProps{For: "example-tabs", Value: "open"}) {
+					Open
+				}
+				@ui.TabsTrigger(ui.TabsTriggerProps{For: "example-tabs", Value: "done"}) {
+					Done
+				}
+			}
+			@ui.TabsContent(ui.TabsContentProps{For: "example-tabs", Value: "all", Selected: true}) {
+				<p class="py-4 text-sm">12 orders.</p>
+			}
+			@ui.TabsContent(ui.TabsContentProps{For: "example-tabs", Value: "open"}) {
+				<p class="py-4 text-sm">3 orders to pack.</p>
+			}
+			@ui.TabsContent(ui.TabsContentProps{For: "example-tabs", Value: "done"}) {
+				<p class="py-4 text-sm">9 orders delivered.</p>
+			}
+		}
+	</div>
+}

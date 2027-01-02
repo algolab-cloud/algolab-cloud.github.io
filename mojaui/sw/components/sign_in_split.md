@@ -72,10 +72,84 @@ defmodule MyAppWeb.SignInSplitBasic do
 end
 ```
 
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openSignInSplitBasic() Example { return &signInSplitBasic{} }
+
+type signInSplitBasic struct {
+	email    string
+	password string
+	remember bool
+	errMsg   string
+	done     bool
+}
+
+func (s *signInSplitBasic) handle(e *Event) {
+	s.email = e.get("split[email]")
+	s.password = e.get("split[password]")
+	s.remember = e.get("split[remember]") == "true"
+	if e.Name == "sign_in" {
+		if len([]rune(s.password)) < 8 {
+			s.done = false
+			s.errMsg = "Wrong email or password."
+		} else {
+			s.done = true
+			s.errMsg = ""
+		}
+	}
+}
+
+templ (s *signInSplitBasic) view() {
+	<div id="example" class="w-full">
+		@ui.SignInSplit(ui.SignInSplitProps{
+			ID:         "example-block",
+			Class:      "min-h-144",
+			FormName:   "split",
+			Email:      ui.SignInSimpleField{Value: s.email},
+			Password:   ui.SignInSimpleField{Value: s.password},
+			Remember:   s.remember,
+			Error:      s.errMsg,
+			OnChange:   moja.Post("change"),
+			OnSubmit:   moja.Post("sign_in"),
+			ForgotHref: "#forgot",
+			Aside:      signInSplitAsideMessage(),
+		})
+		if s.done {
+			<p id="example-done" role="status" class="mt-4 text-center text-sm font-medium">
+				That is where the host signs the person in.
+			</p>
+		}
+	</div>
+}
+
+templ signInSplitAsideMessage() {
+	<p class="text-2xl font-semibold tracking-tight">
+		Invoices, quotes and receipts in one place.
+	</p>
+	<p class="text-sm text-muted-foreground">
+		See what is paid and what is still owed.
+	</p>
+}
+```
+
 ## Usakinishaji
 
 ```bash
 mix moja_ui.add sign_in_split
+```
+
+Go:
+
+```bash
+go get github.com/algolab-cloud/mojaui/go@main
 ```
 
 ## Mifano
@@ -157,6 +231,79 @@ defmodule MyAppWeb.SignInSplitPicture do
 end
 ```
 
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openSignInSplitPicture() Example { return &signInSplitPicture{} }
+
+type signInSplitPicture struct {
+	email    string
+	password string
+	remember bool
+	errMsg   string
+	done     bool
+}
+
+func (s *signInSplitPicture) handle(e *Event) {
+	s.email = e.get("picture[email]")
+	s.password = e.get("picture[password]")
+	s.remember = e.get("picture[remember]") == "true"
+	if e.Name == "sign_in" {
+		if len([]rune(s.password)) < 8 {
+			s.done = false
+			s.errMsg = "Wrong email or password."
+		} else {
+			s.done = true
+			s.errMsg = ""
+		}
+	}
+}
+
+templ (s *signInSplitPicture) view() {
+	<div id="example" class="w-full">
+		@ui.SignInSplit(ui.SignInSplitProps{
+			ID:        "example-block",
+			Class:     "min-h-144",
+			AsideSide: "start",
+			FormName:  "picture",
+			Email:     ui.SignInSimpleField{Value: s.email},
+			Password:  ui.SignInSimpleField{Value: s.password},
+			Remember:  s.remember,
+			Error:     s.errMsg,
+			OnChange:  moja.Post("change"),
+			OnSubmit:  moja.Post("sign_in"),
+			Aside:     signInSplitPictureSVG(),
+		})
+		if s.done {
+			<p id="example-done" role="status" class="mt-4 text-center text-sm font-medium">
+				That is where the host signs the person in.
+			</p>
+		}
+	</div>
+}
+
+templ signInSplitPictureSVG() {
+	<svg
+		viewBox="0 0 400 600"
+		preserveAspectRatio="xMidYMid slice"
+		aria-hidden="true"
+		class="absolute inset-0 size-full"
+	>
+		<circle cx="290" cy="150" r="60" class="fill-chart-4"></circle>
+		<path d="M0 420 L120 260 L230 420 Z" class="fill-chart-2"></path>
+		<path d="M80 440 L250 230 L420 440 Z" class="fill-chart-3"></path>
+		<path d="M0 400 Q100 370 200 410 T400 390 V600 H0 Z" class="fill-chart-1"></path>
+	</svg>
+}
+```
+
 ### Na hatua ya pili
 
 ```elixir
@@ -223,6 +370,96 @@ defmodule MyAppWeb.SignInSplitSecondStep do
 end
 ```
 
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openSignInSplitSecondStep() Example { return &signInSplitSecondStep{step: "credentials"} }
+
+type signInSplitSecondStep struct {
+	step     string
+	email    string
+	password string
+	remember bool
+	code     string
+	done     bool
+}
+
+func (s *signInSplitSecondStep) handle(e *Event) {
+	switch e.Name {
+	case "change":
+		if e.has("step[email]") {
+			s.email = e.get("step[email]")
+		}
+		if e.has("step[password]") {
+			s.password = e.get("step[password]")
+		}
+		if e.has("step[remember]") {
+			s.remember = e.get("step[remember]") == "true"
+		}
+		if e.has("step[code]") {
+			s.code = e.get("step[code]")
+		}
+	case "sign_in":
+		if e.has("step[code]") {
+			s.code = e.get("step[code]")
+			s.done = true
+		} else {
+			s.step = "code"
+			s.email = ""
+			s.password = ""
+			s.remember = false
+			s.code = ""
+		}
+	}
+}
+
+templ (s *signInSplitSecondStep) view() {
+	{{
+		desc := ""
+		if s.step == "code" {
+			desc = "The code is in your authenticator app."
+		}
+	}}
+	<div id="example" class="w-full">
+		@ui.SignInSplit(ui.SignInSplitProps{
+			ID:          "example-block",
+			Class:       "min-h-144",
+			FormName:    "step",
+			Email:       ui.SignInSimpleField{Value: s.email},
+			Password:    ui.SignInSimpleField{Value: s.password},
+			Remember:    s.remember,
+			Code:        ui.SignInSimpleField{Value: s.code},
+			Step:        s.step,
+			OnChange:    moja.Post("change"),
+			OnSubmit:    moja.Post("sign_in"),
+			Description: desc,
+			Aside:       signInSplitAsideMessage(),
+		})
+		if s.done {
+			<p id="example-done" role="status" class="mt-4 text-center text-sm font-medium">
+				That is where the host signs the person in.
+			</p>
+		}
+	</div>
+}
+
+templ signInSplitAsideMessage() {
+	<p class="text-2xl font-semibold tracking-tight">
+		Invoices, quotes and receipts in one place.
+	</p>
+	<p class="text-sm text-muted-foreground">
+		See what is paid and what is still owed.
+	</p>
+}
+```
+
 ## Kuhusu
 
 Sehemu tayari. Fomu ni `sign_in_simple`, na sifa zake zote, matukio na hatua ya pili; sehemu hii inaiweka nusu moja na `:aside` nusu nyingine. Haimwingizi mtu yeyote.
@@ -285,6 +522,71 @@ Inafuata upana wa nafasi iliyopewa, si wa skrini: chini ya 48rem kuna safu moja,
 | --- | --- | --- |
 | `inner_block` (Inahitajika) |  | fomu. |
 | `aside` |  | nusu ya pili. |
+
+## Marejeo ya API (Go)
+
+### `ui.SignInSplit`
+
+`SignInSplit(p SignInSplitProps)`
+
+SignInSplit renders a sign-in form in one half and an optional aside in the other.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `ID` | `string` | vitambulisho vya sehemu zake vinatokana nayo. |
+| `FormName` | `string` |  |
+| `Email` | `SignInSimpleField` |  |
+| `Password` | `SignInSimpleField` |  |
+| `Remember` | `bool` | inaonyesha "Nikumbuke". |
+| `RememberField` | `SignInSimpleField` |  |
+| `Code` | `SignInSimpleField` |  |
+| `Step` | `string` | `code` ni hatua ya pili. |
+| `OnSubmit` | `moja.JS` | OnSubmit or Action is required. |
+| `OnChange` | `moja.JS` | Kinachofanyika hapo, kama `moja.Post("/save")`. |
+| `Action` | `string` | ambako kivinjari kinatuma fomu, kwa controller inayoweka kikao. |
+| `TriggerAction` | `bool` |  |
+| `Error` | `string` | kilichoharibika kwa jaribio zima. |
+| `Loading` | `bool` | kitufe kinaonyesha kwamba mfumo unafanya kazi. |
+| `Disabled` | `bool` | inazima fomu nzima. |
+| `Title` | `string` | chaguo-msingi ni "Ingia". |
+| `Description` | `string` | mstari chini ya kichwa. |
+| `SubmitLabel` | `string` | chaguo-msingi ni "Ingia". |
+| `HideRemember` | `bool` |  |
+| `ForgotHref` | `string` | inaonyesha "Umesahau nenosiri?", ikiunganisha huko. |
+| `CodeLength` | `int` | tarakimu za msimbo wa hatua ya pili. |
+| `OnBack` | `moja.JS` | inaonyesha "Rudi nyuma" kwenye hatua ya pili na kutuma tukio hili. |
+| `AsideSide` | `string` | "end" (default) or "start". |
+| `Aside` | `templ.Component` | picha au maneno machache kando ya fomu. Hufichwa pale sehemu ni nyembamba kuliko 48rem. |
+| `Logo` | `templ.Component` | alama juu ya kichwa. |
+| `Providers` | `templ.Component` | njia nyingine za kuingia, chini ya fomu, baada ya "au". |
+| `Footer` | `templ.Component` | mstari wa mwisho, kama kiungo cha kujisajili. |
+| `Class` | `string` | madarasa ya ziada, yanaunganishwa mwisho. |
+| `Attrs` | `templ.Attributes` | Sifa za ziada za elementi, kama `hx-get`. |
+
+### `ui.SplitLayout`
+
+`SplitLayout(p SplitLayoutProps)`
+
+SplitLayout renders a responsive two-column layout that hides Aside below 48rem.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `ID` | `string` | id ya sehemu. |
+| `AsideSide` | `string` | "end" (default) or "start". |
+| `Aside` | `templ.Component` | nusu ya pili. |
+| `Class` | `string` | madarasa ya ziada, yanaunganishwa mwisho. |
+| `Attrs` | `templ.Attributes` | Sifa za ziada za elementi, kama `hx-get`. |
+
+### `ui.SignInSimpleField`
+
+SignInSimpleField holds one field's value, validation errors, and optional id/name overrides.
+
+| Sehemu | Aina | Maelezo |
+| --- | --- | --- |
+| `ID` | `string` | Id ya elementi. |
+| `Name` | `string` |  |
+| `Value` | `string` |  |
+| `Errors` | `[]string` |  |
 
 ## Kibodi
 

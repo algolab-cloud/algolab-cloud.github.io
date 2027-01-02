@@ -1,0 +1,26 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ aspectRatioSquare() {
+	<div id="example" class="flex flex-wrap items-start gap-6 p-6">
+		<div class="w-40">
+			@ui.AspectRatio(ui.AspectRatioProps{
+				Ratio: "1/1",
+				Class: "rounded-lg bg-muted text-sm text-foreground",
+				Attrs: templ.Attributes{"id": "example-square"},
+			}) {
+				<span class="absolute inset-0 flex items-center justify-center">1/1</span>
+			}
+		</div>
+		<div class="w-56">
+			@ui.AspectRatio(ui.AspectRatioProps{
+				Ratio: "4/3",
+				Class: "rounded-lg bg-muted text-sm text-foreground",
+				Attrs: templ.Attributes{"id": "example-four-three"},
+			}) {
+				<span class="absolute inset-0 flex items-center justify-center">4/3</span>
+			}
+		</div>
+	</div>
+}

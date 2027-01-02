@@ -43,10 +43,69 @@ defmodule MyAppWeb.StepperBasic do
 end
 ```
 
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openStepperBasic() Example { return &stepperBasic{step: 2} }
+
+type stepperBasic struct {
+	step int
+}
+
+func (s *stepperBasic) handle(e *Event) {
+	if e.Name == "move" {
+		s.step = min(max(s.step+e.int("by"), 1), 6)
+	}
+}
+
+templ (s *stepperBasic) view() {
+	<div id="example" class="grid w-full max-w-3xl gap-6">
+		@ui.Stepper(ui.StepperProps{
+			ID:    "stepper-basic",
+			Value: s.step,
+			Label: "New clinic visit",
+			Steps: []ui.StepperStep{
+				{Label: "Patient"},
+				{Label: "Symptoms"},
+				{Label: "Tests"},
+				{Label: "Medicine"},
+				{Label: "Payment"},
+			},
+		})
+		<div class="flex gap-2">
+			@ui.Button(ui.ButtonProps{
+				Variant: "outline",
+				Attrs:   moja.Attrs(moja.OnClick(moja.Post("move")), templ.Attributes{"phx-value-by": "-1"}),
+			}) {
+				Back
+			}
+			@ui.Button(ui.ButtonProps{
+				Attrs: moja.Attrs(moja.OnClick(moja.Post("move")), templ.Attributes{"phx-value-by": "1"}),
+			}) {
+				Continue
+			}
+		</div>
+	</div>
+}
+```
+
 ## Installation
 
 ```bash
 mix moja_ui.add stepper
+```
+
+Go:
+
+```bash
+go get github.com/algolab-cloud/mojaui/go@main
 ```
 
 ## Usage
@@ -114,6 +173,29 @@ defmodule MyAppWeb.StepperVertical do
 end
 ```
 
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ stepperVertical() {
+	<div id="example" class="w-full max-w-sm">
+		@ui.Stepper(ui.StepperProps{
+			ID:          "stepper-vertical",
+			Orientation: "vertical",
+			Value:       3,
+			Label:       "Delivery",
+			Steps: []ui.StepperStep{
+				{Label: "Order received", Description: "Monday, 09:12"},
+				{Label: "Packed", Description: "Monday, 11:40"},
+				{Label: "On the way", Description: "The rider has left the shop."},
+				{Label: "Delivered"},
+			},
+		})
+	</div>
+}
+```
+
 ### Steps that are links
 
 Finished steps can be opened again.
@@ -156,6 +238,61 @@ defmodule MyAppWeb.StepperLinks do
 end
 ```
 
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"context"
+	"fmt"
+	"net/url"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openStepperLinks() Example { return &stepperLinks{step: "details"} }
+
+type stepperLinks struct {
+	step string
+}
+
+func (s *stepperLinks) params(query url.Values) {
+	if step := query.Get("step"); step != "" {
+		s.step = step
+	}
+}
+
+templ (s *stepperLinks) view() {
+	<div id="example" class="grid w-full max-w-2xl gap-4">
+		@ui.Stepper(ui.StepperProps{
+			ID:    "stepper-links",
+			Value: s.step,
+			Label: "Booking",
+			Steps: []ui.StepperStep{
+				{Value: "details", Label: "Details", Patch: "?step=details"},
+				{Value: "time", Label: "Time", Patch: "?step=time"},
+				{Value: "confirm", Label: "Confirm", Patch: "?step=confirm"},
+			},
+		})
+		<p id="stepper-links-step" class="text-sm text-muted-foreground">
+			{ fmt.Sprintf("Open step: %v", stepperLinkName(ctx, s.step)) }
+		</p>
+	</div>
+}
+
+func stepperLinkName(ctx context.Context, step string) string {
+	switch step {
+	case "time":
+		return "Time"
+	case "confirm":
+		return "Confirm"
+	default:
+		return "Details"
+	}
+}
+```
+
 ### Errors and optional steps
 
 A step that needs attention, and one that may be skipped.
@@ -185,6 +322,28 @@ defmodule MyAppWeb.StepperStates do
     """
   end
 end
+```
+
+```templ
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ stepperStates() {
+	<div id="example" class="w-full max-w-3xl">
+		@ui.Stepper(ui.StepperProps{
+			ID:    "stepper-states",
+			Value: 3,
+			Label: "Loan request",
+			Steps: []ui.StepperStep{
+				{Label: "Applicant", Href: "#applicant"},
+				{Label: "Documents", Description: "A file is missing", Error: true, Href: "#documents"},
+				{Label: "Guarantor", Optional: true},
+				{Label: "Review"},
+			},
+		})
+	</div>
+}
 ```
 
 ## About
@@ -223,6 +382,39 @@ as it is.
 | Slot | Attributes | Description |
 | --- | --- | --- |
 | `step` (Required) | `label`, `value`, `description`, `optional`, `error`, `done`, `navigate`, `patch`, `href` | One step. |
+
+## API Reference (Go)
+
+### `ui.Stepper`
+
+`Stepper(p StepperProps)`
+
+Stepper renders the numbered steps of a task, across or down the page.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `ID` | `string` | The id of the element. |
+| `Label` | `string` | Label names the list of steps. Defaults to the translated "Steps". |
+| `Value` | `any` | Value is the current step: a 1-based int, or a string matching a step's Value. Nil defaults to 1. A number past the last step marks all steps done. |
+| `Orientation` | `string` | horizontal (default) or vertical. |
+| `Steps` | `[]StepperStep` |  |
+| `Class` | `string` | More classes. They win over its own. |
+| `Attrs` | `templ.Attributes` | More attributes of the element, such as `hx-get`. |
+
+### `ui.StepperStep`
+
+StepperStep describes one step in a Stepper.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `Label` | `string` |  |
+| `Value` | `string` | Value is matched against StepperProps.Value. Defaults to the 1-based step number. |
+| `Description` | `string` |  |
+| `Optional` | `bool` |  |
+| `Error` | `bool` |  |
+| `Done` | `*bool` | Done overrides whether the step is marked done. Nil defaults to number < current. |
+| `Href` | `string` | Href makes the step a plain link. |
+| `Patch` | `string` | Patch makes the step an htmx patch link. |
 
 ## Keyboard
 

@@ -1,0 +1,17 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ skeletonText() {
+	<div
+		id="example"
+		class="grid w-full max-w-sm gap-2"
+		role="status"
+		aria-label="Loading"
+	>
+		@ui.Skeleton(ui.SkeletonProps{Class: "h-5 w-1/2"})
+		@ui.Skeleton(ui.SkeletonProps{Class: "h-4 w-full"})
+		@ui.Skeleton(ui.SkeletonProps{Class: "h-4 w-full"})
+		@ui.Skeleton(ui.SkeletonProps{Class: "h-4 w-3/4"})
+	</div>
+}

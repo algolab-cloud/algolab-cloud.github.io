@@ -1,0 +1,140 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"fmt"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openDataTableStream() Example {
+	calls := []dataTableStreamCall{
+		{id: 1, from: "Amina", missed: false},
+		{id: 2, from: "Baraka", missed: true},
+	}
+	return &dataTableStream{
+		next:  3,
+		calls: calls,
+		delta: []ui.DataTableStreamRow[dataTableStreamCall]{
+			{ID: "calls-1", Row: calls[0]},
+			{ID: "calls-2", Row: calls[1]},
+		},
+	}
+}
+
+type dataTableStreamCall struct {
+	id     int
+	from   string
+	missed bool
+}
+
+type dataTableStream struct {
+	next  int
+	open  int
+	calls []dataTableStreamCall
+	delta []ui.DataTableStreamRow[dataTableStreamCall]
+	reset bool
+}
+
+func (s *dataTableStream) handle(e *Event) {
+	s.reset = false
+	switch e.Name {
+	case "add":
+		id := s.next
+		s.next++
+		names := []string{"Chausiku", "Daudi", "Eshe"}
+		call := dataTableStreamCall{id: id, from: names[id%3], missed: id%2 == 0}
+		s.calls = append([]dataTableStreamCall{call}, s.calls...)
+		s.delta = []ui.DataTableStreamRow[dataTableStreamCall]{
+			{ID: fmt.Sprintf("calls-%d", id), Row: call, Attrs: moja.StreamAt(0)},
+		}
+	case "clear":
+		s.open = 0
+		s.calls = nil
+		s.delta = nil
+		s.reset = true
+	case "open":
+		id := e.int("id")
+		was := s.open
+		s.open = id
+		s.delta = nil
+		for _, c := range s.calls {
+			if c.id == id || c.id == was {
+				s.delta = append(s.delta, ui.DataTableStreamRow[dataTableStreamCall]{
+					ID:  fmt.Sprintf("calls-%d", c.id),
+					Row: c,
+				})
+			}
+		}
+	}
+}
+
+func (s *dataTableStream) openName() string {
+	for _, c := range s.calls {
+		if c.id == s.open {
+			return c.from
+		}
+	}
+	return ""
+}
+
+templ (s *dataTableStream) view() {
+	<div id="example" class="flex w-full flex-col gap-4 p-6">
+		<div class="flex flex-wrap gap-2">
+			@ui.Button(ui.ButtonProps{ID: "add-call", Size: "sm", Attrs: moja.OnClick(moja.Post("add"))}) {
+				Add a call
+			}
+			@ui.Button(ui.ButtonProps{ID: "clear-calls", Size: "sm", Variant: "outline", Attrs: moja.OnClick(moja.Post("clear"))}) {
+				Clear
+			}
+		</div>
+		@ui.DataTable(ui.DataTableProps[dataTableStreamCall]{
+			ID:            "live-calls",
+			Label:         "Calls",
+			Stream:        true,
+			StreamOptions: moja.StreamOptions{Reset: s.reset},
+			StreamRows:    s.delta,
+			RowClick: func(c dataTableStreamCall) moja.JS {
+				return moja.Post("open").Value("id", c.id)
+			},
+			RowAttrs: func(c dataTableStreamCall) templ.Attributes {
+				if c.id == s.open {
+					return templ.Attributes{"class": "bg-muted"}
+				}
+				return nil
+			},
+			Columns: []ui.DataTableCol[dataTableStreamCall]{
+				{Label: "Caller", Class: "font-medium", Cell: func(c dataTableStreamCall) templ.Component { return dataTableText(c.from) }},
+				{Label: "Status", Cell: func(c dataTableStreamCall) templ.Component { return dataTableCallStatusBadge(c.missed) }},
+			},
+			Empty: &ui.DataTableEmpty{
+				Icon:        "phone",
+				Title:       "No calls yet",
+				Description: "Calls to your number will show up here.",
+			},
+		})
+		if s.open > 0 {
+			<p id="opened" role="status" class="text-sm text-muted-foreground">
+				{ fmt.Sprintf("Opened the call from %v", s.openName()) }
+			</p>
+		}
+	</div>
+}
+
+templ dataTableText(s string) {
+	{ s }
+}
+
+templ dataTableCallStatusBadge(missed bool) {
+	if missed {
+		@ui.Badge(ui.BadgeProps{Variant: "outline"}) {
+			Missed call
+		}
+	} else {
+		@ui.Badge(ui.BadgeProps{Variant: "secondary"}) {
+			Answered call
+		}
+	}
+}

@@ -1,0 +1,27 @@
+package main
+
+import (
+	"fmt"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+templ buttonGroupSize() {
+	<div id="example" class="flex flex-col items-center gap-4 p-6">
+		for _, size := range []string{"sm", "default", "lg"} {
+			@ui.ButtonGroup(ui.ButtonGroupProps{Label: fmt.Sprintf("Zoom, %v", size)}) {
+				@ui.Button(ui.ButtonProps{Variant: "outline", Size: size}) {
+					@ui.Icon(ui.IconProps{Name: "minus"})
+					<span class="sr-only">Zoom out</span>
+				}
+				@ui.Button(ui.ButtonProps{Variant: "outline", Size: size}) {
+					100%
+				}
+				@ui.Button(ui.ButtonProps{Variant: "outline", Size: size}) {
+					@ui.Icon(ui.IconProps{Name: "plus"})
+					<span class="sr-only">Zoom in</span>
+				}
+			}
+		}
+	</div>
+}

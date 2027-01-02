@@ -1,0 +1,16 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ calendarMonthYear() {
+	<div id="example" class="flex justify-center p-6">
+		@ui.Calendar(ui.CalendarProps{
+			ID:      "calendar-month-year",
+			Value:   "1994-06-14",
+			Caption: "dropdown",
+			Min:     "1930-01-01",
+			Max:     "2012-12-31",
+			Class:   "rounded-md border shadow-sm",
+		})
+	</div>
+}

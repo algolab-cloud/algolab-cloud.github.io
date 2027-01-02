@@ -1,0 +1,69 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"fmt"
+	"strconv"
+	"time"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openPromptInputDemo() Example { return &promptInputDemo{} }
+
+type promptInputDemo struct {
+	busy bool
+	turn int
+	said string
+	web  bool
+}
+
+func (d *promptInputDemo) handle(e *Event) {
+	switch e.Name {
+	case "ask":
+		d.turn++
+		d.busy = true
+		d.said = fmt.Sprintf("Sent: %v", e.get("prompt"))
+		e.after(4000*time.Millisecond, "answered", map[string]any{"turn": d.turn})
+	case "answered":
+		if d.busy && e.int("turn") == d.turn {
+			d.busy = false
+			d.said = "The answer is ready."
+		}
+	case "web":
+		d.web = !d.web
+	case "stop":
+		d.busy = false
+		d.said = "The answer was stopped."
+	}
+}
+
+templ (d *promptInputDemo) view() {
+	<div id="example" class="grid w-full max-w-lg gap-3">
+		@ui.PromptInput(ui.PromptInputProps{
+			Control:     ui.Control{ID: "example-ask"},
+			OnSubmit:    moja.Post("ask"),
+			OnStop:      moja.Post("stop"),
+			Busy:        d.busy,
+			Placeholder: "Ask for a report, a letter, a list…",
+			Tools:       promptInputDemoTools(d.web),
+		})
+		<p role="status" class="min-h-5 text-sm wrap-break-word text-muted-foreground">{ d.said }</p>
+	</div>
+}
+
+templ promptInputDemoTools(web bool) {
+	@ui.InputGroupButton(ui.InputGroupButtonProps{
+		Size:  "sm",
+		Class: "aria-pressed:bg-accent aria-pressed:text-accent-foreground",
+		Attrs: moja.Attrs(
+			templ.Attributes{"aria-pressed": strconv.FormatBool(web)},
+			moja.OnClick(moja.Post("web")),
+		),
+	}) {
+		@ui.Icon(ui.IconProps{Name: "globe"})
+		Search the web
+	}
+}

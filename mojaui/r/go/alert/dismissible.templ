@@ -1,0 +1,22 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ alertDismissible() {
+	<div id="example" class="w-full max-w-lg">
+		@ui.Alert(ui.AlertProps{
+			ID:          "example-alert",
+			Variant:     "info",
+			Dismissible: true,
+			Animate:     true,
+			Icon:        ui.Icon(ui.IconProps{Name: "info"}),
+		}) {
+			@ui.AlertTitle(ui.PartProps{}) {
+				Prices change on Monday
+			}
+			@ui.AlertDescription(ui.PartProps{}) {
+				Orders you place today keep the old price.
+			}
+		}
+	</div>
+}

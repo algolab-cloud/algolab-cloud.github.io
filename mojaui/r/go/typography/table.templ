@@ -1,0 +1,55 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ typographyTable() {
+	<div id="example" class="w-full max-w-md">
+		@ui.TypographyH3(ui.PartProps{}) {
+			Delivery prices
+		}
+		@ui.TypographyP(ui.PartProps{}) {
+			Prices are for one parcel.
+		}
+		<div class="mt-4 overflow-x-auto">
+			@ui.Table(ui.TableProps{Label: "Delivery prices"}) {
+				@ui.TableHeader(ui.PartProps{}) {
+					@ui.TableRow(ui.TableRowProps{}) {
+						@ui.TableHead(ui.PartProps{}) {
+							Area
+						}
+						@ui.TableHead(ui.PartProps{}) {
+							Time
+						}
+						@ui.TableHead(ui.PartProps{Class: "text-end"}) {
+							Price
+						}
+					}
+				}
+				@ui.TableBody(ui.PartProps{}) {
+					@ui.TableRow(ui.TableRowProps{}) {
+						@ui.TableCell(ui.PartProps{}) {
+							City centre
+						}
+						@ui.TableCell(ui.PartProps{}) {
+							Same day
+						}
+						@ui.TableCell(ui.PartProps{Class: "text-end"}) {
+							TZS 3,000
+						}
+					}
+					@ui.TableRow(ui.TableRowProps{}) {
+						@ui.TableCell(ui.PartProps{}) {
+							Outer areas
+						}
+						@ui.TableCell(ui.PartProps{}) {
+							Next day
+						}
+						@ui.TableCell(ui.PartProps{Class: "text-end"}) {
+							TZS 6,000
+						}
+					}
+				}
+			}
+		</div>
+	</div>
+}

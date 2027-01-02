@@ -1,0 +1,44 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openComboboxClear() Example { return &comboboxClear{value: "monthly"} }
+
+type comboboxClear struct{ value string }
+
+func (c *comboboxClear) handle(e *Event) {
+	if e.Name == "changed" {
+		c.value = e.get("value")
+	}
+}
+
+templ (c *comboboxClear) view() {
+	{{
+		shown := c.value
+		if shown == "" {
+			shown = "-"
+		}
+	}}
+	<div id="example" class="flex flex-col gap-4 p-6">
+		@ui.Combobox(ui.ComboboxProps{
+			Control:     ui.Control{ID: "clear-interval", Name: "interval", Value: c.value},
+			Clearable:   true,
+			OnChange:    moja.Post("changed"),
+			Label:       "Repeat",
+			Placeholder: "Does not repeat",
+			Options: []ui.ComboboxOption{
+				{Label: "Every day", Value: "daily"},
+				{Label: "Every week", Value: "weekly"},
+				{Label: "Every month", Value: "monthly"},
+				{Label: "Every year", Value: "yearly"},
+			},
+			Class: "w-[240px]",
+		})
+		<span id="clear-value" class="sr-only">{ shown }</span>
+	</div>
+}

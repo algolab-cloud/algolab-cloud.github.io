@@ -1,0 +1,35 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ scrollSpyPage() {
+	{{
+		items := []ui.ScrollSpyItem{
+			{Label: "Before you move in", ID: "page-before", Level: 1},
+			{Label: "Keys", ID: "page-keys", Level: 2},
+			{Label: "Meters", ID: "page-meters", Level: 2},
+			{Label: "While you live here", ID: "page-while", Level: 1},
+			{Label: "Repairs", ID: "page-repairs", Level: 2},
+			{Label: "Leaving", ID: "page-leaving", Level: 1},
+		}
+	}}
+	<div id="example" class="grid w-full max-w-3xl grid-cols-[1fr_12rem] gap-8">
+		<div class="grid gap-10">
+			for _, item := range items {
+				<section id={ item.ID } class="grid scroll-mt-6 gap-3">
+					<h3 class={ "font-medium", templ.KV("text-lg", item.Level == 1) }>{ item.Label }</h3>
+					<div class="h-72 rounded-lg bg-muted"></div>
+				</section>
+			}
+		</div>
+		<div>
+			@ui.ScrollSpy(ui.ScrollSpyProps{
+				ID:      "page-spy",
+				Title:   "On this page",
+				Variant: "fill",
+				Items:   items,
+				Class:   "sticky top-6",
+			})
+		</div>
+	</div>
+}

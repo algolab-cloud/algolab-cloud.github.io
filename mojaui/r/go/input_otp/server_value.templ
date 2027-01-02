@@ -1,0 +1,63 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openInputOtpServerValue() Example { return &inputOtpServerValue{} }
+
+type inputOtpServerValue struct {
+	value              string
+	completions, count int
+}
+
+func (o *inputOtpServerValue) tick(n int) { o.count = n }
+
+func (o *inputOtpServerValue) handle(e *Event) {
+	switch e.Name {
+	case "set":
+		o.value = e.get("code")
+	case "complete":
+		o.value = e.get("value")
+		o.completions++
+	}
+}
+
+templ (o *inputOtpServerValue) view() {
+	<div id="example" class="flex flex-col gap-4">
+		<div class="grid gap-2">
+			@ui.Label(ui.LabelProps{For: "example-code"}) {
+				Verification code
+			}
+			@ui.InputOtp(ui.InputOtpProps{
+				Control:    ui.Control{ID: "example-code", Name: "code", Value: o.value},
+				OnComplete: moja.Post("complete"),
+			})
+		</div>
+		<div class="flex flex-wrap gap-2">
+			@ui.Button(ui.ButtonProps{
+				Variant: "outline", Size: "sm", ID: "example-set",
+				Attrs: moja.Attrs(moja.OnClick(moja.Post("set")), templ.Attributes{"phx-value-code": "123456"}),
+			}) {
+				Fill with 123456
+			}
+			@ui.Button(ui.ButtonProps{
+				Variant: "outline", Size: "sm", ID: "example-clear",
+				Attrs: moja.Attrs(moja.OnClick(moja.Post("set")), templ.Attributes{"phx-value-code": ""}),
+			}) {
+				Clear
+			}
+		</div>
+		<p class="text-sm text-muted-foreground">
+			Value on the server:
+			<span id="example-value" class="font-medium text-foreground">{ o.value }</span>
+			<span id="example-completions" class="sr-only">{ strconv.Itoa(o.completions) }</span>
+			<span id="example-tick" class="sr-only">{ strconv.Itoa(o.count) }</span>
+		</p>
+	</div>
+}

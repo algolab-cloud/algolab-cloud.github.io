@@ -50,10 +50,60 @@ defmodule MyAppWeb.SonnerAction do
 end
 ```
 
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"fmt"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openSonnerAction() Example { return &sonnerAction{} }
+
+type sonnerAction struct{ archived, undone int }
+
+func (s *sonnerAction) handle(e *Event) {
+	switch e.Name {
+	case "archive":
+		s.archived++
+		e.then(moja.Toast{
+			Title: "Message archived", Action: "Undo", ActionPost: "undo", ActionTarget: "#example",
+		}.Show())
+	case "undo":
+		s.archived = max(s.archived-1, 0)
+		s.undone++
+	}
+}
+
+templ (s *sonnerAction) view() {
+	<div id="example" class="flex flex-col items-start gap-3">
+		@ui.Button(ui.ButtonProps{ID: "sonner-archive", Variant: "outline", Attrs: moja.OnClick(moja.Post("archive"))}) {
+			Archive message
+		}
+		<p id="sonner-archived" class="text-sm text-muted-foreground">
+			{ fmt.Sprintf("Archived: %v", s.archived) }
+		</p>
+		<p id="sonner-undone" class="text-sm text-muted-foreground">
+			{ fmt.Sprintf("Undone: %v", s.undone) }
+		</p>
+	</div>
+}
+```
+
 ## Installation
 
 ```bash
 mix moja_ui.add sonner
+```
+
+Go:
+
+```bash
+go get github.com/algolab-cloud/mojaui/go@main
 ```
 
 ## Usage
@@ -121,6 +171,50 @@ defmodule MyAppWeb.SonnerVariants do
 end
 ```
 
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openSonnerVariants() Example { return sonnerVariants{} }
+
+type sonnerVariants struct{}
+
+func (sonnerVariants) handle(e *Event) {
+	text := map[string]string{
+		"default": "Event has been created",
+		"success": "Event has been created",
+		"info":    "Be at the area 10 minutes before the event time",
+		"warning": "Event start time cannot be earlier than 8am",
+		"error":   "Event has not been created",
+	}[e.get("variant")]
+	if text != "" {
+		e.then(moja.Toast{Title: text, Variant: e.get("variant")}.Show())
+	}
+}
+
+templ (sonnerVariants) view() {
+	<div id="example" class="flex flex-wrap items-center gap-2">
+		for _, variant := range [][2]string{
+			{"default", "Default"}, {"success", "Success"}, {"info", "Info"},
+			{"warning", "Warning"}, {"error", "Error"},
+		} {
+			@ui.Button(ui.ButtonProps{
+				ID: "sonner-variant-" + variant[0], Variant: "outline",
+				Attrs: templ.Attributes{"phx-click": "show", "phx-value-variant": variant[0]},
+			}) {
+				{ variant[1] }
+			}
+		}
+	</div>
+}
+```
+
 ### Loading, then done
 
 A loading toast that turns into the result when the server finishes.
@@ -176,6 +270,46 @@ defmodule MyAppWeb.SonnerPromiseLike do
 end
 ```
 
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"time"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openSonnerPromiseLike() Example { return &sonnerPromiseLike{} }
+
+// While the work goes on, the page asks for its end. The work here is a timer.
+type sonnerPromiseLike struct{ saving bool }
+
+func (s *sonnerPromiseLike) handle(e *Event) {
+	switch e.Name {
+	case "save":
+		s.saving = true
+		e.then(moja.Toast{Title: "Saving settings…", ID: "settings-save", Variant: "loading"}.Show())
+		e.after(1500*time.Millisecond, "saved", nil)
+	case "saved":
+		s.saving = false
+		e.then(moja.Toast{
+			Title: "Settings saved", Description: "Your changes are live.", ID: "settings-save", Variant: "success",
+		}.Show())
+	}
+}
+
+templ (s *sonnerPromiseLike) view() {
+	<div id="example">
+		@ui.Button(ui.ButtonProps{ID: "sonner-save", Loading: s.saving, Attrs: moja.OnClick(moja.Post("save"))}) {
+			Save settings
+		}
+	</div>
+}
+```
+
 ### From push_event
 
 The server pushes a toast from any event.
@@ -209,6 +343,38 @@ defmodule MyAppWeb.SonnerPushEvent do
     """
   end
 end
+```
+
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"time"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openSonnerPushEvent() Example { return sonnerPushEvent{} }
+
+type sonnerPushEvent struct{}
+
+func (sonnerPushEvent) handle(e *Event) {
+	e.then(moja.Toast{
+		Title: "Event has been created", Description: "Sunday, December 03, 2023 at 9:00 AM",
+		Duration: 2 * time.Second,
+	}.Show())
+}
+
+templ (sonnerPushEvent) view() {
+	<div id="example">
+		@ui.Button(ui.ButtonProps{ID: "sonner-push", Variant: "outline", Attrs: moja.OnClick(moja.Post("show"))}) {
+			Show toast
+		}
+	</div>
+}
 ```
 
 ### From the flash
@@ -273,6 +439,61 @@ defmodule MyAppWeb.SonnerFlash do
 end
 ```
 
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openSonnerFlash() Example { return sonnerFlash{} }
+
+// Messages for the page that comes next. On the same page, a toast with the
+// answer is enough.
+type sonnerFlash struct{}
+
+func (sonnerFlash) handle(e *Event) {
+	to := "/next"
+	switch e.Name {
+	case "flash":
+		to = "/"
+		switch e.get("kind") {
+		case "info":
+			e.Flash.Set("info", "Your profile was updated.")
+		case "success":
+			e.Flash.Set("success", "The invoice was sent.")
+		case "error":
+			e.Flash.Set("error", "The payment failed.")
+		}
+	case "save-and-continue":
+		e.Flash.Set("success", "Saved. This is the next page.")
+	}
+	e.then(moja.Visit(to))
+}
+
+templ (sonnerFlash) view() {
+	<div id="example" class="flex flex-wrap items-center gap-2">
+		for _, kind := range [][2]string{{"info", "Info"}, {"success", "Success"}, {"error", "Error"}} {
+			@ui.Button(ui.ButtonProps{
+				ID: "sonner-flash-" + kind[0], Variant: "outline",
+				Attrs: templ.Attributes{"phx-click": "flash", "phx-value-kind": kind[0]},
+			}) {
+				{ kind[1] }
+			}
+		}
+		@ui.Button(ui.ButtonProps{ID: "sonner-flash-save", Attrs: moja.OnClick(moja.Post("save-and-continue"))}) {
+			Save and continue
+		}
+		@ui.Button(ui.ButtonProps{ID: "sonner-flash-continue", Variant: "ghost", Attrs: moja.OnClick(moja.Post("continue"))}) {
+			Continue without saving
+		}
+	</div>
+}
+```
+
 ## About
 
 Markup plus a colocated hook (`phx-hook=".Sonner"`), no UI SDK. Put one
@@ -323,6 +544,25 @@ Each toast also has a close button.
 | `label` | `string` | `nil` | The region's accessible name. Defaults to "Notifications". |
 | `class` | `any` | `nil` |  |
 | `rest` | `global` | `—` | Spread on the region. |
+
+## API Reference (Go)
+
+### `ui.Toaster`
+
+`Toaster(p ToasterProps)`
+
+Toaster is the corner of the page where toasts show.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `ID` | `string` | The region's id. One toaster per page. |
+| `Flash` | `map[string]string` | Flash are messages to show when the page opens, such as after a redirect: info, success, warning or error, and the text. The app keeps them in its session and forgets them when it draws the page. |
+| `Position` | `string` | bottom-end (the default), bottom-start, bottom-center, top-end, top-start or top-center. |
+| `Duration` | `int` | Duration is how long a toast stays, in milliseconds: 4000 by default. |
+| `Visible` | `int` | Visible is how many show at once, 3 by default. The rest wait. |
+| `Label` | `string` | Label is the name of the region, "Notifications" by default. |
+| `Class` | `string` | More classes. They win over its own. |
+| `Attrs` | `templ.Attributes` | More attributes of the element, such as `hx-get`. |
 
 ## Keyboard
 

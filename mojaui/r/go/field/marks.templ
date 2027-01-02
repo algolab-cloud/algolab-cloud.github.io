@@ -1,0 +1,68 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"net/url"
+	"strings"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openFieldMarks() Example { return &fieldMarks{} }
+
+type fieldMarks struct {
+	name, nickname string
+	form           url.Values
+}
+
+func (f *fieldMarks) handle(e *Event) {
+	if e.Name == "check" {
+		f.name = e.get("person[name]")
+		f.nickname = e.get("person[nickname]")
+		f.form = e.Form
+	}
+}
+
+templ (f *fieldMarks) view() {
+	{{
+		var nameErrs []string
+		if moja.Used(f.form, "person[name]") && strings.TrimSpace(f.name) == "" {
+			nameErrs = []string{"can't be blank"}
+		}
+		name := ui.FieldProps{
+			ID:               "person_name",
+			Name:             "person[name]",
+			Value:            f.name,
+			Label:            "Name",
+			Description:      "As it is on your card.",
+			DescriptionAbove: true,
+			Mark:             "required",
+			Animate:          true,
+			Errors:           nameErrs,
+		}
+		nickname := ui.FieldProps{
+			ID:    "person_nickname",
+			Name:  "person[nickname]",
+			Value: f.nickname,
+			Label: "Nickname",
+			Mark:  "optional",
+		}
+	}}
+	<div id="example" class="w-full max-w-sm">
+		<form
+			id="example-form"
+			{ moja.On("change", moja.Post("check"))... }
+			{ moja.On("submit", moja.Post("check"))... }
+			class="grid gap-6"
+		>
+			@ui.Field(name) {
+				@ui.Input(ui.InputProps{Control: name.Control(), Attrs: templ.Attributes{"required": true}})
+			}
+			@ui.Field(nickname) {
+				@ui.Input(ui.InputProps{Control: nickname.Control()})
+			}
+		</form>
+	</div>
+}

@@ -1,0 +1,69 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"net/url"
+	"strings"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openInputForm() Example { return &inputForm{} }
+
+type inputForm struct {
+	email     string
+	saved     bool
+	form      url.Values
+	submitted bool
+}
+
+func (f *inputForm) handle(e *Event) {
+	f.email = e.get("contact[email]")
+	f.form = e.Form
+	switch e.Name {
+	case "validate":
+		f.saved = false
+		f.submitted = false
+	case "save":
+		f.submitted = true
+		f.saved = strings.Contains(f.email, "@")
+	}
+}
+
+templ (f *inputForm) view() {
+	{{
+		var errs []string
+		if (f.submitted || moja.Used(f.form, "contact[email]")) && !strings.Contains(f.email, "@") {
+			errs = []string{"has invalid format"}
+		}
+		email := ui.FieldProps{
+			ID:     "contact_email",
+			Name:   "contact[email]",
+			Value:  f.email,
+			Label:  "Email",
+			Errors: errs,
+		}
+	}}
+	<div id="example" class="w-full max-w-sm">
+		<form
+			id="example-form"
+			{ moja.On("change", moja.Post("validate"))... }
+			{ moja.On("submit", moja.Post("save"))... }
+			class="grid gap-4"
+		>
+			@ui.Field(email) {
+				@ui.Input(ui.InputProps{Control: email.Control(), Type: "email"})
+			}
+			@ui.Button(ui.ButtonProps{Type: "submit", Class: "w-fit"}) {
+				Send link
+			}
+			if f.saved {
+				<p role="status" class="text-sm font-medium">
+					Check your inbox.
+				</p>
+			}
+		</form>
+	</div>
+}

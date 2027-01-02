@@ -1,0 +1,17 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ textareaInvalid() {
+	{{
+		report := ui.FieldProps{
+			ID: "example-report", Name: "report", Label: "What happened?",
+			Errors: []string{"Tell us what happened."},
+		}
+	}}
+	<div id="example" class="w-full max-w-sm">
+		@ui.Field(report) {
+			@ui.Textarea(ui.TextareaProps{Control: report.Control()})
+		}
+	</div>
+}

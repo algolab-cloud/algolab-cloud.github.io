@@ -1,0 +1,81 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"context"
+	"fmt"
+	"strconv"
+	"strings"
+	"unicode/utf8"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openTabsLivePanel() Example { return &tabsLivePanel{} }
+
+type tabsLivePanel struct {
+	count int
+	note  string
+}
+
+func (t *tabsLivePanel) tick(n int) { t.count = n }
+
+func (t *tabsLivePanel) handle(e *Event) {
+	if e.Name == "validate" {
+		t.note = e.get("note[note]")
+	}
+}
+
+func (t *tabsLivePanel) errors(ctx context.Context) []string {
+	n := utf8.RuneCountInString(strings.TrimSpace(t.note))
+	if n >= 1 && n <= 2 {
+		return []string{"A note needs at least 3 characters."}
+	}
+	return nil
+}
+
+templ (t *tabsLivePanel) view() {
+	{{ note := ui.FieldProps{ID: "tabs-live-note", Name: "note[note]", Value: t.note, Label: "Note", Errors: t.errors(ctx)} }}
+	<div id="example" class="w-full max-w-md">
+		@ui.Tabs(ui.TabsProps{ID: "tabs-live", Value: "notes"}) {
+			@ui.TabsList(ui.TabsListProps{For: "tabs-live", Variant: "line", Label: "Call"}) {
+				@ui.TabsTrigger(ui.TabsTriggerProps{For: "tabs-live", Value: "notes"}) {
+					Notes
+				}
+				@ui.TabsTrigger(ui.TabsTriggerProps{For: "tabs-live", Value: "activity"}) {
+					Activity
+				}
+			}
+			@ui.TabsContent(ui.TabsContentProps{For: "tabs-live", Value: "notes", Class: "pt-2", Selected: true}) {
+				<p id="tabs-live-elapsed" class="mb-4 text-sm text-muted-foreground">
+					{ fmt.Sprintf("Call time: %v s", t.count) }
+				</p>
+				<form id="tabs-live-form" { moja.On("change", moja.Post("validate"))... }>
+					@ui.Field(note) {
+						@ui.Input(ui.InputProps{Control: note.Control(), Attrs: templ.Attributes{"autocomplete": "off"}})
+					}
+				</form>
+			}
+			@ui.TabsContent(ui.TabsContentProps{For: "tabs-live", Value: "activity", Class: "pt-2"}) {
+				<ul id="tabs-live-rows" class="grid gap-1 text-sm">
+					for _, n := range tabsLiveRows(t.count) {
+						<li id={ "tabs-live-row-" + strconv.Itoa(n) }>
+							{ fmt.Sprintf("Update %v", n) }
+						</li>
+					}
+				</ul>
+			}
+		}
+	</div>
+}
+
+func tabsLiveRows(tick int) []int {
+	start := max(tick-2, 0)
+	rows := make([]int, 0, tick-start+1)
+	for n := tick; n >= start; n-- {
+		rows = append(rows, n)
+	}
+	return rows
+}

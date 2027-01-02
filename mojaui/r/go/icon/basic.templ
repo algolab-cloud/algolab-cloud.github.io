@@ -1,0 +1,34 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ iconBasic() {
+	<div id="example" class="flex flex-col gap-6 p-6">
+		@iconRow("Default size") {
+			@ui.Icon(ui.IconProps{Name: "check"})
+			@ui.Icon(ui.IconProps{Name: "chevron-down"})
+			@ui.Icon(ui.IconProps{Name: "search"})
+			@ui.Icon(ui.IconProps{Name: "x"})
+		}
+		@iconRow("Larger") {
+			@ui.Icon(ui.IconProps{Name: "circle-check", Class: "size-6"})
+			@ui.Icon(ui.IconProps{Name: "triangle-alert", Class: "size-6"})
+			@ui.Icon(ui.IconProps{Name: "info", Class: "size-6"})
+		}
+		@iconRow("Colour") {
+			@ui.Icon(ui.IconProps{Name: "circle-check", Class: "text-success"})
+			@ui.Icon(ui.IconProps{Name: "triangle-alert", Class: "text-warning"})
+			@ui.Icon(ui.IconProps{Name: "circle-alert", Class: "text-destructive"})
+		}
+		@iconRow("Spinning") {
+			@ui.Icon(ui.IconProps{Name: "loader-circle", Class: "motion-safe:animate-spin"})
+		}
+	</div>
+}
+
+templ iconRow(name string) {
+	<div class="flex items-center gap-4">
+		<span class="w-24 text-sm text-muted-foreground">{ name }</span>
+		{ children... }
+	</div>
+}

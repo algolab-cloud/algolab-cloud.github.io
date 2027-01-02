@@ -1,0 +1,66 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"fmt"
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openDropdownMenuBasic() Example { return &dropdownMenuBasic{} }
+
+type dropdownMenuBasic struct {
+	ticks  int
+	chosen string
+	count  int
+}
+
+func (d *dropdownMenuBasic) tick(n int) { d.ticks = n }
+
+func (d *dropdownMenuBasic) handle(e *Event) {
+	if e.Name == "choose" {
+		d.chosen = e.get("value")
+		d.count++
+	}
+}
+
+templ (d *dropdownMenuBasic) view() {
+	<div id="example" class="flex flex-col items-start gap-4" data-tick={ strconv.Itoa(d.ticks) }>
+		@ui.DropdownMenu(ui.DropdownMenuProps{ID: "basic-menu"}) {
+			@ui.DropdownMenuTrigger(ui.DropdownMenuTriggerProps{}) {
+				@ui.Button(ui.ButtonProps{Variant: "outline", ID: "basic-menu-button"}) {
+					Open
+					@ui.Icon(ui.IconProps{Name: "chevron-down", Class: "size-4 opacity-50"})
+				}
+			}
+			@ui.DropdownMenuContent(ui.DropdownMenuContentProps{Class: "w-56"}) {
+				@ui.DropdownMenuLabel(ui.DropdownMenuLabelProps{}) {
+					My Account
+				}
+				@ui.DropdownMenuSeparator(ui.PartProps{})
+				@ui.DropdownMenuItem(ui.DropdownMenuItemProps{OnSelect: moja.Post("choose"), Value: "profile"}) {
+					Profile
+				}
+				@ui.DropdownMenuItem(ui.DropdownMenuItemProps{OnSelect: moja.Post("choose"), Value: "billing"}) {
+					Billing
+				}
+				@ui.DropdownMenuItem(ui.DropdownMenuItemProps{OnSelect: moja.Post("choose"), Value: "team"}) {
+					Team
+				}
+				@ui.DropdownMenuItem(ui.DropdownMenuItemProps{OnSelect: moja.Post("choose"), Value: "subscription"}) {
+					Subscription
+				}
+			}
+		}
+		<p id="basic-menu-chosen" class="text-sm text-muted-foreground" data-count={ strconv.Itoa(d.count) }>
+			if d.chosen != "" {
+				{ fmt.Sprintf("Chosen: %v", d.chosen) }
+			} else {
+				Nothing chosen yet
+			}
+		</p>
+	</div>
+}

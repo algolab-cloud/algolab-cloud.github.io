@@ -1,0 +1,39 @@
+package main
+
+import (
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+templ timeChartEmptyDays() {
+	<div id="example" class="w-full max-w-xl">
+		@ui.TimeChart(ui.TimeChartProps{
+			ID:     "example-chart",
+			Title:  "Orders in two weeks",
+			XLabel: "Day",
+			Every:  2,
+			Series: []ui.TimeChartSeries{
+				{Name: "Orders", Color: "chart-2"},
+			},
+			Data: timeChartEmptyDaysData(),
+		})
+	</div>
+}
+
+func timeChartNums(vals ...float64) []*float64 {
+	out := make([]*float64, len(vals))
+	for i, v := range vals {
+		out[i] = new(v)
+	}
+	return out
+}
+
+func timeChartEmptyDaysData() []ui.TimeChartColumn {
+	counts := []float64{4, 7, 3, 0, 0, 9, 6, 8, 5, 0, 0, 11, 7, 4}
+	out := make([]ui.TimeChartColumn, len(counts))
+	for i, n := range counts {
+		out[i] = ui.TimeChartColumn{Label: strconv.Itoa(i + 1), Values: timeChartNums(n)}
+	}
+	return out
+}

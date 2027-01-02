@@ -1,0 +1,43 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ itemImage() {
+	{{
+		art := itemImageArt
+		products := []struct{ name, note, price string }{
+			{"Ceramic mug", "In stock: 24", "TZS 12,000"},
+			{"Cotton tote", "In stock: 8", "TZS 18,500"},
+		}
+	}}
+	<div id="example" class="w-full max-w-md">
+		@ui.ItemGroup(ui.PartProps{Attrs: templ.Attributes{"role": "list"}}) {
+			for _, p := range products {
+				<div role="listitem">
+					@ui.Item(ui.ItemProps{}) {
+						@ui.ItemMedia(ui.ItemMediaProps{Variant: "image"}) {
+							<img src={ art } alt=""/>
+						}
+						@ui.ItemContent(ui.PartProps{}) {
+							@ui.ItemTitle(ui.PartProps{}) {
+								{ p.name }
+							}
+							@ui.ItemDescription(ui.PartProps{}) {
+								{ p.note }
+							}
+						}
+						@ui.ItemContent(ui.PartProps{}) {
+							@ui.ItemDescription(ui.PartProps{}) {
+								{ p.price }
+							}
+						}
+					}
+				</div>
+			}
+		}
+	</div>
+}
+
+// An SVG picture, written out as an address.
+const itemImageArt = templ.SafeURL("data:image/svg+xml," +
+	`%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2040%2040%22%3E%3Crect%20width=%2240%22%20height=%2240%22%20fill=%22slategray%22/%3E%3Ccircle%20cx=%2214%22%20cy=%2214%22%20r=%226%22%20fill=%22gainsboro%22/%3E%3Cpath%20d=%22M0%2040l16-16%208%208%206-6%2010%2010v4z%22%20fill=%22lightsteelblue%22/%3E%3C/svg%3E`)

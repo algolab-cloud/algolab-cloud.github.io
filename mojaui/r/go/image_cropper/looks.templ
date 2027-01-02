@@ -1,0 +1,24 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ imageCropperLooks() {
+	<div id="example" class="grid w-full max-w-3xl gap-8 md:grid-cols-2">
+		@ui.ImageCropper(ui.ImageCropperProps{
+			Control: ui.Control{ID: "example-lines"},
+			Label:   "With lines",
+			Src:     "/images/photo.webp",
+			Aspect:  "4:5",
+			Guides:  "always",
+			Tools:   []string{"zoom"},
+		})
+		@ui.ImageCropper(ui.ImageCropperProps{
+			Control:    ui.Control{ID: "example-bare"},
+			Label:      "Without tools",
+			Src:        "/images/photo.webp",
+			Aspect:     "21:9",
+			Tools:      []string{},
+			StageClass: "h-48 rounded-none",
+		})
+	</div>
+}

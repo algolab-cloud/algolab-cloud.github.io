@@ -1,0 +1,48 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ cardFrame() {
+	<div id="example" class="flex w-full justify-center p-6">
+		@ui.Card(ui.CardProps{Variant: "frame", Class: "w-full max-w-md"}) {
+			@ui.CardHeader(ui.PartProps{Class: "flex items-center justify-between"}) {
+				@ui.CardTitle(ui.CardTitleProps{}) {
+					Ways to pay
+				}
+				@ui.CardAction(ui.PartProps{}) {
+					@ui.Button(ui.ButtonProps{Variant: "outline", Size: "sm"}) {
+						@ui.Icon(ui.IconProps{Name: "plus"})
+						Add
+					}
+				}
+			}
+			@ui.CardContent(ui.PartProps{Class: "flex items-center gap-3 text-sm"}) {
+				@ui.IconTile(ui.IconTileProps{}) {
+					@ui.Icon(ui.IconProps{Name: "phone"})
+				}
+				<div class="min-w-0 flex-1">
+					<p class="font-medium">Mobile money</p>
+					<p class="text-muted-foreground">•••• 4821</p>
+				</div>
+				@ui.Badge(ui.BadgeProps{Variant: "success"}) {
+					Default
+				}
+			}
+			@ui.CardContent(ui.PartProps{Class: "flex items-center gap-3 text-sm"}) {
+				@ui.IconTile(ui.IconTileProps{}) {
+					@ui.Icon(ui.IconProps{Name: "credit-card"})
+				}
+				<div class="min-w-0 flex-1">
+					<p class="font-medium">Bank card</p>
+					<p class="text-muted-foreground">•••• 0934</p>
+				</div>
+				@ui.Badge(ui.BadgeProps{Variant: "warning"}) {
+					Expires soon
+				}
+			}
+			@ui.CardFooter(ui.PartProps{Class: "text-sm text-muted-foreground"}) {
+				Payments are taken on the first of the month.
+			}
+		}
+	</div>
+}

@@ -1,0 +1,114 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"fmt"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openMessageScrollerEarlier() Example {
+	return &messageScrollerEarlier{first: 21, items: messageScrollerRange(21, 30)}
+}
+
+func messageScrollerRange(from, to int) []int {
+	out := make([]int, 0, to-from+1)
+	for i := from; i <= to; i++ {
+		out = append(out, i)
+	}
+	return out
+}
+
+type messageScrollerEarlier struct {
+	first int
+	items []int
+	added []int
+}
+
+func (m *messageScrollerEarlier) handle(e *Event) {
+	if e.Name != "older" || m.first <= 1 {
+		return
+	}
+	nextFirst := max(m.first-10, 1)
+	var prepended []int
+	for n := m.first - 1; n >= nextFirst; n-- {
+		prepended = append(prepended, n)
+	}
+	m.first = nextFirst
+	m.added = prepended
+}
+
+func (m *messageScrollerEarlier) view() templ.Component {
+	if len(m.added) > 0 {
+		added := m.added
+		m.added = nil
+		return messageScrollerEarlierView(m.first, added, true)
+	}
+	return messageScrollerEarlierView(m.first, m.items, false)
+}
+
+func messageScrollerAlign(isUser bool) string {
+	if isUser {
+		return "end"
+	}
+	return "start"
+}
+
+func messageScrollerBubbleVariant(isUser bool) string {
+	if isUser {
+		return "default"
+	}
+	return "muted"
+}
+
+func messageScrollerEarlierAt(prepend bool) templ.Attributes {
+	if prepend {
+		return moja.StreamAt(0)
+	}
+	return nil
+}
+
+templ messageScrollerEarlierView(first int, items []int, prepend bool) {
+	<div id="example" class="flex h-96 w-full max-w-md flex-col gap-3">
+		@ui.Button(ui.ButtonProps{
+			Variant:  "outline",
+			Size:     "sm",
+			Class:    "self-center",
+			Disabled: first <= 1,
+			Attrs:    moja.OnClick(moja.Post("older")),
+		}) {
+			Load earlier messages
+		}
+		<div class="min-h-0 flex-1 rounded-md border">
+			@ui.MessageScroller(ui.MessageScrollerProps{ID: "example-scroller"}) {
+				@ui.MessageScrollerViewport(ui.PartProps{}) {
+					@ui.MessageScrollerContent(ui.MessageScrollerContentProps{
+						ID:    "example-list",
+						Class: "p-4",
+						Attrs: moja.Stream(moja.StreamOptions{}),
+					}) {
+						for _, n := range items {
+							@ui.MessageScrollerItem(ui.MessageScrollerItemProps{
+								ID:    fmt.Sprintf("earlier-%d", n),
+								Attrs: messageScrollerEarlierAt(prepend),
+							}) {
+								@ui.Message(ui.MessageProps{Align: messageScrollerAlign(n%2 == 0)}) {
+									@ui.MessageContent(ui.PartProps{}) {
+										@ui.Bubble(ui.BubbleProps{Variant: messageScrollerBubbleVariant(n%2 == 0)}) {
+											@ui.BubbleContent(ui.BubbleContentProps{}) {
+												{ fmt.Sprintf("Message %v", n) }
+											}
+										}
+									}
+								}
+							}
+						}
+					}
+				}
+				@ui.MessageScrollerButton(ui.MessageScrollerButtonProps{})
+			}
+		</div>
+	</div>
+}

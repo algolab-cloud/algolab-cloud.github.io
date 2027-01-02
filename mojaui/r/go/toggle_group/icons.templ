@@ -1,0 +1,28 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ toggleGroupIcons() {
+	<div id="example" class="flex flex-col items-start gap-4">
+		@ui.ToggleGroup(ui.ToggleGroupProps{
+			ID:      "toggle-group-sort",
+			Variant: "outline",
+			Value:   "up",
+			Label:   "Sort order",
+			Items: []ui.ToggleGroupItem{
+				{Value: "up", Icon: "arrow-up", Label: "Sort ascending"},
+				{Value: "down", Icon: "arrow-down", Label: "Sort descending"},
+			},
+		})
+		@ui.ToggleGroup(ui.ToggleGroupProps{
+			ID:     "toggle-group-visibility",
+			Type:   "multiple",
+			Values: []string{"shown"},
+			Label:  "Show",
+			Items: []ui.ToggleGroupItem{
+				{Value: "shown", Icon: "eye", Text: "Visible"},
+				{Value: "hidden", Icon: "eye-off", Text: "Hidden"},
+			},
+		})
+	</div>
+}

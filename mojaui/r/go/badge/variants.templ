@@ -1,0 +1,26 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ badgeVariants() {
+	<div id="example" class="flex flex-wrap items-center gap-4 p-6">
+		@ui.Badge(ui.BadgeProps{}) {
+			Default
+		}
+		@ui.Badge(ui.BadgeProps{Variant: "secondary"}) {
+			Secondary
+		}
+		@ui.Badge(ui.BadgeProps{Variant: "destructive"}) {
+			Destructive
+		}
+		@ui.Badge(ui.BadgeProps{Variant: "outline"}) {
+			Outline
+		}
+		@ui.Badge(ui.BadgeProps{Variant: "ghost"}) {
+			Ghost
+		}
+		@ui.Badge(ui.BadgeProps{Variant: "link"}) {
+			Link
+		}
+	</div>
+}

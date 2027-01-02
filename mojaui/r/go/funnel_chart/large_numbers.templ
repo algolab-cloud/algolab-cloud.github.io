@@ -1,0 +1,20 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ funnelChartLargeNumbers() {
+	<div id="example" class="grid w-full items-start gap-8 p-6 md:grid-cols-[2fr_1fr]">
+		for _, part := range []string{"wide", "narrow"} {
+			@ui.FunnelChart(ui.FunnelChartProps{
+				ID:    "example-" + part,
+				Label: "Money from billed to received",
+				Stages: []ui.FunnelChartStage{
+					{Label: "Billed", Value: new(1248500000.0), Color: "chart-1"},
+					{Label: "Due by now", Value: new(934200000.0), Color: "chart-2"},
+					{Label: "Promised", Value: new(611750000.0), Color: "chart-3"},
+					{Label: "Received", Value: new(548900000.0), Color: "chart-4"},
+				},
+			})
+		}
+	</div>
+}

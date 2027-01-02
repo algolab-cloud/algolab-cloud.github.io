@@ -1,0 +1,29 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"time"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openSonnerPushEvent() Example { return sonnerPushEvent{} }
+
+type sonnerPushEvent struct{}
+
+func (sonnerPushEvent) handle(e *Event) {
+	e.then(moja.Toast{
+		Title: "Event has been created", Description: "Sunday, December 03, 2023 at 9:00 AM",
+		Duration: 2 * time.Second,
+	}.Show())
+}
+
+templ (sonnerPushEvent) view() {
+	<div id="example">
+		@ui.Button(ui.ButtonProps{ID: "sonner-push", Variant: "outline", Attrs: moja.OnClick(moja.Post("show"))}) {
+			Show toast
+		}
+	</div>
+}

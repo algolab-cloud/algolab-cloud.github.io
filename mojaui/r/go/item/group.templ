@@ -1,0 +1,44 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ itemGroup() {
+	{{
+		rows := []struct {
+			mark, name, note string
+			last             bool
+		}{
+			{"SA", "Sales", "4 people online", false},
+			{"DL", "Delivery", "2 people online", false},
+			{"AC", "Accounts", "Nobody online", true},
+		}
+	}}
+	<div id="example" class="w-full max-w-md">
+		@ui.ItemGroup(ui.PartProps{Attrs: templ.Attributes{"role": "list"}}) {
+			for _, row := range rows {
+				<div role="listitem">
+					@ui.Item(ui.ItemProps{}) {
+						@ui.ItemMedia(ui.ItemMediaProps{}) {
+							@ui.Avatar(ui.AvatarProps{}) {
+								@ui.AvatarFallback(ui.PartProps{}) {
+									{ row.mark }
+								}
+							}
+						}
+						@ui.ItemContent(ui.PartProps{}) {
+							@ui.ItemTitle(ui.PartProps{}) {
+								{ row.name }
+							}
+							@ui.ItemDescription(ui.PartProps{}) {
+								{ row.note }
+							}
+						}
+					}
+					if !row.last {
+						@ui.ItemSeparator(ui.PartProps{})
+					}
+				</div>
+			}
+		}
+	</div>
+}

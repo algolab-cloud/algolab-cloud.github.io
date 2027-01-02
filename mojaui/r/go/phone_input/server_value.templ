@@ -1,0 +1,62 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openPhoneInputServerValue() Example { return &phoneInputServerValue{} }
+
+type phoneInputServerValue struct {
+	value          string
+	changes, count int
+}
+
+func (s *phoneInputServerValue) tick(n int) { s.count = n }
+
+func (s *phoneInputServerValue) handle(e *Event) {
+	switch e.Name {
+	case "set":
+		s.value = e.get("to")
+	case "changed":
+		s.value = e.get("number")
+		s.changes++
+	}
+}
+
+templ (s *phoneInputServerValue) view() {
+	<div id="example" class="flex w-full max-w-xs flex-col gap-4">
+		<form id="example-form" { moja.On("change", moja.Post("changed"))... } class="grid gap-2">
+			@ui.Label(ui.LabelProps{ID: "example-number-label", For: "example-number"}) {
+				Contact number
+			}
+			@ui.PhoneInput(ui.PhoneInputProps{
+				Control: ui.Control{ID: "example-number", Name: "number", Value: s.value},
+			})
+		</form>
+		<div class="flex flex-wrap gap-2">
+			@ui.Button(ui.ButtonProps{
+				Variant: "outline", Size: "sm", ID: "example-set",
+				Attrs: moja.Attrs(moja.OnClick(moja.Post("set")), templ.Attributes{"phx-value-to": "+254712000111"}),
+			}) {
+				Set a Kenyan number
+			}
+			@ui.Button(ui.ButtonProps{
+				Variant: "outline", Size: "sm", ID: "example-clear",
+				Attrs: moja.Attrs(moja.OnClick(moja.Post("set")), templ.Attributes{"phx-value-to": ""}),
+			}) {
+				Clear
+			}
+		</div>
+		<p class="text-sm text-muted-foreground">
+			Value on the server:
+			<span id="example-value" dir="ltr" class="font-medium text-foreground">{ s.value }</span>
+			<span id="example-changes" class="sr-only">{ strconv.Itoa(s.changes) }</span>
+			<span id="example-tick" class="sr-only">{ strconv.Itoa(s.count) }</span>
+		</p>
+	</div>
+}

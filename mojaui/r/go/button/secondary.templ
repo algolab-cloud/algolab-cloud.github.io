@@ -1,0 +1,14 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ buttonSecondary() {
+	<div id="example" class="flex flex-wrap items-center justify-center gap-3 p-6">
+		@ui.Button(ui.ButtonProps{Variant: "secondary"}) {
+			Preview
+		}
+		@ui.Button(ui.ButtonProps{Variant: "secondary", Disabled: true}) {
+			Disabled
+		}
+	</div>
+}

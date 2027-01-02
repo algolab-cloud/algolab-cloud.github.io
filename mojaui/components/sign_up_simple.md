@@ -61,10 +61,86 @@ defmodule MyAppWeb.SignUpSimpleBasic do
 end
 ```
 
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"context"
+	"fmt"
+	"net/url"
+	"unicode/utf8"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openSignUpSimpleBasic() Example { return &signUpSimpleBasic{} }
+
+type signUpSimpleBasic struct {
+	name      string
+	email     string
+	password  string
+	form      url.Values
+	submitted bool
+	done      bool
+}
+
+func (s *signUpSimpleBasic) passwordErrors(ctx context.Context) []string {
+	if !s.submitted && !moja.Used(s.form, "account[password]") {
+		return nil
+	}
+	if utf8.RuneCountInString(s.password) < 8 {
+		return []string{fmt.Sprintf("should be at least %v character(s)", 8)}
+	}
+	return nil
+}
+
+func (s *signUpSimpleBasic) handle(e *Event) {
+	s.form = e.Form
+	s.name = e.get("account[name]")
+	s.email = e.get("account[email]")
+	s.password = e.get("account[password]")
+	if e.Name == "create" {
+		s.submitted = true
+		s.done = utf8.RuneCountInString(s.password) >= 8
+	} else {
+		s.done = false
+	}
+}
+
+templ (s *signUpSimpleBasic) view() {
+	<div id="example" class="w-full">
+		@ui.SignUpSimple(ui.SignUpSimpleProps{
+			ID:           "example-block",
+			FormName:     "account",
+			Name:         ui.SignInSimpleField{Value: s.name},
+			Email:        ui.SignInSimpleField{Value: s.email},
+			Password:     ui.SignInSimpleField{Value: s.password, Errors: s.passwordErrors(ctx)},
+			OnChange:     moja.Post("check"),
+			OnSubmit:     moja.Post("create"),
+			PasswordHint: "At least 8 characters.",
+		})
+		if s.done {
+			<p id="example-done" role="status" class="mt-4 text-center text-sm font-medium">
+				That is where the host makes the account.
+			</p>
+		}
+	</div>
+}
+```
+
 ## Installation
 
 ```bash
 mix moja_ui.add sign_up_simple
+```
+
+Go:
+
+```bash
+go get github.com/algolab-cloud/mojaui/go@main
 ```
 
 ## Examples
@@ -156,6 +232,109 @@ defmodule MyAppWeb.SignUpSimpleTerms do
 end
 ```
 
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"context"
+	"fmt"
+	"net/url"
+	"unicode/utf8"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openSignUpSimpleTerms() Example { return &signUpSimpleTerms{} }
+
+type signUpSimpleTerms struct {
+	name      string
+	email     string
+	password  string
+	terms     bool
+	form      url.Values
+	submitted bool
+	done      bool
+}
+
+func (s *signUpSimpleTerms) fieldErrors(ctx context.Context) (pwErr, termsErr []string) {
+	if (s.submitted || moja.Used(s.form, "terms_account[password]")) && utf8.RuneCountInString(s.password) < 8 {
+		pwErr = []string{fmt.Sprintf("should be at least %v character(s)", 8)}
+	}
+	if (s.submitted || moja.Used(s.form, "terms_account[terms]")) && !s.terms {
+		termsErr = []string{"Tick this box to go on."}
+	}
+	return pwErr, termsErr
+}
+
+func (s *signUpSimpleTerms) handle(e *Event) {
+	s.form = e.Form
+	s.name = e.get("terms_account[name]")
+	s.email = e.get("terms_account[email]")
+	s.password = e.get("terms_account[password]")
+	s.terms = e.get("terms_account[terms]") == "true"
+	if e.Name == "create" {
+		s.submitted = true
+		s.done = utf8.RuneCountInString(s.password) >= 8 && s.terms
+	} else {
+		s.done = false
+	}
+}
+
+templ (s *signUpSimpleTerms) view() {
+	{{ pwErr, termsErr := s.fieldErrors(ctx) }}
+	<div id="example" class="w-full">
+		@ui.SignUpSimple(ui.SignUpSimpleProps{
+			ID:           "example-block",
+			FormName:     "terms_account",
+			Name:         ui.SignInSimpleField{Value: s.name},
+			Email:        ui.SignInSimpleField{Value: s.email},
+			Password:     ui.SignInSimpleField{Value: s.password, Errors: pwErr},
+			TermsField:   ui.SignInSimpleField{Errors: termsErr},
+			TermsChecked: s.terms,
+			OnChange:     moja.Post("check"),
+			OnSubmit:     moja.Post("create"),
+			PasswordHint: "At least 8 characters.",
+			Terms:        "I accept the terms of use",
+			TermsHref:    "#terms",
+			Logo:         signUpSimpleLogo(),
+			Providers:    signUpSimpleTermsProviders(),
+			Footer:       signUpSimpleTermsFooter(),
+		})
+		if s.done {
+			<p id="example-done" role="status" class="mt-4 text-center text-sm font-medium">
+				That is where the host makes the account.
+			</p>
+		}
+	</div>
+}
+
+templ signUpSimpleTermsProviders() {
+	@ui.Button(ui.ButtonProps{Variant: "outline", Class: "max-sm:h-10"}) {
+		@ui.Icon(ui.IconProps{Name: "mail"})
+		Email me a sign-up link
+	}
+}
+
+templ signUpSimpleTermsFooter() {
+	Already have an account?
+	<a
+		href="#sign-in"
+		class="rounded-md font-medium text-link underline-offset-4 hover:underline"
+	>
+		Sign in
+	</a>
+}
+
+templ signUpSimpleLogo() {
+	<span class="flex size-9 items-center justify-center rounded-md bg-primary text-primary-foreground">
+		@ui.Icon(ui.IconProps{Name: "check"})
+	</span>
+}
+```
+
 ### Email only, with an error
 
 ```elixir
@@ -201,6 +380,49 @@ defmodule MyAppWeb.SignUpSimpleMinimal do
     """
   end
 end
+```
+
+```templ
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openSignUpSimpleMinimal() Example { return &signUpSimpleMinimal{} }
+
+type signUpSimpleMinimal struct {
+	email    string
+	password string
+	errMsg   string
+}
+
+func (s *signUpSimpleMinimal) handle(e *Event) {
+	s.email = e.get("short[email]")
+	s.password = e.get("short[password]")
+	if e.Name == "create" {
+		s.errMsg = "An account with this email already exists."
+	}
+}
+
+templ (s *signUpSimpleMinimal) view() {
+	<div id="example" class="w-full">
+		@ui.SignUpSimple(ui.SignUpSimpleProps{
+			ID:          "example-block",
+			FormName:    "short",
+			Email:       ui.SignInSimpleField{Value: s.email},
+			Password:    ui.SignInSimpleField{Value: s.password},
+			OnChange:    moja.Post("check"),
+			OnSubmit:    moja.Post("create"),
+			HideName:    true,
+			Error:       s.errMsg,
+			Description: "An account needs only an email and a password.",
+		})
+	</div>
+}
 ```
 
 ## About
@@ -261,6 +483,57 @@ has been used. The host sets the password's rules and says them in
 | `logo` |  | A mark above the title. |
 | `providers` |  | Other ways to sign up, under the form, after "or". |
 | `footer` |  | A last line, such as a link to sign in. |
+
+## API Reference (Go)
+
+### `ui.SignUpSimple`
+
+`SignUpSimple(p SignUpSimpleProps)`
+
+SignUpSimple renders an account creation form in one narrow column.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `ID` | `string` | ID is required; part ids derive from it. |
+| `FormName` | `string` |  |
+| `Name` | `SignInSimpleField` |  |
+| `Email` | `SignInSimpleField` |  |
+| `Password` | `SignInSimpleField` |  |
+| `PasswordConfirmation` | `SignInSimpleField` |  |
+| `TermsField` | `SignInSimpleField` |  |
+| `TermsChecked` | `bool` |  |
+| `OnSubmit` | `moja.JS` | OnSubmit or Action is required. |
+| `OnChange` | `moja.JS` | What is done then, such as `moja.Post("/save")`. |
+| `Action` | `string` | Where the browser posts the form. |
+| `TriggerAction` | `bool` |  |
+| `Error` | `string` | What went wrong with the whole attempt. |
+| `Loading` | `bool` | The button shows that the host is at work. |
+| `Disabled` | `bool` | Turns the whole form off. |
+| `Title` | `string` | Defaults to "Create an account". |
+| `Description` | `string` | A line under the title. |
+| `SubmitLabel` | `string` | Defaults to "Create account". |
+| `HideName` | `bool` | HideName omits the name field (shown by default). |
+| `PasswordHint` | `string` | The password's rules, under the field. |
+| `Confirm` | `bool` |  |
+| `ProvidersFirst` | `bool` |  |
+| `Terms` | `string` | Terms is the label for the required terms checkbox; empty omits the checkbox. |
+| `TermsHref` | `string` | Where the terms are read. |
+| `Logo` | `templ.Component` | A mark above the title. |
+| `Providers` | `templ.Component` | Other ways to sign up, under the form, after "or". |
+| `Footer` | `templ.Component` | A last line, such as a link to sign in. |
+| `Class` | `string` | More classes. They win over its own. |
+| `Attrs` | `templ.Attributes` | More attributes of the element, such as `hx-get`. |
+
+### `ui.SignInSimpleField`
+
+SignInSimpleField holds one field's value, validation errors, and optional id/name overrides.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `ID` | `string` | The id of the element. |
+| `Name` | `string` |  |
+| `Value` | `string` |  |
+| `Errors` | `[]string` |  |
 
 ## Keyboard
 

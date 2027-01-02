@@ -1,0 +1,61 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openFileUploadCompact() Example {
+	return &fileUploadBasic{
+		files: moja.NewUpload(moja.UploadOptions{
+			Name:        "files",
+			MaxEntries:  4,
+			MaxFileSize: 2_000_000,
+			Auto:        true,
+		}),
+		compact: true,
+	}
+}
+
+type fileUploadBasic struct {
+	files       *moja.Upload
+	severalDesc bool
+	compact     bool
+	icon        string
+	animate     bool
+}
+
+func (f *fileUploadBasic) uploads() []*moja.Upload { return []*moja.Upload{f.files} }
+
+func (f *fileUploadBasic) handle(e *Event) {
+	if e.Name == "cancel" {
+		f.files.Cancel(e.get("ref"))
+	}
+}
+
+templ (f *fileUploadBasic) view() {
+	{{
+		desc := ""
+		if f.severalDesc {
+			desc = "Pictures, PDF or text. Up to 3 files of 2 MB."
+		}
+		label := ""
+		if f.compact {
+			label = "Attach"
+		}
+	}}
+	<form id="example-form" class="w-full max-w-md p-6" { moja.On("change", moja.Post("validate"))... }>
+		@ui.FileUpload(ui.FileUploadProps{
+			ID:          "example-files",
+			Upload:      f.files,
+			OnCancel:    moja.Post("cancel"),
+			Label:       label,
+			Description: desc,
+			Compact:     f.compact,
+			Icon:        f.icon,
+			Animate:     f.animate,
+		})
+	</form>
+}

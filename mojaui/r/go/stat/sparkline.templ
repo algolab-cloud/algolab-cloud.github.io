@@ -1,0 +1,29 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ statSparkline() {
+	<div id="example" class="flex w-full flex-col gap-4 p-6">
+		<div class="flex items-center gap-4 text-sm">
+			<span class="w-32 text-muted-foreground">With area</span>
+			@ui.Sparkline(ui.SparklineProps{
+				Points: []any{3, 5, 4, 8, 6, 9, 12},
+				Width:  160,
+				Label:  "Rising, from 3 to 12",
+				Class:  "text-chart-1",
+				Attrs:  templ.Attributes{"id": "example-area"},
+			})
+		</div>
+		<div class="flex items-center gap-4 text-sm">
+			<span class="w-32 text-muted-foreground">Line only</span>
+			@ui.Sparkline(ui.SparklineProps{
+				Points:   []any{9, 7, 8, 4, 5, 2},
+				Width:    160,
+				HideArea: true,
+				Label:    "Falling, from 9 to 2",
+				Class:    "text-destructive",
+				Attrs:    templ.Attributes{"id": "example-line"},
+			})
+		</div>
+	</div>
+}

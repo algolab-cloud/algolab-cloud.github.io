@@ -1,0 +1,54 @@
+package main
+
+// Example and Event are in the guide "Go and htmx", with what calls them.
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func openFilterBuilderRtl() Example {
+	return &filterBuilderRTL{
+		filter: ui.FilterState{
+			Match: "all",
+			Filters: []ui.FilterRule{
+				{ID: "a", Field: "status", Operator: "is", Value: "late"},
+			},
+		},
+	}
+}
+
+type filterBuilderRTL struct{ filter ui.FilterState }
+
+func (f *filterBuilderRTL) handle(e *Event) {
+	if e.Name == "filter" {
+		f.filter = ui.CastFilters(filterBuilderEventState(e), filterBuilderRTLFields)
+	}
+}
+
+templ (f *filterBuilderRTL) view() {
+	<div id="example" dir="rtl" lang="ar" class="w-full max-w-2xl">
+		@ui.FilterBuilder(ui.FilterBuilderProps{
+			ID:       "rtl-filter",
+			Fields:   filterBuilderRTLFields,
+			Value:    f.filter,
+			OnChange: moja.Post("filter"),
+			Label:    "عوامل التصفية",
+			AddText:  "إضافة عامل",
+		})
+	</div>
+}
+
+func filterBuilderEventState(e *Event) ui.FilterState {
+	var rules []ui.FilterRule
+	_ = e.json("filters", &rules)
+	return ui.FilterState{Match: e.get("match"), Filters: rules}
+}
+
+var filterBuilderRTLFields = []ui.FilterField{
+	{
+		ID: "status", Label: "الحالة", Type: "select",
+		Options: []ui.FilterOption{{Label: "مدفوع", Value: "paid"}, {Label: "متأخر", Value: "late"}},
+	},
+	{ID: "name", Label: "الاسم", Type: "text"},
+}

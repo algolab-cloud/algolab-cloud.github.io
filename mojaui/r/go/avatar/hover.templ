@@ -1,0 +1,25 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ avatarHover() {
+	<div id="example" class="flex flex-wrap items-center justify-center gap-6 p-6">
+		@ui.AvatarGroup(ui.AvatarGroupProps{Hover: "spread", Class: "me-8"}) {
+			for _, initials := range []string{"AJ", "BM", "CK", "DS"} {
+				@ui.Avatar(ui.AvatarProps{}) {
+					@ui.AvatarFallback(ui.PartProps{}) {
+						{ initials }
+					}
+				}
+			}
+			@ui.AvatarGroupCount(ui.PartProps{}) {
+				+3
+			}
+		}
+		@ui.Avatar(ui.AvatarProps{Size: "lg", Hover: "grow"}) {
+			@ui.AvatarFallback(ui.PartProps{}) {
+				AJ
+			}
+		}
+	</div>
+}

@@ -1,0 +1,19 @@
+package main
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+templ separatorLines() {
+	<div id="example" class="grid w-full max-w-sm gap-6">
+		@ui.Separator(ui.SeparatorProps{})
+		@ui.Separator(ui.SeparatorProps{Variant: "dashed"})
+		@ui.Separator(ui.SeparatorProps{Variant: "dotted"})
+		@ui.Separator(ui.SeparatorProps{Variant: "fade"})
+		<div class="flex h-6 items-center justify-center gap-6 text-sm">
+			<span>Home</span>
+			@ui.Separator(ui.SeparatorProps{Orientation: "vertical", Variant: "dashed"})
+			<span>Reports</span>
+			@ui.Separator(ui.SeparatorProps{Orientation: "vertical", Variant: "fade"})
+			<span>Sales</span>
+		</div>
+	</div>
+}
