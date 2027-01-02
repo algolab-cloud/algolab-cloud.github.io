@@ -70,6 +70,7 @@ Toleo la awali kabisa. Majina bado yanaweza kubadilika.
 - [Hover Card](/mojaui/sw/components/hover_card.md): Muhtasari wa kile ambacho kiungo kinaelekea, unaoonekana kishale au fokasi ya kibodi ikikaa juu yake kwa muda mfupi.
 - [Icon](/mojaui/sw/components/icon.md): Aikoni ya Lucide ndani ya ukurasa kwa majina ambayo maktaba yenyewe inatumia, au darasa la aikoni la programu yako kama hero-x-mark.
 - [Icon Tile](/mojaui/sw/components/icon_tile.md): Mraba mdogo unaoipa ikoni ukubwa na uso uleule kwenye safu, kadi na hali tupu.
+- [Image Cropper](/mojaui/sw/components/image_cropper.md): Picha inayokatwa kabla ya kupakiwa: inasogezwa, inakuzwa, inanyooshwa, inazungushwa na kugeuzwa nyuma ya fremu.
 - [Input](/mojaui/sw/components/input.md): Sehemu ya kuandika mstari mmoja katika umbo la shadcn, yenye id, jina, thamani na hali ya kosa kutoka kwa uga wa fomu.
 - [Input Group](/mojaui/sw/components/input_group.md): Sehemu ya kuandika yenye aikoni, maandishi au vitufe ndani ya mpaka wake, iliyojengwa juu ya input, textarea na button.
 - [Input OTP](/mojaui/sw/components/input_otp.md): Sehemu ya msimbo wa mara moja: sehemu moja halisi ya kuandika inayochorwa kama mstari wa visanduku, yenye makundi, kubandika msimbo mzima na tukio la kukamilika.

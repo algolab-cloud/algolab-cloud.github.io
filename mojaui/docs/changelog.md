@@ -6,7 +6,11 @@ What has changed, in short. Nothing is released yet, so all of this is work towa
 
 ## Coming in the first release
 
-111 components, 32 blocks and 20 widgets.
+112 components, 32 blocks and 20 widgets.
+
+### An image cropper
+
+- [image_cropper](/mojaui/components/image_cropper/) is new: move, zoom, straighten, turn and flip a picture behind a round or a square frame. Only that part is uploaded. Or keep the whole picture and store only the numbers, which `cropped_image` shows
 
 ### A planning board
 

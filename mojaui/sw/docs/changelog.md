@@ -6,7 +6,11 @@ Kilichobadilika, kwa ufupi. Hakuna kilichotolewa bado, kwa hiyo haya yote ni kaz
 
 ## Yanayokuja katika toleo la kwanza
 
-Vijenzi 111, sehemu tayari 32 na wijeti 20.
+Vijenzi 112, sehemu tayari 32 na wijeti 20.
+
+### Kikata picha
+
+- [image_cropper](/mojaui/sw/components/image_cropper/) ni mpya: sogeza, kuza, nyoosha, zungusha na geuza picha nyuma ya fremu ya duara au mraba. Sehemu hiyo tu inapakiwa. Au tunza picha yote na uhifadhi namba tu, ambazo `cropped_image` inazionyesha
 
 ### Ubao wa kupangia
 

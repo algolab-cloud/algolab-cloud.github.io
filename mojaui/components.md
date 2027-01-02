@@ -53,6 +53,7 @@ Every component in the library. Copy the ones you need into your app.
 - [Hover Card](/mojaui/components/hover_card.md): A preview of what a link leads to, shown on hover and keyboard focus after a short delay.
 - [Icon](/mojaui/components/icon.md): An inline Lucide icon for the names the library itself uses, or a host icon class such as hero-x-mark.
 - [Icon Tile](/mojaui/components/icon_tile.md): A small square that gives an icon the same size and surface in rows, cards and empty states.
+- [Image Cropper](/mojaui/components/image_cropper.md): A picture that is cut to size before it is uploaded: moved, zoomed, straightened, turned and flipped behind a frame.
 - [Input](/mojaui/components/input.md): A single-line text field in shadcn's box, with the form field's id, name, value and error state.
 - [Input Group](/mojaui/components/input_group.md): A text field with icons, text or buttons inside its border, built on input, textarea and button.
 - [Input OTP](/mojaui/components/input_otp.md): A one-time code field: one real input drawn as a row of slots, with groups, paste of a whole code and a completion event.
